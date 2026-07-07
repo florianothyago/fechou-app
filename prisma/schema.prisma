@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ===== 1. SALONS (Tenant) =====
+model Salon {
+  id             String   @id @default(cuid())
+  nome           String
+  slug           String   @unique
+  tema           String   @default("day")
+  horaAbertura   Int      @default(480) @map("hora_abertura")
+  horaFechamento Int      @default(1200) @map("hora_fechamento")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  profissionais Profissional[]
+  clientes      Cliente[]
+  servicos      Servico[]
+  adicionais    Adicional[]
+  agendamentos  Agendamento[]
+  ledger        Ledger[]
+  saldoProfissional SaldoProfissional[]
+  usuarios           Usuario[]
+}
+
+// ===== 15. USUARIOS =====
+model Usuario {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  nome           String
+  senha          String
+  salonId        String   @map("salon_id")
+  profissionalId String?  @map("profissional_id") // null = gestora, preenchido = profissional
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  salon       Salon          @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  profissional Profissional?  @relation(fields: [profissionalId], references: [id])
+
+  @@index([salonId])
+  @@index([profissionalId])
+  @@map("usuarios")
+}
+
+// ===== 2. PROFISSIONAIS =====
+model Profissional {
+  id             String  @id @default(cuid())
+  salonId        String  @map("salon_id")
+  nome           String
+  tipoVinculo    String  @default("comissionada")
+  geraFinanceiro Boolean @default(true)
+  aluguelMensal  Float   @default(0) @map("aluguel_mensal")
+  ativo          Boolean @default(true)
+
+  salon                  Salon                    @relation(fields: [salonId], references: [id])
+  agendamentos           Agendamento[]
+  agendamentosAdicionais AgendamentoAdicional[]  @relation("Executante")
+  fornecimentos          AgendamentoAdicional[]  @relation("Fornecedor")
+  comissoesBeneficiarios ComissaoBeneficiario[]
+  saldoProfissional      SaldoProfissional[]
+  ledger                 Ledger[]                 @relation("LedgerProf")
+  usuarios               Usuario[]
+
+  @@index([salonId])
+  @@map("profissionais")
+}
+
+// ===== 3. CLIENTES =====
+model Cliente {
+  id       String  @id @default(cuid())
+  salonId  String  @map("salon_id")
+  nome     String
+  telefone String
+  ativo    Boolean @default(true)
+
+  salon        Salon         @relation(fields: [salonId], references: [id])
+  agendamentos Agendamento[]
+
+  @@index([salonId])
+  @@map("clientes")
+}
+
+// ===== 4. SERVICOS =====
+model Servico {
+  id             String  @id @default(cuid())
+  salonId        String  @map("salon_id")
+  nome           String
+  precoBase      Float   @map("preco_base")
+  duracaoMinutos Int     @map("duracao_minutos")
+  ativo          Boolean @default(true)
+
+  salon        Salon            @relation(fields: [salonId], references: [id])
+  reguas       ReguaComissao[]
+  agendamentos Agendamento[]
+  upsells      ServicoAdicional[]
+
+  @@index([salonId])
+  @@map("servicos")
+}
+
+// ===== 4.5 SERVICO_ADICIONAL (Upsells vinculados) =====
+model ServicoAdicional {
+  id           String @id @default(cuid())
+  servicoId    String @map("servico_id")
+  adicionalId  String @map("adicional_id")
+
+  servico   Servico   @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  adicional Adicional @relation(fields: [adicionalId], references: [id], onDelete: Cascade)
+
+  @@unique([servicoId, adicionalId])
+  @@index([servicoId])
+  @@index([adicionalId])
+  @@map("servico_adicional")
+}
+
+// ===== 5. ADICIONAIS =====
+model Adicional {
+  id             String  @id @default(cuid())
+  salonId        String  @map("salon_id")
+  nome           String
+  preco          Float
+  duracaoMinutos Int     @default(0) @map("duracao_minutos")
+  modoComissao   String  @default("herda")
+  valorFixo      Float   @default(0) @map("valor_fixo")
+  ativo          Boolean @default(true)
+
+  salon                  Salon                   @relation(fields: [salonId], references: [id])
+  servicosVinculados    ServicoAdicional[]
+  reguas                 ReguaComissaoAdicional[]
+  agendamentosAdicionais AgendamentoAdicional[]
+
+  @@index([salonId])
+  @@map("adicionais")
+}
+
+// ===== 6. REGUAS_COMISSAO =====
+model ReguaComissao {
+  id            String @id @default(cuid())
+  servicoId     String @map("servico_id")
+  nome          String
+  percentualA   Float  @map("percentual_a")
+  percentualB   Float  @map("percentual_b")
+  percentualC   Float  @map("percentual_c")
+
+  servico Servico @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+
+  @@index([servicoId])
+  @@map("reguas_comissao")
+}
+
+// ===== 7. REGUAS_COMISSAO_ADICIONAL =====
+model ReguaComissaoAdicional {
+  id           String @id @default(cuid())
+  adicionalId  String @map("adicional_id")
+  nome         String
+  percentualA  Float  @map("percentual_a")
+  percentualB  Float  @map("percentual_b")
+  percentualC  Float  @map("percentual_c")
+
+  adicional Adicional @relation(fields: [adicionalId], references: [id], onDelete: Cascade)
+
+  @@index([adicionalId])
+  @@map("reguas_comissao_adicional")
+}
+
+// ===== 8. AGENDAMENTOS =====
+model Agendamento {
+  id             String   @id @default(cuid())
+  salonId        String   @map("salon_id")
+  clienteId      String   @map("cliente_id")
+  profissionalId String   @map("profissional_id")
+  servicoId      String   @map("servico_id")
+  dataHora       DateTime @map("data_hora")
+  status         String   @default("agendado")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  salon        Salon                  @relation(fields: [salonId], references: [id])
+  cliente      Cliente                @relation(fields: [clienteId], references: [id])
+  profissional Profissional           @relation(fields: [profissionalId], references: [id])
+  servico      Servico                @relation(fields: [servicoId], references: [id])
+  adicionais   AgendamentoAdicional[]
+  pagamentos   Pagamento[]
+  comissoes    Comissao[]
+  ledger       Ledger[]
+
+  @@index([salonId])
+  @@index([profissionalId])
+  @@index([dataHora])
+  @@index([status])
+  @@map("agendamentos")
+}
+
+// ===== 9. AGENDAMENTOS_ADICIONAIS =====
+model AgendamentoAdicional {
+  id             String  @id @default(cuid())
+  agendamentoId  String  @map("agendamento_id")
+  adicionalId    String  @map("adicional_id")
+  profissionalId String  @map("profissional_id")
+  fornecedorId   String? @map("fornecedor_id")
+
+  agendamento Agendamento   @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  adicional   Adicional     @relation(fields: [adicionalId], references: [id])
+  profissional Profissional  @relation("Executante", fields: [profissionalId], references: [id])
+  fornecedor   Profissional? @relation("Fornecedor", fields: [fornecedorId], references: [id])
+
+  @@index([agendamentoId])
+  @@map("agendamentos_adicionais")
+}
+
+// ===== 10. PAGAMENTOS =====
+model Pagamento {
+  id             String   @id @default(cuid())
+  agendamentoId  String   @map("agendamento_id")
+  formaPagamento String   @map("forma_pagamento")
+  valorTotal     Float    @map("valor_total")
+  valorServicos  Float    @map("valor_servicos")
+  valorGorjeta   Float    @default(0) @map("valor_gorjeta")
+  dataPagamento  DateTime @map("data_pagamento")
+
+  agendamento Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+
+  @@index([agendamentoId])
+  @@map("pagamentos")
+}
+
+// ===== 11. COMISSOES =====
+model Comissao {
+  id             String   @id @default(cuid())
+  agendamentoId  String   @map("agendamento_id")
+  itemTipo       String   @map("item_tipo")
+  itemId         String   @map("item_id")
+  reguaNome      String   @map("regua_nome")
+  valorItem      Float    @map("valor_item")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  agendamento  Agendamento            @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  beneficiarios ComissaoBeneficiario[]
+
+  @@index([agendamentoId])
+  @@map("comissoes")
+}
+
+// ===== 12. COMISSOES_BENEFICIARIOS =====
+model ComissaoBeneficiario {
+  id             String  @id @default(cuid())
+  comissaoId     String  @map("comissao_id")
+  tipo           String
+  profissionalId String? @map("profissional_id")
+  valor          Float
+
+  comissao     Comissao      @relation(fields: [comissaoId], references: [id], onDelete: Cascade)
+  profissional Profissional? @relation(fields: [profissionalId], references: [id])
+
+  @@index([comissaoId])
+  @@map("comissoes_beneficiarios")
+}
+
+// ===== 13. LEDGER =====
+model Ledger {
+  id             String   @id @default(cuid())
+  salonId        String   @map("salon_id")
+  agendamentoId  String   @map("agendamento_id")
+  tipoMovimento  String   @map("tipo_movimento")
+  descricao      String
+  valor          Float
+  profissionalId String?  @map("profissional_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  salon        Salon         @relation(fields: [salonId], references: [id])
+  agendamento  Agendamento   @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  profissional Profissional? @relation("LedgerProf", fields: [profissionalId], references: [id])
+
+  @@index([salonId])
+  @@index([agendamentoId])
+  @@index([tipoMovimento])
+  @@map("ledger")
+}
+
+// ===== 14. SALDO_PROFISSIONAL =====
+model SaldoProfissional {
+  id             String   @id @default(cuid())
+  profissionalId String   @unique @map("profissional_id")
+  saldoAPagar    Float    @default(0) @map("saldo_a_pagar")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  profissional Profissional @relation(fields: [profissionalId], references: [id])
+  salonId      String      @map("salon_id")
+  salon        Salon       @relation(fields: [salonId], references: [id])
+
+  @@index([salonId])
+  @@map("saldo_profissional")
+}

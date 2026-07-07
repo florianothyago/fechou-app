@@ -1,0 +1,222 @@
+/**
+ * TDD — Testes das APIs do Profissional
+ * - GET /api/profissional/me
+ * - GET /api/profissional/agenda
+ * - GET /api/profissional/servicos
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { GET as ProfMeGet } from '@/app/api/profissional/me/route'
+import { GET as ProfAgendaGet } from '@/app/api/profissional/agenda/route'
+import { GET as ProfServicosGet } from '@/app/api/profissional/servicos/route'
+
+// ─── Mocks para /profissional/me ───────────────────────────
+
+const mockProfFindUnique = vi.fn()
+const mockAgendamentoCount = vi.fn()
+const mockSaldoFindUnique = vi.fn()
+const mockSalonFindUnique = vi.fn()
+const mockAgendamentoFindMany = vi.fn()
+const mockServicoFindMany = vi.fn()
+const mockAgendamentoGroupBy = vi.fn()
+const mockServicoCount = vi.fn()
+
+vi.mock('@/lib/db', () => ({
+  db: {
+    profissional: { findUnique: (...a: unknown[]) => mockProfFindUnique(...a) },
+    agendamento: {
+      count: (...a: unknown[]) => mockAgendamentoCount(...a),
+      findMany: (...a: unknown[]) => mockAgendamentoFindMany(...a),
+      groupBy: (...a: unknown[]) => mockAgendamentoGroupBy(...a),
+    },
+    saldoProfissional: { findUnique: (...a: unknown[]) => mockSaldoFindUnique(...a) },
+    salon: { findUnique: (...a: unknown[]) => mockSalonFindUnique(...a) },
+    servico: {
+      findMany: (...a: unknown[]) => mockServicoFindMany(...a),
+      count: (...a: unknown[]) => mockServicoCount(...a),
+    },
+  },
+}))
+
+function makeRequest(headers: Record<string, string>, url = 'http://localhost:3000/api/profissional/me') {
+  return new Request(url, { headers })
+}
+
+// ============================================================
+// GET /api/profissional/me
+// ============================================================
+
+describe('GET /api/profissional/me', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('403 se nao tem x-profissional-id (gestor tentando acessar)', async () => {
+    const res = await ProfMeGet(makeRequest({ 'x-salon-id': 's1' }))
+    expect(res.status).toBe(403)
+    expect((await res.json()).erro).toContain('profissionais')
+  })
+
+  it('404 se profissional nao encontrado', async () => {
+    mockProfFindUnique.mockResolvedValue(null)
+    const res = await ProfMeGet(makeRequest({
+      'x-profissional-id': 'p1',
+      'x-salon-id': 's1',
+    }))
+    expect(res.status).toBe(404)
+  })
+
+  it('200 — retorna dados do profissional + resumo + salao', async () => {
+    mockProfFindUnique.mockResolvedValue({
+      id: 'prof-1', nome: 'Joana', tipoVinculo: 'comissionada',
+      geraFinanceiro: true, aluguelMensal: 0, ativo: true,
+    })
+    mockAgendamentoCount
+      .mockResolvedValueOnce(3)   // agendamentos hoje
+      .mockResolvedValueOnce(15)  // total atendidos
+    mockSaldoFindUnique.mockResolvedValue({ saldoAPagar: 250.50 })
+    mockSalonFindUnique.mockResolvedValue({
+      nome: 'Salao da Maria', slug: 'salao-maria', horaAbertura: 480, horaFechamento: 1200,
+    })
+    mockAgendamentoFindMany.mockResolvedValue([
+      { servico: { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60 } },
+      { servico: { id: 's2', nome: 'Pintura', precoBase: 150, duracaoMinutos: 120 } },
+    ])
+
+    const res = await ProfMeGet(makeRequest({
+      'x-profissional-id': 'prof-1',
+      'x-salon-id': 'salon-1',
+    }))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.profissional.nome).toBe('Joana')
+    expect(data.profissional.tipoVinculo).toBe('comissionada')
+    expect(data.resumo.agendamentosHoje).toBe(3)
+    expect(data.resumo.totalAtendidos).toBe(15)
+    expect(data.resumo.saldoAPagar).toBe(250.50)
+    expect(data.resumo.servicosVinculados).toHaveLength(2)
+    expect(data.salao.nome).toBe('Salao da Maria')
+  })
+})
+
+// ============================================================
+// GET /api/profissional/agenda
+// ============================================================
+
+describe('GET /api/profissional/agenda', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('403 se nao tem x-profissional-id', async () => {
+    const res = await ProfAgendaGet(makeRequest(
+      { 'x-salon-id': 's1' },
+      'http://localhost:3000/api/profissional/agenda',
+    ))
+    expect(res.status).toBe(403)
+  })
+
+  it('200 — retorna lista de agendamentos do dia', async () => {
+    mockAgendamentoFindMany.mockResolvedValue([
+      {
+        id: 'ag-1',
+        dataHora: new Date('2025-01-15T09:00:00'),
+        cliente: { nome: 'Ana', telefone: '11999999999' },
+        servico: { nome: 'Corte', precoBase: 80, id: 's1' },
+        servicoId: 's1',
+        adicionais: [],
+      },
+    ])
+
+    const res = await ProfAgendaGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      'http://localhost:3000/api/profissional/agenda?data=2025-01-15',
+    ))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.agendamentos).toHaveLength(1)
+    expect(data.agendamentos[0].cliente).toBe('Ana')
+    expect(data.agendamentos[0].servico).toBe('Corte')
+    expect(data.agendamentos[0].preco).toBe(80)
+  })
+
+  it('200 — sem data, usa hoje', async () => {
+    mockAgendamentoFindMany.mockResolvedValue([])
+
+    const res = await ProfAgendaGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      'http://localhost:3000/api/profissional/agenda',
+    ))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.agendamentos).toHaveLength(0)
+  })
+
+  it('200 — dia sem agendamentos retorna array vazio', async () => {
+    mockAgendamentoFindMany.mockResolvedValue([])
+
+    const res = await ProfAgendaGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      'http://localhost:3000/api/profissional/agenda?data=2025-01-15',
+    ))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.agendamentos).toHaveLength(0)
+  })
+})
+
+// ============================================================
+// GET /api/profissional/servicos
+// ============================================================
+
+describe('GET /api/profissional/servicos', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('403 se nao tem x-profissional-id', async () => {
+    const res = await ProfServicosGet(makeRequest(
+      { 'x-salon-id': 's1' },
+      'http://localhost:3000/api/profissional/servicos',
+    ))
+    expect(res.status).toBe(403)
+  })
+
+  it('200 — retorna servicos com contagem de execucoes', async () => {
+    mockAgendamentoGroupBy.mockResolvedValue([
+      { servicoId: 's1', _count: { id: 10 } },
+      { servicoId: 's2', _count: { id: 5 } },
+    ])
+    mockServicoFindMany.mockResolvedValue([
+      { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60 },
+      { id: 's2', nome: 'Pintura', precoBase: 150, duracaoMinutos: 120 },
+    ])
+    mockServicoCount.mockResolvedValue(5) // total servicos do salao
+
+    const res = await ProfServicosGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      'http://localhost:3000/api/profissional/servicos',
+    ))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.servicos).toHaveLength(2)
+    expect(data.servicos[0].totalExecucoes).toBe(10)
+    expect(data.servicos[1].totalExecucoes).toBe(5)
+    expect(data.totalServicosSalao).toBe(5)
+  })
+
+  it('200 — profissional sem servicos executados', async () => {
+    mockAgendamentoGroupBy.mockResolvedValue([])
+    mockServicoFindMany.mockResolvedValue([])
+    mockServicoCount.mockResolvedValue(10)
+
+    const res = await ProfServicosGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      'http://localhost:3000/api/profissional/servicos',
+    ))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.servicos).toHaveLength(0)
+    expect(data.totalServicosSalao).toBe(10)
+  })
+})

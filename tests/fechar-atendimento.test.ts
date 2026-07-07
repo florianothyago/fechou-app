@@ -1,0 +1,287 @@
+/**
+ * TDD — Testes de integracao da API POST /api/atendimentos/fechar
+ *
+ * Mock do Prisma para testar o fluxo completo sem banco de dados.
+ * A rota usa: db.agendamento.findFirst, db.reguaComissao.findMany, db.$transaction
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { POST } from '@/app/api/atendimentos/fechar/route'
+
+// ─── Helpers ───────────────────────────────────────────────
+
+const SALON_ID = 'salon-1'
+const PROF_EXEC_ID = 'prof-exec-1'
+const CLIENTE_ID = 'cliente-1'
+const SERVICO_ID = 'servico-1'
+const REGUA_ID = 'regua-1'
+
+function makeAgendamento(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'agend-1',
+    salonId: SALON_ID,
+    profissionalId: PROF_EXEC_ID,
+    servicoId: SERVICO_ID,
+    status: 'agendado',
+    profissional: {
+      id: PROF_EXEC_ID,
+      nome: 'Joana',
+      geraFinanceiro: true,
+      tipoVinculo: 'comissionada',
+      aluguelMensal: 0,
+    },
+    servico: {
+      id: SERVICO_ID,
+      nome: 'Corte Feminino',
+      precoBase: 80,
+      fornecedorId: null,
+    },
+    adicionais: [],
+    ...overrides,
+  }
+}
+
+function makeRequest(body: Record<string, unknown>, headers: Record<string, string> = {}) {
+  return new Request('http://localhost:3000/api/atendimentos/fechar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  })
+}
+
+// ─── Mocks ─────────────────────────────────────────────────
+
+const mockFindFirst = vi.fn()
+const mockFindMany = vi.fn()
+const mockUpdate = vi.fn()
+const mockCreate = vi.fn()
+const mockCreateMany = vi.fn()
+const mockUpsert = vi.fn()
+
+vi.mock('@/lib/db', () => ({
+  db: {
+    agendamento: {
+      findFirst: (...args: unknown[]) => mockFindFirst(...args),
+      update: (...args: unknown[]) => mockUpdate(...args),
+    },
+    reguaComissao: {
+      findMany: (...args: unknown[]) => mockFindMany(...args),
+    },
+    reguaComissaoAdicional: {
+      findFirst: (...args: unknown[]) => mockFindFirst(...args),
+    },
+    pagamento: { create: (...args: unknown[]) => mockCreate(...args) },
+    comissao: { create: (...args: unknown[]) => mockCreate(...args) },
+    comissaoBeneficiario: { createMany: (...args: unknown[]) => mockCreateMany(...args) },
+    saldoProfissional: { upsert: (...args: unknown[]) => mockUpsert(...args) },
+    ledger: { create: (...args: unknown[]) => mockCreate(...args) },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+      const tx = {
+        agendamento: { update: (...args: unknown[]) => mockUpdate(...args) },
+        pagamento: { create: (...args: unknown[]) => mockCreate(...args) },
+        comissao: { create: (...args: unknown[]) => mockCreate(...args) },
+        comissaoBeneficiario: { createMany: (...args: unknown[]) => mockCreateMany(...args) },
+        saldoProfissional: { upsert: (...args: unknown[]) => mockUpsert(...args) },
+        ledger: { create: (...args: unknown[]) => mockCreate(...args) },
+      }
+      return fn(tx)
+    },
+  },
+}))
+
+// ─── Tests ─────────────────────────────────────────────────
+
+describe('POST /api/atendimentos/fechar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindMany.mockResolvedValue([
+      { id: REGUA_ID, nome: 'Preco Cheio', percentualA: 20, percentualB: 20, percentualC: 60 },
+    ])
+  })
+
+  // ── Validacoes ──
+
+  it('400 se faltar agendamentoId', async () => {
+    const res = await POST(makeRequest({ formaPagamento: 'pix' }))
+    expect(res.status).toBe(400)
+    const data = await res.json()
+    expect(data.erro).toContain('obrigatorios')
+  })
+
+  it('400 se faltar formaPagamento', async () => {
+    const res = await POST(makeRequest({ agendamentoId: 'x' }))
+    expect(res.status).toBe(400)
+  })
+
+  it('404 se agendamento nao existe', async () => {
+    mockFindFirst.mockResolvedValue(null)
+    const res = await POST(makeRequest({
+      agendamentoId: 'inexistente',
+      formaPagamento: 'pix',
+    }))
+    expect(res.status).toBe(404)
+  })
+
+  it('400 se agendamento ja esta finalizado', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento({ status: 'finalizado' }))
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+    expect(res.status).toBe(400)
+    const data = await res.json()
+    expect(data.erro).toContain('finalizado')
+  })
+
+  it('400 se servico nao tem reguas', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento())
+    mockFindMany.mockResolvedValue([]) // sem reguas
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+    expect(res.status).toBe(400)
+    const data = await res.json()
+    expect(data.erro).toContain('Nenhuma regua')
+  })
+
+  // ── Fluxo feliz: comissionada, preco cheio ──
+
+  it('200 — R$80, 20%A/20%B/60%C, pix → A=16, B=16, C=48', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento())
+    mockUpdate.mockResolvedValue({})
+    mockCreate.mockResolvedValue({ id: 'x' })
+    mockCreateMany.mockResolvedValue({ count: 2 })
+    mockUpsert.mockResolvedValue({})
+
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.status).toBe('finalizado')
+    expect(data.valorTotal).toBe(80)
+    expect(data.comissao.fatiaA).toBe(16)
+    expect(data.comissao.fatiaB).toBe(16)
+    expect(data.comissao.fatiaC).toBe(48)
+    expect(data.comissao.totalProfissional).toBe(64) // B + C
+  })
+
+  // ── Sublocada ──
+
+  it('200 — sublocada → valorTotal=preco, comissao=0, lucroSalao=0', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento({
+      profissional: {
+        id: PROF_EXEC_ID,
+        nome: 'Marta',
+        geraFinanceiro: false,
+        tipoVinculo: 'sublocada',
+        aluguelMensal: 500,
+      },
+    }))
+
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.status).toBe('finalizado')
+    expect(data.valorTotal).toBe(80)
+    expect(data.comissao.fatiaA).toBe(0)
+    expect(data.comissao.fatiaC).toBe(0)
+    expect(data.comissao.totalProfissional).toBe(80)
+    expect(data.comissao.lucroSalao).toBe(0)
+  })
+
+  // ── Com adicional modo fixo ──
+
+  it('200 — com adicional fixo R$15, valorFixo=10, total=95', async () => {
+    const agend = makeAgendamento({
+      adicionais: [{
+        id: 'aa-1',
+        profissionalId: PROF_EXEC_ID,
+        adicional: {
+          id: 'adic-1',
+          nome: 'Hidratacao',
+          preco: 15,
+          modoComissao: 'fixo',
+          valorFixo: 10,
+        },
+      }],
+    })
+    mockFindFirst.mockResolvedValue(agend)
+    mockUpdate.mockResolvedValue({})
+    mockCreate.mockResolvedValue({ id: 'x' })
+    mockCreateMany.mockResolvedValue({ count: 2 })
+    mockUpsert.mockResolvedValue({})
+
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.valorTotal).toBe(95) // 80 + 15
+  })
+
+  // ── Com adicional modo herda ──
+
+  it('200 — adicional herda, total=105', async () => {
+    const agend = makeAgendamento({
+      adicionais: [{
+        id: 'aa-2',
+        profissionalId: PROF_EXEC_ID,
+        adicional: {
+          id: 'adic-2',
+          nome: 'Extra',
+          preco: 25,
+          modoComissao: 'herda',
+          valorFixo: 0,
+        },
+      }],
+    })
+    mockFindFirst.mockResolvedValue(agend)
+    mockUpdate.mockResolvedValue({})
+    mockCreate.mockResolvedValue({ id: 'x' })
+    mockCreateMany.mockResolvedValue({ count: 2 })
+    mockUpsert.mockResolvedValue({})
+
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.valorTotal).toBe(105) // 80 + 25
+  })
+
+  // ── Verifica transacao chamadas ──
+
+  it('chama upsert saldo e update agendamento', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento())
+    mockUpdate.mockResolvedValue({})
+    mockCreate.mockResolvedValue({ id: 'gen-id' })
+    mockCreateMany.mockResolvedValue({ count: 2 })
+    mockUpsert.mockResolvedValue({})
+
+    await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'agend-1' } })
+    )
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { profissionalId: PROF_EXEC_ID },
+      })
+    )
+  })
+})
