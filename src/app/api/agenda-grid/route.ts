@@ -1,11 +1,15 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
-import { gerarSlots, horaParaMinutos } from '@/lib/calcDisponibilidade'
+import { getSalonId } from '@/lib/auth'
+import { gerarSlots } from '@/lib/calcDisponibilidade'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/agenda-grid?data=2026-06-29 → grade profissionais × slots
 export async function GET(request: Request) {
+  const salonId = getSalonId(request)
+  if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
+
   const { searchParams } = new URL(request.url)
   const dataParam = searchParams.get('data')
   const data = dataParam ? new Date(dataParam + 'T00:00:00') : new Date()
@@ -13,20 +17,20 @@ export async function GET(request: Request) {
   const amanha = new Date(data)
   amanha.setDate(amanha.getDate() + 1)
 
-  const salon = await db.salon.findFirst()
-  if (!salon) return NextResponse.json({ erro: 'Nenhum salon cadastrado' }, { status: 400 })
+  const salon = await db.salon.findUnique({ where: { id: salonId } })
+  if (!salon) return NextResponse.json({ erro: 'Salao nao encontrado' }, { status: 404 })
 
   // Hardcoded até Fase 1.1 (horaAbertura/horaFechamento no Salon)
   const horaAbertura = '08:00'
   const horaFechamento = '20:00'
 
   const profissionais = await db.profissional.findMany({
-    where: { ativo: true },
+    where: { salonId, ativo: true },
     orderBy: { nome: 'asc' },
   })
 
   const agendamentos = await db.agendamento.findMany({
-    where: { dataHora: { gte: data, lt: amanha } },
+    where: { salonId, dataHora: { gte: data, lt: amanha } },
     include: {
       cliente: true,
       profissional: true,
