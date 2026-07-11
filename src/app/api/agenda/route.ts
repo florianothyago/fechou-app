@@ -1,8 +1,21 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
+import { temSobreposicao } from '@/lib/calcDisponibilidade'
 
 export const dynamic = 'force-dynamic'
+
+function minutosDoDia(data: Date): number {
+  return data.getHours() * 60 + data.getMinutes()
+}
+
+function duracaoTotalAgendamento(agendamento: {
+  servico: { duracaoMinutos: number }
+  adicionais: Array<{ adicional: { duracaoMinutos: number } }>
+}): number {
+  return agendamento.servico.duracaoMinutos +
+    agendamento.adicionais.reduce((total, item) => total + item.adicional.duracaoMinutos, 0)
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -121,9 +134,9 @@ export async function POST(request: Request) {
     if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
 
     // Verifica se profissional e servico existem (com upsells para calcular duracao)
-    const profissional = await db.profissional.findUnique({ where: { id: profissionalId } })
-    const servico = await db.servico.findUnique({
-      where: { id: servicoId },
+    const profissional = await db.profissional.findFirst({ where: { id: profissionalId, salonId, ativo: true } })
+    const servico = await db.servico.findFirst({
+      where: { id: servicoId, salonId, ativo: true },
       include: { upsells: { include: { adicional: true } } },
     })
     if (!profissional || !servico) {
@@ -166,17 +179,34 @@ export async function POST(request: Request) {
 
     // Verifica conflito de horario (mesmo profissional, mesma faixa de horario)
     const dtAgendamento = new Date(dataHora)
-    const dtFim = new Date(dtAgendamento.getTime() + duracaoTotal * 60000)
+    const diaInicio = new Date(dtAgendamento)
+    diaInicio.setHours(0, 0, 0, 0)
+    const diaFim = new Date(diaInicio)
+    diaFim.setDate(diaFim.getDate() + 1)
 
-    const conflitos = await db.agendamento.findMany({
+    const novoInicio = minutosDoDia(dtAgendamento)
+    const novoFim = novoInicio + duracaoTotal
+
+    const agendamentosDoDia = await db.agendamento.findMany({
       where: {
+        salonId,
         profissionalId,
         status: { in: ['agendado'] },
-        dataHora: { gte: dtAgendamento, lt: dtFim },
+        dataHora: { gte: diaInicio, lt: diaFim },
+      },
+      include: {
+        servico: true,
+        adicionais: { include: { adicional: true } },
       },
     })
 
-    if (conflitos.length > 0) {
+    const temConflito = agendamentosDoDia.some((agendamento) => {
+      const inicioExistente = minutosDoDia(new Date(agendamento.dataHora))
+      const fimExistente = inicioExistente + duracaoTotalAgendamento(agendamento)
+      return temSobreposicao(novoInicio, novoFim, inicioExistente, fimExistente)
+    })
+
+    if (temConflito) {
       return NextResponse.json(
         { erro: 'Horario indisponivel para este profissional' },
         { status: 409 }

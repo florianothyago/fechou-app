@@ -32,6 +32,7 @@ export async function GET(request: Request) {
   // Busca agendamentos do profissional na data (somente agendados)
   const agendamentos = await db.agendamento.findMany({
     where: {
+      salonId,
       profissionalId,
       status: 'agendado',
       dataHora: { gte: dataInicio, lte: dataFim },
