@@ -1,0 +1,106 @@
+/**
+ * TDD — Testes da API POST /api/saldos/pagar
+ * Garante que repasse manual nao usa agendamento fake no ledger.
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { POST } from '@/app/api/saldos/pagar/route'
+
+const mockSaldoFindFirst = vi.fn()
+const mockSaldoUpdate = vi.fn()
+const mockLedgerCreate = vi.fn()
+
+vi.mock('@/lib/db', () => ({
+  db: {
+    saldoProfissional: {
+      findFirst: (...args: unknown[]) => mockSaldoFindFirst(...args),
+      update: (...args: unknown[]) => mockSaldoUpdate(...args),
+    },
+    ledger: {
+      create: (...args: unknown[]) => mockLedgerCreate(...args),
+    },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+      const tx = {
+        saldoProfissional: {
+          update: (...args: unknown[]) => mockSaldoUpdate(...args),
+        },
+        ledger: {
+          create: (...args: unknown[]) => mockLedgerCreate(...args),
+        },
+      }
+      return fn(tx)
+    },
+  },
+}))
+
+function makeRequest(body: Record<string, unknown>, headers: Record<string, string> = {}) {
+  return new Request('http://localhost:3000/api/saldos/pagar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  })
+}
+
+describe('POST /api/saldos/pagar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockSaldoFindFirst.mockResolvedValue({
+      profissionalId: 'prof-1',
+      salonId: 'salon-1',
+      saldoAPagar: 100,
+      profissional: { nome: 'Joana' },
+      salon: { id: 'salon-1' },
+    })
+    mockSaldoUpdate.mockResolvedValue({
+      saldoAPagar: 60,
+      profissional: { nome: 'Joana' },
+    })
+    mockLedgerCreate.mockResolvedValue({ id: 'ledger-1' })
+  })
+
+  it('401 se nao houver salonId', async () => {
+    const res = await POST(makeRequest({ profissionalId: 'prof-1', valor: 40 }))
+
+    expect(res.status).toBe(401)
+    expect(mockSaldoFindFirst).not.toHaveBeenCalled()
+  })
+
+  it('400 se valor exceder saldo disponivel', async () => {
+    const res = await POST(makeRequest(
+      { profissionalId: 'prof-1', valor: 120 },
+      { 'x-salon-id': 'salon-1' },
+    ))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).erro).toContain('Valor excede')
+    expect(mockSaldoUpdate).not.toHaveBeenCalled()
+    expect(mockLedgerCreate).not.toHaveBeenCalled()
+  })
+
+  it('reduz saldo e registra ledger de repasse sem agendamento vinculado', async () => {
+    const res = await POST(makeRequest(
+      { profissionalId: 'prof-1', valor: 40 },
+      { 'x-salon-id': 'salon-1' },
+    ))
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({
+      profissional: 'Joana',
+      valorRepasse: 40,
+      saldoRestante: 60,
+    })
+    expect(mockSaldoUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      where: { profissionalId: 'prof-1' },
+      data: { saldoAPagar: { decrement: 40 } },
+    }))
+    expect(mockLedgerCreate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        salonId: 'salon-1',
+        agendamentoId: null,
+        tipoMovimento: 'pagamento_profissional',
+        valor: -40,
+        profissionalId: 'prof-1',
+      }),
+    }))
+  })
+})

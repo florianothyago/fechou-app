@@ -124,7 +124,9 @@ function calcularAdicional(
   return {
     itemTipo: 'adicional',
     itemId: adicional.id,
-    reguaNome: beneficiarios.length > 0 ? (adicional.modoComissao === 'fixo' ? 'Valor Fixo' : reguaPrincipal.nome) : '',
+    reguaNome: beneficiarios.length > 0
+      ? (adicional.modoComissao === 'fixo' ? 'Valor Fixo' : (adicional.modoComissao === 'proprio' ? reguaPropria!.nome : reguaPrincipal.nome))
+      : '',
     valorItem,
     beneficiarios,
   };

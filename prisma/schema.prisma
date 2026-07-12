@@ -262,7 +262,7 @@ model ComissaoBeneficiario {
 model Ledger {
   id             String   @id @default(cuid())
   salonId        String   @map("salon_id")
-  agendamentoId  String   @map("agendamento_id")
+  agendamentoId  String?  @map("agendamento_id")
   tipoMovimento  String   @map("tipo_movimento")
   descricao      String
   valor          Float
@@ -270,7 +270,7 @@ model Ledger {
   createdAt      DateTime @default(now()) @map("created_at")
 
   salon        Salon         @relation(fields: [salonId], references: [id])
-  agendamento  Agendamento   @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
+  agendamento  Agendamento?  @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
   profissional Profissional? @relation("LedgerProf", fields: [profissionalId], references: [id])
 
   @@index([salonId])

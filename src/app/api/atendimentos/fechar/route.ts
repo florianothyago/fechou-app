@@ -1,6 +1,8 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
+import { fecharAtendimento as calcularComissoes } from '@/domain/comissao/ComissionEngine'
+import type { Adicional as DomainAdicional, ItemComanda, RegraComissao, ServicoPrincipal } from '@/domain/comissao/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,6 +12,16 @@ interface FecharRequest {
   reguaNome?: string
   valorCobrado?: number
   valorGorjeta?: number
+}
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+function totalPorTipo(item: { beneficiarios: Array<{ tipo: string; valor: number }> }, tipo: string): number {
+  return round2(item.beneficiarios
+    .filter(b => b.tipo === tipo)
+    .reduce((sum, b) => sum + b.valor, 0))
 }
 
 export async function POST(request: Request) {
@@ -22,6 +34,7 @@ export async function POST(request: Request) {
     }
 
     const salonId = getSalonId(request)
+    if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
 
     const agendamento = await db.agendamento.findFirst({
       where: { id: agendamentoId, salonId },
@@ -35,99 +48,140 @@ export async function POST(request: Request) {
     const profissionalId = profissional.id
     const isSublocada = profissional.tipoVinculo === 'sublocada' && profissional.aluguelMensal > 0
 
-    // Sublocada: 100% vai pra profissional, 0% pro salao
-    if (isSublocada) {
-      const valorTotalServicos = agendamento.servico.precoBase + (agendamento.adicionais?.reduce((sum, a) => sum + a.adicional.preco, 0) ?? 0)
-      const gorjeta = (valorGorjeta !== undefined && valorGorjeta !== null) ? Math.round(Number(valorGorjeta) * 100) / 100 : 0
-
-      await db.$transaction(async (tx) => {
-        await tx.agendamento.update({ where: { id: agendamentoId }, data: { status: 'finalizado' } })
-        await tx.pagamento.create({
-          data: { agendamentoId, formaPagamento, valorTotal: valorTotalServicos + gorjeta, valorServicos: valorTotalServicos, valorGorjeta: gorjeta, dataPagamento: new Date() },
-        })
-        await tx.ledger.create({
-          data: { salonId, agendamentoId, tipoMovimento: 'receita_sublocada', descricao: `Sublocada: ${profissional.nome} - ${agendamento.servico.nome} (100% profissional)`, valor: valorTotalServicos, profissionalId },
-        })
-      })
-
-      return NextResponse.json({
-        agendamentoId, status: 'finalizado', valorTotal: valorTotalServicos + gorjeta,
-        valorCheio: valorTotalServicos, descontoAplicado: 0, gorjeta, formaPagamento,
-        reguaUsada: 'sublocada',
-        comissao: { fatiaA: 0, fatiaB: 0, fatiaC: 0, totalProfissional: valorTotalServicos, lucroSalao: 0 },
-      })
-    }
-
-    // Comissionadas: busca regua
     const whereRegua = reguaNome ? { servicoId: agendamento.servicoId, nome: reguaNome } : { servicoId: agendamento.servicoId }
     const reguas = await db.reguaComissao.findMany({ where: whereRegua })
-    if (reguas.length === 0) return NextResponse.json({ erro: 'Nenhuma regua de comissao encontrada para este servico' }, { status: 400 })
+    if (!isSublocada && reguas.length === 0) return NextResponse.json({ erro: 'Nenhuma regua de comissao encontrada para este servico' }, { status: 400 })
     const regua = reguas[0]
 
     const valorCheioPrincipal = agendamento.servico.precoBase
     const valorPrincipal = (valorCobrado !== undefined && valorCobrado !== null && valorCobrado < valorCheioPrincipal)
-      ? Math.round(Number(valorCobrado) * 100) / 100 : valorCheioPrincipal
-    const descontoAplicado = Math.round((valorCheioPrincipal - valorPrincipal) * 100) / 100
+      ? round2(Number(valorCobrado)) : valorCheioPrincipal
+    const descontoAplicado = round2(valorCheioPrincipal - valorPrincipal)
 
-    const valorA = Math.round((valorPrincipal * regua.percentualA) / 100 * 100) / 100
-    const valorB = Math.round((valorPrincipal * regua.percentualB) / 100 * 100) / 100
-    const valorC = Math.round((valorPrincipal * regua.percentualC) / 100 * 100) / 100
+    const reguaDomain: RegraComissao = regua
+      ? { id: regua.id, nome: regua.nome, percentualA: regua.percentualA, percentualB: regua.percentualB, percentualC: regua.percentualC }
+      : { id: 'sublocada', nome: 'sublocada', percentualA: 0, percentualB: 0, percentualC: 0 }
 
-    let valorTotalAdicionais = 0
-    const comissoesAdicionais: Array<{ adicionalId: string; valorItem: number; valorA: number; valorB: number; valorC: number }> = []
+    const servicoDomain: ServicoPrincipal = {
+      id: agendamento.servico.id,
+      nome: agendamento.servico.nome,
+      precoBase: agendamento.servico.precoBase,
+      duracaoMinutos: agendamento.servico.duracaoMinutos,
+      reguas: regua ? [reguaDomain] : [],
+    }
+
+    const items: ItemComanda[] = [{
+      tipo: 'principal',
+      servico: servicoDomain,
+      reguaAplicada: reguaDomain,
+      executanteId: profissionalId,
+      fornecedorId: null,
+      valorFinal: valorPrincipal,
+      sublocada: isSublocada,
+    }]
 
     for (const agendAdic of agendamento.adicionais) {
       const adicional = agendAdic.adicional
-      const valorAdic = adicional.preco
-      valorTotalAdicionais += valorAdic
-      if (adicional.modoComissao === 'fixo') {
-        comissoesAdicionais.push({ adicionalId: adicional.id, valorItem: valorAdic, valorA: Math.round((valorAdic - adicional.valorFixo) * 100) / 100, valorB: 0, valorC: adicional.valorFixo })
-      } else if (adicional.modoComissao === 'herda') {
-        comissoesAdicionais.push({ adicionalId: adicional.id, valorItem: valorAdic, valorA: Math.round((valorAdic * regua.percentualA) / 100 * 100) / 100, valorB: Math.round((valorAdic * regua.percentualB) / 100 * 100) / 100, valorC: Math.round((valorAdic * regua.percentualC) / 100 * 100) / 100 })
-      } else {
-        const reguaAdic = await db.reguaComissaoAdicional.findFirst({ where: { adicionalId: adicional.id } })
-        comissoesAdicionais.push({ adicionalId: adicional.id, valorItem: valorAdic, valorA: Math.round((valorAdic * (reguaAdic?.percentualA ?? 100)) / 100 * 100) / 100, valorB: Math.round((valorAdic * (reguaAdic?.percentualB ?? 0)) / 100 * 100) / 100, valorC: Math.round((valorAdic * (reguaAdic?.percentualC ?? 0)) / 100 * 100) / 100 })
+      const reguasAdicional = !isSublocada && adicional.modoComissao === 'proprio'
+        ? await db.reguaComissaoAdicional.findMany({ where: { adicionalId: adicional.id }, orderBy: { nome: 'asc' } })
+        : []
+      const reguaPropria = reguasAdicional[0]
+
+      if (!isSublocada && adicional.modoComissao === 'proprio' && !reguaPropria) {
+        return NextResponse.json({ erro: `Adicional ${adicional.nome} nao possui regua de comissao propria` }, { status: 400 })
       }
+
+      const adicionalDomain: DomainAdicional = {
+        id: adicional.id,
+        nome: adicional.nome,
+        preco: adicional.preco,
+        duracaoMinutos: adicional.duracaoMinutos,
+        modoComissao: adicional.modoComissao as DomainAdicional['modoComissao'],
+        valorFixo: adicional.valorFixo,
+        reguas: reguasAdicional.map(r => ({
+          id: r.id,
+          nome: r.nome,
+          percentualA: r.percentualA,
+          percentualB: r.percentualB,
+          percentualC: r.percentualC,
+        })),
+      }
+
+      items.push({
+        tipo: 'adicional',
+        adicional: adicionalDomain,
+        reguaPrincipal: reguaDomain,
+        reguaPropria: reguaPropria ? {
+          id: reguaPropria.id,
+          nome: reguaPropria.nome,
+          percentualA: reguaPropria.percentualA,
+          percentualB: reguaPropria.percentualB,
+          percentualC: reguaPropria.percentualC,
+        } : null,
+        executanteId: agendAdic.profissionalId,
+        fornecedorId: agendAdic.fornecedorId,
+        sublocada: isSublocada,
+      })
     }
 
-    const valorTotal = valorPrincipal + valorTotalAdicionais
-    const gorjeta = (valorGorjeta !== undefined && valorGorjeta !== null) ? Math.round(Number(valorGorjeta) * 100) / 100 : 0
+    const resultadoComissao = calcularComissoes(items)
+    const valorTotal = resultadoComissao.totalFaturamento
+    const gorjeta = (valorGorjeta !== undefined && valorGorjeta !== null) ? round2(Number(valorGorjeta)) : 0
+    const comissaoPrincipal = resultadoComissao.comissoes.find(c => c.itemTipo === 'principal')
+    const fatiaA = comissaoPrincipal ? totalPorTipo(comissaoPrincipal, 'salao') : 0
+    const fatiaB = comissaoPrincipal ? totalPorTipo(comissaoPrincipal, 'produto') : 0
+    const fatiaC = comissaoPrincipal ? totalPorTipo(comissaoPrincipal, 'execucao') : 0
+    const totalComissaoProfissional = round2(Object.values(resultadoComissao.totalProfissionais).reduce((sum, valor) => sum + valor, 0))
 
     const resultado = await db.$transaction(async (tx) => {
       await tx.agendamento.update({ where: { id: agendamentoId }, data: { status: 'finalizado' } })
       await tx.pagamento.create({ data: { agendamentoId, formaPagamento, valorTotal: valorTotal + gorjeta, valorServicos: valorTotal, valorGorjeta: gorjeta, dataPagamento: new Date() } })
 
-      const comissaoPrincipal = await tx.comissao.create({ data: { agendamentoId, itemTipo: 'principal', itemId: agendamento.servicoId, reguaNome: regua.nome, valorItem: valorPrincipal } })
-      await tx.comissaoBeneficiario.createMany({ data: [
-        { comissaoId: comissaoPrincipal.id, tipo: 'salao', profissionalId: null, valor: valorA },
-        { comissaoId: comissaoPrincipal.id, tipo: 'produto', profissionalId, valor: valorB },
-        { comissaoId: comissaoPrincipal.id, tipo: 'execucao', profissionalId, valor: valorC },
-      ] })
+      if (!isSublocada) {
+        for (const comissao of resultadoComissao.comissoes) {
+          const comissaoCriada = await tx.comissao.create({
+            data: {
+              agendamentoId,
+              itemTipo: comissao.itemTipo,
+              itemId: comissao.itemId,
+              reguaNome: comissao.reguaNome,
+              valorItem: comissao.valorItem,
+            },
+          })
+          const beneficiarios = comissao.beneficiarios
+            .filter(b => b.valor > 0)
+            .map(b => ({
+              comissaoId: comissaoCriada.id,
+              tipo: b.tipo,
+              profissionalId: b.profissionalId,
+              valor: b.valor,
+            }))
+          if (beneficiarios.length > 0) {
+            await tx.comissaoBeneficiario.createMany({ data: beneficiarios })
+          }
+        }
 
-      for (const ca of comissoesAdicionais) {
-        const comissaoAdic = await tx.comissao.create({ data: { agendamentoId, itemTipo: 'adicional', itemId: ca.adicionalId, reguaNome: regua.nome, valorItem: ca.valorItem } })
-        await tx.comissaoBeneficiario.createMany({ data: [
-          { comissaoId: comissaoAdic.id, tipo: 'salao', profissionalId: null, valor: ca.valorA },
-          { comissaoId: comissaoAdic.id, tipo: 'produto', profissionalId, valor: ca.valorB },
-          { comissaoId: comissaoAdic.id, tipo: 'execucao', profissionalId, valor: ca.valorC },
-        ] })
+        for (const [profId, valor] of Object.entries(resultadoComissao.totalProfissionais)) {
+          if (valor > 0) {
+            await tx.saldoProfissional.upsert({
+              where: { profissionalId: profId },
+              create: { profissionalId: profId, salonId, saldoAPagar: valor },
+              update: { saldoAPagar: { increment: valor } },
+            })
+          }
+        }
       }
 
-      let totalComissaoProfissional = valorB + valorC
-      for (const ca of comissoesAdicionais) totalComissaoProfissional += ca.valorB + ca.valorC
-
-      if (totalComissaoProfissional > 0) {
-        await tx.saldoProfissional.upsert({
-          where: { profissionalId },
-          create: { profissionalId, salonId, saldoAPagar: totalComissaoProfissional },
-          update: { saldoAPagar: { increment: totalComissaoProfissional } },
-        })
+      await tx.ledger.create({ data: { salonId, agendamentoId, tipoMovimento: isSublocada ? 'receita_sublocada' : 'receita', descricao: `Receita: ${profissional.nome} - ${reguaDomain.nome}`, valor: valorTotal, profissionalId: isSublocada ? profissionalId : null } })
+      if (!isSublocada) {
+        for (const [profId, valor] of Object.entries(resultadoComissao.totalProfissionais)) {
+          if (valor > 0) {
+            await tx.ledger.create({ data: { salonId, agendamentoId, tipoMovimento: 'comissao_profissional', descricao: `Comissao profissional`, valor: -valor, profissionalId: profId } })
+          }
+        }
       }
 
-      await tx.ledger.create({ data: { salonId, agendamentoId, tipoMovimento: 'receita', descricao: `Receita: ${profissional.nome} - ${regua.nome}`, valor: valorTotal } })
-      await tx.ledger.create({ data: { salonId, agendamentoId, tipoMovimento: 'comissao_profissional', descricao: `Comissao: ${profissional.nome}`, valor: -totalComissaoProfissional, profissionalId } })
-
-      return { agendamentoId, status: 'finalizado', valorTotal: valorTotal + gorjeta, valorCheio: valorCheioPrincipal + valorTotalAdicionais, descontoAplicado, gorjeta, formaPagamento, reguaUsada: regua.nome, comissao: { fatiaA: valorA, fatiaB: valorB, fatiaC: valorC, totalProfissional: totalComissaoProfissional, lucroSalao: valorTotal - totalComissaoProfissional } }
+      return { agendamentoId, status: 'finalizado', valorTotal: valorTotal + gorjeta, valorCheio: valorCheioPrincipal + agendamento.adicionais.reduce((sum, item) => sum + item.adicional.preco, 0), descontoAplicado, gorjeta, formaPagamento, reguaUsada: reguaDomain.nome, comissao: { fatiaA, fatiaB, fatiaC, totalProfissional: totalComissaoProfissional, lucroSalao: resultadoComissao.totalSalao } }
     })
 
     return NextResponse.json(resultado)

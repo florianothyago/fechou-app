@@ -46,6 +46,8 @@ export default function FinanceiroPage() {
   const { userName } = useSession()
   const [loading, setLoading] = useState(true)
   const [pagandoId, setPagandoId] = useState<string | null>(null)
+  const [valoresParciais, setValoresParciais] = useState<Record<string, string>>({})
+  const [erroRepasse, setErroRepasse] = useState<string | null>(null)
   const [saldos, setSaldos] = useState<SaldoItem[]>([])
   const [totalGeral, setTotalGeral] = useState(0)
   const [historico, setHistorico] = useState<HistoricoItem[]>([])
@@ -85,18 +87,41 @@ export default function FinanceiroPage() {
 
   const handlePagar = async (item: SaldoItem) => {
     if (pagandoId) return
+
+    const valorInformado = Number(valoresParciais[item.profissionalId] ?? item.saldoAPagar)
+    if (!Number.isFinite(valorInformado) || valorInformado <= 0) {
+      setErroRepasse('Informe um valor válido para o repasse.')
+      return
+    }
+
+    if (valorInformado > item.saldoAPagar) {
+      setErroRepasse('Valor informado excede o saldo disponível.')
+      return
+    }
+
+    const valor = Number(valorInformado.toFixed(2))
+    setErroRepasse(null)
     setPagandoId(item.profissionalId)
     try {
       const res = await fetch('/api/saldos/pagar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profissionalId: item.profissionalId, valor: item.saldoAPagar }),
+        body: JSON.stringify({ profissionalId: item.profissionalId, valor }),
       })
       if (res.ok) {
+        const data = await res.json()
+        setValoresParciais(prev => ({
+          ...prev,
+          [item.profissionalId]: String(Math.max(0, Number(data.saldoRestante ?? item.saldoAPagar - valor) || 0)),
+        }))
         await fetchSaldos()
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setErroRepasse(data.erro || 'Não foi possível processar o repasse.')
       }
     } catch (err) {
       console.error('Erro ao pagar:', err)
+      setErroRepasse('Não foi possível processar o repasse.')
     } finally {
       setPagandoId(null)
     }
@@ -233,6 +258,7 @@ export default function FinanceiroPage() {
                   </CardTitle>
                 </div>
                 <p className={`text-xs ${textMuted}`}>Comissoes pendentes dos profissionais</p>
+                <p className={`text-[11px] ${textMuted}`}>Repasse parcial: ajuste o valor antes de pagar.</p>
               </CardHeader>
               <CardContent className="px-4 pb-4">
                 {saldos.length === 0 ? (
@@ -242,6 +268,11 @@ export default function FinanceiroPage() {
                   </div>
                 ) : (
                   <div className="space-y-0">
+                    {erroRepasse && (
+                      <div className={`mb-3 rounded-lg border px-3 py-2 text-sm ${isDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-red-900/40 bg-red-950/30 text-red-300'}`}>
+                        {erroRepasse}
+                      </div>
+                    )}
                     {saldos.map((item, idx) => (
                       <div key={item.profissionalId}>
                         <div className="flex items-center justify-between py-3">
@@ -257,7 +288,7 @@ export default function FinanceiroPage() {
                             </div>
                             <span className={`text-xs ${textMuted}`}>Saldo acumulado</span>
                           </div>
-                          <div className="flex items-center gap-3 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0">
                             <span
                               className={`text-sm font-semibold tabular-nums ${
                                 item.saldoAPagar > 0
@@ -268,19 +299,37 @@ export default function FinanceiroPage() {
                               {fmt(item.saldoAPagar)}
                             </span>
                             {item.saldoAPagar > 0 && (
-                              <Button
-                                size="sm"
-                                className={`h-7 px-3 text-xs font-medium text-white border-0 rounded-lg gap-1 ${
-                                  isDay ? 'bg-[#907AD6] hover:bg-[#7D6AC2]' : 'bg-[#907AD6] hover:bg-[#7D6AC2]'
-                                }`}
-                                disabled={pagandoId === item.profissionalId}
-                                onClick={() => handlePagar(item)}
-                              >
-                                {pagandoId === item.profissionalId ? (
-                                  <Loader2 className="h-3 w-3 animate-spin" />
-                                ) : null}
-                                Pagar
-                              </Button>
+                              <div className="flex items-center gap-2">
+                                <div className="flex flex-col items-end gap-1">
+                                  <label htmlFor={`valor-repasse-${item.profissionalId}`} className={`text-[10px] ${textMuted}`}>
+                                    Repasse parcial
+                                  </label>
+                                  <input
+                                    id={`valor-repasse-${item.profissionalId}`}
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    max={item.saldoAPagar}
+                                    value={valoresParciais[item.profissionalId] ?? item.saldoAPagar}
+                                    onChange={(e) => setValoresParciais(prev => ({ ...prev, [item.profissionalId]: e.target.value }))}
+                                    className={`h-8 w-24 rounded-md border px-2 text-sm ${isDay ? 'border-gray-200 bg-white' : 'border-white/10 bg-[#1F232B] text-white'}`}
+                                    aria-label="Valor do repasse"
+                                  />
+                                </div>
+                                <Button
+                                  size="sm"
+                                  className={`h-7 px-3 text-xs font-medium text-white border-0 rounded-lg gap-1 ${
+                                    isDay ? 'bg-[#907AD6] hover:bg-[#7D6AC2]' : 'bg-[#907AD6] hover:bg-[#7D6AC2]'
+                                  }`}
+                                  disabled={pagandoId === item.profissionalId}
+                                  onClick={() => handlePagar(item)}
+                                >
+                                  {pagandoId === item.profissionalId ? (
+                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                  ) : null}
+                                  Pagar
+                                </Button>
+                              </div>
                             )}
                           </div>
                         </div>

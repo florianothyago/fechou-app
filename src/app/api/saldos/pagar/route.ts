@@ -10,8 +10,9 @@ export async function POST(request: Request) {
     if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
     const body = await request.json()
     const { profissionalId, valor } = body
+    const valorInformado = Number(valor)
 
-    if (!profissionalId || !valor || valor <= 0) {
+    if (!profissionalId || Number.isNaN(valorInformado) || valorInformado <= 0) {
       return NextResponse.json(
         { erro: 'profissionalId e valor sao obrigatorios' },
         { status: 400 }
@@ -28,35 +29,37 @@ export async function POST(request: Request) {
       return NextResponse.json({ erro: 'Saldo nao encontrado' }, { status: 404 })
     }
 
-    if (valor > saldo.saldoAPagar) {
+    if (valorInformado > saldo.saldoAPagar) {
       return NextResponse.json(
         { erro: `Valor excede o saldo disponivel (${saldo.saldoAPagar.toFixed(2)})` },
         { status: 400 }
       )
     }
 
+    const valorRepasse = Number(Math.min(valorInformado, saldo.saldoAPagar).toFixed(2))
+
     // Transacao: atualiza saldo + registra ledger
     const resultado = await db.$transaction(async (tx) => {
       const novoSaldo = await tx.saldoProfissional.update({
         where: { profissionalId },
-        data: { saldoAPagar: { decrement: valor } },
+        data: { saldoAPagar: { decrement: valorRepasse } },
         include: { profissional: true },
       })
 
       await tx.ledger.create({
         data: {
           salonId: saldo.salonId,
-          agendamentoId: 'repasse-manual',
+          agendamentoId: null,
           tipoMovimento: 'pagamento_profissional',
-          descricao: `Repasse: ${saldo.profissional.nome} - R$ ${valor.toFixed(2)}`,
-          valor: -valor,
+          descricao: `Repasse: ${saldo.profissional.nome} - R$ ${valorRepasse.toFixed(2)}`,
+          valor: -valorRepasse,
           profissionalId,
         },
       })
 
       return {
         profissional: saldo.profissional.nome,
-        valorRepasse: valor,
+        valorRepasse: valorRepasse,
         saldoRestante: novoSaldo.saldoAPagar,
       }
     })

@@ -34,7 +34,7 @@ function makeAgendamento(overrides: Record<string, unknown> = {}) {
       id: SERVICO_ID,
       nome: 'Corte Feminino',
       precoBase: 80,
-      fornecedorId: null,
+      duracaoMinutos: 60,
     },
     adicionais: [],
     ...overrides,
@@ -44,7 +44,7 @@ function makeAgendamento(overrides: Record<string, unknown> = {}) {
 function makeRequest(body: Record<string, unknown>, headers: Record<string, string> = {}) {
   return new Request('http://localhost:3000/api/atendimentos/fechar', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', 'x-salon-id': SALON_ID, ...headers },
     body: JSON.stringify(body),
   })
 }
@@ -68,7 +68,7 @@ vi.mock('@/lib/db', () => ({
       findMany: (...args: unknown[]) => mockFindMany(...args),
     },
     reguaComissaoAdicional: {
-      findFirst: (...args: unknown[]) => mockFindFirst(...args),
+      findMany: (...args: unknown[]) => mockFindMany(...args),
     },
     pagamento: { create: (...args: unknown[]) => mockCreate(...args) },
     comissao: { create: (...args: unknown[]) => mockCreate(...args) },
@@ -147,7 +147,7 @@ describe('POST /api/atendimentos/fechar', () => {
 
   // ── Fluxo feliz: comissionada, preco cheio ──
 
-  it('200 — R$80, 20%A/20%B/60%C, pix → A=16, B=16, C=48', async () => {
+  it('200 — salao fornece: R$80, 20%A/20%B/60%C, pix → A absorve B, profissional recebe C', async () => {
     mockFindFirst.mockResolvedValue(makeAgendamento())
     mockUpdate.mockResolvedValue({})
     mockCreate.mockResolvedValue({ id: 'x' })
@@ -163,10 +163,17 @@ describe('POST /api/atendimentos/fechar', () => {
     const data = await res.json()
     expect(data.status).toBe('finalizado')
     expect(data.valorTotal).toBe(80)
-    expect(data.comissao.fatiaA).toBe(16)
-    expect(data.comissao.fatiaB).toBe(16)
+    expect(data.comissao.fatiaA).toBe(32)
+    expect(data.comissao.fatiaB).toBe(0)
     expect(data.comissao.fatiaC).toBe(48)
-    expect(data.comissao.totalProfissional).toBe(64) // B + C
+    expect(data.comissao.totalProfissional).toBe(48)
+    expect(data.comissao.lucroSalao).toBe(32)
+    expect(mockCreateMany).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.arrayContaining([
+        expect.objectContaining({ tipo: 'salao', profissionalId: null, valor: 32 }),
+        expect.objectContaining({ tipo: 'execucao', profissionalId: PROF_EXEC_ID, valor: 48 }),
+      ]),
+    }))
   })
 
   // ── Sublocada ──
@@ -193,8 +200,9 @@ describe('POST /api/atendimentos/fechar', () => {
     expect(data.valorTotal).toBe(80)
     expect(data.comissao.fatiaA).toBe(0)
     expect(data.comissao.fatiaC).toBe(0)
-    expect(data.comissao.totalProfissional).toBe(80)
+    expect(data.comissao.totalProfissional).toBe(0)
     expect(data.comissao.lucroSalao).toBe(0)
+    expect(mockUpsert).not.toHaveBeenCalled()
   })
 
   // ── Com adicional modo fixo ──
