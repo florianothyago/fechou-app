@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
+import { SignJWT } from 'jose'
 import {
   signToken,
   verifyToken,
@@ -61,6 +62,7 @@ describe('signToken / verifyToken', () => {
     userId: 'user-1',
     salonId: 'salon-1',
     email: 'gestora@teste.com',
+    role: 'gestor',
   }
 
   it('token valido para gestor (sem profissionalId)', async () => {
@@ -72,11 +74,12 @@ describe('signToken / verifyToken', () => {
     expect(decoded!.userId).toBe('user-1')
     expect(decoded!.salonId).toBe('salon-1')
     expect(decoded!.email).toBe('gestora@teste.com')
+    expect(decoded!.role).toBe('gestor')
     expect(decoded!.profissionalId).toBeNull()
   })
 
   it('token valido para profissional (com profissionalId)', async () => {
-    const payload: SessionPayload = { ...basePayload, profissionalId: 'prof-1' }
+    const payload: SessionPayload = { ...basePayload, role: 'profissional', profissionalId: 'prof-1' }
     const token = await signToken(payload)
     const decoded = await verifyToken(token)
 
@@ -108,6 +111,30 @@ describe('signToken / verifyToken', () => {
     // O signToken so inclui profissionalId se truthy
     const decoded = await verifyToken(token)
     expect(decoded!.profissionalId).toBeFalsy()
+  })
+
+  it('aceita token legado apenas quando o papel pode ser inferido com seguranca', async () => {
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fechou-development-only-secret')
+    const token = await new SignJWT({
+      userId: 'legacy-user', salonId: 'salon-1', email: 'legacy@example.com', profissionalId: 'prof-1',
+    }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(secret)
+
+    expect(await verifyToken(token)).toEqual(expect.objectContaining({
+      role: 'profissional', profissionalId: 'prof-1',
+    }))
+  })
+
+  it('rejeita role inconsistente e claims obrigatorios ausentes', async () => {
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fechou-development-only-secret')
+    const inconsistent = await new SignJWT({
+      userId: 'u1', salonId: 's1', email: 'u@example.com', role: 'gestor', profissionalId: 'prof-1',
+    }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(secret)
+    const missingSalon = await new SignJWT({
+      userId: 'u1', email: 'u@example.com', role: 'gestor',
+    }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(secret)
+
+    expect(await verifyToken(inconsistent)).toBeNull()
+    expect(await verifyToken(missingSalon)).toBeNull()
   })
 
   it('decodifica campo vazio como string vazia (fallback)', async () => {

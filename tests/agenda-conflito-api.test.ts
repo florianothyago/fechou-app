@@ -15,6 +15,9 @@ const mockServicoFindFirst = vi.fn()
 const mockClienteCreate = vi.fn()
 const mockAgendamentoFindMany = vi.fn()
 const mockTransaction = vi.fn()
+const mockTxAgendamentoFindMany = vi.fn()
+const mockTxAgendamentoCreate = vi.fn()
+const mockTxAgendamentoAdicionalCreate = vi.fn()
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -50,7 +53,7 @@ const agendamentoExistente = {
   id: 'ag-existente',
   salonId: 'salon-a',
   profissionalId: 'prof-1',
-  dataHora: new Date('2026-07-10T09:00:00'),
+  dataHora: new Date(Date.UTC(2026, 6, 10, 9, 0, 0)),
   status: 'agendado',
   servico: { duracaoMinutos: 60 },
   adicionais: [],
@@ -67,6 +70,21 @@ function makePostRequest(url: string, body: Record<string, unknown>, headers: Re
 describe('conflito de agenda nas APIs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockTransaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => callback({
+      agendamento: {
+        findMany: (...args: unknown[]) => mockTxAgendamentoFindMany(...args),
+        create: (...args: unknown[]) => mockTxAgendamentoCreate(...args),
+      },
+      agendamentoAdicional: {
+        create: (...args: unknown[]) => mockTxAgendamentoAdicionalCreate(...args),
+      },
+    }))
+    mockTxAgendamentoCreate.mockResolvedValue({
+      id: 'ag-criado',
+      cliente: { nome: 'Cliente Nova' },
+      profissional: { nome: 'Ana' },
+      servico: { nome: 'Corte', precoBase: 80 },
+    })
     mockSalonFindUnique.mockResolvedValue({
       id: 'salon-a',
       nome: 'Salao A',
@@ -86,7 +104,13 @@ describe('conflito de agenda nas APIs', () => {
       salonId: 'salon-a',
       nome: 'Cliente Nova',
     })
-    mockAgendamentoFindMany.mockResolvedValue([agendamentoExistente])
+    mockTxAgendamentoFindMany.mockResolvedValue([agendamentoExistente])
+    mockTxAgendamentoCreate.mockResolvedValue({
+      id: 'ag-criado',
+      cliente: { nome: 'Cliente Nova' },
+      profissional: { nome: 'Ana' },
+      servico: { nome: 'Corte', precoBase: 80 },
+    })
   })
 
   it('POST /api/agenda bloqueia quando agendamento existente começa antes e sobrepoe o novo horario', async () => {
@@ -103,7 +127,7 @@ describe('conflito de agenda nas APIs', () => {
 
     expect(res.status).toBe(409)
     expect((await res.json()).erro).toContain('Horario indisponivel')
-    expect(mockAgendamentoFindMany).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mockTxAgendamentoFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({
         salonId: 'salon-a',
         profissionalId: 'prof-1',
@@ -114,7 +138,7 @@ describe('conflito de agenda nas APIs', () => {
         adicionais: { include: { adicional: true } },
       }),
     }))
-    expect(mockTransaction).not.toHaveBeenCalled()
+    expect(mockTxAgendamentoCreate).not.toHaveBeenCalled()
   })
 
   it('POST /api/agendar/[slug] bloqueia quando agendamento existente começa antes e sobrepoe o novo horario', async () => {
@@ -133,7 +157,8 @@ describe('conflito de agenda nas APIs', () => {
 
     expect(res.status).toBe(409)
     expect((await res.json()).erro).toContain('Horario indisponivel')
-    expect(mockAgendamentoFindMany).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mockTransaction).toHaveBeenCalledWith(expect.any(Function), expect.objectContaining({ isolationLevel: 'Serializable' }))
+    expect(mockTxAgendamentoFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({
         salonId: 'salon-a',
         profissionalId: 'prof-1',
@@ -144,15 +169,21 @@ describe('conflito de agenda nas APIs', () => {
         adicionais: { include: { adicional: true } },
       }),
     }))
-    expect(mockTransaction).not.toHaveBeenCalled()
+    expect(mockTxAgendamentoCreate).not.toHaveBeenCalled()
   })
 
-  it('GET /api/agenda/disponibilidade filtra agendamentos pelo salonId da sessao', async () => {
+  it('GET /api/agenda/disponibilidade resolve o salonId pelo slug', async () => {
     mockAgendamentoFindMany.mockResolvedValue([])
+    mockSalonFindUnique.mockResolvedValue({
+      id: 'salon-a',
+      slug: 'salao-a',
+      horaAbertura: 480,
+      horaFechamento: 1200,
+    })
+    mockProfissionalFindFirst.mockResolvedValue({ id: 'prof-1' })
 
     const res = await DisponibilidadeGet(new Request(
-      'http://localhost:3000/api/agenda/disponibilidade?profissionalId=prof-1&data=2026-07-10&duracaoServico=60',
-      { headers: { 'x-salon-id': 'salon-a' } },
+      'http://localhost:3000/api/agenda/disponibilidade?slug=salao-a&profissionalId=prof-1&data=2026-07-10&duracaoServico=60',
     ))
 
     expect(res.status).toBe(200)

@@ -82,7 +82,9 @@ export default function FinanceiroPage() {
   }, [filtroAtivo])
 
   useEffect(() => {
-    Promise.all([fetchSaldos(), fetchHistorico()]).finally(() => setLoading(false))
+    queueMicrotask(() => {
+      Promise.all([fetchSaldos(), fetchHistorico()]).finally(() => setLoading(false))
+    })
   }, [fetchSaldos, fetchHistorico])
 
   const handlePagar = async (item: SaldoItem) => {

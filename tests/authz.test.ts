@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { isAllowed, requiredAccess } from '@/lib/authz'
+
+describe('authorization boundaries', () => {
+  it('mantem somente os contratos publicos conhecidos e por metodo', () => {
+    expect(requiredAccess('/salao-da-maria/agendar', 'GET')).toBe('public')
+    expect(requiredAccess('/api/agendar/salao-da-maria', 'POST')).toBe('public')
+    expect(requiredAccess('/api/agenda/publica', 'GET')).toBe('public')
+    expect(requiredAccess('/api/agenda/disponibilidade', 'GET')).toBe('public')
+    expect(requiredAccess('/api/agenda/disponibilidade', 'POST')).toBe('deny')
+    expect(requiredAccess('/api/auth/me', 'GET')).toBe('authenticated')
+  })
+
+  it('profissional fica restrito ao namespace profissional e auth compartilhada', () => {
+    expect(isAllowed('/profissional/agendamentos', 'GET', 'profissional')).toBe(true)
+    expect(isAllowed('/api/profissional/agenda', 'GET', 'profissional')).toBe(true)
+    expect(isAllowed('/api/auth/me', 'GET', 'profissional')).toBe(true)
+    expect(isAllowed('/api/agenda', 'GET', 'profissional')).toBe(false)
+    expect(isAllowed('/clientes', 'GET', 'profissional')).toBe(false)
+  })
+
+  it('gestor acessa rotas gerenciais, mas nao rotas profissionais', () => {
+    expect(isAllowed('/agenda', 'GET', 'gestor')).toBe(true)
+    expect(isAllowed('/api/agenda', 'POST', 'gestor')).toBe(true)
+    expect(isAllowed('/api/profissional/agenda', 'GET', 'gestor')).toBe(false)
+    expect(isAllowed('/profissional', 'GET', 'gestor')).toBe(false)
+  })
+
+  it('nega rotas, subrotas e metodos desconhecidos por padrao', () => {
+    expect(requiredAccess('/api/debug', 'GET')).toBe('deny')
+    expect(requiredAccess('/api/agenda/inventada', 'GET')).toBe('deny')
+    expect(requiredAccess('/relatorio-secreto', 'GET')).toBe('deny')
+    expect(requiredAccess('/api/clientes', 'DELETE')).toBe('deny')
+  })
+})

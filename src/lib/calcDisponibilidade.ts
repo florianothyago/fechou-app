@@ -3,6 +3,8 @@
 // ============================================================
 // Slots de 30min, conflito = sobreposição [a,b) ∩ [c,d)
 
+import { minutosDoDia } from '@/lib/agenda-time'
+
 export interface Slot {
   hora: string        // "09:00"
   minutos: number     // 540
@@ -97,7 +99,7 @@ export function verificarConflito(
     if (ignorarAgendamentoId && agend.id === ignorarAgendamentoId) continue
 
     const dt = new Date(agend.dataHora)
-    const inicioExistente = dt.getUTCHours() * 60 + dt.getUTCMinutes()
+    const inicioExistente = minutosDoDia(dt)
     const fimExistente = calcularFimMinutos(inicioExistente, agend.duracaoMinutos)
 
     if (temSobreposicao(inicioMinutos, fimNovo, inicioExistente, fimExistente)) {

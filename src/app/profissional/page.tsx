@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { Calendar, Clock, DollarSign, ChevronRight, Loader2, CalendarX, User, Briefcase } from 'lucide-react'
+import { Calendar, Clock, DollarSign, ChevronRight, User, Briefcase } from 'lucide-react'
 import Link from 'next/link'
 import { ProfissionalNav } from '@/components/profissional-nav'
+import { PortalState, StatusBadge, formatarMoeda } from '@/components/profissional/portal-ui'
 
 interface AgendamentoItem {
   id: string
@@ -28,6 +29,7 @@ export default function ProfissionalPage() {
   const [data, setData] = useState<ProfissionalData | null>(null)
   const [agendamentos, setAgendamentos] = useState<AgendamentoItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [dataSelecionada, setDataSelecionada] = useState(() => {
     const h = new Date()
     return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`
@@ -36,26 +38,28 @@ export default function ProfissionalPage() {
   const fetchMe = useCallback(async () => {
     try {
       const res = await fetch('/api/profissional/me')
-      if (res.ok) setData(await res.json())
-    } catch (err) {
-      console.error('Erro ao buscar dados do profissional:', err)
-    }
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.erro || 'Falha ao carregar os dados')
+      setData(json)
+    } catch (err) { throw err }
   }, [])
 
   const fetchAgenda = useCallback(async (dataStr: string) => {
     try {
       const res = await fetch(`/api/profissional/agenda?data=${dataStr}`)
-      if (res.ok) {
-        const json = await res.json()
-        setAgendamentos(json.agendamentos || [])
-      }
-    } catch (err) {
-      console.error('Erro ao buscar agenda:', err)
-    }
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.erro || 'Falha ao carregar a agenda')
+      setAgendamentos(json.agendamentos || [])
+    } catch (err) { throw err }
   }, [])
 
   useEffect(() => {
-    Promise.all([fetchMe(), fetchAgenda(dataSelecionada)]).finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a data selecionada inicia uma nova consulta
+    setLoading(true)
+    setError('')
+    Promise.all([fetchMe(), fetchAgenda(dataSelecionada)])
+      .catch(err => setError(err instanceof Error ? err.message : 'Nao foi possivel carregar o portal'))
+      .finally(() => setLoading(false))
   }, [fetchMe, fetchAgenda, dataSelecionada])
 
   const formatDate = (d: string) => {
@@ -65,33 +69,20 @@ export default function ProfissionalPage() {
     })
   }
 
-  const statusBadge = (status: string) => {
-    const map: Record<string, { bg: string; text: string; label: string }> = {
-      agendado: { bg: 'bg-blue-50', text: 'text-blue-600', label: 'Agendado' },
-      confirmado: { bg: 'bg-green-50', text: 'text-green-600', label: 'Confirmado' },
-      em_andamento: { bg: 'bg-yellow-50', text: 'text-yellow-600', label: 'Em andamento' },
-      finalizado: { bg: 'bg-gray-50', text: 'text-gray-500', label: 'Finalizado' },
-      cancelado: { bg: 'bg-red-50', text: 'text-red-500', label: 'Cancelado' },
-      no_show: { bg: 'bg-orange-50', text: 'text-orange-500', label: 'No-show' },
-    }
-    const s = map[status] || { bg: 'bg-gray-50', text: 'text-gray-500', label: status }
-    return <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.bg} ${s.text}`}>{s.label}</span>
-  }
-
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 text-[#F28482] animate-spin" />
-      </div>
-    )
+    return <main className="min-h-screen bg-[#FAF9F6]"><PortalState kind="loading" title="Carregando portal" /></main>
+  }
+  if (error || !data) {
+    return <main className="min-h-screen bg-[#FAF9F6]"><PortalState kind="error" description={error} onRetry={() => window.location.reload()} /></main>
   }
 
   const nomeProfissional = data?.profissional.nome || 'Profissional'
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-24">
+    <main className="min-h-screen bg-[#FAF9F6] pb-[calc(5rem+env(safe-area-inset-bottom))]">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-5 pt-12 pb-4">
+      <div className="border-b border-gray-100 bg-white px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
+        <div className="mx-auto max-w-5xl">
         <p className="text-xs text-gray-400 font-medium">{data?.salao.nome || 'Salao'}</p>
         <h1 className="text-xl font-bold text-gray-900 mt-0.5">
           Ola, <span className="text-[#F28482]">{nomeProfissional}</span>
@@ -99,10 +90,11 @@ export default function ProfissionalPage() {
         <p className="text-xs text-gray-400 mt-0.5">
           {data?.profissional.tipoVinculo === 'sublocada' ? 'Profissional sublocada' : 'Profissional comissionada'}
         </p>
+        </div>
       </div>
 
       {/* Stats */}
-      <div className="px-4 mt-4 grid grid-cols-3 gap-3">
+      <div className="mx-auto mt-4 grid max-w-5xl grid-cols-3 gap-2 px-3 sm:gap-3 sm:px-6">
         <div className="bg-white rounded-2xl p-3 text-center border border-gray-100">
           <Calendar className="h-4 w-4 text-[#F28482] mx-auto mb-1" />
           <p className="text-lg font-bold text-gray-900">{data?.resumo.agendamentosHoje || 0}</p>
@@ -123,32 +115,24 @@ export default function ProfissionalPage() {
       </div>
 
       {/* Seletor de data */}
-      <div className="px-4 mt-5">
+      <div className="mx-auto mt-5 max-w-5xl px-3 sm:px-6">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-bold text-gray-900">Agenda</h2>
           <input
             type="date"
             value={dataSelecionada}
             onChange={e => setDataSelecionada(e.target.value)}
-            className="text-xs text-gray-500 bg-white border border-gray-200 rounded-lg px-2 py-1.5"
+            aria-label="Data da agenda"
+            className="min-h-11 max-w-[10.5rem] rounded-md border border-gray-200 bg-white px-2 text-xs text-gray-600"
           />
         </div>
         <p className="text-xs text-gray-400 mb-3 capitalize">{formatDate(dataSelecionada)}</p>
       </div>
 
       {/* Lista de agendamentos */}
-      <div className="px-4 space-y-2.5">
+      <div className="mx-auto grid max-w-5xl gap-3 px-3 sm:px-6 md:grid-cols-2">
         {agendamentos.length === 0 ? (
-          /* Estado vazio */
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
-              <CalendarX className="h-8 w-8 text-gray-300" />
-            </div>
-            <p className="text-sm font-semibold text-gray-500">Nenhum agendamento</p>
-            <p className="text-xs text-gray-400 mt-1 max-w-[200px]">
-              Voce nao tem agendamentos neste dia
-            </p>
-          </div>
+          <div className="md:col-span-2"><PortalState kind="empty" title="Nenhum agendamento" description="Voce nao tem agendamentos neste dia." /></div>
         ) : (
           agendamentos.map(item => (
             <div
@@ -168,9 +152,9 @@ export default function ProfissionalPage() {
                 )}
               </div>
               <div className="flex flex-col items-end gap-1.5 shrink-0">
-                {statusBadge(item.status)}
+                <StatusBadge status={item.status} />
                 <p className="text-xs font-semibold text-gray-600">
-                  R$ {item.preco.toFixed(2)}
+                  {formatarMoeda(item.preco)}
                 </p>
               </div>
             </div>
@@ -180,7 +164,7 @@ export default function ProfissionalPage() {
 
       {/* Links rapidos */}
       {data && (
-        <div className="px-4 mt-6 space-y-2">
+        <div className="mx-auto mt-6 max-w-5xl space-y-2 px-3 sm:px-6">
           <Link
             href="/profissional/servicos"
             className="flex items-center justify-between bg-white rounded-2xl p-4 border border-gray-100 hover:bg-gray-50 transition-colors"
@@ -214,7 +198,7 @@ export default function ProfissionalPage() {
         </div>
       )}
 
-      <ProfissionalNav userName={nomeProfissional} />
-    </div>
+      <ProfissionalNav />
+    </main>
   )
 }

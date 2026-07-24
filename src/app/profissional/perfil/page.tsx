@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Loader2, User, Building2, Link as LinkIcon, CreditCard } from 'lucide-react'
+import { User, Building2, Link as LinkIcon, CreditCard } from 'lucide-react'
 import { ProfissionalNav } from '@/components/profissional-nav'
+import { formatarMoeda, PortalState } from '@/components/profissional/portal-ui'
 
 interface PerfilData {
   profissional: {
@@ -25,13 +26,20 @@ interface PerfilData {
 export default function ProfissionalPerfilPage() {
   const [data, setData] = useState<PerfilData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true)
+    setError('')
     fetch('/api/profissional/me')
-      .then(r => r.ok ? r.json() : null)
+      .then(async r => { const json = await r.json(); if (!r.ok) throw new Error(json.erro || 'Falha ao carregar perfil'); return json })
       .then(setData)
-      .catch(() => {})
+      .catch(err => setError(err instanceof Error ? err.message : 'Falha ao carregar perfil'))
       .finally(() => setLoading(false))
+  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregamento inicial do perfil
+    load()
   }, [])
 
   const formatHora = (minutos: number) => {
@@ -41,29 +49,25 @@ export default function ProfissionalPerfilPage() {
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 text-[#F28482] animate-spin" />
-      </div>
-    )
+    return <main className="min-h-screen bg-[#FAF9F6]"><PortalState kind="loading" title="Carregando perfil" /></main>
   }
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
-        <p className="text-sm text-gray-500">Erro ao carregar perfil</p>
-      </div>
+      <main className="min-h-screen bg-[#FAF9F6]"><PortalState kind="error" description={error} onRetry={load} /></main>
     )
   }
 
   const { profissional, salao, resumo } = data
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-24">
+    <main className="min-h-screen bg-[#FAF9F6] pb-[calc(5rem+env(safe-area-inset-bottom))]">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-5 pt-12 pb-4">
+      <div className="border-b border-gray-100 bg-white px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
+        <div className="mx-auto max-w-5xl">
         <h1 className="text-xl font-bold text-gray-900">Meu Perfil</h1>
         <p className="text-xs text-gray-400 mt-0.5">Dados da sua conta</p>
+        </div>
       </div>
 
       {/* Avatar + Nome */}
@@ -80,7 +84,7 @@ export default function ProfissionalPerfilPage() {
       </div>
 
       {/* Cards de informacao */}
-      <div className="px-4 mt-6 space-y-3">
+      <div className="mx-auto mt-6 grid max-w-5xl gap-3 px-3 sm:px-6 md:grid-cols-2">
         {/* Salao */}
         <div className="bg-white rounded-2xl p-4 border border-gray-100">
           <div className="flex items-center gap-3">
@@ -137,7 +141,7 @@ export default function ProfissionalPerfilPage() {
             {profissional.tipoVinculo === 'sublocada' && (
               <div className="text-right">
                 <p className="text-xs text-gray-400">Aluguel mensal</p>
-                <p className="text-sm font-bold text-gray-900">R$ {profissional.aluguelMensal.toFixed(2)}</p>
+                <p className="text-sm font-bold text-gray-900">{formatarMoeda(profissional.aluguelMensal)}</p>
               </div>
             )}
           </div>
@@ -166,6 +170,6 @@ export default function ProfissionalPerfilPage() {
       </div>
 
       <ProfissionalNav />
-    </div>
+    </main>
   )
 }

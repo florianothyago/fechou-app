@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
+import { formatDataAgendamento, parseLocalDateOnly } from '@/lib/agenda-time'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,21 +16,21 @@ export async function GET(request: Request) {
   const fimStr = searchParams.get('fim')
   if (!inicioStr || !fimStr) return NextResponse.json({ erro: 'inicio e fim obrigatorios' }, { status: 400 })
 
-  const [ai, mi, di] = inicioStr.split('-').map(Number)
-  const [af, mf, df] = fimStr.split('-').map(Number)
-  const inicio = new Date(ai, mi - 1, di, 0, 0, 0, 0)
-  const fim = new Date(af, mf - 1, df, 23, 59, 59, 999)
+  const inicio = parseLocalDateOnly(inicioStr)
+  const fimInicio = parseLocalDateOnly(fimStr)
+  const fim = new Date(fimInicio.getTime() + 24 * 60 * 60 * 1000)
+  const mesConsultado = inicioStr.slice(5, 7)
 
   const agendamentos = await db.agendamento.findMany({
-    where: { salonId, dataHora: { gte: inicio, lte: fim } },
+    where: { salonId, dataHora: { gte: inicio, lt: fim } },
     select: { dataHora: true },
   })
 
   const dias = new Set<number>()
   for (const a of agendamentos) {
-    const d = new Date(a.dataHora)
-    if (d.getMonth() + 1 === mi) {
-      dias.add(d.getDate())
+    const data = formatDataAgendamento(new Date(a.dataHora))
+    if (data.slice(5, 7) === mesConsultado) {
+      dias.add(Number(data.slice(8, 10)))
     }
   }
 

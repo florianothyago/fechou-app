@@ -47,7 +47,7 @@ export default function ClientesPage() {
   }, [])
 
   useEffect(() => {
-    fetchClientes()
+    queueMicrotask(() => void fetchClientes())
   }, [fetchClientes])
 
   const mostrarSucesso = (msg: string) => {

@@ -102,13 +102,15 @@ export default function AgendarPublico() {
     }, 0)
     const duracao = servico.duracaoMinutos + upsellMin
 
-    setHoraSel('')
-    setSlotsDisponiveis([])
-    fetch(`/api/agenda/disponibilidade?profissionalId=${profissionalId}&data=${dataSelStr}&duracaoServico=${duracao}`)
+    const query = new URLSearchParams({ slug, profissionalId, data: dataSelStr, duracaoServico: String(duracao) })
+    fetch(`/api/agenda/disponibilidade?${query}`)
       .then(r => r.ok ? r.json() : { slots: [] })
-      .then(data => setSlotsDisponiveis(data.slots ?? []))
+      .then(data => {
+        setHoraSel('')
+        setSlotsDisponiveis(data.slots ?? [])
+      })
       .catch(() => setSlotsDisponiveis([]))
-  }, [step, profissionalId, servicoId, dataSelStr, upsellIds, salon])
+  }, [step, profissionalId, servicoId, dataSelStr, upsellIds, salon, slug])
 
   const servicoSel = salon?.servicos.find(s => s.id === servicoId)
   const upsellTotal = useMemo(() => {
@@ -140,7 +142,7 @@ export default function AgendarPublico() {
     setCriando(true)
     setErroMsg('')
     try {
-      const dataHora = new Date(`${dataSelStr}T${horaSel}:00`).toISOString()
+      const dataHora = `${dataSelStr}T${horaSel}:00`
       const res = await fetch(`/api/agendar/${slug}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

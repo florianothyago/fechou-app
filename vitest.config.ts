@@ -7,31 +7,34 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  test: [
-    {
-      name: 'node',
-      globals: true,
-      environment: 'node',
-      include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
-      coverage: {
-        provider: 'v8',
-        reporter: ['text', 'json', 'html'],
-        include: ['src/lib/**/*.ts', 'src/app/api/**/*.ts'],
-      },
+  test: {
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html'],
+      include: ['src/lib/**/*.ts', 'src/app/api/**/*.ts', 'src/components/**/*.tsx'],
     },
-    {
-      name: 'jsdom',
-      globals: true,
-      environment: 'jsdom',
-      environmentOptions: {
-        jsdom: { resources: 'usable' },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          globals: true,
+          environment: 'node',
+          include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
+        },
       },
-      include: ['tests/**/*.test.tsx'],
-      coverage: {
-        provider: 'v8',
-        reporter: ['text', 'json', 'html'],
-        include: ['src/components/**/*.tsx'],
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          globals: true,
+          environment: 'jsdom',
+          environmentOptions: {
+            jsdom: { resources: 'usable' },
+          },
+          include: ['tests/**/*.test.tsx'],
+        },
       },
-    },
-  ],
+    ],
+  },
 })

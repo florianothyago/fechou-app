@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
 import { gerarSlots } from '@/lib/calcDisponibilidade'
+import { formatDataAgendamento, formatHoraAgendamento, minutosDoDia, parseLocalDateOnly } from '@/lib/agenda-time'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,10 +13,11 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url)
   const dataParam = searchParams.get('data')
-  const data = dataParam ? new Date(dataParam + 'T00:00:00') : new Date()
-  data.setHours(0, 0, 0, 0)
+  const data = dataParam
+    ? parseLocalDateOnly(dataParam)
+    : parseLocalDateOnly(new Date().toISOString().slice(0, 10))
   const amanha = new Date(data)
-  amanha.setDate(amanha.getDate() + 1)
+  amanha.setUTCDate(amanha.getUTCDate() + 1)
 
   const salon = await db.salon.findUnique({ where: { id: salonId } })
   if (!salon) return NextResponse.json({ erro: 'Salao nao encontrado' }, { status: 404 })
@@ -48,7 +50,7 @@ export async function GET(request: Request) {
       .map(a => {
         const dt = new Date(a.dataHora)
         const durAdic = a.adicionais.reduce((s: number, ad: any) => s + ad.adicional.duracaoMinutos, 0)
-        const inicioMin = dt.getHours() * 60 + dt.getMinutes()
+        const inicioMin = minutosDoDia(dt)
         return {
           id: a.id,
           slotInicio: inicioMin,
@@ -59,7 +61,7 @@ export async function GET(request: Request) {
           status: a.status,
           preco: a.servico.precoBase + a.adicionais.reduce((s: number, ad: any) => s + ad.adicional.preco, 0),
           duracaoMinutos: a.servico.duracaoMinutos + durAdic,
-          hora: dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          hora: formatHoraAgendamento(dt),
         }
       })
 
@@ -75,12 +77,13 @@ export async function GET(request: Request) {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    timeZone: 'UTC',
   })
 
   return NextResponse.json({
     salon: salon.nome,
     data: dataExtenso,
-    dataISO: data.toISOString().split('T')[0],
+    dataISO: formatDataAgendamento(data),
     slots,
     horaAbertura,
     horaFechamento,

@@ -194,7 +194,7 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => {
-    fetchData()
+    queueMicrotask(() => void fetchData())
     // Verifica onboarding
     fetch('/api/onboarding/status')
       .then(r => r.json())
@@ -568,7 +568,7 @@ export default function Dashboard() {
             </DialogTitle>
             <DialogDescription className={isDay ? 'text-gray-500' : 'text-gray-400'}>
               {itemFechando?.cliente} &middot; {itemFechando?.servico}
-              {itemFechando?.adicionais.length > 0 && ` + ${itemFechando.adicionais.join(', ')}`}
+              {(itemFechando?.adicionais?.length ?? 0) > 0 && ` + ${itemFechando?.adicionais?.join(', ')}`}
             </DialogDescription>
           </DialogHeader>
 

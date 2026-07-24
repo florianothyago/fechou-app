@@ -1,0 +1,52 @@
+export type Role = 'gestor' | 'profissional'
+
+export type Access = 'public' | 'authenticated' | Role | 'deny'
+
+type Rule = {
+  methods: readonly string[]
+  path: RegExp
+  access: Exclude<Access, 'deny'>
+}
+
+const RULES: readonly Rule[] = [
+  { methods: ['GET', 'HEAD'], path: /^\/login$/, access: 'public' },
+  { methods: ['GET', 'HEAD'], path: /^\/[a-z0-9-]+\/agendar$/, access: 'public' },
+  { methods: ['POST'], path: /^\/api\/auth\/(?:login|register)$/, access: 'public' },
+  { methods: ['GET', 'POST'], path: /^\/api\/agendar\/[a-z0-9-]+$/, access: 'public' },
+  { methods: ['GET'], path: /^\/api\/agenda\/publica$/, access: 'public' },
+  { methods: ['GET'], path: /^\/api\/agenda\/disponibilidade$/, access: 'public' },
+
+  { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
+  { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
+
+  { methods: ['GET', 'HEAD'], path: /^\/(?:profissional)(?:\/.*)?$/, access: 'profissional' },
+  { methods: ['GET'], path: /^\/api\/profissional\/(?:agenda|me|servicos)$/, access: 'profissional' },
+
+  { methods: ['GET', 'HEAD'], path: /^\/$/, access: 'gestor' },
+  { methods: ['GET', 'HEAD'], path: /^\/(?:agenda|cadastros|clientes|configuracoes|dashboard|financeiro|onboarding)(?:\/.*)?$/, access: 'gestor' },
+  { methods: ['GET'], path: /^\/api\/(?:adicionais|agenda-grid|clientes|configuracoes|historico|onboarding\/status|profissionais|reguas|resumo|saldos|servicos)$/, access: 'gestor' },
+  { methods: ['POST'], path: /^\/api\/(?:adicionais|clientes|profissionais|reguas|servicos)$/, access: 'gestor' },
+  { methods: ['PUT', 'DELETE'], path: /^\/api\/(?:adicionais|profissionais|reguas|servicos)$/, access: 'gestor' },
+  { methods: ['GET', 'POST'], path: /^\/api\/agenda$/, access: 'gestor' },
+  { methods: ['GET'], path: /^\/api\/agenda\/(?:dia|mes)$/, access: 'gestor' },
+  { methods: ['PUT'], path: /^\/api\/agenda\/(?:cancelar|no-show|reagendar)$/, access: 'gestor' },
+  { methods: ['POST'], path: /^\/api\/(?:atendimentos\/fechar|profissionais\/criar-acesso|saldos\/pagar|servicos\/upsell)$/, access: 'gestor' },
+  { methods: ['DELETE'], path: /^\/api\/servicos\/upsell$/, access: 'gestor' },
+  { methods: ['GET'], path: /^\/api\/clientes\/[^/]+\/historico$/, access: 'gestor' },
+  { methods: ['GET'], path: /^\/api\/servicos\/[^/]+\/reguas$/, access: 'gestor' },
+]
+
+export function requiredAccess(pathname: string, method: string): Access {
+  const normalizedMethod = method.toUpperCase()
+  const matches = RULES.filter((rule) => rule.path.test(pathname) && rule.methods.includes(normalizedMethod))
+  if (matches.some((rule) => rule.access === 'public')) return 'public'
+  if (matches.some((rule) => rule.access === 'authenticated')) return 'authenticated'
+  if (matches.some((rule) => rule.access === 'gestor')) return 'gestor'
+  if (matches.some((rule) => rule.access === 'profissional')) return 'profissional'
+  return 'deny'
+}
+
+export function isAllowed(pathname: string, method: string, role: Role): boolean {
+  const access = requiredAccess(pathname, method)
+  return access === 'authenticated' || access === role
+}

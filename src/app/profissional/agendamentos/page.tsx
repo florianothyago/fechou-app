@@ -1,149 +1,90 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import { ChevronLeft, ChevronRight, Loader2, Briefcase } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { ProfissionalNav } from '@/components/profissional-nav'
+import { AgendamentoProfissional, formatarMoeda, PortalState, StatusBadge } from '@/components/profissional/portal-ui'
 
-interface AgendamentoItem {
-  id: string
-  horario: string
-  data: string
-  cliente: string
-  clienteTelefone: string
-  servico: string
-  servicoId: string
-  preco: number
-  status: string
-  adicionais: { id: string; nome: string; preco: number }[]
+const civilHoje = () => new Date().toISOString().slice(0, 10)
+const deslocarDias = (data: string, dias: number) => {
+  const date = new Date(`${data}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + dias)
+  return date.toISOString().slice(0, 10)
 }
 
 export default function ProfissionalAgendamentosPage() {
-  const [agendamentos, setAgendamentos] = useState<AgendamentoItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [offset, setOffset] = useState(0)
-  const [dataInicio, setDataInicio] = useState(() => {
-    const d = new Date()
-    d.setDate(d.getDate() - 30)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  })
+  const [agendamentos, setAgendamentos] = useState<AgendamentoProfissional[]>([])
+  const [inicio, setInicio] = useState(() => deslocarDias(civilHoje(), -29))
+  const [fim, setFim] = useState(civilHoje)
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [erro, setErro] = useState('')
 
   const fetchAgenda = useCallback(async () => {
-    setLoading(true)
+    if (!inicio || !fim || inicio > fim) {
+      setErro('A data final deve ser igual ou posterior a data inicial.')
+      setState('error')
+      return
+    }
+    setState('loading')
     try {
-      const res = await fetch(`/api/profissional/agenda?data=${dataInicio}`)
-      if (res.ok) {
-        const json = await res.json()
-        setAgendamentos(json.agendamentos || [])
-      }
-    } catch (err) {
-      console.error('Erro:', err)
-    } finally {
-      setLoading(false)
+      const res = await fetch(`/api/profissional/agenda?inicio=${inicio}&fim=${fim}`)
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.erro || 'Falha ao carregar o historico')
+      setAgendamentos(json.agendamentos || [])
+      setState('ready')
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : 'Falha ao carregar o historico')
+      setState('error')
     }
-  }, [dataInicio])
+  }, [inicio, fim])
 
-  useEffect(() => { fetchAgenda() }, [fetchAgenda])
-
-  const statusBadge = (status: string) => {
-    const map: Record<string, { bg: string; text: string; label: string }> = {
-      agendado: { bg: 'bg-blue-50', text: 'text-blue-600', label: 'Agendado' },
-      confirmado: { bg: 'bg-green-50', text: 'text-green-600', label: 'Confirmado' },
-      em_andamento: { bg: 'bg-yellow-50', text: 'text-yellow-600', label: 'Em andamento' },
-      finalizado: { bg: 'bg-gray-100', text: 'text-gray-500', label: 'Finalizado' },
-      cancelado: { bg: 'bg-red-50', text: 'text-red-500', label: 'Cancelado' },
-      no_show: { bg: 'bg-orange-50', text: 'text-orange-500', label: 'No-show' },
-    }
-    const s = map[status] || { bg: 'bg-gray-50', text: 'text-gray-500', label: status }
-    return <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.bg} ${s.text}`}>{s.label}</span>
-  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- filtros devem recarregar a consulta
+    void fetchAgenda()
+  }, [fetchAgenda])
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-24">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-5 pt-12 pb-4">
-        <h1 className="text-xl font-bold text-gray-900">Meus Agendamentos</h1>
-        <p className="text-xs text-gray-400 mt-0.5">Historico completo de atendimentos</p>
-      </div>
+    <main className="min-h-screen bg-[#FAF9F6] pb-[calc(5rem+env(safe-area-inset-bottom))] text-gray-900">
+      <header className="border-b border-gray-200 bg-white px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <h1 className="text-xl font-bold">Historico</h1>
+          <p className="mt-1 text-sm text-gray-500">Atendimentos no periodo selecionado</p>
+        </div>
+      </header>
 
-      {/* Data picker */}
-      <div className="px-4 mt-4 flex items-center gap-3">
-        <button
-          onClick={() => {
-            const d = new Date(dataInicio)
-            d.setDate(d.getDate() - 7)
-            setDataInicio(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
-          }}
-          className="p-2 rounded-xl bg-white border border-gray-200"
-        >
-          <ChevronLeft className="h-4 w-4 text-gray-500" />
-        </button>
-        <input
-          type="date"
-          value={dataInicio}
-          onChange={e => setDataInicio(e.target.value)}
-          className="flex-1 text-sm text-gray-700 bg-white border border-gray-200 rounded-xl px-3 py-2 text-center"
-        />
-        <button
-          onClick={() => {
-            const d = new Date(dataInicio)
-            d.setDate(d.getDate() + 7)
-            setDataInicio(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
-          }}
-          className="p-2 rounded-xl bg-white border border-gray-200"
-        >
-          <ChevronRight className="h-4 w-4 text-gray-500" />
-        </button>
-      </div>
+      <div className="mx-auto max-w-5xl px-3 py-4 sm:px-6">
+        <fieldset className="grid grid-cols-1 gap-3 border-0 sm:grid-cols-2">
+          <legend className="sr-only">Periodo do historico</legend>
+          <label className="text-xs font-semibold text-gray-600">Data inicial
+            <input aria-label="Data inicial" type="date" value={inicio} max={fim} onChange={e => setInicio(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm" />
+          </label>
+          <label className="text-xs font-semibold text-gray-600">Data final
+            <input aria-label="Data final" type="date" value={fim} min={inicio} onChange={e => setFim(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm" />
+          </label>
+        </fieldset>
 
-      {/* Lista */}
-      <div className="px-4 mt-4 space-y-2.5">
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 text-[#F28482] animate-spin" />
-          </div>
-        ) : agendamentos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
-              <Briefcase className="h-8 w-8 text-gray-300" />
-            </div>
-            <p className="text-sm font-semibold text-gray-500">Nenhum agendamento</p>
-            <p className="text-xs text-gray-400 mt-1 max-w-[220px]">
-              Nao ha agendamentos para esta data. Seus atendimentos aparecerao aqui automaticamente.
-            </p>
-          </div>
-        ) : (
-          agendamentos.map(item => (
-            <div
-              key={item.id}
-              className="bg-white rounded-2xl p-4 border border-gray-100"
-            >
-              <div className="flex items-start gap-3">
-                <div className="bg-[#F28482]/10 rounded-xl px-3 py-2 text-center shrink-0">
-                  <p className="text-sm font-bold text-[#F28482]">{item.horario}</p>
-                  <p className="text-[10px] text-gray-400">{item.data}</p>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-gray-900 truncate">{item.cliente}</p>
-                    {statusBadge(item.status)}
+        {state === 'loading' && <PortalState kind="loading" title="Carregando historico" />}
+        {state === 'error' && <PortalState kind="error" title="Erro ao carregar historico" description={erro} onRetry={fetchAgenda} />}
+        {state === 'ready' && agendamentos.length === 0 && <PortalState kind="empty" title="Nenhum atendimento no periodo" description="Altere as datas para consultar outro intervalo." />}
+        {state === 'ready' && agendamentos.length > 0 && (
+          <ul className="mt-4 grid gap-3 md:grid-cols-2" aria-label="Agendamentos do periodo">
+            {agendamentos.map(item => (
+              <li key={item.id} className="rounded-md border border-gray-200 bg-white p-4">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#A7474E]">{item.data} as {item.horario}</p>
+                    <p className="mt-1 truncate text-sm font-semibold">{item.cliente}</p>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5">{item.servico}</p>
-                  {item.adicionais.length > 0 && (
-                    <p className="text-[10px] text-gray-300 mt-0.5">
-                      +{item.adicionais.map(a => a.nome).join(', ')}
-                    </p>
-                  )}
-                  <p className="text-xs font-semibold text-gray-600 mt-1">
-                    R$ {item.preco.toFixed(2)}
-                  </p>
+                  <StatusBadge status={item.status} />
                 </div>
-              </div>
-            </div>
-          ))
+                <p className="mt-2 text-sm text-gray-600">{item.servico}</p>
+                {item.adicionais.length > 0 && <p className="mt-1 text-xs text-gray-500">Adicionais: {item.adicionais.map(a => a.nome).join(', ')}</p>}
+                <p className="mt-2 text-sm font-bold">{formatarMoeda(item.preco)}</p>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-
       <ProfissionalNav />
-    </div>
+    </main>
   )
 }

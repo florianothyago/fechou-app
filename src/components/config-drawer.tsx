@@ -132,17 +132,19 @@ export function ConfigDrawer({
   // Fetch config data
   useEffect(() => {
     if (!open) return
-    setLoading(true)
-    fetch('/api/configuracoes')
-      .then(r => r.json())
-      .then(data => {
-        if (data.erro) return
-        setNome(data.nome)
-        setSlug(data.slug)
-        setAbertura(minutosParaHora(data.horaAbertura))
-        setFechamento(minutosParaHora(data.horaFechamento))
-      })
-      .finally(() => setLoading(false))
+    queueMicrotask(() => {
+      setLoading(true)
+      fetch('/api/configuracoes')
+        .then(r => r.json())
+        .then(data => {
+          if (data.erro) return
+          setNome(data.nome)
+          setSlug(data.slug)
+          setAbertura(minutosParaHora(data.horaAbertura))
+          setFechamento(minutosParaHora(data.horaFechamento))
+        })
+        .finally(() => setLoading(false))
+    })
   }, [open])
 
   // Fetch profissionais

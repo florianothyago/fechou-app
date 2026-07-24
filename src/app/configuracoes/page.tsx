@@ -120,7 +120,6 @@ export default function ConfiguracoesPage() {
             </div>
           </div>
           <button
-            variant="ghost"
             onClick={toggleTema}
             className={`p-2 rounded-full transition-colors ${isDay ? 'hover:bg-gray-100' : 'hover:bg-white/10'}`}
           >

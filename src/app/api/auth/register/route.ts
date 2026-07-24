@@ -54,6 +54,7 @@ export async function POST(request: Request) {
       userId: resultado.usuario.id,
       salonId: resultado.salao.id,
       email: resultado.usuario.email,
+      role: 'gestor',
     })
 
     const response = NextResponse.json({ ok: true, nome: resultado.usuario.nome, slug: resultado.salao.slug })

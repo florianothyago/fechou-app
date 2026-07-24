@@ -42,7 +42,9 @@ export default function DashboardPage() {
     }
   }
 
-  useEffect(() => { fetchResumo() }, [])
+  useEffect(() => {
+    queueMicrotask(() => void fetchResumo())
+  }, [])
 
   const kpis: KPI[] = resumo
     ? [
@@ -193,7 +195,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <BottomNav isDay={isDay} />
+      <BottomNav tema={isDay ? 'day' : 'night'} />
     </div>
   )
 }

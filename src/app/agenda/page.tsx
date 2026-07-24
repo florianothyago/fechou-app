@@ -52,7 +52,8 @@ function horaParaMinutos(hora: string): number {
 
 export default function AgendaPage() {
   const { tema, toggleTema, isDay } = useTema()
-  const { userName } = useSession()
+  const { userName, user } = useSession()
+  const slug = user?.slug ?? ''
 
   // Calendário
   const hoje = new Date()
@@ -116,7 +117,9 @@ export default function AgendaPage() {
     finally { setLoading(false) }
   }, [dataSelStr])
 
-  useEffect(() => { fetchDia() }, [fetchDia])
+  useEffect(() => {
+    queueMicrotask(() => void fetchDia())
+  }, [fetchDia])
 
   const navMes = (delta: number) => {
     let m = mes + delta
@@ -170,7 +173,7 @@ export default function AgendaPage() {
 
   // Fetch disponibilidade for selected professional + service
   useEffect(() => {
-    if (!sheetOpen || !form.profissionalId || !form.servicoId) return
+    if (!sheetOpen || !form.profissionalId || !form.servicoId || !slug) return
     const servico = servicos.find(s => s.id === form.servicoId)
     if (!servico) return
     const upsellMinutos = upsells.reduce((acc, id) => {
@@ -179,13 +182,21 @@ export default function AgendaPage() {
     }, 0)
     const duracaoTotal = servico.duracaoMinutos + upsellMinutos
 
-    setSlotsLoading(true)
-    fetch(`/api/agenda/disponibilidade?profissionalId=${form.profissionalId}&data=${dataSelStr}&duracaoServico=${duracaoTotal}`)
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setSlotsDisponiveis(data.slots ?? []))
-      .catch(() => setSlotsDisponiveis([]))
-      .finally(() => setSlotsLoading(false))
-  }, [sheetOpen, form.profissionalId, form.servicoId, upsells, dataSelStr, servicos])
+    const query = new URLSearchParams({
+      slug,
+      profissionalId: form.profissionalId,
+      data: dataSelStr,
+      duracaoServico: String(duracaoTotal),
+    })
+    queueMicrotask(() => {
+      setSlotsLoading(true)
+      fetch(`/api/agenda/disponibilidade?${query}`)
+        .then(r => r.ok ? r.json() : [])
+        .then(data => setSlotsDisponiveis(data.slots ?? []))
+        .catch(() => setSlotsDisponiveis([]))
+        .finally(() => setSlotsLoading(false))
+    })
+  }, [sheetOpen, form.profissionalId, form.servicoId, upsells, dataSelStr, servicos, slug])
 
   const criarAgendamento = async () => {
     const { profissionalId, servicoId, data, hora } = form
@@ -194,7 +205,7 @@ export default function AgendaPage() {
     if (!clienteOk) return
     setCriando(true)
     try {
-      const dataHora = new Date(`${data}T${hora}:00`).toISOString()
+      const dataHora = `${data}T${hora}:00`
       const body: Record<string, string | string[]> = { profissionalId, servicoId, dataHora }
       if (novoCliente) { body.clienteNome = form.clienteNome; body.clienteTelefone = form.clienteTelefone }
       else { body.clienteId = form.clienteId }

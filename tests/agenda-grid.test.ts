@@ -42,7 +42,7 @@ function makeAgendamento(overrides: Record<string, unknown> = {}) {
     id: 'ag-a',
     salonId: 'salon-a',
     profissionalId: 'prof-a',
-    dataHora: new Date('2026-07-10T09:00:00'),
+    dataHora: new Date(Date.UTC(2026, 6, 10, 9, 0, 0)),
     status: 'agendado',
     cliente: { nome: 'Cliente A' },
     servico: { nome: 'Corte A', precoBase: 80, duracaoMinutos: 60 },

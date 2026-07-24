@@ -21,10 +21,12 @@ import type { AgendamentoConflito } from '@/lib/calcDisponibilidade'
 // ─── Helpers ───────────────────────────────────────────────
 
 function makeConflito(hora: string, duracao: number, profId = 'prof-1', dia = '2025-01-15'): AgendamentoConflito {
+  const [year, month, day] = dia.split('-').map(Number)
+  const [h, m] = hora.split(':').map(Number)
   return {
     id: 'ag-1',
     profissionalId: profId,
-    dataHora: new Date(`${dia}T${hora}:00.000Z`),
+    dataHora: new Date(Date.UTC(year, month - 1, day, h, m, 0, 0)),
     duracaoMinutos: duracao,
   }
 }

@@ -113,10 +113,10 @@ describe('isGestorPath', () => {
 
 describe('Separacao de papeis via JWT', () => {
   const GESTOR: SessionPayload = {
-    userId: 'user-g', salonId: 'salon-1', email: 'gestora@teste.com',
+    userId: 'user-g', salonId: 'salon-1', email: 'gestora@teste.com', role: 'gestor',
   }
   const PROF: SessionPayload = {
-    userId: 'user-p', salonId: 'salon-1', email: 'prof@teste.com', profissionalId: 'prof-1',
+    userId: 'user-p', salonId: 'salon-1', email: 'prof@teste.com', role: 'profissional', profissionalId: 'prof-1',
   }
 
   it('gestor: profissionalId ausente/falsy → redirect para /, bloqueia /profissional', async () => {

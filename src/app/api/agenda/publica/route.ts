@@ -36,7 +36,12 @@ export async function GET(request: Request) {
         orderBy: { nome: 'asc' },
         include: {
           upsells: {
-            include: { adicional: { where: { ativo: true }, select: { id: true, nome: true, preco: true, duracaoMinutos: true } } },
+            where: { adicional: { is: { salonId: salon.id, ativo: true } } },
+            include: {
+              adicional: {
+                select: { id: true, nome: true, preco: true, duracaoMinutos: true },
+              },
+            },
           },
         },
       }),
@@ -53,9 +58,7 @@ export async function GET(request: Request) {
         nome: s.nome,
         precoBase: s.precoBase,
         duracaoMinutos: s.duracaoMinutos,
-        upsells: s.upsells
-          .filter(u => u.adicional)
-          .map(u => ({
+        upsells: s.upsells.map(u => ({
             id: u.adicional.id,
             nome: u.adicional.nome,
             preco: u.adicional.preco,

@@ -23,31 +23,7 @@ export default function OnboardingPage() {
   const [servPreco, setServPreco] = useState('')
   const [servDuracao, setServDuracao] = useState('60')
 
-  // Verifica se onboarding já foi concluído
-  useEffect(() => {
-    fetch('/api/onboarding/status')
-      .then(r => r.json())
-      .then(data => {
-        if (data.completo) {
-          router.replace('/')
-          return
-        }
-        // Se já tem profissional mas não serviço, pula pro step 2
-        if (data.profissionais > 0 && data.servicos === 0) {
-          setStep(2)
-        }
-        // Se já tem profissional e serviço mas falta régua, completa direto
-        if (data.profissionais > 0 && data.servicos > 0 && data.reguas === 0) {
-          // Cria régua padrão para o primeiro serviço
-          criarReguaPadrao()
-          return
-        }
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const criarReguaPadrao = async () => {
+  async function criarReguaPadrao() {
     try {
       const res = await fetch('/api/servicos')
       const servicos = await res.json()
@@ -70,6 +46,30 @@ export default function OnboardingPage() {
       router.replace('/')
     }
   }
+
+  // Verifica se onboarding já foi concluído
+  useEffect(() => {
+    fetch('/api/onboarding/status')
+      .then(r => r.json())
+      .then(data => {
+        if (data.completo) {
+          router.replace('/')
+          return
+        }
+        // Se já tem profissional mas não serviço, pula pro step 2
+        if (data.profissionais > 0 && data.servicos === 0) {
+          setStep(2)
+        }
+        // Se já tem profissional e serviço mas falta régua, completa direto
+        if (data.profissionais > 0 && data.servicos > 0 && data.reguas === 0) {
+          // Cria régua padrão para o primeiro serviço
+          void criarReguaPadrao()
+          return
+        }
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
+  }, [router])
 
   // Step 1: Salvar profissional
   const salvarProfissional = async () => {

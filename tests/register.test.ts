@@ -54,8 +54,8 @@ describe('POST /api/auth/register', () => {
     mockSlugExiste.mockResolvedValue(null)
     mockTransaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => {
       const tx = {
-        salon: { create: async (data: Record<string, unknown>) => ({ id: 'salon-new', ...data.data }) },
-        usuario: { create: async (data: Record<string, unknown>) => ({ id: 'user-new', ...data.data }) },
+        salon: { create: async ({ data }: { data: Record<string, unknown> }) => ({ id: 'salon-new', ...data }) },
+        usuario: { create: async ({ data }: { data: Record<string, unknown> }) => ({ id: 'user-new', ...data }) },
       }
       return fn(tx)
     })

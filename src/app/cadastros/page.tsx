@@ -120,7 +120,9 @@ export default function CadastrosPage() {
     } catch (err) { console.error(err) } finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  useEffect(() => {
+    queueMicrotask(() => void fetchAll())
+  }, [fetchAll])
 
   const mostrarSucesso = (msg: string) => { setSucessoMsg(msg); setTimeout(() => setSucessoMsg(null), 3000) }
   const openModal = (type: ModalType) => { setModalType(type); setEditando(false); setFormErrors([]); setModalAberto(true) }

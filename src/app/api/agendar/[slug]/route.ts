@@ -1,11 +1,22 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { temSobreposicao } from '@/lib/calcDisponibilidade'
+import { Prisma } from '@prisma/client'
+import { formatHoraAgendamento, parseLocalDateTime, parseLocalDateOnly } from '@/lib/agenda-time'
 
 export const dynamic = 'force-dynamic'
 
+interface AgendamentoPublicoBody {
+  profissionalId?: string
+  servicoId?: string
+  dataHora?: string
+  clienteNome?: string
+  clienteTelefone?: string
+  upsellIds?: string[]
+}
+
 function minutosDoDia(data: Date): number {
-  return data.getHours() * 60 + data.getMinutes()
+  return data.getUTCHours() * 60 + data.getUTCMinutes()
 }
 
 function duracaoTotalAgendamento(agendamento: {
@@ -44,7 +55,8 @@ export async function GET(
       where: { salonId: salon.id, ativo: true },
       include: {
         upsells: {
-          include: { adicional: { where: { ativo: true } } },
+          where: { adicional: { is: { salonId: salon.id, ativo: true } } },
+          include: { adicional: true },
         },
       },
       orderBy: { nome: 'asc' },
@@ -62,9 +74,7 @@ export async function GET(
       nome: s.nome,
       precoBase: s.precoBase,
       duracaoMinutos: s.duracaoMinutos,
-      upsells: s.upsells
-        .filter(u => u.adicional)
-        .map(u => ({
+      upsells: s.upsells.map(u => ({
           id: u.adicional.id,
           nome: u.adicional.nome,
           preco: u.adicional.preco,
@@ -88,7 +98,7 @@ export async function POST(
   if (!salon) return NextResponse.json({ erro: 'Salao nao encontrado' }, { status: 404 })
 
   try {
-    const body = await request.json()
+    const body = await request.json() as AgendamentoPublicoBody
     const { profissionalId, servicoId, dataHora, clienteNome, clienteTelefone, upsellIds } = body
 
     if (!profissionalId || !servicoId || !dataHora || !clienteNome) {
@@ -98,7 +108,12 @@ export async function POST(
     const profissional = await db.profissional.findFirst({ where: { id: profissionalId, salonId: salon.id, ativo: true } })
     const servico = await db.servico.findFirst({
       where: { id: servicoId, salonId: salon.id, ativo: true },
-      include: { upsells: { include: { adicional: true } } },
+      include: {
+        upsells: {
+          where: { adicional: { is: { salonId: salon.id, ativo: true } } },
+          include: { adicional: true },
+        },
+      },
     })
     if (!profissional || !servico) {
       return NextResponse.json({ erro: 'Profissional ou servico nao encontrado' }, { status: 400 })
@@ -131,41 +146,38 @@ export async function POST(
       }
     }
 
-    // Verifica conflito
-    const dtAgendamento = new Date(dataHora)
-    const diaInicio = new Date(dtAgendamento)
-    diaInicio.setHours(0, 0, 0, 0)
-    const diaFim = new Date(diaInicio)
-    diaFim.setDate(diaFim.getDate() + 1)
+    // Verifica conflito dentro da mesma transacao para evitar dupla reserva
+    const dtAgendamento = parseLocalDateTime(dataHora)
+    const diaInicio = parseLocalDateOnly(dataHora.split('T')[0])
+    const diaFim = new Date(diaInicio.getTime() + 24 * 60 * 60 * 1000)
 
     const novoInicio = minutosDoDia(dtAgendamento)
     const novoFim = novoInicio + duracaoTotal
 
-    const agendamentosDoDia = await db.agendamento.findMany({
-      where: {
-        salonId: salon.id,
-        profissionalId,
-        status: { in: ['agendado'] },
-        dataHora: { gte: diaInicio, lt: diaFim },
-      },
-      include: {
-        servico: true,
-        adicionais: { include: { adicional: true } },
-      },
-    })
-
-    const temConflito = agendamentosDoDia.some((agendamento) => {
-      const inicioExistente = minutosDoDia(new Date(agendamento.dataHora))
-      const fimExistente = inicioExistente + duracaoTotalAgendamento(agendamento)
-      return temSobreposicao(novoInicio, novoFim, inicioExistente, fimExistente)
-    })
-
-    if (temConflito) {
-      return NextResponse.json({ erro: 'Horario indisponivel' }, { status: 409 })
-    }
-
-    // Cria agendamento
     const resultado = await db.$transaction(async (tx) => {
+      const agendamentosDoDia = await tx.agendamento.findMany({
+        where: {
+          salonId: salon.id,
+          profissionalId,
+          status: { in: ['agendado'] },
+          dataHora: { gte: diaInicio, lt: diaFim },
+        },
+        include: {
+          servico: true,
+          adicionais: { include: { adicional: true } },
+        },
+      })
+
+      const temConflito = agendamentosDoDia.some((agendamento) => {
+        const inicioExistente = minutosDoDia(new Date(agendamento.dataHora))
+        const fimExistente = inicioExistente + duracaoTotalAgendamento(agendamento)
+        return temSobreposicao(novoInicio, novoFim, inicioExistente, fimExistente)
+      })
+
+      if (temConflito) {
+        throw new Error('Horario indisponivel')
+      }
+
       const agendamento = await tx.agendamento.create({
         data: {
           salonId: salon.id,
@@ -189,13 +201,18 @@ export async function POST(
       }
 
       return agendamento
+    }, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     })
 
     return NextResponse.json({
       ok: true,
-      mensagem: `Agendamento confirmado! ${resultado.cliente.nome} as ${dtAgendamento.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} com ${resultado.profissional.nome}`,
+      mensagem: `Agendamento confirmado! ${resultado.cliente.nome} as ${formatHoraAgendamento(dtAgendamento)} com ${resultado.profissional.nome}`,
     }, { status: 201 })
   } catch (error) {
+    if (error instanceof Error && error.message === 'Horario indisponivel') {
+      return NextResponse.json({ erro: error.message }, { status: 409 })
+    }
     console.error('Erro ao criar agendamento publico:', error)
     return NextResponse.json({ erro: 'Erro interno' }, { status: 500 })
   }

@@ -13,6 +13,7 @@ import { GET as ProfServicosGet } from '@/app/api/profissional/servicos/route'
 // ─── Mocks para /profissional/me ───────────────────────────
 
 const mockProfFindUnique = vi.fn()
+const mockProfFindFirst = vi.fn()
 const mockAgendamentoCount = vi.fn()
 const mockSaldoFindUnique = vi.fn()
 const mockSalonFindUnique = vi.fn()
@@ -23,7 +24,10 @@ const mockServicoCount = vi.fn()
 
 vi.mock('@/lib/db', () => ({
   db: {
-    profissional: { findUnique: (...a: unknown[]) => mockProfFindUnique(...a) },
+    profissional: {
+      findUnique: (...a: unknown[]) => mockProfFindUnique(...a),
+      findFirst: (...a: unknown[]) => mockProfFindFirst(...a),
+    },
     agendamento: {
       count: (...a: unknown[]) => mockAgendamentoCount(...a),
       findMany: (...a: unknown[]) => mockAgendamentoFindMany(...a),
@@ -56,7 +60,7 @@ describe('GET /api/profissional/me', () => {
   })
 
   it('404 se profissional nao encontrado', async () => {
-    mockProfFindUnique.mockResolvedValue(null)
+    mockProfFindFirst.mockResolvedValue(null)
     const res = await ProfMeGet(makeRequest({
       'x-profissional-id': 'p1',
       'x-salon-id': 's1',
@@ -65,7 +69,7 @@ describe('GET /api/profissional/me', () => {
   })
 
   it('200 — retorna dados do profissional + resumo + salao', async () => {
-    mockProfFindUnique.mockResolvedValue({
+    mockProfFindFirst.mockResolvedValue({
       id: 'prof-1', nome: 'Joana', tipoVinculo: 'comissionada',
       geraFinanceiro: true, aluguelMensal: 0, ativo: true,
     })
@@ -103,7 +107,11 @@ describe('GET /api/profissional/me', () => {
 // ============================================================
 
 describe('GET /api/profissional/agenda', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockProfFindFirst.mockResolvedValue({ id: 'prof-1' })
+    mockSalonFindUnique.mockResolvedValue({ id: 'salon-1' })
+  })
 
   it('403 se nao tem x-profissional-id', async () => {
     const res = await ProfAgendaGet(makeRequest(
@@ -121,7 +129,8 @@ describe('GET /api/profissional/agenda', () => {
         cliente: { nome: 'Ana', telefone: '11999999999' },
         servico: { nome: 'Corte', precoBase: 80, id: 's1' },
         servicoId: 's1',
-        adicionais: [],
+        adicionais: [{ adicional: { id: 'a1', nome: 'Hidratacao', preco: 20 } }],
+        status: 'no_show',
       },
     ])
 
@@ -135,7 +144,8 @@ describe('GET /api/profissional/agenda', () => {
     expect(data.agendamentos).toHaveLength(1)
     expect(data.agendamentos[0].cliente).toBe('Ana')
     expect(data.agendamentos[0].servico).toBe('Corte')
-    expect(data.agendamentos[0].preco).toBe(80)
+    expect(data.agendamentos[0].preco).toBe(100)
+    expect(data.agendamentos[0].status).toBe('nao_compareceu')
   })
 
   it('200 — sem data, usa hoje', async () => {
@@ -163,6 +173,33 @@ describe('GET /api/profissional/agenda', () => {
     const data = await res.json()
     expect(data.agendamentos).toHaveLength(0)
   })
+
+  it('consulta intervalo real com fim inclusivo', async () => {
+    mockAgendamentoFindMany.mockResolvedValue([])
+    const res = await ProfAgendaGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      'http://localhost:3000/api/profissional/agenda?inicio=2025-01-01&fim=2025-01-31',
+    ))
+    expect(res.status).toBe(200)
+    expect(mockAgendamentoFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({
+        dataHora: { gte: new Date('2025-01-01T00:00:00.000Z'), lt: new Date('2025-02-01T00:00:00.000Z') },
+      }),
+    }))
+  })
+
+  it.each([
+    ['inicio sem fim', 'inicio=2025-01-01'],
+    ['data civil invalida', 'inicio=2025-02-30&fim=2025-03-01'],
+    ['ordem invertida', 'inicio=2025-02-01&fim=2025-01-01'],
+    ['intervalo excessivo', 'inicio=2024-01-01&fim=2025-01-01'],
+  ])('400 para %s', async (_label, query) => {
+    const res = await ProfAgendaGet(makeRequest(
+      { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
+      `http://localhost:3000/api/profissional/agenda?${query}`,
+    ))
+    expect(res.status).toBe(400)
+  })
 })
 
 // ============================================================
@@ -170,7 +207,11 @@ describe('GET /api/profissional/agenda', () => {
 // ============================================================
 
 describe('GET /api/profissional/servicos', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockProfFindFirst.mockResolvedValue({ id: 'prof-1' })
+    mockSalonFindUnique.mockResolvedValue({ id: 'salon-1' })
+  })
 
   it('403 se nao tem x-profissional-id', async () => {
     const res = await ProfServicosGet(makeRequest(

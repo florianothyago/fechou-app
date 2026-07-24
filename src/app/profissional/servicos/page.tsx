@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { Loader2, Briefcase, Clock, DollarSign } from 'lucide-react'
+import { Clock, DollarSign } from 'lucide-react'
 import { ProfissionalNav } from '@/components/profissional-nav'
+import { formatarMoeda, PortalState } from '@/components/profissional/portal-ui'
 
 interface ServicoVinculado {
   id: string
@@ -16,50 +17,49 @@ export default function ProfissionalServicosPage() {
   const [servicos, setServicos] = useState<ServicoVinculado[]>([])
   const [totalSalao, setTotalSalao] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const fetchServicos = useCallback(async () => {
+    setLoading(true)
+    setError('')
     try {
       const res = await fetch('/api/profissional/servicos')
-      if (res.ok) {
-        const json = await res.json()
-        setServicos(json.servicos || [])
-        setTotalSalao(json.totalServicosSalao || 0)
-      }
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.erro || 'Falha ao carregar servicos')
+      setServicos(json.servicos || [])
+      setTotalSalao(json.totalServicosSalao || 0)
     } catch (err) {
-      console.error('Erro:', err)
+      setError(err instanceof Error ? err.message : 'Falha ao carregar servicos')
     } finally {
       setLoading(false)
     }
   }, [])
 
-  useEffect(() => { fetchServicos() }, [fetchServicos])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregamento inicial da lista
+    fetchServicos()
+  }, [fetchServicos])
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-24">
+    <main className="min-h-screen bg-[#FAF9F6] pb-[calc(5rem+env(safe-area-inset-bottom))]">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-5 pt-12 pb-4">
+      <div className="border-b border-gray-100 bg-white px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
+        <div className="mx-auto max-w-5xl">
         <h1 className="text-xl font-bold text-gray-900">Meus Servicos</h1>
         <p className="text-xs text-gray-400 mt-0.5">
           {servicos.length} de {totalSalao} servicos do salao
         </p>
+        </div>
       </div>
 
       {/* Lista */}
-      <div className="px-4 mt-4 space-y-2.5">
+      <div className="mx-auto mt-4 grid max-w-5xl gap-3 px-3 sm:px-6 md:grid-cols-2">
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 text-[#F28482] animate-spin" />
-          </div>
+          <div className="md:col-span-2"><PortalState kind="loading" title="Carregando servicos" /></div>
+        ) : error ? (
+          <div className="md:col-span-2"><PortalState kind="error" description={error} onRetry={fetchServicos} /></div>
         ) : servicos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
-              <Briefcase className="h-8 w-8 text-gray-300" />
-            </div>
-            <p className="text-sm font-semibold text-gray-500">Nenhum servico vinculado</p>
-            <p className="text-xs text-gray-400 mt-1 max-w-[220px]">
-              Apos realizar seus primeiros atendimentos, seus servicos aparecerao aqui automaticamente.
-            </p>
-          </div>
+          <div className="md:col-span-2"><PortalState kind="empty" title="Nenhum servico realizado" description="Seus servicos aparecerao aqui apos o primeiro atendimento finalizado." /></div>
         ) : (
           servicos.map(s => (
             <div
@@ -76,7 +76,7 @@ export default function ProfissionalServicosPage() {
                     </div>
                     <div className="flex items-center gap-1">
                       <DollarSign className="h-3 w-3 text-gray-400" />
-                      <span className="text-xs text-gray-400">R$ {s.precoBase.toFixed(2)}</span>
+                      <span className="text-xs text-gray-400">{formatarMoeda(s.precoBase)}</span>
                     </div>
                   </div>
                 </div>
@@ -91,6 +91,6 @@ export default function ProfissionalServicosPage() {
       </div>
 
       <ProfissionalNav />
-    </div>
+    </main>
   )
 }

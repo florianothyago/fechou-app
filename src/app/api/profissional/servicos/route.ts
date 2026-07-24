@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getProfissionalId, getSalonId } from '@/lib/auth'
+import { AGENDAMENTO_STATUS } from '@/lib/agendamento-status'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,10 +17,17 @@ export async function GET(request: Request) {
     return NextResponse.json({ erro: 'Acesso restrito a profissionais' }, { status: 403 })
   }
 
+  const [profissional, salao] = await Promise.all([
+    db.profissional.findFirst({ where: { id: profissionalId, salonId, ativo: true }, select: { id: true } }),
+    db.salon.findUnique({ where: { id: salonId }, select: { id: true } }),
+  ])
+  if (!profissional) return NextResponse.json({ erro: 'Profissional inativa ou nao encontrada' }, { status: 404 })
+  if (!salao) return NextResponse.json({ erro: 'Salao nao encontrado' }, { status: 404 })
+
   // Busca servicos que este profissional ja executou (com contagem)
   const servicosComHistorico = await db.agendamento.groupBy({
     by: ['servicoId'],
-    where: { profissionalId, salonId, status: 'finalizado' },
+    where: { profissionalId, salonId, status: AGENDAMENTO_STATUS.FINALIZADO },
     _count: { id: true },
   })
 

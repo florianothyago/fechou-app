@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       userId: usuario.id,
       salonId: usuario.salonId,
       email: usuario.email,
+      role: usuario.profissionalId ? 'profissional' : 'gestor',
       profissionalId: usuario.profissionalId,
     })
 

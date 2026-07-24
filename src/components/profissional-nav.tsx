@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Calendar, Briefcase, User, LogOut } from 'lucide-react'
+import { Calendar, ClipboardList, Briefcase, User } from 'lucide-react'
 
 interface NavTab {
   href: string
@@ -12,31 +12,21 @@ interface NavTab {
 
 const tabs: NavTab[] = [
   { href: '/profissional', label: 'Hoje', icon: Calendar },
+  { href: '/profissional/agendamentos', label: 'Historico', icon: ClipboardList },
   { href: '/profissional/servicos', label: 'Servicos', icon: Briefcase },
   { href: '/profissional/perfil', label: 'Perfil', icon: User },
 ]
 
-export function ProfissionalNav({ userName }: { userName?: string }) {
+export function ProfissionalNav() {
   const pathname = usePathname()
-
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    window.location.href = '/login'
-  }
 
   const isActive = (href: string) =>
     href === '/profissional' ? pathname === '/profissional' : pathname.startsWith(href)
 
   return (
-    <nav className="fixed bottom-4 left-3 right-3 z-50 mx-auto max-w-lg">
+    <nav aria-label="Navegacao do portal profissional" className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div
-        className="flex items-center justify-around px-4 pt-2 pb-3"
-        style={{
-          backgroundColor: 'rgba(255,255,255,0.97)',
-          borderRadius: '9999px',
-          border: '1px solid rgba(0,0,0,0.06)',
-          boxShadow: '0 4px 24px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04)',
-        }}
+        className="mx-auto grid max-w-2xl grid-cols-4 px-1"
       >
         {tabs.map(tab => {
           const ativo = isActive(tab.href)
@@ -44,7 +34,8 @@ export function ProfissionalNav({ userName }: { userName?: string }) {
             <Link
               key={tab.href}
               href={tab.href}
-              className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
+              aria-current={ativo ? 'page' : undefined}
+              className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C75B61]"
             >
               <tab.icon
                 className={`h-5 w-5 transition-all ${ativo ? 'text-[#F28482]' : 'text-gray-400'}`}
@@ -61,19 +52,6 @@ export function ProfissionalNav({ userName }: { userName?: string }) {
           )
         })}
 
-        {/* Nome + Logout */}
-        <div className="flex flex-col items-center gap-0.5 px-2">
-          <span className="text-[10px] leading-tight font-medium text-gray-400 truncate max-w-[60px]">
-            {userName || 'Sair'}
-          </span>
-          <button
-            onClick={handleLogout}
-            className="p-0.5 rounded-full transition-colors bg-transparent border-0 cursor-pointer"
-            title="Sair"
-          >
-            <LogOut className="h-4 w-4 text-gray-300 hover:text-red-400" />
-          </button>
-        </div>
       </div>
     </nav>
   )
