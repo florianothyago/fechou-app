@@ -29,7 +29,7 @@ Projeto Fechou no Vault:
 Ponto de retomada:
 
 ```text
-/Users/thyago/Documents/Brain/02-Projects/Fechou/Development/Current-Task.md
+/Users/thyago/Documents/Brain/99-AI-Memory/Working-Memory/Fechou/Current-Task.md
 ```
 
 ## Protocolos

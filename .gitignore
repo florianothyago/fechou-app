@@ -10,4 +10,5 @@ db/*.db
 *.db-shm
 *.log
 coverage
+tsconfig.tsbuildinfo
 .DS_Store
