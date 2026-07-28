@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { BarChart3, Users, CalendarPlus, Coins, Settings, LogOut } from 'lucide-react'
+import { BarChart3, Users, CalendarPlus, Coins, Settings } from 'lucide-react'
 
 interface NavTab {
   href: string
@@ -24,11 +24,6 @@ const tabsRight: NavTab[] = [
 export function BottomNav({ tema, onOpenConfig, userName }: { tema?: 'day' | 'night'; onOpenConfig?: () => void; userName?: string }) {
   const pathname = usePathname()
   const isDay = tema !== 'night'
-
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    window.location.href = '/login'
-  }
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href)
@@ -108,7 +103,7 @@ export function BottomNav({ tema, onOpenConfig, userName }: { tema?: 'day' | 'ni
         </Link>
 
         {/* Right: Financeiro + Config */}
-        <div className="flex items-end gap-0.5 flex-1 justify-start relative">
+        <div className="flex items-end gap-0.5 flex-1 justify-start">
           {tabsRight.map(tab => {
             if (tab.href === '#config') {
               return (
@@ -119,18 +114,13 @@ export function BottomNav({ tema, onOpenConfig, userName }: { tema?: 'day' | 'ni
                 >
                   <Settings className="h-5 w-5 text-gray-400" strokeWidth={1.8} />
                   <span className="text-[10px] leading-tight font-medium text-gray-400">
-                    {userName || 'Config'}
+                    Config
                   </span>
                 </button>
               )
             }
             return <TabItem key={tab.href} tab={tab} />
           })}
-
-        {/* Logout button */}
-        <button onClick={handleLogout} className="absolute -top-1 right-2 p-1.5 rounded-full transition-colors bg-transparent border-0 cursor-pointer" title="Sair">
-          <LogOut className="h-4 w-4 text-gray-300 hover:text-red-400" />
-        </button>
         </div>
       </div>
     </nav>

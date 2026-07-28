@@ -51,6 +51,8 @@ export function StatusBadge({ status }: { status: string }) {
     finalizado: { className: 'bg-gray-100 text-gray-700', label: 'Finalizado' },
     cancelado: { className: 'bg-red-50 text-red-700', label: 'Cancelado' },
     nao_compareceu: { className: 'bg-orange-50 text-orange-700', label: 'Nao compareceu' },
+    bloqueado: { className: 'bg-purple-50 text-purple-700 border border-purple-200', label: 'Bloqueado' },
+    bloqueio: { className: 'bg-purple-50 text-purple-700 border border-purple-200', label: 'Bloqueado' },
   }
   const item = styles[normalized] ?? { className: 'bg-gray-100 text-gray-700', label: normalized }
   return <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${item.className}`}>{item.label}</span>

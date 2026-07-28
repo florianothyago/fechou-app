@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import {
   Store, Clock, Link2, Copy, Check, Loader2,
   Users, Scissors, Plus, Pencil, Trash2, Sliders,
-  ChevronLeft, AlertCircle, Sparkles, X,
+  ChevronLeft, AlertCircle, Sparkles, X, LogOut,
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
+import { useSession } from '@/hooks/useSession'
 
 // --- Helpers ---
 function minutosParaHora(min: number): string {
@@ -88,6 +89,12 @@ export function ConfigDrawer({
 }) {
   const isDay = tema === 'day'
   const [section, setSection] = useState<Section>('main')
+  const { user, userName } = useSession()
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' })
+    window.location.href = '/login'
+  }
 
   // Conta state
   const [loading, setLoading] = useState(true)
@@ -356,6 +363,63 @@ export function ConfigDrawer({
                 Configuracoes
               </SheetTitle>
             </SheetHeader>
+
+            {/* Area de Conta / Usuario */}
+            <div className="px-4 mb-3">
+              <div
+                className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 border ${
+                  isDay
+                    ? 'bg-white border-gray-200/80 shadow-xs'
+                    : 'bg-[#252830] border-white/10'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
+                    style={{
+                      background: isDay
+                        ? 'linear-gradient(135deg, #907AD6, #B5838D)'
+                        : 'linear-gradient(135deg, #264653, #907AD6)',
+                    }}
+                  >
+                    {(user?.nome || userName || 'U').charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`text-sm font-semibold truncate ${
+                        isDay ? 'text-gray-900' : 'text-white'
+                      }`}
+                    >
+                      {user?.nome || userName || 'Usuario'}
+                    </p>
+                    {user?.email && (
+                      <p
+                        className={`text-xs truncate ${
+                          isDay ? 'text-gray-400' : 'text-gray-400'
+                        }`}
+                      >
+                        {user.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleLogout}
+                  aria-label="Sair"
+                  title="Sair da conta"
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer border-0 ${
+                    isDay
+                      ? 'bg-red-50 text-red-600 hover:bg-red-100 active:bg-red-200'
+                      : 'bg-red-950/40 text-red-300 hover:bg-red-900/50 active:bg-red-900/70'
+                  }`}
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sair</span>
+                </button>
+              </div>
+            </div>
+
             <div className="px-4 space-y-1 pb-8">
               <MenuItem icon={Store} label="Dados da Conta" subtitle="Nome, slug e horarios do salao" onClick={() => openSection('conta')} isDay={isDay} />
               <MenuItem icon={Users} label="Profissionais" subtitle="Cadastro e tipos de vinculo" onClick={() => openSection('profissionais')} isDay={isDay} />
