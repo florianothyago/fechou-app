@@ -148,6 +148,40 @@ describe('signToken / verifyToken', () => {
     // Se por algum motivo decodifica, campos devem ser string
     expect(typeof decoded.userId).toBe('string')
   })
+
+  it('lanca erro em ambiente de producao se JWT_SECRET ausente ou apenas espacos', async () => {
+    const origEnv = process.env.NODE_ENV
+    const origSecret = process.env.JWT_SECRET
+    try {
+      (process.env as Record<string, string>).NODE_ENV = 'production'
+      delete process.env.JWT_SECRET
+      await expect(signToken(basePayload)).rejects.toThrow('JWT_SECRET must be configured in production')
+
+      process.env.JWT_SECRET = '   '
+      await expect(signToken(basePayload)).rejects.toThrow('JWT_SECRET must be configured in production')
+    } finally {
+      (process.env as Record<string, string>).NODE_ENV = origEnv
+      if (origSecret !== undefined) process.env.JWT_SECRET = origSecret
+      else delete process.env.JWT_SECRET
+    }
+  })
+
+  it('funciona corretamente em producao quando JWT_SECRET valido esta configurado', async () => {
+    const origEnv = process.env.NODE_ENV
+    const origSecret = process.env.JWT_SECRET
+    try {
+      (process.env as Record<string, string>).NODE_ENV = 'production'
+      process.env.JWT_SECRET = 'super-secret-prod-key-12345'
+      const token = await signToken(basePayload)
+      const decoded = await verifyToken(token)
+      expect(decoded).not.toBeNull()
+      expect(decoded?.userId).toBe('user-1')
+    } finally {
+      (process.env as Record<string, string>).NODE_ENV = origEnv
+      if (origSecret !== undefined) process.env.JWT_SECRET = origSecret
+      else delete process.env.JWT_SECRET
+    }
+  })
 })
 
 // ============================================================

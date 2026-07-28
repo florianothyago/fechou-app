@@ -29,9 +29,45 @@ export async function POST(request: Request) {
 
     const { profissionalId, email, senha } = await request.json()
 
-    if (!profissionalId || !email || !senha) {
+    if (!profissionalId || !email) {
       return NextResponse.json({ erro: 'Profissional, email e senha obrigatorios' }, { status: 400 })
     }
+
+    if (!senha) {
+      const profissional = await db.profissional.findUnique({
+        where: { id: profissionalId, salonId, ativo: true },
+      })
+      if (!profissional) {
+        return NextResponse.json({ erro: 'Profissional nao encontrado' }, { status: 404 })
+      }
+      const emailExiste = await db.usuario.findUnique({ where: { email } })
+      if (emailExiste) {
+        return NextResponse.json({ erro: 'Email ja cadastrado' }, { status: 409 })
+      }
+      const acessoExistente = await db.usuario.findFirst({
+        where: { profissionalId, salonId },
+      })
+      if (acessoExistente) {
+        return NextResponse.json({ erro: 'Este profissional ja tem acesso ao sistema' }, { status: 409 })
+      }
+
+      const token = await signToken({
+        userId: 'convite',
+        salonId,
+        email,
+        role: 'profissional',
+        profissionalId,
+      })
+
+      return NextResponse.json({
+        ok: true,
+        token,
+        conviteUrl: `/aceitar-convite?token=${token}`,
+        email,
+        profissionalId,
+      })
+    }
+
     if (senha.length < 6) {
       return NextResponse.json({ erro: 'Senha deve ter pelo menos 6 caracteres' }, { status: 400 })
     }

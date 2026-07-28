@@ -10,17 +10,23 @@ type Rule = {
 
 const RULES: readonly Rule[] = [
   { methods: ['GET', 'HEAD'], path: /^\/login$/, access: 'public' },
+  { methods: ['GET', 'HEAD'], path: /^\/aceitar-convite$/, access: 'public' },
   { methods: ['GET', 'HEAD'], path: /^\/[a-z0-9-]+\/agendar$/, access: 'public' },
-  { methods: ['POST'], path: /^\/api\/auth\/(?:login|register)$/, access: 'public' },
+  { methods: ['POST'], path: /^\/api\/auth\/(?:login|register|aceitar-convite)$/, access: 'public' },
+  { methods: ['GET'], path: /^\/api\/auth\/aceitar-convite$/, access: 'public' },
   { methods: ['GET', 'POST'], path: /^\/api\/agendar\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/publica$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/disponibilidade$/, access: 'public' },
 
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
+  { methods: ['POST'], path: /^\/api\/atendimentos\/fechar$/, access: 'authenticated' },
+  { methods: ['PUT'], path: /^\/api\/agenda\/cancelar$/, access: 'authenticated' },
+  { methods: ['POST'], path: /^\/api\/agenda\/bloqueio$/, access: 'authenticated' },
 
   { methods: ['GET', 'HEAD'], path: /^\/(?:profissional)(?:\/.*)?$/, access: 'profissional' },
   { methods: ['GET'], path: /^\/api\/profissional\/(?:agenda|me|servicos)$/, access: 'profissional' },
+  { methods: ['POST'], path: /^\/api\/profissional\/bloqueio$/, access: 'profissional' },
 
   { methods: ['GET', 'HEAD'], path: /^\/$/, access: 'gestor' },
   { methods: ['GET', 'HEAD'], path: /^\/(?:agenda|cadastros|clientes|configuracoes|dashboard|financeiro|onboarding)(?:\/.*)?$/, access: 'gestor' },
@@ -29,8 +35,8 @@ const RULES: readonly Rule[] = [
   { methods: ['PUT', 'DELETE'], path: /^\/api\/(?:adicionais|profissionais|reguas|servicos)$/, access: 'gestor' },
   { methods: ['GET', 'POST'], path: /^\/api\/agenda$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/agenda\/(?:dia|mes)$/, access: 'gestor' },
-  { methods: ['PUT'], path: /^\/api\/agenda\/(?:cancelar|no-show|reagendar)$/, access: 'gestor' },
-  { methods: ['POST'], path: /^\/api\/(?:atendimentos\/fechar|profissionais\/criar-acesso|saldos\/pagar|servicos\/upsell)$/, access: 'gestor' },
+  { methods: ['PUT'], path: /^\/api\/agenda\/(?:no-show|reagendar)$/, access: 'gestor' },
+  { methods: ['POST'], path: /^\/api\/(?:profissionais\/criar-acesso|profissionais\/convite|saldos\/pagar|servicos\/upsell)$/, access: 'gestor' },
   { methods: ['DELETE'], path: /^\/api\/servicos\/upsell$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/clientes\/[^/]+\/historico$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/servicos\/[^/]+\/reguas$/, access: 'gestor' },

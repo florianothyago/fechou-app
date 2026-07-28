@@ -13,7 +13,7 @@ export interface SessionPayload {
 }
 
 function jwtSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET
+  const secret = process.env.JWT_SECRET?.trim()
   if (secret) return new TextEncoder().encode(secret)
   if (process.env.NODE_ENV === 'production') {
     throw new Error('JWT_SECRET must be configured in production')
@@ -94,4 +94,9 @@ export function getUserId(request: Request): string {
 
 export function getProfissionalId(request: Request): string {
   return request.headers.get('x-profissional-id') || ''
+}
+
+export function getUserRole(request: Request): Role | null {
+  const role = request.headers.get('x-user-role')
+  return role === 'gestor' || role === 'profissional' ? role : null
 }

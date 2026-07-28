@@ -85,9 +85,14 @@ describe('POST /api/profissionais/criar-acesso', () => {
     expect(res.status).toBe(400)
   })
 
-  it('400 se faltar senha', async () => {
+  it('cria convite quando senha nao e fornecida', async () => {
+    mockProfFindUnique.mockResolvedValue({ id: 'p', nome: 'Joana', salonId: 'salon-1', ativo: true })
+    mockUsuarioFindFirst.mockResolvedValue(null)
     const res = await POST(makeRequest({ profissionalId: 'p', email: 'e@e.com' }, GESTOR_HEADERS))
-    expect(res.status).toBe(400)
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.ok).toBe(true)
+    expect(data.conviteUrl).toBeDefined()
   })
 
   it('400 se senha menor que 6 caracteres', async () => {
