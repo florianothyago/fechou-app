@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useState, useMemo, useCallback } from 'react'
-import { useParams } from 'next/navigation'
+import { useEffect, useState, useMemo, Suspense } from 'react'
+import { useParams, useSearchParams } from 'next/navigation'
 import {
-  ChevronLeft, ChevronRight, Check, Loader2, Calendar,
-  Clock, DollarSign, User, Scissors, Sparkles, Phone,
+  ChevronLeft, ChevronRight, Check, Loader2,
+  Clock, User, Scissors, Sparkles, Phone, Star
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -39,9 +39,11 @@ function diasNoMes(ano: number, mes: number) {
   return dias
 }
 
-export default function AgendarPublico() {
+function AgendarPublicoContent() {
   const params = useParams()
+  const searchParams = useSearchParams()
   const slug = params.slug as string
+  const urlProfissionalId = searchParams.get('profissional')
 
   // Data
   const [salon, setSalon] = useState<SalonData | null>(null)
@@ -53,6 +55,7 @@ export default function AgendarPublico() {
 
   // Step 1: Profissional
   const [profissionalId, setProfissionalId] = useState('')
+  const [isLinkPessoal, setIsLinkPessoal] = useState(false)
 
   // Step 2: Serviço + Upsells + Data/Hora
   const [servicoId, setServicoId] = useState('')
@@ -82,12 +85,19 @@ export default function AgendarPublico() {
           setErro('Salao nao encontrado')
         } else {
           setSalon(data)
-          if (data.profissionais.length === 1) setProfissionalId(data.profissionais[0].id)
+          // Se tiver parâmetro ?profissional=[id], pre-seleciona e vai direto para Step 2
+          if (urlProfissionalId && data.profissionais.some((p: ProfissionalPublico) => p.id === urlProfissionalId)) {
+            setProfissionalId(urlProfissionalId)
+            setIsLinkPessoal(true)
+            setStep(2)
+          } else if (data.profissionais.length === 1) {
+            setProfissionalId(data.profissionais[0].id)
+          }
         }
       })
       .catch(() => setErro('Erro ao carregar'))
       .finally(() => setLoading(false))
-  }, [slug])
+  }, [slug, urlProfissionalId])
 
   const dataSelStr = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(diaSel).padStart(2, '0')}`
 
@@ -113,6 +123,8 @@ export default function AgendarPublico() {
   }, [step, profissionalId, servicoId, dataSelStr, upsellIds, salon, slug])
 
   const servicoSel = salon?.servicos.find(s => s.id === servicoId)
+  const profissionalSel = salon?.profissionais.find(p => p.id === profissionalId)
+
   const upsellTotal = useMemo(() => {
     if (!servicoSel) return { preco: 0, minutos: 0 }
     return upsellIds.reduce((acc, id) => {
@@ -176,9 +188,6 @@ export default function AgendarPublico() {
     return slots
   }, [salon])
 
-  const accentColor = '#907AD6'
-  const accentLight = '#F28482'
-
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
@@ -201,18 +210,18 @@ export default function AgendarPublico() {
   if (sucesso) {
     return (
       <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-6">
-        <div className="text-center max-w-sm">
+        <div className="text-center max-w-sm bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
           <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
             <Check className="h-8 w-8 text-green-600" />
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">Agendamento Confirmado!</h2>
           <p className="text-gray-500 mb-1">{salon?.nome}</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 font-medium">
             {diaSel}/{mes + 1}/{ano} as {horaSel} - {horaFim}
           </p>
-          <p className="text-sm font-medium text-gray-700 mt-2">
-            {servicoSel?.nome} com {salon?.profissionais.find(p => p.id === profissionalId)?.nome}
-          </p>
+          <div className="mt-4 p-3 rounded-2xl bg-[#907AD6]/10 text-[#907AD6] text-sm font-semibold">
+            {servicoSel?.nome} com {profissionalSel?.nome}
+          </div>
         </div>
       </div>
     )
@@ -224,11 +233,18 @@ export default function AgendarPublico() {
       <header className="sticky top-0 z-40 bg-[#FAF9F6]/85 backdrop-blur-md border-b" style={{ borderColor: 'rgba(0,0,0,0.06)' }}>
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
           {step > 1 ? (
-            <button onClick={() => setStep((step - 1) as Step)} className="p-1.5 rounded-lg hover:bg-gray-100">
+            <button onClick={() => setStep((step - 1) as Step)} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
               <ChevronLeft className="h-5 w-5 text-gray-600" />
             </button>
           ) : <div className="w-8" />}
-          <h1 className="text-base font-bold text-gray-900">{salon?.nome}</h1>
+          <div className="text-center">
+            <h1 className="text-base font-bold text-gray-900">{salon?.nome}</h1>
+            {isLinkPessoal && profissionalSel && (
+              <p className="text-[11px] font-semibold text-[#907AD6] flex items-center justify-center gap-1">
+                <Star className="h-3 w-3 fill-[#907AD6]" /> Agendamento Pessoal com {profissionalSel.nome}
+              </p>
+            )}
+          </div>
           <div className="w-8" />
         </div>
         {/* Progress bar */}
@@ -240,6 +256,34 @@ export default function AgendarPublico() {
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-5 space-y-5 pb-8">
+        {/* Banner de Destaque para Link Pessoal da Profissional */}
+        {profissionalSel && (isLinkPessoal || urlProfissionalId === profissionalSel.id) && (
+          <div className="bg-gradient-to-r from-[#907AD6]/15 via-[#B5838D]/15 to-[#F28482]/15 border border-[#907AD6]/30 rounded-2xl p-4 flex items-center justify-between shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#907AD6] to-[#B5838D] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                {profissionalSel.nome.charAt(0)}
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-[#907AD6] bg-white px-2 py-0.5 rounded-full border border-[#907AD6]/20">
+                  <Sparkles className="h-3 w-3" /> Link Pessoal
+                </span>
+                <h3 className="text-sm font-bold text-gray-900 mt-0.5">
+                  {profissionalSel.nome}
+                </h3>
+                <p className="text-xs text-gray-600">Sua profissional selecionada</p>
+              </div>
+            </div>
+            {step === 2 && (
+              <button
+                onClick={() => setStep(1)}
+                className="text-xs font-semibold text-[#907AD6] hover:underline px-3 py-1.5 bg-white rounded-xl border border-[#907AD6]/20 shadow-xs shrink-0"
+              >
+                Trocar
+              </button>
+            )}
+          </div>
+        )}
+
         {/* STEP 1: Profissional */}
         {step === 1 && (
           <div className="space-y-3">
@@ -248,23 +292,35 @@ export default function AgendarPublico() {
               <h2 className="text-sm font-semibold text-gray-700">Escolha o Profissional</h2>
             </div>
             <div className="space-y-2">
-              {salon?.profissionais.map(p => (
-                <button
-                  key={p.id}
-                  onClick={() => { setProfissionalId(p.id); setStep(2) }}
-                  className={`w-full flex items-center gap-3 p-4 rounded-2xl border-2 transition-all text-left ${
-                    profissionalId === p.id
-                      ? 'border-[#907AD6] bg-[#907AD6]/5'
-                      : 'border-gray-100 bg-white hover:border-[#907AD6]/40'
-                  }`}
-                >
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#907AD6] to-[#B5838D] flex items-center justify-center text-white font-bold text-sm">
-                    {p.nome.charAt(0)}
-                  </div>
-                  <span className="text-sm font-semibold text-gray-800">{p.nome}</span>
-                  <Check className={`h-4 w-4 ml-auto ${profissionalId === p.id ? 'text-[#907AD6]' : 'text-transparent'}`} />
-                </button>
-              ))}
+              {salon?.profissionais.map(p => {
+                const eDestaqueLink = urlProfissionalId === p.id
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => { setProfissionalId(p.id); setStep(2) }}
+                    className={`w-full flex items-center gap-3 p-4 rounded-2xl border-2 transition-all text-left ${
+                      profissionalId === p.id
+                        ? 'border-[#907AD6] bg-[#907AD6]/5 shadow-xs'
+                        : 'border-gray-100 bg-white hover:border-[#907AD6]/40'
+                    }`}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#907AD6] to-[#B5838D] flex items-center justify-center text-white font-bold text-sm">
+                      {p.nome.charAt(0)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                        {p.nome}
+                        {eDestaqueLink && (
+                          <span className="text-[10px] bg-[#907AD6]/15 text-[#907AD6] px-2 py-0.5 rounded-full font-bold">
+                            Link Recomendado
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <Check className={`h-4 w-4 ml-auto ${profissionalId === p.id ? 'text-[#907AD6]' : 'text-transparent'}`} />
+                  </button>
+                )
+              })}
             </div>
           </div>
         )}
@@ -412,6 +468,10 @@ export default function AgendarPublico() {
             {servicoSel && horaSel && (
               <div className="bg-white rounded-2xl shadow-sm p-4 space-y-2">
                 <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Profissional</span>
+                  <span className="font-medium text-gray-800">{profissionalSel?.nome}</span>
+                </div>
+                <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Servico</span>
                   <span className="font-medium text-gray-800">{servicoSel.nome}</span>
                 </div>
@@ -484,7 +544,7 @@ export default function AgendarPublico() {
             <div className="bg-white rounded-2xl shadow-sm p-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Profissional</span>
-                <span className="font-medium text-gray-800">{salon?.profissionais.find(p => p.id === profissionalId)?.nome}</span>
+                <span className="font-medium text-gray-800">{profissionalSel?.nome}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Servico</span>
@@ -523,3 +583,16 @@ export default function AgendarPublico() {
     </div>
   )
 }
+
+export default function AgendarPublico() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-[#907AD6]" />
+      </div>
+    }>
+      <AgendarPublicoContent />
+    </Suspense>
+  )
+}
+

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
-import { getSalonId } from '@/lib/auth'
+import { getSalonId, getProfissionalId, getUserRole } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +26,12 @@ export async function PUT(request: Request) {
 
     if (!agendamento) {
       return NextResponse.json({ erro: 'Agendamento nao encontrado' }, { status: 404 })
+    }
+
+    const userRole = getUserRole(request)
+    const requesterProfissionalId = getProfissionalId(request)
+    if (userRole === 'profissional' && agendamento.profissionalId !== requesterProfissionalId) {
+      return NextResponse.json({ erro: 'Acesso negado: profissional so pode cancelar agendamento proprio' }, { status: 403 })
     }
 
     if (agendamento.status !== 'agendado') {

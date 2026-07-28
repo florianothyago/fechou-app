@@ -32,10 +32,12 @@ function duracaoTotalAgendamento(agendamento: {
  * Retorna dados públicos do salão para a página de agendamento
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params
+  const { searchParams } = new URL(request.url)
+  const profissionalIdQuery = searchParams.get('profissional')
 
   const salon = await db.salon.findUnique({
     where: { slug },
@@ -43,6 +45,17 @@ export async function GET(
 
   if (!salon) {
     return NextResponse.json({ erro: 'Salao nao encontrado' }, { status: 404 })
+  }
+
+  let profissionalDedicada: { id: string; nome: string } | null = null
+  if (profissionalIdQuery) {
+    const prof = await db.profissional.findFirst({
+      where: { id: profissionalIdQuery, salonId: salon.id, ativo: true },
+      select: { id: true, nome: true },
+    })
+    if (prof) {
+      profissionalDedicada = prof
+    }
   }
 
   const [profissionais, servicos] = await Promise.all([
@@ -69,6 +82,7 @@ export async function GET(
     horaAbertura: salon.horaAbertura,
     horaFechamento: salon.horaFechamento,
     profissionais,
+    profissionalDedicada,
     servicos: servicos.map(s => ({
       id: s.id,
       nome: s.nome,

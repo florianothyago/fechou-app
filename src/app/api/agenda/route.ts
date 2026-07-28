@@ -139,7 +139,14 @@ export async function POST(request: Request) {
 
     // Cliente: usa existente ou cria novo
     let clienteId = body.clienteId
-    if (!clienteId && body.clienteNome) {
+    if (clienteId) {
+      const cliente = await db.cliente.findFirst({
+        where: { id: clienteId, salonId, ativo: true },
+      })
+      if (!cliente) {
+        return NextResponse.json({ erro: 'Cliente nao encontrado' }, { status: 404 })
+      }
+    } else if (body.clienteNome) {
       const novoCliente = await db.cliente.create({
         data: {
           salonId,
