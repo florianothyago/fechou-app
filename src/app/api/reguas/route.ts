@@ -103,6 +103,9 @@ export async function POST(request: Request) {
 // PUT - Atualizar regua
 export async function PUT(request: Request) {
   try {
+    const salonId = getSalonId(request)
+    if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
+
     const body = await request.json()
     const { id, tipo, nome, percentualA, percentualB, percentualC } = body
     if (!id || !tipo) return NextResponse.json({ erro: 'id e tipo sao obrigatorios' }, { status: 400 })
@@ -123,9 +126,19 @@ export async function PUT(request: Request) {
     if (percentualC !== undefined) data.percentualC = Number(percentualC)
 
     if (tipo === 'servico') {
+      const existing = await db.reguaComissao.findFirst({
+        where: { id, servico: { salonId } },
+      })
+      if (!existing) return NextResponse.json({ erro: 'Regua nao encontrada' }, { status: 404 })
+
       const regua = await db.reguaComissao.update({ where: { id }, data })
       return NextResponse.json({ id: regua.id, nome: regua.nome, tipo: 'servico', percentualA: regua.percentualA, percentualB: regua.percentualB, percentualC: regua.percentualC })
     } else if (tipo === 'adicional') {
+      const existing = await db.reguaComissaoAdicional.findFirst({
+        where: { id, adicional: { salonId } },
+      })
+      if (!existing) return NextResponse.json({ erro: 'Regua nao encontrada' }, { status: 404 })
+
       const regua = await db.reguaComissaoAdicional.update({ where: { id }, data })
       return NextResponse.json({ id: regua.id, nome: regua.nome, tipo: 'adicional', percentualA: regua.percentualA, percentualB: regua.percentualB, percentualC: regua.percentualC })
     } else {
@@ -139,14 +152,27 @@ export async function PUT(request: Request) {
 // DELETE - Remover regua (hard delete - cascade)
 export async function DELETE(request: Request) {
   try {
+    const salonId = getSalonId(request)
+    if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
+
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
     const tipo = searchParams.get('tipo')
     if (!id || !tipo) return NextResponse.json({ erro: 'id e tipo sao obrigatorios' }, { status: 400 })
 
     if (tipo === 'servico') {
+      const existing = await db.reguaComissao.findFirst({
+        where: { id, servico: { salonId } },
+      })
+      if (!existing) return NextResponse.json({ erro: 'Regua nao encontrada' }, { status: 404 })
+
       await db.reguaComissao.delete({ where: { id } })
     } else if (tipo === 'adicional') {
+      const existing = await db.reguaComissaoAdicional.findFirst({
+        where: { id, adicional: { salonId } },
+      })
+      if (!existing) return NextResponse.json({ erro: 'Regua nao encontrada' }, { status: 404 })
+
       await db.reguaComissaoAdicional.delete({ where: { id } })
     } else {
       return NextResponse.json({ erro: 'tipo invalido' }, { status: 400 })

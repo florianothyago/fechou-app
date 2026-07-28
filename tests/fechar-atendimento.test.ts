@@ -54,6 +54,7 @@ function makeRequest(body: Record<string, unknown>, headers: Record<string, stri
 const mockFindFirst = vi.fn()
 const mockFindMany = vi.fn()
 const mockUpdate = vi.fn()
+const mockUpdateMany = vi.fn()
 const mockCreate = vi.fn()
 const mockCreateMany = vi.fn()
 const mockUpsert = vi.fn()
@@ -63,6 +64,7 @@ vi.mock('@/lib/db', () => ({
     agendamento: {
       findFirst: (...args: unknown[]) => mockFindFirst(...args),
       update: (...args: unknown[]) => mockUpdate(...args),
+      updateMany: (...args: unknown[]) => mockUpdateMany(...args),
     },
     reguaComissao: {
       findMany: (...args: unknown[]) => mockFindMany(...args),
@@ -77,7 +79,10 @@ vi.mock('@/lib/db', () => ({
     ledger: { create: (...args: unknown[]) => mockCreate(...args) },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
       const tx = {
-        agendamento: { update: (...args: unknown[]) => mockUpdate(...args) },
+        agendamento: {
+          update: (...args: unknown[]) => mockUpdate(...args),
+          updateMany: (...args: unknown[]) => mockUpdateMany(...args),
+        },
         pagamento: { create: (...args: unknown[]) => mockCreate(...args) },
         comissao: { create: (...args: unknown[]) => mockCreate(...args) },
         comissaoBeneficiario: { createMany: (...args: unknown[]) => mockCreateMany(...args) },
@@ -94,6 +99,7 @@ vi.mock('@/lib/db', () => ({
 describe('POST /api/atendimentos/fechar', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockUpdateMany.mockResolvedValue({ count: 1 })
     mockFindMany.mockResolvedValue([
       { id: REGUA_ID, nome: 'Preco Cheio', percentualA: 20, percentualB: 20, percentualC: 60 },
     ])
@@ -269,11 +275,11 @@ describe('POST /api/atendimentos/fechar', () => {
     expect(data.valorTotal).toBe(105) // 80 + 25
   })
 
-  // ── Verifica transacao chamadas ──
+  // ── Verifica transacao chamadas e idempotencia / permissao ──
 
-  it('chama upsert saldo e update agendamento', async () => {
+  it('chama upsert saldo e updateMany agendamento', async () => {
     mockFindFirst.mockResolvedValue(makeAgendamento())
-    mockUpdate.mockResolvedValue({})
+    mockUpdateMany.mockResolvedValue({ count: 1 })
     mockCreate.mockResolvedValue({ id: 'gen-id' })
     mockCreateMany.mockResolvedValue({ count: 2 })
     mockUpsert.mockResolvedValue({})
@@ -283,13 +289,40 @@ describe('POST /api/atendimentos/fechar', () => {
       formaPagamento: 'pix',
     }))
 
-    expect(mockUpdate).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'agend-1' } })
+    expect(mockUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'agend-1', status: 'agendado' }, data: { status: 'finalizado' } })
     )
     expect(mockUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { profissionalId: PROF_EXEC_ID },
       })
     )
+  })
+
+  it('400 se updateMany retornar 0 (fechamento concorrente / ja finalizado)', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento())
+    mockUpdateMany.mockResolvedValue({ count: 0 })
+
+    const res = await POST(makeRequest({
+      agendamentoId: 'agend-1',
+      formaPagamento: 'pix',
+    }))
+
+    expect(res.status).toBe(400)
+    const data = await res.json()
+    expect(data.erro).toContain('finalizado')
+  })
+
+  it('403 se papel profissional tentar fechar agendamento de outro profissional', async () => {
+    mockFindFirst.mockResolvedValue(makeAgendamento({ profissionalId: 'outro-prof' }))
+
+    const res = await POST(makeRequest(
+      { agendamentoId: 'agend-1', formaPagamento: 'pix' },
+      { 'x-user-role': 'profissional', 'x-profissional-id': PROF_EXEC_ID }
+    ))
+
+    expect(res.status).toBe(403)
+    const data = await res.json()
+    expect(data.erro).toContain('profissional so pode fechar comanda propria')
   })
 })

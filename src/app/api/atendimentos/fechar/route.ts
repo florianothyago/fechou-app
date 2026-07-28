@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
-import { getSalonId } from '@/lib/auth'
+import { getSalonId, getProfissionalId, getUserRole } from '@/lib/auth'
 import { fecharAtendimento as calcularComissoes } from '@/domain/comissao/ComissionEngine'
 import type { Adicional as DomainAdicional, ItemComanda, RegraComissao, ServicoPrincipal } from '@/domain/comissao/types'
 
@@ -36,12 +36,20 @@ export async function POST(request: Request) {
     const salonId = getSalonId(request)
     if (!salonId) return NextResponse.json({ erro: 'Nao autenticado' }, { status: 401 })
 
+    const userRole = getUserRole(request)
+    const requesterProfissionalId = getProfissionalId(request)
+
     const agendamento = await db.agendamento.findFirst({
       where: { id: agendamentoId, salonId },
       include: { profissional: true, servico: true, adicionais: { include: { adicional: true } } },
     })
 
     if (!agendamento) return NextResponse.json({ erro: 'Agendamento nao encontrado' }, { status: 404 })
+
+    if (userRole === 'profissional' && agendamento.profissionalId !== requesterProfissionalId) {
+      return NextResponse.json({ erro: 'Acesso negado: profissional so pode fechar comanda propria' }, { status: 403 })
+    }
+
     if (agendamento.status !== 'agendado') return NextResponse.json({ erro: `Agendamento ja esta ${agendamento.status}` }, { status: 400 })
 
     const profissional = agendamento.profissional
@@ -134,7 +142,14 @@ export async function POST(request: Request) {
     const totalComissaoProfissional = round2(Object.values(resultadoComissao.totalProfissionais).reduce((sum, valor) => sum + valor, 0))
 
     const resultado = await db.$transaction(async (tx) => {
-      await tx.agendamento.update({ where: { id: agendamentoId }, data: { status: 'finalizado' } })
+      const updated = await tx.agendamento.updateMany({
+        where: { id: agendamentoId, status: 'agendado' },
+        data: { status: 'finalizado' },
+      })
+      if (updated.count === 0) {
+        throw new Error('AGENDAMENTO_JA_FECHADO')
+      }
+
       await tx.pagamento.create({ data: { agendamentoId, formaPagamento, valorTotal: valorTotal + gorjeta, valorServicos: valorTotal, valorGorjeta: gorjeta, dataPagamento: new Date() } })
 
       if (!isSublocada) {
@@ -186,6 +201,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json(resultado)
   } catch (error) {
+    if (error instanceof Error && error.message === 'AGENDAMENTO_JA_FECHADO') {
+      return NextResponse.json({ erro: 'Agendamento ja esta finalizado' }, { status: 400 })
+    }
     console.error('Erro ao fechar atendimento:', error)
     return NextResponse.json({ erro: 'Erro interno ao fechar atendimento' }, { status: 500 })
   }

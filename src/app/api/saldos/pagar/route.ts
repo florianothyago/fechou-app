@@ -38,11 +38,25 @@ export async function POST(request: Request) {
 
     const valorRepasse = Number(Math.min(valorInformado, saldo.saldoAPagar).toFixed(2))
 
-    // Transacao: atualiza saldo + registra ledger
+    // Transacao atomica: atualiza saldo com updateMany (saldoAPagar >= valorRepasse) + registra ledger
     const resultado = await db.$transaction(async (tx) => {
-      const novoSaldo = await tx.saldoProfissional.update({
-        where: { profissionalId },
-        data: { saldoAPagar: { decrement: valorRepasse } },
+      const updated = await tx.saldoProfissional.updateMany({
+        where: {
+          profissionalId,
+          salonId,
+          saldoAPagar: { gte: valorRepasse },
+        },
+        data: {
+          saldoAPagar: { decrement: valorRepasse },
+        },
+      })
+
+      if (updated.count === 0) {
+        throw new Error('SALDO_INSUFICIENTE')
+      }
+
+      const saldoAtualizado = await tx.saldoProfissional.findFirst({
+        where: { profissionalId, salonId },
         include: { profissional: true },
       })
 
@@ -60,12 +74,15 @@ export async function POST(request: Request) {
       return {
         profissional: saldo.profissional.nome,
         valorRepasse: valorRepasse,
-        saldoRestante: novoSaldo.saldoAPagar,
+        saldoRestante: saldoAtualizado?.saldoAPagar ?? 0,
       }
     })
 
     return NextResponse.json(resultado)
   } catch (error) {
+    if (error instanceof Error && error.message === 'SALDO_INSUFICIENTE') {
+      return NextResponse.json({ erro: 'Saldo insuficiente para realizar o repasse' }, { status: 400 })
+    }
     console.error('Erro ao processar repasse:', error)
     return NextResponse.json({ erro: 'Erro interno' }, { status: 500 })
   }

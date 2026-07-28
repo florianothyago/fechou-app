@@ -8,6 +8,7 @@ import { POST } from '@/app/api/saldos/pagar/route'
 
 const mockSaldoFindFirst = vi.fn()
 const mockSaldoUpdate = vi.fn()
+const mockSaldoUpdateMany = vi.fn()
 const mockLedgerCreate = vi.fn()
 
 vi.mock('@/lib/db', () => ({
@@ -15,6 +16,7 @@ vi.mock('@/lib/db', () => ({
     saldoProfissional: {
       findFirst: (...args: unknown[]) => mockSaldoFindFirst(...args),
       update: (...args: unknown[]) => mockSaldoUpdate(...args),
+      updateMany: (...args: unknown[]) => mockSaldoUpdateMany(...args),
     },
     ledger: {
       create: (...args: unknown[]) => mockLedgerCreate(...args),
@@ -23,6 +25,8 @@ vi.mock('@/lib/db', () => ({
       const tx = {
         saldoProfissional: {
           update: (...args: unknown[]) => mockSaldoUpdate(...args),
+          updateMany: (...args: unknown[]) => mockSaldoUpdateMany(...args),
+          findFirst: (...args: unknown[]) => mockSaldoFindFirst(...args),
         },
         ledger: {
           create: (...args: unknown[]) => mockLedgerCreate(...args),
@@ -47,14 +51,11 @@ describe('POST /api/saldos/pagar', () => {
     mockSaldoFindFirst.mockResolvedValue({
       profissionalId: 'prof-1',
       salonId: 'salon-1',
-      saldoAPagar: 100,
+      saldoAPagar: 60,
       profissional: { nome: 'Joana' },
       salon: { id: 'salon-1' },
     })
-    mockSaldoUpdate.mockResolvedValue({
-      saldoAPagar: 60,
-      profissional: { nome: 'Joana' },
-    })
+    mockSaldoUpdateMany.mockResolvedValue({ count: 1 })
     mockLedgerCreate.mockResolvedValue({ id: 'ledger-1' })
   })
 
@@ -65,7 +66,14 @@ describe('POST /api/saldos/pagar', () => {
     expect(mockSaldoFindFirst).not.toHaveBeenCalled()
   })
 
-  it('400 se valor exceder saldo disponivel', async () => {
+  it('400 se valor exceder saldo disponivel na pre-checagem', async () => {
+    mockSaldoFindFirst.mockResolvedValueOnce({
+      profissionalId: 'prof-1',
+      salonId: 'salon-1',
+      saldoAPagar: 100,
+      profissional: { nome: 'Joana' },
+      salon: { id: 'salon-1' },
+    })
     const res = await POST(makeRequest(
       { profissionalId: 'prof-1', valor: 120 },
       { 'x-salon-id': 'salon-1' },
@@ -73,11 +81,43 @@ describe('POST /api/saldos/pagar', () => {
 
     expect(res.status).toBe(400)
     expect((await res.json()).erro).toContain('Valor excede')
-    expect(mockSaldoUpdate).not.toHaveBeenCalled()
+    expect(mockSaldoUpdateMany).not.toHaveBeenCalled()
     expect(mockLedgerCreate).not.toHaveBeenCalled()
   })
 
+  it('400 se updateMany retornar count 0 (saldo insuficiente sob concorrência)', async () => {
+    mockSaldoFindFirst.mockResolvedValueOnce({
+      profissionalId: 'prof-1',
+      salonId: 'salon-1',
+      saldoAPagar: 100,
+      profissional: { nome: 'Joana' },
+      salon: { id: 'salon-1' },
+    })
+    mockSaldoUpdateMany.mockResolvedValueOnce({ count: 0 })
+
+    const res = await POST(makeRequest(
+      { profissionalId: 'prof-1', valor: 40 },
+      { 'x-salon-id': 'salon-1' },
+    ))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).erro).toContain('Saldo insuficiente')
+  })
+
   it('reduz saldo e registra ledger de repasse sem agendamento vinculado', async () => {
+    mockSaldoFindFirst.mockResolvedValueOnce({
+      profissionalId: 'prof-1',
+      salonId: 'salon-1',
+      saldoAPagar: 100,
+      profissional: { nome: 'Joana' },
+      salon: { id: 'salon-1' },
+    }).mockResolvedValueOnce({
+      profissionalId: 'prof-1',
+      salonId: 'salon-1',
+      saldoAPagar: 60,
+      profissional: { nome: 'Joana' },
+    })
+
     const res = await POST(makeRequest(
       { profissionalId: 'prof-1', valor: 40 },
       { 'x-salon-id': 'salon-1' },
@@ -89,8 +129,12 @@ describe('POST /api/saldos/pagar', () => {
       valorRepasse: 40,
       saldoRestante: 60,
     })
-    expect(mockSaldoUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      where: { profissionalId: 'prof-1' },
+    expect(mockSaldoUpdateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({
+        profissionalId: 'prof-1',
+        salonId: 'salon-1',
+        saldoAPagar: { gte: 40 },
+      }),
       data: { saldoAPagar: { decrement: 40 } },
     }))
     expect(mockLedgerCreate).toHaveBeenCalledWith(expect.objectContaining({
