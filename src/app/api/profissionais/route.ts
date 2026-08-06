@@ -109,7 +109,7 @@ export async function DELETE(request: Request) {
 
     // Verifica se tem agendamentos pendentes
     const pendentes = await db.agendamento.count({
-      where: { profissionalId: id, status: 'agendado' },
+      where: { profissionalId: id, salonId, status: 'agendado' },
     })
     if (pendentes > 0) {
       return NextResponse.json({ erro: `Profissional tem ${pendentes} agendamento(s) pendente(s)` }, { status: 400 })

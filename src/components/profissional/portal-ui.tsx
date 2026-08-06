@@ -13,6 +13,8 @@ export interface AgendamentoProfissional {
   servicoId: string
   preco: number
   status: string
+  observacoes?: string | null
+  duracaoMinutos?: number
   adicionais: { id: string; nome: string; preco: number }[]
 }
 
@@ -59,4 +61,3 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export const formatarMoeda = (valor: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
-

@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
+import { withSerializableRetry } from '@/lib/prisma-retry'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     const valorRepasse = Number(Math.min(valorInformado, saldo.saldoAPagar).toFixed(2))
 
     // Transacao atomica: atualiza saldo com updateMany (saldoAPagar >= valorRepasse) + registra ledger
-    const resultado = await db.$transaction(async (tx) => {
+    const resultado = await withSerializableRetry(() => db.$transaction(async (tx) => {
       const updated = await tx.saldoProfissional.updateMany({
         where: {
           profissionalId,
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
         valorRepasse: valorRepasse,
         saldoRestante: saldoAtualizado?.saldoAPagar ?? 0,
       }
-    })
+    }))
 
     return NextResponse.json(resultado)
   } catch (error) {

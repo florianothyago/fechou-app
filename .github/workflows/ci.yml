@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/fechou
+  DIRECT_URL: postgresql://ci:ci@127.0.0.1:5432/fechou
+  JWT_SECRET: ci-only-secret
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fechou
+          POSTGRES_PASSWORD: fechou
+          POSTGRES_DB: fechou
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fechou -d fechou"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://fechou:fechou@127.0.0.1:5432/fechou
+      DIRECT_URL: postgresql://fechou:fechou@127.0.0.1:5432/fechou
+      JWT_SECRET: ci-only-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:migrate:deploy
+      - run: npm run test:integration

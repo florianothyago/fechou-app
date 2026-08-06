@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getSalonId, getProfissionalId, getUserRole } from '@/lib/auth'
 import { fecharAtendimento as calcularComissoes } from '@/domain/comissao/ComissionEngine'
 import type { Adicional as DomainAdicional, ItemComanda, RegraComissao, ServicoPrincipal } from '@/domain/comissao/types'
+import { withSerializableRetry } from '@/lib/prisma-retry'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,6 +32,13 @@ export async function POST(request: Request) {
 
     if (!agendamentoId || !formaPagamento) {
       return NextResponse.json({ erro: 'agendamentoId e formaPagamento sao obrigatorios' }, { status: 400 })
+    }
+
+    const valorCobradoNumero = valorCobrado === undefined ? undefined : Number(valorCobrado)
+    const valorGorjetaNumero = valorGorjeta === undefined ? undefined : Number(valorGorjeta)
+    if ((valorCobradoNumero !== undefined && (!Number.isFinite(valorCobradoNumero) || valorCobradoNumero < 0)) ||
+      (valorGorjetaNumero !== undefined && (!Number.isFinite(valorGorjetaNumero) || valorGorjetaNumero < 0))) {
+      return NextResponse.json({ erro: 'Valores cobrados e gorjeta devem ser numeros nao negativos' }, { status: 400 })
     }
 
     const salonId = getSalonId(request)
@@ -62,8 +70,8 @@ export async function POST(request: Request) {
     const regua = reguas[0]
 
     const valorCheioPrincipal = agendamento.servico.precoBase
-    const valorPrincipal = (valorCobrado !== undefined && valorCobrado !== null && valorCobrado < valorCheioPrincipal)
-      ? round2(Number(valorCobrado)) : valorCheioPrincipal
+    const valorPrincipal = (valorCobradoNumero !== undefined && valorCobradoNumero < valorCheioPrincipal)
+      ? round2(valorCobradoNumero) : valorCheioPrincipal
     const descontoAplicado = round2(valorCheioPrincipal - valorPrincipal)
 
     const reguaDomain: RegraComissao = regua
@@ -134,16 +142,16 @@ export async function POST(request: Request) {
 
     const resultadoComissao = calcularComissoes(items)
     const valorTotal = resultadoComissao.totalFaturamento
-    const gorjeta = (valorGorjeta !== undefined && valorGorjeta !== null) ? round2(Number(valorGorjeta)) : 0
+    const gorjeta = valorGorjetaNumero !== undefined ? round2(valorGorjetaNumero) : 0
     const comissaoPrincipal = resultadoComissao.comissoes.find(c => c.itemTipo === 'principal')
     const fatiaA = comissaoPrincipal ? totalPorTipo(comissaoPrincipal, 'salao') : 0
     const fatiaB = comissaoPrincipal ? totalPorTipo(comissaoPrincipal, 'produto') : 0
     const fatiaC = comissaoPrincipal ? totalPorTipo(comissaoPrincipal, 'execucao') : 0
     const totalComissaoProfissional = round2(Object.values(resultadoComissao.totalProfissionais).reduce((sum, valor) => sum + valor, 0))
 
-    const resultado = await db.$transaction(async (tx) => {
+    const resultado = await withSerializableRetry(() => db.$transaction(async (tx) => {
       const updated = await tx.agendamento.updateMany({
-        where: { id: agendamentoId, status: 'agendado' },
+        where: { id: agendamentoId, salonId, status: 'agendado' },
         data: { status: 'finalizado' },
       })
       if (updated.count === 0) {
@@ -197,7 +205,7 @@ export async function POST(request: Request) {
       }
 
       return { agendamentoId, status: 'finalizado', valorTotal: valorTotal + gorjeta, valorCheio: valorCheioPrincipal + agendamento.adicionais.reduce((sum, item) => sum + item.adicional.preco, 0), descontoAplicado, gorjeta, formaPagamento, reguaUsada: reguaDomain.nome, comissao: { fatiaA, fatiaB, fatiaC, totalProfissional: totalComissaoProfissional, lucroSalao: resultadoComissao.totalSalao } }
-    })
+    }))
 
     return NextResponse.json(resultado)
   } catch (error) {

@@ -114,6 +114,9 @@ describe('adicionais no agendamento publico', () => {
     })
     agendamentoAdicionalCreate.mockResolvedValue({ id: 'vinculo-1' })
     transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => callback({
+      cliente: {
+        create: (...args: unknown[]) => clienteCreate(...args),
+      },
       agendamento: {
         findMany: (...args: unknown[]) => agendamentoFindMany(...args),
         create: (...args: unknown[]) => agendamentoCreate(...args),

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
 import { gerarSlots } from '@/lib/calcDisponibilidade'
 import { formatDataAgendamento, formatHoraAgendamento, minutosDoDia, parseLocalDateOnly } from '@/lib/agenda-time'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,18 +50,19 @@ export async function GET(request: Request) {
       .filter(a => a.profissionalId === prof.id)
       .map(a => {
         const dt = new Date(a.dataHora)
-        const durAdic = a.adicionais.reduce((s: number, ad: any) => s + ad.adicional.duracaoMinutos, 0)
+        const duracao = duracaoTotalAgendamento(a)
         const inicioMin = minutosDoDia(dt)
         return {
           id: a.id,
           slotInicio: inicioMin,
-          slotFim: inicioMin + a.servico.duracaoMinutos + durAdic,
+          slotFim: inicioMin + duracao,
           cliente: a.cliente.nome,
           servico: a.servico.nome,
           adicionais: a.adicionais.map((ad: any) => ad.adicional.nome),
           status: a.status,
+          observacoes: a.observacoes,
           preco: a.servico.precoBase + a.adicionais.reduce((s: number, ad: any) => s + ad.adicional.preco, 0),
-          duracaoMinutos: a.servico.duracaoMinutos + durAdic,
+          duracaoMinutos: duracao,
           hora: formatHoraAgendamento(dt),
         }
       })

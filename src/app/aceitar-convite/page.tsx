@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, Sparkles, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -11,16 +11,39 @@ function AceitarConviteContent() {
 
   const token = searchParams.get('token') || ''
   const emailParam = searchParams.get('email') || ''
-  const profissionalIdParam = searchParams.get('profissional') || searchParams.get('profissionalId') || ''
 
   const [email, setEmail] = useState(emailParam)
   const [senha, setSenha] = useState('')
   const [confirmarSenha, setConfirmarSenha] = useState('')
   const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [validandoConvite, setValidandoConvite] = useState(Boolean(token))
+  const [convite, setConvite] = useState<{ profissionalNome: string; salonNome: string } | null>(null)
 
   const [loading, setLoading] = useState(false)
-  const [erro, setErro] = useState('')
+  const [erro, setErro] = useState(() => token ? '' : 'Link de convite invalido: token ausente.')
   const [sucesso, setSucesso] = useState(false)
+
+  useEffect(() => {
+    if (!token) return
+
+    let ativo = true
+    fetch(`/api/auth/aceitar-convite?token=${encodeURIComponent(token)}`)
+      .then(async res => {
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.erro || 'Convite invalido ou expirado.')
+        if (!ativo) return
+        setEmail(data.email || '')
+        setConvite({ profissionalNome: data.profissionalNome, salonNome: data.salonNome })
+      })
+      .catch(err => {
+        if (ativo) setErro(err instanceof Error ? err.message : 'Convite invalido ou expirado.')
+      })
+      .finally(() => {
+        if (ativo) setValidandoConvite(false)
+      })
+
+    return () => { ativo = false }
+  }, [token])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -49,8 +72,6 @@ function AceitarConviteContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           token: token || undefined,
-          email: email.trim() || undefined,
-          profissionalId: profissionalIdParam || undefined,
           senha,
         }),
       })
@@ -109,6 +130,11 @@ function AceitarConviteContent() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
+              {convite && (
+                <div className="rounded-xl border border-[#907AD6]/20 bg-[#907AD6]/5 px-4 py-3 text-xs text-gray-700">
+                  Convite para <strong>{convite.profissionalNome}</strong> no salão <strong>{convite.salonNome}</strong>.
+                </div>
+              )}
               {/* E-mail (caso tenha vindo ou editável) */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -119,7 +145,7 @@ function AceitarConviteContent() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="seuemail@exemplo.com"
-                  disabled={Boolean(emailParam)}
+                  disabled={validandoConvite || Boolean(emailParam)}
                   className={`w-full px-4 py-3 text-sm rounded-xl border ${
                     emailParam ? 'bg-gray-50 text-gray-500 border-gray-200' : 'bg-white text-gray-900 border-gray-200 focus:border-[#907AD6]'
                   } outline-none transition-colors`}
@@ -178,7 +204,7 @@ function AceitarConviteContent() {
 
               <Button
                 type="submit"
-                disabled={loading || !senha || !confirmarSenha}
+                disabled={validandoConvite || loading || !senha || !confirmarSenha || Boolean(erro && !convite)}
                 className="w-full py-3.5 bg-[#907AD6] hover:bg-[#7D6AC2] text-white rounded-2xl font-bold text-sm disabled:opacity-50 border-0 shadow-sm transition-all"
               >
                 {loading ? (

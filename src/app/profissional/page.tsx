@@ -16,6 +16,8 @@ interface AgendamentoItem {
   servicoId: string
   preco: number
   status: string
+  observacoes?: string | null
+  duracaoMinutos?: number
   adicionais: { id: string; nome: string; preco: number }[]
 }
 
@@ -28,8 +30,8 @@ interface ProfissionalData {
 export default function ProfissionalPage() {
   const [data, setData] = useState<ProfissionalData | null>(null)
   const [agendamentos, setAgendamentos] = useState<AgendamentoItem[]>([])
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [linkCopiado, setLinkCopiado] = useState(false)
   const [dataSelecionada, setDataSelecionada] = useState(() => {
     const h = new Date()
     return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`
@@ -77,11 +79,12 @@ export default function ProfissionalPage() {
   }, [fetchMe, fetchAgenda, dataSelecionada])
 
   useEffect(() => {
-    setLoading(true)
-    setError('')
-    Promise.all([fetchMe(), fetchAgenda(dataSelecionada)])
-      .catch(err => setError(err instanceof Error ? err.message : 'Nao foi possivel carregar o portal'))
-      .finally(() => setLoading(false))
+    const timer = window.setTimeout(() => {
+      Promise.all([fetchMe(), fetchAgenda(dataSelecionada)])
+        .then(() => setError(''))
+        .catch(err => setError(err instanceof Error ? err.message : 'Nao foi possivel carregar o portal'))
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [fetchMe, fetchAgenda, dataSelecionada])
 
   const formatDate = (d: string) => {
@@ -175,7 +178,7 @@ export default function ProfissionalPage() {
     }
   }
 
-  if (loading) {
+  if (!data && !error) {
     return <main className="min-h-screen bg-[#FAF9F6]"><PortalState kind="loading" title="Carregando portal" /></main>
   }
   if (error || !data) {
@@ -183,8 +186,6 @@ export default function ProfissionalPage() {
   }
 
   const nomeProfissional = data?.profissional.nome || 'Profissional'
-
-  const [linkCopiado, setLinkCopiado] = useState(false)
 
   const handleCopiarLinkPessoal = () => {
     if (!data) return
@@ -307,7 +308,8 @@ export default function ProfissionalPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 truncate">{item.cliente}</p>
-                    <p className="text-xs text-gray-500 truncate">{item.servico}</p>
+                    <p className="text-xs text-gray-500 truncate">{eBloqueio ? (item.observacoes || 'Bloqueio de Horario') : item.servico}</p>
+                    {item.duracaoMinutos && <p className="text-[10px] text-gray-400">{item.duracaoMinutos} min</p>}
                     {item.adicionais.length > 0 && (
                       <p className="text-[10px] text-gray-400 truncate mt-0.5">
                         +{item.adicionais.map(a => a.nome).join(', ')}

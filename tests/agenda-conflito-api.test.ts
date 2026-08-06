@@ -71,6 +71,9 @@ describe('conflito de agenda nas APIs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockTransaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => callback({
+      cliente: {
+        create: (...args: unknown[]) => mockClienteCreate(...args),
+      },
       agendamento: {
         findMany: (...args: unknown[]) => mockTxAgendamentoFindMany(...args),
         create: (...args: unknown[]) => mockTxAgendamentoCreate(...args),
@@ -131,7 +134,7 @@ describe('conflito de agenda nas APIs', () => {
       where: expect.objectContaining({
         salonId: 'salon-a',
         profissionalId: 'prof-1',
-        status: { in: ['agendado'] },
+        status: { in: ['agendado', 'bloqueado'] },
       }),
       include: expect.objectContaining({
         servico: true,
@@ -162,7 +165,7 @@ describe('conflito de agenda nas APIs', () => {
       where: expect.objectContaining({
         salonId: 'salon-a',
         profissionalId: 'prof-1',
-        status: { in: ['agendado'] },
+        status: { in: ['agendado', 'bloqueado'] },
       }),
       include: expect.objectContaining({
         servico: true,
@@ -191,8 +194,34 @@ describe('conflito de agenda nas APIs', () => {
       where: expect.objectContaining({
         salonId: 'salon-a',
         profissionalId: 'prof-1',
-        status: 'agendado',
+        status: { in: ['agendado', 'bloqueado'] },
       }),
     }))
+  })
+
+  it('GET /api/agenda/disponibilidade respeita a duracao explicita de um bloqueio', async () => {
+    mockAgendamentoFindMany.mockResolvedValue([{
+      ...agendamentoExistente,
+      status: 'bloqueado',
+      duracaoMinutos: 120,
+    }])
+    mockSalonFindUnique.mockResolvedValue({
+      id: 'salon-a',
+      slug: 'salao-a',
+      horaAbertura: 480,
+      horaFechamento: 1200,
+    })
+    mockProfissionalFindFirst.mockResolvedValue({ id: 'prof-1' })
+
+    const res = await DisponibilidadeGet(new Request(
+      'http://localhost:3000/api/agenda/disponibilidade?slug=salao-a&profissionalId=prof-1&data=2026-07-10&duracaoServico=60',
+    ))
+
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.slots).not.toContain('09:00')
+    expect(data.slots).not.toContain('09:30')
+    expect(data.slots).not.toContain('10:00')
+    expect(data.slots).toContain('11:00')
   })
 })

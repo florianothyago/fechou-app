@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getProfissionalId, getSalonId } from '@/lib/auth'
 import { formatHoraAgendamento, parseLocalDateOnly } from '@/lib/agenda-time'
 import { normalizarAgendamentoStatus } from '@/lib/agendamento-status'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 export const dynamic = 'force-dynamic'
 
@@ -89,6 +90,8 @@ export async function GET(request: Request) {
       preco: ad.adicional.preco,
     })),
     status: normalizarAgendamentoStatus(a.status),
+    observacoes: a.observacoes,
+    duracaoMinutos: duracaoTotalAgendamento(a),
   }))
 
   return NextResponse.json({ agendamentos: itens, periodo: { inicio: inicioCivil, fim: fimCivil } })

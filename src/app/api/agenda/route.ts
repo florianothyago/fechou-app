@@ -4,16 +4,11 @@ import { getSalonId } from '@/lib/auth'
 import { temSobreposicao } from '@/lib/calcDisponibilidade'
 import { Prisma } from '@prisma/client'
 import { formatDataAgendamento, formatHoraAgendamento, minutosDoDia, parseLocalDateTime, parseLocalDateOnly } from '@/lib/agenda-time'
+import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { withSerializableRetry } from '@/lib/prisma-retry'
 
 export const dynamic = 'force-dynamic'
-
-function duracaoTotalAgendamento(agendamento: {
-  servico: { duracaoMinutos: number }
-  adicionais: Array<{ adicional: { duracaoMinutos: number } }>
-}): number {
-  return agendamento.servico.duracaoMinutos +
-    agendamento.adicionais.reduce((total, item) => total + item.adicional.duracaoMinutos, 0)
-}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -92,6 +87,8 @@ export async function GET(request: Request) {
     servicoId: a.servicoId,
     adicionais: a.adicionais.map((ad) => ad.adicional.nome),
     status: a.status,
+    observacoes: a.observacoes,
+    duracaoMinutos: duracaoTotalAgendamento(a),
     preco: a.servico.precoBase,
   }))
 
@@ -137,27 +134,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ erro: 'Profissional ou servico nao encontrado' }, { status: 400 })
     }
 
-    // Cliente: usa existente ou cria novo
-    let clienteId = body.clienteId
-    if (clienteId) {
-      const cliente = await db.cliente.findFirst({
-        where: { id: clienteId, salonId, ativo: true },
-      })
-      if (!cliente) {
-        return NextResponse.json({ erro: 'Cliente nao encontrado' }, { status: 404 })
-      }
-    } else if (body.clienteNome) {
-      const novoCliente = await db.cliente.create({
-        data: {
-          salonId,
-          nome: body.clienteNome,
-          telefone: body.clienteTelefone || '',
-          ativo: true,
-        },
-      })
-      clienteId = novoCliente.id
-    }
-    if (!clienteId) {
+    if (!body.clienteId && !body.clienteNome) {
       return NextResponse.json({ erro: 'clienteId ou clienteNome sao obrigatorios' }, { status: 400 })
     }
 
@@ -186,12 +163,23 @@ export async function POST(request: Request) {
     const novoInicio = minutosDoDia(dtAgendamento)
     const novoFim = novoInicio + duracaoTotal
 
-    const resultado = await db.$transaction(async (tx) => {
+    const resultado = await withSerializableRetry(() => db.$transaction(async (tx) => {
+      let clienteId = body.clienteId
+      if (clienteId) {
+        const cliente = await tx.cliente.findFirst({ where: { id: clienteId, salonId, ativo: true } })
+        if (!cliente) throw new Error('CLIENTE_NAO_ENCONTRADO')
+      } else {
+        const novoCliente = await tx.cliente.create({
+          data: { salonId, nome: body.clienteNome!, telefone: body.clienteTelefone || '', ativo: true },
+        })
+        clienteId = novoCliente.id
+      }
+
       const agendamentosDoDia = await tx.agendamento.findMany({
         where: {
           salonId,
           profissionalId,
-          status: { in: ['agendado'] },
+          status: { in: OCCUPIED_APPOINTMENT_STATUSES },
           dataHora: { gte: diaInicio, lt: diaFim },
         },
         include: {
@@ -235,7 +223,7 @@ export async function POST(request: Request) {
       return agendamento
     }, {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-    })
+    }))
 
     const precoTotal = resultado.servico.precoBase + upsellSelecionados.reduce((sum, u) => sum + u.preco, 0)
 
@@ -251,6 +239,9 @@ export async function POST(request: Request) {
       duracaoTotal,
     }, { status: 201 })
   } catch (error) {
+    if (error instanceof Error && error.message === 'CLIENTE_NAO_ENCONTRADO') {
+      return NextResponse.json({ erro: 'Cliente nao encontrado' }, { status: 404 })
+    }
     if (error instanceof Error && error.message === 'Horario indisponivel para este profissional') {
       return NextResponse.json({ erro: error.message }, { status: 409 })
     }

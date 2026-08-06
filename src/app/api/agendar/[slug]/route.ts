@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server'
 import { temSobreposicao } from '@/lib/calcDisponibilidade'
 import { Prisma } from '@prisma/client'
 import { formatHoraAgendamento, parseLocalDateTime, parseLocalDateOnly } from '@/lib/agenda-time'
+import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { withSerializableRetry } from '@/lib/prisma-retry'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,14 +20,6 @@ interface AgendamentoPublicoBody {
 
 function minutosDoDia(data: Date): number {
   return data.getUTCHours() * 60 + data.getUTCMinutes()
-}
-
-function duracaoTotalAgendamento(agendamento: {
-  servico: { duracaoMinutos: number }
-  adicionais: Array<{ adicional: { duracaoMinutos: number } }>
-}): number {
-  return agendamento.servico.duracaoMinutos +
-    agendamento.adicionais.reduce((total, item) => total + item.adicional.duracaoMinutos, 0)
 }
 
 /**
@@ -133,16 +128,6 @@ export async function POST(
       return NextResponse.json({ erro: 'Profissional ou servico nao encontrado' }, { status: 400 })
     }
 
-    // Cria cliente
-    const cliente = await db.cliente.create({
-      data: {
-        salonId: salon.id,
-        nome: clienteNome.trim(),
-        telefone: clienteTelefone || '',
-        ativo: true,
-      },
-    })
-
     // Calcula duração total
     let duracaoTotal = servico.duracaoMinutos
     let upsellSelecionados: { id: string; nome: string; preco: number }[] = []
@@ -168,12 +153,16 @@ export async function POST(
     const novoInicio = minutosDoDia(dtAgendamento)
     const novoFim = novoInicio + duracaoTotal
 
-    const resultado = await db.$transaction(async (tx) => {
+    const resultado = await withSerializableRetry(() => db.$transaction(async (tx) => {
+      const cliente = await tx.cliente.create({
+        data: { salonId: salon.id, nome: clienteNome.trim(), telefone: clienteTelefone || '', ativo: true },
+      })
+
       const agendamentosDoDia = await tx.agendamento.findMany({
         where: {
           salonId: salon.id,
           profissionalId,
-          status: { in: ['agendado'] },
+          status: { in: OCCUPIED_APPOINTMENT_STATUSES },
           dataHora: { gte: diaInicio, lt: diaFim },
         },
         include: {
@@ -217,7 +206,7 @@ export async function POST(
       return agendamento
     }, {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-    })
+    }))
 
     return NextResponse.json({
       ok: true,

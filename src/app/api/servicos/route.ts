@@ -117,7 +117,7 @@ export async function DELETE(request: Request) {
     if (!existing) return NextResponse.json({ erro: 'Servico nao encontrado' }, { status: 404 })
 
     const pendentes = await db.agendamento.count({
-      where: { servicoId: id, status: 'agendado' },
+      where: { servicoId: id, salonId, status: 'agendado' },
     })
     if (pendentes > 0) {
       return NextResponse.json({ erro: `Servico tem ${pendentes} agendamento(s) pendente(s)` }, { status: 400 })

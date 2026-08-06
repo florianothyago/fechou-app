@@ -53,7 +53,7 @@ model Profissional {
   nome           String
   tipoVinculo    String  @default("comissionada")
   geraFinanceiro Boolean @default(true)
-  aluguelMensal  Float   @default(0) @map("aluguel_mensal")
+  aluguelMensal  Int     @default(0) @map("aluguel_mensal")
   ativo          Boolean @default(true)
 
   salon                  Salon                    @relation(fields: [salonId], references: [id])
@@ -89,7 +89,7 @@ model Servico {
   id             String  @id @default(cuid())
   salonId        String  @map("salon_id")
   nome           String
-  precoBase      Float   @map("preco_base")
+  precoBase      Int     @map("preco_base")
   duracaoMinutos Int     @map("duracao_minutos")
   ativo          Boolean @default(true)
 
@@ -122,10 +122,10 @@ model Adicional {
   id             String  @id @default(cuid())
   salonId        String  @map("salon_id")
   nome           String
-  preco          Float
+  preco          Int
   duracaoMinutos Int     @default(0) @map("duracao_minutos")
   modoComissao   String  @default("herda")
-  valorFixo      Float   @default(0) @map("valor_fixo")
+  valorFixo      Int     @default(0) @map("valor_fixo")
   ativo          Boolean @default(true)
 
   salon                  Salon                   @relation(fields: [salonId], references: [id])
@@ -142,9 +142,9 @@ model ReguaComissao {
   id            String @id @default(cuid())
   servicoId     String @map("servico_id")
   nome          String
-  percentualA   Float  @map("percentual_a")
-  percentualB   Float  @map("percentual_b")
-  percentualC   Float  @map("percentual_c")
+  percentualA   Int  @map("percentual_a")
+  percentualB   Int  @map("percentual_b")
+  percentualC   Int  @map("percentual_c")
 
   servico Servico @relation(fields: [servicoId], references: [id], onDelete: Cascade)
 
@@ -157,9 +157,9 @@ model ReguaComissaoAdicional {
   id           String @id @default(cuid())
   adicionalId  String @map("adicional_id")
   nome         String
-  percentualA  Float  @map("percentual_a")
-  percentualB  Float  @map("percentual_b")
-  percentualC  Float  @map("percentual_c")
+  percentualA  Int  @map("percentual_a")
+  percentualB  Int  @map("percentual_b")
+  percentualC  Int  @map("percentual_c")
 
   adicional Adicional @relation(fields: [adicionalId], references: [id], onDelete: Cascade)
 
@@ -176,6 +176,8 @@ model Agendamento {
   servicoId      String   @map("servico_id")
   dataHora       DateTime @map("data_hora")
   status         String   @default("agendado")
+  duracaoMinutos Int?     @map("duracao_minutos")
+  observacoes    String?
   createdAt      DateTime @default(now()) @map("created_at")
 
   salon        Salon                  @relation(fields: [salonId], references: [id])
@@ -216,9 +218,9 @@ model Pagamento {
   id             String   @id @default(cuid())
   agendamentoId  String   @map("agendamento_id")
   formaPagamento String   @map("forma_pagamento")
-  valorTotal     Float    @map("valor_total")
-  valorServicos  Float    @map("valor_servicos")
-  valorGorjeta   Float    @default(0) @map("valor_gorjeta")
+  valorTotal     Int      @map("valor_total")
+  valorServicos  Int      @map("valor_servicos")
+  valorGorjeta   Int      @default(0) @map("valor_gorjeta")
   dataPagamento  DateTime @map("data_pagamento")
 
   agendamento Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
@@ -234,7 +236,7 @@ model Comissao {
   itemTipo       String   @map("item_tipo")
   itemId         String   @map("item_id")
   reguaNome      String   @map("regua_nome")
-  valorItem      Float    @map("valor_item")
+  valorItem      Int      @map("valor_item")
   createdAt      DateTime @default(now()) @map("created_at")
 
   agendamento  Agendamento            @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
@@ -250,7 +252,7 @@ model ComissaoBeneficiario {
   comissaoId     String  @map("comissao_id")
   tipo           String
   profissionalId String? @map("profissional_id")
-  valor          Float
+  valor          Int
 
   comissao     Comissao      @relation(fields: [comissaoId], references: [id], onDelete: Cascade)
   profissional Profissional? @relation(fields: [profissionalId], references: [id])
@@ -266,7 +268,7 @@ model Ledger {
   agendamentoId  String?  @map("agendamento_id")
   tipoMovimento  String   @map("tipo_movimento")
   descricao      String
-  valor          Float
+  valor          Int
   profissionalId String?  @map("profissional_id")
   createdAt      DateTime @default(now()) @map("created_at")
 
@@ -284,7 +286,7 @@ model Ledger {
 model SaldoProfissional {
   id             String   @id @default(cuid())
   profissionalId String   @unique @map("profissional_id")
-  saldoAPagar    Float    @default(0) @map("saldo_a_pagar")
+  saldoAPagar    Int      @default(0) @map("saldo_a_pagar")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   profissional Profissional @relation(fields: [profissionalId], references: [id])

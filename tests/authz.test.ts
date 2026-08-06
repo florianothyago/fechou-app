@@ -7,6 +7,7 @@ describe('authorization boundaries', () => {
     expect(requiredAccess('/api/agendar/salao-da-maria', 'POST')).toBe('public')
     expect(requiredAccess('/api/agenda/publica', 'GET')).toBe('public')
     expect(requiredAccess('/api/agenda/disponibilidade', 'GET')).toBe('public')
+    expect(requiredAccess('/api/health', 'GET')).toBe('public')
     expect(requiredAccess('/api/agenda/disponibilidade', 'POST')).toBe('deny')
     expect(requiredAccess('/api/auth/me', 'GET')).toBe('authenticated')
   })
@@ -22,6 +23,7 @@ describe('authorization boundaries', () => {
   it('gestor acessa rotas gerenciais, mas nao rotas profissionais', () => {
     expect(isAllowed('/agenda', 'GET', 'gestor')).toBe(true)
     expect(isAllowed('/api/agenda', 'POST', 'gestor')).toBe(true)
+    expect(isAllowed('/api/configuracoes', 'PUT', 'gestor')).toBe(true)
     expect(isAllowed('/api/profissional/agenda', 'GET', 'gestor')).toBe(false)
     expect(isAllowed('/profissional', 'GET', 'gestor')).toBe(false)
   })

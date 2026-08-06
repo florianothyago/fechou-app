@@ -1,6 +1,8 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { minutosDoDia, parseLocalDateOnly } from '@/lib/agenda-time'
+import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +56,7 @@ export async function GET(request: Request) {
     where: {
       salonId,
       profissionalId,
-      status: 'agendado',
+      status: { in: OCCUPIED_APPOINTMENT_STATUSES },
       dataHora: { gte: dataInicio, lt: dataFim },
     },
     include: {
@@ -69,10 +71,7 @@ export async function GET(request: Request) {
   for (const ag of agendamentos) {
     const dt = new Date(ag.dataHora)
     const inicioMin = minutosDoDia(dt)
-    let durAg = ag.servico.duracaoMinutos
-    for (const ad of ag.adicionais) {
-      durAg += ad.adicional.duracaoMinutos
-    }
+    const durAg = duracaoTotalAgendamento(ag)
     faixasOcupadas.push({ inicio: inicioMin, fim: inicioMin + durAg })
   }
 

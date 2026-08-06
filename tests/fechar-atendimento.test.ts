@@ -290,7 +290,7 @@ describe('POST /api/atendimentos/fechar', () => {
     }))
 
     expect(mockUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'agend-1', status: 'agendado' }, data: { status: 'finalizado' } })
+      expect.objectContaining({ where: { id: 'agend-1', salonId: 'salon-1', status: 'agendado' }, data: { status: 'finalizado' } })
     )
     expect(mockUpsert).toHaveBeenCalledWith(
       expect.objectContaining({

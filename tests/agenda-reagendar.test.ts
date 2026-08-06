@@ -8,14 +8,14 @@ import { PUT as ReagendarPut } from '@/app/api/agenda/reagendar/route'
 
 const mockAgendamentoFindFirst = vi.fn()
 const mockAgendamentoFindMany = vi.fn()
-const mockAgendamentoUpdate = vi.fn()
+const mockAgendamentoUpdateMany = vi.fn()
 
 vi.mock('@/lib/db', () => ({
   db: {
     agendamento: {
       findFirst: (...args: unknown[]) => mockAgendamentoFindFirst(...args),
       findMany: (...args: unknown[]) => mockAgendamentoFindMany(...args),
-      update: (...args: unknown[]) => mockAgendamentoUpdate(...args),
+      updateMany: (...args: unknown[]) => mockAgendamentoUpdateMany(...args),
     },
   },
 }))
@@ -66,7 +66,7 @@ describe('PUT /api/agenda/reagendar', () => {
     vi.clearAllMocks()
     mockAgendamentoFindFirst.mockResolvedValue(agendamentoAtual())
     mockAgendamentoFindMany.mockResolvedValue([])
-    mockAgendamentoUpdate.mockResolvedValue({})
+    mockAgendamentoUpdateMany.mockResolvedValue({ count: 1 })
   })
 
   it('bloqueia conflito quando adicionais do agendamento movido estendem a duracao total', async () => {
@@ -87,7 +87,7 @@ describe('PUT /api/agenda/reagendar', () => {
 
     expect(res.status).toBe(409)
     expect((await res.json()).erro).toContain('Conflito de horario')
-    expect(mockAgendamentoUpdate).not.toHaveBeenCalled()
+    expect(mockAgendamentoUpdateMany).not.toHaveBeenCalled()
   })
 
   it('bloqueia conflito quando adicionais do agendamento existente estendem a faixa ocupada', async () => {
@@ -106,7 +106,7 @@ describe('PUT /api/agenda/reagendar', () => {
 
     expect(res.status).toBe(409)
     expect((await res.json()).erro).toContain('09:30')
-    expect(mockAgendamentoUpdate).not.toHaveBeenCalled()
+    expect(mockAgendamentoUpdateMany).not.toHaveBeenCalled()
   })
 
   it('permite reagendar quando a duracao total termina exatamente no inicio de outro agendamento', async () => {
@@ -127,8 +127,8 @@ describe('PUT /api/agenda/reagendar', () => {
     }))
 
     expect(res.status).toBe(200)
-    expect(mockAgendamentoUpdate).toHaveBeenCalledWith({
-      where: { id: 'ag-atual' },
+    expect(mockAgendamentoUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'ag-atual', salonId: 'salon-a', status: 'agendado' },
       data: {
         dataHora: new Date(Date.UTC(2026, 6, 10, 9, 0, 0)),
         observacoes: 'Cliente pediu novo horario',
@@ -150,6 +150,6 @@ describe('PUT /api/agenda/reagendar', () => {
     expect(res.status).toBe(400)
     expect((await res.json()).erro).toContain("status 'agendado'")
     expect(mockAgendamentoFindMany).not.toHaveBeenCalled()
-    expect(mockAgendamentoUpdate).not.toHaveBeenCalled()
+    expect(mockAgendamentoUpdateMany).not.toHaveBeenCalled()
   })
 })

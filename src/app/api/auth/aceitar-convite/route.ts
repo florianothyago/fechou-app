@@ -120,6 +120,7 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({
       ok: true,
+      redirect: '/profissional',
       usuario: {
         id: usuario.id,
         email: usuario.email,

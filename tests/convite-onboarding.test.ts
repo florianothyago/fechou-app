@@ -12,6 +12,7 @@ const mockProfFindUnique = vi.fn()
 const mockProfFindFirst = vi.fn()
 const mockSalonFindUnique = vi.fn()
 const mockAgendamentoFindFirst = vi.fn()
+const mockAgendamentoFindMany = vi.fn()
 const mockAgendamentoUpdate = vi.fn()
 const mockAgendamentoCreate = vi.fn()
 const mockClienteFindFirst = vi.fn()
@@ -37,6 +38,7 @@ vi.mock('@/lib/db', () => ({
     },
     agendamento: {
       findFirst: (...a: unknown[]) => mockAgendamentoFindFirst(...a),
+      findMany: (...a: unknown[]) => mockAgendamentoFindMany(...a),
       update: (...a: unknown[]) => mockAgendamentoUpdate(...a),
       create: (...a: unknown[]) => mockAgendamentoCreate(...a),
     },
@@ -70,6 +72,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
     vi.clearAllMocks()
     mockUsuarioFindUnique.mockResolvedValue(null)
     mockUsuarioFindFirst.mockResolvedValue(null)
+    mockAgendamentoFindMany.mockResolvedValue([])
   })
 
   describe('DEC-023: Geração de Convite e Primeiro Acesso', () => {
@@ -210,7 +213,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
       const req = new Request('http://localhost/api/agenda/bloqueio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
-        body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:00', motivo: 'Almoco longo' }),
+        body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:00', duracaoMinutos: 90, motivo: 'Almoco longo' }),
       })
 
       const res = await postBloqueio(req)
@@ -219,6 +222,31 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
       expect(data.ok).toBe(true)
       expect(data.bloqueio.status).toBe('bloqueado')
       expect(data.bloqueio.profissionalId).toBe('prof-meu')
+      expect(mockAgendamentoCreate).toHaveBeenCalledWith({
+        data: expect.objectContaining({ duracaoMinutos: 90, observacoes: 'Almoco longo', status: 'bloqueado' }),
+      })
+    })
+
+    it('POST /api/agenda/bloqueio recusa sobreposicao sem criar cliente tecnico', async () => {
+      mockProfFindFirst.mockResolvedValue({ id: 'prof-meu', salonId: 'salon-1', ativo: true })
+      mockServicoFindFirst.mockResolvedValue({ id: 'servico-1' })
+      mockAgendamentoFindMany.mockResolvedValue([{
+        dataHora: new Date(Date.UTC(2026, 7, 10, 14, 0, 0)),
+        duracaoMinutos: 60,
+        servico: { duracaoMinutos: 60 },
+        adicionais: [],
+      }])
+
+      const req = new Request('http://localhost/api/agenda/bloqueio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
+        body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:30', duracaoMinutos: 30 }),
+      })
+
+      const res = await postBloqueio(req)
+      expect(res.status).toBe(409)
+      expect(mockClienteCreate).not.toHaveBeenCalled()
+      expect(mockAgendamentoCreate).not.toHaveBeenCalled()
     })
   })
 })

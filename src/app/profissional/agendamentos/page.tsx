@@ -76,7 +76,8 @@ export default function ProfissionalAgendamentosPage() {
                   </div>
                   <StatusBadge status={item.status} />
                 </div>
-                <p className="mt-2 text-sm text-gray-600">{item.servico}</p>
+                <p className="mt-2 text-sm text-gray-600">{item.status === 'bloqueado' ? (item.observacoes || 'Bloqueio de Horario') : item.servico}</p>
+                {item.duracaoMinutos && <p className="mt-1 text-xs text-gray-400">{item.duracaoMinutos} min</p>}
                 {item.adicionais.length > 0 && <p className="mt-1 text-xs text-gray-500">Adicionais: {item.adicionais.map(a => a.nome).join(', ')}</p>}
                 <p className="mt-2 text-sm font-bold">{formatarMoeda(item.preco)}</p>
               </li>

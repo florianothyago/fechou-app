@@ -2,27 +2,14 @@ import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { getSalonId } from '@/lib/auth'
 import { minutosDoDia, parseLocalDateOnly, parseLocalDateTime } from '@/lib/agenda-time'
+import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 export const dynamic = 'force-dynamic'
 
 function h2m(h: string): number {
   const [hr, min] = h.split(':').map(Number)
   return hr * 60 + (min || 0)
-}
-
-type AgendamentoComDuracao = {
-  servico?: { duracaoMinutos: number } | null
-  adicionais?: Array<{ adicional?: { duracaoMinutos: number } | null }>
-}
-
-function duracaoTotalAgendamento(agendamento: AgendamentoComDuracao): number {
-  const duracaoServico = agendamento.servico?.duracaoMinutos ?? 30
-  const duracaoAdicionais = agendamento.adicionais?.reduce(
-    (total, item) => total + (item.adicional?.duracaoMinutos ?? 0),
-    0,
-  ) ?? 0
-
-  return duracaoServico + duracaoAdicionais
 }
 
 export async function PUT(request: Request) {
@@ -53,7 +40,7 @@ export async function PUT(request: Request) {
     const inicioDia = parseLocalDateOnly(novaData)
     const fimDia = new Date(inicioDia.getTime() + 24 * 60 * 60 * 1000)
     const agendamentosDoDia = await db.agendamento.findMany({
-      where: { profissionalId: agendamento.profissionalId, dataHora: { gte: inicioDia, lt: fimDia }, status: 'agendado', id: { not: agendamentoId } },
+      where: { salonId, profissionalId: agendamento.profissionalId, dataHora: { gte: inicioDia, lt: fimDia }, status: { in: OCCUPIED_APPOINTMENT_STATUSES }, id: { not: agendamentoId } },
       include: {
         servico: { select: { duracaoMinutos: true } },
         adicionais: { include: { adicional: { select: { duracaoMinutos: true } } } },
@@ -70,7 +57,13 @@ export async function PUT(request: Request) {
 
     const data: Record<string, unknown> = { dataHora: novaDataHora }
     if (observacoes !== undefined) data.observacoes = String(observacoes)
-    await db.agendamento.update({ where: { id: agendamentoId }, data })
+    const updated = await db.agendamento.updateMany({
+      where: { id: agendamentoId, salonId, status: 'agendado' },
+      data,
+    })
+    if (updated.count === 0) {
+      return NextResponse.json({ erro: 'Agendamento nao esta mais agendado' }, { status: 400 })
+    }
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error('Erro ao reagendar:', error)

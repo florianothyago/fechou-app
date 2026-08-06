@@ -4,6 +4,12 @@ import { requiredAccess } from '@/lib/authz'
 
 const INTERNAL_HEADERS = ['x-salon-id', 'x-user-id', 'x-user-email', 'x-profissional-id', 'x-user-role']
 
+function nextWithoutInternalHeaders(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers)
+  for (const header of INTERNAL_HEADERS) requestHeaders.delete(header)
+  return NextResponse.next({ request: { headers: requestHeaders } })
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const access = requiredAccess(pathname, request.method)
@@ -19,7 +25,7 @@ export async function middleware(request: NextRequest) {
         }
       }
     }
-    return NextResponse.next()
+    return nextWithoutInternalHeaders(request)
   }
 
   // Rotas protegidas: verifica token

@@ -17,6 +17,7 @@ const RULES: readonly Rule[] = [
   { methods: ['GET', 'POST'], path: /^\/api\/agendar\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/publica$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/disponibilidade$/, access: 'public' },
+  { methods: ['GET'], path: /^\/api\/health$/, access: 'public' },
 
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
@@ -33,6 +34,7 @@ const RULES: readonly Rule[] = [
   { methods: ['GET'], path: /^\/api\/(?:adicionais|agenda-grid|clientes|configuracoes|historico|onboarding\/status|profissionais|reguas|resumo|saldos|servicos)$/, access: 'gestor' },
   { methods: ['POST'], path: /^\/api\/(?:adicionais|clientes|profissionais|reguas|servicos)$/, access: 'gestor' },
   { methods: ['PUT', 'DELETE'], path: /^\/api\/(?:adicionais|profissionais|reguas|servicos)$/, access: 'gestor' },
+  { methods: ['PUT'], path: /^\/api\/configuracoes$/, access: 'gestor' },
   { methods: ['GET', 'POST'], path: /^\/api\/agenda$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/agenda\/(?:dia|mes)$/, access: 'gestor' },
   { methods: ['PUT'], path: /^\/api\/agenda\/(?:no-show|reagendar)$/, access: 'gestor' },

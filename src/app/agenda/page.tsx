@@ -18,7 +18,7 @@ interface AgendaItem {
   id: string; horario: string; cliente: string; profissional: string
   profissionalId: string; servico: string; servicoId: string; adicionais: string[]
   adicionaisDetalhe: { id: string; nome: string; preco: number; duracaoMinutos: number }[]
-  status: string; preco: number
+  status: string; preco: number; observacoes?: string | null; duracaoMinutos?: number
 }
 interface ClienteOption { id: string; nome: string; telefone: string }
 interface ProfissionalOption { id: string; nome: string; tipoVinculo: string }
@@ -255,6 +255,7 @@ export default function AgendaPage() {
   const statusColor = (s: string) => {
     if (s === 'finalizado') return isDay ? 'bg-green-100 text-green-700' : 'bg-green-900/30 text-green-400'
     if (s === 'cancelado') return isDay ? 'bg-red-100 text-red-600' : 'bg-red-900/30 text-red-400'
+    if (s === 'bloqueado' || s === 'bloqueio') return isDay ? 'bg-purple-100 text-purple-700' : 'bg-purple-900/30 text-purple-400'
     return isDay ? 'bg-amber-100 text-amber-700' : 'bg-amber-900/30 text-amber-400'
   }
 
@@ -420,13 +421,14 @@ export default function AgendaPage() {
                                     {item.cliente}
                                   </p>
                                   <p className={`text-[10px] truncate ${isDay ? 'text-gray-400' : 'text-gray-500'}`}>
-                                    {item.profissional} &middot; {item.servico}
+                                    {item.profissional} &middot; {item.status === 'bloqueado' ? (item.observacoes || 'Bloqueio de Horario') : item.servico}
+                                    {item.duracaoMinutos ? ` · ${item.duracaoMinutos}min` : ''}
                                   </p>
                                 </div>
                                 <div className="text-right shrink-0 flex items-center gap-1.5">
                                   <div>
                                     <p className={`text-[11px] font-bold ${isDay ? 'text-gray-800' : 'text-white'}`}>
-                                      {fmt(item.preco)}
+                                      {item.status === 'bloqueado' ? '—' : fmt(item.preco)}
                                     </p>
                                     <span className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${statusColor(item.status)}`}>
                                       {item.status}

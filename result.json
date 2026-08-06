@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "work_package_id": "WP-FECHOU-NAV-CONFIG-LOGOUT-001",
+  "agent_role": "ui-ux",
+  "status": "SUCCESS",
+  "summary": "Corrigida a BottomNav para exibir estaticamente o rótulo 'Config', removido o botão flutuante de logout no canto superior da navegação, e criada uma área identificável de usuário dentro do ConfigDrawer com o nome e e-mail do usuário autenticado e o botão acessível 'Sair'.",
+  "artifacts_modified": [
+    "src/components/bottom-nav.tsx",
+    "src/components/config-drawer.tsx"
+  ],
+  "validations": [
+    "BottomNav ajustada: rótulo da aba de configurações agora é sempre 'Config', independentemente de userName.",
+    "Botão de logout isolado/flutuante no canto superior da BottomNav foi removido.",
+    "Área de conta adicionada no ConfigDrawer: exibe inicial, nome e e-mail do usuário autenticado via useSession().",
+    "Ação 'Sair' implementada dentro do ConfigDrawer com o atributo aria-label='Sair', acionando POST em /api/auth/logout e redirecionando para /login.",
+    "Acessibilidade por teclado (focus/tabbing) e responsividade contra overflow em telas pequenas (320px-390px) preservadas com min-w-0 e truncate.",
+    "Build da aplicação validado via `npx tsc --noEmit` e `npm run build` com resultado PASS."
+  ],
+  "risks": [
+    "Sem riscos identificados. As alterações preservam integralmente a API de logout, a sessão, permissões e o comportamento de abertura do drawer."
+  ],
+  "handoff": {
+    "recommended": true,
+    "automatic": false,
+    "target_role": "qa",
+    "reason": "Liberado para validação de QA quanto ao fluxo visual e funcional de navegação e logout."
+  }
+}

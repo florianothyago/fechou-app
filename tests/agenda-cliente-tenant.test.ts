@@ -11,6 +11,10 @@ const mockAgendamentoCreate = vi.fn()
 const mockAgendamentoAdicionalCreate = vi.fn()
 
 const tx = {
+  cliente: {
+    findFirst: (...args: unknown[]) => mockClienteFindFirst(...args),
+    create: (...args: unknown[]) => mockClienteCreate(...args),
+  },
   agendamento: {
     findMany: (...args: unknown[]) => mockAgendamentoFindMany(...args),
     create: (...args: unknown[]) => mockAgendamentoCreate(...args),
@@ -52,9 +56,10 @@ function request(body: Record<string, unknown>) {
   })
 }
 
-function expectNoSchedulingMutations() {
+function expectNoSchedulingMutations(expectTransaction = true) {
   expect(mockClienteCreate).not.toHaveBeenCalled()
-  expect(mockTransaction).not.toHaveBeenCalled()
+  if (expectTransaction) expect(mockTransaction).toHaveBeenCalledTimes(1)
+  else expect(mockTransaction).not.toHaveBeenCalled()
   expect(mockAgendamentoCreate).not.toHaveBeenCalled()
   expect(mockAgendamentoAdicionalCreate).not.toHaveBeenCalled()
 }
@@ -184,6 +189,6 @@ describe('POST /api/agenda cliente tenant ownership', () => {
       erro: 'clienteId ou clienteNome sao obrigatorios',
     })
     expect(mockClienteFindFirst).not.toHaveBeenCalled()
-    expectNoSchedulingMutations()
+    expectNoSchedulingMutations(false)
   })
 })

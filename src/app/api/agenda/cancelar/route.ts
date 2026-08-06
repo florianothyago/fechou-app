@@ -41,10 +41,14 @@ export async function PUT(request: Request) {
       )
     }
 
-    await db.agendamento.update({
-      where: { id: agendamentoId },
+    const updated = await db.agendamento.updateMany({
+      where: { id: agendamentoId, salonId, status: 'agendado' },
       data: { status: 'cancelado' },
     })
+
+    if (updated.count === 0) {
+      return NextResponse.json({ erro: 'Agendamento nao esta mais agendado' }, { status: 400 })
+    }
 
     return NextResponse.json({ ok: true, status: 'cancelado' })
   } catch (error) {
