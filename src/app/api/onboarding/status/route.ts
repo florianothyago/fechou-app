@@ -1,15 +1,10 @@
-import { db } from '@/lib/db'
-import { NextResponse } from 'next/server'
-import { getSalonId } from '@/lib/auth'
-
-export const dynamic = 'force-dynamic'
-
-export async function GET(request: Request) {
-  const salonId = getSalonId(request)
-  const [profissionais, servicos, reguas] = await Promise.all([
-    db.profissional.count({ where: { salonId, ativo: true } }),
-    db.servico.count({ where: { salonId, ativo: true } }),
-    db.reguaComissao.count({ where: { servico: { salonId } } }),
-  ])
-  return NextResponse.json({ completo: profissionais > 0 && servicos > 0 && reguas > 0, profissionais, servicos, reguas })
+import {NextResponse} from 'next/server'
+import {identidade} from '@/modules/identidade'
+import {extractTenantContext} from '@/shared/http/tenant-context'
+import {errorToHttpResponse} from '@/shared/http/error-mapper'
+import {sessionResponse} from '@/shared/http/session-response'
+export const dynamic='force-dynamic'
+export async function GET(request:Request){
+ try{const ctx=extractTenantContext(request);return NextResponse.json(await identidade.onboarding(ctx),{status:200})}
+ catch(error){return errorToHttpResponse(error)}
 }

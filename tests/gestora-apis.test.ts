@@ -29,6 +29,8 @@ const mockSalonFindUnique = vi.fn()
 const mockSalonFindFirst = vi.fn()
 const mockSalonUpdate = vi.fn()
 
+vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializableTx:(client:any,fn:(tx:any)=>unknown)=>fn(client)}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     cliente: {
@@ -133,12 +135,12 @@ describe('POST /api/profissionais', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('400 se faltar nome', async () => {
-    const res = await ProfPost(makeReq('/api/profissionais', {}, { tipoVinculo: 'comissionada' }, 'POST'))
+    const res = await ProfPost(makeReq('/api/profissionais', { 'x-salon-id':'s1' }, { tipoVinculo: 'comissionada' }, 'POST'))
     expect(res.status).toBe(400)
   })
 
   it('400 se tipoVinculo invalido', async () => {
-    const res = await ProfPost(makeReq('/api/profissionais', {}, { nome: 'Ana', tipoVinculo: 'autonoma' }, 'POST'))
+    const res = await ProfPost(makeReq('/api/profissionais', { 'x-salon-id':'s1' }, { nome: 'Ana', tipoVinculo: 'autonoma' }, 'POST'))
     expect(res.status).toBe(400)
     expect((await res.json()).erro).toContain('invalido')
   })
@@ -177,7 +179,7 @@ describe('PUT /api/profissionais', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('400 se faltar id', async () => {
-    const res = await ProfPut(makeReq('/api/profissionais', {}, { nome: 'Novo Nome' }, 'PUT'))
+    const res = await ProfPut(makeReq('/api/profissionais', { 'x-salon-id':'s1' }, { nome: 'Novo Nome' }, 'PUT'))
     expect(res.status).toBe(400)
   })
 
@@ -328,7 +330,7 @@ describe('PUT /api/configuracoes', () => {
       horaFechamento: 600,
     }, 'PUT'))
     expect(res.status).toBe(400)
-    expect((await res.json()).erro).toContain('maior')
+    expect((await res.json()).erro).toContain('fechamento')
   })
 
   it('200 — atualiza nome com sucesso', async () => {

@@ -20,7 +20,7 @@ Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`
 
 ## 1.1. Cursor de execução na worktree exclusiva
 
-**REM-001E, WP-002 e WP-003: ACEITAS. Próximo pacote: WP-004.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
+**REM-001E e WP-002..WP-004: ACEITAS. Próximo pacote: WP-005.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
 
 Gates de saída: arquitetura 13 PASS; suíte completa 375 PASS antes da adição do teste de migration com dados prévios (mais um teste de integração PASS); TypeScript/lint/diff-check PASS. Sem alteração remota. JSON consultado por SQL, inclusive em relações; colunas relacionais continuam centavos/basis points. Migration aplicada somente no banco próprio. Origem sem alterações por esta execução.
 
@@ -131,3 +131,11 @@ Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibi
 - Nenhum envio ou integração externa foi conectado. Revogação usa invalidação do vínculo público; não há nova conta/sessão pública.
 
 - Verificação de migration/reprodução: removidas apenas linhas finais vazias dos SQLs gerados das waves 2/3 antes do aceite de diff-check. Para não editar checksums de migrations já aplicadas, o banco próprio anterior foi preservado como `fechou_waves_before_whitespace`; novo `fechou_waves` criado no mesmo cluster exclusivo e todas as oito migrations reaplicadas. Suíte completa no banco novo: 327 PASS, zero SKIP. Nenhum container/volume alheio alterado.
+
+
+## Aceite WP-004 na worktree exclusiva
+
+- Identidade/catálogo migrados com domínio, ports e use cases; rotas finas preservam autenticação própria bcrypt/JWT/cookie. Login exige profissional ativa e do mesmo salão. Convites emitidos com purpose invite e 48h conforme DEC-023; aceite concorrente protegido por Serializable e unicidade salonId/profissionalId.
+- Upsell valida serviço e adicional ativos no mesmo salão dentro da transação. Réguas validam tolerância 0,01 e persistem basis points; exclusão lógica preservada. Configuração valida expediente inteiro e ordenado.
+- `tests/integration/identity-catalog.test.ts`: 8 PASS PostgreSQL; EC-WP4-01..05, registro/cookie/hash, aceite simultâneo, tenant e soft-delete. Suíte completa 335 PASS, nenhum SKIP; TypeScript/lint PASS; arquitetura 13 PASS. Allowlist 2 (clientes); exceções Serializable zero.
+- CI recebeu apenas segredo fictício de teste de comprimento suficiente para os novos tokens públicos; nenhum segredo real versionado.

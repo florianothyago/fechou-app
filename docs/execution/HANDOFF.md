@@ -45,6 +45,12 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#010` — WP-004 aceita; próximo clientes
+
+- Identidade e catálogo concluídos contra critérios AC/EC: hash/sessão próprios, convite isolado, login inativa bloqueado, ownership de upsell, réguas decimais e soft-delete.
+- Testes PostgreSQL de identidade/catálogo (8), suíte total 335 PASS sem SKIP; TypeScript/lint/arquitetura PASS. Restam só duas rotas de clientes na allowlist; exceções Serializable zeradas.
+- Próximo WP-005: parâmetros de retenção/opt-out, domínio RetentionPolicy e fila escopada; depois WP-006 para consumidor da Outbox e UI. Sem integrações reais ou alterações externas.
+
 ### Handoff `#009` — WP-003 aceita; próximo WP-004
 
 - Agenda implementada com ports/use cases/domínio e adaptadores de consulta, transações atômicas e Outbox. Fluxos públicos identificam ator com cookie assinado e autorizam gestão com token próprio, sem sessão inventada; actorId persistido é revalidado no replay e permite revogação.

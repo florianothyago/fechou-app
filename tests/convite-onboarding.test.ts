@@ -21,6 +21,8 @@ const mockServicoFindFirst = vi.fn()
 const mockServicoFindMany = vi.fn()
 const mockProfFindMany = vi.fn()
 
+vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializableTx:(client:any,fn:(tx:any)=>unknown)=>fn(client)}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     usuario: {
@@ -70,6 +72,7 @@ vi.mock('@/lib/auth', async (importOriginal) => {
 describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockProfFindFirst.mockReset(); mockProfFindUnique.mockReset(); mockProfFindFirst.mockImplementation((...a:unknown[])=>mockProfFindUnique(...a))
     mockUsuarioFindUnique.mockResolvedValue(null)
     mockUsuarioFindFirst.mockResolvedValue(null)
     mockAgendamentoFindMany.mockResolvedValue([])
@@ -209,7 +212,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
           body: JSON.stringify({ token, senha: 'minhasenha123' }),
         })
       )
-      expect(resPost.status).toBe(404)
+      expect(resPost.status).toBe(403)
     })
   })
 

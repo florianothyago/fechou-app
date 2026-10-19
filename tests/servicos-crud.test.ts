@@ -15,6 +15,8 @@ const mockUpdate = vi.fn()
 const mockFindFirst = vi.fn()
 const mockCount = vi.fn()
 
+vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializableTx:(client:any,fn:(tx:any)=>unknown)=>fn(client)}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     servico: {

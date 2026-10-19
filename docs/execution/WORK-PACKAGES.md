@@ -160,13 +160,13 @@ O quadro anterior (34→26→13→2→0; duas exceções) permanece no históric
   - Criar `src/modules/identidade/{domain,application,infrastructure,index.ts}`.
   - Atualizar `src/lib/auth.ts` e `src/middleware.ts` para diferenciar tokens `purpose: 'session'` vs `purpose: 'invite'` (`DEC-023`).
   - Criar `src/modules/catalogo/{domain,application,infrastructure,index.ts}`.
-  - Converter as 7 rotas de `identidade` e as 7 rotas de `catalogo` em Thin Handlers e remover as 11 rotas que estavam na allowlist de `LEGACY_ROUTES_PENDING_MIGRATION` (`13` $\rightarrow$ `2`).
+  - Converter as 7 rotas de `identidade` e as 7 rotas de `catalogo` em Thin Handlers e remover as 11 rotas que estavam na allowlist de `LEGACY_ROUTES_PENDING_MIGRATION` (`17` → `2`).
 
 #### Critérios de Aceite (`AC-WP4-*`)
-- [ ] **`AC-WP4-01` (Isolamento do Token de Convite `DEC-023`):** Tokens gerados por `EmitirConviteProfissionalUseCase` (`/api/profissionais/convite` e `/api/profissionais/criar-acesso`) carregam `purpose: 'invite'`. O `middleware.ts` rejeita (`401`) qualquer cookie `fechou-session` cujo payload tenha `purpose === 'invite'`.
-- [ ] **`AC-WP4-02` (Bloqueio de Profissional Inativa no Login e Convite):** `AutenticarUsuarioUseCase` (`/api/auth/login`) e `AceitarConviteProfissionalUseCase` (`/api/auth/aceitar-convite`) rejeitam (`403`) se `profissional.ativo === false`.
-- [ ] **`AC-WP4-03` (Correção de IDOR Cross-Tenant em `/api/servicos/[id]/adicionais`):** `PrismaCatalogoRepository.vincularAdicional(salonId, servicoId, adicionalId)` verifica que **ambos** (`Servico` e `Adicional`) pertencem ao `salonId` e possuem `ativo: true` antes de criar o vínculo (`BR-TEN-002`).
-- [ ] **`AC-WP4-04` (Catraca `ARCH-004`):** As 11 rotas pendentes de `identidade` e `catalogo` saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`13` $\rightarrow$ `2`).
+- [x] **`AC-WP4-01` (Isolamento do Token de Convite `DEC-023`):** Tokens gerados por `EmitirConviteProfissionalUseCase` (`/api/profissionais/convite` e `/api/profissionais/criar-acesso`) carregam `purpose: 'invite'`. O `middleware.ts` rejeita (`401`) qualquer cookie `fechou-session` cujo payload tenha `purpose === 'invite'`.
+- [x] **`AC-WP4-02` (Bloqueio de Profissional Inativa no Login e Convite):** `AutenticarUsuarioUseCase` (`/api/auth/login`) e `AceitarConviteProfissionalUseCase` (`/api/auth/aceitar-convite`) rejeitam (`403`) se `profissional.ativo === false`.
+- [x] **`AC-WP4-03` (Correção de IDOR Cross-Tenant em `/api/servicos/[id]/adicionais`):** `PrismaCatalogoRepository.vincularAdicional(salonId, servicoId, adicionalId)` verifica que **ambos** (`Servico` e `Adicional`) pertencem ao `salonId` e possuem `ativo: true` antes de criar o vínculo (`BR-TEN-002`).
+- [x] **`AC-WP4-04` (Catraca `ARCH-004`):** As 15 rotas existentes pendentes de `identidade` e `catalogo` saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`17` → `2`).
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP4-*` em `src/modules/identidade/__tests__/` e `src/modules/catalogo/__tests__/`)
 1. **`EC-WP4-01` (Ataque de Replay de Token de Convite como Cookie `fechou-session`):** Enviar um JWT de convite (`purpose: 'invite'`) no cookie `fechou-session` para acessar `/api/profissional/me` deve retornar `401 Unauthorized` no `middleware.ts`.
