@@ -191,10 +191,10 @@ O quadro anterior (34→26→13→2→0; duas exceções) permanece no históric
   - **Esvaziar completamente (`size === 0`) `LEGACY_ROUTES_PENDING_MIGRATION` em `dec-024-architecture.test.ts`!**
 
 #### Critérios de Aceite (`AC-WP5-*`)
-- [ ] **`AC-WP5-01` (Zeramento Total de `ARCH-004`):** `LEGACY_ROUTES_PENDING_MIGRATION` em `dec-024-architecture.test.ts` tem `size === 0` (nenhuma rota em `src/app/api/**` importa `db`).
-- [ ] **`AC-WP5-02` (`RetentionPolicy` — Ciclo Inteligente `BR-CRM-001`):** Calcula média aritmética em dias dos intervalos entre visitas `'finalizado'` quando $\ge 2$ visitas (clamped entre `7` e `180` dias) ou usa fallback `cicloRetornoPadraoDias` (`60` dias / 2 meses) quando $< 2$ visitas.
-- [ ] **`AC-WP5-03` (Travas Anti-Spam `BR-CRM-004`):** `RetentionPolicy.avaliarElegibilidadeReativacao` bloqueia clientes com agendamento futuro ativo (`'agendado' | 'em_atendimento'`), dentro do cooldown promocional de `15 dias`, com `optOutComunicacao = true` ou `ativo = false`.
-- [ ] **`AC-WP5-04` (Rota `GET /api/clientes/reativacao`):** Autorizada apenas para `gestor` em `src/lib/authz.ts` e retorna a fila ordenada por maior atraso relativo.
+- [x] **`AC-WP5-01` (Zeramento Total de `ARCH-004`):** `LEGACY_ROUTES_PENDING_MIGRATION` em `dec-024-architecture.test.ts` tem `size === 0` (nenhuma rota em `src/app/api/**` importa `db`).
+- [x] **`AC-WP5-02` (`RetentionPolicy` — Ciclo Inteligente `BR-CRM-001`):** Calcula média aritmética em dias dos intervalos entre visitas `'finalizado'` quando $\ge 2$ visitas (clamped entre `7` e `180` dias) ou usa fallback `cicloRetornoPadraoDias` (`60` dias / 2 meses) quando $< 2$ visitas.
+- [x] **`AC-WP5-03` (Travas Anti-Spam `BR-CRM-004`):** `RetentionPolicy.avaliarElegibilidadeReativacao` bloqueia clientes com agendamento futuro ativo (`'agendado' | 'em_atendimento'`), dentro do cooldown promocional de `15 dias`, com `optOutComunicacao = true` ou `ativo = false`.
+- [x] **`AC-WP5-04` (Rota `GET /api/clientes/reativacao`):** Autorizada apenas para `gestor` em `src/lib/authz.ts` e retorna a fila ordenada por maior atraso relativo.
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP5-*` em `src/modules/clientes/__tests__/`)
 1. **`EC-WP5-01` (Cliente com $\ge 2$ Visitas `'finalizado'` — Ciclo Personalizado):** Cliente veio nos dias `01/06`, `01/07` (`30d`) e `31/07` (`30d`): ciclo médio calculado = `30 dias`. Com `35 dias` desde a última visita, ela **já entra** na fila de reativação (mesmo antes dos 60 dias padrão do salão).

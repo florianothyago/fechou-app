@@ -25,9 +25,7 @@ const ALLOWED_SUBDOMAINS = new Set([
  * - Assim que uma rota for migrada para `src/modules/<subdominio>` nas Waves (WP-003..008),
  *   o teste falhará exigindo sua remoção desta allowlist (mecanismo Ratchet).
  */
-const LEGACY_ROUTES_PENDING_MIGRATION = new Set([
-  'src/app/api/clientes/[id]/historico/route.ts',
-  'src/app/api/clientes/route.ts',
+const LEGACY_ROUTES_PENDING_MIGRATION = new Set<string>([
 ])
 
 /**
@@ -515,7 +513,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     it('detecta violação ARCH-006 quando route.ts chama getSession/jwtVerify ou quando repositório só tem salonId em comentário', () => {
       expect(
         validateArch006RouteSession(
-          'src/app/api/clientes/route.ts',
+          'src/app/api/new-route/route.ts',
           `import { jwtVerify } from 'jose'\nexport async function GET() { await jwtVerify(t, s) }`
         )
       ).toHaveLength(1)

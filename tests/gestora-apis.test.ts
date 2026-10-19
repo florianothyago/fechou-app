@@ -89,7 +89,7 @@ describe('POST /api/clientes', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('400 se faltar nome', async () => {
-    const res = await ClientesPost(makeReq('/api/clientes', {}, { telefone: '11999999999' }, 'POST'))
+    const res = await ClientesPost(makeReq('/api/clientes', { 'x-salon-id':'s1' }, { telefone: '11999999999' }, 'POST'))
     expect(res.status).toBe(400)
   })
 

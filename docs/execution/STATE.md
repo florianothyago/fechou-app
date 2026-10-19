@@ -20,7 +20,7 @@ Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`
 
 ## 1.1. Cursor de execução na worktree exclusiva
 
-**REM-001E e WP-002..WP-004: ACEITAS. Próximo pacote: WP-005.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
+**REM-001E e WP-002..WP-005: ACEITAS. Próximo pacote: WP-006.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
 
 Gates de saída: arquitetura 13 PASS; suíte completa 375 PASS antes da adição do teste de migration com dados prévios (mais um teste de integração PASS); TypeScript/lint/diff-check PASS. Sem alteração remota. JSON consultado por SQL, inclusive em relações; colunas relacionais continuam centavos/basis points. Migration aplicada somente no banco próprio. Origem sem alterações por esta execução.
 
@@ -139,3 +139,11 @@ Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibi
 - Upsell valida serviço e adicional ativos no mesmo salão dentro da transação. Réguas validam tolerância 0,01 e persistem basis points; exclusão lógica preservada. Configuração valida expediente inteiro e ordenado.
 - `tests/integration/identity-catalog.test.ts`: 8 PASS PostgreSQL; EC-WP4-01..05, registro/cookie/hash, aceite simultâneo, tenant e soft-delete. Suíte completa 335 PASS, nenhum SKIP; TypeScript/lint PASS; arquitetura 13 PASS. Allowlist 2 (clientes); exceções Serializable zero.
 - CI recebeu apenas segredo fictício de teste de comprimento suficiente para os novos tokens públicos; nenhum segredo real versionado.
+
+
+## Aceite WP-005 na worktree exclusiva
+
+- RetentionPolicy implementada com visitas finalizadas, média/clamp 7..180, fallback 60, telefone, futuro ativo, opt-out e cooldown por histórico real ENVIADO. Fila por atraso relativo e histórico em UTC; clientes técnicos de bloqueio excluídos.
+- Dependência reconciliada: schema MensagemDisparo/CampanhaComunicacao antecipado somente para permitir a leitura real de cooldown da WP-005; worker/gateway/integrações permanecem WP-006. Retenção usa nomes canônicos do WORK-PACKAGES (cicloRetornoPadraoDias, cooldownPromoDias, reativacaoAuto).
+- EC-WP5-01..05: 7 testes puros e três PostgreSQL com tenant/ownership/histórico/opt-out. Suíte completa 345 PASS, zero SKIP; arquitetura 13, TypeScript/lint/diff-check PASS. Allowlists: zero (health continua infra).
+- Projeto Vitest postgres executa arquivos sequencialmente para evitar que limpeza de fixtures independentes produza conflitos de SSI fora dos cenários. Concorrência explícita dentro dos testes continua ativa e comprovada.

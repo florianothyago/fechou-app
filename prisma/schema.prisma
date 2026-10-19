@@ -14,6 +14,13 @@ model Salon {
   nome           String
   slug           String   @unique
   tema           String   @default("day")
+  cicloRetornoPadraoDias Int @default(60) @map("ciclo_retorno_padrao_dias")
+  cooldownPromoDias Int @default(15) @map("cooldown_promo_dias")
+  reativacaoAuto Boolean @default(false) @map("reativacao_auto")
+  webhookUrl String? @map("webhook_url")
+  webhookSecret String? @map("webhook_secret")
+  mensagens MensagemDisparo[]
+  campanhas CampanhaComunicacao[]
   horaAbertura   Int      @default(480) @map("hora_abertura")
   horaFechamento Int      @default(1200) @map("hora_fechamento")
   createdAt      DateTime @default(now()) @map("created_at")
@@ -80,10 +87,13 @@ model Cliente {
   nome     String
   telefone String
   ativo    Boolean @default(true)
+  optOutComunicacao Boolean @default(false) @map("opt_out_comunicacao")
+  mensagens MensagemDisparo[]
 
   salon        Salon         @relation(fields: [salonId], references: [id])
   agendamentos Agendamento[]
 
+  @@unique([salonId,id])
   @@index([salonId])
   @@map("clientes")
 }
@@ -349,4 +359,41 @@ model FechamentoCaixa {
   salon Salon @relation(fields:[salonId], references:[id])
   @@unique([salonId,data])
   @@map("fechamentos_caixa")
+}
+
+// Read dependency for WP-005 cooldown. Consumer/worker remains WP-006.
+model CampanhaComunicacao {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ nome String
+ conteudo String
+ createdAt DateTime @default(now()) @map("created_at")
+ salon Salon @relation(fields:[salonId],references:[id])
+ mensagens MensagemDisparo[]
+ @@unique([salonId,id])
+ @@map("campanhas_comunicacao")
+}
+model MensagemDisparo {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ agendamentoId String? @map("agendamento_id")
+ campanhaId String? @map("campanha_id")
+ tipo String
+ canal String
+ telefoneDestino String @map("telefone_destino")
+ conteudo String
+ waMeUrl String @map("wa_me_url")
+ status String @default("PENDENTE")
+ motivoStatus String? @map("motivo_status")
+ erroDetalhe String? @map("erro_detalhe")
+ chaveIdempotencia String @map("chave_idempotencia")
+ enviadoEm DateTime? @map("enviado_em")
+ createdAt DateTime @default(now()) @map("created_at")
+ salon Salon @relation(fields:[salonId],references:[id])
+ cliente Cliente @relation(fields:[salonId,clienteId],references:[salonId,id])
+ campanha CampanhaComunicacao? @relation(fields:[salonId,campanhaId],references:[salonId,id])
+ @@unique([salonId,chaveIdempotencia])
+ @@index([salonId,clienteId,tipo,enviadoEm])
+ @@map("mensagens_disparo")
 }

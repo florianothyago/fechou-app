@@ -45,6 +45,12 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#011` — WP-005 aceita; próximo comunicação/UI
+
+- Motor de retenção e CRM 360 implementados; escopo de cliente/opt-out protegido. Histórico promocional real consultado pela fila, schema de mensagens antecipado como dependência de leitura, sem worker/envio ainda.
+- EC-WP5-01..05 e isolamento comprovados; suíte 345 PASS sem SKIP, TypeScript/lint/arquitetura PASS. Nenhuma rota de negócio importa db diretamente; health é exceção legítima.
+- Próximo WP-006: consumidor durável/claims, recuperação, elegibilidade/validade, gateway com entrega desabilitada por padrão, quatro hooks incluindo lembretes, campanhas e UI. Tests somente contra provedor simulado/local; mensagens reais proibidas.
+
 ### Handoff `#010` — WP-004 aceita; próximo clientes
 
 - Identidade e catálogo concluídos contra critérios AC/EC: hash/sessão próprios, convite isolado, login inativa bloqueado, ownership de upsell, réguas decimais e soft-delete.

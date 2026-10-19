@@ -9,6 +9,7 @@ type Rule = {
 }
 
 const RULES: readonly Rule[] = [
+ {methods:['GET'],path:/^\/api\/clientes\/reativacao$/,access:'gestor'},
   {methods:['PUT'],path:/^\/api\/agenda\/reagendar-publico$/,access:'public'},
   {methods:['POST'],path:/^\/api\/agenda\/[^/]+\/cancelar-publico$/,access:'public'},
   {methods:['POST'],path:/^\/api\/agenda\/[^/]+\/cancelar$/,access:'authenticated'},
