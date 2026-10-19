@@ -119,6 +119,14 @@ describe('conflito de agenda nas APIs', () => {
     })
   })
 
+  it('POST público retorna 400 para dia inexistente, antes de abrir transação', async () => {
+    const res = await AgendarPublicoPost(makePostRequest('http://localhost/api/agendar/salao-a', {
+      profissionalId: 'prof-1', servicoId: 'serv-1', dataHora: '2026-02-29T10:00', clienteNome: 'Cliente',
+    }), { params: Promise.resolve({ slug: 'salao-a' }) })
+    expect(res.status).toBe(400)
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
   it('POST /api/agenda bloqueia quando agendamento existente começa antes e sobrepoe o novo horario', async () => {
     const res = await AgendaPost(makePostRequest(
       'http://localhost:3000/api/agenda',

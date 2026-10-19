@@ -35,17 +35,9 @@ flowchart TD
 ```
 
 ### Invariantes de Progressão da Catraca (`dec-024-architecture.test.ts`)
-Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da catraca atinjam exatamente os valores abaixo:
+A revisão executável substitui os contadores incorretos do plano inicial pelo [inventário real](ROUTE-INVENTORY.md). Base: **36** imports diretos legados e **3** exceções Serializable. A catraca deve remover somente caminhos efetivamente migrados. WP-002 migra as seis rotas financeiras existentes (incluindo `profissional/me`) e cria os três endpoints financeiros previstos; ficam **30** entradas e **1** exceção (`auth/register`). WP-003 remove as entradas reais de agenda; WP-004 remove identidade/catálogo e a exceção restante; WP-005 zera as rotas legadas. Infra `health` permanece autorizada fora da lista. WP-006 mantém as listas vazias.
 
-| Wave / Pacote | Escopo | `LEGACY_ROUTES_PENDING_MIGRATION` (`ARCH-004`) | `SERIALIZABLE_OMISSION_ALLOWLIST` (`ARCH-005`) | Comando de Gate Obrigatório |
-| :--- | :--- | :---: | :---: | :--- |
-| **Estado Inicial** | Baseline pós-auditoria | `36` | `2` | `npm run test:arch` |
-| **Wave 1 (`WP-001`)** | Fundação `src/shared/` + Remoção de rotas órfãs | **`34`** (`-2`) | **`2`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 2 (`WP-002`)** | Subdomínio `src/modules/financeiro/` + Remoção `calcFatias.ts` | **`26`** (`-8`) | **`0`** (`-2`, **ZERADO!**) | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 3 (`WP-003`)** | Subdomínio `src/modules/agenda/` + Unificação de rotas | **`13`** (`-13`) | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 4 (`WP-004`)** | Subdomínios `identidade` & `catalogo` | **`2`** (`-11`) | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 5 (`WP-005`)** | Subdomínio `clientes` + `RetentionPolicy` | **`0`** (`-2`, **ZERADO!**) | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 6 (`WP-006`)** | Subdomínio `comunicacao` + 4 Hooks + UI Final | **`0`** | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit && npm run build` |
+O quadro anterior (34→26→13→2→0; duas exceções) permanece no histórico Git de `47c13ad`; não constitui meta de remoção artificial. Gates obrigatórios por wave: arquitetura, suíte, TypeScript; provas PostgreSQL para atomicidade/concorrência/tenant; lint e build na entrega final.
 
 ---
 

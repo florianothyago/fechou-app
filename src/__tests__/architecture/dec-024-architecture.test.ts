@@ -1,3 +1,4 @@
+import ts from 'typescript'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -70,8 +71,8 @@ const INFRA_HEALTH_ROUTES = new Set(['src/app/api/health/route.ts'])
 
 /**
  * CATRACA DE ISOLAMENTO SERIALIZABLE (ARCH-005):
- * Estes 2 arquivos legados usam `withSerializableRetry` sem `TransactionIsolationLevel.Serializable`
- * e serão corrigidos no WP-001 (Onda 0). Nenhum outro arquivo pode ter essa omissão.
+ * Estes 3 arquivos legados usam `withSerializableRetry` sem `TransactionIsolationLevel.Serializable`
+ * e serão corrigidos no financeiro (2) e identidade (registro). Nenhum outro arquivo pode ter essa omissão.
  */
 const LEGACY_MISSING_SERIALIZABLE_ALLOWLIST = new Set([
   'src/app/api/atendimentos/fechar/route.ts',
@@ -108,14 +109,14 @@ export function stripComments(sourceCode: string): string {
 }
 
 export function extractImports(sourceCode: string): string[] {
-  const clean = stripComments(sourceCode)
+  const source = ts.createSourceFile('source.ts', sourceCode, ts.ScriptTarget.Latest, true)
   const imports: string[] = []
-  const regex = /(?:import\s+[\s\S]*?from\s+['"]([^'"]+)['"]|export\s+[\s\S]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g
-  let match: RegExpExecArray | null
-  while ((match = regex.exec(clean)) !== null) {
-    const target = match[1] || match[2] || match[3]
-    if (target) imports.push(target)
+  const visit = (node: ts.Node) => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) imports.push(node.moduleSpecifier.text)
+    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require')) && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) imports.push(node.arguments[0].text)
+    ts.forEachChild(node, visit)
   }
+  visit(source)
   return imports
 }
 
@@ -277,40 +278,27 @@ export function validateArch005SerializableFile(
   sourceCode: string,
   legacyAllowlist: ReadonlySet<string> = LEGACY_MISSING_SERIALIZABLE_ALLOWLIST,
 ): { violations: string[]; usesLegacyUnisolatedTx: boolean } {
-  const clean = stripComments(sourceCode)
   const violations: string[] = []
-
-  // O wrapper canônico é a única implementação autorizada a invocar txClient.$transaction
-  if (relFile === 'src/shared/serializable-retry/with-serializable-tx.ts') {
-    return { violations: [], usesLegacyUnisolatedTx: false }
-  }
-
-  const callsRawTransaction = /\.\$transaction\s*\(/.test(clean)
-  const callsSerializableRetry = /\bwithSerializableRetry\s*\(/.test(clean)
-
-  // Em src/modules/**, é proibido chamar .$transaction( diretamente (deve usar withSerializableTx)
-  if (relFile.startsWith('src/modules/') && callsRawTransaction) {
-    violations.push(
-      `${relFile} invoca .$transaction() diretamente em vez de usar withSerializableTx() (ARCH-005).`
-    )
-  }
-
+  if (relFile === 'src/shared/serializable-retry/with-serializable-tx.ts') return { violations, usesLegacyUnisolatedTx: false }
+  const source = ts.createSourceFile(relFile, sourceCode, ts.ScriptTarget.Latest, true)
   let usesLegacyUnisolatedTx = false
-  if (callsSerializableRetry || callsRawTransaction) {
-    const hasSerializableLevel =
-      /\bTransactionIsolationLevel\.Serializable\b/.test(clean) ||
-      /isolationLevel\s*:\s*['"]Serializable['"]/.test(clean)
-
-    if (!hasSerializableLevel) {
-      usesLegacyUnisolatedTx = true
-      if (!legacyAllowlist.has(relFile)) {
-        violations.push(
-          `${relFile} executa transação sem declarar TransactionIsolationLevel.Serializable (use withSerializableTx)!`
-        )
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === '$transaction') {
+      if (relFile.startsWith('src/modules/')) violations.push(`${relFile} deve usar withSerializableTx em vez de $transaction diretamente`)
+      const options = node.arguments[1]
+      const serializable = options && ts.isObjectLiteralExpression(options) && options.properties.some(prop => {
+        if (!ts.isPropertyAssignment(prop) || prop.name.getText(source).replace(/['"]/g, '') !== 'isolationLevel') return false
+        return (ts.isStringLiteral(prop.initializer) && prop.initializer.text === 'Serializable') ||
+          (ts.isPropertyAccessExpression(prop.initializer) && prop.initializer.name.text === 'Serializable' && prop.initializer.expression.getText(source).endsWith('TransactionIsolationLevel'))
+      })
+      if (!serializable) {
+        usesLegacyUnisolatedTx = true
+        if (!legacyAllowlist.has(relFile)) violations.push(`${relFile}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1} transação sem Serializable`)
       }
     }
+    ts.forEachChild(node, visit)
   }
-
+  visit(source)
   return { violations, usesLegacyUnisolatedTx }
 }
 
@@ -491,6 +479,12 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
 
     expect(sessionViolations).toEqual([])
     expect(tenantRepoViolations).toEqual([])
+  })
+
+  it('detecta side-effect imports/require e cada transação isoladamente, sem confundir strings e comentários', () => {
+    expect(extractImports("import '@prisma/client'; const x = require('next/server'); const s = \"import 'react'\";")).toEqual(['@prisma/client', 'next/server'])
+    const result = validateArch005SerializableFile('src/lib/bad.ts', `await db.$transaction(fn, { isolationLevel: 'Serializable' }); await db.$transaction(fn)`, new Set())
+    expect(result.violations).toHaveLength(1)
   })
 
   describe('Negative tests for ARCH-001..006 validators (AC-REM1B-05 & EC-REM1B-01)', () => {

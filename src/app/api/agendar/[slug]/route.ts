@@ -1,3 +1,5 @@
+import { DomainError } from '@/shared/errors/domain-errors'
+import { errorToHttpResponse } from '@/shared/http/error-mapper'
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 import { temSobreposicao } from '@/lib/calcDisponibilidade'
@@ -213,6 +215,7 @@ export async function POST(
       mensagem: `Agendamento confirmado! ${resultado.cliente.nome} as ${formatHoraAgendamento(dtAgendamento)} com ${resultado.profissional.nome}`,
     }, { status: 201 })
   } catch (error) {
+    if (error instanceof DomainError) return errorToHttpResponse(error)
     if (error instanceof Error && error.message === 'Horario indisponivel') {
       return NextResponse.json({ erro: error.message }, { status: 409 })
     }
