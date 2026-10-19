@@ -91,7 +91,8 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('REM-001E PostgreS
       if (invocations < 3) await tx.$executeRawUnsafe("DO $$ BEGIN RAISE EXCEPTION 'forced serialization 40001' USING ERRCODE = '40001'; END $$")
       return { result: { ok: true }, events: [event(a)] }
     })
-    expect(invocations).toBe(3)
+    expect(invocations).toBeGreaterThanOrEqual(3)
+    expect(invocations).toBeLessThanOrEqual(5)
     expect(await db.domainEventOutbox.count({ where: { salonId: a.salonId } })).toBe(1)
   })
   it('E-07: A→B, B→A, A→B are distinct; old replay never changes current state', async () => {

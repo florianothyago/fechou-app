@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#008` — WP-002 aceita; iniciar agenda
+
+- Financeiro migrado para façade/ports/use-cases/repositório e domínio canônico. Replays e snapshots monetários explícitos em centavos; HTTP continua em reais.
+- EC-WP2-01..07 comprovados em PostgreSQL (8 testes); suíte completa 332 PASS sem SKIP, TypeScript/lint PASS. Contadores reais: 30 imports legados, auth/register como única exceção Serializable.
+- Três endpoints planejados criados com RBAC gestor. Receita, comissões, gorjeta e estorno usam operação transacional durável. Não houve envio externo ou remoto.
+- Próximo: WP-003. Definir ator público técnico e autorização de replay antes de conectar os produtores públicos; testar perda de autorização, tenant e concorrência reais. Preservar isolamento 55434 e origem.
+
 ### Handoff `#007` — REM-001E aceita em PostgreSQL; iniciar WP-002
 
 - Autorização posterior do Thyago substitui as suspensões REM-001E/WP-002..006. REM-001D não definido; sem remoto/deploy/mensagens reais/merge/push.

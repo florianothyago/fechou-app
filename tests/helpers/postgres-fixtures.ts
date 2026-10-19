@@ -1,0 +1,26 @@
+import { randomUUID } from 'node:crypto'
+import { db } from '@/lib/db'
+export async function financialFixture() {
+  const salon = await db.salon.create({data:{nome:'Test salon',slug:`wave-${randomUUID()}`}})
+  const profissional=await db.profissional.create({data:{salonId:salon.id,nome:'Executor'}})
+  const parceiro=await db.profissional.create({data:{salonId:salon.id,nome:'Partner'}})
+  const assistente=await db.profissional.create({data:{salonId:salon.id,nome:'Assistant'}})
+  const cliente=await db.cliente.create({data:{salonId:salon.id,nome:'Test client',telefone:'00000000000'}})
+  const servico=await db.servico.create({data:{salonId:salon.id,nome:'Service',precoBase:200,duracaoMinutos:60}})
+  await db.reguaComissao.create({data:{servicoId:servico.id,nome:'Padrão',percentualA:30,percentualB:20,percentualC:50}})
+  const agendamento=await db.agendamento.create({data:{salonId:salon.id,profissionalId:profissional.id,clienteId:cliente.id,servicoId:servico.id,dataHora:new Date('2026-10-31T23:30:00Z')}})
+  const ctx={salonId:salon.id,userId:`actor-${randomUUID()}`,role:'gestor' as const,profissionalId:null}
+  return {salon,profissional,parceiro,assistente,cliente,servico,agendamento,ctx}
+}
+export async function cleanupSalon(salonId:string){
+  await db.domainEventOutbox.deleteMany({where:{salonId}});await db.idempotentOperation.deleteMany({where:{salonId}})
+  await db.fechamentoCaixa.deleteMany({where:{salonId}})
+  await db.comissaoBeneficiario.deleteMany({where:{comissao:{agendamento:{salonId}}}})
+  await db.comissao.deleteMany({where:{agendamento:{salonId}}});await db.pagamento.deleteMany({where:{agendamento:{salonId}}})
+  await db.ledger.deleteMany({where:{salonId,estornoDeId:{not:null}}});await db.ledger.deleteMany({where:{salonId}})
+  await db.agendamentoAdicional.deleteMany({where:{agendamento:{salonId}}});await db.agendamento.deleteMany({where:{salonId}})
+  await db.reguaComissao.deleteMany({where:{servico:{salonId}}});await db.servicoAdicional.deleteMany({where:{servico:{salonId}}});await db.servico.deleteMany({where:{salonId}})
+  await db.reguaComissaoAdicional.deleteMany({where:{adicional:{salonId}}});await db.adicional.deleteMany({where:{salonId}})
+  await db.saldoProfissional.deleteMany({where:{salonId}});await db.usuario.deleteMany({where:{salonId}})
+  await db.profissional.deleteMany({where:{salonId}});await db.cliente.deleteMany({where:{salonId}});await db.salon.delete({where:{id:salonId}})
+}

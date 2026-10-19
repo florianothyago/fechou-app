@@ -38,7 +38,6 @@ const LEGACY_ROUTES_PENDING_MIGRATION = new Set([
   'src/app/api/agenda/reagendar/route.ts',
   'src/app/api/agenda/route.ts',
   'src/app/api/agendar/[slug]/route.ts',
-  'src/app/api/atendimentos/fechar/route.ts',
   'src/app/api/auth/aceitar-convite/route.ts',
   'src/app/api/auth/login/route.ts',
   'src/app/api/auth/me/route.ts',
@@ -46,19 +45,14 @@ const LEGACY_ROUTES_PENDING_MIGRATION = new Set([
   'src/app/api/clientes/[id]/historico/route.ts',
   'src/app/api/clientes/route.ts',
   'src/app/api/configuracoes/route.ts',
-  'src/app/api/historico/route.ts',
   'src/app/api/onboarding/status/route.ts',
   'src/app/api/profissionais/convite/route.ts',
   'src/app/api/profissionais/criar-acesso/route.ts',
   'src/app/api/profissionais/route.ts',
   'src/app/api/profissional/agenda/route.ts',
   'src/app/api/profissional/bloqueio/route.ts',
-  'src/app/api/profissional/me/route.ts',
   'src/app/api/profissional/servicos/route.ts',
   'src/app/api/reguas/route.ts',
-  'src/app/api/resumo/route.ts',
-  'src/app/api/saldos/pagar/route.ts',
-  'src/app/api/saldos/route.ts',
   'src/app/api/servicos/[id]/reguas/route.ts',
   'src/app/api/servicos/route.ts',
   'src/app/api/servicos/upsell/route.ts',
@@ -75,8 +69,6 @@ const INFRA_HEALTH_ROUTES = new Set(['src/app/api/health/route.ts'])
  * e serão corrigidos no financeiro (2) e identidade (registro). Nenhum outro arquivo pode ter essa omissão.
  */
 const LEGACY_MISSING_SERIALIZABLE_ALLOWLIST = new Set([
-  'src/app/api/atendimentos/fechar/route.ts',
-  'src/app/api/saldos/pagar/route.ts',
   'src/app/api/auth/register/route.ts',
 ])
 

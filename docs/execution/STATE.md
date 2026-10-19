@@ -20,7 +20,7 @@ Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`
 
 ## 1.1. Cursor de execução na worktree exclusiva
 
-**REM-001E: ACEITA na fundação. Próximo pacote: WP-002.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
+**REM-001E e WP-002: ACEITAS. Próximo pacote: WP-003.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
 
 Gates de saída: arquitetura 13 PASS; suíte completa 375 PASS antes da adição do teste de migration com dados prévios (mais um teste de integração PASS); TypeScript/lint/diff-check PASS. Sem alteração remota. JSON consultado por SQL, inclusive em relações; colunas relacionais continuam centavos/basis points. Migration aplicada somente no banco próprio. Origem sem alterações por esta execução.
 
@@ -113,3 +113,11 @@ Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibi
 - Aplicadas somente as cinco migrations já versionadas. `db:integration:status`: schema atualizado. `test:integration`: 1 suíte / 3 testes PASS, nenhum SKIP. Isso comprova a base atual, não os critérios futuros da Outbox.
 - MCP Supabase: projeto Fechou `ogshitnxqtehxopqzqez`, região `sa-east-1`, status `INACTIVE`; SQL somente leitura terminou em timeout. Não houve reativação, migration ou qualquer alteração remota. O metadata remoto informa PostgreSQL major 17; local/CI usam major 16, portanto isso não prova paridade completa com o ambiente hospedado.
 - Comandos e limites: [Local-Database.md](../Local-Database.md). `db:integration:down` apenas para o container, mantendo dados. Não houve limpeza de volume, commit, merge ou push nesta preparação.
+
+
+## Aceite WP-002 na worktree exclusiva
+
+- Seis rotas existentes financeiras (incluindo profissional/me) delegam à fachada; três rotas previstas adicionadas (estorno/despesa/fechamento-caixa). Allowlist: 30; exceção transacional restante: auth/register.
+- Motor canônico em modules/financeiro/domain, compatibilidade no caminho antigo; calcFatias e testes do motor paralelo removidos conforme plano, casos migrados ao motor ativo.
+- EC-WP2-01..07: `tests/integration/financial.test.ts`, 8 testes PostgreSQL reais, incluindo duas variantes de sublocação, parceria/assistente/gorjeta, concorrência de fechamento/repasse, duplo estorno e data civil UTC.
+- Gates: suíte completa 332 PASS, zero SKIP; TypeScript/lint PASS; arquitetura 13 PASS e diff-check PASS. Novos produtores financeiros persistem evento/recibo junto ao negócio; E-08P financeiro com rota real testado. Escopo de prova pública aguarda WP-003.

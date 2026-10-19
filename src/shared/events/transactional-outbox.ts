@@ -82,7 +82,8 @@ export async function executeOperation(
         return outcome.result as Prisma.JsonValue
       }, { maxAttempts: 5 })
     } catch (error) {
-      if (raceAttempt >= 2 || !(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
+      if (error.meta?.modelName !== 'IdempotentOperation' || raceAttempt >= 2) throw new ConflictError('Registro único já existe')
     }
   }
 }

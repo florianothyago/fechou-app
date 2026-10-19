@@ -28,6 +28,7 @@ model Salon {
   usuarios           Usuario[]
   eventOutbox        DomainEventOutbox[]
   operations         IdempotentOperation[]
+  fechamentos        FechamentoCaixa[]
 }
 
 // ===== 15. USUARIOS =====
@@ -274,6 +275,9 @@ model Ledger {
   profissionalId String?  @map("profissional_id")
   createdAt      DateTime @default(now()) @map("created_at")
 
+  estornoDeId String? @unique @map("estorno_de_id")
+  estornoDe Ledger? @relation("Estorno", fields: [estornoDeId], references: [id])
+  estorno Ledger? @relation("Estorno")
   salon        Salon         @relation(fields: [salonId], references: [id])
   agendamento  Agendamento?  @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
   profissional Profissional? @relation("LedgerProf", fields: [profissionalId], references: [id])
@@ -332,4 +336,15 @@ model DomainEventOutbox {
   @@unique([salonId, operationScope, operationId, eventIndex])
   @@index([salonId, createdAt, eventId])
   @@map("domain_event_outbox")
+}
+
+model FechamentoCaixa {
+  id String @id @default(cuid())
+  salonId String @map("salon_id")
+  data DateTime @db.Date
+  totalCentavos Int @map("total_centavos")
+  createdAt DateTime @default(now()) @map("created_at")
+  salon Salon @relation(fields:[salonId], references:[id])
+  @@unique([salonId,data])
+  @@map("fechamentos_caixa")
 }

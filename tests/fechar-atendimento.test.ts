@@ -17,7 +17,7 @@ const SERVICO_ID = 'servico-1'
 const REGUA_ID = 'regua-1'
 
 function makeAgendamento(overrides: Record<string, unknown> = {}) {
-  return {
+  const a: any = {
     id: 'agend-1',
     salonId: SALON_ID,
     profissionalId: PROF_EXEC_ID,
@@ -39,6 +39,7 @@ function makeAgendamento(overrides: Record<string, unknown> = {}) {
     adicionais: [],
     ...overrides,
   }
+  return { ...a, clienteId: CLIENTE_ID, cliente: { id: CLIENTE_ID, salonId: SALON_ID }, profissional: { salonId: SALON_ID, ...a.profissional }, servico: { salonId: SALON_ID, ...a.servico }, adicionais:a.adicionais.map((e:any)=>({ ...e, adicionalId:e.adicional.id, fornecedorId:e.fornecedorId ?? null, adicional:{salonId:SALON_ID,duracaoMinutos:0,...e.adicional} })) }
 }
 
 function makeRequest(body: Record<string, unknown>, headers: Record<string, string> = {}) {
@@ -83,18 +84,24 @@ vi.mock('@/lib/db', () => ({
     pagamento: { create: (...args: unknown[]) => mockCreate(...args) },
     comissao: { create: (...args: unknown[]) => mockCreate(...args) },
     comissaoBeneficiario: { createMany: (...args: unknown[]) => mockCreateMany(...args) },
-    saldoProfissional: { upsert: (...args: unknown[]) => mockUpsert(...args) },
+    saldoProfissional: { findFirst:vi.fn().mockResolvedValue(null), create:(...args:unknown[])=>mockUpsert(...args), update:(...args:unknown[])=>mockUpsert(...args) },
     ledger: { create: (...args: unknown[]) => mockCreate(...args) },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
       const tx = {
+        idempotentOperation: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn(), update: vi.fn() },
+        domainEventOutbox: { create: vi.fn() },
+        profissional: { findFirst: vi.fn().mockResolvedValue({id:PROF_EXEC_ID, salonId:SALON_ID}) },
+        reguaComissao: { findMany: (...args:unknown[])=>mockFindMany(...args) },
+        reguaComissaoAdicional: { findMany: (...args:unknown[])=>mockFindMany(...args) },
         agendamento: {
+          findFirst: (...args:unknown[])=>mockFindFirst(...args),
           update: (...args: unknown[]) => mockUpdate(...args),
           updateMany: (...args: unknown[]) => mockUpdateMany(...args),
         },
         pagamento: { create: (...args: unknown[]) => mockCreate(...args) },
         comissao: { create: (...args: unknown[]) => mockCreate(...args) },
         comissaoBeneficiario: { createMany: (...args: unknown[]) => mockCreateMany(...args) },
-        saldoProfissional: { upsert: (...args: unknown[]) => mockUpsert(...args) },
+        saldoProfissional: { findFirst:vi.fn().mockResolvedValue(null), create:(...args:unknown[])=>mockUpsert(...args), update:(...args:unknown[])=>mockUpsert(...args) },
         ledger: { create: (...args: unknown[]) => mockCreate(...args) },
       }
       return fn(tx)
@@ -302,12 +309,12 @@ describe('POST /api/atendimentos/fechar', () => {
     )
     expect(mockUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { profissionalId: PROF_EXEC_ID },
+        data: expect.objectContaining({ profissionalId: PROF_EXEC_ID, salonId:SALON_ID }),
       })
     )
   })
 
-  it('400 se updateMany retornar 0 (fechamento concorrente / ja finalizado)', async () => {
+  it('409 se updateMany retornar 0 (fechamento concorrente / ja finalizado)', async () => {
     mockFindFirst.mockResolvedValue(makeAgendamento())
     mockUpdateMany.mockResolvedValue({ count: 0 })
 
@@ -316,7 +323,7 @@ describe('POST /api/atendimentos/fechar', () => {
       formaPagamento: 'pix',
     }))
 
-    expect(res.status).toBe(400)
+    expect(res.status).toBe(409)
     const data = await res.json()
     expect(data.erro).toContain('finalizado')
   })

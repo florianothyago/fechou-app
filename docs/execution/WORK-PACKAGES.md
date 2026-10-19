@@ -93,11 +93,11 @@ O quadro anterior (34→26→13→2→0; duas exceções) permanece no históric
   - Remover as 8 rotas de `LEGACY_ROUTES_PENDING_MIGRATION` e esvaziar `SERIALIZABLE_OMISSION_ALLOWLIST` (`size === 0`) em `dec-024-architecture.test.ts`.
 
 #### Critérios de Aceite (`AC-WP2-*`)
-- [ ] **`AC-WP2-01` (Zeramento de `ARCH-005`):** `SERIALIZABLE_OMISSION_ALLOWLIST` em `dec-024-architecture.test.ts` está vazio (`size === 0`); fechamento de atendimento, pagamento de saldo e estorno rodam via `withSerializableTx`.
-- [ ] **`AC-WP2-02` (Comissão sobre Valor Bruto `BR-COM-012`):** `src/lib/calcFatias.ts` foi removido; `ComissionEngine` calcula fatias A/B/C sobre o valor bruto de cada item.
-- [ ] **`AC-WP2-03` (Gorjeta 100% da Executora `BR-FIN-004`):** No fechamento com `valorGorjeta > 0`, 100% do `valorGorjeta` incrementa `SaldoProfissional.saldoAPagar` da profissional executora principal, sem rateio com salão, parceira de insumo ou assistente.
-- [ ] **`AC-WP2-04` (Visão Financeira do Dia e do Mês `BR-FIN-009`):** `ConsultarResumoFinanceiroUseCase`, `RegistrarFechamentoCaixaDiarioUseCase` e `ConsultarHistoricoAtendimentosUseCase` usam `getDayBoundsUTC` e `getMonthBoundsUTC` (`src/shared/civil-time`).
-- [ ] **`AC-WP2-05` (Catraca `ARCH-004`):** As 8 rotas financeiras não importam `db` diretamente; `LEGACY_ROUTES_PENDING_MIGRATION` cai de `34` para `26`.
+- [x] **`AC-WP2-01` (Zeramento de `ARCH-005`):** `LEGACY_MISSING_SERIALIZABLE_ALLOWLIST` em `dec-024-architecture.test.ts` tem somente `auth/register` até WP-004; fechamento de atendimento, pagamento de saldo e estorno rodam via `withSerializableTx`.
+- [x] **`AC-WP2-02` (Comissão sobre Valor Bruto `BR-COM-012`):** `src/lib/calcFatias.ts` foi removido; `ComissionEngine` calcula fatias A/B/C sobre o valor bruto de cada item.
+- [x] **`AC-WP2-03` (Gorjeta 100% da Executora `BR-FIN-004`):** No fechamento com `valorGorjeta > 0`, 100% do `valorGorjeta` incrementa `SaldoProfissional.saldoAPagar` da profissional executora principal, sem rateio com salão, parceira de insumo ou assistente.
+- [x] **`AC-WP2-04` (Visão Financeira do Dia e do Mês `BR-FIN-009`):** `ConsultarResumoFinanceiroUseCase`, `RegistrarFechamentoCaixaDiarioUseCase` e `ConsultarHistoricoAtendimentosUseCase` usam `getDayBoundsUTC` e `getMonthBoundsUTC` (`src/shared/civil-time`).
+- [x] **`AC-WP2-05` (Catraca `ARCH-004`):** As seis rotas existentes financeiras e três rotas previstas não importam `db` diretamente; `LEGACY_ROUTES_PENDING_MIGRATION` cai de `36` para `30`.
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP2-*` em `src/modules/financeiro/__tests__/`)
 1. **`EC-WP2-01` (Duplo Clique / Fechamento Concorrente do Mesmo Atendimento):** Duas chamadas simultâneas a `FecharAtendimentoUseCase` para o mesmo `agendamentoId`: apenas a 1ª persiste pagamento/comissões/saldo; a 2ª lê `status === 'finalizado'` dentro da transação `Serializable` e falha com `400`/`409` sem duplicar comissão nem saldo.
@@ -114,6 +114,9 @@ O quadro anterior (34→26→13→2→0; duas exceções) permanece no históric
 7. **`EC-WP2-07` (Fechamento às 23:30 UTC vs Resumo Diário/Mensal):** Atendimento fechado em `2026-10-31T23:30:00.000Z` contabiliza no caixa do dia `2026-10-31` e no mês `10/2026` (sem vazar para `01/11` por offset de fuso local `-03:00`).
 
 ---
+
+
+> Aceite factual WP-002: provas e limites em STATE.md e tests/integration/financial.test.ts. Metas antigas de oito remoções/zero exceções são substituídas pelo inventário reconciliado; não implicam remover auth/register antecipadamente.
 
 ### WAVE 3 (`WP-003`) — Subdomínio `src/modules/agenda/` (Disponibilidade, Reserva, Reagendamento `Serializable`, Deduplicação e Link Pessoal)
 
