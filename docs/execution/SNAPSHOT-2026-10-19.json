@@ -1,0 +1,51 @@
+{
+  "source": "/Users/thyago/Documents/Projects/Fechou/app",
+  "sourceBranch": "codex/rem-001e-contract",
+  "sourceHead": "47c13ad1e33e126100787e57a51367fe24beee2e",
+  "capturedAt": "2026-10-19T22:58:48.881164+00:00",
+  "sourceStatus": [
+    " M .github/workflows/ci.yml",
+    " M DEVSECOPS.md",
+    " M README.md",
+    " M docker-compose.postgres.yml",
+    " M docs/Current-State.md",
+    " M docs/INDEX.md",
+    " M docs/Testing.md",
+    " M docs/execution/AUDIT-2026-10-19.md",
+    " M docs/execution/HANDOFF.md",
+    " M docs/execution/STATE.md",
+    " M docs/execution/WORK-PACKAGES.md",
+    " M package.json",
+    "?? .env.integration.example",
+    "?? compose.yaml",
+    "?? docs/Local-Database.md",
+    "?? docs/execution/REM-001E.md",
+    "?? scripts/local-postgres.mjs"
+  ],
+  "files": {
+    ".github/workflows/ci.yml": "2dbaf140fdfbbc4797c6aa04258dd31d6d086c4369c77bf26af0f853c030fec2",
+    "DEVSECOPS.md": "955654a11180a41d22ade732a62073d6343d40749a7b26dffbf0f4e9175b50ff",
+    "README.md": "8e5b0ca6c2ffe7650473e6c318ad64e801121f84aed89d7d66ffc86e51b7be4b",
+    "docker-compose.postgres.yml": "e201f8caf3faa553b572e70ea1d1d53c7c76e87aa5213b5c5debbe97bf5caa1b",
+    "docs/Current-State.md": "dd9241998682d69f09baee73365ee52188307254dd3f0ee7321c16059f110733",
+    "docs/INDEX.md": "1f3424d4e31c8d8586d948c52416b479cf78e961dfcbef47e8d3ca5ed06dd934",
+    "docs/Testing.md": "c570156cdb27bfb9b06f3bee1af40d50b839319cdd88586439cc95002158c807",
+    "docs/execution/AUDIT-2026-10-19.md": "281e56031a08f7a7e142cabdf6b6b8f622c48b4f59fc3af314bff15e6f7d8f52",
+    "docs/execution/HANDOFF.md": "abf6815bc694fdd5c52115a3580509e8ae8ae0bc6a35e88dfe237ed08fc66a18",
+    "docs/execution/STATE.md": "c803d90d14d7d7aac75512e27af836104cfc3e1aceb1698b70a11687870d0a6f",
+    "docs/execution/WORK-PACKAGES.md": "46ecf36b2360993bf0aeae09034fa58f5729d44109a7531f7899d424fdce5d71",
+    "package.json": "f48515cc5e4960ebbc8077275fdca0ef3b81d2bcd8e45b1d8acef0f2bdfc13ef",
+    ".env.integration.example": "adce4556c060ed59d02155105ab11345422d3ff4e1d90b249f0e9a5b6b76d871",
+    "compose.yaml": "2e0751c32a536b6ea3771e90687d2c85167b0e84efbec46655645186639e7c23",
+    "docs/Local-Database.md": "bb27d43fc6d53204ca735a30359a117ff04e31bc64d36f4f60171714004399e1",
+    "docs/execution/REM-001E.md": "768245be6f3aef8598945e5a8a92316a7500184da6153d54f3f6bcd2c1c66481",
+    "scripts/local-postgres.mjs": "3408ea7f494e2b1b3c6db6717adee272d00ce78758bd9b2dc8442c4c5e42a5dd"
+  },
+  "exclusions": [
+    ".env",
+    ".env.integration.local",
+    "credentials",
+    "local database data"
+  ],
+  "authorization": "User authorized isolated REM-001E, then WP-002..006; no REM-001D, remote writes, deploy, real client messages, merge or push."
+}

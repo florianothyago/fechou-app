@@ -45,6 +45,37 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#006` — `2026-10-19` (Ambiente local Fechou preparado; Supabase verificado via MCP)
+
+- **Escopo autorizado:** container PostgreSQL exclusivo e consulta de disponibilidade remota. A revisão do contrato continua preservada; não implementar a REM-001E com base neste preparo.
+- **Entrega:** `compose.yaml`, runner `scripts/local-postgres.mjs`, segredos locais ignorados, comandos npm protegidos e `docs/Local-Database.md`. Instância em `127.0.0.1:55433/fechou_test`, major 16 conforme CI; Flowt em 55432 intacto.
+- **Evidência:** identidade do cluster na conexão TCP coincide com a do container. Cinco migrations existentes aplicadas; schema atualizado; três testes de persistência PASS, sem SKIP. Testes negativos do runner impedem uso da configuração remota herdada e execução indevida do modo CI.
+- **Supabase via MCP:** projeto Fechou `INACTIVE`; SQL de leitura deu timeout. Não foi reativado/modificado. Remoto informa major 17; não confundir integração local major 16 com validação do remoto.
+- **Retomada:** `npm run db:integration:verify` e `npm run test:integration`. Usar somente esse destino descartável para os futuros testes E-03..E-14. Autorizações de implementação dos pacotes permanecem separadas. Alterações estão locais, sem commit/push.
+
+
+### Handoff `#005` — `2026-10-19` (Revisão documental de JSON, recibos e aceite)
+
+- **Limite autorizado:** somente REM-001E.md e referências em STATE/HANDOFF/WORK-PACKAGES; sem runtime/schema/migration/produtores/worker, REM-001D/WP-002, commit/merge/push. DA-01.A preservada.
+- **Antes da edição:** branch `codex/rem-001e-contract`, HEAD `47c13ad1e33e126100787e57a51367fe24beee2e`; seis docs modificados e REM-001E.md não rastreado. Preservadas as alterações existentes, inclusive nos três documentos fora do escopo desta revisão.
+- **Contrato ajustado:** centavos BRL explícitos; JSON de payload/resultado opaco à conversão por nome; E-13 exige leitura direta no PostgreSQL e regressão das colunas existentes. E-14 exige recibo para sucesso sem alteração e replay B→B após B→C mantendo C.
+- **Aceite:** E-08F é integralmente fundação; E-08P/E-09 e testes das rotas reais ficam WP-002/WP-003. Identidade do ator e autorização de replay público permanecem pendências explícitas dos produtores. Worker E-12 continua WP-006.
+- **Ambiente:** PostgreSQL descartável sendo preparado em outra conversa, sem disponibilidade confirmada. Validar destino resolvido e identidade da conexão antes de escrever; mocks/SKIP não provam atomicidade, concorrência ou constraints.
+- **Validação desta revisão:** arquitetura 12 PASS, Vitest 355 PASS / 3 SKIP PostgreSQL, TypeScript PASS; diff incremental, links locais e whitespace conferidos. Esses gates não substituem os testes futuros E-13/E-14 nem integração PostgreSQL. Não houve conexão/validação do ambiente; resultados de #004 permanecem históricos.
+- **Próxima ação:** apresentar diff e critérios ao Thyago. Nenhuma autorização de implementação foi concedida por esta revisão.
+
+### Handoff `#004` — `2026-10-19` (Contrato REM-001E preparado para revisão)
+
+- **Pedido:** formalizar a proposta revisada e voltar ao Thyago antes de avançar na implementação.
+- **Branch/base:** `codex/rem-001e-contract`, a partir de `47c13ad`.
+- **Entrega:** [REM-001E.md](REM-001E.md), com prompt literal, alternativas, recibo de operação/idempotência, retenção durável, Outbox genérica, vínculo entre contexto e entidade, matriz de testes e divisão entre fundação/produtores/worker.
+- **Autoridade:** DA-01.A confirmada pelo Thyago. O contrato revisado continua proposto; REM-001E, REM-001D e WP-002 sem autorização de implementação.
+- **Git:** os 28 arquivos de `a18b0c4` já foram integrados à main. Ambos os worktrees estavam limpos; checks de whitespace do índice e worktree passaram. Edições desta etapa somente em documentação.
+- **Gates reexecutados:** arquitetura 12 PASS; Vitest 355 PASS / 3 SKIP; TypeScript PASS. Sem PostgreSQL real, migration ou deploy. Não confundir esses gates com prova dos testes futuros do contrato.
+- **Pendências:** contratos anteriores completos/relatório não recuperados; contadores e limitações da auditoria preservados. Versão de entidade é alternativa adicional, não requisito obrigatório da proposta revisada.
+- **Prompt de retomada:**
+  > Leia AGENTS.md, STATE.md, este handoff e REM-001E.md. Apresente o contrato para revisão do Thyago. Só implemente REM-001E após autorização explícita; não estenda a autorização a REM-001D ou WP-002. Preserve a separação entre testes da fundação e integração dos produtores reais; exija PostgreSQL descartável para comprovar atomicidade e concorrência.
+
 ### Handoff `#003` — `2026-10-19` (Consolidação Git e continuidade pelo Codex)
 
 - **Pedido do Thyago:** versionar toda a documentação de projeto, preservar o privado, commitar as mudanças, integrar na main e permitir retomada em outro canal.

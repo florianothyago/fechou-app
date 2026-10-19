@@ -52,6 +52,10 @@ Base `cab9feb`, fundação `5e8ef2f`, remediação `a18b0c4` e integração `68f
 
 ## Continuidade
 
-A documentação agora faz parte do mesmo repositório que o código. Leia [INDEX.md](INDEX.md), [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). **Aplicar o prompt de ajustes do Thyago antes da Wave 2.** Os textos formais REM-000/REM-001/DA-01 e esse prompt não foram fornecidos/localizados nesta sessão; não inferir aceite a partir de nomes de testes.
+A documentação agora faz parte do mesmo repositório que o código. Leia [INDEX.md](INDEX.md), [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). **Revisar o [contrato REM-001E](execution/REM-001E.md) antes da implementação.** O prompt foi fornecido na retomada e confirma DA-01.A; REM-001E, REM-001D e WP-002 continuam suspensas. Os contratos anteriores completos REM-000/REM-001/REM-001D não foram recuperados; não inferir aceite a partir de nomes de testes. A revisão atual é documental e não modifica o estado de runtime descrito acima.
 
 O inventário anterior, anterior à fundação shared, permanece no histórico Git de `68ff572`.
+
+## Atualização de infraestrutura local — 2026-10-19
+
+PostgreSQL exclusivo do Fechou preparado em `127.0.0.1:55433/fechou_test`, com cinco migrations existentes aplicadas e três testes de persistência aprovados. Consulte [Local-Database.md](Local-Database.md). Isso atualiza a indisponibilidade local citada nos snapshots anteriores; não implementa Outbox. No MCP, o Supabase Fechou consta `INACTIVE` e a consulta SQL somente leitura deu timeout; nenhuma mudança remota foi feita.

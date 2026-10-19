@@ -10,11 +10,13 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 1. Ação imediata
+## 1. Ação imediata — autorização de implementação vigente
 
-**Aplicar primeiro o prompt de ajustes que o Thyago já preparou, antes de iniciar a Wave 2.** O texto desse prompt não foi fornecido nesta sessão. Não inferir o conteúdo nem disparar o loop de implementação das Waves 2 a 6 a partir de um handoff antigo.
+Thyago autorizou implementar a REM-001E revisada e, após seu aceite real em PostgreSQL, avançar sequencialmente WP-002..WP-006. Esta autorização substitui as suspensões anteriores desses pacotes, preservadas abaixo como histórico. Não inclui REM-001D, decisões novas de produto, Supabase remoto, deploy, mensagens reais, merge ou push.
 
-Leia [HANDOFF.md](HANDOFF.md), [auditoria](AUDIT-2026-10-19.md), [WORK-PACKAGES.md](WORK-PACKAGES.md), [Current-State.md](../Current-State.md) e somente depois as specs necessárias ao ajuste.
+Trabalho exclusivo em `codex/fechou-waves-20261019`, worktree `Fechou/worktrees/waves-20261019`. Origem `Fechou/app` não pode ser editada/limpa/trocada. Snapshot de 17 arquivos revisados, incluindo não rastreados, conferido por hashes antes/depois; proveniência em [SNAPSHOT-2026-10-19.json](SNAPSHOT-2026-10-19.json). Nenhum .env, segredo ou dado local copiado.
+
+Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`, porta 55434, banco/usuário `fechou_waves`, volume próprio. Flowt 55432 e outra sessão Fechou 55433 preservados. Validação de configuração, container e identidade SQL continua obrigatória.
 
 ## 2. Revisões e fonte da verdade
 
@@ -22,7 +24,7 @@ Leia [HANDOFF.md](HANDOFF.md), [auditoria](AUDIT-2026-10-19.md), [WORK-PACKAGES.
 - Fundação e primeiros testes arquiteturais: `5e8ef2f`.
 - Remediação que estava sem commit: `a18b0c4` (contratos shared, convite e validadores).
 - Integração de código e documentos: `68ff572`; o commit de atualização deste estado vem depois. Consulte `git log -6 --oneline` e `git status --short --branch` ao retomar.
-- Destino autorizado da consolidação: `origin/main`. A confirmação de publicação deve usar o Git remoto, não apenas esta frase.
+- Destino autorizado da consolidação anterior: `origin/main`. Esta revisão documental usa `codex/rem-001e-contract`, baseada em `47c13ad`; não autoriza nova integração/publicação.
 - Código e documentação operacional: raiz deste repositório, com links relativos. O Brain é fonte complementar de contexto e proveniência; não é necessário para retomar os testes ou entender as pendências registradas aqui.
 
 ## 3. O que está implementado
@@ -73,7 +75,35 @@ Não foram executados migrations, bootstrap SQL, integração PostgreSQL, E2E em
 ## 7. Pendências que o próximo agente deve preservar
 
 - Limitações dos validadores, tratamento HTTP de data inválida, contadores e correspondência entre rotas/specs: [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md).
-- Textos formais REM-000, REM-001 e DA-01 não localizados; referências REM-001A/B em testes não são contratos nem aceite humano.
-- Outbox transacional é recomendação da auditoria, ainda sem nova aprovação registrada. A DEC-025 descreve best-effort pós-commit e precisa ser reconciliada com a exigência de recuperação de eventos.
+- Contratos anteriores completos REM-000/REM-001/REM-001D e relatório original não recuperados; referências REM-001A/B em testes não são contratos nem aceite humano. A proposta revisada REM-001E está disponível, sem implementação.
+- DA-01.A foi confirmada pelo Thyago no prompt transcrito em [REM-001E.md](REM-001E.md). A DEC-025 e as specs ainda precisam de reconciliação na futura implementação: persistência local atômica e envio externo após commit.
 - Login de profissional inativa, ownership de upsell, concorrência financeira/agenda, gorjeta, link pessoal e demais pendências das waves continuam abertos quando não explicitamente entregues.
-- O prompt de ajustes do Thyago ainda não está neste repositório. Solicitar seu conteúdo na próxima sessão se não estiver na conversa.
+- O prompt agora está preservado em [REM-001E.md, seção 8](REM-001E.md#8-prompt-fornecido-pelo-thyago-fonte-literal). Próxima ação: revisão humana do contrato, sem implementar os pacotes suspensos.
+
+## 8. Verificação da revisão documental REM-001E
+
+- Checkout principal e worktree de análise estavam limpos antes das edições. Os 28 arquivos foram commitados em `a18b0c4` e integrados; não estão exclusivamente no worktree de análise.
+- Arquitetura: 12 PASS; Vitest: 355 PASS / 3 SKIP (PostgreSQL); TypeScript: PASS. Lint/build acima são evidência da consolidação anterior, não nova execução desta revisão.
+- `git diff --check`: PASS. Somente documentação alterada; runtime, schema, migrations e allowlists preservados. Os testes futuros da REM-001E estão especificados, não implementados.
+
+
+## 9. Revisão posterior do contrato (somente documentação)
+
+- DA-01.A preservada. JSON de eventos/resultados monetários: inteiros em centavos BRL, sem transformação recursiva acidental; testar JSON real no PostgreSQL e preservar conversões de colunas existentes (E-13).
+- Recibo obrigatório em todo sucesso, inclusive sem alteração; cenário B→B, B→C, replay da primeira operação preservando C e resultado original (E-14).
+- Aceite REM-001E: E-01..07 em seu escopo de fundação, E-08F, E-10, E-11, E-13 e E-14. E-08P/E-09 e integração real de E-07/E-14 permanecem WP-002/WP-003; worker E-12 permanece WP-006.
+- Pendente nos produtores públicos: identificar ator e autorizar recuperar recibo, sem sessão inventada nem operationId como credencial.
+- Ambiente PostgreSQL descartável em preparação em outra conversa; disponibilidade não confirmada. Validar explicitamente o destino antes de qualquer escrita. SKIP/mocks não provam atomicidade, concorrência ou constraints.
+- Branch/HEAD antes da edição: `codex/rem-001e-contract` / `47c13ad`; sete alterações documentais prévias preservadas. Nenhum runtime/schema/migration modificado; sem commit, merge ou push. Resultados da seção 8 são históricos da revisão anterior.
+
+## 10. Preparação do ambiente local e verificação MCP (2026-10-19)
+
+Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibilidades das seções anteriores são históricos. Implementação de REM-001E/REM-001D/WP-002 continua sem autorização.
+
+- Pedido explícito do Thyago nesta conversa: preparar um container exclusivo para o Fechou e verificar disponibilidade Supabase via MCP. Opção mantida: Supabase como PostgreSQL remoto e autenticação própria; Docker somente para ambiente local.
+- Instância criada: `fechou-integration-postgres-1`, PostgreSQL 16.15, `127.0.0.1:55433`, banco/usuário `fechou_test`, schema `public`, volume `fechou-integration_test_data`. Flowt em 55432 permaneceu com o mesmo ID e saudável.
+- `compose.yaml` é a definição principal; `docker-compose.postgres.yml` apenas inclui a configuração para compatibilidade. `.env.integration.local` tem segredos locais aleatórios, está ignorado e o `.env` remoto foi preservado.
+- `scripts/local-postgres.mjs` confere URLs, labels, porta, saúde, banco, usuário e identificador real do cluster PostgreSQL antes de migrations/testes. URLs remotas herdadas são sobrescritas no comando local. O runner de CI rejeita destino remoto e execução fora do GitHub Actions.
+- Aplicadas somente as cinco migrations já versionadas. `db:integration:status`: schema atualizado. `test:integration`: 1 suíte / 3 testes PASS, nenhum SKIP. Isso comprova a base atual, não os critérios futuros da Outbox.
+- MCP Supabase: projeto Fechou `ogshitnxqtehxopqzqez`, região `sa-east-1`, status `INACTIVE`; SQL somente leitura terminou em timeout. Não houve reativação, migration ou qualquer alteração remota. O metadata remoto informa PostgreSQL major 17; local/CI usam major 16, portanto isso não prova paridade completa com o ambiente hospedado.
+- Comandos e limites: [Local-Database.md](../Local-Database.md). `db:integration:down` apenas para o container, mantendo dados. Não houve limpeza de volume, commit, merge ou push nesta preparação.

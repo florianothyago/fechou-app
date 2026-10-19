@@ -25,7 +25,7 @@ npm run lint
 npm run build
 ```
 
-Integração com PostgreSQL escreve dados de teste e exige banco descartável explicitamente selecionado. Veja [Testing.md](docs/Testing.md). Migrations e deploy têm autorização separada; não fazem parte da retomada automática.
+O PostgreSQL local exclusivo usa a porta 55433. Inicie com `npm run db:integration:up`, aplique a base existente com `npm run db:integration:migrate` e teste com `npm run test:integration`. O runner confere a identidade do destino antes de escrever; veja [Local-Database.md](docs/Local-Database.md) e [Testing.md](docs/Testing.md). Migrations e deploy têm autorização separada; não fazem parte da retomada automática.
 
 ## Documentação e privacidade
 

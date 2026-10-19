@@ -17,7 +17,7 @@ status: vigente
 | :--- | :--- | :---: | :--- |
 | **`npm run test:arch`** | Executa `src/__tests__/architecture/dec-024-architecture.test.ts` (`ARCH-001` a `ARCH-006`) | $< 1\text{s}$ | Antes e depois de **toda** tarefa agêntica (`Boot` e `Shutdown`). |
 | **`npx vitest run`** | Executa as suítes unitárias, rotas e arquitetura; a integração em `tests/integration` usa `describe.skipIf` sem `RUN_POSTGRES_INTEGRATION=1`. | $\sim 3\text{s}$ | Ao concluir qualquer `Work Package`. |
-| **`npm run test:integration`** | Executa `tests/integration/postgres-persistence.test.ts` no banco configurado por `DATABASE_URL`/`DIRECT_URL`. Exige banco descartável: cria e apaga fixtures. Não cobre concorrência financeira completa. | $\sim 5\text{s}$ | Ao alterar transações `Serializable` ou repositórios Prisma (roda automaticamente no GitHub Actions CI). |
+| **`npm run test:integration`** | Executa `tests/integration/postgres-persistence.test.ts` na instância local exclusiva `127.0.0.1:55433/fechou_test`, após validar destino e container. Cria e apaga fixtures; o CI usa `test:integration:ci`. Não cobre concorrência financeira completa. | $\sim 5\text{s}$ | Ao alterar transações `Serializable` ou repositórios Prisma (roda automaticamente no GitHub Actions CI). |
 | **`npx tsc --noEmit`** | Typecheck estrito de todo o repositório. | $\sim 3\text{s}$ | Obrigatório antes de todo Handoff. |
 
 ---
@@ -60,3 +60,7 @@ Localizados em [`src/__tests__/architecture/dec-024-architecture.test.ts`](../sr
 ## Evidência desta consolidação
 
 Arquitetura: 12 PASS. Vitest: 355 PASS/3 SKIP (37 suítes PASS/1 SKIP). TypeScript, lint e build PASS. Os três casos PostgreSQL não foram executados. Os exemplos da pirâmide são cobertura desejada, não afirmação de suítes já existentes. Consulte [auditoria](execution/AUDIT-2026-10-19.md) e [estado](execution/STATE.md).
+
+## PostgreSQL local disponível em 2026-10-19
+
+Preparação, comandos e identidade estão em [Local-Database.md](Local-Database.md). As cinco migrations existentes foram aplicadas na instância exclusiva; os três testes de persistência passaram sem SKIP. Isso não comprova os testes futuros da REM-001E nem valida o Supabase remoto.
