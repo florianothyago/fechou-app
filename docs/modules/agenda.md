@@ -94,3 +94,8 @@ As 4 operações abaixo **devem** executar leitura de ocupações do dia + verif
    - Garante que falha no hook de mensagem (`comunicacao`) **não** desfaz o agendamento (`RNF-REL-001`).
 3. **`CancelarAgendamentoOwnership.test.ts` (`application`):**
    - Profissional A tentando cancelar agendamento da Profissional B recebe `ForbiddenTenantError` (`403`).
+
+
+## Implementação WP-003 / DA-01.A
+
+Eventos agora são persistidos na transação do negócio, consumidos só na WP-006. Agenda pública usa cookie assinado public-actor para criação e autorização booking-access para gestão, escopada por ator/salão/reserva e validada contra publicActorId. Não são sessões de usuário e não aceitam operationId como credencial. O replay revalida autorização, inclusive recibos de criação; invalidar publicActorId revoga gestão e recuperação. Provas reais: tests/integration/agenda.test.ts.

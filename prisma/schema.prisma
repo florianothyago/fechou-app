@@ -178,6 +178,7 @@ model Agendamento {
   profissionalId String   @map("profissional_id")
   servicoId      String   @map("servico_id")
   dataHora       DateTime @map("data_hora")
+  publicActorId String? @map("public_actor_id")
   status         String   @default("agendado")
   duracaoMinutos Int?     @map("duracao_minutos")
   observacoes    String?

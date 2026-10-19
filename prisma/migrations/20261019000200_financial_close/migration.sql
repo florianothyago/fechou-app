@@ -23,4 +23,3 @@ ALTER TABLE "ledger" ADD CONSTRAINT "ledger_estorno_de_id_fkey" FOREIGN KEY ("es
 
 -- AddForeignKey
 ALTER TABLE "fechamentos_caixa" ADD CONSTRAINT "fechamentos_caixa_salon_id_fkey" FOREIGN KEY ("salon_id") REFERENCES "Salon"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-

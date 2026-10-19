@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#009` — WP-003 aceita; próximo WP-004
+
+- Agenda implementada com ports/use cases/domínio e adaptadores de consulta, transações atômicas e Outbox. Fluxos públicos identificam ator com cookie assinado e autorizam gestão com token próprio, sem sessão inventada; actorId persistido é revalidado no replay e permite revogação.
+- Provas em tests/integration/agenda.test.ts: concorrência, rollback, próprios horários, bloqueios, ownership, fechamento imutável, adicional com extensão de duração, recibo sem alteração, expiração/revogação e replays públicos.
+- Integração total 39 PASS, nenhum SKIP; TypeScript/arquitetura PASS. Next: identidade/catálogo, mantendo bcrypt/JWT/cookie próprios e sem mexer em Supabase.
+- Contadores: 17 imports legados; uma exceção de registro. Documentos históricos de suspensão não prevalecem sobre autorização posterior.
+
 ### Handoff `#008` — WP-002 aceita; iniciar agenda
 
 - Financeiro migrado para façade/ports/use-cases/repositório e domínio canônico. Replays e snapshots monetários explícitos em centavos; HTTP continua em reais.

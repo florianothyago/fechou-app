@@ -127,17 +127,17 @@ O quadro anterior (34→26→13→2→0; duas exceções) permanece no históric
   - Criar `src/modules/agenda/application/` (`ports/IAgendaRepository.ts` + UseCases de listagem, disponibilidade, catálogo público, reserva interna/pública, reagendamento interno/público, bloqueio/desbloqueio, cancelamento, status e upsell).
   - Criar `src/modules/agenda/infrastructure/PrismaAgendaRepository.ts` e `src/modules/agenda/index.ts`.
   - Corrigir o botão "Copiar Meu Link" em `src/app/profissional/page.tsx` para `/${salonSlug}/agendar?profissional=${profissionalId}` (`DEC-022`).
-  - Converter as 14 rotas de agenda (13 que importavam `db` + `disponibilidade`) em Thin Handlers e remover as 13 rotas de `LEGACY_ROUTES_PENDING_MIGRATION` (`26` $\rightarrow$ `13`).
+  - Converter as 14 rotas de agenda (13 que importavam `db` + `disponibilidade`) em Thin Handlers e remover as 13 rotas de `LEGACY_ROUTES_PENDING_MIGRATION` (`30` → `17`, inventário reconciliado).
 
 #### Critérios de Aceite (`AC-WP3-*`)
-- [ ] **`AC-WP3-01` (Unificação de Rotas Duplicadas):**
+- [x] **`AC-WP3-01` (Unificação de Rotas Duplicadas):**
   - `/api/agenda/bloqueio` e `/api/profissional/bloqueio` delegam para o mesmo `BloquearHorarioUseCase` / `RemoverBloqueioUseCase`.
   - `/api/agenda/reagendar` e `/api/agenda/reagendar-publico` delegam para o mesmo `ReagendarAtendimentoUseCase`.
   - `/api/agenda/publica` e `/api/agendar/[slug]` delegam para os mesmos UseCases públicos de `agenda`.
   - `/api/agenda/cancelar` e `/api/agenda/[id]/cancelar` delegam para o mesmo `CancelarAgendamentoUseCase`.
-- [ ] **`AC-WP3-02` (Reagendamento e Bloqueio em `Serializable`):** Tanto o reagendamento quanto a criação de bloqueio de agenda executam verificação de colisão + escrita dentro de `withSerializableTx`.
-- [ ] **`AC-WP3-03` (Link Pessoal da Profissional `DEC-022`):** `src/app/profissional/page.tsx` copia a URL `/${salonSlug}/agendar?profissional=${profissionalId}`.
-- [ ] **`AC-WP3-04` (Catraca `ARCH-004`):** As 13 rotas de agenda com DB saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`26` $\rightarrow$ `13`).
+- [x] **`AC-WP3-02` (Reagendamento e Bloqueio em `Serializable`):** Tanto o reagendamento quanto a criação de bloqueio de agenda executam verificação de colisão + escrita dentro de `withSerializableTx`.
+- [x] **`AC-WP3-03` (Link Pessoal da Profissional `DEC-022`):** `src/app/profissional/page.tsx` copia a URL `/${salonSlug}/agendar?profissional=${profissionalId}`.
+- [x] **`AC-WP3-04` (Catraca `ARCH-004`):** As 13 rotas de agenda com DB saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`30` → `17`, inventário reconciliado).
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP3-*` em `src/modules/agenda/__tests__/`)
 1. **`EC-WP3-01` (Reagendamento Concorrente para o Mesmo Horário):** Dois clientes tentam reagendar para o último slot livre (`14:00`) da mesma profissional simultaneamente: `withSerializableTx` garante que o 1º sucede e o 2º recebe `ConflictError` (`409 Horário indisponível`).

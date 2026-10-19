@@ -1,72 +1,11 @@
-import { db } from '@/lib/db'
+import { agenda, agendaActor } from '@/modules/agenda'
+import { requestOperationId } from '@/shared/http/operation-id'
 import { NextResponse } from 'next/server'
-import { getSalonId } from '@/lib/auth'
-import { minutosDoDia, parseLocalDateOnly, parseLocalDateTime } from '@/lib/agenda-time'
-import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
-import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { extractTenantContext } from '@/shared/http/tenant-context'
+import { errorToHttpResponse } from '@/shared/http/error-mapper'
 
-export const dynamic = 'force-dynamic'
-
-function h2m(h: string): number {
-  const [hr, min] = h.split(':').map(Number)
-  return hr * 60 + (min || 0)
-}
-
-export async function PUT(request: Request) {
-  try {
-    const body = await request.json()
-    const { agendamentoId, novaData, novaHora, observacoes } = body
-    if (!agendamentoId || !novaData || !novaHora) return NextResponse.json({ erro: 'agendamentoId, novaData e novaHora sao obrigatorios' }, { status: 400 })
-    if (!/^\d{2}:\d{2}$/.test(novaHora)) return NextResponse.json({ erro: 'Formato de hora invalido (use HH:MM)' }, { status: 400 })
-
-    const salonId = getSalonId(request)
-    const agendamento = await db.agendamento.findFirst({
-      where: { id: agendamentoId, salonId },
-      include: {
-        servico: { select: { duracaoMinutos: true } },
-        adicionais: { include: { adicional: { select: { duracaoMinutos: true } } } },
-      },
-    })
-    if (!agendamento) return NextResponse.json({ erro: 'Agendamento nao encontrado' }, { status: 404 })
-    if (agendamento.status !== 'agendado') return NextResponse.json({ erro: `So e possivel reagendar agendamentos com status 'agendado'. Atual: ${agendamento.status}` }, { status: 400 })
-
-    const novaDataHora = parseLocalDateTime(`${novaData}T${novaHora}:00`)
-    if (isNaN(novaDataHora.getTime())) return NextResponse.json({ erro: 'Data/hora invalida' }, { status: 400 })
-
-    const duracao = duracaoTotalAgendamento(agendamento)
-    const novaInicio = h2m(novaHora)
-    const novaFim = novaInicio + duracao
-
-    const inicioDia = parseLocalDateOnly(novaData)
-    const fimDia = new Date(inicioDia.getTime() + 24 * 60 * 60 * 1000)
-    const agendamentosDoDia = await db.agendamento.findMany({
-      where: { salonId, profissionalId: agendamento.profissionalId, dataHora: { gte: inicioDia, lt: fimDia }, status: { in: OCCUPIED_APPOINTMENT_STATUSES }, id: { not: agendamentoId } },
-      include: {
-        servico: { select: { duracaoMinutos: true } },
-        adicionais: { include: { adicional: { select: { duracaoMinutos: true } } } },
-      },
-    })
-
-    for (const existente of agendamentosDoDia) {
-      const exHora = minutosDoDia(existente.dataHora)
-      const exFim = exHora + duracaoTotalAgendamento(existente)
-      if (novaInicio < exFim && novaFim > exHora) {
-        return NextResponse.json({ erro: `Conflito de horario: profissional ja tem agendamento as ${String(Math.floor(exHora / 60)).padStart(2, '0')}:${String(exHora % 60).padStart(2, '0')}` }, { status: 409 })
-      }
-    }
-
-    const data: Record<string, unknown> = { dataHora: novaDataHora }
-    if (observacoes !== undefined) data.observacoes = String(observacoes)
-    const updated = await db.agendamento.updateMany({
-      where: { id: agendamentoId, salonId, status: 'agendado' },
-      data,
-    })
-    if (updated.count === 0) {
-      return NextResponse.json({ erro: 'Agendamento nao esta mais agendado' }, { status: 400 })
-    }
-    return NextResponse.json({ ok: true })
-  } catch (error) {
-    console.error('Erro ao reagendar:', error)
-    return NextResponse.json({ erro: 'Erro interno' }, { status: 500 })
-  }
+export async function PUT(request:Request){
+  try{const actor=agendaActor(extractTenantContext(request)); const body=await request.json(); const key=requestOperationId(request)
+    return NextResponse.json(await agenda.change(actor,'reagendar',body,key),{status:200,headers:{'Idempotency-Key':key}})
+  }catch(error){return errorToHttpResponse(error)}
 }

@@ -1,0 +1,15 @@
+import { AgendaUseCases } from './application/use-cases/AgendaUseCases'
+import { PrismaAgendaRepository } from './infrastructure/PrismaAgendaRepository'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+export const agenda = new AgendaUseCases(new PrismaAgendaRepository())
+export const agendaActor = (ctx:TenantRequestContext) => ({salonId:ctx.salonId,actorId:`user:${ctx.userId}`,role:ctx.role,profissionalId:ctx.profissionalId})
+export type { AgendaActor } from './application/ports/IAgendaRepository'
+export { list } from './infrastructure/queries/list'
+export { grid } from './infrastructure/queries/grid'
+export { day } from './infrastructure/queries/day'
+export { month } from './infrastructure/queries/month'
+export { availability } from './infrastructure/queries/availability'
+export { publicCatalog } from './infrastructure/queries/publicCatalog'
+export { professionalAgenda } from './infrastructure/queries/professionalAgenda'
+export { catalog } from './infrastructure/queries/catalog'
+export { resolvePublicSalon } from './infrastructure/resolve-public-salon'

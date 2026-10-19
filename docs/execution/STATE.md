@@ -20,7 +20,7 @@ Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`
 
 ## 1.1. Cursor de execução na worktree exclusiva
 
-**REM-001E e WP-002: ACEITAS. Próximo pacote: WP-003.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
+**REM-001E, WP-002 e WP-003: ACEITAS. Próximo pacote: WP-004.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
 
 Gates de saída: arquitetura 13 PASS; suíte completa 375 PASS antes da adição do teste de migration com dados prévios (mais um teste de integração PASS); TypeScript/lint/diff-check PASS. Sem alteração remota. JSON consultado por SQL, inclusive em relações; colunas relacionais continuam centavos/basis points. Migration aplicada somente no banco próprio. Origem sem alterações por esta execução.
 
@@ -121,3 +121,13 @@ Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibi
 - Motor canônico em modules/financeiro/domain, compatibilidade no caminho antigo; calcFatias e testes do motor paralelo removidos conforme plano, casos migrados ao motor ativo.
 - EC-WP2-01..07: `tests/integration/financial.test.ts`, 8 testes PostgreSQL reais, incluindo duas variantes de sublocação, parceria/assistente/gorjeta, concorrência de fechamento/repasse, duplo estorno e data civil UTC.
 - Gates: suíte completa 332 PASS, zero SKIP; TypeScript/lint PASS; arquitetura 13 PASS e diff-check PASS. Novos produtores financeiros persistem evento/recibo junto ao negócio; E-08P financeiro com rota real testado. Escopo de prova pública aguarda WP-003.
+
+
+## Aceite WP-003 na worktree exclusiva
+
+- Agenda migrada e 13 imports diretos removidos após delegação real: allowlist 17, auth/register ainda exceção única. Catálogo público e disponibilidade canônicos; aliases de cancelar/reagendar compartilham use case. Link pessoal corrigido com /agendar.
+- `tests/integration/agenda.test.ts`: 15 casos reais (inclui parametrizações). E-08P/E-09/E-14 públicos: identidade pública assinada (não sessão), grant de gerenciamento com tenant/reserva/ator, expiração e vínculo persistido publicActorId; revalidação inclusive de recibos de criação e reagendamento. operationId nunca autentica. Cookie de criação HttpOnly; grant distinto de session/invite.
+- Testes de mutação de agenda antes baseados em mocks foram migrados para PostgreSQL, mantendo cenários de cliente tenant, data inválida, conflitos de duração, status concorrente e adicionais. Provas de leitura continuam unitárias. Resultado completo: 327 PASS antes do último ajuste de catálogo; integração atual 39 PASS/zero SKIP; arquitetura 13, TypeScript/lint PASS.
+- Nenhum envio ou integração externa foi conectado. Revogação usa invalidação do vínculo público; não há nova conta/sessão pública.
+
+- Verificação de migration/reprodução: removidas apenas linhas finais vazias dos SQLs gerados das waves 2/3 antes do aceite de diff-check. Para não editar checksums de migrations já aplicadas, o banco próprio anterior foi preservado como `fechou_waves_before_whitespace`; novo `fechou_waves` criado no mesmo cluster exclusivo e todas as oito migrations reaplicadas. Suíte completa no banco novo: 327 PASS, zero SKIP. Nenhum container/volume alheio alterado.

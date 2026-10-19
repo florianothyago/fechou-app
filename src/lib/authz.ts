@@ -9,6 +9,11 @@ type Rule = {
 }
 
 const RULES: readonly Rule[] = [
+  {methods:['PUT'],path:/^\/api\/agenda\/reagendar-publico$/,access:'public'},
+  {methods:['POST'],path:/^\/api\/agenda\/[^/]+\/cancelar-publico$/,access:'public'},
+  {methods:['POST'],path:/^\/api\/agenda\/[^/]+\/cancelar$/,access:'authenticated'},
+  {methods:['POST'],path:/^\/api\/agenda\/[^/]+\/adicionais$/,access:'gestor'},
+  {methods:['DELETE'],path:/^\/api\/agenda\/bloqueio$/,access:'authenticated'},
   { methods: ['POST'], path: /^\/api\/(?:financeiro\/(?:despesa|fechamento-caixa)|transacoes\/[^/]+\/estornar)$/, access: 'gestor' },
   { methods: ['GET', 'HEAD'], path: /^\/login$/, access: 'public' },
   { methods: ['GET', 'HEAD'], path: /^\/aceitar-convite$/, access: 'public' },
