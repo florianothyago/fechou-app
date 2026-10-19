@@ -42,9 +42,17 @@ function makeAgendamento(overrides: Record<string, unknown> = {}) {
 }
 
 function makeRequest(body: Record<string, unknown>, headers: Record<string, string> = {}) {
+  const role = headers['x-user-role'] ?? (headers['x-profissional-id'] ? 'profissional' : 'gestor')
+  const userId = headers['x-user-id'] ?? (role === 'profissional' ? 'user-prof-1' : 'user-gestor-1')
   return new Request('http://localhost:3000/api/atendimentos/fechar', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-salon-id': SALON_ID, ...headers },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-salon-id': SALON_ID,
+      'x-user-id': userId,
+      'x-user-role': role,
+      ...headers,
+    },
     body: JSON.stringify(body),
   })
 }

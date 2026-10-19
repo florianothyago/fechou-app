@@ -1,0 +1,85 @@
+---
+tags: [fechou, module-spec, shared, infrastructure, civil-time, serializable]
+created: 2026-10-19
+updated: 2026-10-19
+status: vigente
+---
+
+# Module Spec: `src/shared` (Fundação Técnica Transversal)
+
+> **Objetivo deste documento:** Especificar os utilitários puramente técnicos de `src/shared/` que são compartilhados pelos 6 subdomínios de negócio (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`), garantindo que nenhuma regra de negócio vaze para esta pasta.
+
+---
+
+## 1. Estrutura de Arquivos Alvo (`To-Be`)
+
+```text
+src/shared/
+├── db/
+│   └── client.ts                  # Singleton PrismaClient
+├── serializable-retry/
+│   └── with-serializable-tx.ts    # Wrapper obrigatório que une retry (P2034/40001) + IsolationLevel.Serializable
+├── civil-time/
+│   └── agenda-time.ts             # Funções puras de horário civil UTC wall-clock (dia e mês)
+├── events/
+│   └── domain-events.ts           # Contratos tipados de eventos entre módulos (Agenda/Financeiro -> Comunicacao)
+├── errors/
+│   └── domain-errors.ts           # Hierarquia de erros tipados (DomainError, NotFoundError, ForbiddenTenantError, ConflictError)
+└── http/
+    ├── tenant-context.ts          # Extrator de x-salon-id, x-user-id, x-user-role, x-profissional-id
+    ├── error-mapper.ts            # Tradutor determinístico de DomainError -> NextResponse JSON
+    └── rate-limit.ts              # Rate limiter para rotas públicas
+```
+
+---
+
+## 2. Contratos Técnicos Obrigatórios
+
+### 2.1. `withSerializableTx` (`src/shared/serializable-retry/with-serializable-tx.ts`)
+Resolve definitivamente o bug onde `withSerializableRetry` era chamado sem `IsolationLevel.Serializable`:
+```typescript
+import { Prisma, PrismaClient } from '@prisma/client'
+import { db } from '../db/client'
+import { withSerializableRetry } from '@/lib/prisma-retry'
+
+export type PrismaTx = Prisma.TransactionClient
+
+export async function withSerializableTx<T>(
+  fn: (tx: PrismaTx) => Promise<T>,
+  client: PrismaClient = db
+): Promise<T> {
+  return withSerializableRetry(() =>
+    client.$transaction(fn, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    })
+  )
+}
+```
+
+### 2.2. `civil-time` (`src/shared/civil-time/agenda-time.ts`)
+Expõe helpers determinísticos em UTC wall-clock (`RNF-TIM-001`):
+- `parseCivilDateRangeUTC(dateStr: string): { start: Date; end: Date }` — retorna `[YYYY-MM-DDT00:00:00.000Z, nextDayT00:00:00.000Z)`.
+- `parseCivilMonthRangeUTC(mes: number, ano: number): { start: Date; end: Date }` — retorna `[YYYY-MM-01T00:00:00.000Z, nextMonth-01T00:00:00.000Z)`.
+- `daysBetweenCivilDatesUTC(a: Date, b: Date): number` — usado por `RetentionPolicy` (`clientes`) e `MessageEligibilityPolicy` (`comunicacao`).
+
+### 2.3. Hierarquia de Erros (`src/shared/errors/domain-errors.ts`)
+| Classe de Erro | HTTP Status Mapeado | Quando Usar |
+| :--- | :--- | :--- |
+| `ValidationError` | `400 Bad Request` | Payload inválido, soma de régua $\neq 100\%$, valor negativo. |
+| `UnauthorizedError` | `401 Unauthorized` | Sessão ausente, token expirado ou token de convite usado como sessão. |
+| `ForbiddenTenantError` | `403 Forbidden` | Tentativa cross-tenant (`salonId` divergente) ou profissional tentando alterar atendimento de outra profissional (`DEC-021`). |
+| `NotFoundError` | `404 Not Found` | Entidade não encontrada ou inativa (`ativo: false`) no `salonId`. |
+| `SlotConflictError` / `ConflictError` | `409 Conflict` | Colisão de horário na agenda, bloqueio sobreposto ou atendimento já fechado. |
+| `BusinessRuleError` | `422 Unprocessable Entity` | Violação de regra de negócio (ex.: tentativa de estornar transação já estornada ou disparo bloqueado por `BR-CRM-004`). |
+
+### 2.4. `getRequestTenantContext` (`src/shared/http/tenant-context.ts`)
+Extrai e valida os headers injetados pelo `middleware.ts`:
+```typescript
+export interface TenantRequestContext {
+  salonId: string
+  userId: string
+  role: 'gestor' | 'profissional'
+  profissionalId?: string
+}
+```
+Se `x-salon-id` ou `x-user-role` estiverem ausentes em rota privada, lança `UnauthorizedError` (`401`).

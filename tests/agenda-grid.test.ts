@@ -52,8 +52,11 @@ function makeAgendamento(overrides: Record<string, unknown> = {}) {
 }
 
 function makeRequest(headers: Record<string, string> = {}) {
+  const authHeaders: Record<string, string> = headers['x-salon-id']
+    ? { 'x-user-id': 'user-gestor-1', 'x-user-role': 'gestor', ...headers }
+    : headers
   return new Request('http://localhost:3000/api/agenda-grid?data=2026-07-10', {
-    headers,
+    headers: authHeaders,
   })
 }
 

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
-import { verifyToken, hashPassword, signToken, SESSION_COOKIE } from '@/lib/auth'
+import { verifyInviteToken, hashPassword, signToken, SESSION_COOKIE } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,8 +17,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ erro: 'Token de convite obrigatorio' }, { status: 400 })
     }
 
-    const payload = await verifyToken(token)
-    if (!payload || !payload.profissionalId || !payload.salonId || !payload.email) {
+    const payload = await verifyInviteToken(token)
+    if (!payload) {
       return NextResponse.json({ erro: 'Token invalido ou expirado' }, { status: 400 })
     }
 
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       select: { id: true, nome: true, slug: true },
     })
 
-    if (!profissional || !salon) {
+    if (!profissional || profissional.ativo === false || !salon) {
       return NextResponse.json({ erro: 'Dados do convite nao encontrados' }, { status: 404 })
     }
 
@@ -73,8 +73,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ erro: 'Senha deve ter pelo menos 6 caracteres' }, { status: 400 })
     }
 
-    const payload = await verifyToken(token)
-    if (!payload || !payload.profissionalId || !payload.salonId || !payload.email) {
+    const payload = await verifyInviteToken(token)
+    if (!payload) {
       return NextResponse.json({ erro: 'Token invalido ou expirado' }, { status: 400 })
     }
 
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       where: { id: payload.profissionalId, salonId: payload.salonId },
     })
 
-    if (!profissional) {
+    if (!profissional || profissional.ativo === false) {
       return NextResponse.json({ erro: 'Profissional nao encontrado' }, { status: 404 })
     }
 

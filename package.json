@@ -16,6 +16,7 @@
     "db:integration:down": "docker compose -f docker-compose.postgres.yml down",
     "db:reset": "prisma migrate reset",
     "test": "vitest run",
+    "test:arch": "vitest run src/__tests__/architecture/dec-024-architecture.test.ts",
     "test:integration": "RUN_POSTGRES_INTEGRATION=1 vitest run tests/integration",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"

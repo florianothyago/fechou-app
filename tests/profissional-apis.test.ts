@@ -43,7 +43,15 @@ vi.mock('@/lib/db', () => ({
 }))
 
 function makeRequest(headers: Record<string, string>, url = 'http://localhost:3000/api/profissional/me') {
-  return new Request(url, { headers })
+  const isProf = Boolean(headers['x-profissional-id'])
+  const authHeaders: Record<string, string> = headers['x-salon-id']
+    ? {
+        'x-user-id': isProf ? 'user-prof-1' : 'user-gestor-1',
+        'x-user-role': isProf ? 'profissional' : 'gestor',
+        ...headers,
+      }
+    : headers
+  return new Request(url, { headers: authHeaders })
 }
 
 // ============================================================

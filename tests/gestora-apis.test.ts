@@ -54,9 +54,12 @@ vi.mock('@/lib/db', () => ({
 }))
 
 function makeReq(url: string, headers: Record<string, string> = {}, body?: Record<string, unknown>, method = 'GET') {
+  const authHeaders: Record<string, string> = headers['x-salon-id']
+    ? { 'x-user-id': 'user-gestor-1', 'x-user-role': 'gestor', ...headers }
+    : headers
   const init: RequestInit = {
     method,
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
   }
   if (body) init.body = JSON.stringify(body)
   return new Request(`http://localhost:3000${url}`, init)

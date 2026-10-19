@@ -1,47 +1,76 @@
-# AGENTS.md
+# AGENTS.md — Contrato Operacional, Handoff e Arquitetura Agêntica (Fechou)
 
-## Escopo
+> **Objetivo deste documento:** Orientar qualquer agente de IA ou modelo de LLM (Claude, Gemini, GPT/Codex) sobre o **Protocolo Obrigatório de Boot e Handoff**, o roteamento mínimo de contexto, as fronteiras dos **6 subdomínios (`DEC-024` / `DEC-025`)** e os **Testes Automatizados de Arquitetura (`npm run test:arch`)** antes de ler ou alterar qualquer linha de código do **Fechou**.
 
-Este repositorio e a fonte canonica tecnica do Fechou.
+---
 
-Repo canonico:
+## 1. Protocolo Obrigatório de Boot e Shutdown (Handoff Multi-Agente / Multi-Modelo)
 
-```text
-/Users/thyago/Documents/Projects/Fechou/app
-```
+Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos de IA:
 
-## BRAIN
+### 1.1. No Boot (Antes de Ler ou Editar Código)
+1. **Leia o Estado Operacional:** Abra [`docs/execution/STATE.md`](docs/execution/STATE.md) para ver o cursor atual, o status dos 6 módulos e a matriz de migração das rotas.
+2. **Leia o Último Handoff:** Abra [`docs/execution/HANDOFF.md`](docs/execution/HANDOFF.md) para ler o que o agente anterior fez, as armadilhas descobertas e o `Next Action Prompt`.
+3. **Carregue o Work Package (`WP-XXX`):** Abra [`docs/execution/WORK-PACKAGES.md`](docs/execution/WORK-PACKAGES.md) e leia **apenas** os arquivos listados no `Read Context` do pacote ativo.
+4. **Valide a Integridade Inicial:** Rode `npm run test:arch` no terminal.
 
-O Vault BRAIN guarda memoria, roteamento, estado operacional e contexto do projeto.
+### 1.2. No Shutdown (Antes de Entregar a Resposta Final ao Usuário)
+1. **Execute os 3 Gates Obrigatórios:**
+   - `npm run test:arch` (6 Fitness Functions `ARCH-001` a `ARCH-006`)
+   - `npx vitest run` (Suíte de testes unitários, casos de uso e rotas)
+   - `npx tsc --noEmit` (Verificação estrita de tipos)
+2. **Trave a Catraca Arquitetural (*Ratchet*):** Se você migrou rotas para `src/modules/<subdominio>/`, remova-as da lista `LEGACY_ROUTES_PENDING_MIGRATION` em [`src/__tests__/architecture/dec-024-architecture.test.ts`](src/__tests__/architecture/dec-024-architecture.test.ts).
+3. **Atualize o Estado e o Handoff:** Atualize [`STATE.md`](docs/execution/STATE.md) e registre a passagem de bastão em [`HANDOFF.md`](docs/execution/HANDOFF.md).
 
-Vault:
+---
 
-```text
-/Users/thyago/Documents/Brain
-```
+## 2. Fontes da Verdade e Roteamento Mínimo de Contexto
 
-Projeto Fechou no Vault:
+| Camada | Caminho Canônico | Papel e Autoridade |
+| :--- | :--- | :--- |
+| **Código Executável (Repo)** | `.` (ou worktree ativa) | Verdade factual sobre o runtime, schema Prisma e testes (`test:arch` + `vitest`). |
+| **Documentação Técnica Agêntica (`docs/`)** | [`docs/INDEX.md`](docs/INDEX.md) | PRD técnico, ADRs (`DEC-001..025`), Specs dos 6 Subdomínios (`docs/modules/*`) e Camada de Execução (`docs/execution/*`). |
+| **Segundo Cérebro (Vault Brain)** | [`/Users/thyago/Documents/Brain/wiki/projects/Fechou.md`](file:///Users/thyago/Documents/Brain/wiki/projects/Fechou.md) | Verdade de produto ([`Fechou - PRD.md`](docs/product/reference/PRD-source.md), [`Fechou - Business-Rules.md`](docs/product/Business-Rules.md)) e decisões ([`DEC-024`](file:///Users/thyago/Documents/Brain/wiki/decisions/Fechou%20-%20DEC-024%20-%20Arquitetura%20de%20Monolito%20Modular%20com%20Clean-Hexagonal%20por%20Subdominio.md), [`DEC-025`](file:///Users/thyago/Documents/Brain/wiki/decisions/Fechou%20-%20DEC-025%20-%20CRM%20Ativo,%20Hooks%20de%20Comunicacao%20e%20Regras%20de%20Gorjeta%20e%20Taxa%20Bruta.md)). |
 
-```text
-/Users/thyago/Documents/Brain/wiki/projects/Fechou.md
-```
+### Mapa Direto das Specs Executáveis por Subdomínio (`docs/modules/`)
+- Fundação Técnica (`src/shared`): [`docs/modules/shared.md`](docs/modules/shared.md)
+- 1. Identidade (`src/modules/identidade`): [`docs/modules/identidade.md`](docs/modules/identidade.md)
+- 2. Catálogo (`src/modules/catalogo`): [`docs/modules/catalogo.md`](docs/modules/catalogo.md)
+- 3. Clientes & Retenção (`src/modules/clientes`): [`docs/modules/clientes.md`](docs/modules/clientes.md)
+- 4. Agenda (`src/modules/agenda`): [`docs/modules/agenda.md`](docs/modules/agenda.md)
+- 5. Financeiro Dia/Mês & Comissões (`src/modules/financeiro`): [`docs/modules/financeiro.md`](docs/modules/financeiro.md)
+- 6. Comunicação, Hooks & Campanhas (`src/modules/comunicacao`): [`docs/modules/comunicacao.md`](docs/modules/comunicacao.md)
 
-Ponto de retomada: o hub `/Users/thyago/Documents/Brain/wiki/projects/Fechou.md`.
+---
 
-## Protocolos
+## 3. Padrão Arquitetural Obrigatório (`DEC-024` & `DEC-025`)
 
-Para consultar ou registrar no Brain, leia `/Users/thyago/Documents/Brain/_CLAUDE.md`, `/Users/thyago/Documents/Brain/AGENTS.md` e `/Users/thyago/Documents/Brain/index.md`. As normas antigas de 00-AI-System e 99-AI-Memory foram aposentadas; o código continua regido pelas normas deste repositório.
+O Fechou adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** verificado por `npm run test:arch`:
 
-## Regras
+1. **6 Subdomínios Verticais (`src/modules/<subdominio>`):** `identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao` + infraestrutura pura em `src/shared/`.
+2. **3 Camadas Internas por Módulo:**
+   - `domain/`: Regras de negócio puras (`ComissionEngine`, `DisponibilidadeEngine`, `RetentionPolicy`, `MessageEligibilityPolicy`). **Proibido** importar `@prisma/client`, `db`, `next/*` ou `react` (`ARCH-001`).
+   - `application/`: `ports/` + `use-cases/`. Orquestra o domínio puro e persiste via Ports. **Proibido** importar `db` ou `infrastructure/` diretamente (`ARCH-002`).
+   - `infrastructure/`: `Prisma*Repository` e `HttpWebhookMessagingGateway`. Exigem `salonId`, aplicam `ativo: true` e usam `withSerializableTx` com `TransactionIsolationLevel.Serializable` (`ARCH-005`).
+3. **Encapsulamento e Route Handlers Finos:**
+   - Módulos só se comunicam pela fachada `src/modules/<modulo>/index.ts` (`ARCH-003`).
+   - Route Handlers (`src/app/api/**/route.ts`) extraem headers do middleware (`DEC-014`, `ARCH-006`) e delegam para `src/modules/<modulo>/index.ts` sem importar `db` diretamente (`ARCH-004`).
 
-- Consultar o hub do projeto e o estado técnico deste repositório antes de editar.
-- Preservar o worktree sujo: nao reverter, apagar ou sobrescrever mudancas existentes sem autorizacao explicita.
-- Tratar codigo e repo como fonte canonica tecnica.
-- Tratar o Vault como memoria, roteamento e estado operacional.
-- Depois de validar uma alteração, registrar código, testes e decisão técnica específica no próprio repositório, por meio do histórico Git, PR, issue, ADR ou documentação aplicável.
-- Atualizar o hub `wiki/projects/Fechou.md` somente se o estado operacional do projeto mudou. Criar Session ou Worklog no Vault apenas quando houver decisão transversal, gate externo, investigação sem repositório único ou contexto que não seja recuperável de forma razoável aqui.
-- Quando o Vault registrar esse contexto, apontar para a fonte canônica; não copiar implementação, diffs ou resultados técnicos já recuperáveis no repositório.
-- Nao transformar propostas em decisões ou aprovações sem a escolha humana; siga o contrato do Brain para gravar conhecimento.
+---
+
+## 4. Regras Operacionais Inegociáveis
+
+- **Não commitar direto na `main`:** Todo trabalho deve ocorrer em branch/worktree própria.
+- **Preservar o worktree:** Não reverter, apagar ou sobrescrever mudanças existentes sem autorização explícita.
+- **Tolerância zero a quebra de testes de arquitetura:** Nenhum código pode ser entregue se `npm run test:arch` falhar.
+
+## Brain e preservação de trabalho
+
+- Código, contratos técnicos, regras de produto e estado de execução necessários ao desenvolvimento ficam versionados neste repositório. Comece por `docs/INDEX.md` e `docs/execution/STATE.md`.
+- O Brain guarda contexto pessoal, proveniência e decisões humanas; não é dependência para executar testes ou retomar uma wave.
+- Para consultar ou registrar no Brain, leia `_CLAUDE.md`, `AGENTS.md` e `index.md` do vault ativo `/Users/thyago/Documents/Brain`. Não use os protocolos aposentados de `00-AI-System` ou `99-AI-Memory`.
+- Preserve alterações concorrentes. Registre resultados técnicos no Git e nos documentos aplicáveis; não transforme propostas em decisões aprovadas.
+- Antes de avançar nas waves, respeite a prioridade e os impedimentos registrados em `docs/execution/STATE.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

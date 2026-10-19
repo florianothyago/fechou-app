@@ -1,66 +1,88 @@
-# DevSecOps & Diretrizes de Segurança — Projeto Fechou
+# DEVSECOPS.md — Segurança, Infraestrutura e Gates de Operação (Fechou)
 
-Este documento descreve as práticas de segurança e higienização implementadas para o ambiente de produção do **Fechou**.
-
----
-
-## 1. Gestão de JWT e Autenticação
-
-### Remocao de Fallbacks Inseguros
-- Em ambiente de produção (`NODE_ENV === 'production'`), a variável de ambiente `JWT_SECRET` é **estritamente obrigatória**.
-- Na função `jwtSecret()` em [`src/lib/auth.ts`](file:///Users/thyago/Documents/Projects/Fechou/app/src/lib/auth.ts), o valor de `process.env.JWT_SECRET` é higienizado com `.trim()`.
-- Se a variável estiver ausente, vazia ou contendo apenas espaços em branco, a aplicação **interrompe o processo imediatamente** lançando a exceção:
-  `Error: JWT_SECRET must be configured in production`
-- Em desenvolvimento/teste local (`NODE_ENV !== 'production'`), utiliza-se o segredo controlado de desenvolvimento `fechou-development-only-secret`.
-
-### Segurança dos Cookies de Sessão
-- Cookies de sessão (`fechou-session`) são emitidos com as seguintes flags de segurança:
-  - `httpOnly: true` (proteção contra roubo por XSS)
-  - `secure: process.env.NODE_ENV === 'production'` (transporte restrito a HTTPS em produção)
-  - `sameSite: 'lax'` (mitigação contra CSRF)
-  - `maxAge: 7 dias`
+> **Objetivo deste documento:** Definir os controles de segurança em runtime, proteção multi-tenant, requisitos transacionais de banco de dados, variáveis de ambiente e gates obrigatórios de integração e deploy do **Fechou**.
 
 ---
 
-## 2. Sanitização de Cabeçalhos e Middleware
+## 1. Gestão de Sessão, Convites e Autenticação (`identidade`)
 
-### Sanitização de Cabeçalhos Internos (Spoofing Prevention)
-- O [`src/middleware.ts`](file:///Users/thyago/Documents/Projects/Fechou/app/src/middleware.ts) sanitiza requisições removendo preventivamente quaisquer cabeçalhos internos provindos do cliente (`x-salon-id`, `x-user-id`, `x-user-email`, `x-profissional-id`, `x-user-role`).
-- Apenas após a verificação criptográfica do token JWT os cabeçalhos de contexto de tenant/usuário são reinjetados de forma confiável para as API routes.
+### 1.1. Obrigatoriedade de `JWT_SECRET` em Produção
+- Em produção (`NODE_ENV === 'production'`), a variável `JWT_SECRET` é **estritamente obrigatória**.
+- Em [`src/lib/auth.ts`](src/lib/auth.ts), `jwtSecret()` aplica `.trim()` e interrompe imediatamente o processo caso a variável esteja ausente ou vazia (`Error: JWT_SECRET must be configured in production`).
+- O segredo de fallback (`fechou-development-only-secret`) é restrito exclusivamente a ambientes locais/teste (`NODE_ENV !== 'production'`).
 
----
+### 1.2. Flags de Segurança do Cookie de Sessão (`fechou-session`)
+- `httpOnly: true` — bloqueia leitura via JavaScript no navegador (mitigação XSS).
+- `secure: process.env.NODE_ENV === 'production'` — tráfego exclusivo via HTTPS em produção.
+- `sameSite: 'lax'` — proteção contra CSRF em navegação cross-site.
+- `maxAge: 7 dias` — expiração explícita alinhada ao claim `exp` do JWT HS256.
 
-## 3. Configuração de Build & Infrastructure
-
-### Build Standalone (Next.js)
-- O `next.config.ts` utiliza `output: "standalone"`, gerando uma imagem mínima do servidor sem dependências desnecessárias de dev.
-
-### Proxy Reverso com Caddy
-- O [`Caddyfile`](file:///Users/thyago/Documents/Projects/Fechou/app/Caddyfile) gerencia as conexões de entrada repassando os cabeçalhos de origem:
-  - `X-Forwarded-For`
-  - `X-Forwarded-Proto`
-  - `X-Real-IP`
-
-### Healthcheck
-- `GET /api/health` é público e executa `SELECT 1` no PostgreSQL.
-- `200 {"status":"ok","database":"ok"}` indica aplicação e banco respondendo.
-- `503 {"status":"degraded","database":"error"}` deve tirar a instância do balanceador e abrir investigação.
+### 1.3. Isolamento entre Token de Sessão e Token de Convite (`DEC-023` / `DEC-024`)
+- O fluxo de convite de profissional (`POST /api/profissionais/convite` e `/api/auth/aceitar-convite`) emite um token temporário para definição de senha no primeiro acesso.
+- **Regra de segurança:** Tokens de convite devem possuir propósito explícito (`purpose: 'invite'`) distinto de tokens de sessão (`purpose: 'session'`), impedindo que um token de convite seja reutilizado diretamente no cookie `fechou-session` sem concluir o cadastro de credencial ativa.
+- Profissionais inativadas (`ativo = false`) não podem autenticar nem aceitar convites pendentes.
 
 ---
 
-## 4. Variáveis de Ambiente Recomendadas (Produção)
+## 2. Fronteira de Autorização e Isolamento Multi-Tenant
 
-| Variável | Descrição | Exemplo |
-| :--- | :--- | :--- |
-| `JWT_SECRET` | Chave de 32+ chars para assinatura de JWT | `openssl rand -base64 32` |
-| `NODE_ENV` | Define o ambiente | `production` |
-| `DATABASE_URL` | URL usada pela aplicação; escolha o modo de pool compatível com o workload | `postgresql://user:pass@pooler/fechou?sslmode=require` |
-| `DIRECT_URL` | URL direta/session para Prisma Migrations; confirme host, pool mode e porta no provedor | `postgresql://user:pass@direct/fechou?sslmode=require` |
+### 2.1. Sanitização de Cabeçalhos Internos (Anti-Spoofing)
+- O [`src/middleware.ts`](src/middleware.ts) remove preventivamente de **todas** as requisições (públicas ou protegidas) os cabeçalhos internos:
+  - `x-salon-id`
+  - `x-user-id`
+  - `x-user-email`
+  - `x-profissional-id`
+  - `x-user-role`
+- Somente após validar a assinatura do JWT e conferir a allowlist fechada em [`src/lib/authz.ts`](src/lib/authz.ts) (por caminho, método HTTP e papel `gestor` | `profissional`), o middleware recria esses cabeçalhos a partir das claims verificadas.
 
-## 5. Gates de release e migração
+### 2.2. Isolamento Multi-Tenant na Camada de Persistência (`BR-TEN-001`, `BR-TEN-002`)
+- Como não há Row-Level Security (RLS) ativa no PostgreSQL, a camada de aplicação/repositório é a barreira de isolamento entre salões (`Salon`).
+- **Regra de repositório (`DEC-024`):** Todo método de leitura, escrita ou vínculo entre entidades (`Servico`, `Adicional`, `Profissional`, `Cliente`, `ReguaComissao`, `Agendamento`, `SaldoProfissional`, `Ledger`) deve receber `salonId` obrigatório e validar que **todas as entidades relacionadas** pertencem ao mesmo `salonId` (ex.: validar tanto `servicoId` quanto `adicionalId` em vínculos de upsell).
 
-Antes de publicar:
+---
 
+## 3. Integridade Financeira e Concorrência no PostgreSQL
+
+### 3.1. Persistência Monetária em Inteiros
+- Valores monetários são armazenados no PostgreSQL como inteiros em **centavos** e percentuais em **basis points** (`100% = 10000`), convertidos pelo adaptador em [`src/lib/db.ts`](src/lib/db.ts).
+- Constraints SQL versionadas em [`20260804224000_financial_integrity_constraints`](prisma/migrations/20260804224000_financial_integrity_constraints/migration.sql) bloqueiam no banco preços negativos, percentuais fora de `0..10000` e `saldo_a_pagar < 0`.
+
+### 3.2. Transações `Serializable` Obrigatórias
+- Toda mutação sujeita a condição de corrida (criação/reagendamento de agendamento, criação de bloqueio, fechamento de atendimento e pagamento de saldo profissional) deve executar dentro de:
+  ```typescript
+  withSerializableRetry(() =>
+    db.$transaction(
+      async (tx) => { /* ... */ },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
+  )
+  ```
+- Omitir `{ isolationLevel: Prisma.TransactionIsolationLevel.Serializable }` degrada a transação para `READ COMMITTED` e invalida a proteção de retry de serialização (`P2034` / SQLSTATE `40001`).
+
+---
+
+## 4. Build, Proxy Reverso e Healthcheck
+
+- **Build Standalone:** [`next.config.ts`](next.config.ts) usa `output: "standalone"`.
+- **Proxy Reverso:** [`Caddyfile`](Caddyfile) gerencia TLS e repassa `X-Forwarded-For`, `X-Forwarded-Proto` e `X-Real-IP`.
+- **Healthcheck (`GET /api/health`):** Executa `SELECT 1` no PostgreSQL, retornando `200 {"status":"ok","database":"ok"}` quando operacional ou `503 {"status":"degraded","database":"error"}` quando o banco está inacessível.
+
+### Variáveis de Ambiente de Produção
+
+| Variável | Obrigatória | Descrição | Exemplo |
+| :--- | :---: | :--- | :--- |
+| `JWT_SECRET` | Sim | Chave de 32+ bytes para assinatura JWT HS256 | `openssl rand -base64 32` |
+| `NODE_ENV` | Sim | Ambiente de execução | `production` |
+| `DATABASE_URL` | Sim | Connection string da aplicação (pooler compatível) | `postgresql://user:pass@pooler/fechou?sslmode=require` |
+| `DIRECT_URL` | Sim | Connection string direta para Prisma Migrate | `postgresql://user:pass@direct/fechou?sslmode=require` |
+
+---
+
+## 5. Gates de Qualidade, Integração e Release (`DEC-001` / `DEC-002` do Vault)
+
+Aprovação local de build/testes mockados **não equivale a prontidão produtiva**.
+
+### 5.1. Gate Local e CI Estático
 ```sh
 npm ci
 npm run db:generate
@@ -70,8 +92,8 @@ npm test
 npm run build
 ```
 
-Para integração local com PostgreSQL descartável:
-
+### 5.2. Gate de Integração com PostgreSQL Real (Docker / CI)
+Definido em [`docker-compose.postgres.yml`](docker-compose.postgres.yml) e executado no job `integration` de [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 ```sh
 npm run db:integration:up
 DATABASE_URL=postgresql://fechou:fechou@127.0.0.1:55432/fechou \
@@ -83,26 +105,11 @@ npm run test:integration
 npm run db:integration:down
 ```
 
-O CI reproduz esse gate com um serviço PostgreSQL 16 em
-`.github/workflows/ci.yml`.
-
-Em produção, aplicar apenas migrações versionadas e após backup:
-
+### 5.3. Gate de Deploy em Produção
+Aplicar apenas migrations versionadas após backup verificado:
 ```sh
 npm run db:status
 npm run db:migrate:deploy
 curl -fsS https://SEU_HOST/api/health
 ```
-
-`db:reset` é exclusivo para desenvolvimento local. A migração de valores monetários valida precisão, sinal e faixa antes de converter os valores legados para centavos; se a validação falhar, ela aborta sem aplicar a conversão.
-
-## 6. Dependências
-
-`npm audit --audit-level=high` foi executado em 2026-08-04 com resultado `found
-0 vulnerabilities`. As correções aplicadas foram upgrades compatíveis e
-overrides transitivos para `js-yaml` 4.3.1 e `prismjs` 1.30.0; upgrades
-breaking não foram aplicados automaticamente.
-
-O build ainda emite apenas o aviso operacional de que a convenção `middleware`
-do Next.js será substituída por `proxy`; a migração é uma tarefa técnica
-separada e não bloqueia o build atual.
+> **Atenção:** `db:push` e `db:reset` são proibidos em ambientes compartilhados ou produtivos.

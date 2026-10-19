@@ -85,7 +85,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const req = new Request('http://localhost/api/profissionais/convite', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-gestor', 'x-salon-id': 'salon-1' },
+        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-gestor', 'x-salon-id': 'salon-1', 'x-user-role': 'gestor' },
         body: JSON.stringify({ profissionalId: 'prof-1', email: 'bia@salao.com' }),
       })
 
@@ -102,7 +102,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const req = new Request('http://localhost/api/profissionais/convite', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-prof', 'x-salon-id': 'salon-1' },
+        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-prof', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-2' },
         body: JSON.stringify({ profissionalId: 'prof-1', email: 'bia@salao.com' }),
       })
 
@@ -120,7 +120,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const reqConv = new Request('http://localhost/api/profissionais/convite', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-g', 'x-salon-id': 'salon-1' },
+        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-g', 'x-salon-id': 'salon-1', 'x-user-role': 'gestor' },
         body: JSON.stringify({ profissionalId: 'prof-1', email: 'bia@salao.com' }),
       })
       const resConv = await postConvite(reqConv)
@@ -147,7 +147,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const reqConv = new Request('http://localhost/api/profissionais/convite', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-g', 'x-salon-id': 'salon-1' },
+        headers: { 'Content-Type': 'application/json', 'x-user-id': 'user-g', 'x-salon-id': 'salon-1', 'x-user-role': 'gestor' },
         body: JSON.stringify({ profissionalId: 'prof-1', email: 'bia@salao.com' }),
       })
       const resConv = await postConvite(reqConv)
@@ -167,6 +167,49 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
       const dataPost = await resPost.json()
       expect(dataPost.ok).toBe(true)
       expect(dataPost.usuario.email).toBe('bia@salao.com')
+
+      // Verifica que o token de convite emitido NAO autentica sessao (AC-P0-02)
+      const { verifyToken, signToken } = await import('@/lib/auth')
+      expect(await verifyToken(token)).toBeNull()
+
+      // E que um token de sessao real e rejeitado se enviado ao endpoint de convite (EC-P0-01)
+      const sessionToken = await signToken({
+        userId: 'user-novo',
+        salonId: 'salon-1',
+        email: 'bia@salao.com',
+        role: 'profissional',
+        profissionalId: 'prof-1',
+      })
+      const resSessionAsInvite = await getAceitarConvite(
+        new Request(`http://localhost/api/auth/aceitar-convite?token=${sessionToken}`)
+      )
+      expect(resSessionAsInvite.status).toBe(400)
+    })
+
+    it('EC-P0-02: GET e POST /api/auth/aceitar-convite retornam 404 se profissional estiver inativa', async () => {
+      const { signInviteToken } = await import('@/lib/auth')
+      const token = await signInviteToken({
+        salonId: 'salon-1',
+        email: 'inativa@salao.com',
+        profissionalId: 'prof-inativa',
+      })
+
+      mockProfFindUnique.mockResolvedValue({ id: 'prof-inativa', nome: 'Inativa', ativo: false })
+      mockSalonFindUnique.mockResolvedValue({ id: 'salon-1', nome: 'Studio', slug: 'studio' })
+
+      const resGet = await getAceitarConvite(
+        new Request(`http://localhost/api/auth/aceitar-convite?token=${token}`)
+      )
+      expect(resGet.status).toBe(404)
+
+      const resPost = await postAceitarConvite(
+        new Request('http://localhost/api/auth/aceitar-convite', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, senha: 'minhasenha123' }),
+        })
+      )
+      expect(resPost.status).toBe(404)
     })
   })
 
@@ -194,7 +237,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const req = new Request('http://localhost/api/agenda/cancelar', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
+        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-id': 'user-prof-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
         body: JSON.stringify({ agendamentoId: 'agend-outro' }),
       })
 
@@ -212,7 +255,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const req = new Request('http://localhost/api/agenda/bloqueio', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
+        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-id': 'user-prof-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
         body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:00', duracaoMinutos: 90, motivo: 'Almoco longo' }),
       })
 
@@ -239,7 +282,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
 
       const req = new Request('http://localhost/api/agenda/bloqueio', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
+        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-id': 'user-prof-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
         body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:30', duracaoMinutos: 30 }),
       })
 

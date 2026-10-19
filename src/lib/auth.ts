@@ -4,12 +4,21 @@ import type { Role } from '@/lib/authz'
 
 export const SESSION_COOKIE = 'fechou-session'
 
+export type TokenPurpose = 'session' | 'invite'
+
 export interface SessionPayload {
   userId: string
   salonId: string
   email: string
   role: Role
   profissionalId?: string | null
+  purpose?: 'session'
+}
+
+export interface InviteTokenPayload {
+  salonId: string
+  email: string
+  profissionalId: string
 }
 
 function jwtSecret(): Uint8Array {
@@ -37,7 +46,11 @@ export async function verifyPassword(
 // ── JWT ───────────────────────────────────────────────────
 
 export async function signToken(payload: SessionPayload): Promise<string> {
+  if (payload.userId === 'convite') {
+    throw new Error('Use signInviteToken para emitir tokens de convite')
+  }
   const jwtPayload: Record<string, unknown> = {
+    purpose: 'session',
     userId: payload.userId,
     salonId: payload.salonId,
     email: payload.email,
@@ -53,12 +66,36 @@ export async function signToken(payload: SessionPayload): Promise<string> {
     .sign(jwtSecret())
 }
 
+export async function signInviteToken(payload: InviteTokenPayload): Promise<string> {
+  if (!payload.salonId || !payload.email || !payload.profissionalId) {
+    throw new Error('salonId, email e profissionalId sao obrigatorios para token de convite')
+  }
+  return new SignJWT({
+    purpose: 'invite',
+    userId: 'convite',
+    salonId: payload.salonId,
+    email: payload.email,
+    role: 'profissional',
+    profissionalId: payload.profissionalId,
+  })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime('7d')
+    .sign(jwtSecret())
+}
+
 export async function verifyToken(
   token: string
 ): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, jwtSecret())
+    if (payload.purpose !== undefined && payload.purpose !== 'session') {
+      return null
+    }
     const userId = typeof payload.userId === 'string' ? payload.userId : ''
+    if (!userId || userId === 'convite') {
+      return null
+    }
     const salonId = typeof payload.salonId === 'string' ? payload.salonId : ''
     const email = typeof payload.email === 'string' ? payload.email : ''
     const profissionalId = typeof payload.profissionalId === 'string' && payload.profissionalId
@@ -68,13 +105,42 @@ export async function verifyToken(
     // Tokens antigos nao tinham role. A inferencia e aceita apenas com claims estruturais validos.
     const role: Role = explicitRole ?? (profissionalId ? 'profissional' : 'gestor')
 
-    if (!userId || !salonId || !email) return null
+    if (!salonId || !email) return null
     if ((role === 'profissional') !== Boolean(profissionalId)) return null
     return {
       userId,
       salonId,
       email,
       role,
+      profissionalId,
+    }
+  } catch {
+    return null
+  }
+}
+
+export async function verifyInviteToken(
+  token: string
+): Promise<InviteTokenPayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, jwtSecret())
+    const isExplicitInvite = payload.purpose === 'invite'
+    const isLegacyInvite = payload.purpose === undefined && payload.userId === 'convite'
+    if (!isExplicitInvite && !isLegacyInvite) {
+      return null
+    }
+    if (payload.userId !== 'convite' || payload.role !== 'profissional') {
+      return null
+    }
+    const salonId = typeof payload.salonId === 'string' ? payload.salonId : ''
+    const email = typeof payload.email === 'string' ? payload.email : ''
+    const profissionalId = typeof payload.profissionalId === 'string' ? payload.profissionalId : ''
+    if (!salonId || !email || !profissionalId) {
+      return null
+    }
+    return {
+      salonId,
+      email,
       profissionalId,
     }
   } catch {

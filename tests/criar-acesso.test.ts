@@ -28,6 +28,7 @@ vi.mock('@/lib/auth', () => {
     SESSION_COOKIE: 'fechou-session',
     hashPassword: () => Promise.resolve('hashed-pass'),
     signToken: vi.fn().mockResolvedValue('jwt-token-fake'),
+    signInviteToken: vi.fn().mockResolvedValue('jwt-invite-token-fake'),
     verifyPassword: vi.fn(),
     getSalonId: (req: Request) => req.headers.get('x-salon-id') || '',
     getUserId: (req: Request) => req.headers.get('x-user-id') || '',
@@ -43,8 +44,8 @@ function makeRequest(body: Record<string, unknown>, headers: Record<string, stri
   })
 }
 
-const GESTOR_HEADERS = { 'x-user-id': 'user-g', 'x-salon-id': 'salon-1' }
-const PROF_HEADERS = { 'x-user-id': 'user-p', 'x-salon-id': 'salon-1', 'x-profissional-id': 'prof-1' }
+const GESTOR_HEADERS = { 'x-user-id': 'user-g', 'x-salon-id': 'salon-1', 'x-user-role': 'gestor' }
+const PROF_HEADERS = { 'x-user-id': 'user-p', 'x-salon-id': 'salon-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-1' }
 
 describe('POST /api/profissionais/criar-acesso', () => {
   beforeEach(() => {

@@ -42,6 +42,7 @@ describe('GET /api/auth/me', () => {
     const res = await GET(makeRequest({
       'x-user-id': 'nao-existe',
       'x-salon-id': 'salon-1',
+      'x-user-role': 'gestor',
     }))
     expect(res.status).toBe(404)
   })
@@ -58,6 +59,7 @@ describe('GET /api/auth/me', () => {
     const res = await GET(makeRequest({
       'x-user-id': 'user-g',
       'x-salon-id': 'salon-1',
+      'x-user-role': 'gestor',
     }))
 
     expect(res.status).toBe(200)
@@ -88,6 +90,8 @@ describe('GET /api/auth/me', () => {
     const res = await GET(makeRequest({
       'x-user-id': 'user-p',
       'x-salon-id': 'salon-1',
+      'x-user-role': 'profissional',
+      'x-profissional-id': 'prof-1',
     }))
 
     expect(res.status).toBe(200)
