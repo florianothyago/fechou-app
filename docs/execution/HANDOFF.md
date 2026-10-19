@@ -45,6 +45,15 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#007` — REM-001E aceita em PostgreSQL; iniciar WP-002
+
+- Autorização posterior do Thyago substitui as suspensões REM-001E/WP-002..006. REM-001D não definido; sem remoto/deploy/mensagens reais/merge/push.
+- Worktree exclusiva `Fechou/worktrees/waves-20261019`, branch `codex/fechou-waves-20261019`, snapshot em `SNAPSHOT-2026-10-19.json`.
+- Banco exclusivo 55434 / projeto `fechou-waves-20261019`, configuração e system_identifier conferidos. Instâncias 55432/55433 preservadas.
+- Fundação: recibo obrigatório, replay com autorização renovada, chave estável, JSON opaco ao adaptador, eventos duráveis. E-01..07, E-08F, E-10/E-11/E-13/E-14 testados; 16 testes PostgreSQL PASS sem SKIP. Cenários reais de produtores permanecem abertos.
+- Preflight: AST para imports e isolamento por chamada, data inválida pública → 400 com teste, inventário real em ROUTE-INVENTORY.md. Tenant estático não substitui provas comportamentais.
+- Próximo: WP-002, mantendo auth/register como exceção até WP-004. Não adaptar mocks para esconder ausência de testes reais.
+
 ### Handoff `#006` — `2026-10-19` (Ambiente local Fechou preparado; Supabase verificado via MCP)
 
 - **Escopo autorizado:** container PostgreSQL exclusivo e consulta de disponibilidade remota. A revisão do contrato continua preservada; não implementar a REM-001E com base neste preparo.

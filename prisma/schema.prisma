@@ -26,6 +26,8 @@ model Salon {
   ledger        Ledger[]
   saldoProfissional SaldoProfissional[]
   usuarios           Usuario[]
+  eventOutbox        DomainEventOutbox[]
+  operations         IdempotentOperation[]
 }
 
 // ===== 15. USUARIOS =====
@@ -295,4 +297,39 @@ model SaldoProfissional {
 
   @@index([salonId])
   @@map("saldo_profissional")
+}
+
+// Durable facts and command receipts; never expire based on notification validity.
+model IdempotentOperation {
+  salonId String @map("salon_id")
+  operationScope String @map("operation_scope")
+  operationId String @map("operation_id")
+  actorId String @map("actor_id")
+  requestFingerprint String @map("request_fingerprint")
+  result Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  salon Salon @relation(fields: [salonId], references: [id])
+  events DomainEventOutbox[]
+  @@id([salonId, operationScope, operationId])
+  @@map("idempotent_operations")
+}
+
+model DomainEventOutbox {
+  eventId String @id @map("event_id")
+  eventType String @map("event_type")
+  schemaVersion Int @map("schema_version")
+  salonId String @map("salon_id")
+  aggregateType String @map("aggregate_type")
+  aggregateId String @map("aggregate_id")
+  operationScope String @map("operation_scope")
+  operationId String @map("operation_id")
+  eventIndex Int @map("event_index")
+  occurredAt DateTime @map("occurred_at")
+  payload Json
+  createdAt DateTime @default(now()) @map("created_at")
+  salon Salon @relation(fields: [salonId], references: [id])
+  operation IdempotentOperation @relation(fields: [salonId, operationScope, operationId], references: [salonId, operationScope, operationId])
+  @@unique([salonId, operationScope, operationId, eventIndex])
+  @@index([salonId, createdAt, eventId])
+  @@map("domain_event_outbox")
 }

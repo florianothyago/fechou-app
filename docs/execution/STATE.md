@@ -18,6 +18,12 @@ Trabalho exclusivo em `codex/fechou-waves-20261019`, worktree `Fechou/worktrees/
 
 Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`, porta 55434, banco/usuário `fechou_waves`, volume próprio. Flowt 55432 e outra sessão Fechou 55433 preservados. Validação de configuração, container e identidade SQL continua obrigatória.
 
+## 1.1. Cursor de execução na worktree exclusiva
+
+**REM-001E: ACEITA na fundação. Próximo pacote: WP-002.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
+
+Gates de saída: arquitetura 13 PASS; suíte completa 375 PASS antes da adição do teste de migration com dados prévios (mais um teste de integração PASS); TypeScript/lint/diff-check PASS. Sem alteração remota. JSON consultado por SQL, inclusive em relações; colunas relacionais continuam centavos/basis points. Migration aplicada somente no banco próprio. Origem sem alterações por esta execução.
+
 ## 2. Revisões e fonte da verdade
 
 - Base anterior: `cab9feb`.
