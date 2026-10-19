@@ -4,10 +4,10 @@ updated: 2026-10-19
 type: note
 tags: ["note", "legacy-import", "fechou", "backlog"]
 ai-first: true
-project: "[[wiki/projects/Fechou|Fechou]]"
-related-projects: ["[[wiki/projects/Fechou|Fechou]]"]
-related-people: ["[[wiki/entities/Thyago|Thyago]]"]
-source_snapshot: "[[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Backlog - 6a6270de]]"
+project: "[Fechou](../../INDEX.md)"
+related-projects: ["[Fechou](../../INDEX.md)"]
+related-people: ["Thyago"]
+source_snapshot: "Fonte - Fechou - Backlog - 6a6270de"
 source_path: 02-Projects/Fechou/Product/Backlog.md
 source_hash: 6a6270de1b1d1895b162e672784d069003ed4e09d9cee236d23d99b43af97364
 freshness: snapshot
@@ -20,21 +20,21 @@ migration_status: migrated-historical
 ---
 
 ## For future agent
-This note tracks the macro backlog for [[wiki/projects/Fechou|Fechou]]. On 2026-10-19, it was updated following the full architectural audit and approval of [[wiki/decisions/Fechou - DEC-024 - Arquitetura de Monolito Modular com Clean-Hexagonal por Subdominio|DEC-024]]. Active technical execution waves live in `file://docs/TAREFAS.md`. The original 2026-08-09 snapshot is preserved below for historical provenance.
+This note tracks the macro backlog for [Fechou](../../INDEX.md). On 2026-10-19, it was updated following the full architectural audit and approval of [DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md). Active technical execution waves live in `docs/TAREFAS.md`. The original 2026-08-09 snapshot is preserved below for historical provenance.
 
 # Fechou - Backlog
 
-> **Objetivo deste documento:** Registrar as pendências macro de engenharia e produto do projeto **Fechou** no Vault, conectando-as às ondas priorizadas de execução técnica em `file://docs/TAREFAS.md` e aos gates de go-live ([[wiki/decisions/Fechou - DEC-001 - PASS local não equivale a prontidão produtiva|DEC-001]] e [[wiki/decisions/Fechou - DEC-002 - Gates obrigatórios antes de go-live|DEC-002]]).
+> **Objetivo deste documento:** Registrar as pendências macro de engenharia e produto do projeto **Fechou** no Vault, conectando-as às ondas priorizadas de execução técnica em `docs/TAREFAS.md` e aos gates de go-live ([DEC-001](../../adr/DEC-001-a-020-Fundacao.md) e [DEC-002](../../adr/DEC-001-a-020-Fundacao.md)).
 
 ---
 
 ## Atualização de Auditoria Arquitetural (2026-10-19)
 
 ### Concluído até 2026-10-19
-- Conversão monetária para centavos (`Int`) e basis points (`Int`) no schema [[wiki/entities/Prisma|Prisma]] e adaptador `src/lib/db.ts`.
+- Conversão monetária para centavos (`Int`) e basis points (`Int`) no schema Prisma e adaptador `src/lib/db.ts`.
 - Criação de constraints financeiras não-negativas e coluna `duracao_minutos` em migrations versionadas (`prisma/migrations`).
-- Healthcheck `/api/health` com verificação `SELECT 1` no [[wiki/entities/PostgreSQL|PostgreSQL]] e pipeline CI (`.github/workflows/ci.yml`) com job de integração PostgreSQL 16.
-- Auditoria arquitetural completa do repositório e aprovação do padrão organizacional **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([[wiki/decisions/Fechou - DEC-024 - Arquitetura de Monolito Modular com Clean-Hexagonal por Subdominio|DEC-024]]).
+- Healthcheck `/api/health` com verificação `SELECT 1` no PostgreSQL e pipeline CI (`.github/workflows/ci.yml`) com job de integração PostgreSQL 16.
+- Auditoria arquitetural completa do repositório e aprovação do padrão organizacional **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md)).
 - Sincronização de toda a documentação técnica (`docs/*`, `AGENTS.md`, `DEVSECOPS.md`) e de produto no Vault.
 
 ### Pendências Priorizadas (Detalhadas em `docs/TAREFAS.md`)
@@ -49,7 +49,7 @@ This note tracks the macro backlog for [[wiki/projects/Fechou|Fechou]]. On 2026-
 4. **Onda 4 - Frontend e Gates de Go-Live (`DEC-001` e `DEC-002`):**
    - Corrigir o botão de copiar Link Pessoal no Portal Profissional para `/${slug}/agendar?profissional=${id}` (`DEC-022`).
    - Alinhar a geração de convite na UI da gestora (`DEC-023`) e sanear a página `/dashboard` e duplicações entre `/cadastros` e `ConfigDrawer`.
-   - Comprovar testes integrados de concorrência e isolamento entre dois tenants em [[wiki/entities/PostgreSQL|PostgreSQL]] real e staging autenticado.
+   - Comprovar testes integrados de concorrência e isolamento entre dois tenants em PostgreSQL real e staging autenticado.
 
 ---
 
@@ -82,4 +82,4 @@ Registrar trabalho futuro do Fechou que nao pertence ao Current Task.
 
 - Itens de Backlog devem apontar evidencia ou fonte quando forem derivados de problema real.
 
-Evidência preservada: [[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Backlog - 6a6270de|Fonte local integral]]. O registro original mantém data, autoria e limites históricos.
+Evidência preservada: Fonte local integral. O registro original mantém data, autoria e limites históricos.

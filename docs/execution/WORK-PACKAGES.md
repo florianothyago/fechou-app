@@ -9,6 +9,8 @@ status: vigente
 
 > **Objetivo deste documento:** Servir como o **Contrato Executável de Loop Autônomo** para migrar 100% do **Fechou** para o **Monolito Modular com Clean/Hexagonal por Subdomínio (`DEC-024` / `DEC-025`)** em **6 Waves (`WP-001` a `WP-006`)**. Cada Wave possui Critérios de Aceite determinísticos (`AC-WPX-*`), Casos de Borda obrigatórios em testes (`EC-WPX-*`) e uma meta numérica exata na Catraca Arquitetural (`npm run test:arch`).
 
+> **Prioridade de retomada (2026-10-19):** Este plano de seis waves foi preservado. Antes da próxima wave, aplicar o prompt de ajustes do Thyago e consultar [STATE.md](STATE.md) e [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md). Os contadores originais (34 rotas/duas exceções pós-WP-001) divergem do código integrado (36/três), e alguns caminhos de rota são alvos ainda não existentes. Não alterar artificialmente allowlists para atingir metas nem executar o loop automaticamente. Os textos formais REM-000/REM-001/DA-01 não estão disponíveis; rótulos nos testes não substituem seus contratos.
+
 ---
 
 ## 1. Algoritmo do Loop Autônomo (Como Executar Todas as Waves de Ponta a Ponta)

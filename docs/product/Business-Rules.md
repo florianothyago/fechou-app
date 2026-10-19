@@ -4,10 +4,10 @@ updated: 2026-10-19
 type: note
 tags: ["note", "legacy-import", "fechou", "business-rules", "domain", "dec-024", "dec-025"]
 ai-first: true
-project: "[[wiki/projects/Fechou|Fechou]]"
-related-projects: ["[[wiki/projects/Fechou|Fechou]]"]
-related-people: ["[[wiki/entities/Thyago|Thyago]]"]
-source_snapshot: "[[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Business-Rules - b858d8ae]]"
+project: "[Fechou](../INDEX.md)"
+related-projects: ["[Fechou](../INDEX.md)"]
+related-people: ["Thyago"]
+source_snapshot: "Fonte - Fechou - Business-Rules - b858d8ae"
 source_path: 02-Projects/Fechou/Product/Business-Rules.md
 source_hash: b858d8aecc8769f5f254000f7e598b31cdc753e7612287a7ea0b971939d002a5
 freshness: snapshot
@@ -24,11 +24,11 @@ migration_status: migrated-historical
 ---
 
 ## For future agent
-This note is the canonical catalog of functional Business Rules (`BR-*`) for [[wiki/projects/Fechou|Fechou]]. On 2026-10-19, it was reconciled and expanded by [[wiki/entities/Thyago|Thyago]] via [[wiki/decisions/Fechou - DEC-024 - Arquitetura de Monolito Modular com Clean-Hexagonal por Subdominio|DEC-024]] and [[wiki/decisions/Fechou - DEC-025 - CRM Ativo, Hooks de Comunicacao e Regras de Gorjeta e Taxa Bruta|DEC-025]] across the 6 business subdomains (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`). Read sections 1 to 3 first; the original 2026-07-21 snapshot is preserved below for historical provenance.
+This note is the canonical catalog of functional Business Rules (`BR-*`) for [Fechou](../INDEX.md). On 2026-10-19, it was reconciled and expanded by Thyago via [DEC-024](../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) and [DEC-025](../adr/DEC-025-CRM-Ativo-Hooks-Comunicacao-e-Regras-Financeiras.md) across the 6 business subdomains (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`). Read sections 1 to 3 first; the original 2026-07-21 snapshot is preserved below for historical provenance.
 
 # Fechou - Business Rules
 
-> **Objetivo deste documento:** Definir e catalogar com IDs estáveis (`BR-*`) todas as regras de negócio funcionais do **Fechou**, mapeadas para os 6 subdomínios da arquitetura modular ([[wiki/decisions/Fechou - DEC-024 - Arquitetura de Monolito Modular com Clean-Hexagonal por Subdominio|DEC-024]] e [[wiki/decisions/Fechou - DEC-025 - CRM Ativo, Hooks de Comunicacao e Regras de Gorjeta e Taxa Bruta|DEC-025]]), servindo de contrato para o PRD, casos de uso, domínio puro e suíte de testes.
+> **Objetivo deste documento:** Definir e catalogar com IDs estáveis (`BR-*`) todas as regras de negócio funcionais do **Fechou**, mapeadas para os 6 subdomínios da arquitetura modular ([DEC-024](../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) e [DEC-025](../adr/DEC-025-CRM-Ativo-Hooks-Comunicacao-e-Regras-Financeiras.md)), servindo de contrato para o PRD, casos de uso, domínio puro e suíte de testes.
 
 ---
 
@@ -191,4 +191,4 @@ IDs sao estaveis e devem ser citados em testes, APIs e decisoes. Este documento 
 
 - **BR-ONB-001 - Configuracao inicial.** O onboarding orienta a gestora a criar profissional, servico e regua para tornar o salao operacional.
 
-Evidência preservada: [[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Business-Rules - b858d8ae|Fonte local integral]]. O registro original mantém data, autoria e limites históricos.
+Evidência preservada: Fonte local integral. O registro original mantém data, autoria e limites históricos.

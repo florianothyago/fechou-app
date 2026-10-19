@@ -45,6 +45,20 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#003` — `2026-10-19` (Consolidação Git e continuidade pelo Codex)
+
+- **Pedido do Thyago:** versionar toda a documentação de projeto, preservar o privado, commitar as mudanças, integrar na main e permitir retomada em outro canal.
+- **Código recuperado:** fundação `5e8ef2f` e remediação antes sem commit `a18b0c4`. A integração em `68ff572` preserva também a limpeza local e as instruções de Brain atualizadas.
+- **Docs:** `docs/` agora está dentro do repositório; links operacionais relativos. Incluídas regras e referências de produto com proveniência, auditoria, README e política de privacidade. Symlinks locais mantêm `Fechou/docs` e `Fechou/scripts` compatíveis sem criar uma segunda fonte editável.
+- **Verificação local:** arquitetura 12 PASS; Vitest 355 PASS/3 SKIP; TypeScript, lint e build PASS. Integração PostgreSQL não executada. Ver limites em STATE.md.
+- **Estado real:** shared implementado; nenhum módulo em `src/modules/`. Há 36 rotas legadas e três exceções transacionais. Não declarar Wave 1 aceita contra os contadores originais sem reconciliá-los.
+- **Próximo passo prioritário:** o Thyago tem um prompt de ajustes anterior à implementação das próximas waves. O texto ainda não está disponível nesta sessão/repositório. Aplicá-lo primeiro; preservar as pendências da auditoria e não iniciar automaticamente Wave 2.
+- **Limites:** REM-001A/B aparece nos testes; textos formais REM-000/REM-001 e DA-01 não foram localizados. Outbox transacional segue recomendação, não nova decisão aprovada. Não houve migration ou deploy.
+- **Prompt mínimo de retomada:**
+  > Leia AGENTS.md, docs/execution/STATE.md, HANDOFF.md e AUDIT-2026-10-19.md no checkout atual; confira branch/HEAD/status. Use o prompt de ajustes fornecido pelo Thyago antes de continuar as waves. Não trate o handoff #002 como autorização para executar WP-002..006 agora. Preserve os gates de PostgreSQL/staging e não converta recomendações de auditoria em decisões aprovadas.
+
+
+
 ### Handoff `#002` — `2026-10-19` (Wave 1 `WP-001` Concluída)
 - **Agente / Papel:** Software Architect & Implementation Agent (Antigravity)
 - **Branch / Worktree:** `florianothyago/analise-arquitetura-repositorio-fechou` (`.`)

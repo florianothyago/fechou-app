@@ -52,12 +52,13 @@ O banco de dados utiliza tipos inteiros para dinheiro (**centavos**) e percentua
 
 ## 3. Padrão Organizacional: Estado Atual (As-Is) vs. Arquitetura Alvo (`DEC-024`)
 
-### 3.1. Estado Atual no Código (Snapshot 2026-10-19 — Pré-Migração `DEC-024`)
-No código atual herdado da `DEC-017`, a estrutura de diretórios ainda está dividida apenas entre:
-- [`src/middleware.ts`](../src/middleware.ts) e [`src/lib/authz.ts`](../src/lib/authz.ts): fronteira de sessão e allowlist.
-- [`src/domain/comissao/ComissionEngine.ts`](../src/domain/comissao/ComissionEngine.ts): motor puro de cálculo de comissões.
-- [`src/lib/`](../src/lib): mistura infraestrutura (`db.ts`, `auth.ts`, `prisma-retry.ts`), utilitários de domínio de agenda (`calcDisponibilidade.ts`, `agenda-time.ts`, `agenda-duration.ts`, `agenda-status.ts`, `agendamento-status.ts`) e código morto (`calcFatias.ts`).
-- [`src/app/api/**`](../src/app/api): **39 Route Handlers** que atualmente acumulam parsing HTTP, validação de negócio, verificação de `salonId` e queries/transações Prisma diretamente no controller.
+### 3.1. Estado integrado em 2026-10-19
+
+A fundação `src/shared/` foi implementada em `5e8ef2f`, com ajustes em `a18b0c4`. `src/lib/{db,prisma-retry,agenda-time}.ts` re-exportam os utilitários compartilhados. O contexto tenant, erros e eventos também estão em shared.
+
+O motor financeiro continua em `src/domain/comissao/ComissionEngine.ts`; ainda não existe `src/modules/`. Há 38 Route Handlers, dos quais 36 constam na allowlist de import direto do banco. As rotas `/api` e `/api/debug` foram removidas.
+
+O mapper usa `{ erro, code }`, e convites e sessões têm verificadores distintos. O barramento continua em memória; Outbox não está implementada. Veja [Current-State.md](Current-State.md) para inventário e [STATE.md](execution/STATE.md) para retomada e limites dos testes.
 
 ### 3.2. Arquitetura Alvo Aprovada (`DEC-024` & `DEC-025`: Monolito Modular + Clean/Hexagonal por Subdomínio)
 Para eliminar a duplicação de lógica entre rotas, blindar multi-tenancy/transações e suportar o motor de CRM Ativo e Hooks de Mensagem, as decisões [`DEC-024`](adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) e [`DEC-025`](adr/DEC-025-CRM-Ativo-Hooks-Comunicacao-e-Regras-Financeiras.md) definem a organização do código em **6 Módulos de Domínio (`src/modules/`)** + **Infraestrutura Compartilhada (`src/shared/`)**:

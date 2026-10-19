@@ -2,23 +2,23 @@
   "imported_on": "2026-10-19",
   "scope": "Fechou product documents only; existing historical status and approvals preserved",
   "sources": {
-    "/Users/thyago/Documents/Brain/wiki/projects/Fechou/Product/Fechou - Business-Rules.md": {
+    "wiki/projects/Fechou/Product/Fechou - Business-Rules.md": {
       "sha256": "4d3b1ef9c13fd55a8119713e30cf19c80c113339d661081130e04c0eca47d75a",
       "imported_to": "docs/product/Business-Rules.md"
     },
-    "/Users/thyago/Documents/Brain/wiki/projects/Fechou/Product/Fechou - PRD.md": {
+    "wiki/projects/Fechou/Product/Fechou - PRD.md": {
       "sha256": "b17c6e402ce1786f7074775b99eae01ffbf59b3c21ab8ffdfc0613e8792ec78c",
       "imported_to": "docs/product/reference/PRD-source.md"
     },
-    "/Users/thyago/Documents/Brain/wiki/projects/Fechou/Product/Fechou - Backlog.md": {
+    "wiki/projects/Fechou/Product/Fechou - Backlog.md": {
       "sha256": "aa04294602140ed13ed5f136f44a6ffc5da92b61de1305fb9b2a6765e8f5fe0f",
       "imported_to": "docs/product/reference/Backlog-source.md"
     },
-    "/Users/thyago/Documents/Brain/wiki/projects/Fechou/Product/Fechou - Roadmap.md": {
+    "wiki/projects/Fechou/Product/Fechou - Roadmap.md": {
       "sha256": "64040fc64278bc6e73fa9b0e13afa5f10680ca876177c20f4c34ec490a45103a",
       "imported_to": "docs/product/reference/Roadmap-source.md"
     },
-    "/Users/thyago/Documents/Brain/wiki/projects/Fechou/Product/Fechou - Product-Vision-Proposal.md": {
+    "wiki/projects/Fechou/Product/Fechou - Product-Vision-Proposal.md": {
       "sha256": "1b44a60c6ab4d29b3ae82a742f55787f1b2d876d742349cf1914e41831fa4c17",
       "imported_to": "docs/product/reference/Product-Vision-Proposal-source.md"
     }

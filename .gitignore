@@ -12,3 +12,17 @@ db/*.db
 coverage
 tsconfig.tsbuildinfo
 .DS_Store
+
+# Credenciais e contexto privado local
+.env*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+.private/
+docs/private/
+.maestri/
+*.dump
+*.sql.gz

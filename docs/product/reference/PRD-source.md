@@ -4,9 +4,9 @@ updated: 2026-10-19
 type: note
 tags: ["note", "fechou", "product", "prd", "requirements", "dec-024", "dec-025"]
 ai-first: true
-project: "[[wiki/projects/Fechou|Fechou]]"
-related-projects: ["[[wiki/projects/Fechou|Fechou]]"]
-related-people: ["[[wiki/entities/Thyago|Thyago]]"]
+project: "[Fechou](../../INDEX.md)"
+related-projects: ["[Fechou](../../INDEX.md)"]
+related-people: ["Thyago"]
 freshness: current
 title: Fechou - PRD (Product Requirements Document)
 aliases: ["Fechou - PRD", "PRD Fechou", "Requisitos do Produto Fechou"]
@@ -17,11 +17,11 @@ source_of_truth: true
 ---
 
 ## For future agent
-Canonical Product Requirements Document (PRD) for [[wiki/projects/Fechou|Fechou]], approved by [[wiki/entities/Thyago|Thyago]] on 2026-10-19 (`DEC-024`, `DEC-025`). Defines the 3 product pillars, personas, end-to-end user journeys, edge cases, Functional Requirements (`RF-*`) across the 6 subdomains (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`), Non-Functional Requirements (`RNF-*`), and Non-Goals. Mirrored for technical agent execution at `file://docs/product/PRD.md`.
+Canonical Product Requirements Document (PRD) for [Fechou](../../INDEX.md), approved by Thyago on 2026-10-19 (`DEC-024`, `DEC-025`). Defines the 3 product pillars, personas, end-to-end user journeys, edge cases, Functional Requirements (`RF-*`) across the 6 subdomains (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`), Non-Functional Requirements (`RNF-*`), and Non-Goals. Mirrored for technical agent execution at `docs/product/PRD.md`.
 
 # Fechou - PRD (Product Requirements Document)
 
-> **Objetivo deste documento:** Especificar de ponta a ponta os Requisitos Funcionais (`RF-*`), Requisitos Não-Funcionais (`RNF-*`), Jornadas de Usuário, Casos de Borda e Critérios de Aceite do **Fechou**, conectando a visão de produto ([[wiki/projects/Fechou/Product/Fechou - Product-Vision-Proposal|Visão de Produto]]) e as regras de negócio ([[wiki/projects/Fechou/Product/Fechou - Business-Rules|Business-Rules]]) às especificações técnicas dos 6 módulos (`DEC-024` / `DEC-025`).
+> **Objetivo deste documento:** Especificar de ponta a ponta os Requisitos Funcionais (`RF-*`), Requisitos Não-Funcionais (`RNF-*`), Jornadas de Usuário, Casos de Borda e Critérios de Aceite do **Fechou**, conectando a visão de produto ([Visão de Produto](Product-Vision-Proposal-source.md)) e as regras de negócio ([Business-Rules](../Business-Rules.md)) às especificações técnicas dos 6 módulos (`DEC-024` / `DEC-025`).
 
 ---
 

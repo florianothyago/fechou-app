@@ -11,6 +11,8 @@ status: vigente
 
 ---
 
+> **Retomada atual:** shared e proteção de convite entregues; ajustar contratos e inventário com o prompt do Thyago antes de WP-002. Veja [STATE.md](execution/STATE.md).
+
 ## Estratégia de Execução: Zero Retrabalho (Corrigir *Durante* a Migração do Módulo)
 
 Em vez de remendar rotas legadas acopladas (`src/app/api/**/route.ts`) e depois reescrevê-las para extrair casos de uso e repositórios, o plano executa **6 Waves ordenadas por criticidade**, onde:
@@ -23,10 +25,11 @@ Em vez de remendar rotas legadas acopladas (`src/app/api/**/route.ts`) e depois 
 ## Checklist Macro das 6 Waves
 
 ### Wave 1 (`WP-001`) — Fundação Técnica `src/shared/` & Limpeza Base
-- [ ] Criar `src/shared/db/client.ts` e `src/shared/serializable-retry/with-serializable-tx.ts` (`IsolationLevel.Serializable` obrigatório + retry `P2034`).
-- [ ] Criar `src/shared/civil-time/agenda-time.ts` (`getDayBoundsUTC`, `getMonthBoundsUTC`).
-- [ ] Criar `src/shared/errors/domain-errors.ts`, `src/shared/http/error-mapper.ts`, `src/shared/http/tenant-context.ts` e `src/shared/events/domain-events.ts`.
-- [ ] Remover código morto `src/lib/calcFatias.ts` (`src/__tests__/calcFatias.test.ts`) e rotas órfãs `/api/debug/route.ts` e `/api/route.ts`.
+- [x] Criar `src/shared/db/client.ts` e `src/shared/serializable-retry/with-serializable-tx.ts` (`IsolationLevel.Serializable` obrigatório + retry `P2034`).
+- [x] Criar `src/shared/civil-time/agenda-time.ts` (`getDayBoundsUTC`, `getMonthBoundsUTC`).
+- [x] Criar `src/shared/errors/domain-errors.ts`, `src/shared/http/error-mapper.ts`, `src/shared/http/tenant-context.ts` e `src/shared/events/domain-events.ts`.
+- [x] Remover rotas órfãs `/api/debug/route.ts` e `/api/route.ts`.
+- [ ] Remover `src/lib/calcFatias.ts` e testes legados ao executar WP-002, conforme contrato detalhado.
 
 ### Wave 2 (`WP-002`) — Subdomínio `src/modules/financeiro/` (Crítico #1)
 - [ ] Extrair `financeiro/domain/` (`ComissionEngine` sobre valor bruto `BR-COM-012`, `GorjetaPolicy` 100% executora `BR-FIN-004`, `CashClosingCalculator`).

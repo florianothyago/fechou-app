@@ -11,6 +11,14 @@ status: vigente
 
 ---
 
+## Retomada da consolidação de 2026-10-19
+
+Comece por [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). Shared e remediação de convite estão entregues; os seis subdomínios ainda não foram extraídos. **Aplicar o prompt de ajustes do Thyago antes de WP-002.** A documentação agora está no mesmo Git que o código, com caminhos relativos.
+
+- [Política de versionamento e privacidade](Repository-Privacy.md).
+- [Regras de negócio](product/Business-Rules.md).
+- [Referências de produto importadas](product/reference/README.md): histórico preservado, não nova aprovação.
+
 ## 1. Protocolo Rápido de Leitura por Tarefa (Para Agentes de IA)
 
 Para economizar janela de contexto e evitar alucinações, carregue **apenas** os arquivos exigidos pelo seu objetivo:
@@ -32,8 +40,8 @@ Para economizar janela de contexto e evitar alucinações, carregue **apenas** o
 ### 2.2. Camada de Estado Operacional, Handoff e Waves (`docs/execution/`)
 - [`execution/STATE.md`](execution/STATE.md) — **Painel de Estado Operacional em Tempo Real:** Cursor da onda ativa, status dos 6 módulos e matriz de migração das rotas.
 - [`execution/HANDOFF.md`](execution/HANDOFF.md) — **Protocolo e Registro de Handoff Multi-Agente/Multi-Modelo:** O que o último agente fez, armadilhas descobertas e prompt exato para o próximo agente.
-- [`execution/WORK-PACKAGES.md`](execution/WORK-PACKAGES.md) — **Pacotes de Trabalho Atômicos (`WP-001` a `WP-008`):** Contrato fechado de *Read Context*, *Write Scope* e *Definition of Done*.
-- [`TAREFAS.md`](TAREFAS.md) — Resumo executivo das Ondas 0 a 4 (aponta para `execution/WORK-PACKAGES.md`).
+- [`execution/WORK-PACKAGES.md`](execution/WORK-PACKAGES.md) — **Pacotes de Trabalho Atômicos (`WP-001` a `WP-006`):** Contrato fechado de *Read Context*, *Write Scope* e *Definition of Done*.
+- [`TAREFAS.md`](TAREFAS.md) — Resumo executivo das seis waves (aponta para `execution/WORK-PACKAGES.md`).
 - [`RAW-CONTEXT.md`](RAW-CONTEXT.md) — Histórico de decisões resolvidas na `DEC-025` e itens de infraestrutura futura (fuso IANA por salão).
 
 ### 2.3. Specs Executáveis dos 6 Subdomínios + Shared (`docs/modules/`)

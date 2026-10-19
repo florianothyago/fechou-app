@@ -16,8 +16,8 @@ status: vigente
 | Comando | Escopo | Tempo Esperado | Quando Rodar |
 | :--- | :--- | :---: | :--- |
 | **`npm run test:arch`** | Executa `src/__tests__/architecture/dec-024-architecture.test.ts` (`ARCH-001` a `ARCH-006`) | $< 1\text{s}$ | Antes e depois de **toda** tarefa agêntica (`Boot` e `Shutdown`). |
-| **`npx vitest run`** | Executa todas as suítes unitárias, de casos de uso, rotas e arquitetura (excluindo `*.integration.test.ts`). | $\sim 3\text{s}$ | Ao concluir qualquer `Work Package`. |
-| **`npm run test:integration`** | Executa `src/__tests__/concurrency.integration.test.ts` contra PostgreSQL real (`localhost:5432`). | $\sim 5\text{s}$ | Ao alterar transações `Serializable` ou repositórios Prisma (roda automaticamente no GitHub Actions CI). |
+| **`npx vitest run`** | Executa as suítes unitárias, rotas e arquitetura; a integração em `tests/integration` usa `describe.skipIf` sem `RUN_POSTGRES_INTEGRATION=1`. | $\sim 3\text{s}$ | Ao concluir qualquer `Work Package`. |
+| **`npm run test:integration`** | Executa `tests/integration/postgres-persistence.test.ts` no banco configurado por `DATABASE_URL`/`DIRECT_URL`. Exige banco descartável: cria e apaga fixtures. Não cobre concorrência financeira completa. | $\sim 5\text{s}$ | Ao alterar transações `Serializable` ou repositórios Prisma (roda automaticamente no GitHub Actions CI). |
 | **`npx tsc --noEmit`** | Typecheck estrito de todo o repositório. | $\sim 3\text{s}$ | Obrigatório antes de todo Handoff. |
 
 ---
@@ -41,7 +41,7 @@ Localizados em [`src/__tests__/architecture/dec-024-architecture.test.ts`](../sr
    - **Catraca Anti-Regressão:** Se uma rota listada em `LEGACY_ROUTES_PENDING_MIGRATION` já foi migrada e não importa mais `db`, o teste **falha exigindo sua remoção da lista de legado** (garantindo que a dívida técnica só diminua).
 5. **`ARCH-005` — Obrigatoriedade de `TransactionIsolationLevel.Serializable`:**
    - Verifica todos os arquivos que invocam `withSerializableRetry` ou `withSerializableTx`.
-   - **Falha se:** O arquivo usar `withSerializableRetry` sem declarar `TransactionIsolationLevel.Serializable` (com allowlist temporária restrita apenas aos 2 arquivos pendentes do `WP-001`).
+   - **Falha se:** O arquivo usar `withSerializableRetry` sem declarar `TransactionIsolationLevel.Serializable` (com três exceções atuais: fechamento, repasse e registro; o plano original de duas está pendente de reconciliação).
 6. **`ARCH-006` — Proibição de `getSession()` Direto em Rotas Privadas (`DEC-014`):**
    - Verifica `src/app/api/**/route.ts` (exceto rotas de `/api/auth/*`).
    - **Falha se:** Uma rota privada chamar `getSession()` diretamente em vez de ler os headers injetados pelo Middleware (`x-salon-id`, `x-user-role`).
@@ -56,3 +56,7 @@ Localizados em [`src/__tests__/architecture/dec-024-architecture.test.ts`](../sr
 | **2. Aplicação (`application/use-cases/`)** | `FecharAtendimentoUseCase`, `CriarAgendamentoUseCase`, `ProcessarHookAgendamentoUseCase` | Fakes/Mocks tipados dos `Ports` (`I*Repository`, `IMessagingWebhookGateway`). | Ownership `DEC-021` (`403`), resiliência de falha no webhook (`EC-MSG-02`), bloqueio anti-IDOR (`BR-TEN-002`). |
 | **3. Infraestrutura (`infrastructure/`)** | `Prisma*Repository` com `withSerializableTx` | Banco PostgreSQL real (Docker/CI). | Concorrência de duplo agendamento no mesmo slot e duplo saque de `SaldoProfissional` (`Promise.allSettled`). |
 | **4. Adaptador HTTP (`src/app/api/**`)** | Route Handlers Finos + `middleware.ts` | Mock da fachada do módulo. | Validação de status HTTP (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`) e headers de tenant. |
+
+## Evidência desta consolidação
+
+Arquitetura: 12 PASS. Vitest: 355 PASS/3 SKIP (37 suítes PASS/1 SKIP). TypeScript, lint e build PASS. Os três casos PostgreSQL não foram executados. Os exemplos da pirâmide são cobertura desejada, não afirmação de suítes já existentes. Consulte [auditoria](execution/AUDIT-2026-10-19.md) e [estado](execution/STATE.md).

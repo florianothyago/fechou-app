@@ -4,10 +4,10 @@ updated: 2026-10-19
 type: note
 tags: ["note", "legacy-import", "fechou", "product", "vision", "vigente"]
 ai-first: true
-project: "[[wiki/projects/Fechou|Fechou]]"
-related-projects: ["[[wiki/projects/Fechou|Fechou]]"]
-related-people: ["[[wiki/entities/Thyago|Thyago]]"]
-source_snapshot: "[[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Product-Vision-Proposal - ab8eed5b]]"
+project: "[Fechou](../../INDEX.md)"
+related-projects: ["[Fechou](../../INDEX.md)"]
+related-people: ["Thyago"]
+source_snapshot: "Fonte - Fechou - Product-Vision-Proposal - ab8eed5b"
 source_path: 02-Projects/Fechou/Product/Product-Vision-Proposal.md
 source_hash: ab8eed5babe1969299668556d56f27de347c415236a02a7fb97a10383743a947
 freshness: snapshot
@@ -24,11 +24,11 @@ migration_status: migrated-historical
 ---
 
 ## For future agent
-This note contains the approved Product Vision of [[wiki/projects/Fechou|Fechou]] consolidated by [[wiki/entities/Thyago|Thyago]] on 2026-10-19 (`DEC-025`), structured around three integrated pillars: (1) Frictionless Scheduling for Client & Professional, (2) Deterministic Commission Closing/Payouts + Daily & Monthly Financial Control for the Salon Manager, and (3) Active CRM with Event Hooks, Promotional Campaigns and Smart Client Retention. The original 2026-07-28 historical snapshot is preserved unchanged in the bottom section. For executable functional and non-functional requirements, read [[wiki/projects/Fechou/Product/Fechou - PRD|Fechou - PRD]].
+This note contains the approved Product Vision of [Fechou](../../INDEX.md) consolidated by Thyago on 2026-10-19 (`DEC-025`), structured around three integrated pillars: (1) Frictionless Scheduling for Client & Professional, (2) Deterministic Commission Closing/Payouts + Daily & Monthly Financial Control for the Salon Manager, and (3) Active CRM with Event Hooks, Promotional Campaigns and Smart Client Retention. The original 2026-07-28 historical snapshot is preserved unchanged in the bottom section. For executable functional and non-functional requirements, read [Fechou - PRD](PRD-source.md).
 
 # Fechou - Visão de Produto Consolidada (2026-10-19)
 
-> **Objetivo deste documento:** Definir a Visão Estratégica Oficial do produto **Fechou** aprovada em 2026-10-19 ([[wiki/decisions/Fechou - DEC-025 - CRM Ativo, Hooks de Comunicacao e Regras de Gorjeta e Taxa Bruta|DEC-025]]), unindo os três pilares de valor do sistema e preservando o snapshot histórico de 2026-07-28 para rastreabilidade.
+> **Objetivo deste documento:** Definir a Visão Estratégica Oficial do produto **Fechou** aprovada em 2026-10-19 ([DEC-025](../../adr/DEC-025-CRM-Ativo-Hooks-Comunicacao-e-Regras-Financeiras.md)), unindo os três pilares de valor do sistema e preservando o snapshot histórico de 2026-07-28 para rastreabilidade.
 
 ---
 
@@ -145,4 +145,4 @@ Redes multi-salao, cliente autenticado e outros modelos de operacao nao fazem pa
 
 Organizar discovery com uma [Opportunity Solution Tree](https://www.producttalk.org/2016/08/opportunity-solution-tree/) pode ligar um resultado mensuravel a oportunidades e experimentos sem tratar solucoes como requisitos antecipados.
 
-Evidência preservada: [[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Product-Vision-Proposal - ab8eed5b|Fonte local integral]]. O registro original mantém data, autoria e limites históricos.
+Evidência preservada: Fonte local integral. O registro original mantém data, autoria e limites históricos.

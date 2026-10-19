@@ -22,8 +22,8 @@ tags: [fechou, documentation, governance]
 | Camada | Localização | Função Principal | Autoridade Canônica |
 | :--- | :--- | :--- | :--- |
 | **1. Codebase** | `.` | Código executável, schema Prisma, migrations e testes automatizados. | **Fato implementado** (o que o sistema realmente executa hoje). |
-| **2. Docs Técnicos** | `docs` | Arquitetura (`C4` e `DEC-024`), contratos de API, diretrizes técnicas (`Technical-Guidelines`), estratégia de testes e ADRs técnicas (`Decisions.md`). | **Canônica Técnica** (como o sistema deve ser construído e operado tecnicamente). |
-| **3. Vault Brain** | `/Users/thyago/Documents/Brain` (`wiki/projects/Fechou*` e `wiki/decisions*`) | Visão de produto, Regras de Negócio (`Business-Rules`), Roadmap, Backlog e decisões estratégicas/go-live. | **Canônica de Produto, Domínio e Governança**. |
+| **2. Docs Técnicos** | `docs` | Arquitetura, APIs, requisitos e regras de produto, diretrizes, testes, ADRs, contratos das waves, estado e handoff versionados junto ao código. | **Canônica Técnica** (como o sistema deve ser construído e operado tecnicamente). |
+| **3. Vault Brain** | Vault pessoal do Thyago (opcional para retomar o código) | Memória pessoal e proveniência. O contexto de produto necessário à execução está versionado em `docs/product/`; decisões mantêm sua aprovação e status originais. | **Contexto complementar e proveniência de decisões humanas**. |
 | **4. Raw Context** | `docs/RAW-CONTEXT.md` e `Brain/raw/` | Rascunhos, notas brutas de descoberta e snapshots históricos de migração. | **Não canônica** (evidência histórica ou hipótese não validada). |
 
 ---
@@ -66,3 +66,11 @@ Todo documento em `docs/` declara no frontmatter sua natureza epistemológica pa
    - **ADR (Architecture Decision Records):** Registrar Contexto, Alternativas, Decisão, Status e Consequências em `Decisions.md` e no Vault.
 4. **Regras do Vault Brain (`ai-first`):**
    - Notas no Vault (`/Users/thyago/Documents/Brain`) seguem obrigatoriamente `_CLAUDE.md` e `ai-first-rules.md` (incluindo seção `## For future agent`, `ai-first: true`, `[[wikilinks]]` e uso de hífen ASCII ` - ` em vez de travessão Unicode).
+
+## Consolidação autorizada em 2026-10-19
+
+Thyago pediu versionar a documentação do projeto e integrar o trabalho na main para retomar por outro canal. `docs/` está na raiz do repositório, junto a `src/`, `prisma/` e `tests/`. Links operacionais são relativos; symlinks externos na máquina de origem mantêm compatibilidade com caminhos antigos e não são necessários em outro checkout.
+
+O PRD técnico em `product/PRD.md` e as regras em `product/Business-Rules.md` são as entradas versionadas para implementação. As quatro outras notas de produto importadas em `product/reference/` preservam contexto e histórico, com hashes das fontes. Em caso de divergência, registrar o conflito e consultar o Thyago; não promover automaticamente proposta histórica a decisão vigente.
+
+O estado de execução de referência é `execution/STATE.md`; logs antigos de handoff preservam o contexto da sua data e não sobrepõem o cursor atual. Segredos e dados pessoais reais ficam fora do Git conforme [Repository-Privacy.md](Repository-Privacy.md).

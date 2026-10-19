@@ -4,10 +4,10 @@ updated: 2026-10-19
 type: note
 tags: ["note", "legacy-import", "fechou", "roadmap", "outcomes"]
 ai-first: true
-project: "[[wiki/projects/Fechou|Fechou]]"
-related-projects: ["[[wiki/projects/Fechou|Fechou]]"]
-related-people: ["[[wiki/entities/Thyago|Thyago]]"]
-source_snapshot: "[[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Roadmap - cf8bc9f8]]"
+project: "[Fechou](../../INDEX.md)"
+related-projects: ["[Fechou](../../INDEX.md)"]
+related-people: ["Thyago"]
+source_snapshot: "Fonte - Fechou - Roadmap - cf8bc9f8"
 source_path: 02-Projects/Fechou/Product/Roadmap.md
 source_hash: cf8bc9f8b498a4bc1610e7d76fa22afff0960e4dea3d2b5bd03390447fa6f4a7
 freshness: snapshot
@@ -24,7 +24,7 @@ migration_status: migrated-historical
 ---
 
 ## For future agent
-This note defines the outcome-oriented product roadmap for [[wiki/projects/Fechou|Fechou]]. On 2026-10-19, it was reviewed alongside the architectural decision [[wiki/decisions/Fechou - DEC-024 - Arquitetura de Monolito Modular com Clean-Hexagonal por Subdominio|DEC-024]] and the technical decisions `DEC-021`, `DEC-022`, and `DEC-023` in `file://docs/Decisions.md`. Note that while the historical 2026-07-28 text below mentions a purely consultative professional portal, `DEC-021` subsequently approved scoped operational/financial autonomy for the professional role (closing own attendance, cancelling own appointment, and blocking own schedule).
+This note defines the outcome-oriented product roadmap for [Fechou](../../INDEX.md). On 2026-10-19, it was reviewed alongside the architectural decision [DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) and the technical decisions `DEC-021`, `DEC-022`, and `DEC-023` in `docs/Decisions.md`. Note that while the historical 2026-07-28 text below mentions a purely consultative professional portal, `DEC-021` subsequently approved scoped operational/financial autonomy for the professional role (closing own attendance, cancelling own appointment, and blocking own schedule).
 
 # Fechou - Roadmap
 
@@ -34,8 +34,8 @@ This note defines the outcome-oriented product roadmap for [[wiki/projects/Fecho
 
 ## Nota de Reconciliação (2026-10-19)
 
-1. **Padrão Organizacional (`DEC-024`):** O outcome *"Agora: tornar o core confiável"* é sustentado tecnicamente pela migração para **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([[wiki/decisions/Fechou - DEC-024 - Arquitetura de Monolito Modular com Clean-Hexagonal por Subdominio|DEC-024]]), cujas ondas de execução estão em `file://docs/TAREFAS.md`.
-2. **Autonomia do Portal Profissional (`DEC-021` a `DEC-023`):** Em relação ao snapshot histórico abaixo, já foram aprovadas as decisões técnicas de autonomia escopada do portal profissional (`DEC-021`: fechar comanda própria, cancelar agendamento próprio e criar bloqueio próprio), Link Master vs. Link Pessoal (`DEC-022`) e Onboarding por Convite (`DEC-023`), registradas em `file://docs/Decisions.md`.
+1. **Padrão Organizacional (`DEC-024`):** O outcome *"Agora: tornar o core confiável"* é sustentado tecnicamente pela migração para **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md)), cujas ondas de execução estão em `docs/TAREFAS.md`.
+2. **Autonomia do Portal Profissional (`DEC-021` a `DEC-023`):** Em relação ao snapshot histórico abaixo, já foram aprovadas as decisões técnicas de autonomia escopada do portal profissional (`DEC-021`: fechar comanda própria, cancelar agendamento próprio e criar bloqueio próprio), Link Master vs. Link Pessoal (`DEC-022`) e Onboarding por Convite (`DEC-023`), registradas em `docs/Decisions.md`.
 
 ---
 
@@ -142,4 +142,4 @@ Estas metricas servem para orientar instrumentacao e validacao. Nao constituem m
 - Supabase Auth, Storage, Realtime ou RLS.
 - Notificacoes, pagamentos integrados, estoque, cliente autenticado e multi-salao.
 
-Evidência preservada: [[raw/legacy/projects/Fechou/Product/Fonte - Fechou - Roadmap - cf8bc9f8|Fonte local integral]]. O registro original mantém data, autoria e limites históricos.
+Evidência preservada: Fonte local integral. O registro original mantém data, autoria e limites históricos.

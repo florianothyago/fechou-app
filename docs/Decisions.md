@@ -46,7 +46,7 @@ tags: [fechou, decisions, adr, architecture]
 | [DEC-023](#dec-023--onboarding-de-profissional-via-convite-com-criacao-de-senha-propria) | Onboarding de Profissional via Convite com Criação de Senha Própria | accepted | 2026-07-28 | - |
 | [DEC-024](#dec-024--arquitetura-de-monolito-modular-com-camadas-cleanhexagonal-por-subdominio) | Arquitetura de Monolito Modular com Camadas Clean/Hexagonal por Subdomínio | accepted | 2026-10-19 | - |
 
-> **Nota sobre decisões de governança de release no Vault:** As decisões de prontidão operacional ([`Fechou - DEC-001`](file:///Users/thyago/Documents/Brain/wiki/decisions/Fechou%20-%20DEC-001%20-%20PASS%20local%20n%C3%A3o%20equivale%20a%20prontid%C3%A3o%20produtiva.md) — *PASS local não equivale a prontidão produtiva* e [`Fechou - DEC-002`](file:///Users/thyago/Documents/Brain/wiki/decisions/Fechou%20-%20DEC-002%20-%20Gates%20obrigat%C3%B3rios%20antes%20de%20go-live.md) — *Gates obrigatórios antes de go-live*) estão registradas no catálogo do Vault e permanecem plenamente vigentes.
+> **Nota sobre decisões de governança de release no Vault:** As decisões de prontidão operacional ([`Fechou - DEC-001`](adr/DEC-001-a-020-Fundacao.md) — *PASS local não equivale a prontidão produtiva* e [`Fechou - DEC-002`](adr/DEC-001-a-020-Fundacao.md) — *Gates obrigatórios antes de go-live*) estão registradas no catálogo do Vault e permanecem plenamente vigentes.
 
 ---
 

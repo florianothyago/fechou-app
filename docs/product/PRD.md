@@ -3,12 +3,12 @@ tags: [fechou, product, prd, requirements, dec-024, dec-025]
 created: 2026-10-19
 updated: 2026-10-19
 status: vigente
-canonical_vault: docs/product/reference/PRD-source.md
+source_reference: reference/PRD-source.md
 ---
 
 # PRD — Product Requirements Document (Fechou)
 
-> **Objetivo deste documento:** Servir como especificação executável de Requisitos Funcionais (`RF-*`), Requisitos Não-Funcionais (`RNF-*`), Jornadas de Usuário, Casos de Borda e Critérios de Aceite para agentes de IA e desenvolvedores, mantendo rastreabilidade direta com o Vault Brain ([`Fechou - PRD.md`](reference/PRD-source.md) e [`Fechou - Business-Rules.md`](Business-Rules.md)) e com as Specs dos 6 Subdomínios (`docs/modules/*.md`).
+> **Objetivo deste documento:** Servir como especificação executável de Requisitos Funcionais (`RF-*`), Requisitos Não-Funcionais (`RNF-*`), Jornadas de Usuário, Casos de Borda e Critérios de Aceite para agentes de IA e desenvolvedores, mantendo rastreabilidade com as referências de produto importadas do Brain ([`Fechou - PRD.md`](reference/PRD-source.md) e [`Fechou - Business-Rules.md`](Business-Rules.md)) e com as Specs dos 6 Subdomínios (`docs/modules/*.md`).
 
 ---
 

@@ -58,4 +58,3 @@ describe('middleware authorization responses', () => {
     expect(response.headers.get('x-middleware-request-x-user-role')).toBe('gestor')
   })
 })
-

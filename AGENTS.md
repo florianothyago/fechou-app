@@ -16,7 +16,7 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
 
 ### 1.2. No Shutdown (Antes de Entregar a Resposta Final ao Usuário)
 1. **Execute os 3 Gates Obrigatórios:**
-   - `npm run test:arch` (6 Fitness Functions `ARCH-001` a `ARCH-006`)
+   - `npm run test:arch` (6 regras `ARCH-001` a `ARCH-006` e seus casos negativos)
    - `npx vitest run` (Suíte de testes unitários, casos de uso e rotas)
    - `npx tsc --noEmit` (Verificação estrita de tipos)
 2. **Trave a Catraca Arquitetural (*Ratchet*):** Se você migrou rotas para `src/modules/<subdominio>/`, remova-as da lista `LEGACY_ROUTES_PENDING_MIGRATION` em [`src/__tests__/architecture/dec-024-architecture.test.ts`](src/__tests__/architecture/dec-024-architecture.test.ts).
@@ -30,7 +30,8 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
 | :--- | :--- | :--- |
 | **Código Executável (Repo)** | `.` (ou worktree ativa) | Verdade factual sobre o runtime, schema Prisma e testes (`test:arch` + `vitest`). |
 | **Documentação Técnica Agêntica (`docs/`)** | [`docs/INDEX.md`](docs/INDEX.md) | PRD técnico, ADRs (`DEC-001..025`), Specs dos 6 Subdomínios (`docs/modules/*`) e Camada de Execução (`docs/execution/*`). |
-| **Segundo Cérebro (Vault Brain)** | [`/Users/thyago/Documents/Brain/wiki/projects/Fechou.md`](file:///Users/thyago/Documents/Brain/wiki/projects/Fechou.md) | Verdade de produto ([`Fechou - PRD.md`](docs/product/reference/PRD-source.md), [`Fechou - Business-Rules.md`](docs/product/Business-Rules.md)) e decisões ([`DEC-024`](file:///Users/thyago/Documents/Brain/wiki/decisions/Fechou%20-%20DEC-024%20-%20Arquitetura%20de%20Monolito%20Modular%20com%20Clean-Hexagonal%20por%20Subdominio.md), [`DEC-025`](file:///Users/thyago/Documents/Brain/wiki/decisions/Fechou%20-%20DEC-025%20-%20CRM%20Ativo,%20Hooks%20de%20Comunicacao%20e%20Regras%20de%20Gorjeta%20e%20Taxa%20Bruta.md)). |
+| **Produto e domínio versionados** | [PRD](docs/product/PRD.md), [Business-Rules](docs/product/Business-Rules.md), [ADRs](docs/adr/README.md) | Contexto necessário ao desenvolvimento, preservando as decisões humanas existentes. |
+| **Brain (complementar)** | Hub pessoal do Fechou no vault ativo | Proveniência e contexto privado; não é dependência de um checkout. |
 
 ### Mapa Direto das Specs Executáveis por Subdomínio (`docs/modules/`)
 - Fundação Técnica (`src/shared`): [`docs/modules/shared.md`](docs/modules/shared.md)
