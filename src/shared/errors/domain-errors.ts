@@ -39,3 +39,12 @@ export class ConflictError extends DomainError {
     super(message, code, 409)
   }
 }
+
+export class BusinessRuleError extends DomainError {
+  constructor(message: string, code = 'BUSINESS_RULE_VIOLATION') {
+    super(message, code, 422)
+  }
+}
+
+export { ForbiddenError as ForbiddenTenantError, ConflictError as SlotConflictError }
+

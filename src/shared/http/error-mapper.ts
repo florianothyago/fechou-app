@@ -5,7 +5,7 @@ export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro inte
   if (error instanceof DomainError) {
     return NextResponse.json(
       {
-        error: error.message,
+        erro: error.message,
         code: error.code,
       },
       { status: error.statusCode },
@@ -14,9 +14,10 @@ export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro inte
 
   return NextResponse.json(
     {
-      error: fallbackMessage,
+      erro: fallbackMessage,
       code: 'INTERNAL_SERVER_ERROR',
     },
     { status: 500 },
   )
 }
+

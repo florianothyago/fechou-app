@@ -88,6 +88,20 @@ export function getMonthBoundsUTC(year: number, month1To12: number): { start: Da
   return { start, end }
 }
 
+export function parseCivilDateRangeUTC(dateStr: string): { start: Date; end: Date } {
+  return getDayBoundsUTC(dateStr)
+}
+
+export function parseCivilMonthRangeUTC(month1To12: number, year: number): { start: Date; end: Date } {
+  return getMonthBoundsUTC(year, month1To12)
+}
+
+export function daysBetweenCivilDatesUTC(a: Date, b: Date): number {
+  const utcMidnightA = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate())
+  const utcMidnightB = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate())
+  return Math.round((utcMidnightB - utcMidnightA) / 86_400_000)
+}
+
 export function minutosDoDia(data: Date): number {
   return data.getUTCHours() * 60 + data.getUTCMinutes()
 }
@@ -99,3 +113,4 @@ export function formatHoraAgendamento(data: Date): string {
 export function formatDataAgendamento(data: Date): string {
   return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, '0')}-${String(data.getUTCDate()).padStart(2, '0')}`
 }
+

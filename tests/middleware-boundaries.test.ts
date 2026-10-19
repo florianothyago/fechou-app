@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
+import { SignJWT } from 'jose'
 import { describe, expect, it } from 'vitest'
 import { middleware } from '@/middleware'
-import { signToken } from '@/lib/auth'
+import { signInviteToken, signToken } from '@/lib/auth'
 
 function request(path: string, token?: string, headers: Record<string, string> = {}) {
   const req = new NextRequest(`http://localhost:3000${path}`, { headers })
@@ -21,6 +22,29 @@ describe('middleware authorization responses', () => {
     })
     expect((await middleware(request('/api/clientes', profissional))).status).toBe(403)
     expect((await middleware(request('/api/desconhecida', profissional))).status).toBe(403)
+  })
+
+  it('AC-P0-02 & AC-P0-03: rejeita com 401 token de convite novo (purpose=invite) e legado (userId=convite) usado como sessao', async () => {
+    const inviteToken = await signInviteToken({
+      salonId: 's1',
+      email: 'p@example.com',
+      profissionalId: 'p1',
+    })
+    expect((await middleware(request('/api/profissional/me', inviteToken))).status).toBe(401)
+
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fechou-development-only-secret')
+    const legacyInviteToken = await new SignJWT({
+      userId: 'convite',
+      salonId: 's1',
+      email: 'p@example.com',
+      role: 'profissional',
+      profissionalId: 'p1',
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('7d')
+      .sign(secret)
+
+    expect((await middleware(request('/api/profissional/me', legacyInviteToken))).status).toBe(401)
   })
 
   it('remove headers internos recebidos antes de injetar a sessao', async () => {

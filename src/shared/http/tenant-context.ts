@@ -27,12 +27,20 @@ export function extractTenantContext(req: RequestLike): TenantRequestContext {
     throw new UnauthorizedError('Contexto de sessão ausente nos headers do middleware')
   }
 
+  if (userId === 'convite') {
+    throw new UnauthorizedError('Token de convite não pode autenticar sessão')
+  }
+
   if (rawRole !== 'gestor' && rawRole !== 'profissional') {
     throw new ForbiddenError('Papel de sessão inválido')
   }
 
   if (rawRole === 'profissional' && !profissionalId) {
     throw new ForbiddenError('Sessão profissional sem profissionalId vinculado')
+  }
+
+  if (rawRole === 'gestor' && profissionalId) {
+    throw new ForbiddenError('Sessão de gestor não pode conter profissionalId vinculado')
   }
 
   return {
@@ -43,6 +51,8 @@ export function extractTenantContext(req: RequestLike): TenantRequestContext {
   }
 }
 
+export const getRequestTenantContext = extractTenantContext
+
 export function requireRole(
   ctx: TenantRequestContext,
   allowedRoles: readonly TenantRole[],
@@ -52,3 +62,18 @@ export function requireRole(
   }
   return ctx
 }
+
+export function requireSelfOrGestor(
+  ctx: TenantRequestContext,
+  targetProfissionalId: string,
+  forbiddenMessage = 'Acesso negado: profissional só pode operar sobre seus próprios registros',
+): TenantRequestContext {
+  if (ctx.role === 'gestor') {
+    return ctx
+  }
+  if (ctx.role === 'profissional' && ctx.profissionalId && ctx.profissionalId === targetProfissionalId) {
+    return ctx
+  }
+  throw new ForbiddenError(forbiddenMessage)
+}
+

@@ -33,7 +33,12 @@ function makeRequest(method: string, body?: Record<string, unknown>, searchParam
     : 'http://localhost:3000/api/servicos'
   return new Request(url, {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-salon-id': 'salon-1',
+      'x-user-id': 'user-gestor-1',
+      'x-user-role': 'gestor',
+    },
     body: body ? JSON.stringify(body) : undefined,
   })
 }

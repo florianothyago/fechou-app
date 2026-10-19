@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
-import { getUserId, getSalonId, signToken } from '@/lib/auth'
+import { getUserId, getSalonId, signInviteToken } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,11 +52,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ erro: 'Este profissional ja tem acesso ao sistema' }, { status: 409 })
     }
 
-    const token = await signToken({
-      userId: 'convite',
+    const token = await signInviteToken({
       salonId,
       email,
-      role: 'profissional',
       profissionalId,
     })
 

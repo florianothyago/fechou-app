@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { db } from '@/lib/db'
 
 export type RetryOptions = {
   maxAttempts?: number
@@ -36,16 +37,32 @@ export type TransactionCapableClient<Tx = Prisma.TransactionClient> = {
   ): Promise<R>
 }
 
+export type PrismaTx = Prisma.TransactionClient
+
 /**
  * Executa uma transação Prisma obrigatoriamente com nível de isolamento Serializable
  * e retry automático para conflitos P2034 / SQLSTATE 40001.
+ * Aceita tanto `(client, fn, options)` quanto `(fn, client = db, options)`.
  */
 export async function withSerializableTx<T, Tx = Prisma.TransactionClient>(
   client: TransactionCapableClient<Tx> | PrismaClient,
   fn: (tx: Tx) => Promise<T>,
+  options?: RetryOptions,
+): Promise<T>
+export async function withSerializableTx<T, Tx = Prisma.TransactionClient>(
+  fn: (tx: Tx) => Promise<T>,
+  client?: TransactionCapableClient<Tx> | PrismaClient,
+  options?: RetryOptions,
+): Promise<T>
+export async function withSerializableTx<T, Tx = Prisma.TransactionClient>(
+  arg1: TransactionCapableClient<Tx> | PrismaClient | ((tx: Tx) => Promise<T>),
+  arg2?: ((tx: Tx) => Promise<T>) | TransactionCapableClient<Tx> | PrismaClient,
   options: RetryOptions = {},
 ): Promise<T> {
-  const txClient = client as TransactionCapableClient<Tx>
+  const isFnFirst = typeof arg1 === 'function'
+  const fn = (isFnFirst ? arg1 : arg2) as (tx: Tx) => Promise<T>
+  const txClient = (isFnFirst ? (arg2 ?? db) : arg1) as TransactionCapableClient<Tx>
+
   return withSerializableRetry(
     () =>
       txClient.$transaction(fn, {
@@ -54,3 +71,4 @@ export async function withSerializableTx<T, Tx = Prisma.TransactionClient>(
     options,
   )
 }
+

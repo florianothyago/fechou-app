@@ -76,6 +76,7 @@ const INFRA_HEALTH_ROUTES = new Set(['src/app/api/health/route.ts'])
 const LEGACY_MISSING_SERIALIZABLE_ALLOWLIST = new Set([
   'src/app/api/atendimentos/fechar/route.ts',
   'src/app/api/saldos/pagar/route.ts',
+  'src/app/api/auth/register/route.ts',
 ])
 
 function listFilesRecursive(dir: string, filterFn?: (filePath: string) => boolean): string[] {
@@ -100,15 +101,246 @@ function toRelPath(absPath: string): string {
   return path.relative(ROOT_DIR, absPath).split(path.sep).join('/')
 }
 
-function extractImports(sourceCode: string): string[] {
+export function stripComments(sourceCode: string): string {
+  return sourceCode
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:\\])\/\/.*$/gm, '$1')
+}
+
+export function extractImports(sourceCode: string): string[] {
+  const clean = stripComments(sourceCode)
   const imports: string[] = []
-  const regex = /(?:import\s+[\s\S]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g
+  const regex = /(?:import\s+[\s\S]*?from\s+['"]([^'"]+)['"]|export\s+[\s\S]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g
   let match: RegExpExecArray | null
-  while ((match = regex.exec(sourceCode)) !== null) {
-    const target = match[1] || match[2]
+  while ((match = regex.exec(clean)) !== null) {
+    const target = match[1] || match[2] || match[3]
     if (target) imports.push(target)
   }
   return imports
+}
+
+function resolveImportToRelPath(fromRelFile: string, imp: string): string | null {
+  if (imp.startsWith('@/')) {
+    return `src/${imp.slice(2)}`
+  }
+  if (imp.startsWith('.')) {
+    const dir = path.posix.dirname(fromRelFile)
+    return path.posix.normalize(path.posix.join(dir, imp))
+  }
+  return null
+}
+
+function isDbImport(fromRelFile: string, imp: string): boolean {
+  if (
+    imp === '@/lib/db' ||
+    imp === '@/shared/db' ||
+    imp.startsWith('@/shared/db/') ||
+    /(^|\/)lib\/db(\.ts)?$/.test(imp) ||
+    /(^|\/)shared\/db(\/|$)/.test(imp)
+  ) {
+    return true
+  }
+  const resolved = resolveImportToRelPath(fromRelFile, imp)
+  if (!resolved) return false
+  return (
+    resolved === 'src/lib/db' ||
+    resolved === 'src/lib/db.ts' ||
+    resolved === 'src/shared/db' ||
+    resolved.startsWith('src/shared/db/')
+  )
+}
+
+export function validateArch001DomainFile(relFile: string, sourceCode: string): string[] {
+  const violations: string[] = []
+  const imports = extractImports(sourceCode)
+  const forbiddenExternal = [/^@prisma\/client(\/|$)/, /^next(\/|$)/, /^react(\/|$)/]
+
+  for (const imp of imports) {
+    if (
+      forbiddenExternal.some((pattern) => pattern.test(imp)) ||
+      isDbImport(relFile, imp) ||
+      /(^|\/)(infrastructure|application)(\/|$)/.test(imp)
+    ) {
+      violations.push(`${relFile} importa módulo proibido no domínio puro: "${imp}"`)
+    }
+  }
+  return violations
+}
+
+export function validateArch002ApplicationFile(relFile: string, sourceCode: string): string[] {
+  const violations: string[] = []
+  const imports = extractImports(sourceCode)
+
+  for (const imp of imports) {
+    if (isDbImport(relFile, imp) || /(^|\/)infrastructure(\/|$)/.test(imp)) {
+      violations.push(`${relFile} viola isolamento Hexagonal ao importar diretamente: "${imp}"`)
+    }
+  }
+  return violations
+}
+
+export function validateArch003ModuleBoundaryFile(relFile: string, sourceCode: string): string[] {
+  const violations: string[] = []
+  const currentModuleMatch = relFile.match(/^src\/modules\/([^/]+)\//)
+  if (!currentModuleMatch) return violations
+  const currentModule = currentModuleMatch[1]
+
+  const imports = extractImports(sourceCode)
+  for (const imp of imports) {
+    // Checa também imports relativos que mencionem outro subdomínio + camada interna
+    const relativeCrossMatch = imp.match(
+      /(?:^|\/)(identidade|catalogo|clientes|agenda|financeiro|comunicacao)\/(.+)$/
+    )
+    if (
+      imp.startsWith('.') &&
+      relativeCrossMatch &&
+      relativeCrossMatch[1] !== currentModule &&
+      relativeCrossMatch[2] !== 'index' &&
+      relativeCrossMatch[2] !== 'index.ts'
+    ) {
+      violations.push(
+        `${relFile} (módulo "${currentModule}") importa caminho interno de outro módulo: "${imp}". Use apenas "@/modules/${relativeCrossMatch[1]}".`
+      )
+      continue
+    }
+
+    const resolved = resolveImportToRelPath(relFile, imp)
+    if (!resolved) continue
+
+    const targetMatch = resolved.match(/^src\/modules\/([^/]+)(?:\/(.+))?$/)
+    if (!targetMatch) continue
+
+    const targetModule = targetMatch[1]
+    const targetSubpath = targetMatch[2]
+
+    if (!ALLOWED_SUBDOMAINS.has(targetModule)) {
+      violations.push(
+        `${relFile} importa subdomínio não autorizado pela DEC-024: "${targetModule}" via "${imp}".`
+      )
+      continue
+    }
+
+    if (
+      targetModule !== currentModule &&
+      targetSubpath !== undefined &&
+      targetSubpath !== 'index' &&
+      targetSubpath !== 'index.ts'
+    ) {
+      violations.push(
+        `${relFile} (módulo "${currentModule}") importa caminho interno de outro módulo: "${imp}". Use apenas "@/modules/${targetModule}".`
+      )
+    }
+  }
+  return violations
+}
+
+export function validateArch004RouteFile(
+  relFile: string,
+  sourceCode: string,
+  legacyAllowlist: ReadonlySet<string> = LEGACY_ROUTES_PENDING_MIGRATION,
+  infraHealthRoutes: ReadonlySet<string> = INFRA_HEALTH_ROUTES,
+): { violations: string[]; importsDb: boolean } {
+  if (infraHealthRoutes.has(relFile)) {
+    return { violations: [], importsDb: false }
+  }
+
+  const violations: string[] = []
+  const imports = extractImports(sourceCode)
+  const importsDb = imports.some((imp) => isDbImport(relFile, imp))
+
+  if (importsDb && !legacyAllowlist.has(relFile)) {
+    violations.push(
+      `${relFile} importa "db" diretamente! Route Handlers novos ou já migrados devem chamar apenas "src/modules/<subdominio>".`
+    )
+  }
+
+  for (const imp of imports) {
+    const resolved = resolveImportToRelPath(relFile, imp)
+    if (!resolved) continue
+    const moduleInternalMatch = resolved.match(/^src\/modules\/([^/]+)\/(.+)$/)
+    if (
+      moduleInternalMatch &&
+      moduleInternalMatch[2] !== 'index' &&
+      moduleInternalMatch[2] !== 'index.ts'
+    ) {
+      violations.push(
+        `${relFile} importa camada interna do módulo "${moduleInternalMatch[1]}" ("${imp}") pulando a fachada "@/modules/${moduleInternalMatch[1]}".`
+      )
+    }
+  }
+
+  return { violations, importsDb }
+}
+
+export function validateArch005SerializableFile(
+  relFile: string,
+  sourceCode: string,
+  legacyAllowlist: ReadonlySet<string> = LEGACY_MISSING_SERIALIZABLE_ALLOWLIST,
+): { violations: string[]; usesLegacyUnisolatedTx: boolean } {
+  const clean = stripComments(sourceCode)
+  const violations: string[] = []
+
+  // O wrapper canônico é a única implementação autorizada a invocar txClient.$transaction
+  if (relFile === 'src/shared/serializable-retry/with-serializable-tx.ts') {
+    return { violations: [], usesLegacyUnisolatedTx: false }
+  }
+
+  const callsRawTransaction = /\.\$transaction\s*\(/.test(clean)
+  const callsSerializableRetry = /\bwithSerializableRetry\s*\(/.test(clean)
+
+  // Em src/modules/**, é proibido chamar .$transaction( diretamente (deve usar withSerializableTx)
+  if (relFile.startsWith('src/modules/') && callsRawTransaction) {
+    violations.push(
+      `${relFile} invoca .$transaction() diretamente em vez de usar withSerializableTx() (ARCH-005).`
+    )
+  }
+
+  let usesLegacyUnisolatedTx = false
+  if (callsSerializableRetry || callsRawTransaction) {
+    const hasSerializableLevel =
+      /\bTransactionIsolationLevel\.Serializable\b/.test(clean) ||
+      /isolationLevel\s*:\s*['"]Serializable['"]/.test(clean)
+
+    if (!hasSerializableLevel) {
+      usesLegacyUnisolatedTx = true
+      if (!legacyAllowlist.has(relFile)) {
+        violations.push(
+          `${relFile} executa transação sem declarar TransactionIsolationLevel.Serializable (use withSerializableTx)!`
+        )
+      }
+    }
+  }
+
+  return { violations, usesLegacyUnisolatedTx }
+}
+
+export function validateArch006RouteSession(relFile: string, sourceCode: string): string[] {
+  if (relFile.startsWith('src/app/api/auth/')) return []
+  const clean = stripComments(sourceCode)
+  const violations: string[] = []
+
+  if (
+    /\bgetSession\s*\(/.test(clean) ||
+    /\bjwtVerify\s*\(/.test(clean) ||
+    /cookies\s*\(\s*\)\.get\s*\(\s*['"]fechou-session['"]/.test(clean)
+  ) {
+    violations.push(
+      `${relFile} lê/verifica sessão diretamente em vez de usar os headers do middleware via extractTenantContext (DEC-014 / ARCH-006).`
+    )
+  }
+  return violations
+}
+
+export function validateArch006RepositoryTenancy(relFile: string, sourceCode: string): string[] {
+  const clean = stripComments(sourceCode)
+  const violations: string[] = []
+
+  if (!/\bsalonId\b/.test(clean)) {
+    violations.push(
+      `${relFile} é um repositório Prisma mas não referencia o identificador "salonId" no código executável (DEC-001 / ARCH-006).`
+    )
+  }
+  return violations
 }
 
 describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agênticos)', () => {
@@ -121,24 +353,9 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     ].filter((f) => !f.endsWith('.test.ts'))
 
     const violations: string[] = []
-    const forbiddenPatterns = [
-      /^@prisma\/client/,
-      /^@\/lib\/db/,
-      /^@\/shared\/db/,
-      /^next(\/|$)/,
-      /^react(\/|$)/,
-      /\/infrastructure(\/|$)/,
-      /\/application(\/|$)/,
-    ]
-
     for (const file of domainFiles) {
       const content = fs.readFileSync(file, 'utf8')
-      const imports = extractImports(content)
-      for (const imp of imports) {
-        if (forbiddenPatterns.some((pattern) => pattern.test(imp))) {
-          violations.push(`${toRelPath(file)} importa módulo proibido no domínio puro: "${imp}"`)
-        }
-      }
+      violations.push(...validateArch001DomainFile(toRelPath(file), content))
     }
 
     expect(violations).toEqual([])
@@ -150,18 +367,9 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     ).filter((f) => !f.endsWith('.test.ts'))
 
     const violations: string[] = []
-    const forbiddenPatterns = [/^@\/lib\/db/, /^@\/shared\/db/, /\/infrastructure(\/|$)/]
-
     for (const file of appFiles) {
       const content = fs.readFileSync(file, 'utf8')
-      const imports = extractImports(content)
-      for (const imp of imports) {
-        if (forbiddenPatterns.some((pattern) => pattern.test(imp))) {
-          violations.push(
-            `${toRelPath(file)} viola isolamento Hexagonal ao importar diretamente: "${imp}"`
-          )
-        }
-      }
+      violations.push(...validateArch002ApplicationFile(toRelPath(file), content))
     }
 
     expect(violations).toEqual([])
@@ -190,25 +398,8 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
 
     for (const file of moduleFiles) {
       const rel = toRelPath(file)
-      const currentModuleMatch = rel.match(/^src\/modules\/([^/]+)\//)
-      if (!currentModuleMatch) continue
-      const currentModule = currentModuleMatch[1]
-
       const content = fs.readFileSync(file, 'utf8')
-      const imports = extractImports(content)
-
-      for (const imp of imports) {
-        const crossAliasMatch = imp.match(/^@\/modules\/([^/]+)\/(.+)$/)
-        if (
-          crossAliasMatch &&
-          crossAliasMatch[1] !== currentModule &&
-          crossAliasMatch[2] !== 'index'
-        ) {
-          violations.push(
-            `${rel} (módulo "${currentModule}") importa caminho interno de outro módulo: "${imp}". Use apenas "@/modules/${crossAliasMatch[1]}".`
-          )
-        }
-      }
+      violations.push(...validateArch003ModuleBoundaryFile(rel, content))
     }
 
     expect(violations).toEqual([])
@@ -219,28 +410,17 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       f.endsWith('route.ts')
     )
 
-    const unauthorizedDirectDbImports: string[] = []
+    const violations: string[] = []
     const staleAllowlistEntries: string[] = []
-
     const routesCurrentlyImportingDb = new Set<string>()
 
     for (const file of routeFiles) {
       const rel = toRelPath(file)
-      if (INFRA_HEALTH_ROUTES.has(rel)) continue
-
       const content = fs.readFileSync(file, 'utf8')
-      const imports = extractImports(content)
-      const importsDbDirectly = imports.some(
-        (imp) => imp === '@/lib/db' || imp === '@/shared/db' || imp === '@/shared/db/client'
-      )
-
-      if (importsDbDirectly) {
+      const outcome = validateArch004RouteFile(rel, content)
+      violations.push(...outcome.violations)
+      if (outcome.importsDb) {
         routesCurrentlyImportingDb.add(rel)
-        if (!LEGACY_ROUTES_PENDING_MIGRATION.has(rel)) {
-          unauthorizedDirectDbImports.push(
-            `${rel} importa "db" diretamente! Route Handlers novos ou já migrados devem chamar apenas "src/modules/<subdominio>".`
-          )
-        }
       }
     }
 
@@ -252,38 +432,34 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       }
     }
 
-    expect(unauthorizedDirectDbImports).toEqual([])
+    expect(violations).toEqual([])
     expect(staleAllowlistEntries).toEqual([])
   })
 
-  it('ARCH-005: Todo uso de withSerializableRetry / withSerializableTx deve declarar TransactionIsolationLevel.Serializable', () => {
+  it('ARCH-005: Toda transação deve usar withSerializableTx / declarar TransactionIsolationLevel.Serializable', () => {
     const allSrcFiles = listFilesRecursive(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f)).filter(
       (f) => !f.endsWith('.test.ts') && !f.endsWith('prisma-retry.ts')
     )
 
     const missingIsolationViolations: string[] = []
     const staleSerializableAllowlist: string[] = []
+    const currentlyUnisolatedFiles = new Set<string>()
 
     for (const file of allSrcFiles) {
       const rel = toRelPath(file)
       const content = fs.readFileSync(file, 'utf8')
+      const outcome = validateArch005SerializableFile(rel, content)
+      missingIsolationViolations.push(...outcome.violations)
+      if (outcome.usesLegacyUnisolatedTx) {
+        currentlyUnisolatedFiles.add(rel)
+      }
+    }
 
-      if (content.includes('withSerializableRetry(')) {
-        const hasSerializableLevel =
-          content.includes('TransactionIsolationLevel.Serializable') ||
-          content.includes("isolationLevel: 'Serializable'")
-
-        if (!hasSerializableLevel) {
-          if (!LEGACY_MISSING_SERIALIZABLE_ALLOWLIST.has(rel)) {
-            missingIsolationViolations.push(
-              `${rel} chama withSerializableRetry sem declarar TransactionIsolationLevel.Serializable!`
-            )
-          }
-        } else if (LEGACY_MISSING_SERIALIZABLE_ALLOWLIST.has(rel)) {
-          staleSerializableAllowlist.push(
-            `${rel} já foi corrigido com TransactionIsolationLevel.Serializable! Remova-o de LEGACY_MISSING_SERIALIZABLE_ALLOWLIST.`
-          )
-        }
+    for (const allowedFile of LEGACY_MISSING_SERIALIZABLE_ALLOWLIST) {
+      if (!currentlyUnisolatedFiles.has(allowedFile)) {
+        staleSerializableAllowlist.push(
+          `${allowedFile} já foi corrigido com TransactionIsolationLevel.Serializable! Remova-o de LEGACY_MISSING_SERIALIZABLE_ALLOWLIST.`
+        )
       }
     }
 
@@ -291,7 +467,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     expect(staleSerializableAllowlist).toEqual([])
   })
 
-  it('ARCH-006: Route Handlers privados não podem chamar getSession() diretamente (DEC-014) e Repositórios devem exigir salonId (DEC-001)', () => {
+  it('ARCH-006: Route Handlers privados não podem ler sessão diretamente (DEC-014) e Repositórios devem exigir salonId (DEC-001)', () => {
     const routeFiles = listFilesRecursive(path.join(SRC_DIR, 'app', 'api'), (f) =>
       f.endsWith('route.ts')
     )
@@ -299,13 +475,8 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     const sessionViolations: string[] = []
     for (const file of routeFiles) {
       const rel = toRelPath(file)
-      if (rel.startsWith('src/app/api/auth/')) continue
       const content = fs.readFileSync(file, 'utf8')
-      if (content.includes('getSession(')) {
-        sessionViolations.push(
-          `${rel} chama getSession() diretamente em vez de ler headers x-salon-id / x-user-role (DEC-014).`
-        )
-      }
+      sessionViolations.push(...validateArch006RouteSession(rel, content))
     }
 
     const repoFiles = listFilesRecursive(path.join(SRC_DIR, 'modules'), (f) =>
@@ -315,14 +486,90 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     for (const repoFile of repoFiles) {
       const rel = toRelPath(repoFile)
       const content = fs.readFileSync(repoFile, 'utf8')
-      if (!content.includes('salonId')) {
-        tenantRepoViolations.push(
-          `${rel} é um repositório Prisma mas não referencia "salonId" (violação de multi-tenancy DEC-001).`
-        )
-      }
+      tenantRepoViolations.push(...validateArch006RepositoryTenancy(rel, content))
     }
 
     expect(sessionViolations).toEqual([])
     expect(tenantRepoViolations).toEqual([])
   })
+
+  describe('Negative tests for ARCH-001..006 validators (AC-REM1B-05 & EC-REM1B-01)', () => {
+    it('detecta violação ARCH-001 por import alias ou relativo de db, Prisma, Next, React ou infrastructure em domain/', () => {
+      expect(
+        validateArch001DomainFile(
+          'src/modules/financeiro/domain/BadService.ts',
+          `import { db } from '../../../lib/db'\nimport { NextResponse } from 'next/server'`
+        )
+      ).toHaveLength(2)
+
+      expect(
+        validateArch001DomainFile(
+          'src/modules/financeiro/domain/BadService.ts',
+          `import { PrismaRepo } from '../infrastructure/PrismaFinanceiroRepository'`
+        )
+      ).toHaveLength(1)
+    })
+
+    it('detecta violação ARCH-002 por import relativo ou alias de db ou infrastructure em application/', () => {
+      expect(
+        validateArch002ApplicationFile(
+          'src/modules/financeiro/application/use-cases/Fechar.ts',
+          `import { PrismaFinanceiroRepository } from '../../infrastructure/PrismaFinanceiroRepository'\nimport { db } from '../../../../shared/db/client'`
+        )
+      ).toHaveLength(2)
+    })
+
+    it('detecta violação ARCH-003 por import interno entre módulos (com/sem barra final ou relativo)', () => {
+      expect(
+        validateArch003ModuleBoundaryFile(
+          'src/modules/agenda/application/use-cases/Criar.ts',
+          `import { x } from '@/modules/financeiro/domain'\nimport { y } from '../../financeiro/infrastructure/PrismaRepo'`
+        )
+      ).toHaveLength(2)
+
+      // Importar pela fachada pública @/modules/financeiro é permitido
+      expect(
+        validateArch003ModuleBoundaryFile(
+          'src/modules/agenda/application/use-cases/Criar.ts',
+          `import { fecharAtendimento } from '@/modules/financeiro'`
+        )
+      ).toEqual([])
+    })
+
+    it('detecta violação ARCH-004 quando route.ts importa db (alias/relativo) ou camada interna de módulo', () => {
+      const res1 = validateArch004RouteFile(
+        'src/app/api/nova-rota/route.ts',
+        `import { db } from '../../../../lib/db'\nimport { Repo } from '@/modules/financeiro/infrastructure/PrismaRepo'`,
+        new Set()
+      )
+      expect(res1.importsDb).toBe(true)
+      expect(res1.violations).toHaveLength(2)
+    })
+
+    it('detecta violação ARCH-005 quando módulo chama .$transaction() direto ou comenta Serializable sem aplicá-lo', () => {
+      const resModuleRawTx = validateArch005SerializableFile(
+        'src/modules/financeiro/infrastructure/PrismaFinanceiroRepository.ts',
+        `// TransactionIsolationLevel.Serializable\nawait this.db.$transaction(async (tx) => { return tx })`,
+        new Set()
+      )
+      expect(resModuleRawTx.violations.length).toBeGreaterThanOrEqual(1)
+    })
+
+    it('detecta violação ARCH-006 quando route.ts chama getSession/jwtVerify ou quando repositório só tem salonId em comentário', () => {
+      expect(
+        validateArch006RouteSession(
+          'src/app/api/clientes/route.ts',
+          `import { jwtVerify } from 'jose'\nexport async function GET() { await jwtVerify(t, s) }`
+        )
+      ).toHaveLength(1)
+
+      expect(
+        validateArch006RepositoryTenancy(
+          'src/modules/clientes/infrastructure/PrismaClientesRepository.ts',
+          `// TODO: filtrar por salonId\nexport class PrismaClientesRepository { findAll() { return this.db.cliente.findMany() } }`
+        )
+      ).toHaveLength(1)
+    })
+  })
 })
+

@@ -1,14 +1,17 @@
 import { Prisma } from '@prisma/client'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  BusinessRuleError,
   ConflictError,
   DomainError,
   ForbiddenError,
+  ForbiddenTenantError,
   InProcessDomainEventBus,
   NotFoundError,
+  SlotConflictError,
   UnauthorizedError,
   ValidationError,
-  denormalizeResult,
+  daysBetweenCivilDatesUTC,
   errorToHttpResponse,
   extractTenantContext,
   formatDataAgendamento,
@@ -16,16 +19,19 @@ import {
   getDayBoundsUTC,
   getMonthBoundsUTC,
   minutosDoDia,
-  normalizeArgs,
   parseCivilDate,
+  parseCivilDateRangeUTC,
+  parseCivilMonthRangeUTC,
   parseLocalDateTime,
   requireRole,
+  requireSelfOrGestor,
   withSerializableTx,
 } from '@/shared'
+import { denormalizeResult, normalizeArgs } from '@/shared/db/client'
 
-describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Casos de Borda EC-WP1-01..06)', () => {
-  describe('withSerializableTx (AC-WP1-01 & EC-WP1-01..03)', () => {
-    it('AC-WP1-01: sempre invoca $transaction com IsolationLevel.Serializable por padrão', async () => {
+describe('WP-001 & REM-001A — Fundação Técnica src/shared/ (Critérios de Aceite & Casos de Borda)', () => {
+  describe('withSerializableTx (AC-WP1-01, AC-REM1A-05 & EC-WP1-01..03)', () => {
+    it('AC-WP1-01 & AC-REM1A-05: aceita (client, fn) e (fn, client) invocando $transaction com IsolationLevel.Serializable', async () => {
       const txSpy = vi.fn().mockImplementation(async (fn, options) => {
         expect(options).toEqual({
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
@@ -33,9 +39,11 @@ describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Cas
         return fn({ mockTx: true })
       })
 
-      const result = await withSerializableTx({ $transaction: txSpy }, async () => 'ok')
-      expect(result).toBe('ok')
-      expect(txSpy).toHaveBeenCalledTimes(1)
+      const result1 = await withSerializableTx({ $transaction: txSpy }, async () => 'ok-1')
+      const result2 = await withSerializableTx(async () => 'ok-2', { $transaction: txSpy })
+      expect(result1).toBe('ok-1')
+      expect(result2).toBe('ok-2')
+      expect(txSpy).toHaveBeenCalledTimes(2)
     })
 
     it('EC-WP1-01: faz retry automático em conflito de serialização P2034 / 40001 e sucede na 3ª tentativa', async () => {
@@ -107,15 +115,20 @@ describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Cas
     })
   })
 
-  describe('civil-time / agenda-time (AC-WP1-02 & EC-WP1-04)', () => {
-    it('AC-WP1-02: getDayBoundsUTC retorna intervalo semiaberto exato em UTC wall-clock', () => {
-      const { start, end } = getDayBoundsUTC('2026-10-19')
+  describe('civil-time / agenda-time (AC-WP1-02, AC-REM1A-04 & EC-WP1-04)', () => {
+    it('AC-WP1-02 & AC-REM1A-04: getDayBoundsUTC / parseCivilDateRangeUTC e daysBetweenCivilDatesUTC operam em UTC wall-clock', () => {
+      const { start, end } = parseCivilDateRangeUTC('2026-10-19')
       expect(start.toISOString()).toBe('2026-10-19T00:00:00.000Z')
       expect(end.toISOString()).toBe('2026-10-20T00:00:00.000Z')
+
+      const d1 = new Date('2026-08-01T23:50:00.000Z')
+      const d2 = new Date('2026-08-31T01:10:00.000Z')
+      expect(daysBetweenCivilDatesUTC(d1, d2)).toBe(30)
+      expect(daysBetweenCivilDatesUTC(d2, d1)).toBe(-30)
     })
 
-    it('EC-WP1-04: getMonthBoundsUTC trata virada de dezembro->janeiro e anos bissextos sem erro de fuso', () => {
-      const dec = getMonthBoundsUTC(2026, 12)
+    it('EC-WP1-04: getMonthBoundsUTC / parseCivilMonthRangeUTC trata virada de dezembro->janeiro e anos bissextos sem erro de fuso', () => {
+      const dec = parseCivilMonthRangeUTC(12, 2026)
       expect(dec.start.toISOString()).toBe('2026-12-01T00:00:00.000Z')
       expect(dec.end.toISOString()).toBe('2027-01-01T00:00:00.000Z')
 
@@ -140,33 +153,34 @@ describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Cas
     })
   })
 
-  describe('domain-errors & errorToHttpResponse (AC-WP1-03)', () => {
-    it('AC-WP1-03: mapeia toda a hierarquia DomainError para seus status HTTP exatos e oculta detalhes em 500', async () => {
+  describe('domain-errors & errorToHttpResponse (AC-WP1-03 & AC-REM1A-01)', () => {
+    it('AC-REM1A-01: mapeia toda a hierarquia DomainError para { erro, code } com status HTTP exatos (400..422, 500)', async () => {
       const cases: Array<[DomainError, number, string]> = [
         [new ValidationError('Campo inválido'), 400, 'VALIDATION_ERROR'],
         [new UnauthorizedError('Sem token'), 401, 'UNAUTHORIZED'],
-        [new ForbiddenError('Outro salão'), 403, 'FORBIDDEN'],
+        [new ForbiddenTenantError('Outro salão'), 403, 'FORBIDDEN'],
         [new NotFoundError('Agendamento não achado'), 404, 'NOT_FOUND'],
-        [new ConflictError('Slot ocupado'), 409, 'CONFLICT'],
+        [new SlotConflictError('Slot ocupado'), 409, 'CONFLICT'],
+        [new BusinessRuleError('Bloqueado por cooldown'), 422, 'BUSINESS_RULE_VIOLATION'],
       ]
 
       for (const [err, expectedStatus, expectedCode] of cases) {
         const res = errorToHttpResponse(err)
         expect(res.status).toBe(expectedStatus)
         const body = await res.json()
-        expect(body).toEqual({ error: err.message, code: expectedCode })
+        expect(body).toEqual({ erro: err.message, code: expectedCode })
       }
 
       const unknownRes = errorToHttpResponse(new Error('DB connection string leaked'), 'Falha interna segura')
       expect(unknownRes.status).toBe(500)
       expect(await unknownRes.json()).toEqual({
-        error: 'Falha interna segura',
+        erro: 'Falha interna segura',
         code: 'INTERNAL_SERVER_ERROR',
       })
     })
   })
 
-  describe('extractTenantContext & requireRole (AC-WP1-04 & EC-WP1-05)', () => {
+  describe('extractTenantContext, requireRole & requireSelfOrGestor (AC-WP1-04, AC-REM1A-02 & EC-WP1-05)', () => {
     function makeReq(headersRecord: Record<string, string>) {
       return {
         headers: {
@@ -177,7 +191,7 @@ describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Cas
       }
     }
 
-    it('AC-WP1-04: extrai contexto completo para gestor e profissional', () => {
+    it('AC-WP1-04 & AC-REM1A-02: extrai contexto completo para gestor e profissional e valida requireSelfOrGestor', () => {
       const gestorCtx = extractTenantContext(
         makeReq({
           'x-salon-id': 'salon-1',
@@ -201,16 +215,43 @@ describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Cas
         }),
       )
       expect(profCtx.profissionalId).toBe('prof-99')
+
+      expect(requireSelfOrGestor(gestorCtx, 'prof-qualquer')).toEqual(gestorCtx)
+      expect(requireSelfOrGestor(profCtx, 'prof-99')).toEqual(profCtx)
+      expect(() => requireSelfOrGestor(profCtx, 'prof-outro')).toThrow(ForbiddenError)
     })
 
-    it('EC-WP1-05: bloqueia headers ausentes (401), profissional sem profissionalId (403) e violação de papel em requireRole (403)', () => {
+    it('EC-WP1-05 & AC-REM1A-02: bloqueia headers ausentes (401), userId=convite (401), profissional sem profissionalId (403) e gestor com profissionalId (403)', () => {
       expect(() => extractTenantContext(makeReq({}))).toThrow(UnauthorizedError)
+
+      expect(() =>
+        extractTenantContext(
+          makeReq({
+            'x-salon-id': 'salon-1',
+            'x-user-id': 'convite',
+            'x-user-role': 'profissional',
+            'x-profissional-id': 'prof-99',
+          }),
+        ),
+      ).toThrow(UnauthorizedError)
+
       expect(() =>
         extractTenantContext(
           makeReq({
             'x-salon-id': 'salon-1',
             'x-user-id': 'user-2',
             'x-user-role': 'profissional',
+          }),
+        ),
+      ).toThrow(ForbiddenError)
+
+      expect(() =>
+        extractTenantContext(
+          makeReq({
+            'x-salon-id': 'salon-1',
+            'x-user-id': 'user-1',
+            'x-user-role': 'gestor',
+            'x-profissional-id': 'prof-99',
           }),
         ),
       ).toThrow(ForbiddenError)
@@ -264,3 +305,4 @@ describe('WP-001 — Fundação Técnica src/shared/ (Critérios de Aceite & Cas
     })
   })
 })
+

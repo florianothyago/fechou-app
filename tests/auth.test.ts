@@ -9,7 +9,9 @@ import { describe, it, expect } from 'vitest'
 import { SignJWT } from 'jose'
 import {
   signToken,
+  signInviteToken,
   verifyToken,
+  verifyInviteToken,
   hashPassword,
   verifyPassword,
   getSalonId,
@@ -135,6 +137,63 @@ describe('signToken / verifyToken', () => {
 
     expect(await verifyToken(inconsistent)).toBeNull()
     expect(await verifyToken(missingSalon)).toBeNull()
+  })
+
+  it('AC-P0-01..04 & EC-P0-01: isola tokens de convite (novos e legados) da autenticacao de sessao', async () => {
+    // signToken proibe userId === 'convite'
+    await expect(
+      signToken({
+        userId: 'convite',
+        salonId: 'salon-1',
+        email: 'bia@salao.com',
+        role: 'profissional',
+        profissionalId: 'prof-1',
+      })
+    ).rejects.toThrow('signInviteToken')
+
+    // Emite convite novo com purpose: 'invite'
+    const inviteToken = await signInviteToken({
+      salonId: 'salon-1',
+      email: 'bia@salao.com',
+      profissionalId: 'prof-1',
+    })
+
+    // AC-P0-02: verifyToken rejeita token de convite novo
+    expect(await verifyToken(inviteToken)).toBeNull()
+
+    // AC-P0-04: verifyInviteToken aceita token de convite novo
+    expect(await verifyInviteToken(inviteToken)).toEqual({
+      salonId: 'salon-1',
+      email: 'bia@salao.com',
+      profissionalId: 'prof-1',
+    })
+
+    // AC-P0-03: Token de convite legado ja emitido (userId='convite', sem purpose) e rejeitado como sessao
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fechou-development-only-secret')
+    const legacyInviteToken = await new SignJWT({
+      userId: 'convite',
+      salonId: 'salon-1',
+      email: 'bia@salao.com',
+      role: 'profissional',
+      profissionalId: 'prof-1',
+    }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('7d').sign(secret)
+
+    expect(await verifyToken(legacyInviteToken)).toBeNull()
+    expect(await verifyInviteToken(legacyInviteToken)).toEqual({
+      salonId: 'salon-1',
+      email: 'bia@salao.com',
+      profissionalId: 'prof-1',
+    })
+
+    // EC-P0-01: Token de sessao real e rejeitado por verifyInviteToken
+    const realSessionToken = await signToken({
+      userId: 'user-prof-1',
+      salonId: 'salon-1',
+      email: 'bia@salao.com',
+      role: 'profissional',
+      profissionalId: 'prof-1',
+    })
+    expect(await verifyInviteToken(realSessionToken)).toBeNull()
   })
 
   it('decodifica campo vazio como string vazia (fallback)', async () => {

@@ -17,7 +17,12 @@ vi.mock('@/lib/db', () => ({
 function request(path: string) {
   return new Request(`http://localhost:3000${path}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-salon-id': 'salon-1',
+      'x-user-id': 'user-gestor-1',
+      'x-user-role': 'gestor',
+    },
     body: JSON.stringify({ agendamentoId: 'ag-1' }),
   })
 }

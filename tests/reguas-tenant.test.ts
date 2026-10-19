@@ -25,7 +25,11 @@ vi.mock('@/lib/db', () => ({
 
 function putRequest(tipo: 'servico' | 'adicional', withSalon = true) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (withSalon) headers['x-salon-id'] = 'salon-1'
+  if (withSalon) {
+    headers['x-salon-id'] = 'salon-1'
+    headers['x-user-id'] = 'user-gestor-1'
+    headers['x-user-role'] = 'gestor'
+  }
 
   return new Request('http://localhost:3000/api/reguas', {
     method: 'PUT',
@@ -36,7 +40,11 @@ function putRequest(tipo: 'servico' | 'adicional', withSalon = true) {
 
 function deleteRequest(tipo: 'servico' | 'adicional', withSalon = true) {
   const headers: Record<string, string> = {}
-  if (withSalon) headers['x-salon-id'] = 'salon-1'
+  if (withSalon) {
+    headers['x-salon-id'] = 'salon-1'
+    headers['x-user-id'] = 'user-gestor-1'
+    headers['x-user-role'] = 'gestor'
+  }
 
   return new Request(
     `http://localhost:3000/api/reguas?id=regua-${tipo}&tipo=${tipo}`,

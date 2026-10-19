@@ -60,9 +60,12 @@ const agendamentoExistente = {
 }
 
 function makePostRequest(url: string, body: Record<string, unknown>, headers: Record<string, string> = {}) {
+  const authHeaders: Record<string, string> = headers['x-salon-id']
+    ? { 'x-user-id': 'user-gestor-1', 'x-user-role': 'gestor', ...headers }
+    : headers
   return new Request(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(body),
   })
 }

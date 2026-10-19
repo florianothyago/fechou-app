@@ -30,6 +30,8 @@ function makeRequest(body: Record<string, unknown>) {
     headers: {
       'Content-Type': 'application/json',
       'x-salon-id': 'salon-a',
+      'x-user-id': 'user-gestor-1',
+      'x-user-role': 'gestor',
     },
     body: JSON.stringify(body),
   })
