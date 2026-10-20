@@ -24,6 +24,11 @@
     "test:arch": "vitest run src/__tests__/architecture/dec-024-architecture.test.ts",
     "test:integration": "node scripts/local-postgres.mjs test",
     "test:integration:ci": "node scripts/local-postgres.mjs test-ci",
+    "test:e2e": "node scripts/e2e-postgres.mjs test",
+    "test:e2e:ui": "node scripts/e2e-postgres.mjs ui",
+    "db:e2e:up": "node scripts/e2e-postgres.mjs up",
+    "db:e2e:verify": "node scripts/e2e-postgres.mjs verify",
+    "db:e2e:migrate": "node scripts/e2e-postgres.mjs migrate",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },
@@ -101,6 +106,8 @@
     "zustand": "^5.0.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

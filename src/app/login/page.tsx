@@ -21,6 +21,14 @@ export default function LoginPage() {
   const [regSalao, setRegSalao] = useState('')
   const [regSlug, setRegSlug] = useState('')
 
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, nextTab: 'login' | 'register') => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const destination = event.key === 'Home' ? 'login' : event.key === 'End' ? 'register' : nextTab
+    setTab(destination)
+    document.getElementById(destination === 'login' ? 'tab-login' : 'tab-register')?.focus()
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setErro('')
@@ -92,25 +100,39 @@ export default function LoginPage() {
           <Scissors className="h-8 w-8 text-white" />
         </div>
         <h1 className="text-2xl font-bold text-gray-900">Fechou</h1>
-        <p className="text-sm text-gray-400 mt-1">Gestao de salao de beleza</p>
+        <p className="text-sm text-gray-600 mt-1">Gestao de salao de beleza</p>
       </div>
 
       {/* Card */}
       <div className="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
         {/* Tabs */}
-        <div className="flex">
+        <div className="flex" role="tablist" aria-label="Acesso à conta">
           <button
+            id="tab-login"
+            type="button"
+            role="tab"
+            aria-selected={tab === 'login'}
+            aria-controls="panel-login"
+            tabIndex={tab === 'login' ? 0 : -1}
+            onKeyDown={event => handleTabKeyDown(event, 'register')}
             onClick={() => { setTab('login'); setErro(''); setSucesso('') }}
             className={`flex-1 py-3.5 text-sm font-semibold transition-all ${
-              tab === 'login' ? 'text-[#F28482] border-b-2 border-[#F28482]' : 'text-gray-400 hover:text-gray-600'
+              tab === 'login' ? 'text-[#944b59] border-b-2 border-[#F28482]' : 'text-gray-600 hover:text-gray-700'
             }`}
           >
             Entrar
           </button>
           <button
+            id="tab-register"
+            type="button"
+            role="tab"
+            aria-selected={tab === 'register'}
+            aria-controls="panel-register"
+            tabIndex={tab === 'register' ? 0 : -1}
+            onKeyDown={event => handleTabKeyDown(event, 'login')}
             onClick={() => { setTab('register'); setErro(''); setSucesso('') }}
             className={`flex-1 py-3.5 text-sm font-semibold transition-all ${
-              tab === 'register' ? 'text-[#F28482] border-b-2 border-[#F28482]' : 'text-gray-400 hover:text-gray-600'
+              tab === 'register' ? 'text-[#944b59] border-b-2 border-[#F28482]' : 'text-gray-600 hover:text-gray-700'
             }`}
           >
             Criar Conta
@@ -120,40 +142,46 @@ export default function LoginPage() {
         {/* Forms */}
         <div className="p-5">
           {erro && (
-            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm">
+            <div id="auth-error" role="alert" aria-live="assertive" className="mb-4 p-3 rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm">
               {erro}
             </div>
           )}
 
           {sucesso && (
-            <div className="mb-4 p-3 rounded-xl bg-green-50 border border-green-100 text-green-700 text-sm flex items-center gap-2">
+            <div role="status" aria-live="polite" className="mb-4 p-3 rounded-xl bg-green-50 border border-green-100 text-green-700 text-sm flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-green-500" />
               {sucesso}
             </div>
           )}
 
-          {tab === 'login' ? (
+          <section id="panel-login" role="tabpanel" aria-labelledby="tab-login" tabIndex={0} hidden={tab !== 'login'}>
             <form onSubmit={handleLogin} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Email</label>
+                <label htmlFor="login-email" className="text-xs font-semibold text-gray-500 mb-1.5 block">Email</label>
                 <input
+                  id="login-email"
                   type="email"
                   value={loginEmail}
                   onChange={e => { setLoginEmail(e.target.value); setErro('') }}
                   placeholder="seu@email.com"
                   className={inputClass}
                   autoComplete="email"
+                  aria-invalid={erro ? true : undefined}
+                  aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Senha</label>
+                <label htmlFor="login-password" className="text-xs font-semibold text-gray-500 mb-1.5 block">Senha</label>
                 <input
+                  id="login-password"
                   type="password"
                   value={loginSenha}
                   onChange={e => { setLoginSenha(e.target.value); setErro('') }}
                   placeholder="Sua senha"
                   className={inputClass}
                   autoComplete="current-password"
+                  aria-invalid={erro ? true : undefined}
+                  aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
               <button
@@ -164,63 +192,79 @@ export default function LoginPage() {
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Entrar'}
               </button>
             </form>
-          ) : (
+          </section>
+          <section id="panel-register" role="tabpanel" aria-labelledby="tab-register" tabIndex={0} hidden={tab !== 'register'}>
             <form onSubmit={handleRegister} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Seu Nome</label>
+                <label htmlFor="register-name" className="text-xs font-semibold text-gray-500 mb-1.5 block">Seu Nome</label>
                 <input
+                  id="register-name"
                   type="text"
                   value={regNome}
                   onChange={e => { setRegNome(e.target.value); setErro('') }}
                   placeholder="Maria Silva"
                   className={inputClass}
+                  aria-invalid={erro ? true : undefined}
+                  aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Email</label>
+                <label htmlFor="register-email" className="text-xs font-semibold text-gray-500 mb-1.5 block">Email</label>
                 <input
+                  id="register-email"
                   type="email"
                   value={regEmail}
                   onChange={e => { setRegEmail(e.target.value); setErro('') }}
                   placeholder="seu@email.com"
                   className={inputClass}
                   autoComplete="email"
+                  aria-invalid={erro ? true : undefined}
+                  aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Senha</label>
+                <label htmlFor="register-password" className="text-xs font-semibold text-gray-500 mb-1.5 block">Senha</label>
                 <input
+                  id="register-password"
                   type="password"
                   value={regSenha}
                   onChange={e => { setRegSenha(e.target.value); setErro('') }}
                   placeholder="Minimo 6 caracteres"
                   className={inputClass}
                   autoComplete="new-password"
+                  aria-invalid={erro ? true : undefined}
+                  aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
               <div className="pt-1 border-t border-gray-100">
-                <p className="text-xs text-gray-400 mb-2">Dados do salao</p>
+              <p className="text-xs text-gray-600 mb-2">Dados do salao</p>
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Nome do Salao</label>
+                <label htmlFor="register-salon" className="text-xs font-semibold text-gray-500 mb-1.5 block">Nome do Salao</label>
                 <input
+                  id="register-salon"
                   type="text"
                   value={regSalao}
                   onChange={e => { setRegSalao(e.target.value); setRegSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')) }}
                   placeholder="Studio da Ana"
                   className={inputClass}
+                  aria-invalid={erro ? true : undefined}
+                  aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Link do Salao</label>
+                <label htmlFor="register-slug" className="text-xs font-semibold text-gray-500 mb-1.5 block">Link do Salao</label>
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-400 shrink-0">fechou.app/</span>
+                  <span className="text-xs text-gray-600 shrink-0">fechou.app/</span>
                   <input
+                    id="register-slug"
                     type="text"
                     value={regSlug}
                     onChange={e => setRegSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''))}
                     placeholder="studio-da-ana"
                     className={inputClass}
+                    aria-invalid={erro ? true : undefined}
+                    aria-describedby={erro ? 'auth-error' : undefined}
                   />
                 </div>
               </div>
@@ -232,11 +276,11 @@ export default function LoginPage() {
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Criar minha conta'}
               </button>
             </form>
-          )}
+          </section>
         </div>
       </div>
 
-      <p className="text-xs text-gray-300 mt-8">Fechou v1.0 MVP</p>
+      <p className="text-xs text-gray-600 mt-8">Fechou v1.0 MVP</p>
     </div>
   )
 }
