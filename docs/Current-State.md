@@ -19,7 +19,7 @@ source_of_truth: codebase
 - 51 Route Handlers físicos. O baseline inicial continua documentado como 38; novas rotas de finanças, identidade, agenda pública e CRM foram adicionadas durante as waves.
 - `REM-001E` persiste operação/recibo/evento atomicamente e valida JSON monetário em PostgreSQL. Os fluxos públicos identificam ator por cookie/capability assinado separado de sessão e revalidam a autorização no replay.
 - Financeiro, agenda, identidade/catálogo, retenção e comunicação têm testes PostgreSQL dedicados. A Outbox genérica mantém fatos; `MensagemDisparo` pertence ao consumidor.
-- Gates locais finais: 360 testes PASS/0 SKIP, 61 testes de integração PostgreSQL, 13 testes arquiteturais, TypeScript, lint, build e diff-check PASS. Nenhum staging, Supabase remoto, deploy ou mensagem real foi usado.
+- Gates locais finais: 362 testes PASS/0 SKIP, 61 testes de integração PostgreSQL, 13 testes arquiteturais, TypeScript, lint, build, worker-check e diff-check PASS. Nenhum staging, Supabase remoto, deploy ou mensagem real foi usado.
 - PostgreSQL desta execução: instância descartável privada do worktree em 127.0.0.1:55434; não confundir com as portas 55432/55433 das outras sessões.
 - Limite operacional: endpoints de worker/lembretes exigem `gestor` e são manuais nesta entrega; nenhum scheduler/deploy foi configurado. Entrega webhook externa fica desligada por padrão.
 
