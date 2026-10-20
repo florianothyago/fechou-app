@@ -10,7 +10,30 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 1. Ação imediata — autorização de implementação vigente
+## 0. Cursor da consolidação — 2026-10-20
+
+Thyago autorizou **commitar todas as alterações versionáveis e integrar localmente na `main`**, antes de definir o resultado esperado e executar as quatro etapas de conclusão. Esta autorização substitui as proibições históricas de commit/merge abaixo apenas para esta consolidação. Não inclui push, deploy, banco remoto ou envio real. A implementação ampla seguinte depende primeiro da conversa solicitada sobre resultado esperado; D-01..D-04 não foram decididas pelo merge.
+
+- Base das waves: `ab3fd16`. Harness/autenticação: `0d2d214`. Snapshot original de 17 arquivos: commit de preservação `4c73c3f`, branch `codex/rem-001e-contract`. Conteúdo original continua recuperável nesse commit; após a integração o caminho `Fechou/app` passa a conter a versão nova, por autorização atual.
+- Checkout principal após o merge: `Fechou/app` na `main`; `Fechou/docs`/`scripts` apontam para esse checkout. Worktrees auxiliares e seus segredos locais permanecem preservados. Confirme branch/SHA/status antes de editar; alterações futuras exigem branch própria.
+- Código e specs recentes foram preparados na branch `codex/fechou-time-e2e-spec-20261020`. A integração principal deve reunir seu histórico e o checkpoint original sem substituir o código evoluído por arquivos antigos. Consulte `git log --graph` para o SHA efetivo do merge.
+
+| Frente | Estado factual |
+| --- | --- |
+| WP-001..006 / REM-001E | Implementação estrutural entregue; critérios históricos registrados; não equivale a Clean Architecture aprofundada sem dívida |
+| IMP-10 | Harness exclusivo e quatro E2E entregues; matriz completa e CI E2E ainda pendentes |
+| IMP-11 | Acessibilidade localizada na autenticação entregue; demais jornadas/UI profissional pendentes |
+| IMP-01..09 e IMP-12 | Specs disponíveis; correções e critérios completos ainda não implementados/aceitos |
+| Acabamento arquitetural | Ports tipados, retirada de regras de infraestrutura e separação de UI ainda necessários nas partes afetadas |
+| Produto final / release | Resultado esperado ainda será definido com Thyago; sem deploy/Supabase remoto/mensagens reais |
+
+**Validação da consolidação:** arquitetura 13 PASS; suíte completa 362 PASS/0 SKIP, incluindo 61 PostgreSQL; quatro Playwright E2E PASS; TypeScript, lint, build, worker-check e diff-check PASS. Banco E2E 55435 verificado, 11 migrations existentes sem pendência; suíte e navegador executados sequencialmente. Gateway desligado. Essa evidência não conclui as demais jornadas nem comprova produção. Os alertas de dependências registrados em #015 continuam pendentes de estabilização; o merge local não os corrige.
+
+**Próxima ação:** perguntar ao Thyago quem usará o app, quais jornadas precisam estar completas, qual padrão de UI/usabilidade espera e em qual ambiente considera o trabalho finalizado. Converter a resposta em aceite e conduzir quatro frentes: (1) consolidar versão e contexto, (2) fechar confiabilidade e arquitetura, (3) evoluir UI por jornada, (4) concluir validação e preparar integração/publicação quando autorizada. Não iniciar mais uma onda genérica nem tratar todas as specs como aprovadas por esta integração.
+
+> As seções seguintes preservam a cronologia anterior; autorizações, caminhos e status antigos não sobrepõem este cursor. Os 17 hashes originais passam a ser conferidos contra `git show 4c73c3f:<arquivo>`, não contra o checkout principal atualizado.
+
+## 1. Histórico da autorização das waves
 
 Thyago autorizou implementar a REM-001E revisada e, após seu aceite real em PostgreSQL, avançar sequencialmente WP-002..WP-006. Esta autorização substitui as suspensões anteriores desses pacotes, preservadas abaixo como histórico. Não inclui REM-001D, decisões novas de produto, Supabase remoto, deploy, mensagens reais, merge ou push.
 
@@ -19,6 +42,22 @@ Trabalho exclusivo em `codex/fechou-waves-20261019`, worktree `Fechou/worktrees/
 Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`, porta 55434, banco/usuário `fechou_waves`, volume próprio. Flowt 55432 e outra sessão Fechou 55433 preservados. Validação de configuração, container e identidade SQL continua obrigatória.
 
 ## 1.1. Cursor de execução na worktree exclusiva
+
+**Cursor documental pós-auditoria (2026-10-20):** o [plano de implementação](PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) reúne IMP-01..12, cobrindo os nove achados, hipóteses de autorização/comunicação e lacunas de E2E/operação. Specs escritas a pedido do Thyago; nenhuma correção aplicada, nenhum novo AC aceito. D-01 (fusos) e D-02 (conferência de caixa) aguardam resposta; D-03/D-04 afetam somente suas partes dependentes. Trabalho segue na branch documental `codex/fechou-time-e2e-spec-20261020`; não executar automaticamente o plano como extensão da autorização histórica das waves. A spec temporal anterior permanece vinculada, T-01..10/E2E-01..12 preservados.
+
+**Revisão posterior (2026-10-20):** a implementação das waves permanece na base `ab3fd16`. Foi identificado defeito de comparação entre horário civil da agenda e instante real na comunicação; falta suíte E2E de navegador. A [spec de correção e E2E](SPEC-CIVIL-TIME-E2E.md) está em proposta na branch `codex/fechou-time-e2e-spec-20261020`, worktree `Fechou/worktrees/review-time-e2e-20261020`. Ela não implementa a correção nem aprova política de fusos. Resolver essas pendências antes de recomendar merge; os aceites históricos abaixo não comprovam E2E.
+
+### Atualização de execução — IMP-10 e IMP-11 (2026-10-20)
+
+O Thyago autorizou a fundação E2E e componentes de acessibilidade necessários às jornadas de autenticação, em `codex/fechou-time-e2e-spec-20261020`, a partir de `ab3fd16`. [Relatório de execução](IMP-10-11-EXECUCAO-2026-10-20.md). Nenhuma outra wave foi autorizada por esta decisão.
+
+- Harness Playwright Test 1.64.1 + Chromium, build standalone em `127.0.0.1:3101`; PostgreSQL E2E exclusivo em `127.0.0.1:55435`, projeto `fechou-e2e-20261020`, banco `fechou_e2e`, volume `fechou_e2e_20261020_data`, PostgreSQL 16.15, container `82b4c29b7f62`. Guardas confirmam URL, labels, porta, saúde e identidade SQL antes de migrations/fixtures.
+- Aplicadas as 11 migrations existentes somente nesse banco após validação. A verificação de migrations indicou nenhuma pendente. 55432/55433/55434 e preview 3100 não foram reutilizados; a instância E2E permanece disponível e não foi removida.
+- Primeiros testes: cadastro e login de gestora via UI, logout pela UI e rejeição de credencial; tenant A/B com listas e históricos isolados; profissional do tenant B autenticado pela UI e bloqueado na API de gestor. Teste de viewport 360px, navegação por teclado e axe nos formulários/feedback de autenticação.
+- IMP-11 corrigiu associação programática de labels, tabs/teclado, status de sucesso/erro e contraste local na tela de autenticação; identidade visual foi mantida.
+- Resultado final: Playwright 4/4 PASS; arquitetura 13 PASS; Vitest sem env de DB/JWT 301 PASS e 61 SKIP (integração não executada nesse gate); TypeScript, lint, build e diff-check PASS. Detalhes de falhas iniciais, resultados e limitações no relatório.
+- D-01..D-04 seguem abertas. Nenhum horário, regra de caixa, recuperação real de senha ou política pública dependente delas foi implementada. Próximo pacote sugerido: IMP-02 / E2E-06, que depende da base REM-001E e não de D-01..D-04.
+- `npm audit --omit=dev` reportou 10 vulnerabilidades no conjunto de produção, incluindo Next.js 16.3.0 classificado como crítico pelo npm; correção disponível indicada. Nenhuma atualização de runtime foi feita nesta tarefa. Revisar e atualizar Next/dependências antes de qualquer integração/publicação.
 
 **REM-001E e WP-002..WP-006: ACEITAS na branch isolada; WP-001/fundação também conferida.** Critérios e evidências atuais estão em [WORK-PACKAGES.md](WORK-PACKAGES.md), [HANDOFF.md](HANDOFF.md) e na seção final deste estado. O baseline/planejamento obsoleto e os impedimentos pré-wave foram preservados e reconciliados em [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md).
 

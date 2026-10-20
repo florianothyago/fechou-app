@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, work-packages, waves, autonomous-loop, acceptance-criteria, edge-cases, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-20
 status: vigente
 ---
 
@@ -15,6 +15,8 @@ status: vigente
 > **Registro da revisão documental REM-001E (2026-10-19; autorização posterior substitui a suspensão):** JSON monetário em centavos BRL sem conversão acidental (E-13), preservando colunas existentes; recibo obrigatório em todo sucesso, inclusive sem mudança (E-14). E-08F conclui a parcela multi-tenant da fundação; E-08P/E-09 e testes de rotas reais ficam WP-002/WP-003, incluindo definição de ator e autorização de replay público. O aceite completo da fundação está na seção 4 do contrato. PostgreSQL descartável era preparado em outra conversa; disponibilidade precisava ser validada antes da escrita. Mocks/SKIP não comprovam atomicidade, concorrência ou constraints. DA-01.A preservada; worker/integrações externas permanecem WP-006. A suspensão de implementação desta revisão foi substituída pela autorização subsequente descrita acima.
 
 ---
+
+> **Atualização pós-auditoria (2026-10-20):** IMP-01..12 continuam regidos pelo [plano pós-auditoria](PLANO-IMPLEMENTACAO-POS-AUDITORIA.md), sem aceites inferidos dos PASS das waves. IMP-10 e a fatia de autenticação de IMP-11 iniciaram com autorização explícita; estado, evidências e critérios parciais estão no [relatório de execução](IMP-10-11-EXECUCAO-2026-10-20.md). Os aceites integrais AC-10.1..10.4 e AC-11.1..11.4 permanecem pendentes: só quatro testes E2E foram implementados; E2E-02..12, job CI E2E, concorrência/replay PostgreSQL da matriz, inspeção manual completa e teste moderado ainda faltam. D-01..D-04 não foram decididas.
 
 ## 1. Algoritmo do Loop Autônomo (Como Executar Todas as Waves de Ponta a Ponta)
 

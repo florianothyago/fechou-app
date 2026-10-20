@@ -45,6 +45,47 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#016` — Consolidação autorizada da versão de trabalho
+
+- **Pedido atual:** commitar todo trabalho versionável, integrar na `main` e só então perguntar qual resultado esperado deve orientar os quatro passos até finalizar. Autorizações históricas de não-merge são substituídas para esta consolidação local; push/deploy/remoto/envio real não foram autorizados.
+- **Preservação:** 17 arquivos originais foram conferidos contra SNAPSHOT e commitados em `4c73c3f` na branch `codex/rem-001e-contract`. O commit `e310faf` já havia capturado esse trabalho antes das waves; manter sua evolução na consolidação. Original recuperável pelo commit, sem copiar segredos. Branch/worktree de análise e waves preservadas.
+- **Última implementação:** `0d2d214`, harness E2E + acessibilidade da autenticação. As specs/relatórios e esta reconciliação documental são commitados separadamente antes da integração. O checkout principal `Fechou/app` passa a usar `main` após merge; confirmar SHA no Git.
+- **Gates reexecutados:** 362 testes PASS, sem SKIP (incluindo os 61 PostgreSQL), quatro Playwright PASS; arquitetura 13 PASS; TypeScript/lint/build/worker-check PASS. Testes na worktree recente com PostgreSQL E2E 55435 verificado e gateway desligado; nenhum teste no Supabase. Logs locais em `/tmp/fechou-consolidation-*.log`, sem segredos no Git.
+- **Contexto corrigido:** README, banco local, Testing, Current-State, Architecture, INDEX, STATE e plano agora distinguem módulos existentes, dívida arquitetural, harness parcial e melhorias pendentes. Integração usa 55434, E2E 55435; a configuração privada antiga 55433 não é transportada/adaptada automaticamente pelo merge.
+- **Limite:** merge reúne o que existe; não fecha IMP-01..12, não decide D-01..D-04, não corrige alertas de dependência nem transforma quatro E2E em cobertura completa.
+- **Continuidade:** perguntar resultado esperado antes da implementação ampla. Organizar acabamento arquitetural e UI dentro dos pacotes/jornadas existentes. Próxima mudança em branch própria, nunca commit direto na main.
+
+### Handoff `#015` — Harness E2E e autenticação acessível iniciados
+
+- **Base e branch:** worktree `Fechou/worktrees/review-time-e2e-20261020`, branch `codex/fechou-time-e2e-spec-20261020`, base `ab3fd169f994e9b8fdcf36e4998b9279dbd7792f`. Alterações documentais preexistentes preservadas; checkout original e worktree das waves não alterados. Sem commit/push/merge/deploy.
+- **Autorização:** IMP-10 e componentes essenciais de IMP-11; Playwright Test + Chromium, banco E2E exclusivo, login pela UI, fixtures locais, dois tenants e papéis distintos. D-01..D-04 permanecem abertas. Nenhuma nova autorização de pacote inferida.
+- **Ambiente próprio:** projeto Compose `fechou-e2e-20261020`; porta `55435`; database/user `fechou_e2e`; volume `fechou_e2e_20261020_data`; PostgreSQL 16.15; container `82b4c29b7f62`; cluster verificado pela identidade SQL. 11 migrations aplicadas nesse destino. Flowt/55432, Fechou/55433, waves/55434 e preview 3100 preservados. Container E2E fica ativo; servidor de teste 3101 é gerenciado pelo Playwright e encerra ao terminar.
+- **Implementado:** `compose.e2e.yaml`, `scripts/e2e-postgres.mjs`, `playwright.config.ts`, `tests/e2e/auth-tenant.spec.ts`, `tests/setup-env.ts`, dependências de desenvolvimento Playwright/Axe, scripts e artefatos ignorados. Login/cadastro recebeu labels associados, tabs com teclado, feedback anunciado e correção pontual de contraste, sem redesign. Fixtures são únicas por `runId`; remoção apaga somente salões E2E daquele run. Dados de tentativas anteriores permanecem no banco exclusivo; nenhum cleanup global foi executado.
+- **Resultado:** `npm run test:e2e` — 4 PASS; suíte Vitest sem DB/JWT externo — 301 PASS, 61 SKIP de integração; arquitetura 13 PASS; TypeScript, lint, build via harness e diff-check PASS. Falhas iniciais de assertions foram corrigidas; axe identificou contrastes insuficientes (inclusive feedback de erro 4.36:1), que foram ajustados e passaram na execução final. Sem falhas E2E pendentes.
+- **Dependências abertas:** npm informou 21 vulnerabilidades no conjunto completo; `npm audit --omit=dev` retornou 10 vulnerabilidades de produção, incluindo Next 16.3.0 como crítica (há correção indicada). Não atualizamos runtime fora do escopo. Revisar antes de integrar/publicar. Build também mantém aviso de depreciação `middleware` → `proxy`.
+- **Próximo:** IMP-02 / E2E-06 (replay idempotente, B→B/B→C, concorrência e recibos) é independente das decisões D-01..D-04. Não avançar IMP-01 dependente de fuso nem outros pacotes sem observar o plano/autorizações.
+
+Comandos desta entrega, contagens, limitações e proveniência detalhadas em [IMP-10/11 — execução de 2026-10-20](IMP-10-11-EXECUCAO-2026-10-20.md).
+
+### Handoff `#014` — Plano e 12 specs pós-auditoria
+
+- Pedido: definir todas as specs para implementar os ajustes da auditoria geral. Entrega: [plano mestre](PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) e `specs/01..12`, com evidência/risco/alternativas, contratos, dependências, AC, testes, fronteiras e reversão. A spec temporal anterior continua referenciada, sem renumerar T/E2E.
+- Base `ab3fd16`; branch documental existente preservada e expandida. Nenhum runtime/migration/serviço externo modificado; sem commit/push/merge/deploy.
+- D-01/D-02 foram perguntadas na conversa e seguem pendentes enquanto não houver resposta explícita. BR-FIN-009 já distingue caixa e competência; não reabrir essa regra. Escolha de entrega de recuperação de senha e eventual antecedência pública afetam só partes D-03/D-04.
+- Código e contratos do legado monetário mantidos: HTTP atual em reais, JSON durável em centavos, colunas pelo adaptador existente. Conferência expandida precisa desenho aditivo; não reconstruir forma de pagamento/fuso inexistentes por suposição.
+- Verificação: arquitetura 13 PASS; Node/jsdom 301 PASS com JWT exclusivo de teste; TypeScript PASS na base executável comum. PostgreSQL/E2E não reexecutados nesta elaboração documental. Checagem de links/IDs/diff concluída; nenhuma spec nova implementada ou aceita.
+- Próxima ação: resolver somente decisões necessárias ao pacote escolhido, depois seguir ordem e prompt do plano quando houver autorização de implementação. Preservar arquivos pré-existentes e os 17 arquivos da origem.
+
+### Handoff `#013` — Spec temporal e E2E em revisão
+
+- Base `ab3fd16`, branch documental `codex/fechou-time-e2e-spec-20261020`, worktree `Fechou/worktrees/review-time-e2e-20261020`; origem e branch entregue preservadas.
+- Pedido atual: preparar spec, visualizar versão local e esclarecer evidência E2E. Contrato e prompt em [SPEC-CIVIL-TIME-E2E.md](SPEC-CIVIL-TIME-E2E.md). Nenhuma correção de runtime ou migration executada nesta revisão.
+- Defeito: agenda armazena componentes civis UTC; comunicação compara com instante real. Reprodução 09:00 São Paulo/12:00Z contra reserva civil 10:00 é bloqueada indevidamente. A spec exige regressões e preserva os instantes técnicos da Outbox.
+- E2E da entrega anterior: não foi encontrada suíte de navegador; #012 descreve somente smoke com sessão sintética, sem submissões. A nova matriz E2E-01..12 ainda é trabalho a implementar.
+- Validação desta revisão: arquitetura 13 PASS e TypeScript PASS. Suíte inicial 361 PASS/1 timeout de senha; isolado 24 PASS e repetição completa 362 PASS/0 SKIP, sem alterar código/timeouts. Cadastro/login gestor pela UI e persistência SQL confirmados no banco local; demais jornadas E2E pendentes. Detalhes e limites na seção 8 da spec.
+- Preview local da base iniciado em `http://127.0.0.1:3100`, banco descartável waves 55434 verificado pelo runner, envio externo desligado e worker recorrente não iniciado. Porta e processo precisam ser rechecados ao retomar.
+- Próximo agente: seguir o prompt da spec, resolver a proposta de fuso/default antes da mudança de schema, implementar regressões/correção e depois harness E2E com banco exclusivo. Não fazer merge/push/deploy ou tocar remoto.
+
 ### Handoff `#012` — Waves REM-001E e WP-002..WP-006 aceitas na branch isolada
 
 - **Branch/worktree:** `codex/fechou-waves-20261019`, `Fechou/worktrees/waves-20261019`; checkout de origem preservado. Commits pequenos de código, UI e documentação ficam no histórico local desta branch. Sem merge/push.

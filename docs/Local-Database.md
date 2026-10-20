@@ -1,6 +1,6 @@
 ---
 title: Fechou - PostgreSQL local de integracao
-updated: 2026-10-19
+updated: 2026-10-20
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -13,10 +13,10 @@ project: Fechou
 ## Topologia
 
 - Supabase continua como provedor remoto de PostgreSQL; autenticação continua própria (bcrypt/JWT/cookie). A preparação local não muda essa decisão.
-- Compose project: `fechou-integration`; serviço: `postgres`; banco/usuário: `fechou_test`; schema: `public`.
-- Acesso: `127.0.0.1:55433`; imagem PostgreSQL 16, alinhada ao major do CI.
-- Container: `fechou-integration-postgres-1`; volume exclusivo: `fechou-integration_test_data`.
-- O Flowt usa outro container em `127.0.0.1:55432`. Não usar sua instância nos testes do Fechou.
+- Compose project: `fechou-waves-20261019`; serviço: `postgres`; banco/usuário: `fechou_waves`; schema: `public`.
+- Acesso: `127.0.0.1:55434`; imagem PostgreSQL 16.15, alinhada ao major do CI.
+- Container: `fechou-waves-20261019-postgres-1`; volume exclusivo: `fechou-waves-20261019_test_data`.
+- O Flowt usa 55432 e o Fechou anterior usa 55433; ambos foram preservados. O E2E tem projeto `fechou-e2e-20261020`, banco `fechou_e2e` e porta 55435. Não reutilizar a instância de outra sessão.
 - O volume guarda somente dados locais descartáveis de teste. Ele persiste ao parar o serviço. Nenhuma limpeza automática de volume faz parte destes comandos.
 
 ## Comandos na raiz do repositório
@@ -45,10 +45,12 @@ Apesar do nome legado, `down` faz somente `compose stop`; não remove container 
 
 ## CI
 
-O job PostgreSQL do GitHub Actions usa seu próprio serviço descartável na porta 5432. Executa `npm run test:integration:ci`, que exige GitHub Actions, valida URLs/identidade PostgreSQL e não usa o container local. O comando local `test:integration` sempre exige a instância Fechou em 55433.
+O job PostgreSQL do GitHub Actions usa seu próprio serviço descartável na porta 5432. Executa `npm run test:integration:ci`, que exige GitHub Actions, valida URLs/identidade PostgreSQL e não usa o container local. O comando local `test:integration` exige a instância waves em 55434. O harness `test:e2e` usa exclusivamente 55435 e app 3101.
 
 ## Limites
 
-As cinco migrations existentes preparam a base atual. Nenhuma tabela da REM-001E é criada por essa preparação. Os três testes atuais cobrem persistência monetária, dados de agendamento e constraint de preço negativo; não comprovam atomicidade/concorrência da futura Outbox.
+A base atual tem 11 migrations e 61 testes PostgreSQL, incluindo Outbox, recibos, financeiro, agenda, identidade/catálogo, clientes e comunicação. Nesta consolidação os 362 testes completos passaram sem SKIP no banco E2E 55435, após verificação explícita de identidade; o runner de integração versionado continua apontando a 55434. Os quatro E2E de navegador passaram em 55435, sequencialmente à suíte. Isso não completa as demais jornadas nem valida produção.
 
-Em 2026-10-19, o MCP Supabase identificou o projeto Fechou como `INACTIVE`; uma consulta somente leitura terminou em timeout. O projeto remoto não foi reativado nem modificado. Isso não determina sozinho o motivo da indisponibilidade ou a integridade dos dados remotos.
+Arquivos `.env.integration.local`/`.env.e2e.local` são privados e próprios de cada worktree. O merge não os transporta. Se a configuração local antiga pertencer a 55433, a validação em 55434 deve falhar; não rodar `up` para tentar trocar credenciais de container existente. Preparar a configuração do destino correto em etapa explícita, sem publicar o segredo.
+
+Registro histórico da preparação inicial: em 2026-10-19, o MCP Supabase identificou o projeto Fechou como `INACTIVE`; uma consulta somente leitura terminou em timeout. O projeto remoto não foi reativado nem modificado. Esse registro não descreve o estado remoto atual; houve autorização posterior de reativação em outra etapa. Nenhum acesso/alteração remota faz parte desta consolidação.

@@ -11,7 +11,9 @@ source_of_truth: codebase
 
 # Estado factual do código
 
-> **Atualização de execução (2026-10-20):** Os parágrafos abaixo preservam o snapshot anterior à execução das waves. O estado atual na branch isolada contém todos os seis módulos, rotas migradas e `DomainEventOutbox`; REM-001E e WP-002..WP-006 passaram seus critérios de aceite. A trilha e os gates finais estão em [STATE.md](execution/STATE.md) e [HANDOFF.md](execution/HANDOFF.md). A branch não foi integrada nem enviada.
+> **Consolidação local (2026-10-20):** o usuário autorizou commit/merge do trabalho entregue. Código recente está no commit `0d2d214`; o snapshot original de 17 arquivos foi preservado em `4c73c3f`. A integração será identificada pelo histórico Git da `main`. O [cursor operacional](execution/STATE.md) separa entrega estrutural, melhorias pendentes e definição de resultado esperado; nenhuma publicação foi autorizada. A rechecagem passou com 362 testes/0 SKIP, quatro E2E, arquitetura 13, TypeScript, lint, build e worker-check.
+
+> **Atualização de execução (2026-10-20):** Os parágrafos abaixo preservam o snapshot anterior à execução das waves. O estado atual na branch isolada contém todos os seis módulos, rotas migradas e `DomainEventOutbox`; REM-001E e WP-002..WP-006 passaram seus critérios de aceite. A trilha e os gates finais estão em [STATE.md](execution/STATE.md) e [HANDOFF.md](execution/HANDOFF.md). Esse registro é anterior à autorização de integração local; não houve envio remoto/publicação nesta consolidação.
 
 ## Estado atual pós-waves
 

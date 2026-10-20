@@ -1,7 +1,7 @@
 ---
 tags: [fechou, testing, architecture-tests, fitness-functions, vitest, dec-024]
 created: 2026-07-21
-updated: 2026-10-19
+updated: 2026-10-20
 status: vigente
 ---
 
@@ -13,11 +13,15 @@ status: vigente
 
 ## 1. Comandos Oficiais de Verificação (Gates)
 
+Revisão atual (2026-10-20): a entrega das waves foi complementada pelo harness de `0d2d214`. `npm run test:e2e` existe e executa quatro casos iniciais de autenticação/isolamento/acessibilidade; as demais jornadas da [spec temporal e E2E](execution/SPEC-CIVIL-TIME-E2E.md) continuam pendentes. O smoke de #012 é histórico e não substitui essa suíte.
+
+Rechecagem para consolidação local: arquitetura 13 PASS; suíte completa 362 PASS/0 SKIP (61 PostgreSQL incluídos), executada sequencialmente antes do navegador no alvo E2E verificado `127.0.0.1:55435/fechou_e2e`; quatro E2E PASS; TypeScript, lint, build e worker-check PASS. O runner de integração versionado usa 55434; nesta execução a suíte foi iniciada com ambiente local explícito obtido da configuração E2E ignorada após a verificação de identidade. Não copiar URLs com senha para este documento. SHA de código testado equivalente a `0d2d214`; ajustes posteriores são documentais.
+
 | Comando | Escopo | Tempo Esperado | Quando Rodar |
 | :--- | :--- | :---: | :--- |
 | **`npm run test:arch`** | Executa `src/__tests__/architecture/dec-024-architecture.test.ts` (`ARCH-001` a `ARCH-006`) | $< 1\text{s}$ | Antes e depois de **toda** tarefa agêntica (`Boot` e `Shutdown`). |
 | **`npx vitest run`** | Executa as suítes unitárias, rotas e arquitetura; a integração em `tests/integration` usa `describe.skipIf` sem `RUN_POSTGRES_INTEGRATION=1`. | $\sim 3\text{s}$ | Ao concluir qualquer `Work Package`. |
-| **`npm run test:integration`** | Executa `tests/integration/postgres-persistence.test.ts` na instância local exclusiva `127.0.0.1:55433/fechou_test`, após validar destino e container. Cria e apaga fixtures; o CI usa `test:integration:ci`. Não cobre concorrência financeira completa. | $\sim 5\text{s}$ | Ao alterar transações `Serializable` ou repositórios Prisma (roda automaticamente no GitHub Actions CI). |
+| **`npm run test:integration`** | Executa os sete arquivos de integração (61 testes) na instância exclusiva `127.0.0.1:55434/fechou_waves`, após validar destino/container. Cria e apaga somente fixtures dos testes; CI usa `test:integration:ci`. Cobertura inclui persistência, Outbox, concorrência financeira/agenda, identidade, clientes e comunicação; não substitui E2E de todas as jornadas. | $\sim 5\text{s}$ | Ao alterar transações `Serializable` ou repositórios Prisma (roda automaticamente no GitHub Actions CI). |
 | **`npx tsc --noEmit`** | Typecheck estrito de todo o repositório. | $\sim 3\text{s}$ | Obrigatório antes de todo Handoff. |
 
 ---
@@ -64,3 +68,22 @@ Arquitetura: 12 PASS. Vitest: 355 PASS/3 SKIP (37 suítes PASS/1 SKIP). TypeScri
 ## PostgreSQL local disponível em 2026-10-19
 
 Preparação, comandos e identidade estão em [Local-Database.md](Local-Database.md). As cinco migrations existentes foram aplicadas na instância exclusiva; os três testes de persistência passaram sem SKIP. Isso não comprova os testes futuros da REM-001E nem valida o Supabase remoto.
+
+
+## Plano de validação pós-auditoria — 2026-10-20
+
+O [plano mestre](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) define IMP-01..12. Cada AC deve apontar para teste executado e resultado identificado pelo SHA; os IDs T-01..10/E2E-01..12 da spec temporal permanecem canônicos. O [harness proposto](execution/specs/10-E2E-E-EVIDENCIAS.md) usa banco exclusivo, login real e provedor somente local. Nenhuma dessas jornadas novas está aceita por estar especificada.
+
+Rechecagem documental sobre a base de código `ab3fd16`: arquitetura 13 PASS; Node/jsdom 301 PASS com JWT de teste explícito; TypeScript PASS. A chamada direta sem JWT na auditoria anterior produziu dois erros em catálogo público; repetição com configuração correta passou. PostgreSQL/E2E não reexecutados nesta etapa; 362 PASS/61 PostgreSQL são resultados históricos da entrega/revisão anterior. Não usar mocks ou SKIP como prova de transação.
+
+Ao implementar, ampliar o include de coverage para módulos/shared alterados, atualmente fora da seleção principal. Evidência de cobertura não substitui cenários de dinheiro, autorização, concorrência, recuperação e UX. Artefatos de navegador podem conter grants/cookies: retenção privada, sanitização e nenhum segredo no Git.
+
+## IMP-10/11 — Harness local de navegador (2026-10-20)
+
+O harness implementado está descrito em [IMP-10/11 — execução](execution/IMP-10-11-EXECUCAO-2026-10-20.md). `npm run test:e2e` valida o alvo E2E exclusivo, reaplica migrations versionadas idempotentemente, produz build standalone e executa Playwright Test com Chromium em `127.0.0.1:3101`. `npm run test:e2e:ui` abre o modo interativo. O navegador não reutiliza servidor existente.
+
+Antes da primeira escrita, `npm run db:e2e:up` verifica a porta 55435 livre e cria somente o projeto Compose `fechou-e2e-20261020`; `npm run db:e2e:verify` confirma destino, labels, saúde e identidade da conexão; `npm run db:e2e:migrate` aplica migrations só em `fechou_e2e`. `.env.e2e.local` é gerado com segredo aleatório, está ignorado e nunca deve ser copiado para relatório. O runner força `127.0.0.1:55435`, banco/usuário `fechou_e2e`; recusa target diferente. O app usa porta 3101; 3100 e bancos 55432..55434 são externos a este harness.
+
+`tests/e2e/auth-tenant.spec.ts` prova cadastro/login/logout de gestora, credencial inválida, isolamento de dois salões, papel profissional e feedback acessível em 360px/teclado/axe. Dois papéis e dados de tenant B são preparados por fixture SQL/Prisma, mas os logins são feitos na UI. Cada run cria slugs próprios e remove somente as próprias fixtures identificadas pelo `runId`; tentativas anteriores podem permanecer até revisão manual. Artefatos `playwright-report/` e `test-results/` são ignorados e podem conter sessão de teste; não publicar sem sanitização.
+
+Resultado final desta fatia: 4 testes E2E PASS; Axe não encontrou violações críticas/sérias nas telas e estados testados. Não cobre Safari/iOS real, WCAG completa, outras jornadas, nem substitui T-01..10/E2E-01..12. `npx vitest run` com a chave local de setup: 301 PASS/61 SKIP; os 61 testes PostgreSQL foram skipados nesse gate e não são evidência E2E. As provas E2E usam o PostgreSQL 16.15 exclusivo. `npm audit --omit=dev` reporta 10 advisories de produção, entre eles Next 16.3.0 crítico; registrar antes de considerar integração ou publicação.

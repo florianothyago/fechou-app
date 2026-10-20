@@ -112,4 +112,4 @@ curl -fsS https://SEU_HOST/api/health
 ```
 > **Atenção:** `db:push` e `db:reset` são proibidos em ambientes compartilhados ou produtivos.
 
-O ambiente local exclusivo usa `127.0.0.1:55433/fechou_test`; o runner valida container e conexão antes das escritas e preserva o `.env` remoto. O CI usa seu serviço PostgreSQL isolado com `test:integration:ci`. Veja [Local-Database.md](docs/Local-Database.md).
+O ambiente de integração desta versão usa `127.0.0.1:55434/fechou_waves`; o E2E usa `127.0.0.1:55435/fechou_e2e`. A instância histórica 55433 foi preservada; o runner valida container e conexão antes das escritas e preserva o `.env` remoto. O CI usa seu serviço PostgreSQL isolado com `test:integration:ci`. Veja [Local-Database.md](docs/Local-Database.md).
