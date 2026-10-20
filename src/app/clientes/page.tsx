@@ -1,5 +1,6 @@
 'use client'
 
+import {CrmWorkspace} from '@/components/crm-workspace'
 import { useEffect, useState, useCallback } from 'react'
 import { Users, Moon, Sun, Plus, Search, Loader2, Check, Phone, Cake, Calendar, X } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -127,6 +128,7 @@ export default function ClientesPage() {
           </Button>
         </div>
       </header>
+      <div className="max-w-5xl mx-auto px-4"><CrmWorkspace/></div>
 
       {/* Main */}
       <main className="max-w-5xl mx-auto px-4 py-5 space-y-4 pb-24">

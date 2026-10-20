@@ -1,5 +1,6 @@
 'use client'
 
+import {FinancialOverview} from '@/components/financial-overview'
 import { useEffect, useState, useCallback } from 'react'
 import { Coins, Sun, Moon, Loader2, Wallet, History, Banknote } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -207,6 +208,7 @@ export default function FinanceiroPage() {
           </Button>
         </div>
       </header>
+      <div className="max-w-5xl mx-auto px-4"><FinancialOverview/></div>
 
       <main className="max-w-5xl mx-auto px-4 py-5 space-y-5 pb-24">
         {/* Filter tabs */}
