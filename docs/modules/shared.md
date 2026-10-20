@@ -88,3 +88,7 @@ Se `x-salon-id` ou `x-user-role` estiverem ausentes em rota privada, lança `Una
 ## Emenda de execução DA-01.A — 2026-10-19
 
 A aprovação posterior do Thyago antecipa `DomainEventOutbox` e `IdempotentOperation` para REM-001E. Negócio, recibo e evento persistem atomicamente; falha local impede commit. Worker e integração externa ficam WP-006, sempre após commit; falha externa não reverte negócio. `MensagemDisparo` é registro do consumidor, separado da Outbox genérica. Exemplos anteriores de emissão só em memória e chave de alteração baseada apenas no horário são históricos e substituídos por identidade estável de operação/ocorrência. Eventos e recibos não recebem TTL universal; política de validade da comunicação pertence ao consumidor. Valores monetários nos JSON são centavos BRL, preservados pelo adaptador. Contrato e provas: `docs/execution/REM-001E.md` e `tests/integration/outbox.test.ts`.
+
+## Implementação da Outbox transacional — REM-001E
+
+`executeOperation` autentica/autorização ocorre antes do replay, vincula recibo a `salonId`, escopo e ator, exige resultado até em sucesso sem alteração e grava negócio/recibo/eventos no mesmo `Serializable`. IDs de evento derivam da operação e índice. Campos Prisma `Json` ficam opacos no adaptador monetário; JSON usa centavos BRL. `DomainEventOutbox` é fato durável sem TTL e não executa efeitos externos. E-01..E-14 aplicáveis à fundação estão comprovados em `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`; produtores reais e consumidor têm provas adicionais em suas waves.

@@ -5,11 +5,23 @@ status: current
 knowledge_kind: fact
 project: Fechou
 area: cross-cutting
-updated: 2026-10-19
+updated: 2026-10-20
 source_of_truth: codebase
 ---
 
 # Estado factual do código
+
+> **Atualização de execução (2026-10-20):** Os parágrafos abaixo preservam o snapshot anterior à execução das waves. O estado atual na branch isolada contém todos os seis módulos, rotas migradas e `DomainEventOutbox`; REM-001E e WP-002..WP-006 passaram seus critérios de aceite. A trilha e os gates finais estão em [STATE.md](execution/STATE.md) e [HANDOFF.md](execution/HANDOFF.md). A branch não foi integrada nem enviada.
+
+## Estado atual pós-waves
+
+- Seis módulos (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`) implementados. Todas as rotas de API de negócio delegam a fachadas; `ARCH-004` e exceções `ARCH-005` estão zeradas, mantendo `/api/health` como infraestrutura.
+- 51 Route Handlers físicos. O baseline inicial continua documentado como 38; novas rotas de finanças, identidade, agenda pública e CRM foram adicionadas durante as waves.
+- `REM-001E` persiste operação/recibo/evento atomicamente e valida JSON monetário em PostgreSQL. Os fluxos públicos identificam ator por cookie/capability assinado separado de sessão e revalidam a autorização no replay.
+- Financeiro, agenda, identidade/catálogo, retenção e comunicação têm testes PostgreSQL dedicados. A Outbox genérica mantém fatos; `MensagemDisparo` pertence ao consumidor.
+- Gates locais finais: 360 testes PASS/0 SKIP, 61 testes de integração PostgreSQL, 13 testes arquiteturais, TypeScript, lint, build e diff-check PASS. Nenhum staging, Supabase remoto, deploy ou mensagem real foi usado.
+- PostgreSQL desta execução: instância descartável privada do worktree em 127.0.0.1:55434; não confundir com as portas 55432/55433 das outras sessões.
+- Limite operacional: endpoints de worker/lembretes exigem `gestor` e são manuais nesta entrega; nenhum scheduler/deploy foi configurado. Entrega webhook externa fica desligada por padrão.
 
 > **Objetivo:** Registrar a árvore integrada após a fundação shared e sua remediação, separando implementação, arquitetura alvo e validação local. O cursor de retomada está em [STATE.md](execution/STATE.md).
 
@@ -52,10 +64,10 @@ Base `cab9feb`, fundação `5e8ef2f`, remediação `a18b0c4` e integração `68f
 
 ## Continuidade
 
-A documentação agora faz parte do mesmo repositório que o código. Leia [INDEX.md](INDEX.md), [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). **Revisar o [contrato REM-001E](execution/REM-001E.md) antes da implementação.** O prompt foi fornecido na retomada e confirma DA-01.A; REM-001E, REM-001D e WP-002 continuam suspensas. Os contratos anteriores completos REM-000/REM-001/REM-001D não foram recuperados; não inferir aceite a partir de nomes de testes. A revisão atual é documental e não modifica o estado de runtime descrito acima.
+Registro histórico da revisão documental de 2026-10-19: nessa revisão, a implementação estava suspensa à espera do Thyago. A autorização foi concedida depois; não inferir estado atual a partir desse registro. Os contratos anteriores completos REM-000/REM-001/REM-001D não foram recuperados, portanto este trabalho não reconstruiu o escopo de REM-001D.
 
 O inventário anterior, anterior à fundação shared, permanece no histórico Git de `68ff572`.
 
 ## Atualização de infraestrutura local — 2026-10-19
 
-PostgreSQL exclusivo do Fechou preparado em `127.0.0.1:55433/fechou_test`, com cinco migrations existentes aplicadas e três testes de persistência aprovados. Consulte [Local-Database.md](Local-Database.md). Isso atualiza a indisponibilidade local citada nos snapshots anteriores; não implementa Outbox. No MCP, o Supabase Fechou consta `INACTIVE` e a consulta SQL somente leitura deu timeout; nenhuma mudança remota foi feita.
+Registro histórico de 2026-10-19: PostgreSQL de outra sessão Fechou em `127.0.0.1:55433/fechou_test`, com cinco migrations; não é o banco da worktree atual. A instância desta execução está em 55434 e está descrita em [STATE.md](execution/STATE.md). No MCP, o Supabase Fechou constava `INACTIVE` e a consulta SQL somente leitura deu timeout; nenhuma mudança remota foi feita.

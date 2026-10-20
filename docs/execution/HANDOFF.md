@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-20
 status: vigente
 ---
 
@@ -44,6 +44,16 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#012` — Waves REM-001E e WP-002..WP-006 aceitas na branch isolada
+
+- **Branch/worktree:** `codex/fechou-waves-20261019`, `Fechou/worktrees/waves-20261019`; checkout de origem preservado. Commits pequenos de código, UI e documentação ficam no histórico local desta branch. Sem merge/push.
+- **Critérios:** REM-001E (incluindo E-13/E-14), WP-002 financeiro, WP-003 agenda/ator público, WP-004 identidade/catálogo, WP-005 retenção/cliente e WP-006 comunicação/UI estão marcados com evidência em `WORK-PACKAGES.md` e `STATE.md`.
+- **Gates:** `npm run test:arch` 13 PASS; `node scripts/local-postgres.mjs suite` 360 PASS / 0 SKIP; `npm run test:integration` 61 PASS; TypeScript, lint, `node scripts/local-postgres.mjs build` (executa `npm run build`) e `git diff --check` PASS. Banco PostgreSQL 16.15 verificado em 127.0.0.1:55434, projeto/container próprio.
+- **Validação visual:** smoke com `agent-browser` na aplicação standalone local, com sessão JWT de IDs sintéticos: tabs de `/clientes`, formulários de CRM e resumo de `/financeiro` renderizaram; nenhum formulário submetido/link externo acionado. O endpoint CRM mostrou estados de erro/vazio esperados para o salão sintético.
+- **Integrações e limites:** serviço HTTP usado nos testes é somente servidor local controlado. Entrega real permanece desligada por padrão e não foi habilitada. Endpoints worker/lembrete são acionados manualmente e exigem gestor; nenhum scheduler/cron ou deploy foi configurado. Isso permanece tarefa operacional de ambiente, fora do escopo autorizado.
+- **Banco e checkout de origem:** migrations somente na instância descartável própria; sem Supabase remoto ou dados locais. Servidor standalone de smoke parado; containers 55432 e 55433 não foram tocados. Snapshot conferido: 17 arquivos e zero hash diferente no checkout de origem.
+- **Próximo passo:** revisar o status e os hashes locais antes de qualquer integração futura. Nenhuma integração, push, deploy, cron ou envio real foi autorizado neste pedido.
 
 ### Handoff `#011` — WP-005 aceita; próximo comunicação/UI
 

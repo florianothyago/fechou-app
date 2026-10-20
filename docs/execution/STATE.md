@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-19
+updated: 2026-10-20
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -20,9 +20,11 @@ Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`
 
 ## 1.1. Cursor de execução na worktree exclusiva
 
-**REM-001E e WP-002..WP-005: ACEITAS. Próximo pacote: WP-006.** E-01..07 (fixture), E-08F, E-10/E-11/E-13/E-14 comprovados pelas suítes `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`. Integração: 16 PASS, zero SKIP, PostgreSQL 16.15 / porta 55434 / container `50fb15f8e992`; configuração e identidade verificadas pelo runner. E-08P/E-09 e rotas reais continuam nas waves; E-12 aguarda WP-006.
+**REM-001E e WP-002..WP-006: ACEITAS na branch isolada; WP-001/fundação também conferida.** Critérios e evidências atuais estão em [WORK-PACKAGES.md](WORK-PACKAGES.md), [HANDOFF.md](HANDOFF.md) e na seção final deste estado. O baseline/planejamento obsoleto e os impedimentos pré-wave foram preservados e reconciliados em [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md).
 
-Gates de saída: arquitetura 13 PASS; suíte completa 375 PASS antes da adição do teste de migration com dados prévios (mais um teste de integração PASS); TypeScript/lint/diff-check PASS. Sem alteração remota. JSON consultado por SQL, inclusive em relações; colunas relacionais continuam centavos/basis points. Migration aplicada somente no banco próprio. Origem sem alterações por esta execução.
+Gates finais (2026-10-20): arquitetura 13 PASS; suíte completa 360 PASS, 0 SKIP (41 arquivos); integração PostgreSQL 61 PASS; TypeScript, lint, build de produção e diff-check PASS. PostgreSQL 16.15 / porta 55434 / container exclusivo `50fb15f8e992`, identidade confirmada pelo runner. JSON foi consultado por SQL em E-13; as colunas monetárias seguem convertidas. Migrations foram aplicadas somente no banco próprio. O smoke browser usou sessão local assinada com IDs sintéticos para confirmar UI; as APIs retornaram vazio/erro esperado, sem disparo. Origem não foi editada.
+
+> As seções 2–10 abaixo preservam os snapshots e handoffs cronológicos anteriores; quando divergirem deste cursor, prevalece esta atualização e os registros pós-wave no fim do documento.
 
 ## 2. Revisões e fonte da verdade
 
@@ -147,3 +149,12 @@ Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibi
 - Dependência reconciliada: schema MensagemDisparo/CampanhaComunicacao antecipado somente para permitir a leitura real de cooldown da WP-005; worker/gateway/integrações permanecem WP-006. Retenção usa nomes canônicos do WORK-PACKAGES (cicloRetornoPadraoDias, cooldownPromoDias, reativacaoAuto).
 - EC-WP5-01..05: 7 testes puros e três PostgreSQL com tenant/ownership/histórico/opt-out. Suíte completa 345 PASS, zero SKIP; arquitetura 13, TypeScript/lint/diff-check PASS. Allowlists: zero (health continua infra).
 - Projeto Vitest postgres executa arquivos sequencialmente para evitar que limpeza de fixtures independentes produza conflitos de SSI fora dos cenários. Concorrência explícita dentro dos testes continua ativa e comprovada.
+
+## Aceite WP-006 e fechamento das waves
+
+- Consumidor usa `OutboxConsumption` com `SKIP LOCKED`, lease, fencing e retries limitados; eventos duráveis permanecem na Outbox. Planejamento da mensagem e marcação do consumo são atômicos; envio ocorre depois do commit.
+- Quatro hooks de agenda/financeiro materializam mensagens, além de lembretes idempotentes pela ocorrência fonte. Mensagens antigas/superadas são suprimidas no consumidor com motivo; sem TTL universal.
+- `tests/integration/comunicacao.test.ts`: 11 casos PostgreSQL com HTTP local, incluindo campanhas concorrentes, dois workers, queda/recovery, fencing, retry/backoff, timeout incerto e não reversão. `MessagePolicy.test.ts`: 4 casos puros.
+- CRM `/clientes` oferece fila, campanhas, mensagens, opt-out, links manuais e processamento. O resumo diário/mensal aparece em `/financeiro` e `/dashboard`; smoke browser local verificou abas e páginas. `npm run build` prepara standalone mesmo sem pasta `public/`.
+- Os endpoints de processamento são manuais/autenticados para gestor. Nenhum cron foi instalado porque a autorização não inclui deploy; a configuração/rotina de scheduler é pendência operacional de ambiente, sem bloquear o aceite de código das waves. `FECHOU_WEBHOOK_DELIVERY_ENABLED` não foi habilitado; nenhum envio real foi feito.
+- O container próprio e o servidor local de smoke foram parados ao final; containers de Flowt/Fechou de outras sessões permaneceram intocados. Código, UI e reconciliação documental foram commitados nesta branch isolada, sem merge ou push.

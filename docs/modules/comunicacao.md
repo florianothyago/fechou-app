@@ -112,3 +112,13 @@ Para suportar a fila auditável e as travas da `DEC-025`, o schema Prisma adicio
 ## Emenda de execução DA-01.A — 2026-10-19
 
 A aprovação posterior do Thyago antecipa `DomainEventOutbox` e `IdempotentOperation` para REM-001E. Negócio, recibo e evento persistem atomicamente; falha local impede commit. Worker e integração externa ficam WP-006, sempre após commit; falha externa não reverte negócio. `MensagemDisparo` é registro do consumidor, separado da Outbox genérica. Exemplos anteriores de emissão só em memória e chave de alteração baseada apenas no horário são históricos e substituídos por identidade estável de operação/ocorrência. Eventos e recibos não recebem TTL universal; política de validade da comunicação pertence ao consumidor. Valores monetários nos JSON são centavos BRL, preservados pelo adaptador. Contrato e provas: `docs/execution/REM-001E.md` e `tests/integration/outbox.test.ts`.
+
+## Implementação WP-006 — 2026-10-20
+
+Esta seção registra o runtime atual; as tabelas e nomes de casos de uso acima descrevem o contrato anterior. A implementação está em `src/modules/comunicacao/` e a prova transacional do produtor permanece em `src/shared/events/transactional-outbox.ts`.
+
+- O consumidor `comunicacao-v1` reivindica eventos com `FOR UPDATE SKIP LOCKED`; `OutboxConsumption` guarda estado, tentativas, lease e owner. A gravação de `MensagemDisparo` e a conclusão do claim ficam na mesma transação. Evento de domínio nunca é apagado pelo consumidor.
+- Mensagens têm claim/lease/fencing próprios. Antes do envio, o consumidor relê cliente, agendamento, opt-out, telefone, ciclo e cooldown. O gateway recebe payload depois do commit, usa HTTPS, HMAC opcional, chave idempotente, sem redirect, verifica DNS/IP público e limita a operação a 5s. Resultado incerto não entra em retry automático.
+- A URL `wa.me` é sempre registrada como contingência. Sem webhook configurado, fica `PENDENTE` para ação manual e jamais é marcada enviada só por gerar link. A variável `FECHOU_WEBHOOK_DELIVERY_ENABLED` vem desligada por padrão.
+- Rotas reais: `/api/crm/mensagens`, `/api/crm/campanhas`, `/api/crm/reativacao/disparar`, `/api/crm/lembretes/processar` e `/api/crm/outbox/processar`; todas operacionais para `gestor`. Processamento e lembretes são invocados manualmente nesta entrega; não há cron/deploy.
+- Provas: `src/modules/comunicacao/domain/MessagePolicy.test.ts`, `tests/integration/comunicacao.test.ts` em PostgreSQL descartável, e smoke local de `/clientes`, `/financeiro` e `/dashboard`. Nenhum envio real foi feito.

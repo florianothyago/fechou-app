@@ -101,3 +101,7 @@ As 2 mutações financeiras abaixo **devem** usar `withSerializableTx` (que inje
    - Garante crédito de `comissao + valorGorjeta` em `SaldoProfissional.saldoAPagar`.
 3. **`PagarSaldoConcurrency.integration.test.ts` (`infrastructure`):**
    - Duas chamadas simultâneas `Promise.allSettled` tentando sacar 100% do mesmo `SaldoProfissional` em transação `Serializable`: exatamente 1 sucede e 1 falha com `SALDO_INSUFICIENTE`, nunca deixando `saldoAPagar < 0`.
+
+## Implementação WP-002 / DA-01.A
+
+Fechamento, repasse, estorno, despesa e caixa executam pela fachada financeira com persistência `Serializable`. Fechamento persiste `atendimento.concluido` e recibo na mesma transação do negócio; nenhum worker/webhook roda dentro dela. As provas de fechamento/repasse/estorno, gorjeta, assistente, tenant e UTC ficam em `tests/integration/financial.test.ts` (PostgreSQL real descartável). A matriz histórica de rotas acima foi reconciliada no inventário executável das waves.

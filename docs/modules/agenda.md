@@ -98,4 +98,6 @@ As 4 operações abaixo **devem** executar leitura de ocupações do dia + verif
 
 ## Implementação WP-003 / DA-01.A
 
-Eventos agora são persistidos na transação do negócio, consumidos só na WP-006. Agenda pública usa cookie assinado public-actor para criação e autorização booking-access para gestão, escopada por ator/salão/reserva e validada contra publicActorId. Não são sessões de usuário e não aceitam operationId como credencial. O replay revalida autorização, inclusive recibos de criação; invalidar publicActorId revoga gestão e recuperação. Provas reais: tests/integration/agenda.test.ts.
+Eventos agora são persistidos na transação do negócio, consumidos só após commit. Agenda pública usa cookie assinado public-actor para criação e autorização booking-access para gestão, escopada por ator/salão/reserva e validada contra publicActorId. Não são sessões de usuário e não aceitam operationId como credencial. O replay revalida autorização, inclusive recibos de criação; invalidar publicActorId revoga gestão e recuperação. Provas reais: `tests/integration/agenda.test.ts`.
+
+Na WP-006, o consumidor `comunicacao` aplica validade e elegibilidade sobre o estado atual e mantém eventos históricos na Outbox. O teste de comunicação comprova os hooks e a falha do gateway sem reverter mutações de agenda.

@@ -13,6 +13,15 @@ tags: [fechou, architecture, c4, modular-monolith]
 
 # Architecture
 
+> **Atualização pós-waves (2026-10-20):** A seção As-Is abaixo é o retrato de 2026-10-19 anterior ao trabalho autorizado. Após REM-001E e WP-002..WP-006, os seis módulos estão implementados; `DomainEventOutbox` e recibos persistem junto ao negócio, enquanto consumo/envio ocorre depois do commit. Consulte [`STATE.md`](execution/STATE.md) para provas e limites atuais.
+
+## Estado executável pós-waves
+
+- Route Handlers delegam às fachadas dos seis módulos; allowlists ARCH-004/005 estão vazias e `health` permanece infraestrutura.
+- `src/shared/events/transactional-outbox.ts` vincula comando autenticado, resultado obrigatório e eventos à mesma transação `Serializable`. A Outbox é genérica e durável. `comunicacao` valida elegibilidade/validade e cria mensagens separadas depois do commit.
+- Tráfego externo não ocorre dentro da transação de negócio. O gateway padrão permanece desabilitado; worker autenticado é acionável manualmente e ainda depende de configuração operacional para execução recorrente.
+- A prova de isolamento e concorrência foi comportamental no PostgreSQL descartável, além de testes estáticos; não houve teste em produção ou staging.
+
 > **Objetivo deste documento:** Descrever a arquitetura técnica do sistema **Fechou** em níveis C4, documentando de forma transparente tanto o **estado atual implementado no código (As-Is em 2026-10-19)** quanto o **padrão organizacional aprovado na [`DEC-024`](Decisions.md#dec-024--arquitetura-de-monolito-modular-com-camadas-cleanhexagonal-por-subdominio) (To-Be: Monolito Modular com Clean/Hexagonal por Subdomínio)**, além das fronteiras de segurança, persistência e riscos técnicos mapeados.
 >
 > *Leituras complementares:* Regras funcionais em [`Fechou - Business-Rules.md`](product/Business-Rules.md), contratos HTTP em [`API.md`](API.md), padrões de código em [`Technical-Guidelines.md`](Technical-Guidelines.md) e cobertura de testes em [`Testing.md`](Testing.md).
