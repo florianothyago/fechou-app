@@ -189,7 +189,7 @@ export default function ProfissionalPage() {
 
   const handleCopiarLinkPessoal = () => {
     if (!data) return
-    const url = `${window.location.origin}/${data.salao.slug}?profissional=${data.profissional.id}`
+    const url = `${window.location.origin}/${data.salao.slug}/agendar?profissional=${data.profissional.id}`
     navigator.clipboard.writeText(url)
     setLinkCopiado(true)
     setTimeout(() => setLinkCopiado(false), 2500)

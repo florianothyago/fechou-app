@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-20
 status: vigente
 ---
 
@@ -44,6 +44,123 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#016` — Consolidação autorizada da versão de trabalho
+
+- **Pedido atual:** commitar todo trabalho versionável, integrar na `main` e só então perguntar qual resultado esperado deve orientar os quatro passos até finalizar. Autorizações históricas de não-merge são substituídas para esta consolidação local; push/deploy/remoto/envio real não foram autorizados.
+- **Preservação:** 17 arquivos originais foram conferidos contra SNAPSHOT e commitados em `4c73c3f` na branch `codex/rem-001e-contract`. O commit `e310faf` já havia capturado esse trabalho antes das waves; manter sua evolução na consolidação. Original recuperável pelo commit, sem copiar segredos. Branch/worktree de análise e waves preservadas.
+- **Última implementação:** `0d2d214`, harness E2E + acessibilidade da autenticação. As specs/relatórios e esta reconciliação documental são commitados separadamente antes da integração. O checkout principal `Fechou/app` passa a usar `main` após merge; confirmar SHA no Git.
+- **Gates reexecutados:** 362 testes PASS, sem SKIP (incluindo os 61 PostgreSQL), quatro Playwright PASS; arquitetura 13 PASS; TypeScript/lint/build/worker-check PASS. Testes na worktree recente com PostgreSQL E2E 55435 verificado e gateway desligado; nenhum teste no Supabase. Logs locais em `/tmp/fechou-consolidation-*.log`, sem segredos no Git.
+- **Contexto corrigido:** README, banco local, Testing, Current-State, Architecture, INDEX, STATE e plano agora distinguem módulos existentes, dívida arquitetural, harness parcial e melhorias pendentes. Integração usa 55434, E2E 55435; a configuração privada antiga 55433 não é transportada/adaptada automaticamente pelo merge.
+- **Limite:** merge reúne o que existe; não fecha IMP-01..12, não decide D-01..D-04, não corrige alertas de dependência nem transforma quatro E2E em cobertura completa.
+- **Continuidade:** perguntar resultado esperado antes da implementação ampla. Organizar acabamento arquitetural e UI dentro dos pacotes/jornadas existentes. Próxima mudança em branch própria, nunca commit direto na main.
+
+### Handoff `#015` — Harness E2E e autenticação acessível iniciados
+
+- **Base e branch:** worktree `Fechou/worktrees/review-time-e2e-20261020`, branch `codex/fechou-time-e2e-spec-20261020`, base `ab3fd169f994e9b8fdcf36e4998b9279dbd7792f`. Alterações documentais preexistentes preservadas; checkout original e worktree das waves não alterados. Sem commit/push/merge/deploy.
+- **Autorização:** IMP-10 e componentes essenciais de IMP-11; Playwright Test + Chromium, banco E2E exclusivo, login pela UI, fixtures locais, dois tenants e papéis distintos. D-01..D-04 permanecem abertas. Nenhuma nova autorização de pacote inferida.
+- **Ambiente próprio:** projeto Compose `fechou-e2e-20261020`; porta `55435`; database/user `fechou_e2e`; volume `fechou_e2e_20261020_data`; PostgreSQL 16.15; container `82b4c29b7f62`; cluster verificado pela identidade SQL. 11 migrations aplicadas nesse destino. Flowt/55432, Fechou/55433, waves/55434 e preview 3100 preservados. Container E2E fica ativo; servidor de teste 3101 é gerenciado pelo Playwright e encerra ao terminar.
+- **Implementado:** `compose.e2e.yaml`, `scripts/e2e-postgres.mjs`, `playwright.config.ts`, `tests/e2e/auth-tenant.spec.ts`, `tests/setup-env.ts`, dependências de desenvolvimento Playwright/Axe, scripts e artefatos ignorados. Login/cadastro recebeu labels associados, tabs com teclado, feedback anunciado e correção pontual de contraste, sem redesign. Fixtures são únicas por `runId`; remoção apaga somente salões E2E daquele run. Dados de tentativas anteriores permanecem no banco exclusivo; nenhum cleanup global foi executado.
+- **Resultado:** `npm run test:e2e` — 4 PASS; suíte Vitest sem DB/JWT externo — 301 PASS, 61 SKIP de integração; arquitetura 13 PASS; TypeScript, lint, build via harness e diff-check PASS. Falhas iniciais de assertions foram corrigidas; axe identificou contrastes insuficientes (inclusive feedback de erro 4.36:1), que foram ajustados e passaram na execução final. Sem falhas E2E pendentes.
+- **Dependências abertas:** npm informou 21 vulnerabilidades no conjunto completo; `npm audit --omit=dev` retornou 10 vulnerabilidades de produção, incluindo Next 16.3.0 como crítica (há correção indicada). Não atualizamos runtime fora do escopo. Revisar antes de integrar/publicar. Build também mantém aviso de depreciação `middleware` → `proxy`.
+- **Próximo:** IMP-02 / E2E-06 (replay idempotente, B→B/B→C, concorrência e recibos) é independente das decisões D-01..D-04. Não avançar IMP-01 dependente de fuso nem outros pacotes sem observar o plano/autorizações.
+
+Comandos desta entrega, contagens, limitações e proveniência detalhadas em [IMP-10/11 — execução de 2026-10-20](IMP-10-11-EXECUCAO-2026-10-20.md).
+
+### Handoff `#014` — Plano e 12 specs pós-auditoria
+
+- Pedido: definir todas as specs para implementar os ajustes da auditoria geral. Entrega: [plano mestre](PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) e `specs/01..12`, com evidência/risco/alternativas, contratos, dependências, AC, testes, fronteiras e reversão. A spec temporal anterior continua referenciada, sem renumerar T/E2E.
+- Base `ab3fd16`; branch documental existente preservada e expandida. Nenhum runtime/migration/serviço externo modificado; sem commit/push/merge/deploy.
+- D-01/D-02 foram perguntadas na conversa e seguem pendentes enquanto não houver resposta explícita. BR-FIN-009 já distingue caixa e competência; não reabrir essa regra. Escolha de entrega de recuperação de senha e eventual antecedência pública afetam só partes D-03/D-04.
+- Código e contratos do legado monetário mantidos: HTTP atual em reais, JSON durável em centavos, colunas pelo adaptador existente. Conferência expandida precisa desenho aditivo; não reconstruir forma de pagamento/fuso inexistentes por suposição.
+- Verificação: arquitetura 13 PASS; Node/jsdom 301 PASS com JWT exclusivo de teste; TypeScript PASS na base executável comum. PostgreSQL/E2E não reexecutados nesta elaboração documental. Checagem de links/IDs/diff concluída; nenhuma spec nova implementada ou aceita.
+- Próxima ação: resolver somente decisões necessárias ao pacote escolhido, depois seguir ordem e prompt do plano quando houver autorização de implementação. Preservar arquivos pré-existentes e os 17 arquivos da origem.
+
+### Handoff `#013` — Spec temporal e E2E em revisão
+
+- Base `ab3fd16`, branch documental `codex/fechou-time-e2e-spec-20261020`, worktree `Fechou/worktrees/review-time-e2e-20261020`; origem e branch entregue preservadas.
+- Pedido atual: preparar spec, visualizar versão local e esclarecer evidência E2E. Contrato e prompt em [SPEC-CIVIL-TIME-E2E.md](SPEC-CIVIL-TIME-E2E.md). Nenhuma correção de runtime ou migration executada nesta revisão.
+- Defeito: agenda armazena componentes civis UTC; comunicação compara com instante real. Reprodução 09:00 São Paulo/12:00Z contra reserva civil 10:00 é bloqueada indevidamente. A spec exige regressões e preserva os instantes técnicos da Outbox.
+- E2E da entrega anterior: não foi encontrada suíte de navegador; #012 descreve somente smoke com sessão sintética, sem submissões. A nova matriz E2E-01..12 ainda é trabalho a implementar.
+- Validação desta revisão: arquitetura 13 PASS e TypeScript PASS. Suíte inicial 361 PASS/1 timeout de senha; isolado 24 PASS e repetição completa 362 PASS/0 SKIP, sem alterar código/timeouts. Cadastro/login gestor pela UI e persistência SQL confirmados no banco local; demais jornadas E2E pendentes. Detalhes e limites na seção 8 da spec.
+- Preview local da base iniciado em `http://127.0.0.1:3100`, banco descartável waves 55434 verificado pelo runner, envio externo desligado e worker recorrente não iniciado. Porta e processo precisam ser rechecados ao retomar.
+- Próximo agente: seguir o prompt da spec, resolver a proposta de fuso/default antes da mudança de schema, implementar regressões/correção e depois harness E2E com banco exclusivo. Não fazer merge/push/deploy ou tocar remoto.
+
+### Handoff `#012` — Waves REM-001E e WP-002..WP-006 aceitas na branch isolada
+
+- **Branch/worktree:** `codex/fechou-waves-20261019`, `Fechou/worktrees/waves-20261019`; checkout de origem preservado. Commits pequenos de código, UI e documentação ficam no histórico local desta branch. Sem merge/push.
+- **Critérios:** REM-001E (incluindo E-13/E-14), WP-002 financeiro, WP-003 agenda/ator público, WP-004 identidade/catálogo, WP-005 retenção/cliente e WP-006 comunicação/UI estão marcados com evidência em `WORK-PACKAGES.md` e `STATE.md`.
+- **Gates:** `npm run test:arch` 13 PASS; `node scripts/local-postgres.mjs suite` 362 PASS / 0 SKIP; `npm run test:integration` 61 PASS; TypeScript, lint, `node scripts/local-postgres.mjs build` (executa `npm run build`), `worker-check` e `git diff --check` PASS. Banco PostgreSQL 16.15 verificado em 127.0.0.1:55434, projeto/container próprio.
+- **Validação visual:** smoke com `agent-browser` na aplicação standalone local, com sessão JWT de IDs sintéticos: tabs de `/clientes`, formulários de CRM e resumo de `/financeiro` renderizaram; nenhum formulário submetido/link externo acionado. O endpoint CRM mostrou estados de erro/vazio esperados para o salão sintético.
+- **Integrações e limites:** serviço HTTP usado nos testes é somente servidor local controlado. Entrega real permanece desligada por padrão e não foi habilitada. Worker recorrente existe (`npm run worker:communication`), além do endpoint manual de gestor; nenhum daemon/cron ou deploy foi iniciado/configurado.
+- **Banco e checkout de origem:** migrations somente na instância descartável própria; sem Supabase remoto ou dados locais. Servidor standalone de smoke parado; PostgreSQL próprio permanece disponível em 55434; containers 55432 e 55433 não foram tocados. Snapshot conferido: 17 arquivos e zero hash diferente no checkout de origem.
+- **Próximo passo:** revisar o status e os hashes locais antes de qualquer integração futura. Nenhuma integração, push, deploy, cron ou envio real foi autorizado neste pedido.
+
+### Handoff `#011` — WP-005 aceita; próximo comunicação/UI
+
+- Motor de retenção e CRM 360 implementados; escopo de cliente/opt-out protegido. Histórico promocional real consultado pela fila, schema de mensagens antecipado como dependência de leitura, sem worker/envio ainda.
+- EC-WP5-01..05 e isolamento comprovados; suíte 345 PASS sem SKIP, TypeScript/lint/arquitetura PASS. Nenhuma rota de negócio importa db diretamente; health é exceção legítima.
+- Próximo WP-006: consumidor durável/claims, recuperação, elegibilidade/validade, gateway com entrega desabilitada por padrão, quatro hooks incluindo lembretes, campanhas e UI. Tests somente contra provedor simulado/local; mensagens reais proibidas.
+
+### Handoff `#010` — WP-004 aceita; próximo clientes
+
+- Identidade e catálogo concluídos contra critérios AC/EC: hash/sessão próprios, convite isolado, login inativa bloqueado, ownership de upsell, réguas decimais e soft-delete.
+- Testes PostgreSQL de identidade/catálogo (8), suíte total 335 PASS sem SKIP; TypeScript/lint/arquitetura PASS. Restam só duas rotas de clientes na allowlist; exceções Serializable zeradas.
+- Próximo WP-005: parâmetros de retenção/opt-out, domínio RetentionPolicy e fila escopada; depois WP-006 para consumidor da Outbox e UI. Sem integrações reais ou alterações externas.
+
+### Handoff `#009` — WP-003 aceita; próximo WP-004
+
+- Agenda implementada com ports/use cases/domínio e adaptadores de consulta, transações atômicas e Outbox. Fluxos públicos identificam ator com cookie assinado e autorizam gestão com token próprio, sem sessão inventada; actorId persistido é revalidado no replay e permite revogação.
+- Provas em tests/integration/agenda.test.ts: concorrência, rollback, próprios horários, bloqueios, ownership, fechamento imutável, adicional com extensão de duração, recibo sem alteração, expiração/revogação e replays públicos.
+- Integração total 39 PASS, nenhum SKIP; TypeScript/arquitetura PASS. Next: identidade/catálogo, mantendo bcrypt/JWT/cookie próprios e sem mexer em Supabase.
+- Contadores: 17 imports legados; uma exceção de registro. Documentos históricos de suspensão não prevalecem sobre autorização posterior.
+
+### Handoff `#008` — WP-002 aceita; iniciar agenda
+
+- Financeiro migrado para façade/ports/use-cases/repositório e domínio canônico. Replays e snapshots monetários explícitos em centavos; HTTP continua em reais.
+- EC-WP2-01..07 comprovados em PostgreSQL (8 testes); suíte completa 332 PASS sem SKIP, TypeScript/lint PASS. Contadores reais: 30 imports legados, auth/register como única exceção Serializable.
+- Três endpoints planejados criados com RBAC gestor. Receita, comissões, gorjeta e estorno usam operação transacional durável. Não houve envio externo ou remoto.
+- Próximo: WP-003. Definir ator público técnico e autorização de replay antes de conectar os produtores públicos; testar perda de autorização, tenant e concorrência reais. Preservar isolamento 55434 e origem.
+
+### Handoff `#007` — REM-001E aceita em PostgreSQL; iniciar WP-002
+
+- Autorização posterior do Thyago substitui as suspensões REM-001E/WP-002..006. REM-001D não definido; sem remoto/deploy/mensagens reais/merge/push.
+- Worktree exclusiva `Fechou/worktrees/waves-20261019`, branch `codex/fechou-waves-20261019`, snapshot em `SNAPSHOT-2026-10-19.json`.
+- Banco exclusivo 55434 / projeto `fechou-waves-20261019`, configuração e system_identifier conferidos. Instâncias 55432/55433 preservadas.
+- Fundação: recibo obrigatório, replay com autorização renovada, chave estável, JSON opaco ao adaptador, eventos duráveis. E-01..07, E-08F, E-10/E-11/E-13/E-14 testados; 16 testes PostgreSQL PASS sem SKIP. Cenários reais de produtores permanecem abertos.
+- Preflight: AST para imports e isolamento por chamada, data inválida pública → 400 com teste, inventário real em ROUTE-INVENTORY.md. Tenant estático não substitui provas comportamentais.
+- Próximo: WP-002, mantendo auth/register como exceção até WP-004. Não adaptar mocks para esconder ausência de testes reais.
+
+### Handoff `#006` — `2026-10-19` (Ambiente local Fechou preparado; Supabase verificado via MCP)
+
+- **Escopo autorizado:** container PostgreSQL exclusivo e consulta de disponibilidade remota. A revisão do contrato continua preservada; não implementar a REM-001E com base neste preparo.
+- **Entrega:** `compose.yaml`, runner `scripts/local-postgres.mjs`, segredos locais ignorados, comandos npm protegidos e `docs/Local-Database.md`. Instância em `127.0.0.1:55433/fechou_test`, major 16 conforme CI; Flowt em 55432 intacto.
+- **Evidência:** identidade do cluster na conexão TCP coincide com a do container. Cinco migrations existentes aplicadas; schema atualizado; três testes de persistência PASS, sem SKIP. Testes negativos do runner impedem uso da configuração remota herdada e execução indevida do modo CI.
+- **Supabase via MCP:** projeto Fechou `INACTIVE`; SQL de leitura deu timeout. Não foi reativado/modificado. Remoto informa major 17; não confundir integração local major 16 com validação do remoto.
+- **Retomada:** `npm run db:integration:verify` e `npm run test:integration`. Usar somente esse destino descartável para os futuros testes E-03..E-14. Autorizações de implementação dos pacotes permanecem separadas. Alterações estão locais, sem commit/push.
+
+
+### Handoff `#005` — `2026-10-19` (Revisão documental de JSON, recibos e aceite)
+
+- **Limite autorizado:** somente REM-001E.md e referências em STATE/HANDOFF/WORK-PACKAGES; sem runtime/schema/migration/produtores/worker, REM-001D/WP-002, commit/merge/push. DA-01.A preservada.
+- **Antes da edição:** branch `codex/rem-001e-contract`, HEAD `47c13ad1e33e126100787e57a51367fe24beee2e`; seis docs modificados e REM-001E.md não rastreado. Preservadas as alterações existentes, inclusive nos três documentos fora do escopo desta revisão.
+- **Contrato ajustado:** centavos BRL explícitos; JSON de payload/resultado opaco à conversão por nome; E-13 exige leitura direta no PostgreSQL e regressão das colunas existentes. E-14 exige recibo para sucesso sem alteração e replay B→B após B→C mantendo C.
+- **Aceite:** E-08F é integralmente fundação; E-08P/E-09 e testes das rotas reais ficam WP-002/WP-003. Identidade do ator e autorização de replay público permanecem pendências explícitas dos produtores. Worker E-12 continua WP-006.
+- **Ambiente:** PostgreSQL descartável sendo preparado em outra conversa, sem disponibilidade confirmada. Validar destino resolvido e identidade da conexão antes de escrever; mocks/SKIP não provam atomicidade, concorrência ou constraints.
+- **Validação desta revisão:** arquitetura 12 PASS, Vitest 355 PASS / 3 SKIP PostgreSQL, TypeScript PASS; diff incremental, links locais e whitespace conferidos. Esses gates não substituem os testes futuros E-13/E-14 nem integração PostgreSQL. Não houve conexão/validação do ambiente; resultados de #004 permanecem históricos.
+- **Próxima ação:** apresentar diff e critérios ao Thyago. Nenhuma autorização de implementação foi concedida por esta revisão.
+
+### Handoff `#004` — `2026-10-19` (Contrato REM-001E preparado para revisão)
+
+- **Pedido:** formalizar a proposta revisada e voltar ao Thyago antes de avançar na implementação.
+- **Branch/base:** `codex/rem-001e-contract`, a partir de `47c13ad`.
+- **Entrega:** [REM-001E.md](REM-001E.md), com prompt literal, alternativas, recibo de operação/idempotência, retenção durável, Outbox genérica, vínculo entre contexto e entidade, matriz de testes e divisão entre fundação/produtores/worker.
+- **Autoridade:** DA-01.A confirmada pelo Thyago. O contrato revisado continua proposto; REM-001E, REM-001D e WP-002 sem autorização de implementação.
+- **Git:** os 28 arquivos de `a18b0c4` já foram integrados à main. Ambos os worktrees estavam limpos; checks de whitespace do índice e worktree passaram. Edições desta etapa somente em documentação.
+- **Gates reexecutados:** arquitetura 12 PASS; Vitest 355 PASS / 3 SKIP; TypeScript PASS. Sem PostgreSQL real, migration ou deploy. Não confundir esses gates com prova dos testes futuros do contrato.
+- **Pendências:** contratos anteriores completos/relatório não recuperados; contadores e limitações da auditoria preservados. Versão de entidade é alternativa adicional, não requisito obrigatório da proposta revisada.
+- **Prompt de retomada:**
+  > Leia AGENTS.md, STATE.md, este handoff e REM-001E.md. Apresente o contrato para revisão do Thyago. Só implemente REM-001E após autorização explícita; não estenda a autorização a REM-001D ou WP-002. Preserve a separação entre testes da fundação e integração dos produtores reais; exija PostgreSQL descartável para comprovar atomicidade e concorrência.
 
 ### Handoff `#003` — `2026-10-19` (Consolidação Git e continuidade pelo Codex)
 

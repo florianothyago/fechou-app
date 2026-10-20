@@ -14,6 +14,13 @@ model Salon {
   nome           String
   slug           String   @unique
   tema           String   @default("day")
+  cicloRetornoPadraoDias Int @default(60) @map("ciclo_retorno_padrao_dias")
+  cooldownPromoDias Int @default(15) @map("cooldown_promo_dias")
+  reativacaoAuto Boolean @default(false) @map("reativacao_auto")
+  webhookUrl String? @map("webhook_url")
+  webhookSecret String? @map("webhook_secret")
+  mensagens MensagemDisparo[]
+  campanhas CampanhaComunicacao[]
   horaAbertura   Int      @default(480) @map("hora_abertura")
   horaFechamento Int      @default(1200) @map("hora_fechamento")
   createdAt      DateTime @default(now()) @map("created_at")
@@ -26,6 +33,9 @@ model Salon {
   ledger        Ledger[]
   saldoProfissional SaldoProfissional[]
   usuarios           Usuario[]
+  eventOutbox        DomainEventOutbox[]
+  operations         IdempotentOperation[]
+  fechamentos        FechamentoCaixa[]
 }
 
 // ===== 15. USUARIOS =====
@@ -41,6 +51,7 @@ model Usuario {
   salon       Salon          @relation(fields: [salonId], references: [id], onDelete: Cascade)
   profissional Profissional?  @relation(fields: [profissionalId], references: [id])
 
+  @@unique([salonId, profissionalId])
   @@index([salonId])
   @@index([profissionalId])
   @@map("usuarios")
@@ -76,10 +87,13 @@ model Cliente {
   nome     String
   telefone String
   ativo    Boolean @default(true)
+  optOutComunicacao Boolean @default(false) @map("opt_out_comunicacao")
+  mensagens MensagemDisparo[]
 
   salon        Salon         @relation(fields: [salonId], references: [id])
   agendamentos Agendamento[]
 
+  @@unique([salonId,id])
   @@index([salonId])
   @@map("clientes")
 }
@@ -175,6 +189,7 @@ model Agendamento {
   profissionalId String   @map("profissional_id")
   servicoId      String   @map("servico_id")
   dataHora       DateTime @map("data_hora")
+  publicActorId String? @map("public_actor_id")
   status         String   @default("agendado")
   duracaoMinutos Int?     @map("duracao_minutos")
   observacoes    String?
@@ -272,6 +287,9 @@ model Ledger {
   profissionalId String?  @map("profissional_id")
   createdAt      DateTime @default(now()) @map("created_at")
 
+  estornoDeId String? @unique @map("estorno_de_id")
+  estornoDe Ledger? @relation("Estorno", fields: [estornoDeId], references: [id])
+  estorno Ledger? @relation("Estorno")
   salon        Salon         @relation(fields: [salonId], references: [id])
   agendamento  Agendamento?  @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
   profissional Profissional? @relation("LedgerProf", fields: [profissionalId], references: [id])
@@ -295,4 +313,110 @@ model SaldoProfissional {
 
   @@index([salonId])
   @@map("saldo_profissional")
+}
+
+// Durable facts and command receipts; never expire based on notification validity.
+model IdempotentOperation {
+  salonId String @map("salon_id")
+  operationScope String @map("operation_scope")
+  operationId String @map("operation_id")
+  actorId String @map("actor_id")
+  requestFingerprint String @map("request_fingerprint")
+  result Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  salon Salon @relation(fields: [salonId], references: [id])
+  events DomainEventOutbox[]
+  @@id([salonId, operationScope, operationId])
+  @@map("idempotent_operations")
+}
+
+model DomainEventOutbox {
+  eventId String @id @map("event_id")
+  eventType String @map("event_type")
+  schemaVersion Int @map("schema_version")
+  salonId String @map("salon_id")
+  aggregateType String @map("aggregate_type")
+  aggregateId String @map("aggregate_id")
+  operationScope String @map("operation_scope")
+  operationId String @map("operation_id")
+  eventIndex Int @map("event_index")
+  occurredAt DateTime @map("occurred_at")
+  payload Json
+  createdAt DateTime @default(now()) @map("created_at")
+  salon Salon @relation(fields: [salonId], references: [id])
+  operation IdempotentOperation @relation(fields: [salonId, operationScope, operationId], references: [salonId, operationScope, operationId])
+  consumers OutboxConsumption[]
+  @@unique([salonId,eventId])
+  @@unique([salonId, operationScope, operationId, eventIndex])
+  @@index([salonId, createdAt, eventId])
+  @@map("domain_event_outbox")
+}
+
+model FechamentoCaixa {
+  id String @id @default(cuid())
+  salonId String @map("salon_id")
+  data DateTime @db.Date
+  totalCentavos Int @map("total_centavos")
+  createdAt DateTime @default(now()) @map("created_at")
+  salon Salon @relation(fields:[salonId], references:[id])
+  @@unique([salonId,data])
+  @@map("fechamentos_caixa")
+}
+
+// Read dependency for WP-005 cooldown. Consumer/worker remains WP-006.
+model CampanhaComunicacao {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ nome String
+ conteudo String
+ createdAt DateTime @default(now()) @map("created_at")
+ salon Salon @relation(fields:[salonId],references:[id])
+ mensagens MensagemDisparo[]
+ @@unique([salonId,id])
+ @@map("campanhas_comunicacao")
+}
+model MensagemDisparo {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ agendamentoId String? @map("agendamento_id")
+ campanhaId String? @map("campanha_id")
+ tipo String
+ canal String
+ telefoneDestino String @map("telefone_destino")
+ conteudo String
+ waMeUrl String @map("wa_me_url")
+ leaseOwner String? @map("lease_owner")
+ leaseUntil DateTime? @map("lease_until")
+ nextAttemptAt DateTime? @default(now()) @map("next_attempt_at")
+ attempts Int @default(0)
+ resultadoIncerto Boolean @default(false) @map("resultado_incerto")
+ status String @default("PENDENTE")
+ motivoStatus String? @map("motivo_status")
+ erroDetalhe String? @map("erro_detalhe")
+ chaveIdempotencia String @map("chave_idempotencia")
+ enviadoEm DateTime? @map("enviado_em")
+ createdAt DateTime @default(now()) @map("created_at")
+ salon Salon @relation(fields:[salonId],references:[id])
+ cliente Cliente @relation(fields:[salonId,clienteId],references:[salonId,id])
+ campanha CampanhaComunicacao? @relation(fields:[salonId,campanhaId],references:[salonId,id])
+ @@unique([salonId,chaveIdempotencia])
+ @@index([salonId,clienteId,tipo,enviadoEm])
+ @@map("mensagens_disparo")
+}
+
+model OutboxConsumption {
+ salonId String @map("salon_id")
+ consumerId String @map("consumer_id")
+ eventId String @map("event_id")
+ status String @default("PROCESSANDO")
+ leaseOwner String @map("lease_owner")
+ leaseUntil DateTime @map("lease_until")
+ attempts Int @default(1)
+ reason String?
+ processedAt DateTime? @map("processed_at")
+ event DomainEventOutbox @relation(fields:[salonId,eventId],references:[salonId,eventId])
+ @@id([salonId,consumerId,eventId])
+ @@index([salonId,consumerId,status,leaseUntil])
+ @@map("outbox_consumptions")
 }

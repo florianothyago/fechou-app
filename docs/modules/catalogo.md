@@ -80,3 +80,7 @@ src/modules/catalogo/
 2. **`VincularServicoAdicionalUseCase.test.ts` (`application`):**
    - **Teste Anti-IDOR (`BR-TEN-002`):** Tentar vincular `servicoId` do Salão A com `adicionalId` do Salão B falha com `NotFoundError` (`404`).
 3. **`GerenciarCatalogoSoftDelete.test.ts` (`application`):** Garante inativação com `ativo: false` preservando referências históricas.
+
+## Implementação WP-004
+
+Catálogo possui fronteiras domain/application/infrastructure e as rotas existentes delegam pela fachada. Vínculos de upsell validam serviço e adicional ativos no mesmo salão na transação Serializable; exclusões lógicas preservam histórico. A suite PostgreSQL `tests/integration/identity-catalog.test.ts` verifica ownership, concorrência e soft-delete.

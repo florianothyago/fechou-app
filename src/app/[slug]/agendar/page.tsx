@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo, Suspense } from 'react'
+import { useEffect, useState, useMemo, useRef, Suspense } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import {
   ChevronLeft, ChevronRight, Check, Loader2,
@@ -149,6 +149,7 @@ function AgendarPublicoContent() {
 
   const isHoje = ano === hoje.getFullYear() && mes === hoje.getMonth() && diaSel === hoje.getDate()
 
+  const bookingKey=useRef<string | null>(null)
   const confirmar = async () => {
     if (!clienteNome.trim() || !profissionalId || !servicoId || !horaSel) return
     setCriando(true)
@@ -157,7 +158,7 @@ function AgendarPublicoContent() {
       const dataHora = `${dataSelStr}T${horaSel}:00`
       const res = await fetch(`/api/agendar/${slug}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': bookingKey.current ?? (bookingKey.current=crypto.randomUUID()) },
         body: JSON.stringify({
           profissionalId, servicoId, dataHora,
           clienteNome: clienteNome.trim(),

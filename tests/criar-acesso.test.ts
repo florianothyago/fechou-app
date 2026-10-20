@@ -12,6 +12,8 @@ const mockUsuarioFindFirst = vi.fn()
 const mockProfFindUnique = vi.fn()
 const mockUsuarioCreate = vi.fn()
 
+vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializableTx:(client:any,fn:(tx:any)=>unknown)=>fn(client)}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     usuario: {
@@ -19,7 +21,7 @@ vi.mock('@/lib/db', () => ({
       findFirst: (...a: unknown[]) => mockUsuarioFindFirst(...a),
       create: (...a: unknown[]) => mockUsuarioCreate(...a),
     },
-    profissional: { findUnique: (...a: unknown[]) => mockProfFindUnique(...a) },
+    profissional: { findUnique: (...a: unknown[]) => mockProfFindUnique(...a), findFirst: (...a:unknown[])=>mockProfFindUnique(...a) },
   },
 }))
 
@@ -71,7 +73,7 @@ describe('POST /api/profissionais/criar-acesso', () => {
       PROF_HEADERS,
     ))
     expect(res.status).toBe(403)
-    expect((await res.json()).erro).toContain('gestores')
+    expect((await res.json()).code).toBe('FORBIDDEN')
   })
 
   // ── Validacoes ──

@@ -1,3 +1,4 @@
+import ts from 'typescript'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -21,46 +22,9 @@ const ALLOWED_SUBDOMAINS = new Set([
  * CATRACA ARQUITETURAL (ARCH-004):
  * Lista estrita de Route Handlers legados que ainda importam `@/lib/db` diretamente.
  * - NENHUMA nova rota pode ser adicionada a esta lista.
- * - Assim que uma rota for migrada para `src/modules/<subdominio>` nas Waves (WP-003..008),
- *   o teste falhará exigindo sua remoção desta allowlist (mecanismo Ratchet).
+ * - WP-001..WP-005 zeraram esta allowlist; o teste impede regressões (mecanismo Ratchet).
  */
-const LEGACY_ROUTES_PENDING_MIGRATION = new Set([
-  'src/app/api/adicionais/route.ts',
-  'src/app/api/agenda-grid/route.ts',
-  'src/app/api/agenda/bloqueio/route.ts',
-  'src/app/api/agenda/cancelar/route.ts',
-  'src/app/api/agenda/dia/route.ts',
-  'src/app/api/agenda/disponibilidade/route.ts',
-  'src/app/api/agenda/mes/route.ts',
-  'src/app/api/agenda/no-show/route.ts',
-  'src/app/api/agenda/publica/route.ts',
-  'src/app/api/agenda/reagendar/route.ts',
-  'src/app/api/agenda/route.ts',
-  'src/app/api/agendar/[slug]/route.ts',
-  'src/app/api/atendimentos/fechar/route.ts',
-  'src/app/api/auth/aceitar-convite/route.ts',
-  'src/app/api/auth/login/route.ts',
-  'src/app/api/auth/me/route.ts',
-  'src/app/api/auth/register/route.ts',
-  'src/app/api/clientes/[id]/historico/route.ts',
-  'src/app/api/clientes/route.ts',
-  'src/app/api/configuracoes/route.ts',
-  'src/app/api/historico/route.ts',
-  'src/app/api/onboarding/status/route.ts',
-  'src/app/api/profissionais/convite/route.ts',
-  'src/app/api/profissionais/criar-acesso/route.ts',
-  'src/app/api/profissionais/route.ts',
-  'src/app/api/profissional/agenda/route.ts',
-  'src/app/api/profissional/bloqueio/route.ts',
-  'src/app/api/profissional/me/route.ts',
-  'src/app/api/profissional/servicos/route.ts',
-  'src/app/api/reguas/route.ts',
-  'src/app/api/resumo/route.ts',
-  'src/app/api/saldos/pagar/route.ts',
-  'src/app/api/saldos/route.ts',
-  'src/app/api/servicos/[id]/reguas/route.ts',
-  'src/app/api/servicos/route.ts',
-  'src/app/api/servicos/upsell/route.ts',
+const LEGACY_ROUTES_PENDING_MIGRATION = new Set<string>([
 ])
 
 /**
@@ -70,13 +34,10 @@ const INFRA_HEALTH_ROUTES = new Set(['src/app/api/health/route.ts'])
 
 /**
  * CATRACA DE ISOLAMENTO SERIALIZABLE (ARCH-005):
- * Estes 2 arquivos legados usam `withSerializableRetry` sem `TransactionIsolationLevel.Serializable`
- * e serão corrigidos no WP-001 (Onda 0). Nenhum outro arquivo pode ter essa omissão.
+ * WP-002 e WP-004 corrigiram as exceções financeiras e de registro. A allowlist vazia impede
+ * nova transação de negócio sem `TransactionIsolationLevel.Serializable`.
  */
-const LEGACY_MISSING_SERIALIZABLE_ALLOWLIST = new Set([
-  'src/app/api/atendimentos/fechar/route.ts',
-  'src/app/api/saldos/pagar/route.ts',
-  'src/app/api/auth/register/route.ts',
+const LEGACY_MISSING_SERIALIZABLE_ALLOWLIST = new Set<string>([
 ])
 
 function listFilesRecursive(dir: string, filterFn?: (filePath: string) => boolean): string[] {
@@ -108,14 +69,14 @@ export function stripComments(sourceCode: string): string {
 }
 
 export function extractImports(sourceCode: string): string[] {
-  const clean = stripComments(sourceCode)
+  const source = ts.createSourceFile('source.ts', sourceCode, ts.ScriptTarget.Latest, true)
   const imports: string[] = []
-  const regex = /(?:import\s+[\s\S]*?from\s+['"]([^'"]+)['"]|export\s+[\s\S]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g
-  let match: RegExpExecArray | null
-  while ((match = regex.exec(clean)) !== null) {
-    const target = match[1] || match[2] || match[3]
-    if (target) imports.push(target)
+  const visit = (node: ts.Node) => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) imports.push(node.moduleSpecifier.text)
+    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require')) && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) imports.push(node.arguments[0].text)
+    ts.forEachChild(node, visit)
   }
+  visit(source)
   return imports
 }
 
@@ -277,40 +238,27 @@ export function validateArch005SerializableFile(
   sourceCode: string,
   legacyAllowlist: ReadonlySet<string> = LEGACY_MISSING_SERIALIZABLE_ALLOWLIST,
 ): { violations: string[]; usesLegacyUnisolatedTx: boolean } {
-  const clean = stripComments(sourceCode)
   const violations: string[] = []
-
-  // O wrapper canônico é a única implementação autorizada a invocar txClient.$transaction
-  if (relFile === 'src/shared/serializable-retry/with-serializable-tx.ts') {
-    return { violations: [], usesLegacyUnisolatedTx: false }
-  }
-
-  const callsRawTransaction = /\.\$transaction\s*\(/.test(clean)
-  const callsSerializableRetry = /\bwithSerializableRetry\s*\(/.test(clean)
-
-  // Em src/modules/**, é proibido chamar .$transaction( diretamente (deve usar withSerializableTx)
-  if (relFile.startsWith('src/modules/') && callsRawTransaction) {
-    violations.push(
-      `${relFile} invoca .$transaction() diretamente em vez de usar withSerializableTx() (ARCH-005).`
-    )
-  }
-
+  if (relFile === 'src/shared/serializable-retry/with-serializable-tx.ts') return { violations, usesLegacyUnisolatedTx: false }
+  const source = ts.createSourceFile(relFile, sourceCode, ts.ScriptTarget.Latest, true)
   let usesLegacyUnisolatedTx = false
-  if (callsSerializableRetry || callsRawTransaction) {
-    const hasSerializableLevel =
-      /\bTransactionIsolationLevel\.Serializable\b/.test(clean) ||
-      /isolationLevel\s*:\s*['"]Serializable['"]/.test(clean)
-
-    if (!hasSerializableLevel) {
-      usesLegacyUnisolatedTx = true
-      if (!legacyAllowlist.has(relFile)) {
-        violations.push(
-          `${relFile} executa transação sem declarar TransactionIsolationLevel.Serializable (use withSerializableTx)!`
-        )
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === '$transaction') {
+      if (relFile.startsWith('src/modules/')) violations.push(`${relFile} deve usar withSerializableTx em vez de $transaction diretamente`)
+      const options = node.arguments[1]
+      const serializable = options && ts.isObjectLiteralExpression(options) && options.properties.some(prop => {
+        if (!ts.isPropertyAssignment(prop) || prop.name.getText(source).replace(/['"]/g, '') !== 'isolationLevel') return false
+        return (ts.isStringLiteral(prop.initializer) && prop.initializer.text === 'Serializable') ||
+          (ts.isPropertyAccessExpression(prop.initializer) && prop.initializer.name.text === 'Serializable' && prop.initializer.expression.getText(source).endsWith('TransactionIsolationLevel'))
+      })
+      if (!serializable) {
+        usesLegacyUnisolatedTx = true
+        if (!legacyAllowlist.has(relFile)) violations.push(`${relFile}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1} transação sem Serializable`)
       }
     }
+    ts.forEachChild(node, visit)
   }
-
+  visit(source)
   return { violations, usesLegacyUnisolatedTx }
 }
 
@@ -493,6 +441,12 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     expect(tenantRepoViolations).toEqual([])
   })
 
+  it('detecta side-effect imports/require e cada transação isoladamente, sem confundir strings e comentários', () => {
+    expect(extractImports("import '@prisma/client'; const x = require('next/server'); const s = \"import 'react'\";")).toEqual(['@prisma/client', 'next/server'])
+    const result = validateArch005SerializableFile('src/lib/bad.ts', `await db.$transaction(fn, { isolationLevel: 'Serializable' }); await db.$transaction(fn)`, new Set())
+    expect(result.violations).toHaveLength(1)
+  })
+
   describe('Negative tests for ARCH-001..006 validators (AC-REM1B-05 & EC-REM1B-01)', () => {
     it('detecta violação ARCH-001 por import alias ou relativo de db, Prisma, Next, React ou infrastructure em domain/', () => {
       expect(
@@ -558,7 +512,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
     it('detecta violação ARCH-006 quando route.ts chama getSession/jwtVerify ou quando repositório só tem salonId em comentário', () => {
       expect(
         validateArch006RouteSession(
-          'src/app/api/clientes/route.ts',
+          'src/app/api/new-route/route.ts',
           `import { jwtVerify } from 'jose'\nexport async function GET() { await jwtVerify(t, s) }`
         )
       ).toHaveLength(1)

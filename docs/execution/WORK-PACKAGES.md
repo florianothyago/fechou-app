@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, work-packages, waves, autonomous-loop, acceptance-criteria, edge-cases, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-20
 status: vigente
 ---
 
@@ -9,9 +9,14 @@ status: vigente
 
 > **Objetivo deste documento:** Servir como o **Contrato Executável de Loop Autônomo** para migrar 100% do **Fechou** para o **Monolito Modular com Clean/Hexagonal por Subdomínio (`DEC-024` / `DEC-025`)** em **6 Waves (`WP-001` a `WP-006`)**. Cada Wave possui Critérios de Aceite determinísticos (`AC-WPX-*`), Casos de Borda obrigatórios em testes (`EC-WPX-*`) e uma meta numérica exata na Catraca Arquitetural (`npm run test:arch`).
 
-> **Prioridade de retomada (2026-10-19):** Este plano de seis waves foi preservado. Antes da próxima wave, aplicar o prompt de ajustes do Thyago e consultar [STATE.md](STATE.md) e [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md). Os contadores originais (34 rotas/duas exceções pós-WP-001) divergem do código integrado (36/três), e alguns caminhos de rota são alvos ainda não existentes. Não alterar artificialmente allowlists para atingir metas nem executar o loop automaticamente. Os textos formais REM-000/REM-001/DA-01 não estão disponíveis; rótulos nos testes não substituem seus contratos.
+> **Execução autorizada (2026-10-20):** O Thyago autorizou REM-001E e WP-002..WP-006 em sequência, mantendo DA-01.A. O trabalho está na branch/worktree exclusiva indicada em [STATE.md](STATE.md); REM-001D, Supabase remoto, deploy, mensagens reais, merge e push seguem fora da autorização. A reconciliação do inventário, rotas existentes, allowlists, validadores e datas inválidas está registrada na [auditoria](AUDIT-2026-10-19.md) e no [inventário de rotas](ROUTE-INVENTORY.md). Não use os números antigos como metas.
+
+
+> **Registro da revisão documental REM-001E (2026-10-19; autorização posterior substitui a suspensão):** JSON monetário em centavos BRL sem conversão acidental (E-13), preservando colunas existentes; recibo obrigatório em todo sucesso, inclusive sem mudança (E-14). E-08F conclui a parcela multi-tenant da fundação; E-08P/E-09 e testes de rotas reais ficam WP-002/WP-003, incluindo definição de ator e autorização de replay público. O aceite completo da fundação está na seção 4 do contrato. PostgreSQL descartável era preparado em outra conversa; disponibilidade precisava ser validada antes da escrita. Mocks/SKIP não comprovam atomicidade, concorrência ou constraints. DA-01.A preservada; worker/integrações externas permanecem WP-006. A suspensão de implementação desta revisão foi substituída pela autorização subsequente descrita acima.
 
 ---
+
+> **Atualização pós-auditoria (2026-10-20):** IMP-01..12 continuam regidos pelo [plano pós-auditoria](PLANO-IMPLEMENTACAO-POS-AUDITORIA.md), sem aceites inferidos dos PASS das waves. IMP-10 e a fatia de autenticação de IMP-11 iniciaram com autorização explícita; estado, evidências e critérios parciais estão no [relatório de execução](IMP-10-11-EXECUCAO-2026-10-20.md). Os aceites integrais AC-10.1..10.4 e AC-11.1..11.4 permanecem pendentes: só quatro testes E2E foram implementados; E2E-02..12, job CI E2E, concorrência/replay PostgreSQL da matriz, inspeção manual completa e teste moderado ainda faltam. D-01..D-04 não foram decididas.
 
 ## 1. Algoritmo do Loop Autônomo (Como Executar Todas as Waves de Ponta a Ponta)
 
@@ -32,17 +37,9 @@ flowchart TD
 ```
 
 ### Invariantes de Progressão da Catraca (`dec-024-architecture.test.ts`)
-Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da catraca atinjam exatamente os valores abaixo:
+A revisão executável substitui os contadores incorretos do plano inicial pelo [inventário real](ROUTE-INVENTORY.md). Base: **36** imports diretos legados e **3** exceções Serializable. A catraca deve remover somente caminhos efetivamente migrados. WP-002 migra as seis rotas financeiras existentes (incluindo `profissional/me`) e cria os três endpoints financeiros previstos; ficam **30** entradas e **1** exceção (`auth/register`). WP-003 remove as entradas reais de agenda; WP-004 remove identidade/catálogo e a exceção restante; WP-005 zera as rotas legadas. Infra `health` permanece autorizada fora da lista. WP-006 mantém as listas vazias.
 
-| Wave / Pacote | Escopo | `LEGACY_ROUTES_PENDING_MIGRATION` (`ARCH-004`) | `SERIALIZABLE_OMISSION_ALLOWLIST` (`ARCH-005`) | Comando de Gate Obrigatório |
-| :--- | :--- | :---: | :---: | :--- |
-| **Estado Inicial** | Baseline pós-auditoria | `36` | `2` | `npm run test:arch` |
-| **Wave 1 (`WP-001`)** | Fundação `src/shared/` + Remoção de rotas órfãs | **`34`** (`-2`) | **`2`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 2 (`WP-002`)** | Subdomínio `src/modules/financeiro/` + Remoção `calcFatias.ts` | **`26`** (`-8`) | **`0`** (`-2`, **ZERADO!**) | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 3 (`WP-003`)** | Subdomínio `src/modules/agenda/` + Unificação de rotas | **`13`** (`-13`) | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 4 (`WP-004`)** | Subdomínios `identidade` & `catalogo` | **`2`** (`-11`) | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 5 (`WP-005`)** | Subdomínio `clientes` + `RetentionPolicy` | **`0`** (`-2`, **ZERADO!**) | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit` |
-| **Wave 6 (`WP-006`)** | Subdomínio `comunicacao` + 4 Hooks + UI Final | **`0`** | **`0`** | `npm run test:arch && npx vitest run && npx tsc --noEmit && npm run build` |
+O quadro anterior (34→26→13→2→0; duas exceções) permanece no histórico Git de `47c13ad`; não constitui meta de remoção artificial. Gates obrigatórios por wave: arquitetura, suíte, TypeScript; provas PostgreSQL para atomicidade/concorrência/tenant; lint e build na entrega final.
 
 ---
 
@@ -64,11 +61,11 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
   - Criar suíte de testes da fundação em `src/shared/__tests__/shared-foundation.test.ts`.
 
 #### Critérios de Aceite (`AC-WP1-*`)
-- [ ] **`AC-WP1-01` (`withSerializableTx`):** Abre transação Prisma sempre com `{ isolationLevel: Prisma.TransactionIsolationLevel.Serializable }` por padrão, sem exigir que o chamador passe o nível manualmente.
-- [ ] **`AC-WP1-02` (`agenda-time`):** Expõe `parseCivilDate`, `getDayBoundsUTC(dateStr)` e `getMonthBoundsUTC(year, month)` retornando objetos `Date` em UTC wall-clock (`00:00:00.000Z` ao próximo `00:00:00.000Z`), independente do `TZ` do sistema operacional.
-- [ ] **`AC-WP1-03` (`domain-errors` + `error-mapper`):** Mapeia deterministicamente `ValidationError` $\rightarrow 400$, `UnauthorizedError` $\rightarrow 401$, `ForbiddenError` $\rightarrow 403$, `NotFoundError` $\rightarrow 404`, `ConflictError` $\rightarrow 409` e erros desconhecidos $\rightarrow 500` sem vazar stack trace.
-- [ ] **`AC-WP1-04` (`tenant-context`):** `extractTenantContext(req)` extrai `salonId`, `userId`, `role` (`'gestor' | 'profissional'`) e `profissionalId` dos headers do middleware (`DEC-014`).
-- [ ] **`AC-WP1-05` (Remoção de rotas órfãs):** `src/app/api/debug/route.ts` e `src/app/api/route.ts` não existem mais e `LEGACY_ROUTES_PENDING_MIGRATION` cai de `36` para `34`.
+- [x] **`AC-WP1-01` (`withSerializableTx`):** Abre transação Prisma sempre com `{ isolationLevel: Prisma.TransactionIsolationLevel.Serializable }` por padrão, sem exigir que o chamador passe o nível manualmente.
+- [x] **`AC-WP1-02` (`agenda-time`):** Expõe `parseCivilDate`, `getDayBoundsUTC(dateStr)` e `getMonthBoundsUTC(year, month)` retornando objetos `Date` em UTC wall-clock (`00:00:00.000Z` ao próximo `00:00:00.000Z`), independente do `TZ` do sistema operacional.
+- [x] **`AC-WP1-03` (`domain-errors` + `error-mapper`):** Mapeia deterministicamente `ValidationError` $\rightarrow 400$, `UnauthorizedError` $\rightarrow 401$, `ForbiddenError` $\rightarrow 403$, `NotFoundError` $\rightarrow 404`, `ConflictError` $\rightarrow 409` e erros desconhecidos $\rightarrow 500` sem vazar stack trace.
+- [x] **`AC-WP1-04` (`tenant-context`):** `extractTenantContext(req)` extrai `salonId`, `userId`, `role` (`'gestor' | 'profissional'`) e `profissionalId` dos headers do middleware (`DEC-014`).
+- [x] **`AC-WP1-05` (Remoção de rotas órfãs):** `src/app/api/debug/route.ts` e `src/app/api/route.ts` não existem mais e as duas rotas órfãs foram removidas; o inventário real foi recalculado (36 rotas e 3 exceções), sem perseguir as metas obsoletas 34/2. Ao concluir WP-002..005, as allowlists estão vazias e `health` permanece infraestrutura autorizada. Evidência: `ROUTE-INVENTORY.md` e teste arquitetural.
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP1-*` em `src/shared/__tests__/shared-foundation.test.ts`)
 1. **`EC-WP1-01` (Conflito de Serialização `P2034` / `40001` Recuperável):** `withSerializableTx` falha nas 2 primeiras tentativas com erro Prisma `code: 'P2034'` e sucede na 3ª tentativa, retornando o resultado sem duplicar efeitos colaterais.
@@ -98,11 +95,11 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
   - Remover as 8 rotas de `LEGACY_ROUTES_PENDING_MIGRATION` e esvaziar `SERIALIZABLE_OMISSION_ALLOWLIST` (`size === 0`) em `dec-024-architecture.test.ts`.
 
 #### Critérios de Aceite (`AC-WP2-*`)
-- [ ] **`AC-WP2-01` (Zeramento de `ARCH-005`):** `SERIALIZABLE_OMISSION_ALLOWLIST` em `dec-024-architecture.test.ts` está vazio (`size === 0`); fechamento de atendimento, pagamento de saldo e estorno rodam via `withSerializableTx`.
-- [ ] **`AC-WP2-02` (Comissão sobre Valor Bruto `BR-COM-012`):** `src/lib/calcFatias.ts` foi removido; `ComissionEngine` calcula fatias A/B/C sobre o valor bruto de cada item.
-- [ ] **`AC-WP2-03` (Gorjeta 100% da Executora `BR-FIN-004`):** No fechamento com `valorGorjeta > 0`, 100% do `valorGorjeta` incrementa `SaldoProfissional.saldoAPagar` da profissional executora principal, sem rateio com salão, parceira de insumo ou assistente.
-- [ ] **`AC-WP2-04` (Visão Financeira do Dia e do Mês `BR-FIN-009`):** `ConsultarResumoFinanceiroUseCase`, `RegistrarFechamentoCaixaDiarioUseCase` e `ConsultarHistoricoAtendimentosUseCase` usam `getDayBoundsUTC` e `getMonthBoundsUTC` (`src/shared/civil-time`).
-- [ ] **`AC-WP2-05` (Catraca `ARCH-004`):** As 8 rotas financeiras não importam `db` diretamente; `LEGACY_ROUTES_PENDING_MIGRATION` cai de `34` para `26`.
+- [x] **`AC-WP2-01` (Zeramento de `ARCH-005`):** `LEGACY_MISSING_SERIALIZABLE_ALLOWLIST` em `dec-024-architecture.test.ts` tem somente `auth/register` até WP-004; fechamento de atendimento, pagamento de saldo e estorno rodam via `withSerializableTx`.
+- [x] **`AC-WP2-02` (Comissão sobre Valor Bruto `BR-COM-012`):** `src/lib/calcFatias.ts` foi removido; `ComissionEngine` calcula fatias A/B/C sobre o valor bruto de cada item.
+- [x] **`AC-WP2-03` (Gorjeta 100% da Executora `BR-FIN-004`):** No fechamento com `valorGorjeta > 0`, 100% do `valorGorjeta` incrementa `SaldoProfissional.saldoAPagar` da profissional executora principal, sem rateio com salão, parceira de insumo ou assistente.
+- [x] **`AC-WP2-04` (Visão Financeira do Dia e do Mês `BR-FIN-009`):** `ConsultarResumoFinanceiroUseCase`, `RegistrarFechamentoCaixaDiarioUseCase` e `ConsultarHistoricoAtendimentosUseCase` usam `getDayBoundsUTC` e `getMonthBoundsUTC` (`src/shared/civil-time`).
+- [x] **`AC-WP2-05` (Catraca `ARCH-004`):** As seis rotas existentes financeiras e três rotas previstas não importam `db` diretamente; `LEGACY_ROUTES_PENDING_MIGRATION` cai de `36` para `30`.
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP2-*` em `src/modules/financeiro/__tests__/`)
 1. **`EC-WP2-01` (Duplo Clique / Fechamento Concorrente do Mesmo Atendimento):** Duas chamadas simultâneas a `FecharAtendimentoUseCase` para o mesmo `agendamentoId`: apenas a 1ª persiste pagamento/comissões/saldo; a 2ª lê `status === 'finalizado'` dentro da transação `Serializable` e falha com `400`/`409` sem duplicar comissão nem saldo.
@@ -120,6 +117,9 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
 
 ---
 
+
+> Aceite factual WP-002: provas e limites em STATE.md e tests/integration/financial.test.ts. Metas antigas de oito remoções/zero exceções são substituídas pelo inventário reconciliado; não implicam remover auth/register antecipadamente.
+
 ### WAVE 3 (`WP-003`) — Subdomínio `src/modules/agenda/` (Disponibilidade, Reserva, Reagendamento `Serializable`, Deduplicação e Link Pessoal)
 
 - **Pre-conditions:** `WP-001` e `WP-002` `DONE`.
@@ -129,17 +129,17 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
   - Criar `src/modules/agenda/application/` (`ports/IAgendaRepository.ts` + UseCases de listagem, disponibilidade, catálogo público, reserva interna/pública, reagendamento interno/público, bloqueio/desbloqueio, cancelamento, status e upsell).
   - Criar `src/modules/agenda/infrastructure/PrismaAgendaRepository.ts` e `src/modules/agenda/index.ts`.
   - Corrigir o botão "Copiar Meu Link" em `src/app/profissional/page.tsx` para `/${salonSlug}/agendar?profissional=${profissionalId}` (`DEC-022`).
-  - Converter as 14 rotas de agenda (13 que importavam `db` + `disponibilidade`) em Thin Handlers e remover as 13 rotas de `LEGACY_ROUTES_PENDING_MIGRATION` (`26` $\rightarrow$ `13`).
+  - Converter as 14 rotas de agenda (13 que importavam `db` + `disponibilidade`) em Thin Handlers e remover as 13 rotas de `LEGACY_ROUTES_PENDING_MIGRATION` (`30` → `17`, inventário reconciliado).
 
 #### Critérios de Aceite (`AC-WP3-*`)
-- [ ] **`AC-WP3-01` (Unificação de Rotas Duplicadas):**
+- [x] **`AC-WP3-01` (Unificação de Rotas Duplicadas):**
   - `/api/agenda/bloqueio` e `/api/profissional/bloqueio` delegam para o mesmo `BloquearHorarioUseCase` / `RemoverBloqueioUseCase`.
   - `/api/agenda/reagendar` e `/api/agenda/reagendar-publico` delegam para o mesmo `ReagendarAtendimentoUseCase`.
   - `/api/agenda/publica` e `/api/agendar/[slug]` delegam para os mesmos UseCases públicos de `agenda`.
   - `/api/agenda/cancelar` e `/api/agenda/[id]/cancelar` delegam para o mesmo `CancelarAgendamentoUseCase`.
-- [ ] **`AC-WP3-02` (Reagendamento e Bloqueio em `Serializable`):** Tanto o reagendamento quanto a criação de bloqueio de agenda executam verificação de colisão + escrita dentro de `withSerializableTx`.
-- [ ] **`AC-WP3-03` (Link Pessoal da Profissional `DEC-022`):** `src/app/profissional/page.tsx` copia a URL `/${salonSlug}/agendar?profissional=${profissionalId}`.
-- [ ] **`AC-WP3-04` (Catraca `ARCH-004`):** As 13 rotas de agenda com DB saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`26` $\rightarrow$ `13`).
+- [x] **`AC-WP3-02` (Reagendamento e Bloqueio em `Serializable`):** Tanto o reagendamento quanto a criação de bloqueio de agenda executam verificação de colisão + escrita dentro de `withSerializableTx`.
+- [x] **`AC-WP3-03` (Link Pessoal da Profissional `DEC-022`):** `src/app/profissional/page.tsx` copia a URL `/${salonSlug}/agendar?profissional=${profissionalId}`.
+- [x] **`AC-WP3-04` (Catraca `ARCH-004`):** As 13 rotas de agenda com DB saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`30` → `17`, inventário reconciliado).
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP3-*` em `src/modules/agenda/__tests__/`)
 1. **`EC-WP3-01` (Reagendamento Concorrente para o Mesmo Horário):** Dois clientes tentam reagendar para o último slot livre (`14:00`) da mesma profissional simultaneamente: `withSerializableTx` garante que o 1º sucede e o 2º recebe `ConflictError` (`409 Horário indisponível`).
@@ -162,13 +162,13 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
   - Criar `src/modules/identidade/{domain,application,infrastructure,index.ts}`.
   - Atualizar `src/lib/auth.ts` e `src/middleware.ts` para diferenciar tokens `purpose: 'session'` vs `purpose: 'invite'` (`DEC-023`).
   - Criar `src/modules/catalogo/{domain,application,infrastructure,index.ts}`.
-  - Converter as 7 rotas de `identidade` e as 7 rotas de `catalogo` em Thin Handlers e remover as 11 rotas que estavam na allowlist de `LEGACY_ROUTES_PENDING_MIGRATION` (`13` $\rightarrow$ `2`).
+  - Converter as 7 rotas de `identidade` e as 7 rotas de `catalogo` em Thin Handlers e remover as 11 rotas que estavam na allowlist de `LEGACY_ROUTES_PENDING_MIGRATION` (`17` → `2`).
 
 #### Critérios de Aceite (`AC-WP4-*`)
-- [ ] **`AC-WP4-01` (Isolamento do Token de Convite `DEC-023`):** Tokens gerados por `EmitirConviteProfissionalUseCase` (`/api/profissionais/convite` e `/api/profissionais/criar-acesso`) carregam `purpose: 'invite'`. O `middleware.ts` rejeita (`401`) qualquer cookie `fechou-session` cujo payload tenha `purpose === 'invite'`.
-- [ ] **`AC-WP4-02` (Bloqueio de Profissional Inativa no Login e Convite):** `AutenticarUsuarioUseCase` (`/api/auth/login`) e `AceitarConviteProfissionalUseCase` (`/api/auth/aceitar-convite`) rejeitam (`403`) se `profissional.ativo === false`.
-- [ ] **`AC-WP4-03` (Correção de IDOR Cross-Tenant em `/api/servicos/[id]/adicionais`):** `PrismaCatalogoRepository.vincularAdicional(salonId, servicoId, adicionalId)` verifica que **ambos** (`Servico` e `Adicional`) pertencem ao `salonId` e possuem `ativo: true` antes de criar o vínculo (`BR-TEN-002`).
-- [ ] **`AC-WP4-04` (Catraca `ARCH-004`):** As 11 rotas pendentes de `identidade` e `catalogo` saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`13` $\rightarrow$ `2`).
+- [x] **`AC-WP4-01` (Isolamento do Token de Convite `DEC-023`):** Tokens gerados por `EmitirConviteProfissionalUseCase` (`/api/profissionais/convite` e `/api/profissionais/criar-acesso`) carregam `purpose: 'invite'`. O `middleware.ts` rejeita (`401`) qualquer cookie `fechou-session` cujo payload tenha `purpose === 'invite'`.
+- [x] **`AC-WP4-02` (Bloqueio de Profissional Inativa no Login e Convite):** `AutenticarUsuarioUseCase` (`/api/auth/login`) e `AceitarConviteProfissionalUseCase` (`/api/auth/aceitar-convite`) rejeitam (`403`) se `profissional.ativo === false`.
+- [x] **`AC-WP4-03` (Correção de IDOR Cross-Tenant em `/api/servicos/[id]/adicionais`):** `PrismaCatalogoRepository.vincularAdicional(salonId, servicoId, adicionalId)` verifica que **ambos** (`Servico` e `Adicional`) pertencem ao `salonId` e possuem `ativo: true` antes de criar o vínculo (`BR-TEN-002`).
+- [x] **`AC-WP4-04` (Catraca `ARCH-004`):** As 15 rotas existentes pendentes de `identidade` e `catalogo` saem de `LEGACY_ROUTES_PENDING_MIGRATION` (`17` → `2`).
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP4-*` em `src/modules/identidade/__tests__/` e `src/modules/catalogo/__tests__/`)
 1. **`EC-WP4-01` (Ataque de Replay de Token de Convite como Cookie `fechou-session`):** Enviar um JWT de convite (`purpose: 'invite'`) no cookie `fechou-session` para acessar `/api/profissional/me` deve retornar `401 Unauthorized` no `middleware.ts`.
@@ -193,10 +193,10 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
   - **Esvaziar completamente (`size === 0`) `LEGACY_ROUTES_PENDING_MIGRATION` em `dec-024-architecture.test.ts`!**
 
 #### Critérios de Aceite (`AC-WP5-*`)
-- [ ] **`AC-WP5-01` (Zeramento Total de `ARCH-004`):** `LEGACY_ROUTES_PENDING_MIGRATION` em `dec-024-architecture.test.ts` tem `size === 0` (nenhuma rota em `src/app/api/**` importa `db`).
-- [ ] **`AC-WP5-02` (`RetentionPolicy` — Ciclo Inteligente `BR-CRM-001`):** Calcula média aritmética em dias dos intervalos entre visitas `'finalizado'` quando $\ge 2$ visitas (clamped entre `7` e `180` dias) ou usa fallback `cicloRetornoPadraoDias` (`60` dias / 2 meses) quando $< 2$ visitas.
-- [ ] **`AC-WP5-03` (Travas Anti-Spam `BR-CRM-004`):** `RetentionPolicy.avaliarElegibilidadeReativacao` bloqueia clientes com agendamento futuro ativo (`'agendado' | 'em_atendimento'`), dentro do cooldown promocional de `15 dias`, com `optOutComunicacao = true` ou `ativo = false`.
-- [ ] **`AC-WP5-04` (Rota `GET /api/clientes/reativacao`):** Autorizada apenas para `gestor` em `src/lib/authz.ts` e retorna a fila ordenada por maior atraso relativo.
+- [x] **`AC-WP5-01` (Zeramento Total de `ARCH-004`):** `LEGACY_ROUTES_PENDING_MIGRATION` em `dec-024-architecture.test.ts` tem `size === 0` (nenhuma rota em `src/app/api/**` importa `db`).
+- [x] **`AC-WP5-02` (`RetentionPolicy` — Ciclo Inteligente `BR-CRM-001`):** Calcula média aritmética em dias dos intervalos entre visitas `'finalizado'` quando $\ge 2$ visitas (clamped entre `7` e `180` dias) ou usa fallback `cicloRetornoPadraoDias` (`60` dias / 2 meses) quando $< 2$ visitas.
+- [x] **`AC-WP5-03` (Travas Anti-Spam `BR-CRM-004`):** `RetentionPolicy.avaliarElegibilidadeReativacao` bloqueia clientes com agendamento futuro ativo (`'agendado' | 'em_atendimento'`), dentro do cooldown promocional de `15 dias`, com `optOutComunicacao = true` ou `ativo = false`.
+- [x] **`AC-WP5-04` (Rota `GET /api/clientes/reativacao`):** Autorizada apenas para `gestor` em `src/lib/authz.ts` e retorna a fila ordenada por maior atraso relativo.
 
 #### Casos de Borda Obrigatórios em Teste (`EC-WP5-*` em `src/modules/clientes/__tests__/`)
 1. **`EC-WP5-01` (Cliente com $\ge 2$ Visitas `'finalizado'` — Ciclo Personalizado):** Cliente veio nos dias `01/06`, `01/07` (`30d`) e `31/07` (`30d`): ciclo médio calculado = `30 dias`. Com `35 dias` desde a última visita, ela **já entra** na fila de reativação (mesmo antes dos 60 dias padrão do salão).
@@ -223,13 +223,18 @@ Nenhum pacote `WP-00X` pode ser marcado como `DONE` sem que os contadores da cat
   - Atualizar `/clientes/page.tsx` (abas de **Fila de Reativação**, **Campanhas de Promoção** e **Disparo 1-Clique / Webhook**) e `/financeiro/page.tsx` + `/dashboard/page.tsx` (Visão Financeira do Dia e do Mês).
 
 #### Critérios de Aceite (`AC-WP6-*`)
-- [ ] **`AC-WP6-01` (4 Hooks Transacionais da Agenda `BR-MSG-001`):** Criar agendamento, reagendar/cancelar, processar lembrete e fechar atendimento geram registro na Outbox (`MensagemDisparo`) com `waMeUrl` preenchida e acionam o `HttpWebhookMessagingGateway`.
-- [ ] **`AC-WP6-02` (Resiliência Não-Bloqueante `RNF-REL-001`):** Falha HTTP (`500` ou timeout) no `HttpWebhookMessagingGateway` marca `MensagemDisparo.status = 'FALHOU'` com `erroDetalhe` e `waMeUrl` pronta, **sem jamais reverter ou falhar** o agendamento ou o fechamento da comanda.
-- [ ] **`AC-WP6-03` (Campanhas e Disparo de Reativação Protegidos por `BR-CRM-004`):** Rotas `/api/crm/*` estão protegidas em `src/lib/authz.ts` (`G`), não importam `db` (`ARCH-004` permanece em `0`) e filtram clientes inelegíveis.
-- [ ] **`AC-WP6-04` (Build de Produção Limpo):** `npm run test:arch && npx vitest run && npx tsc --noEmit && npm run build` passam com 0 erros.
+- [x] **`AC-WP6-01` (Produtores e 4 hooks `BR-MSG-001`):** Os produtores persistem eventos genéricos `DomainEventOutbox` junto ao negócio; após commit, o consumidor cria `MensagemDisparo` com `waMeUrl`. Criação, alteração/cancelamento, lembrete e conclusão são cobertos em `tests/integration/comunicacao.test.ts`; worker e gateway nunca rodam dentro da transação de negócio.
+- [x] **`AC-WP6-02` (Resiliência Não-Bloqueante `RNF-REL-001`):** HTTP 500 e timeout deixam a mutação de negócio confirmada, registram `FALHOU` e preservam `waMeUrl`; resultado incerto não é repetido automaticamente. Falha conhecida pode ser repetida com backoff e a mesma chave idempotente.
+- [x] **`AC-WP6-03` (Campanhas e reativação `BR-CRM-004`):** Rotas CRM exigem `gestor`, não importam `db`, revalidam estado/telefone/opt-out/agendamento futuro/cooldown sob transação e serializam campanhas concorrentes por cliente. Evidência PostgreSQL em `tests/integration/comunicacao.test.ts` e `test:arch`.
+- [x] **`AC-WP6-04` (Worker durável):** Claims com `SKIP LOCKED`, lease e fencing recuperam quedas sem apagar eventos; consumo idempotente evita duplicação de mensagens. `scripts/communication-worker.ts` varre todos os salões em batches limitados, isola falhas por tenant, repete o ciclo com intervalo configurável e encerra por sinal. Timeout DNS/rede possui limite, destinos privados são bloqueados, redirects não são seguidos e entrega externa permanece desligada por padrão. Provas PostgreSQL/provedor local em `tests/integration/comunicacao.test.ts`, worker em `ComunicacaoWorker.test.ts` e inicialização segura em `worker-check`.
+- [x] **`AC-WP6-05` (Interfaces):** `/clientes` expõe retenção, campanhas, mensagens/links e processamento manual; `/financeiro` e `/dashboard` mostram resumo diário/mensal. Smoke test em navegador local confirmou abas, formulário e resumo.
+- [x] **`AC-WP6-06` (Gates de saída):** `npm run test:arch`, suíte completa sem SKIP, TypeScript, lint e `npm run build` passam. O runner `scripts/local-postgres.mjs` valida o banco descartável antes de todos os comandos que o acessam.
 
-#### Casos de Borda Obrigatórios em Teste (`EC-WP6-*` em `src/modules/comunicacao/__tests__/`)
+O processo pode ser executado com `npm run worker:communication`; `npm run worker:communication:check` valida inicialização e conexão sem processar mensagens e força entrega desabilitada. Nenhum daemon foi iniciado nem cron/deploy foi configurado neste pedido.
+
+
+#### Casos de Borda Obrigatórios (`EC-WP6-*`; provas PostgreSQL em `tests/integration/comunicacao.test.ts`, regras puras em `src/modules/comunicacao/domain/MessagePolicy.test.ts`)
 1. **`EC-WP6-01` (Cliente em Cooldown Promocional Faz Novo Agendamento — `EC-MSG-01`):** Cliente recebeu promoção há `3 dias` (está em cooldown de 15d) e agenda um corte hoje: o hook transacional `agendamento.criado` **DEVE ser enviado normalmente** (cooldown só bloqueia `REATIVACAO` e `PROMOCAO`, nunca hooks operacionais `CONFIRMACAO`, `LEMBRETE`, `ALTERACAO`, `POS_ATENDIMENTO`).
-2. **`EC-WP6-02` (Webhook Fora do Ar / Timeout durante Agendamento ou Fechamento — `EC-MSG-02`):** Quando o `HttpWebhookMessagingGateway` retorna erro `500` ou `AbortError`, o agendamento/fechamento retorna `200`/`201` normalmente e a Outbox grava `status: 'FALHOU'` com `waMeUrl` válida (`https://wa.me/55...`) para reenvio manual de 1 clique.
-3. **`EC-WP6-03` (Idempotência de Disparo via `chaveIdempotencia`):** Se o mesmo evento (ex.: `lembrete:agendamento-123:2026-10-20` ou `confirmacao:agendamento-123`) for processado duas vezes, a Outbox ignora a duplicata sem enviar duas mensagens para o WhatsApp da cliente.
+2. **`EC-WP6-02` (Webhook Fora do Ar / Timeout durante Agendamento ou Fechamento — `EC-MSG-02`):** Quando o `HttpWebhookMessagingGateway` retorna erro `500` ou timeout de rede, o agendamento/fechamento retorna `200`/`201` normalmente e a Outbox grava `status: 'FALHOU'` com `waMeUrl` válida (`https://wa.me/55...`) para reenvio manual de 1 clique.
+3. **`EC-WP6-03` (Idempotência de Disparo via `chaveIdempotencia`):** Se o mesmo evento (chave baseada no `eventId`, ou lembrete da ocorrência identificada pelo `sourceOccurrenceId`) for processado duas vezes, a Outbox ignora a duplicata sem enviar duas mensagens para o WhatsApp da cliente.
 4. **`EC-WP6-04` (Normalização de Telefone Brasileiro no `WhatsAppLinkBuilder`):** Telefone salvo como `"(11) 98888-7777"` ou `"11988887777"` é normalizado para `https://wa.me/5511988887777?text=...` com texto URL-encoded.

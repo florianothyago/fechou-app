@@ -1,7 +1,7 @@
 ---
 tags: [fechou, docs, index, router, architecture, agentic]
 created: 2026-07-21
-updated: 2026-10-19
+updated: 2026-10-20
 status: vigente
 ---
 
@@ -11,9 +11,17 @@ status: vigente
 
 ---
 
-## Retomada da consolidação de 2026-10-19
+## Banco local de integração
 
-Comece por [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). Shared e remediação de convite estão entregues; os seis subdomínios ainda não foram extraídos. **Aplicar o prompt de ajustes do Thyago antes de WP-002.** A documentação agora está no mesmo Git que o código, com caminhos relativos.
+[Local-Database.md](Local-Database.md): PostgreSQL de integração em 127.0.0.1:55434 e E2E em 127.0.0.1:55435, comandos com validação de destino e limites da evidência.
+
+## Versão de trabalho consolidada — 2026-10-20
+
+O [cursor atual](execution/STATE.md#0-cursor-da-consolidação--2026-10-20) distingue waves entregues, harness parcial e melhorias pendentes. A última autorização inclui commit e merge local na `main`, sem push/deploy. Após o merge, use `Fechou/app` como checkout principal e confirme Git antes de editar. A definição de resultado esperado com o Thyago é o próximo passo; não tratar merge como aceite final do produto.
+
+## Histórico da consolidação de 2026-10-19
+
+Comece por [STATE.md](execution/STATE.md) e [HANDOFF.md](execution/HANDOFF.md). A base `ab3fd16` contém REM-001E e WP-002..006 entregues na branch isolada; a [auditoria anterior](execution/AUDIT-2026-10-19.md) preserva o histórico pré-wave. O [plano pós-auditoria](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) define 12 specs; a fatia inicial de IMP-10/11 e suas evidências estão em [IMP-10-11-EXECUCAO-2026-10-20.md](execution/IMP-10-11-EXECUCAO-2026-10-20.md). As demais correções têm decisões pendentes e não foram autorizadas automaticamente. A documentação está no mesmo Git que o código. REM-001D, remoto e publicação continuam fora deste escopo.
 
 - [Política de versionamento e privacidade](Repository-Privacy.md).
 - [Regras de negócio](product/Business-Rules.md).
@@ -38,6 +46,9 @@ Para economizar janela de contexto e evitar alucinações, carregue **apenas** o
 - [`product/PRD.md`](product/PRD.md) — **Product Requirements Document:** Os 3 pilares do produto, personas, jornadas ponta a ponta, matriz de Requisitos Funcionais (`RF-*`), Requisitos Não-Funcionais (`RNF-*`), casos de borda (`EC-*`) e *Non-Goals*.
 
 ### 2.2. Camada de Estado Operacional, Handoff e Waves (`docs/execution/`)
+
+- [Plano pós-auditoria e 12 specs](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md): escopo, decisões, dependências, aceites e ordem de implementação.
+- [Spec de horários civis e E2E](execution/SPEC-CIVIL-TIME-E2E.md): proposta pós-wave, defeito temporal, ambiente local e matriz de jornadas de navegador pendentes.
 - [`execution/STATE.md`](execution/STATE.md) — **Painel de Estado Operacional em Tempo Real:** Cursor da onda ativa, status dos 6 módulos e matriz de migração das rotas.
 - [`execution/HANDOFF.md`](execution/HANDOFF.md) — **Protocolo e Registro de Handoff Multi-Agente/Multi-Modelo:** O que o último agente fez, armadilhas descobertas e prompt exato para o próximo agente.
 - [`execution/WORK-PACKAGES.md`](execution/WORK-PACKAGES.md) — **Pacotes de Trabalho Atômicos (`WP-001` a `WP-006`):** Contrato fechado de *Read Context*, *Write Scope* e *Definition of Done*.

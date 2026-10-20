@@ -21,6 +21,8 @@ const mockServicoFindFirst = vi.fn()
 const mockServicoFindMany = vi.fn()
 const mockProfFindMany = vi.fn()
 
+vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializableTx:(client:any,fn:(tx:any)=>unknown)=>fn(client)}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     usuario: {
@@ -70,6 +72,7 @@ vi.mock('@/lib/auth', async (importOriginal) => {
 describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockProfFindFirst.mockReset(); mockProfFindUnique.mockReset(); mockProfFindFirst.mockImplementation((...a:unknown[])=>mockProfFindUnique(...a))
     mockUsuarioFindUnique.mockResolvedValue(null)
     mockUsuarioFindFirst.mockResolvedValue(null)
     mockAgendamentoFindMany.mockResolvedValue([])
@@ -209,7 +212,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
           body: JSON.stringify({ token, senha: 'minhasenha123' }),
         })
       )
-      expect(resPost.status).toBe(404)
+      expect(resPost.status).toBe(403)
     })
   })
 
@@ -231,65 +234,5 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
     })
   })
 
-  describe('DEC-021: Validacoes do papel Profissional', () => {
-    it('PUT /api/agenda/cancelar retorna 403 se profissional tentar cancelar agendamento de outro', async () => {
-      mockAgendamentoFindFirst.mockResolvedValue({ id: 'agend-outro', profissionalId: 'prof-outro', status: 'agendado' })
-
-      const req = new Request('http://localhost/api/agenda/cancelar', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-id': 'user-prof-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
-        body: JSON.stringify({ agendamentoId: 'agend-outro' }),
-      })
-
-      const res = await putCancelar(req)
-      expect(res.status).toBe(403)
-      const data = await res.json()
-      expect(data.erro).toContain('profissional so pode cancelar agendamento proprio')
-    })
-
-    it('POST /api/agenda/bloqueio permite profissional criar bloqueio para si', async () => {
-      mockProfFindFirst.mockResolvedValue({ id: 'prof-meu', salonId: 'salon-1', ativo: true })
-      mockClienteFindFirst.mockResolvedValue({ id: 'cliente-bloqueio' })
-      mockServicoFindFirst.mockResolvedValue({ id: 'servico-1' })
-      mockAgendamentoCreate.mockResolvedValue({ id: 'bloqueio-1' })
-
-      const req = new Request('http://localhost/api/agenda/bloqueio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-id': 'user-prof-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
-        body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:00', duracaoMinutos: 90, motivo: 'Almoco longo' }),
-      })
-
-      const res = await postBloqueio(req)
-      expect(res.status).toBe(201)
-      const data = await res.json()
-      expect(data.ok).toBe(true)
-      expect(data.bloqueio.status).toBe('bloqueado')
-      expect(data.bloqueio.profissionalId).toBe('prof-meu')
-      expect(mockAgendamentoCreate).toHaveBeenCalledWith({
-        data: expect.objectContaining({ duracaoMinutos: 90, observacoes: 'Almoco longo', status: 'bloqueado' }),
-      })
-    })
-
-    it('POST /api/agenda/bloqueio recusa sobreposicao sem criar cliente tecnico', async () => {
-      mockProfFindFirst.mockResolvedValue({ id: 'prof-meu', salonId: 'salon-1', ativo: true })
-      mockServicoFindFirst.mockResolvedValue({ id: 'servico-1' })
-      mockAgendamentoFindMany.mockResolvedValue([{
-        dataHora: new Date(Date.UTC(2026, 7, 10, 14, 0, 0)),
-        duracaoMinutos: 60,
-        servico: { duracaoMinutos: 60 },
-        adicionais: [],
-      }])
-
-      const req = new Request('http://localhost/api/agenda/bloqueio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-salon-id': 'salon-1', 'x-user-id': 'user-prof-1', 'x-user-role': 'profissional', 'x-profissional-id': 'prof-meu' },
-        body: JSON.stringify({ data: '2026-08-10', horaInicio: '14:30', duracaoMinutos: 30 }),
-      })
-
-      const res = await postBloqueio(req)
-      expect(res.status).toBe(409)
-      expect(mockClienteCreate).not.toHaveBeenCalled()
-      expect(mockAgendamentoCreate).not.toHaveBeenCalled()
-    })
-  })
+  // Agenda/DEC-021 mutation proofs moved to tests/integration/agenda.test.ts (real PostgreSQL).
 })

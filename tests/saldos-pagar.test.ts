@@ -23,6 +23,8 @@ vi.mock('@/lib/db', () => ({
     },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
       const tx = {
+        idempotentOperation: {findUnique:vi.fn().mockResolvedValue(null),create:vi.fn(),update:vi.fn()},
+        profissional:{findFirst:vi.fn().mockResolvedValue({id:'prof-1',salonId:'salon-1'})},
         saldoProfissional: {
           update: (...args: unknown[]) => mockSaldoUpdate(...args),
           updateMany: (...args: unknown[]) => mockSaldoUpdateMany(...args),

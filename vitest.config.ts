@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    setupFiles: ['./tests/setup-env.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -15,12 +16,17 @@ export default defineConfig({
     },
     projects: [
       {
+        extends:true,
+        test:{name:'postgres',globals:true,environment:'node',include:['tests/integration/**/*.test.ts'],fileParallelism:false,maxWorkers:1},
+      },
+      {
         extends: true,
         test: {
           name: 'node',
           globals: true,
           environment: 'node',
           include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
+          exclude:['tests/integration/**'],
         },
       },
       {

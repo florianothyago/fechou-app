@@ -81,3 +81,7 @@ src/modules/identidade/
    - Cria `Usuario` com hash `bcrypt` quando válido.
 3. **`middleware.rbac.test.ts` (`http/edge`):**
    - Bloqueia com `401` qualquer requisição cujo cookie `fechou-session` carregue `purpose: 'invite'`.
+
+## Implementação WP-004
+
+Login, registro, convites, configuração e onboarding delegam ao módulo de identidade. Sessão própria bcrypt/JWT/cookie continua separada do token de convite; login valida profissional ativa e tenant. Configuração só devolve `webhookConfigurado`, nunca o segredo armazenado. O update valida URL HTTPS sem credenciais/fragmento e converte URL malformada em `ValidationError` HTTP 400. Testes comportamentais PostgreSQL: `tests/integration/identity-catalog.test.ts`.

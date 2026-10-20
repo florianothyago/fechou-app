@@ -99,7 +99,7 @@ describe('GET /api/agenda-grid', () => {
     const res = await GET(makeRequest())
 
     expect(res.status).toBe(401)
-    expect(await res.json()).toEqual({ erro: 'Nao autenticado' })
+    expect(await res.json()).toMatchObject({ code: 'UNAUTHORIZED' })
     expect(mockSalonFindUnique).not.toHaveBeenCalled()
     expect(mockProfissionalFindMany).not.toHaveBeenCalled()
     expect(mockAgendamentoFindMany).not.toHaveBeenCalled()

@@ -76,3 +76,7 @@ A suíte [`src/__tests__/architecture/dec-024-architecture.test.ts`](../../src/_
 - **`ARCH-004`:** Garante que Route Handlers migrados não importem `db` diretamente (mecanismo de Catraca / *Ratchet Allowlist*).
 - **`ARCH-005`:** Garante que todo uso de `withSerializableRetry` / `withSerializableTx` declare explicitamente `TransactionIsolationLevel.Serializable`.
 - **`ARCH-006`:** Proíbe chamadas diretas a `getSession()` em Route Handlers privados (`DEC-014`).
+
+## Emenda factual de execução — 2026-10-20
+
+REM-001E e WP-002..WP-006 foram implementadas na branch isolada `codex/fechou-waves-20261019`. As seis fronteiras de módulo descritas nesta ADR estão presentes; allowlists ARCH-004 e ARCH-005 vazias, preservando `/api/health` como infraestrutura. A suíte arquitetural tem 13 casos, incluindo negativos. Os validadores são sentinelas estáticas e não provam isolamento tenant/concorrência; esses critérios foram verificados com PostgreSQL real descartável. A Outbox/recibo segue DA-01.A em sua emenda na DEC-025: gravação atômica no produtor, processamento e envio externos somente após commit.

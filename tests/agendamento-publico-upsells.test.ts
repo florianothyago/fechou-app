@@ -101,58 +101,5 @@ describe('adicionais no agendamento publico', () => {
     }))
   })
 
-  it('POST persiste adicional ativo e ignora adicional inativo', async () => {
-    profissionalFindFirst.mockResolvedValue({ id: 'profissional-1', ativo: true })
-    servicoFindFirst.mockResolvedValue(servicoComAdicionalAtivo)
-    clienteCreate.mockResolvedValue({ id: 'cliente-1' })
-    agendamentoFindMany.mockResolvedValue([])
-    agendamentoCreate.mockResolvedValue({
-      id: 'agendamento-1',
-      cliente: { nome: 'Cliente' },
-      profissional: { nome: 'Profissional' },
-      servico: { nome: 'Corte' },
-    })
-    agendamentoAdicionalCreate.mockResolvedValue({ id: 'vinculo-1' })
-    transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => callback({
-      cliente: {
-        create: (...args: unknown[]) => clienteCreate(...args),
-      },
-      agendamento: {
-        findMany: (...args: unknown[]) => agendamentoFindMany(...args),
-        create: (...args: unknown[]) => agendamentoCreate(...args),
-      },
-      agendamentoAdicional: {
-        create: (...args: unknown[]) => agendamentoAdicionalCreate(...args),
-      },
-    }))
-
-    const response = await postAgendar(new Request('http://localhost/api/agendar/salao-teste', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        profissionalId: 'profissional-1',
-        servicoId: 'servico-1',
-        dataHora: '2026-07-22T10:00:00',
-        clienteNome: 'Cliente',
-        upsellIds: [adicionalAtivo.id, adicionalInativo.id],
-      }),
-    }), { params: Promise.resolve({ slug: 'salao-teste' }) })
-
-    expect(response.status).toBe(201)
-    expect(servicoFindFirst).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: 'servico-1', salonId: salon.id, ativo: true },
-      include: filtroAdicionalAtivo,
-    }))
-    expect(profissionalFindFirst).toHaveBeenCalledWith({
-      where: { id: 'profissional-1', salonId: salon.id, ativo: true },
-    })
-    expect(agendamentoAdicionalCreate).toHaveBeenCalledTimes(1)
-    expect(agendamentoAdicionalCreate).toHaveBeenCalledWith({
-      data: {
-        agendamentoId: 'agendamento-1',
-        adicionalId: adicionalAtivo.id,
-        profissionalId: 'profissional-1',
-      },
-    })
-  })
+  // Public write/active-extra validation moved to tests/integration/agenda.test.ts.
 })

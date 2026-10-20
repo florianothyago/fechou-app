@@ -96,11 +96,9 @@ npm run build
 Definido em [`docker-compose.postgres.yml`](docker-compose.postgres.yml) e executado no job `integration` de [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 ```sh
 npm run db:integration:up
-DATABASE_URL=postgresql://fechou:fechou@127.0.0.1:55432/fechou \
-DIRECT_URL=postgresql://fechou:fechou@127.0.0.1:55432/fechou \
-npm run db:migrate:deploy
-DATABASE_URL=postgresql://fechou:fechou@127.0.0.1:55432/fechou \
-DIRECT_URL=postgresql://fechou:fechou@127.0.0.1:55432/fechou \
+npm run db:integration:verify
+npm run db:integration:migrate
+npm run db:integration:status
 npm run test:integration
 npm run db:integration:down
 ```
@@ -113,3 +111,5 @@ npm run db:migrate:deploy
 curl -fsS https://SEU_HOST/api/health
 ```
 > **Atenção:** `db:push` e `db:reset` são proibidos em ambientes compartilhados ou produtivos.
+
+O ambiente de integração desta versão usa `127.0.0.1:55434/fechou_waves`; o E2E usa `127.0.0.1:55435/fechou_e2e`. A instância histórica 55433 foi preservada; o runner valida container e conexão antes das escritas e preserva o `.env` remoto. O CI usa seu serviço PostgreSQL isolado com `test:integration:ci`. Veja [Local-Database.md](docs/Local-Database.md).

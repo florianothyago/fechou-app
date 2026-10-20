@@ -1,0 +1,24 @@
+name: fechou-waves-20261019
+
+services:
+  postgres:
+    image: postgres:16.15-alpine
+    restart: "no"
+    environment:
+      POSTGRES_USER: fechou_waves
+      POSTGRES_DB: fechou_waves
+      POSTGRES_PASSWORD: ${FECHOU_TEST_DB_PASSWORD:?Use npm run db:integration:up to create the local configuration}
+    ports:
+      - "127.0.0.1:55434:5432"
+    labels:
+      io.fechou.disposable: "true"
+    volumes:
+      - test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fechou_waves -d fechou_waves"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  test_data:

@@ -80,7 +80,7 @@ export async function signInviteToken(payload: InviteTokenPayload): Promise<stri
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime('7d')
+    .setExpirationTime('48h')
     .sign(jwtSecret())
 }
 

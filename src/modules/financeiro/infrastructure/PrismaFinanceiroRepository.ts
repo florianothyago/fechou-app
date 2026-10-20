@@ -1,0 +1,419 @@
+import { AGENDAMENTO_STATUS, STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { db } from '@/lib/db'
+import { executeOperation } from '@/shared/events/transactional-outbox'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/domain-errors'
+import { getDayBoundsUTC, getMonthBoundsUTC, parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
+import type { CloseInput, FinancialContext, IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
+import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngine'
+import type { ItemComanda } from '../domain/comissao/types'
+import { applyTipAndAssistant, financialSnapshot, nonnegativeMoney, roundMoney } from '../domain/FinancialPolicy'
+
+export class PrismaFinanceiroRepository implements IFinanceiroRepository {
+  constructor(private readonly client: PrismaClient = db) {}
+  private command(ctx: FinancialContext, scope: string, id: string, input: Prisma.InputJsonValue) { return { salonId: ctx.salonId, actorId: `user:${ctx.userId}`, operationScope: scope, operationId: id, input } }
+  private async owned(tx: Prisma.TransactionClient, ctx: FinancialContext, id: string) {
+    const a = await tx.agendamento.findFirst({ where: { id, salonId: ctx.salonId }, include: { profissional: true, cliente: true, servico: true, adicionais: { include: { adicional: true } } } })
+    if (!a) throw new NotFoundError('Agendamento nao encontrado')
+    if (ctx.role === 'profissional' && a.profissionalId !== ctx.profissionalId) throw new ForbiddenError('Acesso negado: profissional so pode fechar comanda propria')
+    if ([a.profissional, a.cliente, a.servico].some(row => row.salonId !== ctx.salonId)) throw new ForbiddenError('Relacionamento fora do salão')
+    return a
+  }
+  async fechar(ctx: FinancialContext, input: CloseInput, id: string) {
+    const { agendamentoId, formaPagamento } = input
+    const value = await executeOperation(this.client, this.command(ctx,`fechar:${agendamentoId}`,id, input as unknown as Prisma.InputJsonValue), async tx => { await this.owned(tx,ctx,agendamentoId) }, async tx => {
+      const a = await this.owned(tx,ctx,agendamentoId)
+      if (a.status !== 'agendado' && a.status !== 'em_atendimento') throw new ValidationError(`Agendamento ja esta ${a.status}`)
+      const sublet = a.profissional.tipoVinculo === 'sublocada'
+      const rules = await tx.reguaComissao.findMany({ where: { servicoId: a.servicoId, servico: { salonId: ctx.salonId }, ...(input.reguaNome ? { nome: input.reguaNome } : {}) }, orderBy: { nome: 'asc' } })
+      if (!sublet && !rules.length) throw new ValidationError('Nenhuma regua de comissao encontrada para este servico')
+      const rule = rules[0] ?? { id: 'sublocada', nome: 'sublocada', percentualA: 0, percentualB: 0, percentualC: 0 }
+      const principal = input.valorCobrado === undefined ? a.servico.precoBase : Math.min(a.servico.precoBase, nonnegativeMoney(input.valorCobrado))
+      const items: ItemComanda[] = [{ tipo:'principal', servico: { ...a.servico, reguas: rules }, reguaAplicada: rule, executanteId: a.profissionalId, fornecedorId: input.fornecedorPrincipalId ?? null, valorFinal: principal, sublocada: sublet }]
+      for (const extra of a.adicionais) {
+        if (extra.adicional.salonId !== ctx.salonId) throw new ForbiddenError('Adicional fora do salão')
+        const reguas = await tx.reguaComissaoAdicional.findMany({ where: { adicionalId: extra.adicionalId, adicional: { salonId: ctx.salonId } }, orderBy:{ nome:'asc' } })
+        if (!sublet && extra.adicional.modoComissao === 'proprio' && !reguas.length) throw new ValidationError('Adicional sem régua própria')
+        items.push({ tipo:'adicional', adicional:{ ...extra.adicional, modoComissao: extra.adicional.modoComissao as 'herda'|'proprio'|'fixo', reguas }, reguaPrincipal: rule, reguaPropria: reguas[0] ?? null, executanteId: extra.profissionalId, fornecedorId: extra.fornecedorId, sublocada: sublet })
+      }
+      const beneficiaries = new Set([a.profissionalId, ...a.adicionais.flatMap(e => [e.profissionalId, e.fornecedorId]), input.fornecedorPrincipalId, input.assistenteId].filter((v): v is string => !!v))
+      for (const profId of beneficiaries) if (!await tx.profissional.findFirst({ where: { id: profId, salonId: ctx.salonId, ativo: true } })) throw new NotFoundError('Beneficiário inativo ou de outro salão')
+      const calculated = calculate(items), gorjeta = nonnegativeMoney(input.valorGorjeta ?? 0)
+      const credits = applyTipAndAssistant(sublet ? (a.profissional.geraFinanceiro ? { [a.profissionalId]: calculated.totalFaturamento } : {}) : calculated.totalProfissionais, a.profissionalId, gorjeta, input.assistenteId, nonnegativeMoney(input.taxaAssistente ?? 0))
+      const updated = await tx.agendamento.updateMany({ where: { id: agendamentoId, salonId: ctx.salonId, status: a.status }, data: { status: 'finalizado' } })
+      if (!updated.count) throw new ConflictError('Agendamento ja esta finalizado')
+      await tx.pagamento.create({ data: { agendamentoId, formaPagamento, valorTotal: calculated.totalFaturamento + gorjeta, valorServicos: calculated.totalFaturamento, valorGorjeta: gorjeta, dataPagamento: new Date() } })
+      for (const c of sublet ? [] : calculated.comissoes) {
+        const record = await tx.comissao.create({ data: { agendamentoId, itemTipo:c.itemTipo, itemId:c.itemId, reguaNome:c.reguaNome, valorItem:c.valorItem } })
+        await tx.comissaoBeneficiario.createMany({ data:c.beneficiarios.filter(b => b.valor > 0).map(b => ({ ...b, comissaoId:record.id })) })
+      }
+      for (const [profId, amount] of Object.entries(credits)) if (amount > 0) {
+        const existing = await tx.saldoProfissional.findFirst({ where: { profissionalId:profId, salonId:ctx.salonId } })
+        if (existing) await tx.saldoProfissional.update({ where: { id:existing.id, salonId:ctx.salonId }, data: { saldoAPagar: { increment: amount } } })
+        else await tx.saldoProfissional.create({ data:{ profissionalId:profId, salonId:ctx.salonId, saldoAPagar:amount } })
+        await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId, tipoMovimento:'comissao_profissional', profissionalId:profId, descricao:'Crédito de comissão e gorjeta', valor:-amount } })
+      }
+      await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId, tipoMovimento:sublet ? 'receita_sublocada':'receita', descricao:'Fechamento de atendimento', valor:calculated.totalFaturamento + gorjeta } })
+      const primary = calculated.comissoes[0]
+      const byType = (type: string) => primary?.beneficiarios.filter(b => b.tipo === type).reduce((sum,b) => sum+b.valor,0) ?? 0
+      const result = { agendamentoId, status:'finalizado', valorTotal:roundMoney(calculated.totalFaturamento+gorjeta), valorCheio:a.servico.precoBase+a.adicionais.reduce((sum,e)=>sum+e.adicional.preco,0), descontoAplicado:roundMoney(a.servico.precoBase-principal), gorjeta, formaPagamento, reguaUsada:rule.nome, comissao:{ fatiaA:byType('salao'), fatiaB:byType('produto'), fatiaC:byType('execucao'), totalProfissional:roundMoney(Object.values(credits).reduce((sum,v)=>sum+v,0)), lucroSalao:sublet ? 0 : calculated.totalSalao } }
+      return { result:financialSnapshot(result,'cents'), events:[{ eventType:'atendimento.concluido', schemaVersion:1, salonId:ctx.salonId, aggregateType:'Agendamento', aggregateId:a.id, occurredAt:new Date(), payload:{ salonId:ctx.salonId, agendamentoId:a.id, clienteId:a.clienteId, profissionalId:a.profissionalId, valorTotal:Math.round((calculated.totalFaturamento+gorjeta)*100), valorGorjeta:Math.round(gorjeta*100), formaPagamento } }] }
+    })
+    return financialSnapshot(value,'reais')
+  }
+  async pagar(ctx: FinancialContext, input: { profissionalId: string; valor:number }, id: string) {
+    const result = await executeOperation(this.client,this.command(ctx,`pagar:${input.profissionalId}`,id,input), async tx => {
+      if (!await tx.profissional.findFirst({ where:{ id:input.profissionalId, salonId:ctx.salonId, ativo:true } })) throw new NotFoundError('Profissional nao encontrada')
+    }, async tx => {
+      const saldo = await tx.saldoProfissional.findFirst({ where:{ profissionalId:input.profissionalId, salonId:ctx.salonId }, include:{ profissional:true } })
+      if (!saldo) throw new NotFoundError('Saldo nao encontrado')
+      const amount = nonnegativeMoney(input.valor)
+      if (amount > saldo.saldoAPagar) throw new ValidationError('Valor excede o saldo disponivel')
+      const updated = await tx.saldoProfissional.updateMany({ where:{ profissionalId:input.profissionalId, salonId:ctx.salonId, saldoAPagar:{ gte:amount } }, data:{ saldoAPagar:{ decrement:amount } } })
+      if (!updated.count) throw new ValidationError('Saldo insuficiente para realizar o repasse')
+      await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId:null, tipoMovimento:'pagamento_profissional', descricao:`Repasse: ${saldo.profissional.nome}`, valor:-amount, profissionalId:input.profissionalId } })
+      return { result:financialSnapshot({ profissional:saldo.profissional.nome, valorRepasse:amount, saldoRestante:roundMoney(saldo.saldoAPagar-amount) },'cents'), events:[] }
+    }); return financialSnapshot(result,'reais')
+  }
+  async estornar(ctx: FinancialContext, originalId:string, operationId:string) {
+    const command=this.command(ctx,`estornar:${originalId}`,operationId,{ originalId })
+    const result=await executeOperation(this.client,command,async tx=>{ if(!await tx.ledger.findFirst({where:{id:originalId,salonId:ctx.salonId}})) throw new NotFoundError('Transação não encontrada') },async tx=>{
+      const original=await tx.ledger.findFirstOrThrow({where:{id:originalId,salonId:ctx.salonId}})
+      if(original.estornoDeId || await tx.ledger.findFirst({where:{estornoDeId:originalId,salonId:ctx.salonId}})) throw new ConflictError('Transação já estornada ou é estorno')
+      if(original.profissionalId){
+        const delta=original.tipoMovimento==='pagamento_profissional' ? -original.valor : original.valor
+        const updated=await tx.saldoProfissional.updateMany({where:{salonId:ctx.salonId,profissionalId:original.profissionalId,...(delta<0?{saldoAPagar:{gte:-delta}}:{})},data:{saldoAPagar:{increment:delta}}})
+        if(!updated.count)throw new ValidationError('Saldo insuficiente para estorno')
+      }
+      const entry=await tx.ledger.create({data:{salonId:ctx.salonId,agendamentoId:original.agendamentoId,profissionalId:original.profissionalId,tipoMovimento:'estorno',descricao:`Estorno: ${original.descricao}`,valor:-original.valor,estornoDeId:originalId}})
+      return {result:{id:entry.id,valor:Math.round(entry.valor*100)},events:[]}
+    });return financialSnapshot(result,'reais')
+  }
+  async despesa(ctx:FinancialContext,input:{valor:number;descricao:string},id:string){
+    const result=await executeOperation(this.client,this.command(ctx,'despesa',id,input),async()=>{},async tx=>{
+      const e=await tx.ledger.create({data:{salonId:ctx.salonId,tipoMovimento:'despesa',descricao:input.descricao.trim(),valor:-nonnegativeMoney(input.valor)}})
+      return {result:{id:e.id,valor:Math.round(e.valor*100)},events:[]}
+    });return financialSnapshot(result,'reais')
+  }
+  async fecharCaixa(ctx:FinancialContext,date:string,id:string){
+    const {start,end}=getDayBoundsUTC(date)
+    return executeOperation(this.client,this.command(ctx,`caixa:${date}`,id,{date}),async()=>{},async tx=>{
+      const rows=await tx.ledger.findMany({where:{salonId:ctx.salonId,createdAt:{gte:start,lt:end}}})
+      const total=Math.round(rows.reduce((sum,row)=>sum+row.valor,0)*100)
+      const caixa=await tx.fechamentoCaixa.create({data:{salonId:ctx.salonId,data:start,totalCentavos:total}})
+      return {result:{id:caixa.id,data:date,totalCentavos:total},events:[]}
+    })
+  }
+  async saldos(ctx: FinancialContext) {
+  const salonId = ctx.salonId
+  const saldos = await this.client.saldoProfissional.findMany({
+    where: { salonId },
+    include: {
+      profissional: true,
+    },
+    orderBy: {
+      saldoAPagar: 'desc',
+    },
+  })
+
+  const itens = saldos.map((s) => ({
+    profissionalId: s.profissional.id,
+    nome: s.profissional.nome,
+    tipoVinculo: s.profissional.tipoVinculo,
+    geraFinanceiro: s.profissional.geraFinanceiro,
+    saldoAPagar: Math.round(s.saldoAPagar * 100) / 100,
+  }))
+
+  // Total geral a pagar
+  const totalGeral = itens.reduce((acc, i) => acc + i.saldoAPagar, 0)
+
+  return ({
+    profissionais: itens,
+    totalGeral: Math.round(totalGeral * 100) / 100,
+  })
+
+  }
+
+  async profissional(ctx: FinancialContext) {
+  const profissionalId = ctx.profissionalId
+  const salonId = ctx.salonId
+
+  if (!profissionalId) {
+    throw new ForbiddenError('Acesso restrito a profissionais')
+  }
+
+  const profissional = await this.client.profissional.findFirst({
+    where: { id: profissionalId, salonId, ativo: true },
+    select: {
+      id: true,
+      nome: true,
+      tipoVinculo: true,
+      geraFinanceiro: true,
+      aluguelMensal: true,
+      ativo: true,
+    },
+  })
+
+  if (!profissional) {
+    throw new NotFoundError('Profissional inativa ou nao encontrada')
+  }
+
+  const hoje = new Date().toISOString().slice(0, 10)
+  const inicioHoje = parseLocalDateOnly(hoje)
+  const fimHoje = new Date(inicioHoje.getTime() + 86_400_000)
+
+  const salao = await this.client.salon.findUnique({
+    where: { id: salonId },
+    select: { nome: true, slug: true, horaAbertura: true, horaFechamento: true },
+  })
+  if (!salao) {
+    throw new NotFoundError('Salao nao encontrado')
+  }
+
+  const [agendamentosHoje, totalAtendidos, saldoInfo] = await Promise.all([
+    this.client.agendamento.count({
+      where: {
+        profissionalId,
+        salonId,
+        dataHora: { gte: inicioHoje, lt: fimHoje },
+        status: { notIn: [AGENDAMENTO_STATUS.CANCELADO, ...STATUS_NAO_COMPARECEU_COMPATIVEIS] },
+      },
+    }),
+    this.client.agendamento.count({
+      where: { profissionalId, salonId, status: AGENDAMENTO_STATUS.FINALIZADO },
+    }),
+    this.client.saldoProfissional.findUnique({
+      where: { profissionalId: profissionalId!, salonId },
+      select: { saldoAPagar: true },
+    }),
+  ])
+
+  // Servicos que este profissional ja executou
+  const servicosExecutados = await this.client.agendamento.findMany({
+    where: { profissionalId, salonId, status: AGENDAMENTO_STATUS.FINALIZADO },
+    distinct: ['servicoId'],
+    select: { servico: { select: { id: true, nome: true, precoBase: true, duracaoMinutos: true } } },
+  })
+
+  return ({
+    profissional,
+    salao,
+    resumo: {
+      agendamentosHoje,
+      totalAtendidos,
+      saldoAPagar: saldoInfo?.saldoAPagar || 0,
+      servicosVinculados: servicosExecutados.map(s => s.servico),
+    },
+  })
+
+  }
+
+  async historico(ctx: FinancialContext, query: URLSearchParams) {
+  const salonId = ctx.salonId
+  const searchParams = query
+  const dataParam = searchParams.get('data') // formato: YYYY-MM-DD (dia específico)
+  const periodo = searchParams.get('periodo') // 'semana' | 'mes' | 'ano'
+
+  let inicio: Date
+  let fim: Date
+
+  if (dataParam) {
+    const bounds=getDayBoundsUTC(dataParam); inicio=bounds.start; fim=bounds.end
+  } else if (periodo) {
+    fim = new Date()
+    fim = getDayBoundsUTC(fim.toISOString().slice(0,10)).end
+    inicio = new Date(fim)
+    if (periodo === 'semana') {
+      inicio.setUTCDate(inicio.getUTCDate() - 6)
+    } else if (periodo === 'mes') {
+      inicio.setUTCMonth(inicio.getUTCMonth() - 1)
+      inicio.setUTCDate(inicio.getUTCDate() + 1) // dia seguinte ao de um mês atrás
+    } else if (periodo === 'ano') {
+      inicio.setUTCFullYear(inicio.getUTCFullYear() - 1)
+      inicio.setUTCDate(inicio.getUTCDate() + 1)
+    }
+    inicio.setUTCHours(0, 0, 0, 0)
+  } else {
+    // Sem parâmetro = últimos 7 dias
+    fim = new Date()
+    fim = getDayBoundsUTC(fim.toISOString().slice(0,10)).end
+    inicio = new Date(fim)
+    inicio.setUTCDate(inicio.getUTCDate() - 6)
+    inicio.setUTCHours(0, 0, 0, 0)
+  }
+
+  const agendamentos = await this.client.agendamento.findMany({
+    where: {
+      salonId,
+      status: 'finalizado',
+      dataHora: { gte: inicio, lt: fim },
+      profissional: {
+        OR: [
+          { tipoVinculo: { not: 'sublocada' } },
+          { aluguelMensal: 0 },
+        ],
+      },
+    },
+    include: {
+      cliente: true,
+      profissional: true,
+      servico: true,
+      adicionais: { include: { adicional: true } },
+      pagamentos: { take: 1 },
+    },
+    orderBy: { dataHora: 'desc' },
+  })
+
+  const formatHora = (d: Date) =>
+    d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone:'UTC' })
+  const formatDate = (d: Date) =>
+    d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone:'UTC' })
+
+  const itens = agendamentos.map((a) => {
+    const pg = a.pagamentos[0]
+    const adicionaisNomes = a.adicionais.map((ad) => ad.adicional.nome)
+    const servicoCompleto = a.servico.nome +
+      (adicionaisNomes.length > 0 ? ` + ${adicionaisNomes.join(', ')}` : '')
+
+    return {
+      id: a.id,
+      data: formatDate(new Date(a.dataHora)),
+      horario: formatHora(new Date(a.dataHora)),
+      cliente: a.cliente.nome,
+      profissional: a.profissional.nome,
+      servico: servicoCompleto,
+      valor: pg?.valorTotal ?? 0,
+      formaPagamento: pg?.formaPagamento ?? '',
+      formaLabel: {
+        dinheiro: 'Dinheiro',
+        pix: 'PIX',
+        debito: 'Debito',
+        credito_vista: 'Credito',
+        credito_parcelado: 'Parcelado',
+      }[pg?.formaPagamento ?? ''] ?? pg?.formaPagamento ?? '',
+    }
+  })
+
+  // Agrupamento diario para resumo rapido
+  const porDia: Record<string, number> = {}
+  for (const a of agendamentos) {
+    const dia = formatDate(new Date(a.dataHora))
+    const pg = a.pagamentos[0]
+    porDia[dia] = (porDia[dia] || 0) + (pg?.valorTotal ?? 0)
+  }
+  const resumoDiario = Object.entries(porDia).map(([dia, total]) => ({
+    dia,
+    total: Math.round(total * 100) / 100,
+  }))
+
+  return ({
+    itens,
+    resumoDiario,
+    total: Math.round(agendamentos.reduce((acc, a) => acc + (a.pagamentos[0]?.valorTotal ?? 0), 0) * 100) / 100,
+    quantidade: itens.length,
+  })
+
+  }
+
+  async resumo(ctx: FinancialContext, query: URLSearchParams) {
+  const salonId = ctx.salonId
+  const now = new Date(); const day=getDayBoundsUTC(query.get('data') ?? now.toISOString().slice(0,10)); const month=getMonthBoundsUTC(Number(query.get('ano') ?? now.getUTCFullYear()), Number(query.get('mes') ?? now.getUTCMonth()+1)); const hoje=day.start, amanha=day.end
+
+  // Busca pagamentos de atendimentos finalizados hoje
+  // com profissionais que geram financeiro (exclui sublocadas)
+  const pagamentos = await this.client.pagamento.findMany({
+    where: {
+      dataPagamento: { gte: hoje, lt: amanha },
+      agendamento: {
+        salonId,
+        status: 'finalizado',
+        profissional: { geraFinanceiro: true },
+      },
+    },
+    include: {
+      agendamento: {
+        include: {
+          profissional: true,
+        },
+      },
+    },
+  })
+
+  // Calcula faturamento bruto e lucro do salao (Fatia A)
+  let faturamentoBruto = 0
+  let lucroSalao = 0
+
+  for (const pg of pagamentos) {
+    faturamentoBruto += pg.valorServicos
+  }
+
+  // Comissoes apenas dos agendamentos pagos hoje (evita pegar comissoes de ontem)
+  const agendamentoIdsHoje = pagamentos.map((pg) => pg.agendamentoId)
+  const comissoes = agendamentoIdsHoje.length > 0
+    ? await this.client.comissao.findMany({
+        where: { agendamentoId: { in: agendamentoIdsHoje } },
+        include: {
+          beneficiarios: true,
+          agendamento: { include: { profissional: true } },
+        },
+      })
+    : []
+
+  let totalComissaoProfissional = 0
+  for (const c of comissoes) {
+    const prof = c.agendamento.profissional
+    if (prof && prof.geraFinanceiro) {
+      for (const b of c.beneficiarios) {
+        if (b.tipo === 'produto' || b.tipo === 'execucao') {
+          totalComissaoProfissional += b.valor
+        }
+      }
+    }
+  }
+
+  lucroSalao = faturamentoBruto - totalComissaoProfissional
+
+  // Agrupa por forma de pagamento
+  const porForma: Record<string, number> = {}
+  for (const pg of pagamentos) {
+    const forma = pg.formaPagamento as string
+    porForma[forma] = (porForma[forma] || 0) + pg.valorTotal
+  }
+
+  const formaLabel: Record<string, string> = {
+    dinheiro: 'Dinheiro',
+    pix: 'PIX',
+    debito: 'Debito',
+    credito_vista: 'Credito a Vista',
+    credito_parcelado: 'Credito Parcelado',
+  }
+
+  const formas = Object.entries(porForma).map(([forma, valor]) => ({
+    forma: formaLabel[forma] || forma,
+    valor: Math.round(valor * 100) / 100,
+  }))
+
+  // Busca profissionais sublocadas
+  const profAluguel = await this.client.profissional.findMany({
+    where: { salonId, tipoVinculo: 'sublocada', ativo: true, aluguelMensal: { gt: 0 } },
+    select: { aluguelMensal: true },
+  })
+  const aluguelMensalTotal = Math.round(profAluguel.reduce((sum, p) => sum + p.aluguelMensal, 0) * 100) / 100
+  const aluguelDiario = profAluguel.length > 0 ? Math.round((aluguelMensalTotal / 30) * 100) / 100 : 0
+
+  const monthly = await this.client.pagamento.findMany({where:{dataPagamento:{gte:month.start,lt:month.end},agendamento:{salonId,status:'finalizado',profissional:{geraFinanceiro:true}}}})
+  return ({
+    mes: { faturamentoBruto: roundMoney(monthly.reduce((sum,p)=>sum+p.valorServicos,0)), quantidadeAtendimentos:monthly.length },
+    faturamentoBruto: Math.round(faturamentoBruto * 100) / 100,
+    totalComissaoProfissional: Math.round(totalComissaoProfissional * 100) / 100,
+    lucroSalao: Math.round(lucroSalao * 100) / 100,
+    quantidadeAtendimentos: pagamentos.length,
+    formas,
+    aluguelMensal: aluguelMensalTotal,
+    aluguelDiario,
+    profissionaisAluguel: profAluguel.length,
+  })
+
+  }
+}

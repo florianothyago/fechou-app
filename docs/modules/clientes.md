@@ -113,3 +113,7 @@ export interface ClienteRetentionResult {
    - **Caso de Borda `EC-CRM-02`:** Cliente há 70 dias sem vir, mas recebeu promoção há 10 dias $\rightarrow$ `elegivel: false` (`EM_COOLDOWN_15D`).
 2. **`ObterHistoricoClienteUseCase.test.ts` (`application`):**
    - Verifica formatação de datas em UTC wall-clock e filtro estrito por `salonId`.
+
+## Implementação WP-005 / DA-01.A
+
+A fila calcula retenção em domínio puro e consulta somente mensagens realmente `ENVIADO` para o cooldown; preparação de campanha/link não constitui envio. `optOutComunicacao`, parâmetros do salão e histórico ficam tenant-scoped. A WP-006 revalida elegibilidade sob lock imediatamente antes do webhook. Evidência PostgreSQL: `tests/integration/financial.test.ts`, `tests/integration/agenda.test.ts` e `tests/integration/comunicacao.test.ts`.

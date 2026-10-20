@@ -8,6 +8,8 @@ const mockAdicionalFindFirst = vi.fn()
 const mockAdicionalUpdate = vi.fn()
 const mockAdicionalDelete = vi.fn()
 
+vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializableTx:(client:any,fn:(tx:any)=>unknown)=>fn(client)}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     reguaComissao: {
@@ -104,7 +106,7 @@ describe('PUT /api/reguas tenant ownership', () => {
     const response = await PUT(putRequest('servico'))
 
     expect(response.status).toBe(404)
-    expect(await response.json()).toEqual({ erro: 'Regua nao encontrada' })
+    expect(await response.json()).toMatchObject({ erro: 'Regua nao encontrada' })
     expect(mockServicoUpdate).not.toHaveBeenCalled()
   })
 
@@ -131,7 +133,7 @@ describe('PUT /api/reguas tenant ownership', () => {
     const response = await PUT(putRequest('adicional'))
 
     expect(response.status).toBe(404)
-    expect(await response.json()).toEqual({ erro: 'Regua nao encontrada' })
+    expect(await response.json()).toMatchObject({ erro: 'Regua nao encontrada' })
     expect(mockAdicionalUpdate).not.toHaveBeenCalled()
   })
 })
@@ -165,7 +167,7 @@ describe('DELETE /api/reguas tenant ownership', () => {
     const response = await DELETE(deleteRequest('servico'))
 
     expect(response.status).toBe(404)
-    expect(await response.json()).toEqual({ erro: 'Regua nao encontrada' })
+    expect(await response.json()).toMatchObject({ erro: 'Regua nao encontrada' })
     expect(mockServicoDelete).not.toHaveBeenCalled()
   })
 
@@ -189,7 +191,7 @@ describe('DELETE /api/reguas tenant ownership', () => {
     const response = await DELETE(deleteRequest('adicional'))
 
     expect(response.status).toBe(404)
-    expect(await response.json()).toEqual({ erro: 'Regua nao encontrada' })
+    expect(await response.json()).toMatchObject({ erro: 'Regua nao encontrada' })
     expect(mockAdicionalDelete).not.toHaveBeenCalled()
   })
 })

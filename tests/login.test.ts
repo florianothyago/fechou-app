@@ -52,6 +52,7 @@ const PROF_USER = {
   senha: 'hash-qualquer',
   salonId: 'salon-1',
   profissionalId: 'prof-1',
+  profissional:{id:'prof-1',salonId:'salon-1',ativo:true},
 }
 
 describe('POST /api/auth/login', () => {

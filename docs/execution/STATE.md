@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-19
+updated: 2026-10-20
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -10,11 +10,60 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 1. Ação imediata
+## 0. Cursor da consolidação — 2026-10-20
 
-**Aplicar primeiro o prompt de ajustes que o Thyago já preparou, antes de iniciar a Wave 2.** O texto desse prompt não foi fornecido nesta sessão. Não inferir o conteúdo nem disparar o loop de implementação das Waves 2 a 6 a partir de um handoff antigo.
+Thyago autorizou **commitar todas as alterações versionáveis e integrar localmente na `main`**, antes de definir o resultado esperado e executar as quatro etapas de conclusão. Esta autorização substitui as proibições históricas de commit/merge abaixo apenas para esta consolidação. Não inclui push, deploy, banco remoto ou envio real. A implementação ampla seguinte depende primeiro da conversa solicitada sobre resultado esperado; D-01..D-04 não foram decididas pelo merge.
 
-Leia [HANDOFF.md](HANDOFF.md), [auditoria](AUDIT-2026-10-19.md), [WORK-PACKAGES.md](WORK-PACKAGES.md), [Current-State.md](../Current-State.md) e somente depois as specs necessárias ao ajuste.
+- Base das waves: `ab3fd16`. Harness/autenticação: `0d2d214`. Snapshot original de 17 arquivos: commit de preservação `4c73c3f`, branch `codex/rem-001e-contract`. Conteúdo original continua recuperável nesse commit; após a integração o caminho `Fechou/app` passa a conter a versão nova, por autorização atual.
+- Checkout principal após o merge: `Fechou/app` na `main`; `Fechou/docs`/`scripts` apontam para esse checkout. Worktrees auxiliares e seus segredos locais permanecem preservados. Confirme branch/SHA/status antes de editar; alterações futuras exigem branch própria.
+- Código e specs recentes foram preparados na branch `codex/fechou-time-e2e-spec-20261020`. A integração principal deve reunir seu histórico e o checkpoint original sem substituir o código evoluído por arquivos antigos. Consulte `git log --graph` para o SHA efetivo do merge.
+
+| Frente | Estado factual |
+| --- | --- |
+| WP-001..006 / REM-001E | Implementação estrutural entregue; critérios históricos registrados; não equivale a Clean Architecture aprofundada sem dívida |
+| IMP-10 | Harness exclusivo e quatro E2E entregues; matriz completa e CI E2E ainda pendentes |
+| IMP-11 | Acessibilidade localizada na autenticação entregue; demais jornadas/UI profissional pendentes |
+| IMP-01..09 e IMP-12 | Specs disponíveis; correções e critérios completos ainda não implementados/aceitos |
+| Acabamento arquitetural | Ports tipados, retirada de regras de infraestrutura e separação de UI ainda necessários nas partes afetadas |
+| Produto final / release | Resultado esperado ainda será definido com Thyago; sem deploy/Supabase remoto/mensagens reais |
+
+**Validação da consolidação:** arquitetura 13 PASS; suíte completa 362 PASS/0 SKIP, incluindo 61 PostgreSQL; quatro Playwright E2E PASS; TypeScript, lint, build, worker-check e diff-check PASS. Banco E2E 55435 verificado, 11 migrations existentes sem pendência; suíte e navegador executados sequencialmente. Gateway desligado. Essa evidência não conclui as demais jornadas nem comprova produção. Os alertas de dependências registrados em #015 continuam pendentes de estabilização; o merge local não os corrige.
+
+**Próxima ação:** perguntar ao Thyago quem usará o app, quais jornadas precisam estar completas, qual padrão de UI/usabilidade espera e em qual ambiente considera o trabalho finalizado. Converter a resposta em aceite e conduzir quatro frentes: (1) consolidar versão e contexto, (2) fechar confiabilidade e arquitetura, (3) evoluir UI por jornada, (4) concluir validação e preparar integração/publicação quando autorizada. Não iniciar mais uma onda genérica nem tratar todas as specs como aprovadas por esta integração.
+
+> As seções seguintes preservam a cronologia anterior; autorizações, caminhos e status antigos não sobrepõem este cursor. Os 17 hashes originais passam a ser conferidos contra `git show 4c73c3f:<arquivo>`, não contra o checkout principal atualizado.
+
+## 1. Histórico da autorização das waves
+
+Thyago autorizou implementar a REM-001E revisada e, após seu aceite real em PostgreSQL, avançar sequencialmente WP-002..WP-006. Esta autorização substitui as suspensões anteriores desses pacotes, preservadas abaixo como histórico. Não inclui REM-001D, decisões novas de produto, Supabase remoto, deploy, mensagens reais, merge ou push.
+
+Trabalho exclusivo em `codex/fechou-waves-20261019`, worktree `Fechou/worktrees/waves-20261019`. Origem `Fechou/app` não pode ser editada/limpa/trocada. Snapshot de 17 arquivos revisados, incluindo não rastreados, conferido por hashes antes/depois; proveniência em [SNAPSHOT-2026-10-19.json](SNAPSHOT-2026-10-19.json). Nenhum .env, segredo ou dado local copiado.
+
+Runner desta worktree adaptado antes do uso para projeto `fechou-waves-20261019`, porta 55434, banco/usuário `fechou_waves`, volume próprio. Flowt 55432 e outra sessão Fechou 55433 preservados. Validação de configuração, container e identidade SQL continua obrigatória.
+
+## 1.1. Cursor de execução na worktree exclusiva
+
+**Cursor documental pós-auditoria (2026-10-20):** o [plano de implementação](PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) reúne IMP-01..12, cobrindo os nove achados, hipóteses de autorização/comunicação e lacunas de E2E/operação. Specs escritas a pedido do Thyago; nenhuma correção aplicada, nenhum novo AC aceito. D-01 (fusos) e D-02 (conferência de caixa) aguardam resposta; D-03/D-04 afetam somente suas partes dependentes. Trabalho segue na branch documental `codex/fechou-time-e2e-spec-20261020`; não executar automaticamente o plano como extensão da autorização histórica das waves. A spec temporal anterior permanece vinculada, T-01..10/E2E-01..12 preservados.
+
+**Revisão posterior (2026-10-20):** a implementação das waves permanece na base `ab3fd16`. Foi identificado defeito de comparação entre horário civil da agenda e instante real na comunicação; falta suíte E2E de navegador. A [spec de correção e E2E](SPEC-CIVIL-TIME-E2E.md) está em proposta na branch `codex/fechou-time-e2e-spec-20261020`, worktree `Fechou/worktrees/review-time-e2e-20261020`. Ela não implementa a correção nem aprova política de fusos. Resolver essas pendências antes de recomendar merge; os aceites históricos abaixo não comprovam E2E.
+
+### Atualização de execução — IMP-10 e IMP-11 (2026-10-20)
+
+O Thyago autorizou a fundação E2E e componentes de acessibilidade necessários às jornadas de autenticação, em `codex/fechou-time-e2e-spec-20261020`, a partir de `ab3fd16`. [Relatório de execução](IMP-10-11-EXECUCAO-2026-10-20.md). Nenhuma outra wave foi autorizada por esta decisão.
+
+- Harness Playwright Test 1.64.1 + Chromium, build standalone em `127.0.0.1:3101`; PostgreSQL E2E exclusivo em `127.0.0.1:55435`, projeto `fechou-e2e-20261020`, banco `fechou_e2e`, volume `fechou_e2e_20261020_data`, PostgreSQL 16.15, container `82b4c29b7f62`. Guardas confirmam URL, labels, porta, saúde e identidade SQL antes de migrations/fixtures.
+- Aplicadas as 11 migrations existentes somente nesse banco após validação. A verificação de migrations indicou nenhuma pendente. 55432/55433/55434 e preview 3100 não foram reutilizados; a instância E2E permanece disponível e não foi removida.
+- Primeiros testes: cadastro e login de gestora via UI, logout pela UI e rejeição de credencial; tenant A/B com listas e históricos isolados; profissional do tenant B autenticado pela UI e bloqueado na API de gestor. Teste de viewport 360px, navegação por teclado e axe nos formulários/feedback de autenticação.
+- IMP-11 corrigiu associação programática de labels, tabs/teclado, status de sucesso/erro e contraste local na tela de autenticação; identidade visual foi mantida.
+- Resultado final: Playwright 4/4 PASS; arquitetura 13 PASS; Vitest sem env de DB/JWT 301 PASS e 61 SKIP (integração não executada nesse gate); TypeScript, lint, build e diff-check PASS. Detalhes de falhas iniciais, resultados e limitações no relatório.
+- D-01..D-04 seguem abertas. Nenhum horário, regra de caixa, recuperação real de senha ou política pública dependente delas foi implementada. Próximo pacote sugerido: IMP-02 / E2E-06, que depende da base REM-001E e não de D-01..D-04.
+- `npm audit --omit=dev` reportou 10 vulnerabilidades no conjunto de produção, incluindo Next.js 16.3.0 classificado como crítico pelo npm; correção disponível indicada. Nenhuma atualização de runtime foi feita nesta tarefa. Revisar e atualizar Next/dependências antes de qualquer integração/publicação.
+
+**REM-001E e WP-002..WP-006: ACEITAS na branch isolada; WP-001/fundação também conferida.** Critérios e evidências atuais estão em [WORK-PACKAGES.md](WORK-PACKAGES.md), [HANDOFF.md](HANDOFF.md) e na seção final deste estado. O baseline/planejamento obsoleto e os impedimentos pré-wave foram preservados e reconciliados em [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md).
+
+Gates finais (2026-10-20): arquitetura 13 PASS; suíte completa 362 PASS, 0 SKIP (42 arquivos); integração PostgreSQL 61 PASS; TypeScript, lint, build de produção, `worker-check` e diff-check PASS. PostgreSQL 16.15 / porta 55434 / container exclusivo `50fb15f8e992`, identidade confirmada pelo runner. JSON foi consultado por SQL em E-13; as colunas monetárias seguem convertidas. Migrations foram aplicadas somente no banco próprio. O smoke browser usou sessão local assinada com IDs sintéticos para confirmar UI; as APIs retornaram vazio/erro esperado, sem disparo. Origem não foi editada.
+
+> As seções 2–10 abaixo preservam os snapshots e handoffs cronológicos anteriores; quando divergirem deste cursor, prevalece esta atualização e os registros pós-wave no fim do documento.
 
 ## 2. Revisões e fonte da verdade
 
@@ -22,7 +71,7 @@ Leia [HANDOFF.md](HANDOFF.md), [auditoria](AUDIT-2026-10-19.md), [WORK-PACKAGES.
 - Fundação e primeiros testes arquiteturais: `5e8ef2f`.
 - Remediação que estava sem commit: `a18b0c4` (contratos shared, convite e validadores).
 - Integração de código e documentos: `68ff572`; o commit de atualização deste estado vem depois. Consulte `git log -6 --oneline` e `git status --short --branch` ao retomar.
-- Destino autorizado da consolidação: `origin/main`. A confirmação de publicação deve usar o Git remoto, não apenas esta frase.
+- Destino autorizado da consolidação anterior: `origin/main`. Esta revisão documental usa `codex/rem-001e-contract`, baseada em `47c13ad`; não autoriza nova integração/publicação.
 - Código e documentação operacional: raiz deste repositório, com links relativos. O Brain é fonte complementar de contexto e proveniência; não é necessário para retomar os testes ou entender as pendências registradas aqui.
 
 ## 3. O que está implementado
@@ -73,7 +122,78 @@ Não foram executados migrations, bootstrap SQL, integração PostgreSQL, E2E em
 ## 7. Pendências que o próximo agente deve preservar
 
 - Limitações dos validadores, tratamento HTTP de data inválida, contadores e correspondência entre rotas/specs: [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md).
-- Textos formais REM-000, REM-001 e DA-01 não localizados; referências REM-001A/B em testes não são contratos nem aceite humano.
-- Outbox transacional é recomendação da auditoria, ainda sem nova aprovação registrada. A DEC-025 descreve best-effort pós-commit e precisa ser reconciliada com a exigência de recuperação de eventos.
+- Contratos anteriores completos REM-000/REM-001/REM-001D e relatório original não recuperados; referências REM-001A/B em testes não são contratos nem aceite humano. A proposta revisada REM-001E está disponível, sem implementação.
+- DA-01.A foi confirmada pelo Thyago no prompt transcrito em [REM-001E.md](REM-001E.md). A DEC-025 e as specs ainda precisam de reconciliação na futura implementação: persistência local atômica e envio externo após commit.
 - Login de profissional inativa, ownership de upsell, concorrência financeira/agenda, gorjeta, link pessoal e demais pendências das waves continuam abertos quando não explicitamente entregues.
-- O prompt de ajustes do Thyago ainda não está neste repositório. Solicitar seu conteúdo na próxima sessão se não estiver na conversa.
+- O prompt agora está preservado em [REM-001E.md, seção 8](REM-001E.md#8-prompt-fornecido-pelo-thyago-fonte-literal). Próxima ação: revisão humana do contrato, sem implementar os pacotes suspensos.
+
+## 8. Verificação da revisão documental REM-001E
+
+- Checkout principal e worktree de análise estavam limpos antes das edições. Os 28 arquivos foram commitados em `a18b0c4` e integrados; não estão exclusivamente no worktree de análise.
+- Arquitetura: 12 PASS; Vitest: 355 PASS / 3 SKIP (PostgreSQL); TypeScript: PASS. Lint/build acima são evidência da consolidação anterior, não nova execução desta revisão.
+- `git diff --check`: PASS. Somente documentação alterada; runtime, schema, migrations e allowlists preservados. Os testes futuros da REM-001E estão especificados, não implementados.
+
+
+## 9. Revisão posterior do contrato (somente documentação)
+
+- DA-01.A preservada. JSON de eventos/resultados monetários: inteiros em centavos BRL, sem transformação recursiva acidental; testar JSON real no PostgreSQL e preservar conversões de colunas existentes (E-13).
+- Recibo obrigatório em todo sucesso, inclusive sem alteração; cenário B→B, B→C, replay da primeira operação preservando C e resultado original (E-14).
+- Aceite REM-001E: E-01..07 em seu escopo de fundação, E-08F, E-10, E-11, E-13 e E-14. E-08P/E-09 e integração real de E-07/E-14 permanecem WP-002/WP-003; worker E-12 permanece WP-006.
+- Pendente nos produtores públicos: identificar ator e autorizar recuperar recibo, sem sessão inventada nem operationId como credencial.
+- Ambiente PostgreSQL descartável em preparação em outra conversa; disponibilidade não confirmada. Validar explicitamente o destino antes de qualquer escrita. SKIP/mocks não provam atomicidade, concorrência ou constraints.
+- Branch/HEAD antes da edição: `codex/rem-001e-contract` / `47c13ad`; sete alterações documentais prévias preservadas. Nenhum runtime/schema/migration modificado; sem commit, merge ou push. Resultados da seção 8 são históricos da revisão anterior.
+
+## 10. Preparação do ambiente local e verificação MCP (2026-10-19)
+
+Esta seção atualiza a disponibilidade do ambiente; os resultados e indisponibilidades das seções anteriores são históricos. Implementação de REM-001E/REM-001D/WP-002 continua sem autorização.
+
+- Pedido explícito do Thyago nesta conversa: preparar um container exclusivo para o Fechou e verificar disponibilidade Supabase via MCP. Opção mantida: Supabase como PostgreSQL remoto e autenticação própria; Docker somente para ambiente local.
+- Instância criada: `fechou-integration-postgres-1`, PostgreSQL 16.15, `127.0.0.1:55433`, banco/usuário `fechou_test`, schema `public`, volume `fechou-integration_test_data`. Flowt em 55432 permaneceu com o mesmo ID e saudável.
+- `compose.yaml` é a definição principal; `docker-compose.postgres.yml` apenas inclui a configuração para compatibilidade. `.env.integration.local` tem segredos locais aleatórios, está ignorado e o `.env` remoto foi preservado.
+- `scripts/local-postgres.mjs` confere URLs, labels, porta, saúde, banco, usuário e identificador real do cluster PostgreSQL antes de migrations/testes. URLs remotas herdadas são sobrescritas no comando local. O runner de CI rejeita destino remoto e execução fora do GitHub Actions.
+- Aplicadas somente as cinco migrations já versionadas. `db:integration:status`: schema atualizado. `test:integration`: 1 suíte / 3 testes PASS, nenhum SKIP. Isso comprova a base atual, não os critérios futuros da Outbox.
+- MCP Supabase: projeto Fechou `ogshitnxqtehxopqzqez`, região `sa-east-1`, status `INACTIVE`; SQL somente leitura terminou em timeout. Não houve reativação, migration ou qualquer alteração remota. O metadata remoto informa PostgreSQL major 17; local/CI usam major 16, portanto isso não prova paridade completa com o ambiente hospedado.
+- Comandos e limites: [Local-Database.md](../Local-Database.md). `db:integration:down` apenas para o container, mantendo dados. Não houve limpeza de volume, commit, merge ou push nesta preparação.
+
+
+## Aceite WP-002 na worktree exclusiva
+
+- Seis rotas existentes financeiras (incluindo profissional/me) delegam à fachada; três rotas previstas adicionadas (estorno/despesa/fechamento-caixa). Allowlist: 30; exceção transacional restante: auth/register.
+- Motor canônico em modules/financeiro/domain, compatibilidade no caminho antigo; calcFatias e testes do motor paralelo removidos conforme plano, casos migrados ao motor ativo.
+- EC-WP2-01..07: `tests/integration/financial.test.ts`, 8 testes PostgreSQL reais, incluindo duas variantes de sublocação, parceria/assistente/gorjeta, concorrência de fechamento/repasse, duplo estorno e data civil UTC.
+- Gates: suíte completa 332 PASS, zero SKIP; TypeScript/lint PASS; arquitetura 13 PASS e diff-check PASS. Novos produtores financeiros persistem evento/recibo junto ao negócio; E-08P financeiro com rota real testado. Escopo de prova pública aguarda WP-003.
+
+
+## Aceite WP-003 na worktree exclusiva
+
+- Agenda migrada e 13 imports diretos removidos após delegação real: allowlist 17, auth/register ainda exceção única. Catálogo público e disponibilidade canônicos; aliases de cancelar/reagendar compartilham use case. Link pessoal corrigido com /agendar.
+- `tests/integration/agenda.test.ts`: 15 casos reais (inclui parametrizações). E-08P/E-09/E-14 públicos: identidade pública assinada (não sessão), grant de gerenciamento com tenant/reserva/ator, expiração e vínculo persistido publicActorId; revalidação inclusive de recibos de criação e reagendamento. operationId nunca autentica. Cookie de criação HttpOnly; grant distinto de session/invite.
+- Testes de mutação de agenda antes baseados em mocks foram migrados para PostgreSQL, mantendo cenários de cliente tenant, data inválida, conflitos de duração, status concorrente e adicionais. Provas de leitura continuam unitárias. Resultado completo: 327 PASS antes do último ajuste de catálogo; integração atual 39 PASS/zero SKIP; arquitetura 13, TypeScript/lint PASS.
+- Nenhum envio ou integração externa foi conectado. Revogação usa invalidação do vínculo público; não há nova conta/sessão pública.
+
+- Verificação de migration/reprodução: removidas apenas linhas finais vazias dos SQLs gerados das waves 2/3 antes do aceite de diff-check. Para não editar checksums de migrations já aplicadas, o banco próprio anterior foi preservado como `fechou_waves_before_whitespace`; novo `fechou_waves` criado no mesmo cluster exclusivo e todas as oito migrations reaplicadas. Suíte completa no banco novo: 327 PASS, zero SKIP. Nenhum container/volume alheio alterado.
+
+
+## Aceite WP-004 na worktree exclusiva
+
+- Identidade/catálogo migrados com domínio, ports e use cases; rotas finas preservam autenticação própria bcrypt/JWT/cookie. Login exige profissional ativa e do mesmo salão. Convites emitidos com purpose invite e 48h conforme DEC-023; aceite concorrente protegido por Serializable e unicidade salonId/profissionalId.
+- Upsell valida serviço e adicional ativos no mesmo salão dentro da transação. Réguas validam tolerância 0,01 e persistem basis points; exclusão lógica preservada. Configuração valida expediente inteiro e ordenado.
+- `tests/integration/identity-catalog.test.ts`: 8 PASS PostgreSQL; EC-WP4-01..05, registro/cookie/hash, aceite simultâneo, tenant e soft-delete. Suíte completa 335 PASS, nenhum SKIP; TypeScript/lint PASS; arquitetura 13 PASS. Allowlist 2 (clientes); exceções Serializable zero.
+- CI recebeu apenas segredo fictício de teste de comprimento suficiente para os novos tokens públicos; nenhum segredo real versionado.
+
+
+## Aceite WP-005 na worktree exclusiva
+
+- RetentionPolicy implementada com visitas finalizadas, média/clamp 7..180, fallback 60, telefone, futuro ativo, opt-out e cooldown por histórico real ENVIADO. Fila por atraso relativo e histórico em UTC; clientes técnicos de bloqueio excluídos.
+- Dependência reconciliada: schema MensagemDisparo/CampanhaComunicacao antecipado somente para permitir a leitura real de cooldown da WP-005; worker/gateway/integrações permanecem WP-006. Retenção usa nomes canônicos do WORK-PACKAGES (cicloRetornoPadraoDias, cooldownPromoDias, reativacaoAuto).
+- EC-WP5-01..05: 7 testes puros e três PostgreSQL com tenant/ownership/histórico/opt-out. Suíte completa 345 PASS, zero SKIP; arquitetura 13, TypeScript/lint/diff-check PASS. Allowlists: zero (health continua infra).
+- Projeto Vitest postgres executa arquivos sequencialmente para evitar que limpeza de fixtures independentes produza conflitos de SSI fora dos cenários. Concorrência explícita dentro dos testes continua ativa e comprovada.
+
+## Aceite WP-006 e fechamento das waves
+
+- Consumidor usa `OutboxConsumption` com `SKIP LOCKED`, lease, fencing e retries limitados; eventos duráveis permanecem na Outbox. Planejamento da mensagem e marcação do consumo são atômicos; envio ocorre depois do commit.
+- Quatro hooks de agenda/financeiro materializam mensagens, além de lembretes idempotentes pela ocorrência fonte. Mensagens antigas/superadas são suprimidas no consumidor com motivo; sem TTL universal.
+- `tests/integration/comunicacao.test.ts`: 11 casos PostgreSQL com HTTP local, incluindo campanhas concorrentes, dois workers, queda/recovery, fencing, retry/backoff, timeout incerto e não reversão. `MessagePolicy.test.ts`: 4 casos puros; `ComunicacaoWorker.test.ts` verifica varredura em batches, limite por salão e isolamento de falha.
+- CRM `/clientes` oferece fila, campanhas, mensagens, opt-out, links manuais e processamento. O resumo diário/mensal aparece em `/financeiro` e `/dashboard`; smoke browser local verificou abas e páginas. `npm run build` prepara standalone mesmo sem pasta `public/`.
+- Os endpoints de processamento são manuais/autenticados para gestor; o worker recorrente está disponível em `npm run worker:communication` com período configurável. Nenhum daemon/cron foi iniciado ou instalado porque a autorização não inclui deploy. `FECHOU_WEBHOOK_DELIVERY_ENABLED` não foi habilitado; nenhum envio real foi feito.
+- O servidor local de smoke foi parado. O PostgreSQL descartável próprio continua disponível na porta 55434 para retomada; containers de Flowt/Fechou em 55432/55433 permaneceram intocados. Código, UI e reconciliação documental foram commitados nesta branch isolada, sem merge ou push.

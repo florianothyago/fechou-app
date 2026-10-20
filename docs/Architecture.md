@@ -13,6 +13,21 @@ tags: [fechou, architecture, c4, modular-monolith]
 
 # Architecture
 
+> **Atualização pós-waves (2026-10-20):** A seção As-Is abaixo é o retrato de 2026-10-19 anterior ao trabalho autorizado. Após REM-001E e WP-002..WP-006, os seis módulos estão implementados; `DomainEventOutbox` e recibos persistem junto ao negócio, enquanto consumo/envio ocorre depois do commit. Consulte [`STATE.md`](execution/STATE.md) para provas e limites atuais.
+
+## Limite do aceite arquitetural e acabamento
+
+A entrega das waves comprovou as regras estáticas existentes, não toda propriedade de Clean Architecture. O catálogo ainda despacha `resource/method/URLSearchParams` em um caso de uso genérico; contratos de ports usam `Promise<any>`; há validações de negócio em `infrastructure/actions`, consultas de agenda exportadas pela fachada e telas extensas com várias responsabilidades. Esses pontos devem ser tratados nas jornadas/pacotes existentes com contratos tipados, regras no domínio/aplicação e adaptadores restritos a persistência/transporte, acompanhados de regressões. Não abrir uma reescrita global somente para renomear pastas.
+
+`src/app` continua sendo o roteamento/UI do Next e `components` continua sendo apresentação. Re-exports antigos em `lib`/`domain` são compatibilidade enquanto existirem consumidores; não representam duas implementações independentes. O [plano pós-auditoria](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) organiza os próximos ajustes. Integração local na main é consolidação de versão, não publicação nem conclusão das melhorias.
+
+## Estado executável pós-waves
+
+- Route Handlers delegam às fachadas dos seis módulos; allowlists ARCH-004/005 estão vazias e `health` permanece infraestrutura.
+- `src/shared/events/transactional-outbox.ts` vincula comando autenticado, resultado obrigatório e eventos à mesma transação `Serializable`. A Outbox é genérica e durável. `comunicacao` valida elegibilidade/validade e cria mensagens separadas depois do commit.
+- Tráfego externo não ocorre dentro da transação de negócio. O gateway padrão permanece desabilitado; worker autenticado é acionável manualmente e ainda depende de configuração operacional para execução recorrente.
+- A prova de isolamento e concorrência foi comportamental no PostgreSQL descartável, além de testes estáticos; não houve teste em produção ou staging.
+
 > **Objetivo deste documento:** Descrever a arquitetura técnica do sistema **Fechou** em níveis C4, documentando de forma transparente tanto o **estado atual implementado no código (As-Is em 2026-10-19)** quanto o **padrão organizacional aprovado na [`DEC-024`](Decisions.md#dec-024--arquitetura-de-monolito-modular-com-camadas-cleanhexagonal-por-subdominio) (To-Be: Monolito Modular com Clean/Hexagonal por Subdomínio)**, além das fronteiras de segurança, persistência e riscos técnicos mapeados.
 >
 > *Leituras complementares:* Regras funcionais em [`Fechou - Business-Rules.md`](product/Business-Rules.md), contratos HTTP em [`API.md`](API.md), padrões de código em [`Technical-Guidelines.md`](Technical-Guidelines.md) e cobertura de testes em [`Testing.md`](Testing.md).
@@ -154,7 +169,7 @@ Os itens abaixo foram verificados no código atual e compõem o plano de converg
    - **Token de convite indistinguível de sessão:** [`POST /api/profissionais/convite`](../src/app/api/profissionais/convite/route.ts#L59) assina um JWT com `role: 'profissional'` aceito pelo middleware caso seja injetado no cookie `fechou-session`.
    - **Soft-delete (`ativo: true`) omitido:** Login profissional, aceite de convite e vínculo de réguas não filtram `ativo: true` em todas as consultas.
 3. **Código Morto e Duplicações de Domínio:**
-   - [`src/lib/calcFatias.ts`](../src/lib/calcFatias.ts) (que contém `TAXAS_MAQUININHA`) é código morto não utilizado por nenhuma rota ou página.
+   - `src/lib/calcFatias.ts` (arquivo histórico removido nas waves) (que contém `TAXAS_MAQUININHA`) é código morto não utilizado por nenhuma rota ou página.
    - Duplicação de rotas de bloqueio (`/api/agenda/bloqueio` vs `/api/profissional/bloqueio`), convite (`convite` vs `criar-acesso`) e catálogo público (`agenda/publica` vs `agendar/[slug]`).
    - Bloqueio de horário cria um cliente artificial `"Bloqueio de Horario"` (`ativo: true`) porque `clienteId` e `servicoId` são obrigatórios em `Agendamento`.
 4. **Inconsistência de Horário Civil e UI:**

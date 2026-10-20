@@ -1,7 +1,7 @@
 /**
  * Guarda arquitetural — fechamento financeiro tem uma unica fonte operacional.
  *
- * A rota /api/atendimentos/fechar orquestra a transacao real e delega a regra
+ * A fachada modular orquestra a transacao real e delega a regra
  * de calculo ao ComissionEngine. Nao deve existir um use case paralelo de
  * fechamento com comportamento divergente.
  */
@@ -19,8 +19,11 @@ describe('fonte unica do fechamento financeiro', () => {
       'utf8',
     )
 
-    expect(route).toContain("@/domain/comissao/ComissionEngine")
-    expect(route).toContain('calcularComissoes(items)')
+    expect(route).toContain("@/modules/financeiro")
+    const repository=readFileSync(join(root,'src/modules/financeiro/infrastructure/PrismaFinanceiroRepository.ts'),'utf8')
+    expect(repository).toContain("../domain/comissao/ComissionEngine")
+    expect(repository).toContain('calculate(items)')
+    expect(existsSync(join(root,'src/lib/calcFatias.ts'))).toBe(false)
   })
 
   it('nao existe FecharAtendimentoUseCase paralelo ao fluxo real', () => {
