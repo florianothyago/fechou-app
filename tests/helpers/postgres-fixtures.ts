@@ -13,6 +13,7 @@ export async function financialFixture() {
   return {salon,profissional,parceiro,assistente,cliente,servico,agendamento,ctx}
 }
 export async function cleanupSalon(salonId:string){
+  await db.outboxConsumption.deleteMany({where:{salonId}})
   await db.mensagemDisparo.deleteMany({where:{salonId}});await db.campanhaComunicacao.deleteMany({where:{salonId}})
   await db.domainEventOutbox.deleteMany({where:{salonId}});await db.idempotentOperation.deleteMany({where:{salonId}})
   await db.fechamentoCaixa.deleteMany({where:{salonId}})

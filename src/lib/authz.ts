@@ -9,6 +9,9 @@ type Rule = {
 }
 
 const RULES: readonly Rule[] = [
+ {methods:['GET','HEAD'],path:/^\/[a-z0-9-]+\/reagendar\/[^/]+$/,access:'public'},
+ {methods:['GET','POST'],path:/^\/api\/crm\/(?:mensagens|campanhas)$/,access:'gestor'},
+ {methods:['POST'],path:/^\/api\/crm\/(?:reativacao\/disparar|lembretes\/processar|outbox\/processar)$/,access:'gestor'},
  {methods:['GET'],path:/^\/api\/clientes\/reativacao$/,access:'gestor'},
   {methods:['PUT'],path:/^\/api\/agenda\/reagendar-publico$/,access:'public'},
   {methods:['POST'],path:/^\/api\/agenda\/[^/]+\/cancelar-publico$/,access:'public'},

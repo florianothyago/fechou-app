@@ -139,7 +139,7 @@ try {
       run(join(root, 'node_modules/.bin/prisma'), ['migrate', action === 'migrate' ? 'deploy' : 'status'], env)
     }
     if (action === 'build') {
-      run(join(root, 'node_modules/.bin/next'), ['build'], env)
+      run('npm', ['run', 'build'], env)
     }
     if (action === 'suite') {
       run(join(root, 'node_modules/.bin/vitest'), ['run'], env)

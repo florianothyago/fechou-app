@@ -22,8 +22,7 @@ const ALLOWED_SUBDOMAINS = new Set([
  * CATRACA ARQUITETURAL (ARCH-004):
  * Lista estrita de Route Handlers legados que ainda importam `@/lib/db` diretamente.
  * - NENHUMA nova rota pode ser adicionada a esta lista.
- * - Assim que uma rota for migrada para `src/modules/<subdominio>` nas Waves (WP-003..008),
- *   o teste falhará exigindo sua remoção desta allowlist (mecanismo Ratchet).
+ * - WP-001..WP-005 zeraram esta allowlist; o teste impede regressões (mecanismo Ratchet).
  */
 const LEGACY_ROUTES_PENDING_MIGRATION = new Set<string>([
 ])
@@ -35,8 +34,8 @@ const INFRA_HEALTH_ROUTES = new Set(['src/app/api/health/route.ts'])
 
 /**
  * CATRACA DE ISOLAMENTO SERIALIZABLE (ARCH-005):
- * Estes 3 arquivos legados usam `withSerializableRetry` sem `TransactionIsolationLevel.Serializable`
- * e serão corrigidos no financeiro (2) e identidade (registro). Nenhum outro arquivo pode ter essa omissão.
+ * WP-002 e WP-004 corrigiram as exceções financeiras e de registro. A allowlist vazia impede
+ * nova transação de negócio sem `TransactionIsolationLevel.Serializable`.
  */
 const LEGACY_MISSING_SERIALIZABLE_ALLOWLIST = new Set<string>([
 ])
