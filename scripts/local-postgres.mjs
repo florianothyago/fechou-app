@@ -8,7 +8,7 @@ import { PrismaClient } from '@prisma/client'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const configPath = join(root, '.env.integration.local')
 const action = process.argv[2]
-const actions = new Set(['up', 'verify', 'status', 'migrate', 'test', 'test-ci', 'stop', 'suite', 'build'])
+const actions = new Set(['up', 'verify', 'status', 'migrate', 'test', 'test-ci', 'stop', 'suite', 'build', 'worker-check'])
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -140,6 +140,9 @@ try {
     }
     if (action === 'build') {
       run('npm', ['run', 'build'], env)
+    }
+    if (action === 'worker-check') {
+      run('npm', ['run', 'worker:communication:check'], { ...env, FECHOU_WEBHOOK_DELIVERY_ENABLED: 'false' })
     }
     if (action === 'suite') {
       run(join(root, 'node_modules/.bin/vitest'), ['run'], env)

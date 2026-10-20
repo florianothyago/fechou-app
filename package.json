@@ -6,6 +6,8 @@
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build && node scripts/copy-standalone-assets.mjs",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
+    "worker:communication": "bun run scripts/communication-worker.ts",
+    "worker:communication:check": "bun run scripts/communication-worker.ts --check",
     "lint": "eslint .",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
