@@ -11,9 +11,13 @@ status: vigente
 
 ---
 
+## Banco local de integração
+
+[Local-Database.md](Local-Database.md): PostgreSQL exclusivo do Fechou em 127.0.0.1:55433, comandos com validação de destino e limites da evidência.
+
 ## Retomada da consolidação de 2026-10-19
 
-Comece por [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). Shared e remediação de convite estão entregues; os seis subdomínios ainda não foram extraídos. **Aplicar o prompt de ajustes do Thyago antes de WP-002.** A documentação agora está no mesmo Git que o código, com caminhos relativos.
+Comece por [STATE.md](execution/STATE.md), [HANDOFF.md](execution/HANDOFF.md) e [auditoria](execution/AUDIT-2026-10-19.md). Shared e remediação de convite estão entregues; os seis subdomínios ainda não foram extraídos. **Revisar o [contrato REM-001E](execution/REM-001E.md) antes de implementar: DA-01.A confirmada; REM-001E, REM-001D e WP-002 ainda suspensas.** A documentação agora está no mesmo Git que o código, com caminhos relativos.
 
 - [Política de versionamento e privacidade](Repository-Privacy.md).
 - [Regras de negócio](product/Business-Rules.md).

@@ -9,7 +9,10 @@ status: vigente
 
 > **Objetivo deste documento:** Servir como o **Contrato Executável de Loop Autônomo** para migrar 100% do **Fechou** para o **Monolito Modular com Clean/Hexagonal por Subdomínio (`DEC-024` / `DEC-025`)** em **6 Waves (`WP-001` a `WP-006`)**. Cada Wave possui Critérios de Aceite determinísticos (`AC-WPX-*`), Casos de Borda obrigatórios em testes (`EC-WPX-*`) e uma meta numérica exata na Catraca Arquitetural (`npm run test:arch`).
 
-> **Prioridade de retomada (2026-10-19):** Este plano de seis waves foi preservado. Antes da próxima wave, aplicar o prompt de ajustes do Thyago e consultar [STATE.md](STATE.md) e [AUDIT-2026-10-19.md](AUDIT-2026-10-19.md). Os contadores originais (34 rotas/duas exceções pós-WP-001) divergem do código integrado (36/três), e alguns caminhos de rota são alvos ainda não existentes. Não alterar artificialmente allowlists para atingir metas nem executar o loop automaticamente. Os textos formais REM-000/REM-001/DA-01 não estão disponíveis; rótulos nos testes não substituem seus contratos.
+> **Prioridade de retomada (2026-10-19, revisão posterior):** Revisar o [contrato REM-001E](REM-001E.md), que preserva o prompt fornecido e a confirmação da DA-01.A pelo Thyago. A implementação de REM-001E, REM-001D e WP-002 permanece suspensa. Os contratos anteriores completos não foram recuperados. Os contadores originais (34 rotas/duas exceções pós-WP-001) divergem do código integrado (36/três); não alterar allowlists para atingir metas nem executar o loop automaticamente. Consultar [STATE.md](STATE.md) e [auditoria](AUDIT-2026-10-19.md).
+
+
+> **Revisão documental REM-001E:** JSON monetário em centavos BRL sem conversão acidental (E-13), preservando colunas existentes; recibo obrigatório em todo sucesso, inclusive sem mudança (E-14). E-08F conclui a parcela multi-tenant da fundação; E-08P/E-09 e testes de rotas reais ficam WP-002/WP-003, incluindo definição de ator e autorização de replay público. O aceite completo da fundação está na seção 4 do contrato. PostgreSQL descartável é preparado em outra conversa, sem disponibilidade confirmada; destino deve ser explicitamente validado antes de escrita. Mocks/SKIP não comprovam atomicidade, concorrência ou constraints. DA-01.A preservada; worker/integrações externas permanecem WP-006. Esta revisão não autoriza implementação nem commit/merge/push.
 
 ---
 
