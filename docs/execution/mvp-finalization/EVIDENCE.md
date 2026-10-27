@@ -52,3 +52,15 @@ Base publicada `b9db760` (cinco jobs CI PASS). Branch `codex/mvp-batch2-20261027
 - Um erro de tipo na própria fixture negativa de array foi corrigido antes do build/E2E aprovado. Nenhum gate foi relaxado.
 
 Próximo lote: ARC-00.B/CID-B/UI-06.A. Integrações financeiras restantes e E2E06/07/08 integrais continuam pendentes; não generalizar a prova de repasse para todo o MVP. Consultar Actions do SHA publicado para aprovação remota.
+
+## Lote 3 executado — 2026-10-27
+
+Branch `codex/mvp-batch3-20261027`; base publicada `e2373c7`. Commits da rodada: plano `4460e40`, CID-B `7a559bb`, FIN-C `6608722`, UI-06.A `f5b6117`, fechamento A/B `ae1ed91` e integração de roots/endpoint/E2E.
+
+- **518 PASS/0 SKIP** em 63 arquivos, incluindo **65 PostgreSQL** no destino descartável `127.0.0.1:55435/fechou_e2e` (PostgreSQL 16.15, container `82b4c29b7f62`); arquitetura **19 PASS**, TypeScript, lint, build, `check:plan` e `worker:communication:check` PASS.
+- **7 Playwright E2E PASS**, incluindo os dois novos cenários em `tests/e2e/closing-recovery.spec.ts`:
+  - Gestora e profissional fecham atendimento com perda de resposta após commit real (HTTP 200 abortado no navegador), atendimento movido para fora da agenda do dia e retomado via `GET /api/atendimentos/[id]/fechamento` com a mesma `Idempotency-Key` e payload.
+  - Verificação SQL direta de `Pagamento` (23000 centavos = 20000 serviço + 3000 gorjeta), `Comissao` e `beneficiarios` (soma 20000), `DomainEventOutbox` (`atendimento.concluido`), `Ledger` (`receita` 23000) e `idempotent_operations` (`fechar:<id>`).
+  - Isolamento entre salões (`404` para atendimento de outro salão) e revogação imediata após inativação da profissional (`403` tanto para retry de fechamento quanto para leitura do contexto/recibo, sem efeitos colaterais).
+  - Verificação de ausência de overflow horizontal em 360px e 320px nas telas de gestora e profissional.
+- Limites preservados: prévia `FIN-B` e matriz completa `UI-05.D` continuam pendentes; `UI-05.FINAL`, `UI-06.FINAL`, `UI-I` e `API-I` permanecem parciais. Consultar GitHub Actions do SHA publicado para confirmação remota do CI.

@@ -28,3 +28,11 @@ Integrar um owner por vez, resolver conflitos e executar gates comuns no SHA res
 `todo` → `claimed` → `implemented` → `verified_local` → `integrated` → `verified_environment` → `accepted_pilot`, quando aplicável. `blocked_decision`/`blocked_environment` precisam causa concreta e afetam só a parte dependente. `done_local` significa a fatia revisada e verificada localmente (UI-00.A/B, CID-A e FIN-A nesta rodada), **não** AC-02 concluído, release ou receita.
 
 Economia vem de contrato fechado, contexto pequeno, fixtures reaproveitadas, testes focais e integração coordenada. Não remover testes/segurança, usar mocks no lugar de SQL ou fazer merges sem revisão para reduzir custo.
+
+## Prioridade por jornada aprovada em 2026-10-27
+
+Thyago autorizou aproximar autorização, fechamento protegido e financeiro, resolvendo dependências pequenas no mesmo contexto. Não adiar uma guarda indispensável para integrar a tela. Também não bloquear uma jornada pronta por uma integração global de áreas independentes. Próximo lote: CID-B/UI-05.A/UI-06.A; após CID-B, FIN-C pode avançar no mesmo ciclo, antes de FIN-B.
+
+O escopo continua em 61 pacotes, alguns agregando microfatias já descritas. UI-05.B (recuperação), C (prévia) e D (prova completa) têm evidência própria dentro de UI-05.FINAL. A recuperação pode ser integrada após autorização financeira transacional e contrato atual; a prévia aguarda FIN-B. UI-05.FINAL só conclui quando todas suas fatias/aceites estiverem provados. API-I integra endpoints por jornada e só termina integralmente quando todas as áreas estiverem validadas.
+
+Economia: executor com contexto mínimo e raciocínio médio para fatia delimitada; testes focais durante desenvolvimento e gate completo uma vez na integração, repetindo só após mudança/falha pertinente. O CI pós-merge é automático; se o conteúdo é idêntico ao PR aprovado, não é necessário repetir toda a inspeção manual dos mesmos logs.

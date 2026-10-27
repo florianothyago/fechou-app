@@ -10,6 +10,10 @@ describe('authorization boundaries', () => {
     expect(requiredAccess('/api/health', 'GET')).toBe('public')
     expect(requiredAccess('/api/agenda/disponibilidade', 'POST')).toBe('deny')
     expect(requiredAccess('/api/auth/me', 'GET')).toBe('authenticated')
+    expect(requiredAccess('/api/atendimentos/a1/fechamento', 'GET')).toBe('authenticated')
+    expect(isAllowed('/api/atendimentos/a1/fechamento', 'GET', 'profissional')).toBe(true)
+    expect(isAllowed('/api/atendimentos/a1/fechamento', 'GET', 'gestor')).toBe(true)
+    expect(requiredAccess('/api/atendimentos/a1/fechamento', 'POST')).toBe('deny')
   })
 
   it('profissional fica restrito ao namespace profissional e auth compartilhada', () => {

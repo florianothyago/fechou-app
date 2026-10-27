@@ -48,3 +48,9 @@ Novo `GET /api/financeiro/movimentos?cursor=&limit=&from=&to=` privado de gestor
 ## Protocolo comum de erros e integração
 
 Preservar `{erro,code}` de erros; HTTP 401/403/409/429/5xx são diferenciados no cliente. Payload inválido em resposta 2xx não comprova comando confirmado e requer recuperação pela mesma key. Não logar body/grant/secret. Um único API-I integra rotas/authz/API.md depois de receber exports/DTOs dos owners dos módulos; workers de feature não inventam rota enquanto esse contrato estiver ausente. Toda integração traz testes de contrato, autorização e SQL/E2E quando exigido.
+
+## CLOSING-CONTEXT — recuperação privada de fechamento
+
+Implementado nesta rodada: `GET /api/atendimentos/[id]/fechamento`, sessão autenticada de gestora/profissional; `Cache-Control: private, no-store`. Retorna `{id,client,service,serviceId,price,additions:string[],status}`. Nomes são consultados no servidor, nunca persistidos no comando do navegador. `price` é referência atual do serviço/adicionais em reais BRL; não é recibo, valor historicamente cobrado ou FIN-PREVIEW. Consulta também atendimentos de outros dias/finalizados; limita tenant de atendimento e relações, e profissional só lê o próprio atendimento. Usuário removido/vínculo inativo:403; ausente/fora do escopo:404. Nenhuma mutação ou acesso público.
+
+Esta tradução HTTP é uma fatia de API-I entregue junto do fechamento. Não aguarda agenda/CRM/fuso de áreas independentes. FIN-PREVIEW continua pendente no FIN-B.

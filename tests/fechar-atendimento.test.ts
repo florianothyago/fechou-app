@@ -67,9 +67,13 @@ const mockUpdateMany = vi.fn()
 const mockCreate = vi.fn()
 const mockCreateMany = vi.fn()
 const mockUpsert = vi.fn()
+const mockUsuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => where.id === 'user-prof-1'
+  ? { id: where.id, salonId: where.salonId, profissionalId: PROF_EXEC_ID, profissional: { salonId: where.salonId, ativo: true } }
+  : { id: where.id, salonId: where.salonId, profissionalId: null, profissional: null })
 
 vi.mock('@/lib/db', () => ({
   db: {
+    usuario: { findUnique: (...args: unknown[]) => mockUsuarioFindUnique(...args as [{ where: { id: string; salonId: string } }]) },
     agendamento: {
       findFirst: (...args: unknown[]) => mockFindFirst(...args),
       update: (...args: unknown[]) => mockUpdate(...args),
@@ -88,6 +92,7 @@ vi.mock('@/lib/db', () => ({
     ledger: { create: (...args: unknown[]) => mockCreate(...args) },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
       const tx = {
+        usuario: { findUnique: (...args: unknown[]) => mockUsuarioFindUnique(...args as [{ where: { id: string; salonId: string } }]) },
         idempotentOperation: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn(), update: vi.fn() },
         domainEventOutbox: { create: vi.fn() },
         profissional: { findFirst: vi.fn().mockResolvedValue({id:PROF_EXEC_ID, salonId:SALON_ID}) },

@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#023` — `2026-10-27` — Lote 3 concluído por jornada com prova E2E e SQL
+
+- Branch `codex/mvp-batch3-20261027`, base `e2373c7`. Plano `4460e40`; CID-B `7a559bb`, FIN-C `6608722`, UI-06.A `f5b6117`, UI-05.A/B `ae1ed91` e integração dos roots/endpoint privado `GET /api/atendimentos/[id]/fechamento` + E2E em `tests/e2e/closing-recovery.spec.ts`.
+- Gates locais: 518 PASS/0 SKIP (65 PG, 63 arquivos), arquitetura 19/tsc/lint/build/worker-check/check:plan PASS, **7 Playwright E2E PASS** (incluindo os 2 novos cenários de recuperação de fechamento fora da agenda do dia para gestora e profissional, conferência SQL em centavos, isolamento 404 entre salões, revogação 403 de profissional inativa e reflow 360px/320px sem overflow horizontal).
+- Integrado na `main` e publicado conforme autorização vigente; conferir SHA e resultado remoto no GitHub Actions. Sem banco remoto ou envio externo.
+- Limites: prévia `FIN-B` e `UI-05.FINAL` integral continuam pendentes; demais módulos ainda precisam de autorização ativa em suas próprias integrações. Pacotes parciais permanecem parciais na fila.
+- Próximo passo: iniciar branch do lote 4 com `FIN-B`, `UI-03.A` e `ARC-00.B` (ownership disjunto: `financeiro`, `ui-03`, `shared-tx`), mantendo integração/PG/E2E sequenciais.
+
 ### Handoff `#022` — `2026-10-27` — Lote 2 e recuperação de repasse com prova SQL
 
 - Branch `codex/mvp-batch2-20261027`, base `b9db760`. TMP-A `6d319a1`, ARC-00.A `99df668`, UI-00.C `2179169` + revisões integradas. Workers menores em paths distintos; root revisou e integrou sessão/logout/repasse. Worktrees preservadas.

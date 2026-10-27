@@ -1,0 +1,308 @@
+import { randomUUID } from 'node:crypto'
+import bcrypt from 'bcryptjs'
+import { PrismaClient } from '@prisma/client'
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import { cleanupSalon } from '../helpers/postgres-fixtures'
+import { db } from '@/lib/db'
+
+const runId = process.env.FECHOU_E2E_RUN_ID
+if (!runId || process.env.FECHOU_E2E_GUARD !== 'verified') {
+  throw new Error('E2E fixtures can only run through the verified local runner.')
+}
+
+const prisma = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } })
+const password = 'E2E-local-only-2026!'
+const baseURL = process.env.APP_URL ?? 'http://127.0.0.1:3101'
+const uniqueTag = () => `${runId}-${randomUUID().replaceAll('-', '').slice(0, 8)}`
+
+type Fixture = {
+  salonId: string
+  managerEmail: string
+  professionalEmail: string
+  professionalId: string
+  appointmentId: string
+  clientName: string
+  serviceName: string
+  serviceId: string
+  tag: string
+}
+type CloseAttempt = { key: string | undefined; body: unknown; status: number }
+const fixtureSalonIds: string[] = []
+
+function civilDate(offsetDays = 0) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date())
+  const part = (type: string) => parts.find(item => item.type === type)!.value
+  const current = new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + offsetDays))
+  return current.toISOString().slice(0, 10)
+}
+
+function databaseCivilDate(value: string) {
+  // 15:00 UTC is noon in the app's Sao Paulo civil timezone.
+  return new Date(`${value}T15:00:00.000Z`)
+}
+
+async function createFixture(label: string): Promise<Fixture> {
+  const tag = uniqueTag()
+  const salon = await prisma.salon.create({ data: { nome: `Salao Fechamento ${label} ${tag}`, slug: `e2e-fechamento-${tag}` } })
+  fixtureSalonIds.push(salon.id)
+  const professional = await prisma.profissional.create({ data: { salonId: salon.id, nome: `Profissional Fechamento ${tag}` } })
+  const service = await prisma.servico.create({
+    data: { salonId: salon.id, nome: `Servico Fechamento ${tag}`, precoBase: 20000, duracaoMinutos: 60 },
+  })
+  await prisma.reguaComissao.create({
+    data: { servicoId: service.id, nome: `Regua Fechamento ${tag}`, percentualA: 3000, percentualB: 2000, percentualC: 5000 },
+  })
+  const client = await prisma.cliente.create({
+    data: { salonId: salon.id, nome: `Cliente Fechamento ${tag}`, telefone: '5511990000222' },
+  })
+  const managerEmail = `gestora-${tag}@example.test`
+  const professionalEmail = `profissional-${tag}@example.test`
+  await prisma.usuario.create({
+    data: { salonId: salon.id, nome: `Gestora ${tag}`, email: managerEmail, senha: await bcrypt.hash(password, 10) },
+  })
+  await prisma.usuario.create({
+    data: {
+      salonId: salon.id, nome: professional.nome, email: professionalEmail,
+      senha: await bcrypt.hash(password, 10), profissionalId: professional.id,
+    },
+  })
+  const appointment = await prisma.agendamento.create({
+    data: {
+      salonId: salon.id, profissionalId: professional.id, clienteId: client.id,
+      servicoId: service.id, dataHora: databaseCivilDate(civilDate()), status: 'agendado',
+    },
+  })
+  const fixture = {
+    salonId: salon.id, managerEmail, professionalEmail, professionalId: professional.id,
+    appointmentId: appointment.id, clientName: client.nome, serviceName: service.nome,
+    serviceId: service.id, tag,
+  }
+  return fixture
+}
+
+async function login(page: Page, email: string, destination: '/' | '/profissional') {
+  await page.goto(`${baseURL}/login`)
+  const form = page.getByRole('tabpanel', { name: 'Entrar' })
+  await form.getByLabel('Email').fill(email)
+  await form.getByLabel('Senha').fill(password)
+  const responsePromise = page.waitForResponse(response =>
+    response.url().endsWith('/api/auth/login') && response.request().method() === 'POST')
+  await form.getByRole('button', { name: 'Entrar' }).click()
+  expect((await responsePromise).status()).toBe(200)
+  await expect(page).toHaveURL(`${baseURL}${destination}`)
+  expect((await page.context().cookies(baseURL)).some(cookie => cookie.name === 'fechou-session')).toBe(true)
+}
+
+async function openCloseDialog(page: Page, label: 'Fechar' | 'Fechar Comanda', ruleTag: string) {
+  const button = page.getByRole('button', { name: label, exact: true })
+  await expect(button).toBeVisible()
+  await button.click()
+  const dialog = page.getByRole('dialog', { name: 'Fechar atendimento' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByLabel('Forma de pagamento')).toBeVisible()
+  if (label === 'Fechar') await expect(dialog.getByLabel('Régua de comissão')).toHaveValue(new RegExp(ruleTag))
+  await dialog.getByLabel('Valor cobrado (R$)').fill('200')
+  await dialog.getByLabel('Gorjeta (R$)').fill('30')
+  return dialog
+}
+
+async function checkNoHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  expect(overflow).toBe(false)
+}
+
+async function performInterruptedClose(page: Page, fixture: Fixture, label: 'Fechar' | 'Fechar Comanda') {
+  const attempts: CloseAttempt[] = []
+  await page.route('**/api/atendimentos/fechar', async route => {
+    const response = await route.fetch()
+    const request = route.request()
+    attempts.push({
+      key: request.headers()['idempotency-key'],
+      body: request.postDataJSON(),
+      status: response.status(),
+    })
+    if (attempts.length === 1) {
+      // The request reaches the real handler and commits; only the browser response is lost.
+      await route.abort('failed')
+      return
+    }
+    await route.fulfill({ response })
+  })
+
+  const dialog = await openCloseDialog(page, label, fixture.tag)
+  await checkNoHorizontalOverflow(page)
+  const confirm = dialog.getByRole('button', { name: 'Confirmar fechamento' })
+  await expect(confirm).toBeEnabled()
+  await confirm.focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => attempts.length).toBe(1)
+  expect(attempts[0].status).toBe(200)
+  expect(attempts[0].key).toBeTruthy()
+  await expect(dialog.getByRole('alert')).toContainText('Não foi possível confirmar a resposta')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // Move the committed appointment out of today's agenda; recovery must come from its scoped receipt context.
+  await prisma.agendamento.update({
+    where: { id: fixture.appointmentId }, data: { dataHora: databaseCivilDate(civilDate(-1)) },
+  })
+  return attempts
+}
+
+async function assertCommittedEffects(fixture: Fixture, attempt: CloseAttempt) {
+  const [payments, commissions, events, revenue, receiptRows] = await Promise.all([
+    prisma.pagamento.findMany({ where: { agendamentoId: fixture.appointmentId } }),
+    prisma.comissao.findMany({ where: { agendamentoId: fixture.appointmentId }, include: { beneficiarios: true } }),
+    prisma.domainEventOutbox.findMany({
+      where: { salonId: fixture.salonId, aggregateId: fixture.appointmentId, eventType: 'atendimento.concluido' },
+    }),
+    prisma.ledger.findMany({
+      where: { salonId: fixture.salonId, agendamentoId: fixture.appointmentId, tipoMovimento: 'receita' },
+    }),
+    prisma.$queryRaw<Array<{ result: unknown }>>`
+      SELECT result FROM idempotent_operations
+      WHERE salon_id = ${fixture.salonId}
+        AND operation_scope = ${`fechar:${fixture.appointmentId}`}
+        AND operation_id = ${attempt.key ?? ''}
+    `,
+  ])
+
+  expect(payments).toHaveLength(1)
+  expect(payments[0]).toMatchObject({ valorTotal: 23000, valorServicos: 20000, valorGorjeta: 3000 })
+  expect(commissions).toHaveLength(1)
+  expect(commissions[0]).toMatchObject({ itemTipo: 'principal', valorItem: 20000, reguaNome: expect.stringContaining(fixture.tag) })
+  expect(commissions[0].beneficiarios.reduce((sum, beneficiary) => sum + beneficiary.valor, 0)).toBe(20000)
+  expect(events).toHaveLength(1)
+  expect(events[0].payload).toMatchObject({ agendamentoId: fixture.appointmentId, valorTotal: 23000, valorGorjeta: 3000 })
+  expect(revenue).toHaveLength(1)
+  expect(revenue[0].valor).toBe(23000)
+  expect(receiptRows).toHaveLength(1)
+  expect(receiptRows[0].result).toMatchObject({
+    agendamentoId: fixture.appointmentId,
+    valorTotal: 23000,
+    gorjeta: 3000,
+    comissao: { fatiaA: 10000, fatiaB: 0, fatiaC: 10000, totalProfissional: 13000, lucroSalao: 10000 },
+  })
+}
+
+async function newBrowserPage(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({
+    timezoneId: 'America/Sao_Paulo', viewport: { width: 360, height: 800 },
+  })
+  return { context, page: await context.newPage() }
+}
+
+test.afterAll(async () => {
+  try {
+    // Cleanup is bounded by the exact salon IDs created by this spec.
+    for (const salonId of fixtureSalonIds) await cleanupSalon(salonId)
+  } finally {
+    await Promise.all([prisma.$disconnect(), db.$disconnect()])
+  }
+})
+
+test('gestor retoma fechamento incerto com mesma chave e recibo, mesmo fora da agenda atual', async ({ browser }) => {
+  const { context, page } = await newBrowserPage(browser)
+  try {
+    const fixture = await createFixture('gestor')
+    await login(page, fixture.managerEmail, '/')
+    await page.setViewportSize({ width: 360, height: 800 })
+    await checkNoHorizontalOverflow(page)
+    await page.setViewportSize({ width: 320, height: 740 })
+    await checkNoHorizontalOverflow(page)
+
+    const attempts = await performInterruptedClose(page, fixture, 'Fechar')
+    const recoveryResponsePromise = page.waitForResponse(response =>
+      response.url().endsWith(`/api/atendimentos/${fixture.appointmentId}/fechamento`) && response.request().method() === 'GET')
+    await page.reload()
+    const recoveryResponse = await recoveryResponsePromise
+    expect(recoveryResponse.status()).toBe(200)
+    expect(await recoveryResponse.json()).toMatchObject({ id: fixture.appointmentId, status: 'finalizado', price: 200 })
+    await checkNoHorizontalOverflow(page)
+    await expect(page.getByRole('button', { name: 'Retomar fechamento' })).toBeVisible()
+    await page.getByRole('button', { name: 'Retomar fechamento' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Fechar atendimento' })
+    await expect(dialog.getByRole('alert')).toContainText('A operação pode ter sido gravada')
+    await dialog.getByRole('button', { name: 'Tentar novamente' }).click()
+    await expect.poll(() => attempts.length).toBe(2)
+    expect(attempts[1].status).toBe(200)
+    expect(attempts[1].key).toBeTruthy()
+    expect(attempts[1].key).toBe(attempts[0].key)
+    expect(attempts[1].body).toEqual(attempts[0].body)
+    expect(attempts[0].body).toMatchObject({
+      agendamentoId: fixture.appointmentId, formaPagamento: 'pix',
+      reguaNome: expect.stringContaining(fixture.tag), valorCobrado: 200, valorGorjeta: 30,
+    })
+    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 230,00')
+    await assertCommittedEffects(fixture, attempts[0])
+
+    const other = await createFixture('foreign')
+    const foreignContext = await page.evaluate(async id => {
+      const response = await fetch(`/api/atendimentos/${encodeURIComponent(id)}/fechamento`, { credentials: 'same-origin' })
+      return { status: response.status, body: await response.json() }
+    }, other.appointmentId)
+    expect(foreignContext.status).toBe(404)
+  } finally {
+    await context.close()
+  }
+})
+
+test('profissional retoma fechamento com mesma chave e profissional inativo não pode repetir ou ler recibo', async ({ browser }) => {
+  const { context, page } = await newBrowserPage(browser)
+  try {
+    const fixture = await createFixture('profissional')
+    await login(page, fixture.professionalEmail, '/profissional')
+    await page.setViewportSize({ width: 360, height: 800 })
+    await checkNoHorizontalOverflow(page)
+    await page.setViewportSize({ width: 320, height: 740 })
+    await checkNoHorizontalOverflow(page)
+
+    const attempts = await performInterruptedClose(page, fixture, 'Fechar Comanda')
+    const recoveryResponsePromise = page.waitForResponse(response =>
+      response.url().endsWith(`/api/atendimentos/${fixture.appointmentId}/fechamento`) && response.request().method() === 'GET')
+    await page.reload()
+    const recoveryResponse = await recoveryResponsePromise
+    expect(recoveryResponse.status()).toBe(200)
+    expect(await recoveryResponse.json()).toMatchObject({ id: fixture.appointmentId, status: 'finalizado', price: 200 })
+    await checkNoHorizontalOverflow(page)
+    await expect(page.getByRole('button', { name: 'Retomar fechamento' })).toBeVisible()
+    await page.getByRole('button', { name: 'Retomar fechamento' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Fechar atendimento' })
+    await expect(dialog.getByRole('alert')).toContainText('A operação pode ter sido gravada')
+    await dialog.getByRole('button', { name: 'Tentar novamente' }).click()
+    await expect.poll(() => attempts.length).toBe(2)
+    expect(attempts[1].status).toBe(200)
+    expect(attempts[1].key).toBeTruthy()
+    expect(attempts[1].key).toBe(attempts[0].key)
+    expect(attempts[1].body).toEqual(attempts[0].body)
+    expect(attempts[0].body).toMatchObject({
+      agendamentoId: fixture.appointmentId, formaPagamento: 'pix', valorCobrado: 200, valorGorjeta: 30,
+    })
+    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 230,00')
+    await assertCommittedEffects(fixture, attempts[0])
+
+    await prisma.profissional.update({ where: { id: fixture.professionalId }, data: { ativo: false } })
+    const deniedRetry = await page.evaluate(async ({ appointmentId, key, body }) => {
+      const response = await fetch('/api/atendimentos/fechar', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: JSON.stringify(body),
+      })
+      return { status: response.status, body: await response.json() }
+    }, { appointmentId: fixture.appointmentId, key: attempts[0].key!, body: attempts[0].body })
+    expect(deniedRetry.status).toBe(403)
+
+    const deniedContext = await page.evaluate(async id => {
+      const response = await fetch(`/api/atendimentos/${encodeURIComponent(id)}/fechamento`, { credentials: 'same-origin' })
+      return { status: response.status, body: await response.json() }
+    }, fixture.appointmentId)
+    expect(deniedContext.status).toBe(403)
+    await assertCommittedEffects(fixture, attempts[0])
+  } finally {
+    await context.close()
+  }
+})

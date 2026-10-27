@@ -21,9 +21,14 @@ const mockAgendamentoFindMany = vi.fn()
 const mockServicoFindMany = vi.fn()
 const mockAgendamentoGroupBy = vi.fn()
 const mockServicoCount = vi.fn()
+const mockUsuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => ({
+  id: where.id, salonId: where.salonId, profissionalId: where.id === 'user-prof-1' ? 'prof-1' : null,
+  profissional: where.id === 'user-prof-1' ? { salonId: where.salonId, ativo: true } : null,
+}))
 
 vi.mock('@/lib/db', () => ({
   db: {
+    usuario: { findUnique: (...a: unknown[]) => mockUsuarioFindUnique(...a as [{ where: { id: string; salonId: string } }]) },
     profissional: {
       findUnique: (...a: unknown[]) => mockProfFindUnique(...a),
       findFirst: (...a: unknown[]) => mockProfFindFirst(...a),
@@ -69,6 +74,7 @@ describe('GET /api/profissional/me', () => {
 
   it('404 se profissional nao encontrado', async () => {
     mockProfFindFirst.mockResolvedValue(null)
+    mockUsuarioFindUnique.mockResolvedValueOnce({ id: 'user-prof-1', salonId: 's1', profissionalId: 'p1', profissional: { salonId: 's1', ativo: true } })
     const res = await ProfMeGet(makeRequest({
       'x-profissional-id': 'p1',
       'x-salon-id': 's1',

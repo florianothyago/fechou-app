@@ -24,4 +24,8 @@ export class FinanceiroUseCases {
   historico(ctx: FinancialContext, q: FinancialQuery) { requireRole(ctx,['gestor']); return this.repo.historico(ctx,q) }
   saldos(ctx: FinancialContext) { requireRole(ctx,['gestor']); return this.repo.saldos(ctx) }
   profissional(ctx: FinancialContext) { if(ctx.role!=='profissional') throw new ForbiddenError('Acesso restrito a profissionais'); return this.repo.profissional(ctx) }
+  closingContext(ctx: FinancialContext, id: string) {
+    if (!id) throw new ValidationError('agendamentoId obrigatorio')
+    return this.repo.closingContext(ctx, id)
+  }
 }

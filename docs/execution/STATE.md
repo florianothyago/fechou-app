@@ -10,6 +10,18 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
+## 0. Cursor atual — lote 3 concluído localmente e integrado, 2026-10-27
+
+**Branch:** `codex/mvp-batch3-20261027`, base publicada `e2373c7`, integrada à `main` e publicada em `origin/main` (conferir SHA efetivo no Git e execução remota no GitHub Actions). **Próxima ação concreta:** despachar o lote 4 independente (`FIN-B`, `UI-03.A`, `ARC-00.B`) em branch própria a partir da `main` atualizada.
+
+- Planejamento corrigido em `4460e40`: autorização e fechamento avançam por jornada, sem aguardar API-I global nem áreas independentes. Escopo permanece em 61 pacotes; microfatias agregadas não foram transformadas em novas funcionalidades.
+- Identidade `7a559bb`: política pura/snapshot e fachada de validação atual. Financeiro `6608722`: valida ator na própria transação antes de comando/replay, e nas leituras. Demais módulos ainda precisam de adoção nos pacotes respectivos.
+- Fechamento `ae1ed91`: formulário/recibo/controle compartilhado e painel de recuperação integrados nos roots de gestora e profissional; histórico finalizado e outro dia consultados pelo novo GET privado `/api/atendimentos/[id]/fechamento`. Não é FIN-PREVIEW.
+- Financeiro `f5b6117`: leitura/controller/view separados; falha conserva dados válidos com aviso, wrapper de página e resumo compatível integrados.
+- **Gates validados:** 518 testes PASS/0 SKIP em 63 arquivos, incluindo 65 PostgreSQL; arquitetura 19 PASS, TypeScript, lint, build, `check:plan` e `worker:communication:check` PASS.
+- **Navegador (Playwright E2E):** 7/7 PASS no destino PostgreSQL E2E `127.0.0.1:55435/fechou_e2e` (container `82b4c29b7f62`), incluindo `tests/e2e/closing-recovery.spec.ts` (perda de resposta após commit, recuperação fora da agenda do dia para gestora e profissional, verificação SQL de centavos/recibo/Outbox, isolamento de salão, revogação de profissional inativa com 403 e ausência de overflow em 360px/320px). Sem banco remoto ou envio externo.
+- Fila: 61 pacotes, 11 concluídos/verificados localmente (`UI-00.A`, `UI-00.B`, `UI-00.C`, `CID-A`, `CID-B`, `TMP-A`, `FIN-A`, `FIN-C`, `ARC-00.A`, `UI-05.A`, `UI-06.A`). `UI-05.FINAL`, `UI-06.FINAL`, `UI-I` e `API-I` continuam parciais. Prévia/versionamento `FIN-B`, matriz completa do fechamento, demais módulos e D-01..04 permanecem pendentes. [Resumo por spec](mvp-finalization/STATUS.md), [fila](mvp-finalization/WORK-QUEUE.json), [evidência](mvp-finalization/EVIDENCE.md).
+
 ## 0. Cursor atual — lote 2 e adoção real dos controles, 2026-10-27
 
 Branch `codex/mvp-batch2-20261027`, base publicada `b9db760` (CI5 jobs PASS). TMP-A `6d319a1`, ARC-00.A `99df668` e UI-00.C `2179169` + revisão integrados. [Status por spec](mvp-finalization/STATUS.md), [fila](mvp-finalization/WORK-QUEUE.json).
