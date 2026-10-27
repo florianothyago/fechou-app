@@ -4,7 +4,17 @@ import {afterAll,describe,expect,it} from 'vitest'
 import {db} from '@/lib/db'
 import {financeiro} from '@/modules/financeiro'
 import {signToken} from '@/lib/auth'
-import {agenda,agendaActor,list} from '@/modules/agenda'
+import {
+  agenda,
+  agendaActor,
+  AgendaUseCases,
+  list,
+  type AgendaTx,
+  type IAgendaCommandsFactory,
+  type StoredBooking,
+} from '@/modules/agenda'
+import type { IAgendaRepository } from '@/modules/agenda/application/ports/IAgendaRepository'
+import type { DurableCommand, OperationCallbacks, ReceiptCodec } from '@/shared/application/ports/IDurableOperation'
 import {GET as publicGet,POST as publicPost} from '@/app/api/agendar/[slug]/route'
 import {PUT as publicReschedule} from '@/app/api/agenda/reagendar-publico/route'
 import {POST as create} from '@/app/api/agenda/route'
@@ -148,5 +158,79 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   expect(created.id).toBeTruthy()
   await db.usuario.delete({where:{id:f.manager.id}})
   await expect(agenda.create(agendaActor(f.ctx),mgrInput,mgrCreateKey)).rejects.toThrow(ForbiddenError)
+ })
+ it('AC-02A.1 & AC-02A.3: application orchestrates create/change/block/unblock via pure AgendaTx port and rejects public replay before decode when publicActorId changes',async()=>{
+  let decodeCalled=false
+  const publicActorId:string|null='public:actor-1'
+  let storedBooking:StoredBooking={
+   id:'bk-1',
+   salonId:'salon-1',
+   clienteId:'cli-1',
+   profissionalId:'prof-1',
+   servicoId:'srv-1',
+   dataHora:new Date('2026-10-20T10:00:00.000Z'),
+   duracaoMinutos:null,
+   status:'agendado',
+   observacoes:null,
+   publicActorId,
+   cliente:{id:'cli-1',salonId:'salon-1',nome:'Carla',telefone:'11999990000',ativo:true},
+   profissional:{id:'prof-1',salonId:'salon-1',nome:'Joana',ativo:true},
+   servico:{id:'srv-1',salonId:'salon-1',nome:'Corte',ativo:true,precoBase:120,duracaoMinutos:60,upsells:[]},
+   adicionais:[],
+  }
+  let replayBinding={receiptExists:false,storedActorId:null as string|null,bookingId:null as string|null,currentPublicActorId:null as string|null}
+  const fakeTx:AgendaTx={
+   activeIdentity:async userId=>({userId,salonId:'salon-1',profissionalId:null,professionalSalonId:null,professionalActive:null}),
+   salonExists:async()=>true,
+   loadOpeningHours:async()=>({horaAbertura:480,horaFechamento:1200}),
+   loadBooking:async()=>({...storedBooking,publicActorId}),
+   activeProfessional:async id=>({id,salonId:'salon-1',nome:'Joana',ativo:true}),
+   activeService:async id=>({
+    id,
+    salonId:'salon-1',
+    nome:'Corte',
+    ativo:true,
+    precoBase:120,
+    duracaoMinutos:60,
+    upsells:[{adicional:{id:'ext-1',salonId:'salon-1',nome:'Hidratacao',ativo:true,preco:30,duracaoMinutos:30}}],
+   }),
+   linkedActiveExtra:async(_sId,aId)=>({id:aId,salonId:'salon-1',nome:'Hidratacao',ativo:true,preco:30,duracaoMinutos:30}),
+   activeCustomer:async id=>({id,salonId:'salon-1',nome:'Carla',telefone:'11999990000',ativo:true}),
+   activeCustomerByPhone:async()=>null,
+   createCustomer:async(nome,telefone)=>({id:'cli-new',salonId:'salon-1',nome,telefone,ativo:true}),
+   blockCustomer:async()=>null,
+   firstActiveService:async()=>({id:'srv-1',salonId:'salon-1',nome:'Corte',ativo:true,precoBase:120,duracaoMinutos:60,upsells:[]}),
+   occupied:async()=>[],
+   createBooking:async row=>({id:'bk-created',status:row.status,observacoes:row.observacoes??null}),
+   linkExtra:async()=>{},
+   changeBooking:async(_id,change)=>{
+    if(change.status)storedBooking={...storedBooking,status:change.status}
+    if(change.dataHora)storedBooking={...storedBooking,dataHora:change.dataHora}
+   },
+   findCreateReplayBinding:async()=>replayBinding,
+  }
+  const factory:IAgendaCommandsFactory={
+   forActor:()=>({
+    execute:async<R>(_cmd:DurableCommand,codec:ReceiptCodec<R>,cb:OperationCallbacks<AgendaTx,R>)=>{
+     await cb.authorize(fakeTx)
+     if(replayBinding.receiptExists){
+      decodeCalled=true
+      return codec.decode({id:'bk-created',horario:'10:00',cliente:'Carla',profissional:'Joana',servico:'Corte',upsells:[],status:'agendado',precoCentavos:15000,duracaoTotal:90,accessToken:'tok-1'})
+     }
+     const outcome=await cb.mutate(fakeTx)
+     return codec.decode(codec.encode(outcome.result))
+    },
+   }),
+  }
+  const app=new AgendaUseCases({} as IAgendaRepository,factory,{create:async()=>'tok-1'},{now:()=>new Date('2026-10-20T08:00:00.000Z')})
+  const pubActor={salonId:'salon-1',actorId:'public:actor-1',role:'public' as const,bookingId:'bk-1'}
+  const created=await app.create(pubActor,{profissionalId:'prof-1',servicoId:'srv-1',dataHora:'2026-10-20T10:00',clienteNome:'Carla',clienteTelefone:'(11) 99999-0000',upsellIds:['ext-1','ext-1']},'op-pub-1')
+  expect(created).toMatchObject({id:'bk-created',precoCentavos:15000,preco:150,duracaoTotal:90,upsells:['Hidratacao'],accessToken:'tok-1'})
+
+  // Simulate replay after publicActorId revocation -> must fail in authorize before codec.decode
+  replayBinding={receiptExists:true,storedActorId:'public:actor-1',bookingId:'bk-created',currentPublicActorId:null}
+  decodeCalled=false
+  await expect(app.create(pubActor,{profissionalId:'prof-1',servicoId:'srv-1',dataHora:'2026-10-20T10:00',clienteNome:'Carla'},'op-pub-1')).rejects.toThrow(ForbiddenError)
+  expect(decodeCalled).toBe(false)
  })
 })

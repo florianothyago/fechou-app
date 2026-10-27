@@ -11,10 +11,28 @@ import { month as monthQuery } from './application/queries/month'
 import { professionalAgenda as professionalAgendaQuery } from './application/queries/professionalAgenda'
 import { publicBookingSummary as publicBookingSummaryQuery } from './application/queries/publicBookingSummary'
 import { publicCatalog as publicCatalogQuery } from './application/queries/publicCatalog'
-import { AgendaUseCases } from './application/use-cases/AgendaUseCases'
+import {
+  AgendaUseCases,
+  AlterarReservaUseCase,
+  BloquearHorarioUseCase,
+  CriarReservaUseCase,
+} from './application/use-cases/AgendaUseCases'
 import { PrismaAgendaReadRepository } from './infrastructure/PrismaAgendaReadRepository'
 import { PrismaAgendaRepository } from './infrastructure/PrismaAgendaRepository'
-export const agenda = new AgendaUseCases(new PrismaAgendaRepository())
+import {
+  LocalBookingAccessTokens as LocalBookingAccessTokensImpl,
+  PrismaAgendaCommandsFactory as PrismaAgendaCommandsFactoryImpl,
+  PrismaAgendaTx as PrismaAgendaTxImpl,
+} from './infrastructure/PrismaAgendaTx'
+export const agenda = new AgendaUseCases(
+  new PrismaAgendaRepository(),
+  new PrismaAgendaCommandsFactoryImpl(),
+)
+export const PrismaAgendaTx = PrismaAgendaTxImpl
+export const PrismaAgendaCommandsFactory = PrismaAgendaCommandsFactoryImpl
+export const LocalBookingAccessTokens = LocalBookingAccessTokensImpl
+export { AgendaUseCases, AlterarReservaUseCase, BloquearHorarioUseCase, CriarReservaUseCase }
+export type * from './application/ports/AgendaTx'
 export const agendaActor = (ctx:TenantRequestContext) => ({salonId:ctx.salonId,actorId:`user:${ctx.userId}`,role:ctx.role,profissionalId:ctx.profissionalId})
 export type { AgendaActor } from './application/ports/IAgendaRepository'
 export type { PublicBookingSummary } from './application/ports/IAgendaReadRepository'
