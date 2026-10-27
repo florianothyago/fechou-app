@@ -38,3 +38,17 @@ Specs/helper commitados em `e5c7086`. Três executores menores trabalharam em wo
 - CI com jobs separados e relatórios: [contrato e limites](CI.md). Ver Actions do SHA publicado para resultado remoto; PASS local não substitui esse resultado.
 
 Próximo lote: TMP-A/ARC-00.A/UI-00.C. Demais specs/decisões permanecem como no STATUS; nenhum ambiente remoto, envio real ou aceite comercial foi inferido.
+
+## Lote 2 executado — 2026-10-27
+
+Base publicada `b9db760` (cinco jobs CI PASS). Branch `codex/mvp-batch2-20261027`. Worktrees do segundo lote preservadas. TMP-A `6d319a1`, ARC-00.A `99df668`, UI-00.C `2179169` com revisões posteriores na integração. Root integra sessão/logout e repasse no diretório canônico `src/features/finance/`.
+
+- 478 PASS/0 SKIP, 57 arquivos, 63 PG; arquitetura19/tsc/lint/build PASS; cinco Playwright PASS.
+- TMP-A8 em UTC/São Paulo: corrigida fração pré-epoch durante revisão; offset explícito não se passa por fuso IANA, horas locais ambíguas/inexistentes dão erro. Nenhum fuso default/schema/consumidor alterado.
+- ARC-00.A8: tipos/validação de JSON/codec, null negado antes de decode, arrays com protótipo alterado negados. Ainda sem runner/ativação; limites de tipo genérico e primeira codificação documentados.
+- UI-00.C14: revisão corrigiu clear de uma ação apagando outras, terminal sem recibo após remontagem e callback tardio pós-desmontagem. Limpeza de logout é por usuário+salão; sessão fornece escopo autenticado com erro explícito.
+- Testes de sessão/logout10 e página financeira5. Falha inicial de leitura não vira zero; série gráfica usa datas ISO do servidor; valor anterior fica marcado em refresh falho. Página remontada por identidade não reaproveita dados de outra conta.
+- E2E financeiro novo: resposta real200 descartada após commit, reload e retry com key/body idênticos, 6000→4000 centavos, um ledger -2000, recibo2000/4000, confirmação permanece com refresh503 e saída limpa só escopo atual. Somente transporte foi interceptado; operações e conferência usam PostgreSQL real descartável.
+- Um erro de tipo na própria fixture negativa de array foi corrigido antes do build/E2E aprovado. Nenhum gate foi relaxado.
+
+Próximo lote: ARC-00.B/CID-B/UI-06.A. Integrações financeiras restantes e E2E06/07/08 integrais continuam pendentes; não generalizar a prova de repasse para todo o MVP. Consultar Actions do SHA publicado para aprovação remota.

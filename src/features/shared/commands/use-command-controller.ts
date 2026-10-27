@@ -53,7 +53,7 @@ function asError(error: unknown): Error {
 
 function isUncertainFailure(error: unknown): boolean {
   if (!(error instanceof HttpError)) return true
-  return error.kind === 'network' || error.kind === 'aborted' || error.kind === 'server' || error.kind === 'invalid-response'
+  return error.kind === 'network' || error.kind === 'aborted' || error.kind === 'server' || error.kind === 'invalid-response' || error.kind === 'http'
 }
 
 /** Controla uma intenção durável por aba e ignora respostas de escopo anterior. */
@@ -85,7 +85,10 @@ export function useCommandController<TReceipt>(options: UseCommandControllerOpti
         return
       }
       try {
-        const intent = (optionsRef.current.store ?? getSessionCommandStore()).get(scope, lane)
+        const recovered = (optionsRef.current.store ?? getSessionCommandStore()).get(scope, lane)
+        // Terminal state is only a same-mount receipt/feedback. The intent store retains it in
+        // memory so prepare() can enforce a fresh key, but remount starts a new legitimate action.
+        const intent = recovered && (recovered.state === 'confirmed' || recovered.state === 'rejected') ? null : recovered
         if (!disposed && generation === generationRef.current) setView({ scopeKey: currentKey, hydrated: true, intent, receipt: null, error: null, refreshError: null })
       } catch (error) {
         if (!disposed && generation === generationRef.current) setView({ scopeKey: currentKey, hydrated: true, intent: null, receipt: null, error: asError(error), refreshError: null })
@@ -93,6 +96,7 @@ export function useCommandController<TReceipt>(options: UseCommandControllerOpti
     })
     return () => {
       disposed = true
+      generationRef.current += 1
       activeRef.current?.abort.abort()
     }
   }, [currentKey, lane, scope?.salonId, scope?.userId])

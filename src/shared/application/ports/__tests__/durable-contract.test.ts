@@ -33,13 +33,16 @@ describe('durable JSON contract', () => {
     const sparse = new Array(2)
     const symbolKey = { [Symbol('hidden')]: 1 }
     const unsafe = Object.create({ inherited: true }) as object
+    const customMap = vi.fn(() => { throw new Error('must not execute') })
+    const customArray = Object.setPrototypeOf([1, 2], { map: customMap })
     const getter = vi.fn(() => 1)
     const withGetter = Object.defineProperty({}, 'value', { enumerable: true, get: getter })
 
-    for (const value of [cyclic, sparse, symbolKey, unsafe, withGetter]) {
+    for (const value of [cyclic, sparse, symbolKey, unsafe, customArray, withGetter]) {
       expect(() => canonicalJson(value)).toThrow(TypeError)
     }
     expect(getter).not.toHaveBeenCalled()
+    expect(customMap).not.toHaveBeenCalled()
   })
 
   it('validates codec output, rejects null receipts, and detects lossy round trips', () => {
@@ -61,6 +64,13 @@ describe('durable JSON contract', () => {
     expect(() => encodeReceipt(invalidCodec, { amount: 1 })).toThrow(TypeError)
     expect(() => assertReceiptRoundTrip(lossyCodec, { amount: 1, note: 'kept' })).toThrow(/does not preserve/)
     expect(() => encodeReceipt(nullCodec, null)).toThrow(/non-null/)
+    const mutatingCodec: ReceiptCodec<{ amount: number }> = {
+      encode: result => result,
+      decode: stored => { const value = stored as { amount: number }; value.amount++; return value },
+    }
+    const original = { amount: 2000 }
+    expect(() => assertReceiptRoundTrip(mutatingCodec, original)).toThrow(/does not preserve/)
+    expect(original.amount).toBe(2000)
     const identityCodec: ReceiptCodec<JsonValue> = { encode: value => value, decode: value => value }
     expect(() => decodeReceipt(identityCodec, undefined)).toThrow(TypeError)
     expect(() => decodeReceipt(jsonCodec, null)).toThrow(/non-null/)

@@ -75,6 +75,7 @@ export function assertJsonValue(value: unknown): asserts value is JsonValue {
     active.add(current)
 
     if (Array.isArray(current)) {
+      if (Reflect.getPrototypeOf(current) !== Array.prototype) throw new TypeError('JSON arrays require the standard array prototype')
       const keys = Reflect.ownKeys(current)
       const length = current.length
       if (keys.length !== length + 1 || !keys.includes('length')) {
@@ -138,9 +139,11 @@ export function decodeReceipt<R>(codec: ReceiptCodec<R>, stored: unknown): R {
 /** Ensure encode → decode → encode produces a stable canonical JSON value. */
 export function assertReceiptRoundTrip<R>(codec: ReceiptCodec<R>, result: R): JsonValue {
   const stored = encodeReceipt(codec, result)
-  const decoded = decodeReceipt(codec, stored)
+  const original = canonicalJson(stored)
+  // Decode a detached copy so a mutating decoder cannot change the baseline.
+  const decoded = decodeReceipt(codec, JSON.parse(original) as JsonValue)
   const encodedAgain = encodeReceipt(codec, decoded)
-  if (canonicalJson(stored) !== canonicalJson(encodedAgain)) {
+  if (original !== canonicalJson(encodedAgain)) {
     throw new TypeError('Receipt codec does not preserve its encoded result')
   }
   return stored

@@ -50,6 +50,44 @@ describe('useCommandController', () => {
     reloaded.unmount()
   })
 
+  it('permite nova operação após remount de confirmação e rejeição com chaves novas', async () => {
+    const sendConfirmed = vi.fn().mockResolvedValueOnce({ id: 'receipt-old' }).mockResolvedValueOnce({ id: 'receipt-new' })
+    const firstConfirmed = renderHook(() => useCommandController({ ...baseOptions(), send: sendConfirmed }))
+    await waitFor(() => expect(firstConfirmed.result.current.hydrated).toBe(true))
+    await act(async () => { await firstConfirmed.result.current.execute(payload) })
+    const confirmedKey = firstConfirmed.result.current.intent?.key
+    expect(firstConfirmed.result.current.status).toBe('confirmed')
+    firstConfirmed.unmount()
+
+    const remountedConfirmed = renderHook(() => useCommandController({ ...baseOptions(), send: sendConfirmed }))
+    await waitFor(() => expect(remountedConfirmed.result.current.hydrated).toBe(true))
+    expect(remountedConfirmed.result.current.status).toBe('idle')
+    expect(remountedConfirmed.result.current.receipt).toBeNull()
+    await act(async () => { await remountedConfirmed.result.current.execute({ ...payload, valor: 1300 }) })
+    expect(sendConfirmed).toHaveBeenCalledTimes(2)
+    expect(remountedConfirmed.result.current.status).toBe('confirmed')
+    expect(remountedConfirmed.result.current.intent?.key).not.toBe(confirmedKey)
+    remountedConfirmed.unmount()
+
+    const rejectedLane = 'repasse:rejected-remount'
+    const sendRejected = vi.fn().mockRejectedValueOnce(new HttpError('validation')).mockResolvedValueOnce({ id: 'corrected-receipt' })
+    const firstRejected = renderHook(() => useCommandController({ ...baseOptions(), lane: rejectedLane, send: sendRejected }))
+    await waitFor(() => expect(firstRejected.result.current.hydrated).toBe(true))
+    await act(async () => { await firstRejected.result.current.execute(payload) })
+    const rejectedKey = firstRejected.result.current.intent?.key
+    expect(firstRejected.result.current.status).toBe('rejected')
+    firstRejected.unmount()
+
+    const remountedRejected = renderHook(() => useCommandController({ ...baseOptions(), lane: rejectedLane, send: sendRejected }))
+    await waitFor(() => expect(remountedRejected.result.current.hydrated).toBe(true))
+    expect(remountedRejected.result.current.status).toBe('idle')
+    await act(async () => { await remountedRejected.result.current.execute({ ...payload, valor: 1400 }) })
+    expect(sendRejected).toHaveBeenCalledTimes(2)
+    expect(remountedRejected.result.current.status).toBe('confirmed')
+    expect(remountedRejected.result.current.intent?.key).not.toBe(rejectedKey)
+    remountedRejected.unmount()
+  })
+
   it('mantém confirmado e recibo quando o refresh auxiliar falha', async () => {
     const receipt = { id: 'receipt-2' }
     const send = vi.fn().mockResolvedValue(receipt)
@@ -88,6 +126,19 @@ describe('useCommandController', () => {
     expect(onConfirmed).not.toHaveBeenCalled()
   })
 
+  it('não roda refresh se a requisição resolve depois do unmount', async () => {
+    let resolveSend!: (receipt: { id: string }) => void
+    const send = vi.fn(() => new Promise<{ id: string }>(resolve => { resolveSend = resolve }))
+    const onConfirmed = vi.fn()
+    const mounted = renderHook(() => useCommandController({ ...baseOptions(), send, onConfirmed }))
+    await waitFor(() => expect(mounted.result.current.hydrated).toBe(true))
+    let sending!: Promise<void>
+    act(() => { sending = mounted.result.current.execute(payload) })
+    mounted.unmount()
+    await act(async () => { resolveSend({ id: 'after-unmount' }); await sending })
+    expect(onConfirmed).not.toHaveBeenCalled()
+  })
+
   it.each(['validation', 'conflict'] as const)('classifica %s como rejeição definitiva', async kind => {
     const send = vi.fn().mockRejectedValue(new HttpError(kind))
     const { result } = renderHook(() => useCommandController({ ...baseOptions(), send }))
@@ -97,12 +148,15 @@ describe('useCommandController', () => {
     expect(send).toHaveBeenCalledTimes(1)
   })
 
-  it('classifica resposta inválida como resultado incerto', async () => {
-    const send = vi.fn().mockRejectedValue(new HttpError('invalid-response', 200))
-    const { result } = renderHook(() => useCommandController({ ...baseOptions(), send }))
-    await waitFor(() => expect(result.current.hydrated).toBe(true))
-    await act(async () => { await result.current.execute(payload) })
-    expect(result.current.status).toBe('uncertain')
+  it('mantém resposta inválida e erro HTTP sem semântica conhecida como resultado incerto', async () => {
+    for (const failure of [new HttpError('invalid-response', 200), new HttpError('http', 408)]) {
+      const send = vi.fn().mockRejectedValue(failure)
+      const hook = renderHook(() => useCommandController({ ...baseOptions(), lane: `response:${failure.kind}`, send }))
+      await waitFor(() => expect(hook.result.current.hydrated).toBe(true))
+      await act(async () => { await hook.result.current.execute(payload) })
+      expect(hook.result.current.status).toBe('uncertain')
+      hook.unmount()
+    }
   })
 
   it('não envia se sessionStorage não permite gravar a intenção', async () => {

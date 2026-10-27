@@ -6,47 +6,48 @@
 
 ## Nova rodada de finalização
 
-Branch: `codex/mvp-specs-20261027`. Specs/helper no commit `e5c7086`. Primeiro lote integrado nesta branch: CID-A `e81f0cf`, UI-00.B `28e8a59`, FIN-A `befb128`. Publicação e CI remoto devem ser conferidos pelo SHA no GitHub.
+Branch: `codex/mvp-specs-20261027`. Specs/helper no commit `e5c7086`. Primeiro lote integrado nesta branch: CID-A `e81f0cf`, UI-00.B `28e8a59`, FIN-A `befb128`. Lote 1 publicado no merge `b9db760`, com cinco jobs remotos aprovados. Lote 2 na branch `codex/mvp-batch2-20261027`; conferir publicação/CI pelo SHA no GitHub.
 
 Foram escritas **23 specs** e uma fila de **61 tarefas/pacotes**. Cada pacote pode ter microfatias; esses números não medem percentual do produto pronto. Contratos de integração, ownership, decisões, prompts e ordem de paralelismo estão no [plano mestre](README.md) e na [fila](WORK-QUEUE.json).
 
 | Spec/frente | Estado de implementação desta rodada | Falta |
 | --- | --- | --- |
-| ARC-00 contrato transacional | Especificada, não iniciada | Ports Tx/codec, runner compatível e prova PG |
+| ARC-00 contrato transacional | **A implementada e validada** | B/C: runner compatível e prova PG antes dos módulos consumidores |
 | ARC-01 financeiro | Especificada, não iniciada | Tirar orquestração dos adapters preservando centavos/replay/atomicidade |
 | ARC-02 agenda | Especificada, não iniciada | Casos de uso/ports de dados, disponibilidade/estado e replay público |
 | ARC-03 identidade/catálogo/clientes | Especificada, não iniciada | Extração por subpacote, sem regras em persistência |
 | ARC-04 comunicação | Especificada, não iniciada | Planejamento/elegibilidade na aplicação, locks/fencing na infra |
 | ARC-05 integração arquitetural | Especificada, não iniciada | Sentinelas adicionais, legado e revisão por módulo |
 | CORE-01 identidade/prontidão | **CID-A implementada e validada** | CID-B/C: revogação em todas as operações, abuso e checklist coerente |
-| CORE-02 tempo/caixa | Especificada, não iniciada | Helpers/regressões; fonte/fuso/legado após D-01; caixa expandido após D-02 |
+| CORE-02 tempo/caixa | **TMP-A implementada e validada** | Fonte/fuso/legado após D-01, integração por módulo; caixa expandido após D-02 |
 | CORE-03 financeiro/leituras | **FIN-A implementada e validada** | Prévia autoritativa, movimentos/estorno e corte coerente |
 | CORE-04 agenda/CRM | Especificada, não iniciada | Resumo por grant, autorização e mensagens revalidadas no envio |
-| UI-00.A intenção de comando | **Implementada e validada localmente** | Integrar nas telas e logout em UI-00.C/jornadas; provar UI+SQL |
-| UI-00 fundação restante | **A e B implementadas e validadas** | C: controllers React, scope e wiring nas jornadas |
+| UI-00.A intenção de comando | **Implementada; integrada no repasse e logout** | Consumidores de fechamento e demais comandos; não conclui IMP-02 inteiro |
+| UI-00 fundação restante | **A/B/C implementadas; sessão/logout/repasse integrados** | Adoção nas demais jornadas e suas provas E2E/SQL |
 | UI-01 conta/onboarding/catálogo | Especificada, não iniciada | Extrair responsabilidades e corrigir retomada/prontidão |
 | UI-02 reserva/gestão pública | Especificada, não iniciada | Confirmação com grant, resumo e gestão recuperável |
 | UI-03 agenda gestora/dashboard | Especificada, não iniciada | Views/controllers/clients, estados e operações |
 | UI-04 portal profissional | Especificada, não iniciada | Composição e autonomia própria com feedback correto |
 | UI-05 fechamento comum | Especificada, não iniciada | Gestora/profissional com formulário, prévia e recibo compartilhados |
-| UI-06 financeiro/caixa/repasses | Especificada, não iniciada | Leituras verdadeiras, intenção estável, despesas/estornos/caixa |
+| UI-06 financeiro/caixa/repasses | **Parcial: client, leituras e repasse recuperável integrados** | Extração restante da view, despesas/estornos/caixa e demais aceites |
 | UI-07 CRM/contato | Especificada, não iniciada | Elegibilidade, preview, estados e comunicação rastreável |
 | OPS-01 dependências/CI | **CI ampliado nesta rodada** | Remediação de dependências continua pendente; CI não conclui toda OPS-01 |
 | OPS-02 evidência/operação | Especificada, não iniciada | E2E-01..12, acessibilidade além do login, logs, lotes/paginação/medição |
 | OPS-03 implantação no salão | Especificada, não iniciada | Ambiente/dados/restore/rollback/treinamento e operação real |
 | OPS-04 primeiro cliente/receita | Especificada, não iniciada | Salão/termos/preço/aceite e recebimento conciliado |
 
-## Revalidado neste lote
+## Revalidado no lote 2
 
-- **434 testes PASS / 0 SKIP**, em 52 arquivos, incluindo **63 PostgreSQL**. TypeScript, lint e build PASS.
-- Arquitetura: **19 PASS**, regras ARCH-001..006 e regressões. Teste deliberado de import Prisma em feature falhou como esperado e anotou o arquivo infrator; fixture removida e arquitetura novamente verde.
-- **4 Playwright E2E PASS** na versão integrada, com PostgreSQL descartável e gateway externo desligado. São jornadas iniciais de autenticação/tenant/acessibilidade, não todas E2E-01..12.
-- PostgreSQL `127.0.0.1:55435/fechou_e2e`, versão 16.15 e container `82b4c29b7f62` conferidos. CID-A testada contra identidade persistida/tenant/papel/inativação; FIN-A contra fechamento persistido, limite exclusivo, isolamento e reconciliação.
-- `npm run check:plan`: 61 tarefas, **4 concluídas localmente** (UI-00.A/B, CID-A, FIN-A). Nenhum percentual de produto inferido.
-- [CI e diagnóstico](CI.md): jobs separados de plano, arquitetura, qualidade, PostgreSQL e browser. Resultado remoto é por SHA; proteção da branch não foi alterada.
+- **478 testes PASS / 0 SKIP**, em 57 arquivos, incluindo **63 PostgreSQL**. TypeScript, lint e build PASS; arquitetura **19 PASS**.
+- **5 Playwright E2E PASS**. Novo teste financeiro executa pagamento real, interrompe somente a resposta após commit, recarrega e retoma com a mesma chave/body. SQL verifica saldo de 6000→4000 centavos, um movimento de -2000 e recibo em centavos. Refresh posterior falho preserva a confirmação; logout limpa somente o escopo atual.
+- TMP-A: 8 testes em processos UTC e São Paulo; UTC/Manaus/São Paulo, dia/ano, gaps/folds, anos 0000/0099 e offset histórico com segundos/milissegundos. Não escolhe fuso por salão nem migra legado.
+- ARC-00.A: 8 testes de JSON/codec e verificações de tipos. Nenhum consumidor ou runner novo ativado. Round-trip (codificar, decodificar e recodificar) comprova estabilidade, sem provar que o primeiro encode reteve todo campo de domínio.
+- UI-00.C: 14 testes do controller; sessão/logout: 10; financeiro: 5. Cobre falha de storage, troca de conta, requisição atrasada, desmontagem, múltiplas lanes (ações independentes), retry estável e confirmação sem refresh.
+- PostgreSQL `127.0.0.1:55435/fechou_e2e`, versão16.15/container `82b4c29b7f62` conferidos. Sem banco remoto ou envio externo.
+- Fila: 61 tarefas, **7 concluídas localmente**. Validador confere lote inicial e próximo lote, dependências, links e ownership; não infere percentual de produto pronto.
 
 ## Próximo lote independente
 
-**TMP-A, ARC-00.A e UI-00.C**, com ownership distinto, podem avançar em paralelo. Integração/API/schema continuam coordenados em sequência. As quatro decisões em [DECISIONS](DECISIONS.md) continuam abertas e bloqueiam somente as fatias dependentes.
+**ARC-00.B, CID-B e UI-06.A**, com ownership distinto. ARC-00.B implementa o runner (adaptador que executa a transação), CID-B valida identidade ativa nas operações e UI-06.A continua a separação das leituras/tela financeira. Integração/API/schema continuam em sequência. D-01..04 permanecem abertas e bloqueiam só as fatias dependentes.
 
-UI-00.A/B são fundação; as telas existentes ainda precisam consumir os helpers. CID-A não implementa revogação em todas as operações. FIN-A mantém a base civil existente e não decide fuso/legado nem caixa expandido. Salão, ambiente e termos comerciais continuam pendentes.
+A adoção dos controles em fechamento e demais operações continua pendente. ARC-00.B/C são necessários antes da extração transacional dos módulos. O lote não decide fuso/legado, caixa expandido, salão/ambiente ou termos comerciais e não declara MVP pronto.

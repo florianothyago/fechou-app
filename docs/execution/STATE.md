@@ -10,6 +10,17 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
+## 0. Cursor atual — lote 2 e adoção real dos controles, 2026-10-27
+
+Branch `codex/mvp-batch2-20261027`, base publicada `b9db760` (CI5 jobs PASS). TMP-A `6d319a1`, ARC-00.A `99df668` e UI-00.C `2179169` + revisão integrados. [Status por spec](mvp-finalization/STATUS.md), [fila](mvp-finalization/WORK-QUEUE.json).
+
+- Datas/fusos explícitos e contratos JSON/codec entregues; nenhum default/migração de fuso ou novo runner ativado.
+- useSession retorna identidade/escopo autenticados, erro/reload e compatibilidade. Saída da conta limpa só comandos do escopo atual, após confirmação HTTP. Preferência de explicação de termos técnicos registrada em AGENTS.md.
+- Repasse financeiro usa intenção persistida por aba, chave/payload estáveis, resultado incerto recuperável e recibo confirmado independente de refresh. Clients em `src/features/finance`; demais jornadas ainda pendentes. UI-I e UI-06.A continuam parciais.
+- Gates: 478 PASS/0 SKIP (63 PostgreSQL, 57 arquivos), arquitetura19/tsc/lint/build, cinco Playwright PASS. Novo E2E interrompe resposta após commit, recarrega e prova não duplicação por SQL e limpeza de escopo. PG E2E55435 conferido, sem envio externo.
+- Fila 61 tarefas, 7 done_local. Próximo lote sem conflito: ARC-00.B, CID-B, UI-06.A; integração/PG/E2E em sequência por ambiente. D-01..04 continuam abertas.
+- Commit/merge/push permanecem autorizados; verificar Git/Actions do SHA efetivo para publicação remota. Não repetir tarefas concluídas nem declarar todas as jornadas/arquitetura/MVP concluídas.
+
 ## 0. Cursor atual — primeiro lote de specs e CI por regra, 2026-10-27
 
 Thyago autorizou a execução por módulos, com tarefas independentes em paralelo e integração sequencial. Branch `codex/mvp-specs-20261027`, base `ee09ad4`; plano/helper em `e5c7086`. [Estado por spec](mvp-finalization/STATUS.md), [fila](mvp-finalization/WORK-QUEUE.json), [CI e limites](mvp-finalization/CI.md).

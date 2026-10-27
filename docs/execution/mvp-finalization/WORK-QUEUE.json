@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "date": "2026-10-27",
   "baseline": "ee09ad4",
-  "handoffRef": "codex/mvp-specs-20261027",
+  "handoffRef": "codex/mvp-batch2-20261027",
   "environmentApproved": false,
   "maxParallelImplementers": 3,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
@@ -136,7 +136,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "time",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "6d319a1; tests/civil-context.test.ts em UTC e America/Sao_Paulo; sem default/fuso por salão ou conversão de legado"
     },
     {
       "id": "TMP-B",
@@ -347,7 +348,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "shared-tx",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "99df668; durable-contract.test.ts; contratos e validação JSON/codec, runner ainda pendente"
     },
     {
       "id": "ARC-00.B",
@@ -549,7 +551,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "commands-foundation",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "2179169 + revisão integrada; controller14 testes; teste navegador finance-repasse-recovery.spec.ts com SQL real"
     },
     {
       "id": "UI-01.A",
@@ -739,7 +742,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-06",
-      "status": "todo"
+      "status": "todo",
+      "progress": "Client HTTP e controle de repasse em src/features/finance; página usa série ISO e distingue falha de leitura. Extração completa da view e demais jornadas ainda pendentes."
     },
     {
       "id": "UI-06.FINAL",
@@ -830,7 +834,8 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "ui-integration",
-      "status": "todo"
+      "status": "todo",
+      "progress": "Fatia UI-I.1: useSession autenticado/scope/erro e logout integrados; repasse usa controle recuperável. Integração das demais jornadas pendente."
     },
     {
       "id": "DEP-A",
@@ -1149,5 +1154,30 @@
     "CID-A",
     "UI-00.B",
     "FIN-A"
+  ],
+  "completedBatches": [
+    {
+      "id": "batch-1",
+      "tasks": [
+        "CID-A",
+        "UI-00.B",
+        "FIN-A"
+      ],
+      "merge": "b9db760"
+    },
+    {
+      "id": "batch-2",
+      "tasks": [
+        "TMP-A",
+        "ARC-00.A",
+        "UI-00.C"
+      ],
+      "branch": "codex/mvp-batch2-20261027"
+    }
+  ],
+  "nextBatch": [
+    "ARC-00.B",
+    "CID-B",
+    "UI-06.A"
   ]
 }

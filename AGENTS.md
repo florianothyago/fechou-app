@@ -65,6 +65,10 @@ O Fechou adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por S
 - **Preservar o worktree:** Não reverter, apagar ou sobrescrever mudanças existentes sem autorização explícita.
 - **Tolerância zero a quebra de testes de arquitetura:** Nenhum código pode ser entregue se `npm run test:arch` falhar.
 
+## Comunicação com Thyago
+
+Ao introduzir um termo técnico, explique seu significado entre parênteses na primeira ocorrência da resposta. Use linguagem simples nas atualizações e entregas; por exemplo, helper (função reutilizável de apoio), spec (especificação da tarefa) e CI (verificações automáticas executadas a cada alteração).
+
 ## Brain e preservação de trabalho
 
 - Código, contratos técnicos, regras de produto e estado de execução necessários ao desenvolvimento ficam versionados neste repositório. Comece por `docs/INDEX.md` e `docs/execution/STATE.md`.
