@@ -1,13 +1,28 @@
 import { ForbiddenError,ValidationError } from '@/shared/errors/domain-errors'
 import { requireRole } from '@/shared/http/tenant-context'
-import { nonnegativeMoney } from '../../domain/FinancialPolicy'
-import type { CloseInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../ports/IFinanceiroRepository'
+import { nonnegativeMoney,validateExpectedPreviewVersion } from '../../domain/FinancialPolicy'
+import type { CloseInput,ClosePreviewInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../ports/IFinanceiroRepository'
 export class FinanceiroUseCases {
   constructor(private readonly repo: IFinanceiroRepository) {}
-  fechar(ctx: FinancialContext, input: CloseInput, operationId: string) {
+  private validateCloseBase(input: ClosePreviewInput) {
     if (!input.agendamentoId || !['dinheiro','pix','debito','credito_vista','credito_parcelado'].includes(input.formaPagamento)) throw new ValidationError('agendamentoId e formaPagamento sao obrigatorios e validos')
     for (const v of [input.valorCobrado, input.valorGorjeta, input.taxaAssistente]) if (v !== undefined) nonnegativeMoney(v)
-    return this.repo.fechar(ctx, input, operationId)
+  }
+  fechar(ctx: FinancialContext, input: CloseInput, operationId: string) {
+    return Promise.resolve().then(() => {
+      this.validateCloseBase(input)
+      validateExpectedPreviewVersion(input.expectedPreviewVersion)
+      return this.repo.fechar(ctx, input, operationId)
+    })
+  }
+  previaFechamento(ctx: FinancialContext, input: ClosePreviewInput & { expectedPreviewVersion?: unknown }) {
+    return Promise.resolve().then(() => {
+      if ('expectedPreviewVersion' in input && input.expectedPreviewVersion !== undefined) {
+        throw new ValidationError('expectedPreviewVersion nao e permitido na previa')
+      }
+      this.validateCloseBase(input)
+      return this.repo.previaFechamento(ctx, input)
+    })
   }
   pagar(ctx: FinancialContext, input: { profissionalId: string; valor: number }, id: string) {
     requireRole(ctx, ['gestor'])

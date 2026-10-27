@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { AGENDAMENTO_STATUS,STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
 import { db } from '@/lib/db'
 import { getDayBoundsUTC,getMonthBoundsUTC,parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
@@ -5,13 +6,14 @@ import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/sh
 import { executeOperation } from '@/shared/events/transactional-outbox'
 import { Prisma,type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import type { CloseInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
+import type { CloseInput,ClosePreview,ClosePreviewInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
 import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngine'
 import type { ItemComanda } from '../domain/comissao/types'
-import { applyTipAndAssistant,financialSnapshot,nonnegativeMoney,roundMoney } from '../domain/FinancialPolicy'
+import { applyTipAndAssistant,buildPreviewDigestInput,financialSnapshot,nonnegativeMoney,roundMoney,validateExpectedPreviewVersion,type PreviewDigestSnapshot } from '../domain/FinancialPolicy'
 import { buildFinancialSeries, getFinancialHistoryWindow } from '../domain/historico/financial-series'
 import { assertActiveIdentity } from '@/modules/identidade'
 import type { ActiveIdentitySnapshot } from '@/modules/identidade'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 
 
 const closeResultSchema = z.object({agendamentoId:z.string(),status:z.string(),valorTotal:z.number(),valorCheio:z.number(),descontoAplicado:z.number(),gorjeta:z.number(),formaPagamento:z.string(),reguaUsada:z.string(),comissao:z.object({fatiaA:z.number(),fatiaB:z.number(),fatiaC:z.number(),totalProfissional:z.number(),lucroSalao:z.number()})})
@@ -42,27 +44,87 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     if ([a.profissional, a.cliente, a.servico].some(row => row.salonId !== ctx.salonId)) throw new ForbiddenError('Relacionamento fora do salão')
     return a
   }
-  async fechar(ctx: FinancialContext, input: CloseInput, id: string) {
-    const { agendamentoId, formaPagamento } = input
-    const value = await executeOperation(this.client, this.command(ctx,`fechar:${agendamentoId}`,id, input as unknown as Prisma.InputJsonValue), async tx => { await this.assertCurrentActor(tx,ctx); await this.owned(tx,ctx,agendamentoId) }, async tx => {
-      const a = await this.owned(tx,ctx,agendamentoId)
-      if (a.status !== 'agendado' && a.status !== 'em_atendimento') throw new ValidationError(`Agendamento ja esta ${a.status}`)
-      const sublet = a.profissional.tipoVinculo === 'sublocada'
-      const rules = await tx.reguaComissao.findMany({ where: { servicoId: a.servicoId, servico: { salonId: ctx.salonId }, ...(input.reguaNome ? { nome: input.reguaNome } : {}) }, orderBy: { nome: 'asc' } })
-      if (!sublet && !rules.length) throw new ValidationError('Nenhuma regua de comissao encontrada para este servico')
-      const rule = rules[0] ?? { id: 'sublocada', nome: 'sublocada', percentualA: 0, percentualB: 0, percentualC: 0 }
-      const principal = input.valorCobrado === undefined ? a.servico.precoBase : Math.min(a.servico.precoBase, nonnegativeMoney(input.valorCobrado))
-      const items: ItemComanda[] = [{ tipo:'principal', servico: { ...a.servico, reguas: rules }, reguaAplicada: rule, executanteId: a.profissionalId, fornecedorId: input.fornecedorPrincipalId ?? null, valorFinal: principal, sublocada: sublet }]
-      for (const extra of a.adicionais) {
-        if (extra.adicional.salonId !== ctx.salonId) throw new ForbiddenError('Adicional fora do salão')
-        const reguas = await tx.reguaComissaoAdicional.findMany({ where: { adicionalId: extra.adicionalId, adicional: { salonId: ctx.salonId } }, orderBy:{ nome:'asc' } })
-        if (!sublet && extra.adicional.modoComissao === 'proprio' && !reguas.length) throw new ValidationError('Adicional sem régua própria')
-        items.push({ tipo:'adicional', adicional:{ ...extra.adicional, modoComissao: extra.adicional.modoComissao as 'herda'|'proprio'|'fixo', reguas }, reguaPrincipal: rule, reguaPropria: reguas[0] ?? null, executanteId: extra.profissionalId, fornecedorId: extra.fornecedorId, sublocada: sublet })
+  private async computeClosingPlan(tx: Prisma.TransactionClient, ctx: FinancialContext, input: ClosePreviewInput) {
+    const a = await this.owned(tx, ctx, input.agendamentoId)
+    if (a.status !== 'agendado' && a.status !== 'em_atendimento') throw new ValidationError(`Agendamento ja esta ${a.status}`)
+    const sublet = a.profissional.tipoVinculo === 'sublocada'
+    const rules = await tx.reguaComissao.findMany({ where: { servicoId: a.servicoId, servico: { salonId: ctx.salonId }, ...(input.reguaNome ? { nome: input.reguaNome } : {}) }, orderBy: { nome: 'asc' } })
+    if (!sublet && !rules.length) throw new ValidationError('Nenhuma regua de comissao encontrada para este servico')
+    const rule = rules[0] ?? { id: 'sublocada', nome: 'sublocada', percentualA: 0, percentualB: 0, percentualC: 0 }
+    const principal = input.valorCobrado === undefined ? a.servico.precoBase : Math.min(a.servico.precoBase, nonnegativeMoney(input.valorCobrado))
+    const items: ItemComanda[] = [{ tipo: 'principal', servico: { ...a.servico, reguas: rules }, reguaAplicada: rule, executanteId: a.profissionalId, fornecedorId: input.fornecedorPrincipalId ?? null, valorFinal: principal, sublocada: sublet }]
+    const extraSnapshots: Array<PreviewDigestSnapshot['adicionais'][number]> = []
+    for (const extra of a.adicionais) {
+      if (extra.adicional.salonId !== ctx.salonId) throw new ForbiddenError('Adicional fora do salão')
+      const reguas = await tx.reguaComissaoAdicional.findMany({ where: { adicionalId: extra.adicionalId, adicional: { salonId: ctx.salonId } }, orderBy: { nome: 'asc' } })
+      if (!sublet && extra.adicional.modoComissao === 'proprio' && !reguas.length) throw new ValidationError('Adicional sem régua própria')
+      const reguaPropria = reguas[0] ?? null
+      items.push({ tipo: 'adicional', adicional: { ...extra.adicional, modoComissao: extra.adicional.modoComissao as 'herda'|'proprio'|'fixo', reguas }, reguaPrincipal: rule, reguaPropria, executanteId: extra.profissionalId, fornecedorId: extra.fornecedorId, sublocada: sublet })
+      extraSnapshots.push({
+        adicionalId: extra.adicionalId,
+        preco: extra.adicional.preco,
+        modoComissao: extra.adicional.modoComissao,
+        valorFixo: extra.adicional.valorFixo,
+        executanteId: extra.profissionalId,
+        fornecedorId: extra.fornecedorId ?? null,
+        reguaPropria: reguaPropria ? { id: reguaPropria.id, nome: reguaPropria.nome, percentualA: reguaPropria.percentualA, percentualB: reguaPropria.percentualB, percentualC: reguaPropria.percentualC } : null,
+      })
+    }
+    const beneficiaries = new Set([a.profissionalId, ...a.adicionais.flatMap(e => [e.profissionalId, e.fornecedorId]), input.fornecedorPrincipalId, input.assistenteId].filter((v): v is string => !!v))
+    for (const profId of beneficiaries) if (!await tx.profissional.findFirst({ where: { id: profId, salonId: ctx.salonId, ativo: true } })) throw new NotFoundError('Beneficiário inativo ou de outro salão')
+    const gorjeta = nonnegativeMoney(input.valorGorjeta ?? 0)
+    const taxaAssistente = nonnegativeMoney(input.taxaAssistente ?? 0)
+    const calculated = calculate(items)
+    const credits = applyTipAndAssistant(sublet ? (a.profissional.geraFinanceiro ? { [a.profissionalId]: calculated.totalFaturamento } : {}) : calculated.totalProfissionais, a.profissionalId, gorjeta, input.assistenteId, taxaAssistente)
+    const digestSource = buildPreviewDigestInput({
+      agendamentoId: a.id,
+      profissionalId: a.profissionalId,
+      profissionalTipoVinculo: a.profissional.tipoVinculo,
+      profissionalGeraFinanceiro: a.profissional.geraFinanceiro,
+      servicoId: a.servicoId,
+      servicoPrecoBase: a.servico.precoBase,
+      reguaAplicada: { id: rule.id, nome: rule.nome, percentualA: rule.percentualA, percentualB: rule.percentualB, percentualC: rule.percentualC },
+      valorPrincipalCobrado: principal,
+      valorGorjeta: gorjeta,
+      fornecedorPrincipalId: input.fornecedorPrincipalId ?? null,
+      assistenteId: input.assistenteId ?? null,
+      taxaAssistente,
+      adicionais: extraSnapshots,
+    })
+    const previewVersion = `pv1_${createHash('sha256').update(digestSource).digest('hex')}`
+    return { a, sublet, rule, principal, calculated, gorjeta, credits, previewVersion }
+  }
+  async previaFechamento(ctx: FinancialContext, input: ClosePreviewInput): Promise<ClosePreview> {
+    return withSerializableTx(this.client, async tx => {
+      await this.assertCurrentActor(tx, ctx)
+      const { a, sublet, principal, calculated, gorjeta, credits, previewVersion } = await this.computeClosingPlan(tx, ctx, input)
+      const profissionais = Object.entries(credits)
+        .filter(([, valor]) => valor > 0)
+        .sort(([idA], [idB]) => idA.localeCompare(idB))
+        .map(([profissionalId, valor]) => ({ profissionalId, valor: roundMoney(valor) }))
+      return {
+        agendamentoId: a.id,
+        unit: 'BRL',
+        valorServicos: roundMoney(calculated.totalFaturamento),
+        valorGorjeta: roundMoney(gorjeta),
+        valorTotal: roundMoney(calculated.totalFaturamento + gorjeta),
+        descontoAplicado: roundMoney(a.servico.precoBase - principal),
+        distribuicao: {
+          salao: sublet ? 0 : roundMoney(calculated.totalSalao),
+          profissionais,
+        },
+        previewVersion,
       }
-      const beneficiaries = new Set([a.profissionalId, ...a.adicionais.flatMap(e => [e.profissionalId, e.fornecedorId]), input.fornecedorPrincipalId, input.assistenteId].filter((v): v is string => !!v))
-      for (const profId of beneficiaries) if (!await tx.profissional.findFirst({ where: { id: profId, salonId: ctx.salonId, ativo: true } })) throw new NotFoundError('Beneficiário inativo ou de outro salão')
-      const calculated = calculate(items), gorjeta = nonnegativeMoney(input.valorGorjeta ?? 0)
-      const credits = applyTipAndAssistant(sublet ? (a.profissional.geraFinanceiro ? { [a.profissionalId]: calculated.totalFaturamento } : {}) : calculated.totalProfissionais, a.profissionalId, gorjeta, input.assistenteId, nonnegativeMoney(input.taxaAssistente ?? 0))
+    })
+  }
+  async fechar(ctx: FinancialContext, input: CloseInput, id: string) {
+    const { agendamentoId, formaPagamento, expectedPreviewVersion, ...commandPayload } = input
+    const validatedVersion = validateExpectedPreviewVersion(expectedPreviewVersion)
+    const value = await executeOperation(this.client, this.command(ctx,`fechar:${agendamentoId}`,id, { agendamentoId, formaPagamento, ...commandPayload } as unknown as Prisma.InputJsonValue), async tx => { await this.assertCurrentActor(tx,ctx); await this.owned(tx,ctx,agendamentoId) }, async tx => {
+      const { a, sublet, rule, principal, calculated, gorjeta, credits, previewVersion } = await this.computeClosingPlan(tx, ctx, { agendamentoId, formaPagamento, ...commandPayload })
+      if (validatedVersion !== undefined && validatedVersion !== previewVersion) {
+        throw new ConflictError('Prévia de fechamento superada por alteração nos dados ou parâmetros', 'PREVIEW_SUPERADA')
+      }
       const updated = await tx.agendamento.updateMany({ where: { id: agendamentoId, salonId: ctx.salonId, status: a.status }, data: { status: 'finalizado' } })
       if (!updated.count) throw new ConflictError('Agendamento ja esta finalizado')
       await tx.pagamento.create({ data: { agendamentoId, formaPagamento, valorTotal: calculated.totalFaturamento + gorjeta, valorServicos: calculated.totalFaturamento, valorGorjeta: gorjeta, dataPagamento: new Date() } })

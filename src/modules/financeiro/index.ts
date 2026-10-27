@@ -7,7 +7,7 @@ const financialQuery = (query: URLSearchParams): FinancialQuery => ({
 })
 const useCases = new FinanceiroUseCases(new PrismaFinanceiroRepository())
 export const financeiro = {
- fechar: useCases.fechar.bind(useCases), pagar: useCases.pagar.bind(useCases), estornar: useCases.estornar.bind(useCases), despesa: useCases.despesa.bind(useCases), fecharCaixa: useCases.fecharCaixa.bind(useCases), saldos: useCases.saldos.bind(useCases), profissional: useCases.profissional.bind(useCases),
+ fechar: useCases.fechar.bind(useCases), previaFechamento: useCases.previaFechamento.bind(useCases), pagar: useCases.pagar.bind(useCases), estornar: useCases.estornar.bind(useCases), despesa: useCases.despesa.bind(useCases), fecharCaixa: useCases.fecharCaixa.bind(useCases), saldos: useCases.saldos.bind(useCases), profissional: useCases.profissional.bind(useCases),
  resumo: (ctx: FinancialContext, query: URLSearchParams) => useCases.resumo(ctx,financialQuery(query)),
  historico: (ctx: FinancialContext, query: URLSearchParams) => useCases.historico(ctx,financialQuery(query)),
  closingContext: useCases.closingContext.bind(useCases),
