@@ -10,6 +10,8 @@ import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngi
 import type { ItemComanda } from '../domain/comissao/types'
 import { applyTipAndAssistant,financialSnapshot,nonnegativeMoney,roundMoney } from '../domain/FinancialPolicy'
 import { buildFinancialSeries, getFinancialHistoryWindow } from '../domain/historico/financial-series'
+import { assertActiveIdentity } from '@/modules/identidade'
+import type { ActiveIdentitySnapshot } from '@/modules/identidade'
 
 
 const closeResultSchema = z.object({agendamentoId:z.string(),status:z.string(),valorTotal:z.number(),valorCheio:z.number(),descontoAplicado:z.number(),gorjeta:z.number(),formaPagamento:z.string(),reguaUsada:z.string(),comissao:z.object({fatiaA:z.number(),fatiaB:z.number(),fatiaC:z.number(),totalProfissional:z.number(),lucroSalao:z.number()})})
@@ -18,6 +20,20 @@ const entryResultSchema = z.object({id:z.string(),valor:z.number()})
 const cashClosingResultSchema = z.object({id:z.string(),data:z.string(),totalCentavos:z.number()})
 export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   constructor(private readonly client: PrismaClient = db) {}
+  private async assertCurrentActor(client: PrismaClient | Prisma.TransactionClient, ctx: FinancialContext) {
+    const user = await client.usuario.findUnique({
+      where: { id: ctx.userId, salonId: ctx.salonId },
+      select: { id: true, salonId: true, profissionalId: true, profissional: { select: { salonId: true, ativo: true } } },
+    })
+    const snapshot: ActiveIdentitySnapshot | null = user ? {
+      userId: user.id,
+      salonId: user.salonId,
+      profissionalId: user.profissionalId ?? null,
+      professionalSalonId: user.profissional?.salonId ?? null,
+      professionalActive: user.profissional?.ativo ?? null,
+    } : null
+    assertActiveIdentity(ctx, snapshot)
+  }
   private command(ctx: FinancialContext, scope: string, id: string, input: Prisma.InputJsonValue) { return { salonId: ctx.salonId, actorId: `user:${ctx.userId}`, operationScope: scope, operationId: id, input } }
   private async owned(tx: Prisma.TransactionClient, ctx: FinancialContext, id: string) {
     const a = await tx.agendamento.findFirst({ where: { id, salonId: ctx.salonId }, include: { profissional: true, cliente: true, servico: true, adicionais: { include: { adicional: true } } } })
@@ -28,7 +44,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   }
   async fechar(ctx: FinancialContext, input: CloseInput, id: string) {
     const { agendamentoId, formaPagamento } = input
-    const value = await executeOperation(this.client, this.command(ctx,`fechar:${agendamentoId}`,id, input as unknown as Prisma.InputJsonValue), async tx => { await this.owned(tx,ctx,agendamentoId) }, async tx => {
+    const value = await executeOperation(this.client, this.command(ctx,`fechar:${agendamentoId}`,id, input as unknown as Prisma.InputJsonValue), async tx => { await this.assertCurrentActor(tx,ctx); await this.owned(tx,ctx,agendamentoId) }, async tx => {
       const a = await this.owned(tx,ctx,agendamentoId)
       if (a.status !== 'agendado' && a.status !== 'em_atendimento') throw new ValidationError(`Agendamento ja esta ${a.status}`)
       const sublet = a.profissional.tipoVinculo === 'sublocada'
@@ -70,6 +86,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   }
   async pagar(ctx: FinancialContext, input: { profissionalId: string; valor:number }, id: string) {
     const result = await executeOperation(this.client,this.command(ctx,`pagar:${input.profissionalId}`,id,input), async tx => {
+      await this.assertCurrentActor(tx,ctx)
       if (!await tx.profissional.findFirst({ where:{ id:input.profissionalId, salonId:ctx.salonId, ativo:true } })) throw new NotFoundError('Profissional nao encontrada')
     }, async tx => {
       const saldo = await tx.saldoProfissional.findFirst({ where:{ profissionalId:input.profissionalId, salonId:ctx.salonId }, include:{ profissional:true } })
@@ -84,7 +101,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   }
   async estornar(ctx: FinancialContext, originalId:string, operationId:string) {
     const command=this.command(ctx,`estornar:${originalId}`,operationId,{ originalId })
-    const result=await executeOperation(this.client,command,async tx=>{ if(!await tx.ledger.findFirst({where:{id:originalId,salonId:ctx.salonId}})) throw new NotFoundError('Transação não encontrada') },async tx=>{
+    const result=await executeOperation(this.client,command,async tx=>{ await this.assertCurrentActor(tx,ctx); if(!await tx.ledger.findFirst({where:{id:originalId,salonId:ctx.salonId}})) throw new NotFoundError('Transação não encontrada') },async tx=>{
       const original=await tx.ledger.findFirstOrThrow({where:{id:originalId,salonId:ctx.salonId}})
       if(original.estornoDeId || await tx.ledger.findFirst({where:{estornoDeId:originalId,salonId:ctx.salonId}})) throw new ConflictError('Transação já estornada ou é estorno')
       if(original.profissionalId){
@@ -97,14 +114,14 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     });return entryResultSchema.parse(financialSnapshot(result,'reais'))
   }
   async despesa(ctx:FinancialContext,input:{valor:number;descricao:string},id:string){
-    const result=await executeOperation(this.client,this.command(ctx,'despesa',id,input),async()=>{},async tx=>{
+    const result=await executeOperation(this.client,this.command(ctx,'despesa',id,input),async tx=>{ await this.assertCurrentActor(tx,ctx) },async tx=>{
       const e=await tx.ledger.create({data:{salonId:ctx.salonId,tipoMovimento:'despesa',descricao:input.descricao.trim(),valor:-nonnegativeMoney(input.valor)}})
       return {result:{id:e.id,valor:Math.round(e.valor*100)},events:[]}
     });return entryResultSchema.parse(financialSnapshot(result,'reais'))
   }
   async fecharCaixa(ctx:FinancialContext,date:string,id:string){
     const {start,end}=getDayBoundsUTC(date)
-    const result = await executeOperation(this.client,this.command(ctx,`caixa:${date}`,id,{date}),async()=>{},async tx=>{
+    const result = await executeOperation(this.client,this.command(ctx,`caixa:${date}`,id,{date}),async tx=>{ await this.assertCurrentActor(tx,ctx) },async tx=>{
       const rows=await tx.ledger.findMany({where:{salonId:ctx.salonId,createdAt:{gte:start,lt:end}}})
       const total=Math.round(rows.reduce((sum,row)=>sum+row.valor,0)*100)
       const caixa=await tx.fechamentoCaixa.create({data:{salonId:ctx.salonId,data:start,totalCentavos:total}})
@@ -113,6 +130,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     return cashClosingResultSchema.parse(result)
   }
   async saldos(ctx: FinancialContext) {
+  await this.assertCurrentActor(this.client,ctx)
   const salonId = ctx.salonId
   const saldos = await this.client.saldoProfissional.findMany({
     where: { salonId },
@@ -143,6 +161,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   }
 
   async profissional(ctx: FinancialContext) {
+  await this.assertCurrentActor(this.client,ctx)
   const profissionalId = ctx.profissionalId
   const salonId = ctx.salonId
 
@@ -216,7 +235,42 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
 
   }
 
+  async closingContext(ctx: FinancialContext, id: string) {
+    await this.assertCurrentActor(this.client,ctx)
+    const appointment = await this.client.agendamento.findFirst({
+      where: {
+        id,
+        salonId: ctx.salonId,
+        cliente: { salonId: ctx.salonId },
+        profissional: { salonId: ctx.salonId },
+        servico: { salonId: ctx.salonId },
+        adicionais: { every: { adicional: { salonId: ctx.salonId } } },
+        ...(ctx.role === 'profissional' ? { profissionalId: ctx.profissionalId! } : {}),
+      },
+      select: {
+        id: true,
+        status: true,
+        cliente: { select: { nome: true } },
+        servico: { select: { id: true, nome: true, precoBase: true } },
+        adicionais: { select: { adicional: { select: { nome: true, preco: true } } } },
+      },
+    })
+    if (!appointment) throw new NotFoundError('Agendamento nao encontrado')
+    const additions = appointment.adicionais.map(item => item.adicional.nome)
+    const estimate = appointment.servico.precoBase + appointment.adicionais.reduce((sum, item) => sum + item.adicional.preco, 0)
+    return {
+      id: appointment.id,
+      client: appointment.cliente.nome,
+      service: appointment.servico.nome,
+      serviceId: appointment.servico.id,
+      price: Math.round(estimate * 100) / 100,
+      additions,
+      status: appointment.status,
+    }
+  }
+
   async historico(ctx: FinancialContext, query: FinancialQuery) {
+  await this.assertCurrentActor(this.client,ctx)
   const salonId = ctx.salonId
   const { start: inicio, end: fim, period } = getFinancialHistoryWindow(query, new Date())
 
@@ -302,6 +356,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   }
 
   async resumo(ctx: FinancialContext, query: FinancialQuery) {
+  await this.assertCurrentActor(this.client,ctx)
   const salonId = ctx.salonId
   const now = new Date(); const day=getDayBoundsUTC(query.data ?? now.toISOString().slice(0,10)); const month=getMonthBoundsUTC(Number(query.ano ?? now.getUTCFullYear()), Number(query.mes ?? now.getUTCMonth()+1)); const hoje=day.start, amanha=day.end
 

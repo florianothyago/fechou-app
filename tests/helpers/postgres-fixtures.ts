@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { db } from '@/lib/db'
 export async function financialFixture() {
   const salon = await db.salon.create({data:{nome:'Test salon',slug:`wave-${randomUUID()}`}})
+  const manager = await db.usuario.create({data:{salonId:salon.id,email:`manager-${randomUUID()}@example.test`,nome:'Test manager',senha:'fixture-only-password'}})
   const profissional=await db.profissional.create({data:{salonId:salon.id,nome:'Executor'}})
   const parceiro=await db.profissional.create({data:{salonId:salon.id,nome:'Partner'}})
   const assistente=await db.profissional.create({data:{salonId:salon.id,nome:'Assistant'}})
@@ -9,8 +10,12 @@ export async function financialFixture() {
   const servico=await db.servico.create({data:{salonId:salon.id,nome:'Service',precoBase:200,duracaoMinutos:60}})
   await db.reguaComissao.create({data:{servicoId:servico.id,nome:'Padrão',percentualA:30,percentualB:20,percentualC:50}})
   const agendamento=await db.agendamento.create({data:{salonId:salon.id,profissionalId:profissional.id,clienteId:cliente.id,servicoId:servico.id,dataHora:new Date('2026-10-31T23:30:00Z')}})
-  const ctx={salonId:salon.id,userId:`actor-${randomUUID()}`,role:'gestor' as const,profissionalId:null}
-  return {salon,profissional,parceiro,assistente,cliente,servico,agendamento,ctx}
+  const ctx={salonId:salon.id,userId:manager.id,role:'gestor' as const,profissionalId:null}
+  return {salon,manager,profissional,parceiro,assistente,cliente,servico,agendamento,ctx}
+}
+export async function professionalActorFixture(salonId:string,profissionalId:string) {
+  const user=await db.usuario.create({data:{salonId,email:`professional-${randomUUID()}@example.test`,nome:'Test professional',senha:'fixture-only-password',profissionalId}})
+  return {user,ctx:{salonId,userId:user.id,role:'profissional' as const,profissionalId}}
 }
 export async function cleanupSalon(salonId:string){
   await db.outboxConsumption.deleteMany({where:{salonId}})

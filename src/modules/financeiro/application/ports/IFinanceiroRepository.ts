@@ -4,7 +4,7 @@ export interface PaymentResult { profissional: string; valorRepasse: number; sal
 export interface EntryResult { id: string; valor: number }
 export interface CashClosingResult { id: string; data: string; totalCentavos: number }
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
-import type { HistoricoResult,ProfissionalResult,ResumoResult,SaldosResult } from './FinanceiroResults';
+import type { ClosingContextResult,HistoricoResult,ProfissionalResult,ResumoResult,SaldosResult } from './FinanceiroResults';
 export type FinancialContext = TenantRequestContext
 export interface CloseInput {
   agendamentoId: string; formaPagamento: string; reguaNome?: string; valorCobrado?: number; valorGorjeta?: number;
@@ -20,4 +20,5 @@ export interface IFinanceiroRepository {
   historico(ctx: FinancialContext, query: FinancialQuery): Promise<HistoricoResult>
   saldos(ctx: FinancialContext): Promise<SaldosResult>
   profissional(ctx: FinancialContext): Promise<ProfissionalResult>
+  closingContext(ctx: FinancialContext, id: string): Promise<ClosingContextResult>
 }
