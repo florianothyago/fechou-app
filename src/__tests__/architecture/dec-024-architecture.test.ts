@@ -357,10 +357,11 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
   })
 
   it('ARCH-003: fachadas não reexportam consultas de infraestrutura', () => {
-    expect([...ALLOWED_SUBDOMAINS].flatMap(module => {
+    const violations = [...ALLOWED_SUBDOMAINS].flatMap(module => {
       const rel = `src/modules/${module}/index.ts`
       return validateFacadeExports(rel, fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'))
-    })).toEqual([])
+    })
+    expect(violations, violations.join('\n')).toEqual([])
   })
 
   it('detecta contratos frouxos e transporte/persistência nos ports, inclusive imports de tipo', () => {
@@ -492,8 +493,8 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       }
     }
 
-    expect(missingIsolationViolations).toEqual([])
-    expect(staleSerializableAllowlist).toEqual([])
+    expect(missingIsolationViolations, missingIsolationViolations.join('\n')).toEqual([])
+    expect(staleSerializableAllowlist, staleSerializableAllowlist.join('\n')).toEqual([])
   })
 
   it('ARCH-006: Route Handlers privados não podem ler sessão diretamente (DEC-014) e Repositórios devem exigir salonId (DEC-001)', () => {
@@ -518,8 +519,8 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       tenantRepoViolations.push(...validateArch006RepositoryTenancy(rel, content))
     }
 
-    expect(sessionViolations).toEqual([])
-    expect(tenantRepoViolations).toEqual([])
+    expect(sessionViolations, sessionViolations.join('\n')).toEqual([])
+    expect(tenantRepoViolations, tenantRepoViolations.join('\n')).toEqual([])
   })
 
   it('detecta side-effect imports/require e cada transação isoladamente, sem confundir strings e comentários', () => {
