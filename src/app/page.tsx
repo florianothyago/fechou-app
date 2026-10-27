@@ -33,16 +33,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
+
 import { BottomNav } from '@/components/bottom-nav'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { OnboardingWizard } from '@/components/onboarding-wizard'
+import { useSession } from '@/hooks/useSession'
+import { ClosingFlow } from '@/features/closing/closing-flow'
+import { ClosingRecoveryPanel } from '@/features/closing/closing-recovery-panel'
+import type { ClosingAppointment } from '@/features/closing/closing-contract'
 
 // --- Types ---
 interface AgendaItem {
@@ -73,14 +71,7 @@ interface SaldoItem {
   saldoAPagar: number
 }
 
-const FORMAS_PAGAMENTO = [
-  { value: 'pix', label: 'PIX', icon: Smartphone },
-  { value: 'dinheiro', label: 'Dinheiro', icon: Banknote },
-  { value: 'debito', label: 'Debito', icon: CreditCard },
-  { value: 'credito_vista', label: 'Credito a Vista', icon: CreditCard },
-] as const
 
-type FormaPagamento = typeof FORMAS_PAGAMENTO[number]['value']
 
 interface HistoricoItem {
   id: string
@@ -162,106 +153,56 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [agendaAberta, setAgendaAberta] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
-  const [userNome, setUserNome] = useState('')
-  const [fechandoId, setFechandoId] = useState<string | null>(null)
+  const session = useSession()
+  const userNome = session.userName
+  const [closingAppointment, setClosingAppointment] = useState<ClosingAppointment | null>(null)
+  const [recoveryRevision, setRecoveryRevision] = useState(0)
+  const [dashboardError, setDashboardError] = useState('')
   const [modalAberto, setModalAberto] = useState(false)
-  const [formaSelecionada, setFormaSelecionada] = useState<FormaPagamento | null>(null)
-  const [fechando, setFechando] = useState(false)
   const [sucessoMsg, setSucessoMsg] = useState<string | null>(null)
   const [configOpen, setConfigOpen] = useState(false)
   const [onboardingCompleto, setOnboardingCompleto] = useState<boolean | null>(null)
   const [cancelandoId, setCancelandoId] = useState<string | null>(null)
-  const [valorCobrado, setValorCobrado] = useState<string>('')
-  const [reguasOptions, setReguasOptions] = useState<{ id: string; nome: string }[]>([])
-  const [reguaSelecionada, setReguaSelecionada] = useState('')
   const fetchData = useCallback(async () => {
     try {
       const [agendaRes, resumoRes] = await Promise.all([
         fetch('/api/agenda'),
         fetch('/api/resumo'),
       ])
+      if (!agendaRes.ok || !resumoRes.ok) throw new Error('Não foi possível atualizar a agenda e o resumo.')
       const [agendaData, resumoData] = await Promise.all([
         agendaRes.json(),
         resumoRes.json(),
       ])
+      if (!Array.isArray(agendaData.agendamentos) || !Array.isArray(resumoData.formas)) throw new Error('Dados da agenda ou do resumo inválidos.')
+      setDashboardError('')
       setAgenda(agendaData)
       setResumo(resumoData)
     } catch (err) {
-      console.error('Erro ao buscar dados:', err)
+      setDashboardError('Não foi possível atualizar a agenda e o resumo. Os dados anteriores podem estar desatualizados.')
+      throw err
     } finally {
       setLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    queueMicrotask(() => void fetchData())
+    queueMicrotask(() => void fetchData().catch(() => {}))
     // Verifica onboarding
     fetch('/api/onboarding/status')
       .then(r => r.json())
       .then(data => setOnboardingCompleto(data.completo))
       .catch(() => setOnboardingCompleto(true))
-    // Busca dados do usuario
-    fetch('/api/auth/me')
-      .then(r => r.json())
-      .then(data => { if (data.nome) setUserNome(data.nome) })
-      .catch(() => {})
   }, [fetchData])
 
   const handleRefresh = async () => {
     setRefreshing(true)
-    await fetchData()
-    setTimeout(() => setRefreshing(false), 600)
+    try { await fetchData() } catch { /* Persistent error is rendered by the read boundary. */ } finally { setRefreshing(false) }
   }
 
-  const abrirFechar = async (item: AgendaItem) => {
-    setFechandoId(item.id)
-    setFormaSelecionada(null)
-    setValorCobrado('')
-    setReguaSelecionada('')
-    setReguasOptions([])
+  const abrirFechar = (item: AgendaItem) => {
+    setClosingAppointment({ id: item.id, client: item.cliente, service: item.servico, serviceId: item.servicoId, price: item.preco, additions: item.adicionais })
     setModalAberto(true)
-    // Busca reguas do servico
-    try {
-      const r = await fetch(`/api/servicos/${item.servicoId}/reguas`)
-      if (r.ok) {
-        const data = await r.json()
-        setReguasOptions(data)
-        if (data.length > 0) setReguaSelecionada(data[0].nome)
-      }
-    } catch { /* ignore */ }
-  }
-
-  const itemFechando = agenda?.agendamentos.find(a => a.id === fechandoId)
-  const temDesconto = valorCobrado !== '' && itemFechando && Number(valorCobrado) < itemFechando.preco
-
-  const confirmarFechar = async () => {
-    if (!fechandoId || !formaSelecionada) return
-    setFechando(true)
-    try {
-      const bodyData: Record<string, string | number> = { agendamentoId: fechandoId, formaPagamento: formaSelecionada }
-      if (reguaSelecionada) bodyData.reguaNome = reguaSelecionada
-      if (temDesconto) bodyData.valorCobrado = Number(valorCobrado)
-      const res = await fetch('/api/atendimentos/fechar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyData),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        setModalAberto(false)
-        const descontoMsg = data.descontoAplicado > 0 ? ` (desc ${fmt(data.descontoAplicado)})` : ''
-        setSucessoMsg(`Fechado! ${fmt(data.valorTotal)}${descontoMsg} via ${FORMAS_PAGAMENTO.find(f => f.value === formaSelecionada)?.label}`)
-        setTimeout(() => setSucessoMsg(null), 3000)
-        await fetchData()
-      } else {
-        alert(data.erro || 'Erro ao fechar')
-      }
-    } catch (err) {
-      console.error(err)
-      alert('Erro de conexao')
-    } finally {
-      setFechando(false)
-    }
   }
 
   const handleCancelar = async (id: string) => {
@@ -557,113 +498,23 @@ export default function Dashboard() {
           </Card>
         )}
 
+        {dashboardError && <p role="alert">{dashboardError}</p>}
+        {session.scope && <ClosingRecoveryPanel scope={session.scope} revision={recoveryRevision} onResume={appointment => { setClosingAppointment(appointment); setModalAberto(true) }} />}
       </main>
 
-      {/* ====== MODAL: Fechar Atendimento ====== */}
-      <Dialog open={modalAberto} onOpenChange={setModalAberto}>
-        <DialogContent className={`sm:max-w-md ${isDay ? 'bg-white' : 'bg-[#252830]'} border-0 shadow-xl`}>
-          <DialogHeader>
-            <DialogTitle className={`text-lg font-bold ${isDay ? 'text-gray-900' : 'text-white'}`}>
-              Fechar Atendimento
-            </DialogTitle>
-            <DialogDescription className={isDay ? 'text-gray-500' : 'text-gray-400'}>
-              {itemFechando?.cliente} &middot; {itemFechando?.servico}
-              {(itemFechando?.adicionais?.length ?? 0) > 0 && ` + ${itemFechando?.adicionais?.join(', ')}`}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            {/* Forma de pagamento */}
-            <div className="space-y-2">
-              <label className={`text-sm font-semibold ${isDay ? 'text-gray-700' : 'text-gray-300'}`}>Forma de Pagamento</label>
-              <div className="grid grid-cols-2 gap-2">
-                {FORMAS_PAGAMENTO.map(f => (
-                  <button
-                    key={f.value}
-                    onClick={() => setFormaSelecionada(f.value)}
-                    className={`flex items-center gap-2 p-3 rounded-xl border text-sm font-medium transition-all ${
-                      formaSelecionada === f.value
-                        ? (isDay ? 'border-[#907AD6] bg-[#907AD6]/5 text-[#907AD6]' : 'border-[#907AD6] bg-[#907AD6]/10 text-[#907AD6]')
-                        : (isDay ? 'border-gray-200 text-gray-600 hover:border-gray-300' : 'border-white/10 text-gray-400 hover:border-white/20')
-                    }`}
-                  >
-                    <f.icon className="h-4 w-4" />
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Seletor de Régua */}
-            {reguasOptions.length > 1 && (
-              <div className="space-y-1.5">
-                <label className={`text-xs font-semibold ${isDay ? 'text-gray-500' : 'text-gray-400'}`}>Regua de Comissao</label>
-                <select
-                  value={reguaSelecionada}
-                  onChange={e => setReguaSelecionada(e.target.value)}
-                  className={`w-full px-3 py-2.5 rounded-xl border text-sm outline-none transition-colors ${
-                    isDay ? 'bg-white border-gray-200 text-gray-900' : 'bg-white/5 border-white/10 text-white'
-                  }`}
-                >
-                  {reguasOptions.map(r => (
-                    <option key={r.id} value={r.nome}>{r.nome}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* Valor cobrado (desconto) */}
-            <div className="space-y-1.5">
-              <label className={`text-xs font-semibold ${isDay ? 'text-gray-500' : 'text-gray-400'}`}>
-                Valor Cobrado {temDesconto && (
-                  <span className="text-red-500 ml-1">(-{fmt((itemFechando?.preco ?? 0) - Number(valorCobrado))})</span>
-                )}
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                step="0.01"
-                placeholder={itemFechando ? `Padrao: ${fmt(itemFechando.preco)}` : '0,00'}
-                value={valorCobrado}
-                onChange={e => setValorCobrado(e.target.value)}
-                className={`w-full px-3 py-2.5 rounded-xl border text-sm outline-none transition-colors ${
-                  isDay ? 'bg-white border-gray-200 text-gray-900 focus:border-[#F28482]' : 'bg-white/5 border-white/10 text-white focus:border-[#F28482]'
-                }`}
-              />
-              <p className={`text-[10px] ${isDay ? 'text-gray-400' : 'text-gray-500'}`}>
-                Deixe vazio para preco cheio. Adicionais nao sofrem desconto.
-              </p>
-            </div>
-
-            {/* Total preview */}
-            <div className={`p-3 rounded-xl ${isDay ? 'bg-gray-50' : 'bg-white/[0.03]'}`}>
-              <div className="flex justify-between">
-                <span className={`text-sm ${isDay ? 'text-gray-500' : 'text-gray-400'}`}>Total</span>
-                <span className={`text-base font-bold ${isDay ? 'text-gray-900' : 'text-white'}`}>
-                  {fmt(temDesconto ? Number(valorCobrado) + (itemFechando?.adicionais.reduce((s) => s, 0) ?? 0) : (itemFechando?.preco ?? 0))}
-                </span>
-              </div>
-            </div>
-
-            <Button
-              onClick={confirmarFechar}
-              disabled={fechando || !formaSelecionada}
-              className={`w-full text-white border-0 disabled:opacity-50 ${
-                isDay ? 'bg-[#F28482] hover:bg-[#e07775]' : 'bg-[#264653] hover:bg-[#2d5263]'
-              }`}
-            >
-              {fechando ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Fechando...</> : 'Confirmar Fechamento'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {closingAppointment && session.user && session.scope && <ClosingFlow
+        key={`${session.scope.salonId}:${session.scope.userId}:${closingAppointment.id}`}
+        appointment={closingAppointment} actor={{ role: session.user.role, profissionalId: session.user.profissionalId }}
+        scope={session.scope} open={modalAberto} onOpenChange={setModalAberto}
+        onConfirmed={async () => { setRecoveryRevision(value => value + 1); await fetchData() }}
+      />}
 
       <BottomNav tema={tema} onOpenConfig={() => setConfigOpen(true)} userName={userNome} />
       <ConfigDrawer open={configOpen} onOpenChange={setConfigOpen} tema={tema} />
 
       {/* Onboarding */}
       {onboardingCompleto === false && (
-        <OnboardingWizard onComplete={() => { setOnboardingCompleto(true); fetchData() }} />
+        <OnboardingWizard onComplete={() => { setOnboardingCompleto(true); void fetchData().catch(() => {}) }} />
       )}
     </div>
   )

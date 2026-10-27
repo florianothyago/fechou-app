@@ -103,7 +103,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "identidade",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "7a559bb; política/snapshot/fachada,18 testes; adoção financeira integrada. Demais módulos ainda precisam de adoção nos respectivos pacotes."
     },
     {
       "id": "CID-C",
@@ -208,7 +209,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "financeiro",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "6608722; cinco mutações guardadas na própria transação, quatro leituras+contexto privado; 65 testes PG globais PASS, incluindo revogação real e 2 E2E em tests/e2e/closing-recovery.spec.ts."
     },
     {
       "id": "FIN-E",
@@ -534,7 +536,8 @@
       "executionClass": "integration",
       "ownerGroup": "http-integration",
       "status": "todo",
-      "integrationPolicy": "Owner único integra cada endpoint quando seu módulo/contrato estiver pronto; dependências globais regem somente conclusão integral/auditoria. Não bloquear jornada pronta por módulos independentes."
+      "integrationPolicy": "Owner único integra cada endpoint quando seu módulo/contrato estiver pronto; dependências globais regem somente conclusão integral/auditoria. Não bloquear jornada pronta por módulos independentes.",
+      "progress": "Consulta privada GET /api/atendimentos/[id]/fechamento integrada por jornada. Auditoria/guarda das demais rotas e contratos ainda pendentes."
     },
     {
       "id": "UI-00.C",
@@ -709,7 +712,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-05",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "ae1ed91; formulário/recibo compartilhado e microfatia B recuperável integrados nos dois roots. Focais 7 PASS e 2 E2E (tests/e2e/closing-recovery.spec.ts) PASS."
     },
     {
       "id": "UI-05.FINAL",
@@ -729,7 +733,8 @@
       "executionClass": "bounded",
       "ownerGroup": "ui-05",
       "status": "todo",
-      "integrationPolicy": "Integrar por jornada: recuperação atual após UI-05.A/UI-00.C/FIN-C; prévia depois FIN-B e sua tradução HTTP. API-I é auditoria final global, não bloqueio das integrações parciais."
+      "integrationPolicy": "Integrar por jornada: recuperação atual após UI-05.A/UI-00.C/FIN-C; prévia depois FIN-B e sua tradução HTTP. API-I é auditoria final global, não bloqueio das integrações parciais.",
+      "progress": "A e microfatia B implementadas/integradas e provadas em navegador (closing-recovery.spec.ts). C prévia FIN-B e D matriz completa permanecem pendentes."
     },
     {
       "id": "UI-06.A",
@@ -745,8 +750,9 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-06",
-      "status": "todo",
-      "progress": "Client HTTP e controle de repasse em src/features/finance; página usa série ISO e distingue falha de leitura. Extração completa da view e demais jornadas ainda pendentes."
+      "status": "verified_local",
+      "progress": "Client HTTP e controle de repasse em src/features/finance; página usa série ISO e distingue falha de leitura. Extração completa da view e demais jornadas ainda pendentes.",
+      "evidence": "f5b6117; clients/controllers/view extraídos, 10 focais PASS; wrapper e resumo de compatibilidade integrados e validados na regressão E2E (7/7 PASS)."
     },
     {
       "id": "UI-06.FINAL",
@@ -838,7 +844,7 @@
       "executionClass": "integration",
       "ownerGroup": "ui-integration",
       "status": "todo",
-      "progress": "Fatia UI-I.1: useSession autenticado/scope/erro e logout integrados; repasse usa controle recuperável. Integração das demais jornadas pendente."
+      "progress": "Sessão/logout/repasse publicados; gestora/profissional compartilham ClosingFlow e financeiro virou wrapper (7/7 Playwright E2E PASS). Demais jornadas ainda pendentes."
     },
     {
       "id": "DEP-A",
@@ -1175,12 +1181,42 @@
         "ARC-00.A",
         "UI-00.C"
       ],
-      "branch": "codex/mvp-batch2-20261027"
+      "branch": "codex/mvp-batch2-20261027",
+      "merge": "e2373c7"
+    },
+    {
+      "id": "batch-3",
+      "tasks": [
+        "CID-B",
+        "FIN-C",
+        "UI-05.A",
+        "UI-06.A"
+      ],
+      "branch": "codex/mvp-batch3-20261027"
     }
   ],
   "nextBatch": [
-    "CID-B",
-    "UI-05.A",
-    "UI-06.A"
-  ]
+    "FIN-B",
+    "UI-03.A",
+    "ARC-00.B"
+  ],
+  "currentBatch": {
+    "id": "batch-3",
+    "branch": "codex/mvp-batch3-20261027",
+    "status": "verified_local",
+    "parallel": [
+      "CID-B",
+      "UI-05.A",
+      "UI-06.A"
+    ],
+    "sequential": [
+      "FIN-C"
+    ],
+    "validation": {
+      "vitestPassed": 518,
+      "postgresPassed": 65,
+      "architecturePassed": 19,
+      "browserPassed": 7
+    }
+  }
 }

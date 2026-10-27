@@ -105,7 +105,7 @@ export function ClosingRecoveryPanel({ scope, revision, onResume }: ClosingRecov
   return <section aria-label="Fechamentos pendentes" aria-live="polite" className="space-y-3 rounded-xl border bg-background p-4">
     <div>
       <h2 className="font-semibold">Fechamento pendente</h2>
-      <p className="text-sm text-muted-foreground">Uma tentativa anterior precisa ser conferida com a mesma chave antes de iniciar outro fechamento.</p>
+      <p className="text-sm text-muted-foreground">Uma tentativa anterior precisa ser conferida antes de iniciar outro fechamento desse atendimento.</p>
     </div>
     {visible.loading && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Verificando atendimentos…</p>}
     {visible.items.map(({ appointment }) => <div key={appointment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted p-3">

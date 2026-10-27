@@ -29,7 +29,7 @@ const errorOf = (state: ReadState<unknown>) => state.status === 'error' || state
 
 export function FinanceWorkspace(props: FinanceWorkspaceProps) {
   if (!props.scope) return <p role="alert" className="max-w-5xl mx-auto px-4 py-5">Não foi possível confirmar sua conta para acessar o financeiro.</p>
-  return <FinanceWorkspaceContent {...props} scope={props.scope} />
+  return <FinanceWorkspaceContent key={`${props.scope.salonId}:${props.scope.userId}`} {...props} scope={props.scope} />
 }
 
 function FinanceWorkspaceContent({ scope, isDay }: FinanceWorkspaceProps & { scope: CommandScope }) {

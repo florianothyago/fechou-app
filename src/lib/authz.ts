@@ -32,6 +32,7 @@ const RULES: readonly Rule[] = [
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/atendimentos\/fechar$/, access: 'authenticated' },
+  { methods: ['GET'], path: /^\/api\/atendimentos\/[^/]+\/fechamento$/, access: 'authenticated' },
   { methods: ['PUT'], path: /^\/api\/agenda\/cancelar$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/agenda\/bloqueio$/, access: 'authenticated' },
 

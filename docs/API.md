@@ -100,9 +100,9 @@ tags: [fechou, api, authorization, rbac]
 
 | Método e Caminho | Papel | Sucesso | Erros | Contrato e Observações |
 | :--- | :---: | :---: | :---: | :--- |
-| `POST /api/atendimentos/fechar` | `A` | `200` | `400, 401, 403, 404, 500` | Fecha atendimento `agendado` (`{ agendamentoId, formaPagamento, reguaNome?, valorCobrado?, valorGorjeta? }`), calcula comissões via `ComissionEngine` e grava pagamento, comissões, ledger e saldo. Se `role === 'profissional'`, restringe aos próprios atendimentos (`DEC-021`). *(Gap atual: falta passar `IsolationLevel.Serializable` em `db.$transaction`).* |
+| `POST /api/atendimentos/fechar` | `A` | `200` | `400, 401, 403, 404, 500` | Fecha atendimento `agendado` (`{ agendamentoId, formaPagamento, reguaNome?, valorCobrado?, valorGorjeta? }`), calcula comissões via `ComissionEngine` e grava pagamento, comissões, ledger e saldo. Se `role === 'profissional'`, restringe aos próprios atendimentos (`DEC-021`). |
 | `GET /api/saldos` | `G` | `200` | - | Lista saldos a pagar por profissional do salão e `totalGeral`. |
-| `POST /api/saldos/pagar` | `G` | `200` | `400, 401, 404, 500` | Registra repasse financeiro (`{ profissionalId, valor }`), abate `SaldoProfissional` e grava saída no `Ledger`. *(Gap atual: falta passar `IsolationLevel.Serializable` em `db.$transaction`).* |
+| `POST /api/saldos/pagar` | `G` | `200` | `400, 401, 403, 404, 409, 500` | Registra repasse financeiro (`{ profissionalId, valor }`), abate `SaldoProfissional` e grava saída no `Ledger`. |
 | `GET /api/historico` | `G` | `200` | - | Histórico de atendimentos finalizados por `?data=YYYY-MM-DD` ou `?periodo=semana\|mes\|ano`. |
 | `GET /api/resumo` | `G` | `200` | - | Resumo financeiro do dia (`faturamentoBruto`, `totalComissaoProfissional`, `lucroSalao`, `formas`, `aluguelMensal`). |
 | `GET /api/profissional/me` | `R` | `200` | `403, 404` | Perfil, salão, resumo de atendimentos e `saldoAPagar` da profissional autenticada. |
@@ -124,3 +124,9 @@ tags: [fechou, api, authorization, rbac]
 | `GET /api/health` | `P` | `200` ou `503` | Healthcheck operacional (`SELECT 1` no PostgreSQL). |
 | `GET /api` | `deny` | `403` | Boilerplate sem uso; bloqueado pela allowlist de `authz.ts`. |
 | `GET /api/debug` | `deny` | `403` | Diagnóstico de memória/uptime; bloqueado pela allowlist em `authz.ts`. |
+
+## Atualização de fechamento/identidade — 2026-10-27
+
+`GET /api/atendimentos/[id]/fechamento` é privado, para gestora ou profissional. Exige identidade atual; profissional só consulta seu atendimento. Contexto `{id,client,service,serviceId,price,additions,status}`, no-store, inclui finalizados/históricos; price em BRL é referência atual de catálogo, não prévia/recibo.403 para sessão revogada e404 para atendimento ausente/fora do escopo.
+
+As cinco mutações financeiras (fechar, pagar, despesa, estorno e caixa) verificam o ator atual na própria transação Serializable antes de consultar/devolver recibo. As leituras de financeiro e o novo contexto também verificam identidade atual. Isso cobre o módulo financeiro; não representa conclusão da adoção da política em todos os demais módulos.

@@ -1,5 +1,13 @@
 # Onde estamos — retomada de 2026-10-27
 
+## Rodada atual — lote 3 validado localmente e publicado
+
+Main anterior: `e2373c7`, lote 2. Trabalho do lote 3 na branch `codex/mvp-batch3-20261027`: política de identidade (`7a559bb`), autorização financeira transacional (`6608722`), fechamento compartilhado/recuperável (`ae1ed91`), extração da tela financeira (`f5b6117`) e integração nos roots/APIs/E2E.
+
+**Validado nesta entrega:** 518 PASS/0 SKIP em 63 arquivos, incluindo 65 PostgreSQL; arquitetura 19 PASS, TypeScript, lint, build, `worker:communication:check` e **7 Playwright E2E PASS** (incluindo os dois cenários novos em `tests/e2e/closing-recovery.spec.ts` com verificação SQL e revogação de sessão). Conferir Git/Actions do SHA publicado na `main` para o resultado remoto do CI. Prévia FIN-B e matriz completa do fechamento continuam pendentes; UI-05.FINAL e UI-06.FINAL não estão concluídas.
+
+A fila registra 61 pacotes, 11 com validação local, e aponta o próximo lote independente (`FIN-B`, `UI-03.A`, `ARC-00.B`). Não inferir percentual de produto ou piloto pronto desses números.
+
 ## Já integrado e publicado antes deste plano
 
 `main` e `origin/main`: **ee09ad4**. CI remoto dessa base confirmado success na retomada. Foram entregues WP-001..006/REM-001E: seis módulos, fundação compartilhada, transações Serializable, recibos/Outbox e consumidor com leases. O acabamento posterior tipou os contratos dos seis módulos, nomeou operações de catálogo, levou queries da agenda para aplicação e separou classificação de retenção da persistência. Há quatro E2E iniciais de autenticação/isolamento/acessibilidade; não cobrem todas as jornadas.

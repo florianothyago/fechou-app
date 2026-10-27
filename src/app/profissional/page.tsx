@@ -5,6 +5,10 @@ import { Calendar, Clock, DollarSign, ChevronRight, User, Briefcase, CheckCircle
 import Link from 'next/link'
 import { ProfissionalNav } from '@/components/profissional-nav'
 import { PortalState, StatusBadge, formatarMoeda } from '@/components/profissional/portal-ui'
+import { useSession } from '@/hooks/useSession'
+import { ClosingFlow } from '@/features/closing/closing-flow'
+import { ClosingRecoveryPanel } from '@/features/closing/closing-recovery-panel'
+import type { ClosingAppointment } from '@/features/closing/closing-contract'
 
 interface AgendamentoItem {
   id: string
@@ -28,6 +32,10 @@ interface ProfissionalData {
 }
 
 export default function ProfissionalPage() {
+  const session = useSession()
+  const [recoveryRevision, setRecoveryRevision] = useState(0)
+  const [closingAppointment, setClosingAppointment] = useState<ClosingAppointment | null>(null)
+  const [closingOpen, setClosingOpen] = useState(false)
   const [data, setData] = useState<ProfissionalData | null>(null)
   const [agendamentos, setAgendamentos] = useState<AgendamentoItem[]>([])
   const [error, setError] = useState('')
@@ -38,13 +46,6 @@ export default function ProfissionalPage() {
   })
 
   // State dos Modais
-  const [modalFecharAtendimento, setModalFecharAtendimento] = useState<AgendamentoItem | null>(null)
-  const [formaPagamento, setFormaPagamento] = useState<'pix' | 'dinheiro' | 'debito' | 'credito_vista' | 'credito_parcelado'>('pix')
-  const [valorCobrado, setValorCobrado] = useState<string>('')
-  const [valorGorjeta, setValorGorjeta] = useState<string>('')
-  const [enviandoFechar, setEnviandoFechar] = useState(false)
-  const [erroFechar, setErroFechar] = useState('')
-
   const [modalCancelar, setModalCancelar] = useState<AgendamentoItem | null>(null)
   const [enviandoCancelar, setEnviandoCancelar] = useState(false)
   const [erroCancelar, setErroCancelar] = useState('')
@@ -92,40 +93,6 @@ export default function ProfissionalPage() {
     return new Date(Number(y), Number(m) - 1, Number(day)).toLocaleDateString('pt-BR', {
       weekday: 'long', day: 'numeric', month: 'short'
     })
-  }
-
-  // Handler: Fechar Atendimento / Comanda
-  const handleConfirmarFechar = async () => {
-    if (!modalFecharAtendimento) return
-    setEnviandoFechar(true)
-    setErroFechar('')
-    try {
-      const body: any = {
-        agendamentoId: modalFecharAtendimento.id,
-        formaPagamento,
-      }
-      if (valorCobrado && !isNaN(Number(valorCobrado))) {
-        body.valorCobrado = Number(valorCobrado)
-      }
-      if (valorGorjeta && !isNaN(Number(valorGorjeta))) {
-        body.valorGorjeta = Number(valorGorjeta)
-      }
-
-      const res = await fetch('/api/atendimentos/fechar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const json = await res.json()
-      if (!res.ok) throw new Error(json.erro || 'Erro ao fechar comanda')
-
-      setModalFecharAtendimento(null)
-      recarregarTudo()
-    } catch (err) {
-      setErroFechar(err instanceof Error ? err.message : 'Erro ao fechar atendimento')
-    } finally {
-      setEnviandoFechar(false)
-    }
   }
 
   // Handler: Cancelar Agendamento
@@ -196,7 +163,7 @@ export default function ProfissionalPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF9F6] pb-[calc(5rem+env(safe-area-inset-bottom))]">
+    <main className="min-h-screen min-w-0 [overflow-wrap:anywhere] bg-[#FAF9F6] pb-[calc(5rem+env(safe-area-inset-bottom))]">
       {/* Header */}
       <div className="border-b border-gray-100 bg-white px-4 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
         <div className="mx-auto max-w-5xl">
@@ -264,12 +231,12 @@ export default function ProfissionalPage() {
 
       {/* Seletor de data e ação de Bloqueio */}
       <div className="mx-auto mt-5 max-w-5xl px-3 sm:px-6">
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 className="text-sm font-bold text-gray-900">Agenda</h2>
             <p className="text-xs text-gray-400 capitalize mt-0.5">{formatDate(dataSelecionada)}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <button
               onClick={() => { setErroBloqueio(''); setModalBloqueio(true) }}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#907AD6] text-white text-xs font-semibold hover:bg-[#7D6AC2] transition-colors shadow-xs"
@@ -300,7 +267,7 @@ export default function ProfissionalPage() {
             return (
               <div
                 key={item.id}
-                className="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex flex-col justify-between gap-3 transition-all hover:border-gray-200"
+                className="min-w-0 bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex flex-col justify-between gap-3 transition-all hover:border-gray-200"
               >
                 <div className="flex items-start gap-3">
                   <div className="bg-[#F28482]/10 rounded-xl px-3 py-2 text-center shrink-0">
@@ -331,11 +298,8 @@ export default function ProfissionalPage() {
                   <div className="pt-2 border-t border-gray-100 flex items-center justify-end gap-2">
                     <button
                       onClick={() => {
-                        setValorCobrado(String(item.preco))
-                        setValorGorjeta('')
-                        setFormaPagamento('pix')
-                        setErroFechar('')
-                        setModalFecharAtendimento(item)
+                        setClosingAppointment({ id: item.id, client: item.cliente, service: item.servico, serviceId: item.servicoId, price: item.preco, additions: item.adicionais.map(extra => extra.nome) })
+                        setClosingOpen(true)
                       }}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 border border-green-200 text-xs font-semibold hover:bg-green-100 transition-colors"
                     >
@@ -396,95 +360,13 @@ export default function ProfissionalPage() {
         </div>
       )}
 
-      {/* --- MODAL 1: FECHAR COMANDA / ATENDIMENTO --- */}
-      {modalFecharAtendimento && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in duration-150">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-green-600" /> Fechar Comanda
-              </h3>
-              <button
-                onClick={() => setModalFecharAtendimento(null)}
-                className="text-gray-400 hover:text-gray-600 text-sm font-bold p-1 rounded-full hover:bg-gray-100"
-              >
-                &times;
-              </button>
-            </div>
-
-            <div className="space-y-1.5 text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl">
-              <p><span className="font-semibold text-gray-900">Cliente:</span> {modalFecharAtendimento.cliente}</p>
-              <p><span className="font-semibold text-gray-900">Servico:</span> {modalFecharAtendimento.servico}</p>
-              {modalFecharAtendimento.adicionais.length > 0 && (
-                <p><span className="font-semibold text-gray-900">Adicionais:</span> {modalFecharAtendimento.adicionais.map(a => a.nome).join(', ')}</p>
-              )}
-              <p><span className="font-semibold text-gray-900">Valor Original:</span> {formatarMoeda(modalFecharAtendimento.preco)}</p>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Forma de Pagamento *</label>
-                <select
-                  value={formaPagamento}
-                  onChange={e => setFormaPagamento(e.target.value as any)}
-                  className="w-full px-3 py-2.5 text-xs rounded-xl border border-gray-200 bg-white focus:border-[#907AD6] outline-none"
-                >
-                  <option value="pix">PIX</option>
-                  <option value="dinheiro">Dinheiro</option>
-                  <option value="debito">Cartao de Debito</option>
-                  <option value="credito_vista">Cartao de Credito (A Vista)</option>
-                  <option value="credito_parcelado">Cartao de Credito (Parcelado)</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Valor Cobrado (R$)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={valorCobrado}
-                    onChange={e => setValorCobrado(e.target.value)}
-                    placeholder={String(modalFecharAtendimento.preco)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none focus:border-[#907AD6]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Gorjeta (R$)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={valorGorjeta}
-                    onChange={e => setValorGorjeta(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none focus:border-[#907AD6]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {erroFechar && (
-              <p className="text-xs text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-100">{erroFechar}</p>
-            )}
-
-            <div className="flex gap-2 pt-2">
-              <button
-                onClick={() => setModalFecharAtendimento(null)}
-                className="flex-1 py-2.5 text-xs font-semibold text-gray-600 rounded-xl hover:bg-gray-100 border border-gray-200"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleConfirmarFechar}
-                disabled={enviandoFechar}
-                className="flex-1 py-2.5 text-xs font-bold text-white bg-green-600 hover:bg-green-700 rounded-xl disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-xs"
-              >
-                {enviandoFechar ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Confirmar e Fechar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {session.scope && <ClosingRecoveryPanel scope={session.scope} revision={recoveryRevision} onResume={appointment => { setClosingAppointment(appointment); setClosingOpen(true) }} />}
+      {closingAppointment && session.user && session.scope && <ClosingFlow
+        key={`${session.scope.salonId}:${session.scope.userId}:${closingAppointment.id}`}
+        appointment={closingAppointment} actor={{ role: session.user.role, profissionalId: session.user.profissionalId }}
+        scope={session.scope} open={closingOpen} onOpenChange={setClosingOpen}
+        onConfirmed={async () => { setRecoveryRevision(value => value + 1); await Promise.all([fetchMe(), fetchAgenda(dataSelecionada)]) }}
+      />}
 
       {/* --- MODAL 2: CANCELAR AGENDAMENTO --- */}
       {modalCancelar && (

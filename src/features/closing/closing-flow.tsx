@@ -145,7 +145,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
             </select>
           </div>}
           {ruleError && <p role="status" className="text-sm text-amber-700">{ruleError}</p>}
-          <p className="rounded-xl bg-muted p-3 text-sm">{appointment.client} · {appointment.service}<br />Valor original: <strong>{fmt(appointment.price)}</strong>{appointment.additions.length > 0 && <><br />Adicionais: {appointment.additions.join(', ')}</>}</p>
+          <p className="rounded-xl bg-muted p-3 text-sm">{appointment.client} · {appointment.service}<br />Valor de referência: <strong>{fmt(appointment.price)}</strong>{appointment.additions.length > 0 && <><br />Adicionais: {appointment.additions.join(', ')}</>}</p>
           <MoneyField label="Valor cobrado (R$)" value={shownCharged} onChange={setCharged} disabled={locked} />
           <MoneyField label="Gorjeta (R$)" value={shownTip} onChange={setTip} disabled={locked} />
 
@@ -156,10 +156,10 @@ export function ClosingFlow(props: ClosingFlowProps) {
           </>}
 
           {fieldError && <p role="alert" className="text-sm text-destructive">{fieldError}</p>}
-          {visibleError(command.error) && <p role="alert" className="text-sm text-destructive">{visibleError(command.error)}</p>}
+          {visibleError(command.error) && !needsRecovery && <p role="alert" className="text-sm text-destructive">{visibleError(command.error)}</p>}
           {command.refreshError && <p role="status" className="text-sm text-amber-700">Fechamento confirmado. A agenda não atualizou; recarregue a tela. Não repita o fechamento.</p>}
           {needsRecovery && <div role="alert" className="space-y-2 rounded-xl border border-amber-500/50 p-3 text-sm">
-            <p>{isUncertain ? 'Não foi possível confirmar a resposta. A operação pode ter sido gravada; tente recuperar usando a mesma chave.' : 'Há um fechamento preparado que ainda não foi enviado. Continue com os dados e a chave salvos.'}</p>
+            <p>{isUncertain ? 'Não foi possível confirmar a resposta. A operação pode ter sido gravada. Retome esta tentativa para conferir o resultado, sem iniciar outro fechamento.' : 'Há um fechamento preparado que ainda não foi enviado. Continue com os dados e a chave salvos.'}</p>
             <Button type="button" variant="outline" onClick={() => void command.retry()}>Tentar novamente</Button>
           </div>}
 
