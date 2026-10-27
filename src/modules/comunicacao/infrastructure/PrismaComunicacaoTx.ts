@@ -1,0 +1,419 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { db } from '@/lib/db'
+import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
+import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
+import { PrismaOperationRunner } from '@/shared/events/transactional-outbox'
+import { bookingGrant } from '@/shared/http/public-booking'
+import type {
+  CommunicationCustomer,
+  CommunicationSalon,
+  ComunicacaoTx,
+  DeliveryAppointmentSnapshot,
+  EligibilitySnapshot,
+  HookBooking,
+  IBookingLinkBuilder,
+  IComunicacaoCommandsFactory,
+  MessageCompletion,
+  MessageLease,
+  PlannedMessage,
+  ReminderCandidate,
+} from '../application/ports/ComunicacaoTx'
+import type { EventClaim, JsonValue, MessageRecord } from '../application/ports/IComunicacaoRepository'
+
+export const CONSUMER_ID = 'comunicacao-v1'
+
+export class LocalBookingLinkBuilder implements IBookingLinkBuilder {
+  async build(input: {
+    actorId: string
+    salonId: string
+    bookingId: string
+    slug: string
+  }): Promise<string> {
+    const grant = await bookingGrant(input.actorId, input.salonId, input.bookingId)
+    const origin = process.env.APP_URL ?? 'http://localhost:3000'
+    return `${origin}/${input.slug}/reagendar/${input.bookingId}?token=${encodeURIComponent(grant)}`
+  }
+}
+
+export class PrismaComunicacaoTx implements ComunicacaoTx {
+  constructor(
+    private readonly tx: Prisma.TransactionClient,
+    private readonly salonId: string,
+  ) {}
+
+  async heldEvent(claim: EventClaim, now: Date): Promise<boolean> {
+    const row = await this.tx.outboxConsumption.findFirst({
+      where: {
+        salonId: this.salonId,
+        consumerId: CONSUMER_ID,
+        eventId: claim.eventId,
+        leaseOwner: claim.leaseOwner,
+        leaseUntil: { gte: now },
+        status: 'PROCESSANDO',
+      },
+    })
+    return Boolean(row)
+  }
+
+  async bookingForHook(id: string): Promise<HookBooking | null> {
+    const a = await this.tx.agendamento.findFirst({
+      where: { id, salonId: this.salonId },
+      include: {
+        cliente: true,
+        profissional: true,
+        servico: true,
+        salon: true,
+      },
+    })
+    if (!a) return null
+    return {
+      id: a.id,
+      salonId: a.salonId,
+      clienteId: a.clienteId,
+      profissionalId: a.profissionalId,
+      publicActorId: a.publicActorId ?? null,
+      status: a.status,
+      dataHora: a.dataHora,
+      cliente: {
+        id: a.cliente.id,
+        salonId: a.cliente.salonId,
+        nome: a.cliente.nome,
+        telefone: a.cliente.telefone ?? '',
+        ativo: a.cliente.ativo ?? true,
+        optOutComunicacao: a.cliente.optOutComunicacao ?? false,
+      },
+      profissional: { salonId: a.profissional.salonId },
+      servico: { salonId: a.servico.salonId, nome: a.servico.nome },
+      salon: {
+        id: a.salon.id,
+        nome: a.salon.nome,
+        slug: a.salon.slug,
+        cicloRetornoPadraoDias: a.salon.cicloRetornoPadraoDias,
+        cooldownPromoDias: a.salon.cooldownPromoDias,
+        webhookUrl: a.salon.webhookUrl ?? null,
+        webhookSecret: a.salon.webhookSecret ?? null,
+      },
+    }
+  }
+
+  async deliveryAppointment(
+    agendamentoId: string,
+    sourceEventId: string | null,
+  ): Promise<DeliveryAppointmentSnapshot | null> {
+    const a = await this.tx.agendamento.findFirst({
+      where: { id: agendamentoId, salonId: this.salonId },
+    })
+    if (!a) return null
+    const source = sourceEventId
+      ? await this.tx.domainEventOutbox.findFirst({
+          where: { salonId: this.salonId, eventId: sourceEventId },
+        })
+      : null
+    return {
+      id: a.id,
+      clienteId: a.clienteId,
+      status: a.status,
+      dataHora: a.dataHora,
+      sourceEvent: source
+        ? {
+            eventType: source.eventType,
+            payload: source.payload as JsonValue,
+            occurredAt: source.occurredAt,
+          }
+        : null,
+    }
+  }
+
+  async eligibility(clienteId: string): Promise<EligibilitySnapshot | null> {
+    const [customer, salon, appointments, last] = await Promise.all([
+      this.tx.cliente.findFirst({
+        where: { id: clienteId, salonId: this.salonId },
+      }),
+      this.tx.salon.findUnique({
+        where: { id: this.salonId },
+      }),
+      this.tx.agendamento.findMany({
+        where: { salonId: this.salonId, clienteId },
+        select: { dataHora: true, status: true },
+      }),
+      this.tx.mensagemDisparo.findFirst({
+        where: {
+          salonId: this.salonId,
+          clienteId,
+          tipo: { in: ['PROMOCAO', 'REATIVACAO'] },
+          status: 'ENVIADO',
+          enviadoEm: { not: null },
+        },
+        orderBy: { enviadoEm: 'desc' },
+      }),
+    ])
+    if (!customer || !salon) return null
+    return {
+      customer: {
+        id: customer.id,
+        salonId: customer.salonId,
+        nome: customer.nome,
+        telefone: customer.telefone ?? '',
+        ativo: customer.ativo ?? true,
+        optOutComunicacao: customer.optOutComunicacao ?? false,
+      },
+      salon: {
+        id: salon.id,
+        nome: salon.nome,
+        slug: salon.slug,
+        cicloRetornoPadraoDias: salon.cicloRetornoPadraoDias,
+        cooldownPromoDias: salon.cooldownPromoDias,
+        webhookUrl: salon.webhookUrl ?? null,
+        webhookSecret: salon.webhookSecret ?? null,
+      },
+      appointments,
+      lastPromotionSentAt: last?.enviadoEm ?? null,
+    }
+  }
+
+  async upsertHook(value: PlannedMessage): Promise<void> {
+    await this.tx.mensagemDisparo.upsert({
+      where: {
+        salonId_chaveIdempotencia: {
+          salonId: this.salonId,
+          chaveIdempotencia: value.chaveIdempotencia,
+        },
+      },
+      create: {
+        salonId: this.salonId,
+        clienteId: value.clienteId,
+        agendamentoId: value.agendamentoId,
+        campanhaId: value.campanhaId,
+        tipo: value.tipo,
+        canal: value.canal,
+        telefoneDestino: value.telefoneDestino,
+        conteudo: value.conteudo,
+        waMeUrl: value.waMeUrl,
+        nextAttemptAt: value.nextAttemptAt,
+        status: value.status,
+        motivoStatus: value.motivoStatus,
+        chaveIdempotencia: value.chaveIdempotencia,
+      },
+      update: {},
+    })
+  }
+
+  async completeEvent(claim: EventClaim, reason: string | null, now: Date): Promise<boolean> {
+    const updated = await this.tx.outboxConsumption.updateMany({
+      where: {
+        salonId: this.salonId,
+        consumerId: CONSUMER_ID,
+        eventId: claim.eventId,
+        leaseOwner: claim.leaseOwner,
+        leaseUntil: { gte: now },
+        status: 'PROCESSANDO',
+      },
+      data: {
+        status: 'CONCLUIDO',
+        reason,
+        processedAt: now,
+      },
+    })
+    return updated.count === 1
+  }
+
+  async nextDueMessageForUpdate(now: Date): Promise<MessageRecord | null> {
+    const [row] = await this.tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT id FROM mensagens_disparo WHERE salon_id=${this.salonId} AND canal='WEBHOOK' AND attempts<5 AND resultado_incerto=false
+      AND ((status IN ('PENDENTE','FALHOU') AND next_attempt_at<=${now}) OR (status='PROCESSANDO' AND lease_until<=${now}))
+      ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1`)
+    if (!row) return null
+    return this.tx.mensagemDisparo.findFirstOrThrow({
+      where: { id: row.id, salonId: this.salonId },
+    })
+  }
+
+  async lockCustomer(clienteId: string): Promise<void> {
+    await this.tx.$queryRaw`SELECT id FROM clientes WHERE id=${clienteId} AND salon_id=${this.salonId} FOR UPDATE`
+  }
+
+  async promotionInFlight(
+    clienteId: string,
+    exceptMessageId: string,
+    now: Date,
+  ): Promise<boolean> {
+    const found = await this.tx.mensagemDisparo.findFirst({
+      where: {
+        salonId: this.salonId,
+        clienteId,
+        id: { not: exceptMessageId },
+        tipo: { in: ['PROMOCAO', 'REATIVACAO'] },
+        status: 'PROCESSANDO',
+        leaseUntil: { gt: now },
+      },
+    })
+    return Boolean(found)
+  }
+
+  async blockMessage(id: string, reason: string): Promise<void> {
+    await this.tx.mensagemDisparo.update({
+      where: { id, salonId: this.salonId },
+      data: { status: 'BLOQUEADO_REGRA', motivoStatus: reason },
+    })
+  }
+
+  async useWhatsAppLink(id: string): Promise<void> {
+    await this.tx.mensagemDisparo.update({
+      where: { id, salonId: this.salonId },
+      data: { canal: 'WHATSAPP_LINK', status: 'PENDENTE' },
+    })
+  }
+
+  async acquireMessage(id: string, owner: string, until: Date): Promise<MessageRecord> {
+    return this.tx.mensagemDisparo.update({
+      where: { id, salonId: this.salonId },
+      data: {
+        status: 'PROCESSANDO',
+        leaseOwner: owner,
+        leaseUntil: until,
+        attempts: { increment: 1 },
+      },
+    })
+  }
+
+  async finishMessage(lease: MessageLease, value: MessageCompletion): Promise<boolean> {
+    const updated = await this.tx.mensagemDisparo.updateMany({
+      where: {
+        id: lease.id,
+        salonId: this.salonId,
+        leaseOwner: lease.owner,
+        leaseUntil: { gte: lease.now },
+        status: 'PROCESSANDO',
+      },
+      data: {
+        status: value.status,
+        erroDetalhe: value.erroDetalhe,
+        resultadoIncerto: value.resultadoIncerto,
+        enviadoEm: value.enviadoEm,
+        leaseOwner: null,
+        leaseUntil: null,
+        nextAttemptAt: value.nextAttemptAt,
+      },
+    })
+    return updated.count === 1
+  }
+
+  async salon(): Promise<CommunicationSalon | null> {
+    const s = await this.tx.salon.findUnique({
+      where: { id: this.salonId },
+    })
+    if (!s) return null
+    return {
+      id: s.id,
+      nome: s.nome,
+      slug: s.slug,
+      cicloRetornoPadraoDias: s.cicloRetornoPadraoDias,
+      cooldownPromoDias: s.cooldownPromoDias,
+      webhookUrl: s.webhookUrl ?? null,
+      webhookSecret: s.webhookSecret ?? null,
+    }
+  }
+
+  async customers(ids: readonly string[] | null): Promise<CommunicationCustomer[]> {
+    const rows = await this.tx.cliente.findMany({
+      where: {
+        salonId: this.salonId,
+        ativo: true,
+        nome: { not: 'Bloqueio de Horario' },
+        ...(ids ? { id: { in: [...ids] } } : {}),
+      },
+    })
+    return rows.map(c => ({
+      id: c.id,
+      salonId: c.salonId,
+      nome: c.nome,
+      telefone: c.telefone ?? '',
+      ativo: c.ativo ?? true,
+      optOutComunicacao: c.optOutComunicacao ?? false,
+    }))
+  }
+
+  async createCampaign(nome: string, conteudo: string): Promise<{ id: string }> {
+    const created = await this.tx.campanhaComunicacao.create({
+      data: { salonId: this.salonId, nome, conteudo },
+    })
+    return { id: created.id }
+  }
+
+  async createMessage(value: PlannedMessage): Promise<MessageRecord> {
+    return this.tx.mensagemDisparo.create({
+      data: {
+        salonId: this.salonId,
+        clienteId: value.clienteId,
+        agendamentoId: value.agendamentoId,
+        campanhaId: value.campanhaId,
+        tipo: value.tipo,
+        canal: value.canal,
+        telefoneDestino: value.telefoneDestino,
+        conteudo: value.conteudo,
+        waMeUrl: value.waMeUrl,
+        nextAttemptAt: value.nextAttemptAt,
+        status: value.status,
+        motivoStatus: value.motivoStatus,
+        chaveIdempotencia: value.chaveIdempotencia,
+      },
+    })
+  }
+
+  async reminderCandidates(
+    startExclusive: Date,
+    endInclusive: Date,
+  ): Promise<ReminderCandidate[]> {
+    const appointments = await this.tx.agendamento.findMany({
+      where: {
+        salonId: this.salonId,
+        status: { in: ['agendado', 'confirmado', 'em_andamento', 'em_atendimento'] },
+        dataHora: { gt: startExclusive, lte: endInclusive },
+      },
+    })
+    const candidates: ReminderCandidate[] = []
+    for (const a of appointments) {
+      const source = await this.tx.domainEventOutbox.findFirst({
+        where: {
+          salonId: this.salonId,
+          aggregateId: a.id,
+          eventType: { in: ['agendamento.criado', 'agendamento.alterado'] },
+        },
+        orderBy: [{ createdAt: 'desc' }, { eventId: 'desc' }],
+      })
+      candidates.push({
+        id: a.id,
+        clienteId: a.clienteId,
+        profissionalId: a.profissionalId,
+        dataHora: a.dataHora,
+        createdAt: a.createdAt,
+        latestSourceEventId: source?.eventId ?? null,
+      })
+    }
+    return candidates
+  }
+
+  async hasReminderOccurrence(
+    agendamentoId: string,
+    sourceOccurrenceId: string,
+  ): Promise<boolean> {
+    const found = await this.tx.domainEventOutbox.findFirst({
+      where: {
+        salonId: this.salonId,
+        aggregateId: agendamentoId,
+        eventType: 'agendamento.lembrete',
+        payload: { path: ['sourceOccurrenceId'], equals: sourceOccurrenceId },
+      },
+    })
+    return Boolean(found)
+  }
+}
+
+export class PrismaComunicacaoCommandsFactory implements IComunicacaoCommandsFactory {
+  constructor(private readonly client: PrismaClient = db) {}
+
+  forSalon(salonId: string): IDurableOperation<ComunicacaoTx> & IUnitOfWork<ComunicacaoTx> {
+    if (!salonId) throw new Error('salonId obrigatorio')
+    return new PrismaOperationRunner(this.client, tx => new PrismaComunicacaoTx(tx, salonId))
+  }
+}
