@@ -328,6 +328,43 @@ export function validateFacadeExports(relFile: string, sourceCode: string): stri
       ? [`${relFile}: fachada exporta infraestrutura diretamente`] : [])
 }
 
+const ADAPTER_FORBIDDEN_DECISION_PATTERNS: Readonly<Record<string, ReadonlyArray<{ pattern: RegExp; reason: string }>>> = {
+  financeiro: [
+    { pattern: /ComissionEngine/, reason: 'adaptador financeiro não deve importar ComissionEngine diretamente' },
+    { pattern: /applyTipAndAssistant|buildPreviewDigestInput/, reason: 'adaptador financeiro não deve calcular comissão/gorjeta/assistente/prévia' },
+  ],
+  agenda: [
+    { pattern: /DisponibilidadeEngine|temSobreposicao|verificarConflito/, reason: 'adaptador da agenda não deve decidir conflito de disponibilidade' },
+    { pattern: /AgendamentoStatusMachine|assertMutable/, reason: 'adaptador da agenda não deve executar máquina de estados' },
+  ],
+  comunicacao: [
+    { pattern: /hookValidity|messageEligibility|renderHook|whatsAppLink/, reason: 'adaptador de comunicação não deve decidir elegibilidade/conteúdo de mensagem' },
+    { pattern: /RetentionPolicy|\bretention\b/, reason: 'adaptador de comunicação não deve chamar política de retenção' },
+  ],
+  clientes: [
+    { pattern: /RetentionPolicy|avaliarElegibilidadeRetencao/, reason: 'adaptador de clientes não deve classificar retenção na persistência' },
+  ],
+  catalogo: [
+    { pattern: /CatalogPolicy|prepareProfessionalWrite|prepareServiceWrite|prepareExtraWrite|prepareRuleWrite/, reason: 'adaptador de catálogo não deve preparar/normalizar regras de escrita' },
+  ],
+}
+
+export function validateAdapterResponsibility(relFile: string, sourceCode: string): string[] {
+  const match = relFile.match(/^src\/modules\/([^/]+)\/infrastructure\/(.+\.ts)$/)
+  if (!match) return []
+  const [, moduleName] = match
+  const rules = ADAPTER_FORBIDDEN_DECISION_PATTERNS[moduleName]
+  if (!rules) return []
+  const clean = stripComments(sourceCode)
+  const violations: string[] = []
+  for (const rule of rules) {
+    if (rule.pattern.test(clean)) {
+      violations.push(`${relFile}: ${rule.reason}`)
+    }
+  }
+  return violations
+}
+
 describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agênticos)', () => {
   it('ARCH-003: features acessam o servidor por contratos HTTP', () => {
     const files = listFilesRecursive(path.join(SRC_DIR, 'features'), file => /\.tsx?$/.test(file) && !file.includes('__tests__') && !/\.test\.tsx?$/.test(file))
@@ -603,6 +640,44 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
         validateArch006RepositoryTenancy(
           'src/modules/clientes/infrastructure/PrismaClientesRepository.ts',
           `// TODO: filtrar por salonId\nexport class PrismaClientesRepository { findAll() { return this.db.cliente.findMany() } }`
+        )
+      ).toHaveLength(1)
+    })
+
+    it('ARC-05 / ARCH-007: adaptadores de infraestrutura dos 6 módulos não importam nem executam motores de cálculo, elegibilidade ou máquina de estados', () => {
+      const infraFiles = listFilesRecursive(path.join(SRC_DIR, 'modules'), f =>
+        /src[/\\]modules[/\\][^/\\]+[/\\]infrastructure[/\\].*\.ts$/.test(f) && !f.endsWith('.test.ts')
+      )
+      expect(infraFiles.length).toBeGreaterThanOrEqual(6)
+      const violations = infraFiles.flatMap(file =>
+        validateAdapterResponsibility(toRelPath(file), fs.readFileSync(file, 'utf8'))
+      )
+      expect(violations, violations.join('\n')).toEqual([])
+    })
+
+    it('detecta violação ARCH-007 quando adaptador de infraestrutura importa motor de comissão, disponibilidade, elegibilidade ou preparação de catálogo', () => {
+      expect(
+        validateAdapterResponsibility(
+          'src/modules/financeiro/infrastructure/PrismaFinanceiroRepository.ts',
+          `import { fecharAtendimento } from '../domain/comissao/ComissionEngine'`
+        )
+      ).toHaveLength(1)
+      expect(
+        validateAdapterResponsibility(
+          'src/modules/agenda/infrastructure/PrismaAgendaRepository.ts',
+          `import { temSobreposicao } from '../domain/DisponibilidadeEngine'\nimport { assertMutable } from '../domain/AgendamentoStatusMachine'`
+        )
+      ).toHaveLength(2)
+      expect(
+        validateAdapterResponsibility(
+          'src/modules/comunicacao/infrastructure/PrismaComunicacaoRepository.ts',
+          `import { hookValidity } from '../domain/MessagePolicy'\nimport { retention } from '@/modules/clientes'`
+        )
+      ).toHaveLength(2)
+      expect(
+        validateAdapterResponsibility(
+          'src/modules/catalogo/infrastructure/PrismaCatalogoRepository.ts',
+          `import { prepareServiceWrite } from '../domain/CatalogPolicy'`
         )
       ).toHaveLength(1)
     })

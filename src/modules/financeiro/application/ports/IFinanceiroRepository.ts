@@ -5,6 +5,9 @@ export interface PaymentResult { profissional: string; valorRepasse: number; sal
 export interface EntryResult { id: string; valor: number }
 export interface CashClosingResult { id: string; data: string; totalCentavos: number }
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
+import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation';
+import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork';
+import type { FinanceiroTx } from './FinanceiroTx';
 import type { ClosePreview,ClosingContextResult,FinancialMovementItem,FinancialMovementsResult,HistoricoResult,ProfissionalResult,ResumoResult,SaldosResult } from './FinanceiroResults';
 export type { ClosePreview, FinancialMovementItem, FinancialMovementsResult }
 export type FinancialContext = TenantRequestContext
@@ -14,6 +17,7 @@ export interface CloseInput {
 }
 export type ClosePreviewInput = Omit<CloseInput, 'expectedPreviewVersion'>
 export interface IFinanceiroRepository {
+  forActor?(ctx: FinancialContext): IDurableOperation<FinanceiroTx> & IUnitOfWork<FinanceiroTx>
   fechar(ctx: FinancialContext, input: CloseInput, operationId: string): Promise<CloseResult>
   previaFechamento(ctx: FinancialContext, input: ClosePreviewInput): Promise<ClosePreview>
   pagar(ctx: FinancialContext, input: { profissionalId: string; valor: number }, operationId: string): Promise<PaymentResult>

@@ -1,6 +1,7 @@
 import type { FinancialContext,FinancialMovementsQuery,FinancialQuery } from './application/ports/IFinanceiroRepository'
-import { FinanceiroUseCases } from './application/use-cases/FinanceiroUseCases'
+import { FecharAtendimentoUseCase, FinanceiroUseCases, computeClosingPlanOnTx } from './application/use-cases/FinanceiroUseCases'
 import { PrismaFinanceiroRepository } from './infrastructure/PrismaFinanceiroRepository'
+import { PrismaFinanceiroCommandsFactory as PrismaFinanceiroCommandsFactoryImpl, PrismaFinanceiroTx as PrismaFinanceiroTxImpl } from './infrastructure/PrismaFinanceiroTx'
 const financialQuery = (query: URLSearchParams): FinancialQuery => ({
  data: query.get('data') ?? undefined, ano: query.get('ano') ?? undefined,
  mes: query.get('mes') ?? undefined, periodo: query.get('periodo') ?? undefined,
@@ -11,7 +12,12 @@ const movementsQuery = (query: URLSearchParams): FinancialMovementsQuery => ({
  from: query.get('from') ?? undefined,
  to: query.get('to') ?? undefined,
 })
-const useCases = new FinanceiroUseCases(new PrismaFinanceiroRepository())
+const repo = new PrismaFinanceiroRepository()
+const useCases = new FinanceiroUseCases(repo, new PrismaFinanceiroCommandsFactoryImpl())
+export const PrismaFinanceiroTx = PrismaFinanceiroTxImpl
+export const PrismaFinanceiroCommandsFactory = PrismaFinanceiroCommandsFactoryImpl
+export { FecharAtendimentoUseCase, FinanceiroUseCases, computeClosingPlanOnTx }
+export type * from './application/ports/FinanceiroTx'
 export const financeiro = {
  fechar: useCases.fechar.bind(useCases), previaFechamento: useCases.previaFechamento.bind(useCases), pagar: useCases.pagar.bind(useCases), estornar: useCases.estornar.bind(useCases), despesa: useCases.despesa.bind(useCases), fecharCaixa: useCases.fecharCaixa.bind(useCases), saldos: useCases.saldos.bind(useCases), profissional: useCases.profissional.bind(useCases),
  resumo: (ctx: FinancialContext, query: URLSearchParams) => useCases.resumo(ctx,financialQuery(query)),

@@ -412,7 +412,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "financeiro",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "df2d186; computeClosingPlanOnTx e comandos financeiros transacionais extraídos para FinanceiroUseCases via FinanceiroTx e IFinanceiroCommandsFactory; tests/integration/financial.test.ts (10 PASS em PostgreSQL)."
     },
     {
       "id": "ARC-02",
@@ -430,7 +431,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "agenda",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "7534f02; CriarReservaUseCase, AlterarReservaUseCase, BloquearHorarioUseCase e AgendaUseCases via AgendaTx, IBookingAccessTokens e IAgendaCommandsFactory; tests/integration/agenda.test.ts (35 PASS em PostgreSQL)."
     },
     {
       "id": "ARC-03.I",
@@ -523,7 +525,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "comunicacao",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "af48360; planHookOnTx, claimMessageOnTx, buildMessageCompletion, prepareCommunicationWithRunner e emitRemindersWithRunner na aplicação via ComunicacaoTx, IEventClaims e IComunicacaoCommandsFactory; tests/integration/comunicacao.test.ts (12 PASS em PostgreSQL)."
     },
     {
       "id": "API-I",
@@ -585,7 +588,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-01",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "18ba241; clients tipados de identidade/onboarding/catálogo, createAccountAuthController e AccountAccessShell em src/features/identity/; src/features/identity/identity-account.test.ts (4 PASS — AC-U01.1)."
     },
     {
       "id": "UI-01.FINAL",
@@ -621,7 +625,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-02",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "4d67cb9; client público tipado, createPublicBookingDraftController e views em src/features/booking/; src/features/booking/booking-read.test.ts (5 PASS — AC-U02.1)."
     },
     {
       "id": "UI-02.FINAL",
@@ -690,7 +695,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-04",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "ba55ee4; client tipado, createProfessionalPortalController e ProfessionalPortalView em src/features/professional/; src/features/professional/professional-portal.test.ts (4 PASS — AC-U04.1)."
     },
     {
       "id": "UI-04.FINAL",
@@ -798,7 +804,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-07",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "2f2f6c1; clients tipados de CRM/retenção, createCustomersController e CustomerListView em src/features/crm/; src/features/crm/crm-customers.test.ts (3 PASS — AC-U07.1)."
     },
     {
       "id": "UI-07.FINAL",
@@ -958,7 +965,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "comunicacao",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "9867677; formatSanitizedWorkerLog, correlação wrk-*, classifyCommunicationBacklog/diagnoseBacklog, --check/--once em scripts/communication-worker.ts e WORKER-RUNBOOK.md; ComunicacaoWorker.test.ts (4 PASS) + comunicacao.test.ts (12 PASS PG)."
     },
     {
       "id": "OPS-B",
@@ -1022,7 +1030,8 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "architecture-integration",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "99855b1 + 1473c9f; ARCH-007 validateAdapterResponsibility + casos negativos em dec-024-architecture.test.ts + matriz de responsabilidade nos 6 módulos em docs/Architecture.md e docs/Technical-Guidelines.md (npm run check:arch 21 PASS)."
     },
     {
       "id": "ENV-A",
@@ -1230,34 +1239,51 @@
         "ARC-03.I",
         "ARC-03.C"
       ],
-      "branch": "codex/mvp-stream-20261027"
+      "branch": "codex/mvp-stream-20261027",
+      "merge": "876922c"
+    },
+    {
+      "id": "batch-6",
+      "tasks": [
+        "ARC-01",
+        "ARC-02",
+        "ARC-04",
+        "ARC-05",
+        "UI-01.A",
+        "UI-02.A",
+        "UI-04.A",
+        "UI-07.A",
+        "OPS-A"
+      ],
+      "branch": "codex/mvp-stream-batch6-20261027"
     }
   ],
   "nextBatch": [
-    "ARC-01",
-    "ARC-02",
-    "ARC-04"
+    "DEP-A",
+    "ENV-A",
+    "QA-A"
   ],
   "currentBatch": {
-    "id": "batch-5",
-    "branch": "codex/mvp-stream-20261027",
+    "id": "batch-6",
+    "branch": "codex/mvp-stream-batch6-20261027",
     "status": "verified_local",
     "parallel": [
-      "AG-A",
-      "FIN-E",
-      "CID-C",
-      "CRM-A",
-      "ARC-03.L",
-      "ARC-03.C"
+      "ARC-01",
+      "ARC-02",
+      "ARC-04",
+      "UI-01.A",
+      "UI-02.A",
+      "UI-04.A",
+      "UI-07.A"
     ],
     "sequential": [
-      "AG-B",
-      "ARC-03.I"
+      "ARC-05",
+      "OPS-A"
     ],
     "validation": {
-      "vitestPassed": 558,
+      "vitestPassed": 581,
       "postgresPassed": 79,
-      "architecturePassed": 19,
+      "architecturePassed": 21,
       "browserPassed": 7
     }
   }

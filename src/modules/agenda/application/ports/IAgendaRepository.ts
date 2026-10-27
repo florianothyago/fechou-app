@@ -1,3 +1,6 @@
+import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
+import type { AgendaTx } from './AgendaTx'
+
 export type AgendaActor = { salonId: string; actorId: string; role: 'gestor' | 'profissional' | 'public'; profissionalId?: string | null; bookingId?: string }
 export interface AgendaCreateInput { profissionalId: string; servicoId: string; dataHora: string; clienteId?: string; clienteNome?: string; clienteTelefone?: string; upsellIds?: string[] }
 export interface AgendaChangeInput { agendamentoId: string; novaDataHora?: string; novaData?: string; novaHora?: string; observacoes?: string; adicionalId?: string }
@@ -7,6 +10,7 @@ export interface AgendaCreated { id: string; horario: string; cliente: string; p
 export interface AgendaChanged { ok: boolean; status?: string; dataHoraIso?: string }
 export interface AgendaBlocked { ok: boolean; bloqueio: { id: string; profissionalId: string; horario: string; data: string; motivo: string | null; status: string } }
 export interface IAgendaRepository {
+ forActor?(actor: AgendaActor): IDurableOperation<AgendaTx>
  create(actor: AgendaActor, input: AgendaCreateInput, operationId: string): Promise<AgendaCreated>
  change(actor: AgendaActor, action: 'reagendar' | 'cancelar' | 'no-show' | 'adicional', input: AgendaChangeInput, operationId: string): Promise<AgendaChanged>
  block(actor: AgendaActor, input: AgendaBlockCommand, operationId: string): Promise<AgendaBlocked>

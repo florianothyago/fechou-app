@@ -10,7 +10,17 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — marco 5 concluído localmente e integrado, 2026-10-27
+## 0. Cursor atual — marco 6 concluído localmente e integrado, 2026-10-27
+
+**Branch:** `codex/mvp-stream-batch6-20261027`, base publicada `876922c` (marco 5), integrada à `main` e publicada em `origin/main`. **Próxima ação concreta:** despachar o lote 7 (`DEP-A`, `ENV-A`, `BKP-A`, `QA-A`, `COM-A` e frentes de integração por jornada `API-I`, `UI-01..07.FINAL`, `UI-I` que não dependem de `D-01..D-04`) em branch própria a partir da `main` atualizada.
+
+- **Arquitetura 100% concluída (`ARC-01` `df2d186`, `ARC-02` `7534f02`, `ARC-04` `af48360`, `ARC-05` `99855b1` + `1473c9f`):** orquestração transacional extraída para aplicação nos 6 módulos (`financeiro`, `agenda`, `identidade`, `catalogo`, `clientes`, `comunicacao`), sentinela `ARCH-007` (`validateAdapterResponsibility`) ativa com 21 verificações PASS e matriz de responsabilidade atualizada em `docs/Architecture.md` e `docs/Technical-Guidelines.md`.
+- **Extrações iniciais de UI 100% concluídas (`UI-01.A` `18ba241`, `UI-02.A` `4d67cb9`, `UI-04.A` `ba55ee4`, `UI-07.A` `2f2f6c1`):** clients tipados, controllers de leitura/rascunho e views desacopladas em `identity`/`onboarding`/`catalog`, `booking`, `professional` e `crm`, provando `AC-U01.1`, `AC-U02.1`, `AC-U04.1` e `AC-U07.1` (16 testes jsdom PASS).
+- **Operação do Worker (`OPS-A` `9867677`):** logs estruturados sanitizados (`formatSanitizedWorkerLog`), correlação `wrk-*`, diagnóstico/métricas de backlog (`classifyCommunicationBacklog`/`diagnoseBacklog`), flags `--check` e `--once` em `scripts/communication-worker.ts` e runbook em `docs/execution/mvp-finalization/operations/WORKER-RUNBOOK.md`.
+- **Gates validados:** 581 testes PASS/0 SKIP em 74 arquivos, incluindo 79 PostgreSQL; arquitetura 21 PASS, TypeScript, lint, `worker:communication:check` e `check:plan` PASS.
+- Fila: 61 pacotes, **32 concluídos/verificados localmente** (`UI-00.A..C`, `CID-A..C`, `TMP-A`, `FIN-A..C`, `FIN-E`, `AG-A`, `AG-B`, `CRM-A`, `ARC-00.A..C`, `ARC-01`, `ARC-02`, `ARC-03.L/I/C`, `ARC-04`, `ARC-05`, `UI-01.A`, `UI-02.A`, `UI-03.A`, `UI-04.A`, `UI-05.A`, `UI-06.A`, `UI-07.A`, `OPS-A`).
+
+## 0. Cursor anterior — marco 5 concluído localmente e integrado, 2026-10-27
 
 **Branch:** `codex/mvp-stream-20261027`, base publicada `062a9e5` (lote 4), integrada à `main` e publicada em `origin/main`. **Próxima ação concreta:** despachar o lote 6 (`ARC-01`, `ARC-02`, `ARC-04` e extrações de UI `UI-01.A`, `UI-02.A`, `UI-04.A`, `UI-07.A`) em branch própria a partir da `main` atualizada.
 

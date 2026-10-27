@@ -23,7 +23,95 @@ export function normalizarAgendamentoStatus(status: string): string {
 
 export const STATUS_FINALIZADOS = [AGENDAMENTO_STATUS.FINALIZADO] as const
 
+import { z } from 'zod'
 import { ValidationError } from '@/shared/errors/domain-errors'
+
 export function assertMutable(status:string) {
   if (!['agendado','confirmado','em_andamento','em_atendimento'].includes(status)) throw new ValidationError(`So e possivel alterar agendamentos ativos. Atual: ${status}`)
+}
+
+export const agendaCreatedReceiptSchema = z.object({
+  id: z.string(),
+  horario: z.string(),
+  cliente: z.string(),
+  profissional: z.string(),
+  servico: z.string(),
+  upsells: z.array(z.string()),
+  status: z.string(),
+  precoCentavos: z.number(),
+  duracaoTotal: z.number(),
+  accessToken: z.string().optional(),
+})
+
+export const agendaChangedReceiptSchema = z.object({
+  ok: z.boolean(),
+  status: z.string().optional(),
+  dataHoraIso: z.string().optional(),
+})
+
+export const agendaBlockedReceiptSchema = z.object({
+  ok: z.boolean(),
+  bloqueio: z.object({
+    id: z.string(),
+    profissionalId: z.string(),
+    horario: z.string(),
+    data: z.string(),
+    motivo: z.string().nullable(),
+    status: z.string(),
+  }),
+})
+
+export const agendaCreatedReceiptCodec = {
+  encode(result: {
+    id: string
+    horario: string
+    cliente: string
+    profissional: string
+    servico: string
+    upsells: string[]
+    status: string
+    precoCentavos: number
+    preco: number
+    duracaoTotal: number
+    accessToken?: string
+  }) {
+    const { id, horario, cliente, profissional, servico, upsells, status, precoCentavos, duracaoTotal, accessToken } = result
+    return agendaCreatedReceiptSchema.parse({
+      id,
+      horario,
+      cliente,
+      profissional,
+      servico,
+      upsells,
+      status,
+      precoCentavos,
+      duracaoTotal,
+      ...(accessToken !== undefined ? { accessToken } : {}),
+    })
+  },
+  decode(stored: unknown) {
+    const receipt = agendaCreatedReceiptSchema.parse(stored)
+    return {
+      ...receipt,
+      preco: receipt.precoCentavos / 100,
+    }
+  },
+}
+
+export const agendaChangedReceiptCodec = {
+  encode(result: z.infer<typeof agendaChangedReceiptSchema>) {
+    return agendaChangedReceiptSchema.parse(result)
+  },
+  decode(stored: unknown) {
+    return agendaChangedReceiptSchema.parse(stored)
+  },
+}
+
+export const agendaBlockedReceiptCodec = {
+  encode(result: z.infer<typeof agendaBlockedReceiptSchema>) {
+    return agendaBlockedReceiptSchema.parse(result)
+  },
+  decode(stored: unknown) {
+    return agendaBlockedReceiptSchema.parse(stored)
+  },
 }

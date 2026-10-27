@@ -19,16 +19,16 @@ tags: [fechou, guidelines, stack, modular-monolith, clean-architecture]
 
 ## 1. Organização de Código e Regras de Camadas (`DEC-024`)
 
-O código de negócio deve ser organizado verticalmente por subdomínio em `src/modules/<subdominio>/` (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`) e recursos técnicos puros em `src/shared/`.
+O código de negócio deve ser organizado verticalmente por subdomínio em `src/modules/<subdominio>/` (`identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao`) e recursos técnicos puros em `src/shared/`.
 
 ### 1.1. As 3 Camadas Internas de Cada Módulo
 
 | Camada | Diretório | O que deve conter | O que é PROIBIDO |
 | :--- | :--- | :--- | :--- |
-| **1. Domínio (`domain/`)** | `src/modules/<mod>/domain/` | Regras de negócio puras, cálculos matemáticos, máquinas de estado de status, validações de invariantes e tipos de domínio. | Importar `@prisma/client`, `@/shared/db`, `next/server`, `Request`/`Response` ou realizar I/O. |
-| **2. Aplicação (`application/`)** | `src/modules/<mod>/application/` | `ports/` (interfaces de repositório orientadas a agregado) e `use-cases/` (orquestração de casos de uso recebendo `AuthContext` + DTO de entrada + Port). | Importar o cliente Prisma (`db`) diretamente ou manipular objetos HTTP (`NextRequest`, `NextResponse`, cookies). |
-| **3. Infraestrutura (`infrastructure/`)** | `src/modules/<mod>/infrastructure/` | Implementações concretas dos Ports (`Prisma*Repository.ts`), serviços de criptografia/JWT e integração com banco. | Conter regras de cálculo de negócio ou retornar objetos HTTP. |
-| **API Pública (`index.ts`)** | `src/modules/<mod>/index.ts` | Exporta os casos de uso já instanciados com seus repositórios padrão e os tipos públicos do módulo. | Exportar detalhes internos de `infrastructure/` para fora do módulo. |
+| **1. Domínio (`domain/`)** | `src/modules/<mod>/domain/` | Regras de negócio puras, cálculos matemáticos, máquinas de estado de status, codecs puros, validações de invariantes e tipos de domínio. | Importar `@prisma/client`, `@/shared/db`, `next/server`, `Request`/`Response`, `application/` ou `infrastructure/`. |
+| **2. Aplicação (`application/`)** | `src/modules/<mod>/application/` | `ports/` (interfaces de repositório, `IDurableOperation<Tx>`, `IUnitOfWork<Tx>` e DTOs sem Prisma/HTTP) e `use-cases/` (orquestração transacional e de regras). | Importar o cliente Prisma (`db`), `@prisma/client`, `infrastructure/` ou manipular objetos HTTP (`NextRequest`, `NextResponse`, `URLSearchParams`). |
+| **3. Infraestrutura (`infrastructure/`)** | `src/modules/<mod>/infrastructure/` | Implementações concretas dos Ports (`Prisma*Repository.ts`, `Prisma*Tx.ts`), SQL locks/leases/fencing, serviços de criptografia/JWT e `PrismaOperationRunner`. | Importar ou chamar motores de decisão/cálculo (`ComissionEngine`, `DisponibilidadeEngine`, `AgendamentoStatusMachine`, `RetentionPolicy`, `CatalogPolicy`, `MessagePolicy`) ou retornar objetos HTTP. |
+| **API Pública (`index.ts`)** | `src/modules/<mod>/index.ts` | Exporta os casos de uso já instanciados com seus adaptadores padrão e os tipos públicos do módulo. | Usar `export { ... } from './infrastructure/...'` (reexport direto de infraestrutura). |
 
 ### 1.2. Route Handlers Finos (`src/app/api/**/route.ts`)
 Os Route Handlers do Next.js são exclusivamente **adaptadores HTTP (Thin Controllers)**:

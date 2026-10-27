@@ -1,28 +1,570 @@
-import { parseLocalDateTime } from '@/shared/civil-time/agenda-time'
-import { ForbiddenError,ValidationError } from '@/shared/errors/domain-errors'
-import type { AgendaActor,AgendaBlockInput,AgendaChangeInput,AgendaCreateInput,IAgendaRepository } from '../ports/IAgendaRepository'
+import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { assertActiveIdentity } from '@/modules/identidade'
+import type {
+  Clock,
+  DomainEventDraft,
+  DurableCommand,
+  JsonValue,
+} from '@/shared/application/ports/IDurableOperation'
+import {
+  formatHoraAgendamento,
+  getDayBoundsUTC,
+  minutosDoDia,
+  parseLocalDateTime,
+} from '@/shared/civil-time/agenda-time'
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '@/shared/errors/domain-errors'
+import { bookingGrant } from '@/shared/http/public-booking'
+import {
+  agendaBlockedReceiptCodec,
+  agendaChangedReceiptCodec,
+  agendaCreatedReceiptCodec,
+  assertMutable,
+} from '../../domain/AgendamentoStatusMachine'
+import { temSobreposicao } from '../../domain/DisponibilidadeEngine'
+import type {
+  AgendaTx,
+  BookingExtra,
+  IAgendaCommandsFactory,
+  IBookingAccessTokens,
+  StoredBooking,
+} from '../ports/AgendaTx'
+import type {
+  AgendaActor,
+  AgendaBlockCommand,
+  AgendaBlockInput,
+  AgendaBlocked,
+  AgendaChangeInput,
+  AgendaChanged,
+  AgendaCreateInput,
+  AgendaCreated,
+  IAgendaRepository,
+} from '../ports/IAgendaRepository'
+
+const systemClock: Clock = {
+  now: () => new Date(),
+}
+
+const defaultAccessTokens: IBookingAccessTokens = {
+  create: (actorId, salonId, bookingId) => bookingGrant(actorId, salonId, bookingId),
+}
+
+function sanitizeJsonInput(input: Record<string, unknown>): Record<string, JsonValue> {
+  const out: Record<string, JsonValue> = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (v === undefined) continue
+    if (Array.isArray(v)) {
+      out[k] = v.filter(item => item !== undefined) as JsonValue
+    } else {
+      out[k] = v as JsonValue
+    }
+  }
+  return out
+}
+
+function buildCommand(
+  actor: AgendaActor,
+  scope: string,
+  operationId: string,
+  input: object,
+): DurableCommand {
+  return {
+    salonId: actor.salonId,
+    actorId: actor.actorId,
+    operationScope: scope,
+    operationId,
+    input: sanitizeJsonInput(input as Record<string, unknown>),
+  }
+}
+
+async function assertCurrentActor(tx: AgendaTx, actor: AgendaActor): Promise<void> {
+  if (actor.role === 'public') return
+  const userId = actor.actorId.startsWith('user:') ? actor.actorId.slice(5) : actor.actorId
+  const snapshot = await tx.activeIdentity(userId)
+  assertActiveIdentity(
+    {
+      userId,
+      salonId: actor.salonId,
+      role: actor.role,
+      profissionalId: actor.profissionalId ?? null,
+    },
+    snapshot,
+  )
+}
+
+async function assertOwnedBooking(
+  tx: AgendaTx,
+  actor: AgendaActor,
+  id: string,
+): Promise<StoredBooking> {
+  await assertCurrentActor(tx, actor)
+  const a = await tx.loadBooking(id)
+  if (!a) throw new NotFoundError('Agendamento nao encontrado')
+  if (actor.role === 'profissional' && a.profissionalId !== actor.profissionalId) {
+    throw new ForbiddenError('Acesso negado: profissional so pode operar agendamento proprio')
+  }
+  if (
+    actor.role === 'public' &&
+    (a.publicActorId !== actor.actorId || actor.bookingId !== a.id)
+  ) {
+    throw new ForbiddenError('Autorização pública revogada ou pertence a outro ator')
+  }
+  if ([a.servico, a.profissional, a.cliente].some(row => row.salonId !== actor.salonId)) {
+    throw new ForbiddenError('Relacionamento fora do salão')
+  }
+  return a
+}
+
+async function assertAvailableSlot(
+  tx: AgendaTx,
+  profissionalId: string,
+  date: Date,
+  duration: number,
+  ignoreId?: string,
+): Promise<void> {
+  const { start, end } = getDayBoundsUTC(date.toISOString().slice(0, 10))
+  const salon = await tx.loadOpeningHours()
+  const begin = minutosDoDia(date)
+  const finish = begin + duration
+  if (
+    !Number.isInteger(duration) ||
+    duration < 1 ||
+    finish > 1440 ||
+    begin < salon.horaAbertura ||
+    finish > salon.horaFechamento
+  ) {
+    throw new ValidationError('Horario fora do expediente')
+  }
+  const rows = await tx.occupied(profissionalId, start, end, ignoreId)
+  if (
+    rows.some(a =>
+      temSobreposicao(
+        begin,
+        finish,
+        minutosDoDia(a.dataHora),
+        minutosDoDia(a.dataHora) + duracaoTotalAgendamento(a),
+      ),
+    )
+  ) {
+    throw new ConflictError('Horario indisponivel: conflito de horario')
+  }
+}
+
+function buildChangedEvent(
+  actor: AgendaActor,
+  a: { id: string; clienteId: string; profissionalId: string },
+  reason: 'reagendado' | 'cancelado',
+  occurredAt: Date,
+  date?: Date,
+): DomainEventDraft {
+  return {
+    salonId: actor.salonId,
+    aggregateType: 'Agendamento',
+    aggregateId: a.id,
+    eventType: 'agendamento.alterado',
+    schemaVersion: 1,
+    occurredAt,
+    payload: {
+      salonId: actor.salonId,
+      agendamentoId: a.id,
+      clienteId: a.clienteId,
+      profissionalId: a.profissionalId,
+      motivo: reason,
+      ...(date ? { novaDataHoraIso: date.toISOString() } : {}),
+    },
+  }
+}
+
+export class CriarReservaUseCase {
+  constructor(
+    private readonly commandsFactory: IAgendaCommandsFactory,
+    private readonly tokens: IBookingAccessTokens = defaultAccessTokens,
+    private readonly clock: Clock = systemClock,
+  ) {}
+
+  async execute(
+    actor: AgendaActor,
+    input: AgendaCreateInput,
+    operationId: string,
+  ): Promise<AgendaCreated> {
+    const date = parseLocalDateTime(input.dataHora)
+    const runner = this.commandsFactory.forActor(actor)
+    const command = buildCommand(actor, 'agenda:create', operationId, input)
+
+    return runner.execute(command, agendaCreatedReceiptCodec, {
+      authorize: async tx => {
+        await assertCurrentActor(tx, actor)
+        if (!(await tx.salonExists())) throw new NotFoundError('Salao nao encontrado')
+        if (actor.role === 'public') {
+          const replay = await tx.findCreateReplayBinding(operationId)
+          if (replay.receiptExists) {
+            if (
+              replay.storedActorId !== actor.actorId ||
+              !replay.bookingId ||
+              replay.currentPublicActorId !== actor.actorId
+            ) {
+              throw new ForbiddenError(
+                'Autorização pública revogada ou pertence a outro ator',
+              )
+            }
+          }
+        }
+      },
+      mutate: async tx => {
+        const professional = await tx.activeProfessional(input.profissionalId)
+        const service = await tx.activeService(input.servicoId)
+        if (!professional || !service) {
+          throw new ValidationError('Profissional ou servico nao encontrado')
+        }
+        const extras: BookingExtra[] = []
+        for (const extraId of new Set<string>(input.upsellIds ?? [])) {
+          const e = service.upsells.find(u => u.adicional.id === extraId)?.adicional
+          if (!e || !e.ativo || e.salonId !== actor.salonId) {
+            throw new NotFoundError('Adicional nao encontrado')
+          }
+          extras.push(e)
+        }
+        const duration =
+          service.duracaoMinutos + extras.reduce((sum, e) => sum + e.duracaoMinutos, 0)
+        await assertAvailableSlot(tx, professional.id, date, duration)
+
+        let customer =
+          actor.role !== 'public' && input.clienteId
+            ? await tx.activeCustomer(input.clienteId)
+            : null
+        if (actor.role !== 'public' && input.clienteId && !customer) {
+          throw new NotFoundError('Cliente nao encontrado')
+        }
+        if (!customer) {
+          if (!String(input.clienteNome ?? '').trim()) {
+            throw new ValidationError('clienteNome obrigatorio')
+          }
+          const phone = String(input.clienteTelefone ?? '').replace(/\D/g, '')
+          if (phone) customer = await tx.activeCustomerByPhone(phone)
+          if (!customer) {
+            customer = await tx.createCustomer(String(input.clienteNome).trim(), phone)
+          }
+        }
+
+        const a = await tx.createBooking({
+          clienteId: customer.id,
+          profissionalId: professional.id,
+          servicoId: service.id,
+          dataHora: date,
+          status: 'agendado',
+          publicActorId: actor.role === 'public' ? actor.actorId : null,
+        })
+        for (const extra of extras) {
+          await tx.linkExtra(a.id, extra.id, professional.id)
+        }
+
+        const priceCentavos = Math.round(
+          (service.precoBase + extras.reduce((sum, e) => sum + e.preco, 0)) * 100,
+        )
+        const accessToken =
+          actor.role === 'public'
+            ? await this.tokens.create(actor.actorId, actor.salonId, a.id)
+            : undefined
+
+        const result: AgendaCreated = {
+          id: a.id,
+          horario: formatHoraAgendamento(date),
+          cliente: customer.nome,
+          profissional: professional.nome,
+          servico: service.nome,
+          upsells: extras.map(e => e.nome),
+          status: 'agendado',
+          precoCentavos: priceCentavos,
+          preco: priceCentavos / 100,
+          duracaoTotal: duration,
+          ...(accessToken !== undefined ? { accessToken } : {}),
+        }
+
+        const events: readonly DomainEventDraft[] = [
+          {
+            salonId: actor.salonId,
+            aggregateType: 'Agendamento',
+            aggregateId: a.id,
+            eventType: 'agendamento.criado',
+            schemaVersion: 1,
+            occurredAt: this.clock.now(),
+            payload: {
+              salonId: actor.salonId,
+              agendamentoId: a.id,
+              clienteId: customer.id,
+              profissionalId: professional.id,
+              servicoId: service.id,
+              dataHoraIso: date.toISOString(),
+              valorEstimado: priceCentavos,
+            },
+          },
+        ]
+
+        return { result, events }
+      },
+    })
+  }
+}
+
+export class AlterarReservaUseCase {
+  constructor(
+    private readonly commandsFactory: IAgendaCommandsFactory,
+    private readonly clock: Clock = systemClock,
+  ) {}
+
+  async execute(
+    actor: AgendaActor,
+    action: 'reagendar' | 'cancelar' | 'no-show' | 'adicional',
+    input: AgendaChangeInput,
+    operationId: string,
+  ): Promise<AgendaChanged> {
+    const runner = this.commandsFactory.forActor(actor)
+    const command = buildCommand(
+      actor,
+      `agenda:${action}:${input.agendamentoId}`,
+      operationId,
+      input,
+    )
+
+    return runner.execute(command, agendaChangedReceiptCodec, {
+      authorize: async tx => {
+        await assertOwnedBooking(tx, actor, input.agendamentoId)
+      },
+      mutate: async tx => {
+        const a = await assertOwnedBooking(tx, actor, input.agendamentoId)
+        assertMutable(a.status)
+
+        if (action === 'reagendar') {
+          const date = parseLocalDateTime(
+            input.novaDataHora ?? `${input.novaData}T${input.novaHora}:00`,
+          )
+          const same =
+            a.dataHora.getTime() === date.getTime() &&
+            (input.observacoes === undefined || a.observacoes === String(input.observacoes))
+          if (same) {
+            return {
+              result: { ok: true, status: a.status, dataHoraIso: date.toISOString() },
+              events: [],
+            }
+          }
+          await assertAvailableSlot(
+            tx,
+            a.profissionalId,
+            date,
+            duracaoTotalAgendamento(a),
+            a.id,
+          )
+          await tx.changeBooking(a.id, {
+            dataHora: date,
+            ...(input.observacoes !== undefined
+              ? { observacoes: String(input.observacoes) }
+              : {}),
+          })
+          return {
+            result: { ok: true, status: a.status, dataHoraIso: date.toISOString() },
+            events: [buildChangedEvent(actor, a, 'reagendado', this.clock.now(), date)],
+          }
+        }
+
+        if (action === 'adicional') {
+          const extra = input.adicionalId
+            ? await tx.linkedActiveExtra(a.servicoId, input.adicionalId)
+            : null
+          if (!extra) throw new NotFoundError('Adicional nao encontrado')
+          if (a.adicionais.some(e => e.adicionalId === extra.id)) {
+            return { result: { ok: true }, events: [] }
+          }
+          await assertAvailableSlot(
+            tx,
+            a.profissionalId,
+            a.dataHora,
+            duracaoTotalAgendamento(a) + extra.duracaoMinutos,
+            a.id,
+          )
+          await tx.linkExtra(a.id, extra.id, a.profissionalId)
+          return {
+            result: { ok: true },
+            events: [buildChangedEvent(actor, a, 'reagendado', this.clock.now(), a.dataHora)],
+          }
+        }
+
+        const status = action === 'cancelar' ? 'cancelado' : 'nao_compareceu'
+        await tx.changeBooking(a.id, { status })
+        return {
+          result: { ok: true, status },
+          events:
+            action === 'cancelar'
+              ? [buildChangedEvent(actor, a, 'cancelado', this.clock.now())]
+              : [],
+        }
+      },
+    })
+  }
+}
+
+export class BloquearHorarioUseCase {
+  constructor(private readonly commandsFactory: IAgendaCommandsFactory) {}
+
+  async block(
+    actor: AgendaActor,
+    input: AgendaBlockCommand,
+    operationId: string,
+  ): Promise<AgendaBlocked> {
+    const date = parseLocalDateTime(input.dataHora ?? `${input.data}T${input.horaInicio}:00`)
+    const runner = this.commandsFactory.forActor(actor)
+    const command = buildCommand(actor, 'agenda:block', operationId, input)
+
+    return runner.execute(command, agendaBlockedReceiptCodec, {
+      authorize: async tx => {
+        await assertCurrentActor(tx, actor)
+        if (!(await tx.activeProfessional(input.profissionalId))) {
+          throw new NotFoundError('Profissional nao encontrado')
+        }
+      },
+      mutate: async tx => {
+        await assertAvailableSlot(tx, input.profissionalId, date, input.duracaoMinutos)
+        const service = await tx.firstActiveService()
+        if (!service) throw new ValidationError('Nenhum servico cadastrado no salao')
+        let customer = await tx.blockCustomer()
+        if (!customer) {
+          customer = await tx.createCustomer('Bloqueio de Horario', '00000000000')
+        }
+        const a = await tx.createBooking({
+          clienteId: customer.id,
+          profissionalId: input.profissionalId,
+          servicoId: service.id,
+          dataHora: date,
+          status: 'bloqueado',
+          publicActorId: null,
+          duracaoMinutos: input.duracaoMinutos,
+          observacoes: input.motivo ?? 'Bloqueio de Horario',
+        })
+        return {
+          result: {
+            ok: true,
+            bloqueio: {
+              id: a.id,
+              profissionalId: input.profissionalId,
+              horario: formatHoraAgendamento(date),
+              data: date.toISOString().slice(0, 10),
+              motivo: a.observacoes,
+              status: 'bloqueado',
+            },
+          },
+          events: [],
+        }
+      },
+    })
+  }
+
+  async unblock(actor: AgendaActor, id: string, operationId: string): Promise<{ ok: boolean }> {
+    const runner = this.commandsFactory.forActor(actor)
+    const command = buildCommand(actor, `agenda:unblock:${id}`, operationId, { id })
+
+    return runner.execute(command, agendaChangedReceiptCodec, {
+      authorize: async tx => {
+        await assertOwnedBooking(tx, actor, id)
+      },
+      mutate: async tx => {
+        const a = await assertOwnedBooking(tx, actor, id)
+        if (a.status !== 'bloqueado') throw new ValidationError('Não é bloqueio')
+        await tx.changeBooking(id, { status: 'cancelado' })
+        return { result: { ok: true }, events: [] }
+      },
+    })
+  }
+}
+
 export class AgendaUseCases {
-  constructor(private readonly repo:IAgendaRepository){}
-  create(actor:AgendaActor,input:AgendaCreateInput,id:string){
-    if(actor.role==='profissional')throw new ForbiddenError('Reserva administrativa exclusiva da gestora')
-    if(!input.profissionalId||!input.servicoId||!input.dataHora||(!input.clienteId&&!input.clienteNome))throw new ValidationError('profissionalId, servicoId, dataHora e clienteId ou clienteNome sao obrigatorios')
+  constructor(
+    private readonly repo: IAgendaRepository,
+    private readonly commandsFactory?: IAgendaCommandsFactory,
+    private readonly tokens: IBookingAccessTokens = defaultAccessTokens,
+    private readonly clock: Clock = systemClock,
+  ) {}
+
+  private getFactory(): IAgendaCommandsFactory | undefined {
+    if (this.commandsFactory) return this.commandsFactory
+    if (this.repo.forActor) return { forActor: this.repo.forActor.bind(this.repo) }
+    return undefined
+  }
+
+  create(actor: AgendaActor, input: AgendaCreateInput, id: string): Promise<AgendaCreated> {
+    if (actor.role === 'profissional') {
+      throw new ForbiddenError('Reserva administrativa exclusiva da gestora')
+    }
+    if (
+      !input.profissionalId ||
+      !input.servicoId ||
+      !input.dataHora ||
+      (!input.clienteId && !input.clienteNome)
+    ) {
+      throw new ValidationError(
+        'profissionalId, servicoId, dataHora e clienteId ou clienteNome sao obrigatorios',
+      )
+    }
     parseLocalDateTime(input.dataHora)
-    return this.repo.create(actor,input,id)
+    const factory = this.getFactory()
+    if (factory) {
+      return new CriarReservaUseCase(factory, this.tokens, this.clock).execute(actor, input, id)
+    }
+    return this.repo.create(actor, input, id)
   }
-  change(actor:AgendaActor,action:'reagendar'|'cancelar'|'no-show'|'adicional',input:AgendaChangeInput,id:string){
-    if(!input.agendamentoId)throw new ValidationError('agendamentoId obrigatorio')
-    if(['no-show','adicional'].includes(action)&&actor.role!=='gestor')throw new ForbiddenError('Operação exclusiva da gestora')
-    if(action==='reagendar'&&actor.role==='profissional')throw new ForbiddenError('Reagendamento administrativo exclusivo da gestora')
-    if(action==='reagendar')parseLocalDateTime(input.novaDataHora??`${input.novaData}T${input.novaHora}:00`)
-    return this.repo.change(actor,action,input,id)
+
+  change(
+    actor: AgendaActor,
+    action: 'reagendar' | 'cancelar' | 'no-show' | 'adicional',
+    input: AgendaChangeInput,
+    id: string,
+  ): Promise<AgendaChanged> {
+    if (!input.agendamentoId) throw new ValidationError('agendamentoId obrigatorio')
+    if (['no-show', 'adicional'].includes(action) && actor.role !== 'gestor') {
+      throw new ForbiddenError('Operação exclusiva da gestora')
+    }
+    if (action === 'reagendar' && actor.role === 'profissional') {
+      throw new ForbiddenError('Reagendamento administrativo exclusivo da gestora')
+    }
+    if (action === 'reagendar') {
+      parseLocalDateTime(input.novaDataHora ?? `${input.novaData}T${input.novaHora}:00`)
+    }
+    const factory = this.getFactory()
+    if (factory) {
+      return new AlterarReservaUseCase(factory, this.clock).execute(actor, action, input, id)
+    }
+    return this.repo.change(actor, action, input, id)
   }
-  block(actor:AgendaActor,input:AgendaBlockInput,id:string){
-    if(actor.role==='public')throw new ForbiddenError('Operação privada')
-    const professional=actor.role==='profissional'?actor.profissionalId:input.profissionalId
-    if(!professional)throw new ValidationError('profissionalId obrigatorio')
-    const duration=Number(input.duracaoMinutos??60)
-    if(!Number.isInteger(duration)||duration<1||duration>1440)throw new ValidationError('duracaoMinutos deve ser um inteiro entre 1 e 1440')
-    return this.repo.block(actor,{...input,profissionalId:professional,duracaoMinutos:duration},id)
+
+  block(actor: AgendaActor, input: AgendaBlockInput, id: string): Promise<AgendaBlocked> {
+    if (actor.role === 'public') throw new ForbiddenError('Operação privada')
+    const professional =
+      actor.role === 'profissional' ? actor.profissionalId : input.profissionalId
+    if (!professional) throw new ValidationError('profissionalId obrigatorio')
+    const duration = Number(input.duracaoMinutos ?? 60)
+    if (!Number.isInteger(duration) || duration < 1 || duration > 1440) {
+      throw new ValidationError('duracaoMinutos deve ser um inteiro entre 1 e 1440')
+    }
+    const commandInput: AgendaBlockCommand = {
+      ...input,
+      profissionalId: professional,
+      duracaoMinutos: duration,
+    }
+    const factory = this.getFactory()
+    if (factory) {
+      return new BloquearHorarioUseCase(factory).block(actor, commandInput, id)
+    }
+    return this.repo.block(actor, commandInput, id)
   }
-  unblock(actor:AgendaActor,id:string,op:string){if(actor.role==='public')throw new ForbiddenError('Operação privada');return this.repo.unblock(actor,id,op)}
+
+  unblock(actor: AgendaActor, id: string, op: string): Promise<{ ok: boolean }> {
+    if (actor.role === 'public') throw new ForbiddenError('Operação privada')
+    const factory = this.getFactory()
+    if (factory) {
+      return new BloquearHorarioUseCase(factory).unblock(actor, id, op)
+    }
+    return this.repo.unblock(actor, id, op)
+  }
 }

@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 export const operationalTypes=['CONFIRMACAO','LEMBRETE','ALTERACAO','POS_ATENDIMENTO'] as const
 export function normalizeWhatsApp(phone:string):string|null{
  const d=phone.replace(/\D/g,''),national=d.startsWith('55')&&d.length>=12?d.slice(2):d
@@ -30,4 +32,41 @@ export function renderHook(tipo:string,input:{cliente:string;servico:string;data
  const date=input.data.toLocaleString('pt-BR',{timeZone:'UTC',dateStyle:'short',timeStyle:'short'})
  const prefix:Record<string,string>={CONFIRMACAO:'Agendamento confirmado',LEMBRETE:'Lembrete do seu agendamento',ALTERACAO:'Seu agendamento foi atualizado',POS_ATENDIMENTO:'Obrigada pela visita'}
  return `${prefix[tipo]??'Mensagem'}: ${input.cliente}, ${input.servico} em ${date}, ${input.salon}.${input.link?' '+input.link:''}`
+}
+
+export const preparedCommunicationSchema = z.object({
+  campanhaId: z.string().nullable(),
+  links: z.array(
+    z.object({
+      id: z.string(),
+      clienteId: z.string(),
+      nome: z.string(),
+      waMeUrl: z.string(),
+      status: z.string(),
+      motivoStatus: z.string().nullable(),
+    }),
+  ),
+  bloqueados: z.number(),
+})
+
+export const remindersResultSchema = z.object({
+  emitidos: z.number(),
+})
+
+export const preparedCommunicationCodec = {
+  encode(result: z.infer<typeof preparedCommunicationSchema>) {
+    return preparedCommunicationSchema.parse(result)
+  },
+  decode(stored: unknown) {
+    return preparedCommunicationSchema.parse(stored)
+  },
+}
+
+export const remindersReceiptCodec = {
+  encode(result: z.infer<typeof remindersResultSchema>) {
+    return remindersResultSchema.parse(result)
+  },
+  decode(stored: unknown) {
+    return remindersResultSchema.parse(stored)
+  },
 }

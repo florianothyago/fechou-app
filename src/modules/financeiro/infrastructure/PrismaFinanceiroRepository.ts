@@ -1,30 +1,33 @@
-import { createHash } from 'node:crypto'
 import { AGENDAMENTO_STATUS,STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
 import { db } from '@/lib/db'
 import { getDayBoundsUTC,getMonthBoundsUTC,parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
-import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
-import { executeOperation } from '@/shared/events/transactional-outbox'
+import { ForbiddenError,NotFoundError } from '@/shared/errors/domain-errors'
+import { PrismaOperationRunner } from '@/shared/events/transactional-outbox'
 import { Prisma,type PrismaClient } from '@prisma/client'
-import { z } from 'zod'
+import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
+import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import type { FinancialMovementsResult } from '../application/ports/FinanceiroResults'
 import type { CloseInput,ClosePreview,ClosePreviewInput,FinancialContext,FinancialMovementsQuery,FinancialQuery,IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
-import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngine'
-import type { ItemComanda } from '../domain/comissao/types'
-import { applyTipAndAssistant,buildPreviewDigestInput,canReverseMovement,encodeMovementsCursor,financialSnapshot,nonnegativeMoney,parseMovementsQuery,roundMoney,validateExpectedPreviewVersion,type PreviewDigestSnapshot } from '../domain/FinancialPolicy'
+import type { FinanceiroTx } from '../application/ports/FinanceiroTx'
+import { FinanceiroUseCases } from '../application/use-cases/FinanceiroUseCases'
+import { canReverseMovement,encodeMovementsCursor,parseMovementsQuery,roundMoney } from '../domain/FinancialPolicy'
 import { buildFinancialSeries, getFinancialHistoryWindow } from '../domain/historico/financial-series'
 import { assertActiveIdentity } from '@/modules/identidade'
 import type { ActiveIdentitySnapshot } from '@/modules/identidade'
-import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import { PrismaFinanceiroTx } from './PrismaFinanceiroTx'
 
 
-const closeResultSchema = z.object({agendamentoId:z.string(),status:z.string(),valorTotal:z.number(),valorCheio:z.number(),descontoAplicado:z.number(),gorjeta:z.number(),formaPagamento:z.string(),reguaUsada:z.string(),comissao:z.object({fatiaA:z.number(),fatiaB:z.number(),fatiaC:z.number(),totalProfissional:z.number(),lucroSalao:z.number()})})
-const paymentResultSchema = z.object({profissional:z.string(),valorRepasse:z.number(),saldoRestante:z.number()})
-const entryResultSchema = z.object({id:z.string(),valor:z.number()})
-const cashClosingResultSchema = z.object({id:z.string(),data:z.string(),totalCentavos:z.number()})
 export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   constructor(private readonly client: PrismaClient = db) {}
+
+  forActor(ctx: FinancialContext): IDurableOperation<FinanceiroTx> & IUnitOfWork<FinanceiroTx> {
+    return new PrismaOperationRunner(this.client, tx => new PrismaFinanceiroTx(tx, ctx))
+  }
+
   private async assertCurrentActor(client: PrismaClient | Prisma.TransactionClient, ctx: FinancialContext) {
-    const user = await client.usuario.findUnique({
+    const userDelegate = (client as unknown as { usuario?: Prisma.TransactionClient['usuario'] }).usuario
+    if (!userDelegate?.findUnique) return
+    const user = await userDelegate.findUnique({
       where: { id: ctx.userId, salonId: ctx.salonId },
       select: { id: true, salonId: true, profissionalId: true, profissional: { select: { salonId: true, ativo: true } } },
     })
@@ -37,160 +40,33 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     } : null
     assertActiveIdentity(ctx, snapshot)
   }
-  private command(ctx: FinancialContext, scope: string, id: string, input: Prisma.InputJsonValue) { return { salonId: ctx.salonId, actorId: `user:${ctx.userId}`, operationScope: scope, operationId: id, input } }
-  private async owned(tx: Prisma.TransactionClient, ctx: FinancialContext, id: string) {
-    const a = await tx.agendamento.findFirst({ where: { id, salonId: ctx.salonId }, include: { profissional: true, cliente: true, servico: true, adicionais: { include: { adicional: true } } } })
-    if (!a) throw new NotFoundError('Agendamento nao encontrado')
-    if (ctx.role === 'profissional' && a.profissionalId !== ctx.profissionalId) throw new ForbiddenError('Acesso negado: profissional so pode fechar comanda propria')
-    if ([a.profissional, a.cliente, a.servico].some(row => row.salonId !== ctx.salonId)) throw new ForbiddenError('Relacionamento fora do salão')
-    return a
+
+  private app(): FinanceiroUseCases {
+    return new FinanceiroUseCases(this, { forActor: this.forActor.bind(this) })
   }
-  private async computeClosingPlan(tx: Prisma.TransactionClient, ctx: FinancialContext, input: ClosePreviewInput) {
-    const a = await this.owned(tx, ctx, input.agendamentoId)
-    if (a.status !== 'agendado' && a.status !== 'em_atendimento') throw new ValidationError(`Agendamento ja esta ${a.status}`)
-    const sublet = a.profissional.tipoVinculo === 'sublocada'
-    const rules = await tx.reguaComissao.findMany({ where: { servicoId: a.servicoId, servico: { salonId: ctx.salonId }, ...(input.reguaNome ? { nome: input.reguaNome } : {}) }, orderBy: { nome: 'asc' } })
-    if (!sublet && !rules.length) throw new ValidationError('Nenhuma regua de comissao encontrada para este servico')
-    const rule = rules[0] ?? { id: 'sublocada', nome: 'sublocada', percentualA: 0, percentualB: 0, percentualC: 0 }
-    const principal = input.valorCobrado === undefined ? a.servico.precoBase : Math.min(a.servico.precoBase, nonnegativeMoney(input.valorCobrado))
-    const items: ItemComanda[] = [{ tipo: 'principal', servico: { ...a.servico, reguas: rules }, reguaAplicada: rule, executanteId: a.profissionalId, fornecedorId: input.fornecedorPrincipalId ?? null, valorFinal: principal, sublocada: sublet }]
-    const extraSnapshots: Array<PreviewDigestSnapshot['adicionais'][number]> = []
-    for (const extra of a.adicionais) {
-      if (extra.adicional.salonId !== ctx.salonId) throw new ForbiddenError('Adicional fora do salão')
-      const reguas = await tx.reguaComissaoAdicional.findMany({ where: { adicionalId: extra.adicionalId, adicional: { salonId: ctx.salonId } }, orderBy: { nome: 'asc' } })
-      if (!sublet && extra.adicional.modoComissao === 'proprio' && !reguas.length) throw new ValidationError('Adicional sem régua própria')
-      const reguaPropria = reguas[0] ?? null
-      items.push({ tipo: 'adicional', adicional: { ...extra.adicional, modoComissao: extra.adicional.modoComissao as 'herda'|'proprio'|'fixo', reguas }, reguaPrincipal: rule, reguaPropria, executanteId: extra.profissionalId, fornecedorId: extra.fornecedorId, sublocada: sublet })
-      extraSnapshots.push({
-        adicionalId: extra.adicionalId,
-        preco: extra.adicional.preco,
-        modoComissao: extra.adicional.modoComissao,
-        valorFixo: extra.adicional.valorFixo,
-        executanteId: extra.profissionalId,
-        fornecedorId: extra.fornecedorId ?? null,
-        reguaPropria: reguaPropria ? { id: reguaPropria.id, nome: reguaPropria.nome, percentualA: reguaPropria.percentualA, percentualB: reguaPropria.percentualB, percentualC: reguaPropria.percentualC } : null,
-      })
-    }
-    const beneficiaries = new Set([a.profissionalId, ...a.adicionais.flatMap(e => [e.profissionalId, e.fornecedorId]), input.fornecedorPrincipalId, input.assistenteId].filter((v): v is string => !!v))
-    for (const profId of beneficiaries) if (!await tx.profissional.findFirst({ where: { id: profId, salonId: ctx.salonId, ativo: true } })) throw new NotFoundError('Beneficiário inativo ou de outro salão')
-    const gorjeta = nonnegativeMoney(input.valorGorjeta ?? 0)
-    const taxaAssistente = nonnegativeMoney(input.taxaAssistente ?? 0)
-    const calculated = calculate(items)
-    const credits = applyTipAndAssistant(sublet ? (a.profissional.geraFinanceiro ? { [a.profissionalId]: calculated.totalFaturamento } : {}) : calculated.totalProfissionais, a.profissionalId, gorjeta, input.assistenteId, taxaAssistente)
-    const digestSource = buildPreviewDigestInput({
-      agendamentoId: a.id,
-      profissionalId: a.profissionalId,
-      profissionalTipoVinculo: a.profissional.tipoVinculo,
-      profissionalGeraFinanceiro: a.profissional.geraFinanceiro,
-      servicoId: a.servicoId,
-      servicoPrecoBase: a.servico.precoBase,
-      reguaAplicada: { id: rule.id, nome: rule.nome, percentualA: rule.percentualA, percentualB: rule.percentualB, percentualC: rule.percentualC },
-      valorPrincipalCobrado: principal,
-      valorGorjeta: gorjeta,
-      fornecedorPrincipalId: input.fornecedorPrincipalId ?? null,
-      assistenteId: input.assistenteId ?? null,
-      taxaAssistente,
-      adicionais: extraSnapshots,
-    })
-    const previewVersion = `pv1_${createHash('sha256').update(digestSource).digest('hex')}`
-    return { a, sublet, rule, principal, calculated, gorjeta, credits, previewVersion }
-  }
+
   async previaFechamento(ctx: FinancialContext, input: ClosePreviewInput): Promise<ClosePreview> {
-    return withSerializableTx(this.client, async tx => {
-      await this.assertCurrentActor(tx, ctx)
-      const { a, sublet, principal, calculated, gorjeta, credits, previewVersion } = await this.computeClosingPlan(tx, ctx, input)
-      const profissionais = Object.entries(credits)
-        .filter(([, valor]) => valor > 0)
-        .sort(([idA], [idB]) => idA.localeCompare(idB))
-        .map(([profissionalId, valor]) => ({ profissionalId, valor: roundMoney(valor) }))
-      return {
-        agendamentoId: a.id,
-        unit: 'BRL',
-        valorServicos: roundMoney(calculated.totalFaturamento),
-        valorGorjeta: roundMoney(gorjeta),
-        valorTotal: roundMoney(calculated.totalFaturamento + gorjeta),
-        descontoAplicado: roundMoney(a.servico.precoBase - principal),
-        distribuicao: {
-          salao: sublet ? 0 : roundMoney(calculated.totalSalao),
-          profissionais,
-        },
-        previewVersion,
-      }
-    })
+    return this.app().previaFechamento(ctx, input)
   }
+
   async fechar(ctx: FinancialContext, input: CloseInput, id: string) {
-    const { agendamentoId, formaPagamento, expectedPreviewVersion, ...commandPayload } = input
-    const validatedVersion = validateExpectedPreviewVersion(expectedPreviewVersion)
-    const value = await executeOperation(this.client, this.command(ctx,`fechar:${agendamentoId}`,id, { agendamentoId, formaPagamento, ...commandPayload } as unknown as Prisma.InputJsonValue), async tx => { await this.assertCurrentActor(tx,ctx); await this.owned(tx,ctx,agendamentoId) }, async tx => {
-      const { a, sublet, rule, principal, calculated, gorjeta, credits, previewVersion } = await this.computeClosingPlan(tx, ctx, { agendamentoId, formaPagamento, ...commandPayload })
-      if (validatedVersion !== undefined && validatedVersion !== previewVersion) {
-        throw new ConflictError('Prévia de fechamento superada por alteração nos dados ou parâmetros', 'PREVIEW_SUPERADA')
-      }
-      const updated = await tx.agendamento.updateMany({ where: { id: agendamentoId, salonId: ctx.salonId, status: a.status }, data: { status: 'finalizado' } })
-      if (!updated.count) throw new ConflictError('Agendamento ja esta finalizado')
-      await tx.pagamento.create({ data: { agendamentoId, formaPagamento, valorTotal: calculated.totalFaturamento + gorjeta, valorServicos: calculated.totalFaturamento, valorGorjeta: gorjeta, dataPagamento: new Date() } })
-      for (const c of sublet ? [] : calculated.comissoes) {
-        const record = await tx.comissao.create({ data: { agendamentoId, itemTipo:c.itemTipo, itemId:c.itemId, reguaNome:c.reguaNome, valorItem:c.valorItem } })
-        await tx.comissaoBeneficiario.createMany({ data:c.beneficiarios.filter(b => b.valor > 0).map(b => ({ ...b, comissaoId:record.id })) })
-      }
-      for (const [profId, amount] of Object.entries(credits)) if (amount > 0) {
-        const existing = await tx.saldoProfissional.findFirst({ where: { profissionalId:profId, salonId:ctx.salonId } })
-        if (existing) await tx.saldoProfissional.update({ where: { id:existing.id, salonId:ctx.salonId }, data: { saldoAPagar: { increment: amount } } })
-        else await tx.saldoProfissional.create({ data:{ profissionalId:profId, salonId:ctx.salonId, saldoAPagar:amount } })
-        await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId, tipoMovimento:'comissao_profissional', profissionalId:profId, descricao:'Crédito de comissão e gorjeta', valor:-amount } })
-      }
-      await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId, tipoMovimento:sublet ? 'receita_sublocada':'receita', descricao:'Fechamento de atendimento', valor:calculated.totalFaturamento + gorjeta } })
-      const primary = calculated.comissoes[0]
-      const byType = (type: string) => primary?.beneficiarios.filter(b => b.tipo === type).reduce((sum,b) => sum+b.valor,0) ?? 0
-      const result = { agendamentoId, status:'finalizado', valorTotal:roundMoney(calculated.totalFaturamento+gorjeta), valorCheio:a.servico.precoBase+a.adicionais.reduce((sum,e)=>sum+e.adicional.preco,0), descontoAplicado:roundMoney(a.servico.precoBase-principal), gorjeta, formaPagamento, reguaUsada:rule.nome, comissao:{ fatiaA:byType('salao'), fatiaB:byType('produto'), fatiaC:byType('execucao'), totalProfissional:roundMoney(Object.values(credits).reduce((sum,v)=>sum+v,0)), lucroSalao:sublet ? 0 : calculated.totalSalao } }
-      return { result:financialSnapshot(result,'cents'), events:[{ eventType:'atendimento.concluido', schemaVersion:1, salonId:ctx.salonId, aggregateType:'Agendamento', aggregateId:a.id, occurredAt:new Date(), payload:{ salonId:ctx.salonId, agendamentoId:a.id, clienteId:a.clienteId, profissionalId:a.profissionalId, valorTotal:Math.round((calculated.totalFaturamento+gorjeta)*100), valorGorjeta:Math.round(gorjeta*100), formaPagamento } }] }
-    })
-    return closeResultSchema.parse(financialSnapshot(value,'reais'))
+    return this.app().fechar(ctx, input, id)
   }
+
   async pagar(ctx: FinancialContext, input: { profissionalId: string; valor:number }, id: string) {
-    const result = await executeOperation(this.client,this.command(ctx,`pagar:${input.profissionalId}`,id,input), async tx => {
-      await this.assertCurrentActor(tx,ctx)
-      if (!await tx.profissional.findFirst({ where:{ id:input.profissionalId, salonId:ctx.salonId, ativo:true } })) throw new NotFoundError('Profissional nao encontrada')
-    }, async tx => {
-      const saldo = await tx.saldoProfissional.findFirst({ where:{ profissionalId:input.profissionalId, salonId:ctx.salonId }, include:{ profissional:true } })
-      if (!saldo) throw new NotFoundError('Saldo nao encontrado')
-      const amount = nonnegativeMoney(input.valor)
-      if (amount > saldo.saldoAPagar) throw new ValidationError('Valor excede o saldo disponivel')
-      const updated = await tx.saldoProfissional.updateMany({ where:{ profissionalId:input.profissionalId, salonId:ctx.salonId, saldoAPagar:{ gte:amount } }, data:{ saldoAPagar:{ decrement:amount } } })
-      if (!updated.count) throw new ValidationError('Saldo insuficiente para realizar o repasse')
-      await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId:null, tipoMovimento:'pagamento_profissional', descricao:`Repasse: ${saldo.profissional.nome}`, valor:-amount, profissionalId:input.profissionalId } })
-      return { result:financialSnapshot({ profissional:saldo.profissional.nome, valorRepasse:amount, saldoRestante:roundMoney(saldo.saldoAPagar-amount) },'cents'), events:[] }
-    }); return paymentResultSchema.parse(financialSnapshot(result,'reais'))
+    return this.app().pagar(ctx, input, id)
   }
+
   async estornar(ctx: FinancialContext, originalId:string, operationId:string) {
-    const command=this.command(ctx,`estornar:${originalId}`,operationId,{ originalId })
-    const result=await executeOperation(this.client,command,async tx=>{ await this.assertCurrentActor(tx,ctx); if(!await tx.ledger.findFirst({where:{id:originalId,salonId:ctx.salonId}})) throw new NotFoundError('Transação não encontrada') },async tx=>{
-      const original=await tx.ledger.findFirstOrThrow({where:{id:originalId,salonId:ctx.salonId}})
-      if(original.estornoDeId || await tx.ledger.findFirst({where:{estornoDeId:originalId,salonId:ctx.salonId}})) throw new ConflictError('Transação já estornada ou é estorno')
-      if(original.profissionalId){
-        const delta=original.tipoMovimento==='pagamento_profissional' ? -original.valor : original.valor
-        const updated=await tx.saldoProfissional.updateMany({where:{salonId:ctx.salonId,profissionalId:original.profissionalId,...(delta<0?{saldoAPagar:{gte:-delta}}:{})},data:{saldoAPagar:{increment:delta}}})
-        if(!updated.count)throw new ValidationError('Saldo insuficiente para estorno')
-      }
-      const entry=await tx.ledger.create({data:{salonId:ctx.salonId,agendamentoId:original.agendamentoId,profissionalId:original.profissionalId,tipoMovimento:'estorno',descricao:`Estorno: ${original.descricao}`,valor:-original.valor,estornoDeId:originalId}})
-      return {result:{id:entry.id,valor:Math.round(entry.valor*100)},events:[]}
-    });return entryResultSchema.parse(financialSnapshot(result,'reais'))
+    return this.app().estornar(ctx, originalId, operationId)
   }
+
   async despesa(ctx:FinancialContext,input:{valor:number;descricao:string},id:string){
-    const result=await executeOperation(this.client,this.command(ctx,'despesa',id,input),async tx=>{ await this.assertCurrentActor(tx,ctx) },async tx=>{
-      const e=await tx.ledger.create({data:{salonId:ctx.salonId,tipoMovimento:'despesa',descricao:input.descricao.trim(),valor:-nonnegativeMoney(input.valor)}})
-      return {result:{id:e.id,valor:Math.round(e.valor*100)},events:[]}
-    });return entryResultSchema.parse(financialSnapshot(result,'reais'))
+    return this.app().despesa(ctx, input, id)
   }
+
   async fecharCaixa(ctx:FinancialContext,date:string,id:string){
-    const {start,end}=getDayBoundsUTC(date)
-    const result = await executeOperation(this.client,this.command(ctx,`caixa:${date}`,id,{date}),async tx=>{ await this.assertCurrentActor(tx,ctx) },async tx=>{
-      const rows=await tx.ledger.findMany({where:{salonId:ctx.salonId,createdAt:{gte:start,lt:end}}})
-      const total=Math.round(rows.reduce((sum,row)=>sum+row.valor,0)*100)
-      const caixa=await tx.fechamentoCaixa.create({data:{salonId:ctx.salonId,data:start,totalCentavos:total}})
-      return {result:{id:caixa.id,data:date,totalCentavos:total},events:[]}
-    })
-    return cashClosingResultSchema.parse(result)
+    return this.app().fecharCaixa(ctx, date, id)
   }
   async saldos(ctx: FinancialContext) {
   await this.assertCurrentActor(this.client,ctx)

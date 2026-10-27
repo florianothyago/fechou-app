@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#026` — `2026-10-27` — Marco 6 concluído (`ARC-01`, `ARC-02`, `ARC-04`, `ARC-05`, `UI-01.A`, `UI-02.A`, `UI-04.A`, `UI-07.A`, `OPS-A`)
+
+- Branch `codex/mvp-stream-batch6-20261027`, base `876922c` (merge do marco 5). Nove pacotes commitados em modo econômico (cerimônia por marco): `ARC-01` (`df2d186`), `ARC-02` (`7534f02`), `ARC-04` (`af48360`), `ARC-05` (`99855b1` + `1473c9f`), `UI-01.A` (`18ba241`), `UI-02.A` (`4d67cb9`), `UI-04.A` (`ba55ee4`), `UI-07.A` (`2f2f6c1`) e `OPS-A` (`9867677`).
+- Gates locais do marco: **581 PASS/0 SKIP** (79 PG, 74 arquivos), arquitetura **21 PASS** (`ARCH-001..007`), TypeScript, lint, `worker:communication:check` e `check:plan` PASS contra o banco descartável `127.0.0.1:55435/fechou_e2e`.
+- Entregas: 100% da frente `ARC-00..05` concluída (extração transacional de `financeiro`, `agenda` e `comunicacao` + sentinela `ARCH-007`), 100% das extrações iniciais `UI-01.A..UI-07.A` concluídas (`identity`/`onboarding`/`catalog`, `booking`, `professional`, `crm`) e `OPS-A` (logs sanitizados, correlação `wrk-*`, métricas de backlog e `WORKER-RUNBOOK.md`).
+- Próximo passo: iniciar branch do marco 7 com pacotes operacionais (`DEP-A`, `ENV-A`, `BKP-A`, `QA-A`, `COM-A`) e integrações por jornada (`API-I`, `UI-01..07.FINAL`, `UI-I`) que não dependem de `D-01..D-04`.
+
 ### Handoff `#025` — `2026-10-27` — Marco 5 concluído (`AG-A`, `FIN-E`, `CID-C`, `AG-B`, `CRM-A`, `ARC-03.L/I/C`)
 
 - Branch `codex/mvp-stream-20261027`, base `062a9e5` (merge do lote 4). Oito pacotes commitados em modo econômico (cerimônia por marco): `AG-A` (`48cbd87`), `FIN-E` (`e6c36c4`), `CID-C` (`ddea53e`), `AG-B` (`df6ba45`), `CRM-A` (`1135a12`), `ARC-03.L` (`6afad77`), `ARC-03.I` (`1ee9d41`), `ARC-03.C` (`4fc6721`).

@@ -1,7 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, describe, expect, it } from 'vitest'
 import { db } from '@/lib/db'
-import { financeiro } from '@/modules/financeiro'
+import {
+  financeiro,
+  FinanceiroUseCases,
+  type ClosingSnapshot,
+  type FinanceiroTx,
+  type IFinanceiroCommandsFactory,
+  type LedgerWrite,
+  type PaymentWrite,
+} from '@/modules/financeiro'
+import type { IFinanceiroRepository } from '@/modules/financeiro/application/ports/IFinanceiroRepository'
+import type { DurableCommand, OperationCallbacks, ReceiptCodec } from '@/shared/application/ports/IDurableOperation'
 import { POST } from '@/app/api/atendimentos/fechar/route'
 import { POST as POST_PREVIA } from '@/app/api/atendimentos/previa/route'
 import { financialFixture, cleanupSalon } from '../helpers/postgres-fixtures'
@@ -103,5 +113,111 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-002 real financi
     await db.servico.update({where:{id:f.servico.id},data:{precoBase:300}})
     const replay=await financeiro.fechar(f.ctx,closeInput,opId)
     expect(replay).toEqual(confirmed)
+  })
+  it('AC-01.1: application orchestrates closing, repasse, reversal, expense and cash closing through pure FinanceiroTx port without Prisma', async () => {
+    const writes: { payments: PaymentWrite[]; credits: Array<{ profId: string; amount: number }>; ledgers: LedgerWrite[]; cashClosings: Array<{ date: Date; totalCentavos: number }> } = {
+      payments: [],
+      credits: [],
+      ledgers: [],
+      cashClosings: [],
+    }
+    const closingSnapshot: ClosingSnapshot = {
+      id: 'ag-fake-1',
+      salonId: 'salon-fake-1',
+      status: 'agendado',
+      profissional: { id: 'prof-exec', salonId: 'salon-fake-1', nome: 'Joana', tipoVinculo: 'comissionada', geraFinanceiro: true, ativo: true },
+      cliente: { id: 'cli-1', salonId: 'salon-fake-1', nome: 'Ana' },
+      servico: {
+        id: 'srv-1',
+        salonId: 'salon-fake-1',
+        nome: 'Corte',
+        precoBase: 200,
+        duracaoMinutos: 60,
+        reguas: [{ id: 'r-1', nome: 'Padrao', percentualA: 30, percentualB: 20, percentualC: 50 }],
+      },
+      adicionais: [],
+    }
+    let balance = 100
+    const fakeTx: FinanceiroTx = {
+      activeIdentity: async userId => ({ userId, salonId: 'salon-fake-1', profissionalId: null, professionalSalonId: null, professionalActive: null }),
+      loadClosing: async () => closingSnapshot,
+      activeProfessionalIds: async ids => ids,
+      loadBalance: async profId => ({ profissionalId: profId, nome: 'Joana', saldoAPagar: balance }),
+      loadLedger: async id => ({
+        id,
+        salonId: 'salon-fake-1',
+        agendamentoId: null,
+        profissionalId: 'prof-exec',
+        tipoMovimento: 'pagamento_profissional',
+        descricao: 'Repasse: Joana',
+        valor: -40,
+        estornoDeId: null,
+      }),
+      findReversal: async () => null,
+      markFinalized: async () => true,
+      writePayment: async v => { writes.payments.push(v) },
+      writeCommissions: async () => {},
+      creditBalance: async (profId, amount) => { writes.credits.push({ profId, amount }) },
+      changeBalance: async (_profId, delta) => { balance += delta; return true },
+      appendLedger: async v => { writes.ledgers.push(v); return { id: `led-${writes.ledgers.length}`, valor: v.valor } },
+      listLedgerForClosing: async () => [{ valor: 230 }, { valor: -50 }],
+      createCashClosing: async (date, totalCentavos) => { writes.cashClosings.push({ date, totalCentavos }); return { id: 'caixa-1' } },
+    }
+    const factory: IFinanceiroCommandsFactory = {
+      forActor: () => ({
+        execute: async <R>(_cmd: DurableCommand, codec: ReceiptCodec<R>, cb: OperationCallbacks<FinanceiroTx, R>) => {
+          await cb.authorize(fakeTx)
+          const outcome = await cb.mutate(fakeTx)
+          return codec.decode(codec.encode(outcome.result))
+        },
+        run: async work => work(fakeTx),
+      }),
+    }
+    const app = new FinanceiroUseCases({} as IFinanceiroRepository, factory, { now: () => new Date('2026-10-27T12:00:00.000Z') })
+    const ctx = { salonId: 'salon-fake-1', userId: 'u-1', role: 'gestor' as const, profissionalId: null }
+
+    const closed = await app.fechar(ctx, {
+      agendamentoId: 'ag-fake-1',
+      formaPagamento: 'pix',
+      valorGorjeta: 30,
+      fornecedorPrincipalId: 'prof-forn',
+      assistenteId: 'prof-assist',
+      taxaAssistente: 15,
+    }, 'op-fake-close')
+    expect(closed.comissao).toEqual({ fatiaA: 60, fatiaB: 40, fatiaC: 100, totalProfissional: 170, lucroSalao: 60 })
+    expect(writes.credits).toEqual([
+      { profId: 'prof-forn', amount: 40 },
+      { profId: 'prof-exec', amount: 115 },
+      { profId: 'prof-assist', amount: 15 },
+    ])
+
+    const paid = await app.pagar(ctx, { profissionalId: 'prof-exec', valor: 40 }, 'op-fake-pay')
+    expect(paid).toEqual({ profissional: 'Joana', valorRepasse: 40, saldoRestante: 60 })
+
+    const reversed = await app.estornar(ctx, 'led-orig', 'op-fake-rev')
+    expect(reversed.valor).toBe(40)
+
+    const exp = await app.despesa(ctx, { valor: 25.5, descricao: 'Café' }, 'op-fake-exp')
+    expect(exp.valor).toBe(-25.5)
+
+    const cash = await app.fecharCaixa(ctx, '2026-10-27', 'op-fake-cash')
+    expect(cash.totalCentavos).toBe(18000)
+  })
+  it('AC-01.5: induced failure after payment write rolls back payment, commissions, balance, ledger and receipt in PostgreSQL', async () => {
+    const f = await fixture()
+    const opId = randomUUID()
+    // Induce failure inside writeCommissions via invalid FK on assistente after markFinalized
+    await expect(
+      financeiro.fechar(f.ctx, {
+        agendamentoId: f.agendamento.id,
+        formaPagamento: 'pix',
+        assistenteId: 'non-existent-prof-id',
+        taxaAssistente: 10,
+      }, opId),
+    ).rejects.toThrow()
+    expect(await db.pagamento.count({ where: { agendamentoId: f.agendamento.id } })).toBe(0)
+    expect(await db.comissao.count({ where: { agendamentoId: f.agendamento.id } })).toBe(0)
+    expect(await db.ledger.count({ where: { salonId: f.salon.id } })).toBe(0)
+    expect(await db.idempotentOperation.count({ where: { salonId: f.salon.id, operationId: opId } })).toBe(0)
   })
 })

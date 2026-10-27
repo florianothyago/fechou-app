@@ -1,7 +1,19 @@
 import { POST as campaignApi } from '@/app/api/crm/campanhas/route'
 import { db } from '@/lib/db'
 import { agenda,agendaActor } from '@/modules/agenda'
-import { createCommunicationService } from '@/modules/comunicacao'
+import {
+  buildMessageCompletion,
+  claimMessageOnTx,
+  createCommunicationService,
+  emitRemindersWithRunner,
+  evaluateEligibility,
+  planHookOnTx,
+  prepareCommunicationWithRunner,
+  type ComunicacaoTx,
+  type EligibilitySnapshot,
+  type PlannedMessage,
+} from '@/modules/comunicacao'
+import type { DurableCommand, OperationCallbacks, ReceiptCodec } from '@/shared/application/ports/IDurableOperation'
 import { HttpWebhookMessagingGateway } from '@/modules/comunicacao/infrastructure/HttpWebhookMessagingGateway'
 import { PrismaComunicacaoRepository } from '@/modules/comunicacao/infrastructure/PrismaComunicacaoRepository'
 import { financeiro } from '@/modules/financeiro'
@@ -160,5 +172,115 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-006 PostgreSQL c
   expect(alteracaoMsg.status).toBe('ENVIADO')
   expect(requests).toHaveLength(1)
   expect(requests[0].key).toBe(alteracaoMsg.chaveIdempotencia)
+ })
+ it('AC-04.1: application orchestrates hook planning, message claim/revalidation, campaign preparation and reminder emission via pure ComunicacaoTx port without Prisma',async()=>{
+  const upsertedHooks:PlannedMessage[]=[]
+  const createdMessages:PlannedMessage[]=[]
+  const blockedMessages:Array<{id:string;reason:string}>=[]
+  const completedEvents:Array<{eventId:string;reason:string|null}>=[]
+  const eligSnap:EligibilitySnapshot={
+   customer:{id:'cli-1',salonId:'salon-1',nome:'Paula',telefone:'11988887777',ativo:true,optOutComunicacao:false},
+   salon:{id:'salon-1',nome:'Studio A',slug:'studio-a',cicloRetornoPadraoDias:30,cooldownPromoDias:7,webhookUrl:'https://example.test/hook',webhookSecret:'sec'},
+   appointments:[{dataHora:new Date('2026-09-01T10:00:00Z'),status:'finalizado'}],
+   lastPromotionSentAt:null,
+  }
+  expect(evaluateEligibility(eligSnap,'REATIVACAO',now)).toBeNull()
+
+  const fakeTx:ComunicacaoTx={
+   heldEvent:async()=>true,
+   bookingForHook:async()=>({
+    id:'ag-1',
+    salonId:'salon-1',
+    clienteId:'cli-1',
+    profissionalId:'prof-1',
+    publicActorId:'public:1',
+    status:'agendado',
+    dataHora:new Date('2026-10-20T14:00:00Z'),
+    cliente:eligSnap.customer,
+    profissional:{salonId:'salon-1'},
+    servico:{salonId:'salon-1',nome:'Corte'},
+    salon:eligSnap.salon,
+   }),
+   deliveryAppointment:async()=>({
+    id:'ag-1',
+    clienteId:'cli-1',
+    status:'agendado',
+    dataHora:new Date('2026-10-20T16:00:00Z'),
+    sourceEvent:{
+     eventType:'agendamento.criado',
+     payload:{dataHoraIso:'2026-10-20T14:00:00.000Z'},
+     occurredAt:now,
+    },
+   }),
+   eligibility:async()=>eligSnap,
+   upsertHook:async v=>{upsertedHooks.push(v)},
+   completeEvent:async(c,r)=>{completedEvents.push({eventId:c.eventId,reason:r});return true},
+   nextDueMessageForUpdate:async()=>({
+    id:'msg-1',
+    salonId:'salon-1',
+    status:'PENDENTE',
+    enviadoEm:null,
+    clienteId:'cli-1',
+    createdAt:now,
+    agendamentoId:'ag-1',
+    campanhaId:null,
+    tipo:'CONFIRMACAO',
+    canal:'WEBHOOK',
+    telefoneDestino:'5511988887777',
+    conteudo:'Confirmado',
+    waMeUrl:'https://wa.me/5511988887777',
+    leaseOwner:null,
+    leaseUntil:null,
+    nextAttemptAt:now,
+    attempts:0,
+    resultadoIncerto:false,
+    motivoStatus:null,
+    erroDetalhe:null,
+    chaveIdempotencia:'hook:comunicacao-v1:ev-1',
+   }),
+   lockCustomer:async()=>{},
+   promotionInFlight:async()=>false,
+   blockMessage:async(id,reason)=>{blockedMessages.push({id,reason})},
+   useWhatsAppLink:async()=>{},
+   acquireMessage:async()=>({} as any),
+   finishMessage:async()=>true,
+   salon:async()=>eligSnap.salon,
+   customers:async()=>[eligSnap.customer],
+   createCampaign:async()=>({id:'camp-1'}),
+   createMessage:async v=>{createdMessages.push(v);return {id:'msg-created-1',...v,salonId:'salon-1',createdAt:now,enviadoEm:null,leaseOwner:null,leaseUntil:null,attempts:0,resultadoIncerto:false,erroDetalhe:null}},
+   reminderCandidates:async()=>[{id:'ag-1',clienteId:'cli-1',profissionalId:'prof-1',dataHora:new Date('2026-10-20T10:00:00Z'),createdAt:now,latestSourceEventId:'ev-src-1'}],
+   hasReminderOccurrence:async()=>false,
+  }
+
+  const planned=await planHookOnTx(fakeTx,'salon-1',{eventId:'ev-1',aggregateId:'ag-1',eventType:'agendamento.criado',payload:{dataHoraIso:'2026-10-20T14:00:00.000Z'},occurredAt:now,leaseOwner:'w-1'},now,{build:async()=>'https://app.test/reagendar'})
+  expect(planned).toEqual({skipped:false,reason:null})
+  expect(upsertedHooks[0].conteudo).toContain('https://app.test/reagendar')
+  expect(completedEvents).toEqual([{eventId:'ev-1',reason:null}])
+
+  // Claim revalidates stale source event and blocks with EVENTO_SUPERADO
+  const claimed=await claimMessageOnTx(fakeTx,'w-1',now)
+  expect(claimed).toEqual({skip:true})
+  expect(blockedMessages).toEqual([{id:'msg-1',reason:'EVENTO_SUPERADO'}])
+
+  const completion=buildMessageCompletion({id:'msg-1',attempts:2} as any,{ok:false,error:'HTTP_500'},now)
+  expect(completion.nextAttemptAt?.getTime()).toBe(now.getTime()+120000)
+
+  const factory={
+   forSalon:()=>({
+    execute:async<R>(_cmd:DurableCommand,codec:ReceiptCodec<R>,cb:OperationCallbacks<ComunicacaoTx,R>)=>{
+     await cb.authorize(fakeTx)
+     const out=await cb.mutate(fakeTx)
+     return codec.decode(codec.encode(out.result))
+    },
+    run:async<R>(work:(tx:ComunicacaoTx)=>Promise<R>)=>work(fakeTx),
+   }),
+  }
+  const ctx={salonId:'salon-1',userId:'u-1',role:'gestor' as const,profissionalId:null}
+  const prep=await prepareCommunicationWithRunner(factory,ctx,{tipo:'PROMOCAO',nome:'Promo Outubro',conteudo:'Desconto',clienteIds:['cli-1']},'op-prep-1',now)
+  expect(prep.campanhaId).toBe('camp-1')
+  expect(prep.links).toHaveLength(1)
+
+  const rem=await emitRemindersWithRunner(factory,ctx,'op-rem-1',now)
+  expect(rem.emitidos).toBe(1)
  })
 })

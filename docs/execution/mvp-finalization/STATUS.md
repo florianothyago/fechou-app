@@ -1,12 +1,12 @@
 # Onde estamos — retomada de 2026-10-27
 
-## Rodada atual — marco 5 (stream contínuo) validado localmente e publicado
+## Rodada atual — marco 6 (stream contínuo) validado localmente e publicado
 
-Main anterior: `062a9e5`, lote 4. Trabalho do marco 5 na branch `codex/mvp-stream-20261027` (8 pacotes commitados atomicamente): resumo público de reserva `AG-A` (`48cbd87`), extrato paginado e elegibilidade de estorno `FIN-E` (`e6c36c4`), normalização/auditoria de e-mail, rate limit pseudonimizado e token de recuperação `CID-C` (`ddea53e`), validação de identidade ativa na agenda `AG-B` (`df6ba45`), revalidação de mensagem superada no envio `CRM-A` (`1135a12`), e extração completa de `ARC-03` (`ARC-03.L` clientes `6afad77`, `ARC-03.I` identidade `1ee9d41`, `ARC-03.C` catálogo `4fc6721`).
+Main anterior: `876922c`, marco 5. Trabalho do marco 6 na branch `codex/mvp-stream-batch6-20261027` (9 pacotes commitados atomicamente): extração transacional financeira `ARC-01` (`df2d186`), extração transacional da agenda `ARC-02` (`7534f02`), extração transacional de comunicação `ARC-04` (`af48360`), sentinelas arquiteturais e matriz dos 6 módulos `ARC-05` (`99855b1` + `1473c9f`), extração inicial de conta/onboarding/catálogo `UI-01.A` (`18ba241`), reserva pública `UI-02.A` (`4d67cb9`), portal profissional `UI-04.A` (`ba55ee4`), clientes/CRM `UI-07.A` (`2f2f6c1`), e observabilidade/backlog/runbook do worker de comunicação `OPS-A` (`9867677`).
 
-**Validado nesta entrega:** 558 PASS/0 SKIP em 70 arquivos, incluindo 79 PostgreSQL; arquitetura 19 PASS, TypeScript, lint, `check:plan` e **7 Playwright E2E PASS**. Conferir Git/Actions do SHA publicado na `main` para o resultado remoto do CI.
+**Validado nesta entrega:** 581 PASS/0 SKIP em 74 arquivos, incluindo 79 PostgreSQL; arquitetura 21 PASS (`ARCH-001..007`), TypeScript, lint, `worker:communication:check` e `check:plan` PASS. Conferir Git/Actions do SHA publicado na `main` para o resultado remoto do CI.
 
-A fila registra 61 pacotes, **23 com validação local**, e aponta o próximo lote independente (`ARC-01`, `ARC-02`, `ARC-04`). Não inferir percentual de produto ou piloto pronto desses números.
+A fila registra 61 pacotes, **32 com validação local** (100% de `ARC-00..05` e 100% das extrações iniciais `UI-01.A..UI-07.A` concluídos), e aponta o próximo lote independente (`DEP-A`, `ENV-A`, `QA-A`). Não inferir percentual de produto ou piloto pronto desses números.
 
 ## Já integrado e publicado antes deste plano
 
@@ -20,27 +20,27 @@ Foram escritas **23 specs** e uma fila de **61 tarefas/pacotes**. Cada pacote po
 
 | Spec/frente | Estado de implementação desta rodada | Falta |
 | --- | --- | --- |
-| ARC-00 contrato transacional | **A/B/C implementadas e validadas em PostgreSQL** | Adoção nos módulos consumidores (`ARC-01..04`) |
-| ARC-01 financeiro | Especificada, não iniciada | Tirar orquestração dos adapters preservando centavos/replay/atomicidade |
-| ARC-02 agenda | Especificada, não iniciada | Casos de uso/ports de dados, disponibilidade/estado e replay público |
+| ARC-00 contrato transacional | **A/B/C implementadas e validadas em PostgreSQL** | Concluída nos 6 módulos (`ARC-01..05`) |
+| ARC-01 financeiro | **Implementada e validada em PostgreSQL (`df2d186`)** | Consumo de movimentos em `API-I` / `UI-06.FINAL` |
+| ARC-02 agenda | **Implementada e validada em PostgreSQL (`7534f02`)** | Consumo do resumo público em `API-I` / `UI-02.FINAL` |
 | ARC-03 identidade/catálogo/clientes | **L/I/C implementadas e validadas em PostgreSQL** | Consumo nos endpoints finais (`API-I`) |
-| ARC-04 comunicação | Especificada, não iniciada | Planejamento/elegibilidade na aplicação, locks/fencing na infra |
-| ARC-05 integração arquitetural | Especificada, não iniciada | Sentinelas adicionais, legado e revisão por módulo |
+| ARC-04 comunicação | **Implementada e validada em PostgreSQL (`af48360`)** | Paginação/lotes em `OPS-B` |
+| ARC-05 integração arquitetural | **Implementada e validada (`99855b1`, `ARCH-007` 21 PASS)** | Manter catraca verde nas integrações `API-I`/`UI-I` |
 | CORE-01 identidade/prontidão | **CID-A/B/C implementadas e validadas** | CID-D: checklist coerente após fuso; recuperação com canal real após D-03 |
 | CORE-02 tempo/caixa | **TMP-A implementada e validada** | Fonte/fuso/legado após D-01, integração por módulo; caixa expandido após D-02 |
 | CORE-03 financeiro/leituras | **FIN-A/B/C/E implementadas e validadas** | FIN-D: corte coerente após D-01; wiring da rota `/api/financeiro/movimentos` em `API-I` |
 | CORE-04 agenda/CRM | **AG-A, AG-B e CRM-A implementadas e validadas** | Wiring das rotas em `API-I` |
 | UI-00.A intenção de comando | **Implementada; integrada no repasse, fechamento e logout** | Adoção nos demais comandos; não conclui IMP-02 inteiro |
 | UI-00 fundação restante | **A/B/C implementadas; sessão/logout/repasse/fechamento integrados** | Adoção nas demais jornadas e suas provas E2E/SQL |
-| UI-01 conta/onboarding/catálogo | Especificada, não iniciada | Extrair responsabilidades e corrigir retomada/prontidão |
-| UI-02 reserva/gestão pública | Especificada, não iniciada | Confirmação com grant, resumo e gestão recuperável |
+| UI-01 conta/onboarding/catálogo | **Parcial: UI-01.A extraída e validada (`18ba241`)** | `UI-01.FINAL` e integração nos roots (`UI-I`) |
+| UI-02 reserva/gestão pública | **Parcial: UI-02.A extraída e validada (`4d67cb9`)** | `UI-02.FINAL` (comandos e gestão recuperável) e integração (`UI-I`) |
 | UI-03 agenda gestora/dashboard | **Parcial: UI-03.A extraída e validada** | Comandos/operações e integração no wrapper (`UI-03.FINAL` / `UI-I`) |
-| UI-04 portal profissional | Especificada, não iniciada | Composição e autonomia própria com feedback correto |
+| UI-04 portal profissional | **Parcial: UI-04.A extraída e validada (`ba55ee4`)** | `UI-04.FINAL` (ações do portal) e integração (`UI-I`) |
 | UI-05 fechamento comum | **Parcial: UI-05.A/B/C implementadas e integradas** | UI-05.D: matriz financeira E2E-07 completa |
 | UI-06 financeiro/caixa/repasses | **Parcial: client, leituras e repasse recuperável integrados** | Extração restante da view, despesas/estornos/caixa e demais aceites |
-| UI-07 CRM/contato | Especificada, não iniciada | Elegibilidade, preview, estados e comunicação rastreável |
-| OPS-01 dependências/CI | **CI ampliado nesta rodada** | Remediação de dependências continua pendente; CI não conclui toda OPS-01 |
-| OPS-02 evidência/operação | Especificada, não iniciada | E2E-01..12, acessibilidade além do login, logs, lotes/paginação/medição |
+| UI-07 CRM/contato | **Parcial: UI-07.A extraída e validada (`2f2f6c1`)** | `UI-07.FINAL` (retenção/comunicação rastreável) e integração (`UI-I`) |
+| OPS-01 dependências/CI | **CI ampliado nesta rodada** | `DEP-A`/`DEP-B`/`CI-A`: inventário e remediação de dependências |
+| OPS-02 evidência/operação | **Parcial: OPS-A implementada e validada (`9867677`)** | `QA-A`/`QA-B` (E2E-01..12) e `OPS-B`/`OPS-C` (lotes/paginação/medição) |
 | OPS-03 implantação no salão | Especificada, não iniciada | Ambiente/dados/restore/rollback/treinamento e operação real |
 | OPS-04 primeiro cliente/receita | Especificada, não iniciada | Salão/termos/preço/aceite e recebimento conciliado |
 
