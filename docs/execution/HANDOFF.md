@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#025` — `2026-10-27` — Marco 5 concluído (`AG-A`, `FIN-E`, `CID-C`, `AG-B`, `CRM-A`, `ARC-03.L/I/C`)
+
+- Branch `codex/mvp-stream-20261027`, base `062a9e5` (merge do lote 4). Oito pacotes commitados em modo econômico (cerimônia por marco): `AG-A` (`48cbd87`), `FIN-E` (`e6c36c4`), `CID-C` (`ddea53e`), `AG-B` (`df6ba45`), `CRM-A` (`1135a12`), `ARC-03.L` (`6afad77`), `ARC-03.I` (`1ee9d41`), `ARC-03.C` (`4fc6721`).
+- Gates locais do marco: **558 PASS/0 SKIP** (79 PG, 70 arquivos), arquitetura 19 PASS, TypeScript, lint e `check:plan` PASS contra o banco descartável `127.0.0.1:55435/fechou_e2e`.
+- Entregas: `CORE-04` (`AG-A`, `AG-B`, `CRM-A` com correção de `H-02` `EVENTO_SUPERADO`), `FIN-E` (movimentos paginados e `canReverse`), `CID-C` (normalização/colisão de e-mail, rate limit pseudonimizado e token single-use) e `ARC-03` completo (`clientes`, `identidade`, `catalogo` com `IUnitOfWork` na aplicação e validação `CID-B`).
+- Próximo passo: iniciar branch do marco 6 com `ARC-01`, `ARC-02`, `ARC-04` e frentes de UI (`UI-01.A`, `UI-02.A`, `UI-04.A`, `UI-07.A`).
+
 ### Handoff `#024` — `2026-10-27` — Lote 4 concluído (`ARC-00.B/C`, `FIN-B`, `UI-03.A`, `POST /api/atendimentos/previa`, `UI-05.C`)
 
 - Branch `codex/mvp-batch4-20261027`, base `e4ca567` (merge do lote 3). Commits: `ARC-00.B` (`3467856`), `FIN-B` (`18d942e`), `UI-03.A` (`595a534`) + integração de `ARC-00.C`, rota `POST /api/atendimentos/previa` e `UI-05.C` em `src/features/closing/`.

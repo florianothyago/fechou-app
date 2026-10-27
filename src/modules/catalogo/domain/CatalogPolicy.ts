@@ -48,3 +48,182 @@ export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 
  if (resource === 'reguas' && !['servico', 'adicional'].includes(String(input.tipo)))
   throw new ValidationError('tipo invalido (servico ou adicional)')
 }
+
+export function prepareProfessionalWrite(input: {
+ nome?: string
+ tipoVinculo?: string
+ aluguelMensal?: number
+}): {
+ nome: string
+ tipoVinculo: 'comissionada' | 'sublocada'
+ geraFinanceiro: boolean
+ aluguelMensal: number
+} {
+ const tipoVinculo = input.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada'
+ return {
+  nome: String(input.nome ?? ''),
+  tipoVinculo,
+  geraFinanceiro: tipoVinculo === 'comissionada',
+  aluguelMensal: Number(input.aluguelMensal) || 0,
+ }
+}
+
+export function prepareProfessionalUpdate(input: {
+ nome?: string
+ tipoVinculo?: string
+ aluguelMensal?: number
+}): Partial<{
+ nome: string
+ tipoVinculo: 'comissionada' | 'sublocada'
+ geraFinanceiro: boolean
+ aluguelMensal: number
+}> {
+ const data: Partial<{
+  nome: string
+  tipoVinculo: 'comissionada' | 'sublocada'
+  geraFinanceiro: boolean
+  aluguelMensal: number
+ }> = {}
+ if (input.nome !== undefined) data.nome = input.nome
+ if (input.tipoVinculo !== undefined) {
+  const tipoVinculo = input.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada'
+  data.tipoVinculo = tipoVinculo
+  data.geraFinanceiro = tipoVinculo === 'comissionada'
+ }
+ if (input.aluguelMensal !== undefined) data.aluguelMensal = input.aluguelMensal
+ return data
+}
+
+export function prepareServiceWrite(input: {
+ nome?: string
+ precoBase?: number
+ duracaoMinutos?: number
+}): {
+ nome: string
+ precoBase: number
+ duracaoMinutos: number
+} {
+ return {
+  nome: String(input.nome ?? ''),
+  precoBase: Number(input.precoBase),
+  duracaoMinutos: Number(input.duracaoMinutos),
+ }
+}
+
+export function prepareServiceUpdate(input: {
+ nome?: string
+ precoBase?: number
+ duracaoMinutos?: number
+}): Partial<{
+ nome: string
+ precoBase: number
+ duracaoMinutos: number
+}> {
+ const data: Partial<{ nome: string; precoBase: number; duracaoMinutos: number }> = {}
+ if (input.nome !== undefined) data.nome = input.nome
+ if (input.precoBase !== undefined) data.precoBase = Number(input.precoBase)
+ if (input.duracaoMinutos !== undefined) data.duracaoMinutos = Number(input.duracaoMinutos)
+ return data
+}
+
+export function prepareExtraWrite(input: {
+ nome?: string
+ preco?: number
+ duracaoMinutos?: number
+ modoComissao?: string
+ valorFixo?: number
+}): {
+ nome: string
+ preco: number
+ duracaoMinutos: number
+ modoComissao: 'herda' | 'proprio' | 'fixo'
+ valorFixo: number
+} {
+ const modo =
+  input.modoComissao === 'proprio' || input.modoComissao === 'fixo'
+   ? input.modoComissao
+   : 'herda'
+ return {
+  nome: String(input.nome ?? ''),
+  preco: Number(input.preco),
+  duracaoMinutos: Number(input.duracaoMinutos) || 0,
+  modoComissao: modo,
+  valorFixo: Number(input.valorFixo) || 0,
+ }
+}
+
+export function prepareExtraUpdate(input: {
+ nome?: string
+ preco?: number
+ duracaoMinutos?: number
+ modoComissao?: string
+ valorFixo?: number
+}): Partial<{
+ nome: string
+ preco: number
+ duracaoMinutos: number
+ modoComissao: 'herda' | 'proprio' | 'fixo'
+ valorFixo: number
+}> {
+ const data: Partial<{
+  nome: string
+  preco: number
+  duracaoMinutos: number
+  modoComissao: 'herda' | 'proprio' | 'fixo'
+  valorFixo: number
+ }> = {}
+ if (input.nome !== undefined) data.nome = input.nome
+ if (input.preco !== undefined) data.preco = Number(input.preco)
+ if (input.duracaoMinutos !== undefined) data.duracaoMinutos = Number(input.duracaoMinutos)
+ if (input.modoComissao !== undefined) {
+  data.modoComissao =
+   input.modoComissao === 'proprio' || input.modoComissao === 'fixo'
+    ? input.modoComissao
+    : 'herda'
+ }
+ if (input.valorFixo !== undefined) data.valorFixo = Number(input.valorFixo)
+ return data
+}
+
+export function prepareRuleWrite(input: {
+ nome?: string
+ percentualA?: number
+ percentualB?: number
+ percentualC?: number
+}): {
+ nome: string
+ percentualA: number
+ percentualB: number
+ percentualC: number
+} {
+ return {
+  nome: String(input.nome ?? ''),
+  percentualA: Number(input.percentualA),
+  percentualB: Number(input.percentualB),
+  percentualC: Number(input.percentualC),
+ }
+}
+
+export function prepareRuleUpdate(input: {
+ nome?: string
+ percentualA?: number
+ percentualB?: number
+ percentualC?: number
+}): Partial<{
+ nome: string
+ percentualA: number
+ percentualB: number
+ percentualC: number
+}> {
+ const data: Partial<{
+  nome: string
+  percentualA: number
+  percentualB: number
+  percentualC: number
+ }> = {}
+ if (input.nome !== undefined) data.nome = input.nome
+ if (input.percentualA !== undefined) data.percentualA = Number(input.percentualA)
+ if (input.percentualB !== undefined) data.percentualB = Number(input.percentualB)
+ if (input.percentualC !== undefined) data.percentualC = Number(input.percentualC)
+ return data
+}

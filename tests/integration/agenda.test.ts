@@ -10,7 +10,8 @@ import {PUT as publicReschedule} from '@/app/api/agenda/reagendar-publico/route'
 import {POST as create} from '@/app/api/agenda/route'
 import {PUT as cancel} from '@/app/api/agenda/cancelar/route'
 import {GET as availability} from '@/app/api/agenda/disponibilidade/route'
-import {financialFixture,cleanupSalon} from '../helpers/postgres-fixtures'
+import {ForbiddenError} from '@/shared/errors/domain-errors'
+import {financialFixture,professionalActorFixture,cleanupSalon} from '../helpers/postgres-fixtures'
 const salons:string[]=[]
 async function fixture(){const f=await financialFixture();salons.push(f.salon.id);await db.agendamento.update({where:{id:f.agendamento.id},data:{dataHora:new Date('2026-10-20T10:00:00Z')}});return f}
 function req(path:string,body:any,ctx?:{salonId:string;userId:string;role:string;profissionalId?:string|null},headers:Record<string,string>={}){
@@ -45,7 +46,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1)
  })
  it('EC-WP3-04/E-08P: own professional forced on block; colleague cancel and no-show denied',async()=>{
-  const f=await fixture(),ctx={...f.ctx,role:'profissional' as const,profissionalId:f.parceiro.id},actor=agendaActor(ctx)
+  const f=await fixture(),{ctx}=await professionalActorFixture(f.salon.id,f.parceiro.id),actor=agendaActor(ctx)
   const block=await agenda.block(actor,{profissionalId:f.profissional.id,data:'2026-10-20',horaInicio:'14:00'},randomUUID()) as any
   expect(block.bloqueio.profissionalId).toBe(f.parceiro.id)
   const denied=await cancel(req('agenda/cancelar',{agendamentoId:f.agendamento.id},ctx))
@@ -122,5 +123,30 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   const response=await availability(new Request(`http://localhost/api/agenda/disponibilidade?slug=${f.salon.slug}&profissionalId=${f.profissional.id}&data=2026-10-20&duracaoServico=60`))
   expect(response.status).toBe(200);expect((await response.json()).slots).not.toContain('10:00')
   expect(await list(f.ctx,new URLSearchParams({mes:'2026-12'}))).toHaveProperty('datas')
+ })
+ it('AG-B / CID-B: deactivated professional or removed user cannot execute or replay agenda mutations in transaction',async()=>{
+  const f=await fixture()
+  const profActorFixture=await professionalActorFixture(f.salon.id,f.profissional.id)
+  const profActor=agendaActor(profActorFixture.ctx)
+  const opKey=randomUUID()
+  const blockInput={profissionalId:f.profissional.id,data:'2026-10-20',horaInicio:'15:00',duracaoMinutos:60}
+  const first=await agenda.block(profActor,blockInput,opKey)
+  expect(first.ok).toBe(true)
+
+  // Deactivate professional in DB while session claims remain unchanged
+  await db.profissional.update({where:{id:f.profissional.id},data:{ativo:false}})
+
+  // Replay of committed operation must be denied inside transaction
+  await expect(agenda.block(profActor,blockInput,opKey)).rejects.toThrow(ForbiddenError)
+  // New mutation by deactivated professional must be denied without writing
+  await expect(agenda.change(profActor,'cancelar',{agendamentoId:f.agendamento.id},randomUUID())).rejects.toThrow(ForbiddenError)
+
+  // Removed manager cannot replay or create
+  const mgrCreateKey=randomUUID()
+  const mgrInput={profissionalId:f.parceiro.id,servicoId:f.servico.id,clienteId:f.cliente.id,dataHora:'2026-10-20T16:00'}
+  const created=await agenda.create(agendaActor(f.ctx),mgrInput,mgrCreateKey)
+  expect(created.id).toBeTruthy()
+  await db.usuario.delete({where:{id:f.manager.id}})
+  await expect(agenda.create(agendaActor(f.ctx),mgrInput,mgrCreateKey)).rejects.toThrow(ForbiddenError)
  })
 })

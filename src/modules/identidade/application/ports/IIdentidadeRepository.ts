@@ -2,10 +2,29 @@ export interface IdentityInput { nome?: string; email?: string; senha?: string; 
 export interface SalonConfigInput { nome?: string; slug?: string; horaAbertura?: number; horaFechamento?: number; cicloRetornoPadraoDias?: number; cooldownPromoDias?: number; reativacaoAuto?: boolean; webhookUrl?: string | null; webhookSecret?: string | null }
 export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional'; profissionalId: string | null }
 export interface InviteClaims { salonId: string; profissionalId: string; email: string }
+import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork';
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
-import type { AcceptResult,ConfigResult,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,UserByEmailResult } from './IdentidadeResults';
-import type { ActiveIdentitySnapshot } from '../../domain/IdentityPolicy'
+import type { AcceptResult,ConfigResult,IdentityProfessional,IdentityUser,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,SalonSummary,UserByEmailResult } from './IdentidadeResults';
+import type { ActiveIdentitySnapshot, IdentitySalonSnapshot, NormalizedSalonChanges } from '../../domain/IdentityPolicy'
+export type { IdentitySalonSnapshot, NormalizedSalonChanges }
+export interface RegistrationTx {
+ emailTaken(email: string): Promise<boolean>
+ slugTaken(slug: string): Promise<boolean>
+ insertSalon(nome: string, slug: string): Promise<SalonSummary>
+ insertManager(salonId: string, input: { nome: string; email: string; senhaHash: string }): Promise<IdentityUser>
+}
+export interface IdentityTx {
+ activeProfessional(id: string): Promise<IdentityProfessional | null>
+ emailTaken(email: string): Promise<boolean>
+ professionalHasUser(id: string): Promise<boolean>
+ insertProfessionalUser(input: { profissionalId: string; nome: string; email: string; senhaHash: string }): Promise<IdentityUser>
+ salon(): Promise<IdentitySalonSnapshot | null>
+ slugTakenByOtherSalon(slug: string): Promise<boolean>
+ updateSalon(value: NormalizedSalonChanges): Promise<ConfigResult>
+}
 export interface IIdentidadeRepository {
+ registrationUnitOfWork(): IUnitOfWork<RegistrationTx>
+ identityUnitOfWork(ctx: TenantRequestContext): IUnitOfWork<IdentityTx>
  salon(salonId:string):Promise<SalonResult>
  userByEmail(email:string):Promise<UserByEmailResult>
  register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}):Promise<RegisterResult>
@@ -19,4 +38,31 @@ export interface IIdentidadeRepository {
 export interface IIdentityCrypto {
  hash(password:string):Promise<string>;verify(password:string,hash:string):Promise<boolean>
  signSession(payload:SessionClaims):Promise<string>;signInvite(payload:InviteClaims):Promise<string>;verifyInvite(token:string):Promise<InviteClaims | null>
+}
+export interface RateLimitConsumeInput {
+ scope: string
+ key: string
+ maxAttempts: number
+ windowMs: number
+}
+export interface RateLimitDecision {
+ allowed: boolean
+ remaining: number
+ retryAfterSeconds: number
+}
+export interface IIdentityRateLimiter {
+ consume(input: RateLimitConsumeInput): Promise<RateLimitDecision>
+ reset(scope: string, key: string): Promise<void>
+}
+export interface RecoveryTokenRecord {
+ id: string
+ userId: string
+ salonId: string
+ tokenHash: string
+ expiresAt: Date
+ usedAt: Date | null
+}
+export interface IPasswordRecoveryStore {
+ save(record: RecoveryTokenRecord): Promise<void>
+ consumeByHash(tokenHash: string, now: Date): Promise<RecoveryTokenRecord | null>
 }

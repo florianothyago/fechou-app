@@ -104,3 +104,99 @@ export function validateExpectedPreviewVersion(value: unknown): string | undefin
   }
   return value
 }
+
+export interface MovementsCursor {
+  createdAtIso: string
+  id: string
+}
+
+export interface NormalizedMovementsQuery {
+  limit: number
+  cursor: MovementsCursor | null
+  from: Date | null
+  to: Date | null
+}
+
+export function encodeMovementsCursor(cursor: MovementsCursor): string {
+  return Buffer.from(JSON.stringify({ v: 1, createdAtIso: cursor.createdAtIso, id: cursor.id }), 'utf8').toString('base64url')
+}
+
+export function decodeMovementsCursor(raw: string): MovementsCursor {
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as Record<string, unknown>
+    if (
+      parsed.v !== 1 ||
+      typeof parsed.createdAtIso !== 'string' ||
+      typeof parsed.id !== 'string' ||
+      !parsed.id.trim() ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(parsed.createdAtIso)
+    ) {
+      throw new Error('invalid')
+    }
+    const date = new Date(parsed.createdAtIso)
+    if (!Number.isFinite(date.getTime()) || date.toISOString() !== parsed.createdAtIso) {
+      throw new Error('invalid')
+    }
+    return { createdAtIso: parsed.createdAtIso, id: parsed.id }
+  } catch {
+    throw new ValidationError('Cursor de paginação inválido')
+  }
+}
+
+export function parseMovementsQuery(input: {
+  cursor?: string
+  limit?: string
+  from?: string
+  to?: string
+}): NormalizedMovementsQuery {
+  let limit = 50
+  if (input.limit !== undefined && input.limit !== '') {
+    if (!/^\d+$/.test(input.limit)) throw new ValidationError('limit deve ser inteiro entre 1 e 100')
+    limit = Number(input.limit)
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new ValidationError('limit deve ser inteiro entre 1 e 100')
+    }
+  }
+
+  const cursor = input.cursor !== undefined && input.cursor !== '' ? decodeMovementsCursor(input.cursor) : null
+
+  const parseIso = (value: string | undefined, label: string): Date | null => {
+    if (value === undefined || value === '') return null
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(value)) {
+      throw new ValidationError(`${label} inválido`)
+    }
+    const d = new Date(value)
+    if (!Number.isFinite(d.getTime())) throw new ValidationError(`${label} inválido`)
+    return d
+  }
+
+  const from = parseIso(input.from, 'from')
+  const to = parseIso(input.to, 'to')
+  if (from && to && from.getTime() > to.getTime()) {
+    throw new ValidationError('Intervalo de datas inválido')
+  }
+
+  return { limit, cursor, from, to }
+}
+
+export function canReverseMovement(entry: {
+  tipoMovimento: string
+  valor: number
+  profissionalId: string | null
+  estornoDeId: string | null
+  hasReversal: boolean
+  currentProfessionalBalance: number | null
+}): boolean {
+  if (entry.estornoDeId !== null || entry.tipoMovimento === 'estorno' || entry.hasReversal) {
+    return false
+  }
+  if (entry.profissionalId !== null) {
+    const delta = entry.tipoMovimento === 'pagamento_profissional' ? -entry.valor : entry.valor
+    const balance = entry.currentProfessionalBalance
+    if (balance === null) return false
+    if (delta < 0 && roundMoney(balance) < roundMoney(-delta)) {
+      return false
+    }
+  }
+  return true
+}

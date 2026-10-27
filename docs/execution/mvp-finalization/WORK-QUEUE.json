@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "date": "2026-10-27",
   "baseline": "ee09ad4",
-  "handoffRef": "codex/mvp-batch4-20261027",
+  "handoffRef": "codex/mvp-stream-20261027",
   "environmentApproved": false,
   "maxParallelImplementers": 3,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
@@ -122,7 +122,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "identidade",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "ddea53e; normalização trim/lowercase + auditoria de colisões + InMemoryIdentityRateLimiter com chaves pseudonimizadas e Retry-After + store de token de recuperação hash/uso único; tests/identity-abuse.test.ts (4 PASS)."
     },
     {
       "id": "TMP-A",
@@ -228,7 +229,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "financeiro",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "e6c36c4; movimentos paginados estáveis por (createdAt DESC, id DESC) + cálculo de canReverse; tests/financial-movements.test.ts (4 PASS)."
     },
     {
       "id": "FIN-D",
@@ -261,7 +263,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "agenda",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "48cbd87; publicBookingById e publicBookingSummary por grant e escopo id+salonId+publicActorId; tests/booking-summary.test.ts (5 PASS) + AgendaReadQueries.test.ts (2 PASS)."
     },
     {
       "id": "AG-B",
@@ -279,7 +282,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "agenda",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "df6ba45; revalidação de identidade ativa CID-B dentro da transação em create/change/block/unblock + replay; tests/integration/agenda.test.ts (16 PASS em PostgreSQL)."
     },
     {
       "id": "AG-TIME",
@@ -314,7 +318,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "comunicacao",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "1135a12; H-02 reproduzida e fechada em claimMessage revalidando agendamento, cliente e evento de origem antes do envio; tests/integration/comunicacao.test.ts (12 PASS em PostgreSQL)."
     },
     {
       "id": "CRM-B",
@@ -443,7 +448,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "identidade",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "1ee9d41; RegistrationTx, IdentityTx e normalizeSalonChanges puros na aplicação/domínio; tests/integration/identity-application.test.ts (5 PASS em PostgreSQL)."
     },
     {
       "id": "CID-D",
@@ -479,7 +485,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "catalogo",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "4fc6721; CatalogoTx UoW + helpers de escrita tipados + revalidação de identidade ativa CID-B; tests/integration/catalog-application.test.ts (4 PASS em PostgreSQL)."
     },
     {
       "id": "ARC-03.L",
@@ -497,7 +504,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "clientes",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "6afad77; ClienteTx UoW + ICustomerHistoryRead + buildCustomerHistoryResult na aplicação + revalidação CID-B; tests/integration/clientes.test.ts (4 PASS em PostgreSQL)."
     },
     {
       "id": "ARC-04",
@@ -1207,29 +1215,48 @@
         "FIN-B",
         "UI-03.A"
       ],
-      "branch": "codex/mvp-batch4-20261027"
+      "branch": "codex/mvp-batch4-20261027",
+      "merge": "062a9e5"
+    },
+    {
+      "id": "batch-5",
+      "tasks": [
+        "AG-A",
+        "FIN-E",
+        "CID-C",
+        "AG-B",
+        "CRM-A",
+        "ARC-03.L",
+        "ARC-03.I",
+        "ARC-03.C"
+      ],
+      "branch": "codex/mvp-stream-20261027"
     }
   ],
   "nextBatch": [
-    "CID-C",
-    "FIN-E",
-    "AG-A"
+    "ARC-01",
+    "ARC-02",
+    "ARC-04"
   ],
   "currentBatch": {
-    "id": "batch-4",
-    "branch": "codex/mvp-batch4-20261027",
+    "id": "batch-5",
+    "branch": "codex/mvp-stream-20261027",
     "status": "verified_local",
     "parallel": [
-      "ARC-00.B",
-      "FIN-B",
-      "UI-03.A"
+      "AG-A",
+      "FIN-E",
+      "CID-C",
+      "CRM-A",
+      "ARC-03.L",
+      "ARC-03.C"
     ],
     "sequential": [
-      "ARC-00.C"
+      "AG-B",
+      "ARC-03.I"
     ],
     "validation": {
-      "vitestPassed": 534,
-      "postgresPassed": 67,
+      "vitestPassed": 558,
+      "postgresPassed": 79,
       "architecturePassed": 19,
       "browserPassed": 7
     }

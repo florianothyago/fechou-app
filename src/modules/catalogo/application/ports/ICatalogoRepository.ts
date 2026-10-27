@@ -1,6 +1,8 @@
+import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import type { AdicionalDTO,AdicionalInput,CatalogoId,CatalogoSuccess,DesvincularUpsellInput,ProfissionalDTO,ProfissionalInput,ReguaDTO,ReguaInput,ReguasDTO,RemoverReguaInput,ServicoDTO,ServicoInput,ServicosProfissionalDTO,UpsellInput } from './CatalogoContracts'
+import type { AdicionalDTO,AdicionalInput,CatalogoId,CatalogoSuccess,CatalogoTx,DesvincularUpsellInput,ProfissionalDTO,ProfissionalInput,ReguaDTO,ReguaInput,ReguasDTO,RemoverReguaInput,ServicoDTO,ServicoInput,ServicosProfissionalDTO,UpsellInput } from './CatalogoContracts'
 export interface ICatalogoRepository {
+  unitOfWork?(ctx: TenantRequestContext): IUnitOfWork<CatalogoTx>
   listarProfissionais(ctx: TenantRequestContext): Promise<ProfissionalDTO[]>
   criarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO>
   atualizarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO>

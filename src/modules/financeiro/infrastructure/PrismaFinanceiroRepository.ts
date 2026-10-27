@@ -6,10 +6,11 @@ import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/sh
 import { executeOperation } from '@/shared/events/transactional-outbox'
 import { Prisma,type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import type { CloseInput,ClosePreview,ClosePreviewInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
+import type { FinancialMovementsResult } from '../application/ports/FinanceiroResults'
+import type { CloseInput,ClosePreview,ClosePreviewInput,FinancialContext,FinancialMovementsQuery,FinancialQuery,IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
 import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngine'
 import type { ItemComanda } from '../domain/comissao/types'
-import { applyTipAndAssistant,buildPreviewDigestInput,financialSnapshot,nonnegativeMoney,roundMoney,validateExpectedPreviewVersion,type PreviewDigestSnapshot } from '../domain/FinancialPolicy'
+import { applyTipAndAssistant,buildPreviewDigestInput,canReverseMovement,encodeMovementsCursor,financialSnapshot,nonnegativeMoney,parseMovementsQuery,roundMoney,validateExpectedPreviewVersion,type PreviewDigestSnapshot } from '../domain/FinancialPolicy'
 import { buildFinancialSeries, getFinancialHistoryWindow } from '../domain/historico/financial-series'
 import { assertActiveIdentity } from '@/modules/identidade'
 import type { ActiveIdentitySnapshot } from '@/modules/identidade'
@@ -517,5 +518,94 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     profissionaisAluguel: profAluguel.length,
   })
 
+  }
+
+  async movimentos(ctx: FinancialContext, query: FinancialMovementsQuery): Promise<FinancialMovementsResult> {
+    await this.assertCurrentActor(this.client, ctx)
+    const normalized = parseMovementsQuery(query)
+    const where: Prisma.LedgerWhereInput = {
+      salonId: ctx.salonId,
+      ...((normalized.from || normalized.to)
+        ? {
+            createdAt: {
+              ...(normalized.from ? { gte: normalized.from } : {}),
+              ...(normalized.to ? { lte: normalized.to } : {}),
+            },
+          }
+        : {}),
+      ...(normalized.cursor
+        ? {
+            OR: [
+              { createdAt: { lt: new Date(normalized.cursor.createdAtIso) } },
+              {
+                createdAt: new Date(normalized.cursor.createdAtIso),
+                id: { lt: normalized.cursor.id },
+              },
+            ],
+          }
+        : {}),
+    }
+
+    const rows = await this.client.ledger.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: normalized.limit + 1,
+      include: {
+        estorno: { select: { id: true } },
+      },
+    })
+
+    const hasMore = rows.length > normalized.limit
+    const pageRows = hasMore ? rows.slice(0, normalized.limit) : rows
+    const profIds = Array.from(
+      new Set(pageRows.map((row) => row.profissionalId).filter((id): id is string => Boolean(id))),
+    )
+    const balancesByProf = new Map<string, number>()
+
+    if (profIds.length > 0) {
+      const saldos = await this.client.saldoProfissional.findMany({
+        where: { salonId: ctx.salonId, profissionalId: { in: profIds } },
+        select: { profissionalId: true, saldoAPagar: true },
+      })
+      for (const s of saldos) {
+        balancesByProf.set(s.profissionalId, roundMoney(s.saldoAPagar))
+      }
+    }
+
+    const items = pageRows.map((row) => {
+      const reversed = Boolean(row.estorno)
+      const currentProfessionalBalance = row.profissionalId
+        ? (balancesByProf.get(row.profissionalId) ?? 0)
+        : null
+      const canReverse = canReverseMovement({
+        tipoMovimento: row.tipoMovimento,
+        valor: row.valor,
+        profissionalId: row.profissionalId ?? null,
+        estornoDeId: row.estornoDeId ?? null,
+        hasReversal: reversed,
+        currentProfessionalBalance,
+      })
+
+      return {
+        id: row.id,
+        kind: row.tipoMovimento,
+        amount: roundMoney(row.valor),
+        occurredAt: row.createdAt.toISOString(),
+        profissionalId: row.profissionalId ?? null,
+        agendamentoId: row.agendamentoId ?? null,
+        estornoDeId: row.estornoDeId ?? null,
+        reversed,
+        canReverse,
+        description: row.descricao,
+      }
+    })
+
+    const last = pageRows[pageRows.length - 1]
+    const nextCursor =
+      hasMore && last
+        ? encodeMovementsCursor({ createdAtIso: last.createdAt.toISOString(), id: last.id })
+        : null
+
+    return { unit: 'BRL', items, nextCursor }
   }
 }

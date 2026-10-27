@@ -10,6 +10,7 @@ function repository(): IAgendaReadRepository {
   professional: vi.fn().mockResolvedValue({ id: 'p', nome: 'Ana', tipoVinculo: 'comissionada' }),
   professionals: vi.fn().mockResolvedValue([{ id: 'p', nome: 'Ana', tipoVinculo: 'comissionada' }]),
   services: vi.fn().mockResolvedValue([]), appointments: vi.fn().mockResolvedValue([]), dates: vi.fn().mockResolvedValue([]),
+  publicBookingById: vi.fn().mockResolvedValue(null),
  }
 }
 describe('Agenda reads through application ports', () => {

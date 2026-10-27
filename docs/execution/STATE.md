@@ -10,7 +10,17 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — lote 4 concluído localmente e integrado, 2026-10-27
+## 0. Cursor atual — marco 5 concluído localmente e integrado, 2026-10-27
+
+**Branch:** `codex/mvp-stream-20261027`, base publicada `062a9e5` (lote 4), integrada à `main` e publicada em `origin/main`. **Próxima ação concreta:** despachar o lote 6 (`ARC-01`, `ARC-02`, `ARC-04` e extrações de UI `UI-01.A`, `UI-02.A`, `UI-04.A`, `UI-07.A`) em branch própria a partir da `main` atualizada.
+
+- **CORE-04 (`AG-A` `48cbd87`, `AG-B` `df6ba45`, `CRM-A` `1135a12`):** `publicBookingSummary` por grant público verificável (`tests/booking-summary.test.ts` 7 PASS), validação transacional de ator ativo na agenda (`tests/integration/agenda.test.ts` 35 PASS) e revalidação de mensagem superada no envio (`H-02`, `EVENTO_SUPERADO` em `tests/integration/comunicacao.test.ts` 12 PASS).
+- **CORE-03 (`FIN-E` `e6c36c4`) & CORE-01 (`CID-C` `ddea53e`):** extrato financeiro paginado por cursor e elegibilidade de estorno (`tests/financial-movements.test.ts` 4 PASS); normalização/auditoria de e-mail, rate limit pseudonimizado em memória com relógio injetado e preparação de token single-use de recuperação (`tests/identity-abuse.test.ts` 41 PASS).
+- **ARC-03 (`ARC-03.L` `6afad77`, `ARC-03.I` `1ee9d41`, `ARC-03.C` `4fc6721`):** extração transacional para aplicação nos módulos `clientes`, `identidade` e `catalogo` via `IUnitOfWork` e validação de sessão ativa (`CID-B`).
+- **Gates validados:** 558 testes PASS/0 SKIP em 70 arquivos, incluindo 79 PostgreSQL; arquitetura 19 PASS, TypeScript, lint e `check:plan` PASS.
+- Fila: 61 pacotes, **23 concluídos/verificados localmente** (`UI-00.A..C`, `CID-A..C`, `TMP-A`, `FIN-A..C`, `FIN-E`, `AG-A`, `AG-B`, `CRM-A`, `ARC-00.A..C`, `ARC-03.L`, `ARC-03.I`, `ARC-03.C`, `UI-03.A`, `UI-05.A`, `UI-06.A`).
+
+## 0. Cursor anterior — lote 4 concluído localmente e integrado, 2026-10-27
 
 **Branch:** `codex/mvp-batch4-20261027`, base publicada `e4ca567` (lote 3), integrada à `main` e publicada em `origin/main` (conferir SHA efetivo no Git e execução remota no GitHub Actions). **Próxima ação concreta:** despachar o lote 5 independente (`CID-C`, `FIN-E`, `AG-A`) ou concluir `UI-05.FINAL` (`UI-05.D`) em branch própria a partir da `main` atualizada.
 

@@ -1,11 +1,83 @@
 import { db } from '@/lib/db'
-import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
+import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
+import { ConflictError,ForbiddenError,NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
-import type { IIdentidadeRepository,SalonConfigInput } from '../application/ports/IIdentidadeRepository'
+import type { IdentityTx,IIdentidadeRepository,RegistrationTx,SalonConfigInput } from '../application/ports/IIdentidadeRepository'
 import type { IdentityRole } from '../application/ports/IdentidadeResults'
-import { validateHours,validateSlug } from '../domain/IdentityPolicy'
+import { normalizeEmail, normalizeSalonChanges } from '../domain/IdentityPolicy'
 export class PrismaIdentidadeRepository implements IIdentidadeRepository{
+ registrationUnitOfWork(): IUnitOfWork<RegistrationTx> {
+  return {
+   run: <R>(work: (tx: RegistrationTx) => Promise<R>): Promise<R> =>
+    withSerializableTx(db, async (tx) => {
+     const port: RegistrationTx = {
+      emailTaken: async (email) => Boolean(await tx.usuario.findUnique({ where: { email } })),
+      slugTaken: async (slug) => Boolean(await tx.salon.findUnique({ where: { slug } })),
+      insertSalon: (nome, slug) => tx.salon.create({ data: { nome, slug } }),
+      insertManager: (salonId, input) =>
+       tx.usuario.create({
+        data: { email: input.email, nome: input.nome, senha: input.senhaHash, salonId },
+       }),
+     }
+     return work(port)
+    }),
+  }
+ }
+ identityUnitOfWork(ctx: TenantRequestContext): IUnitOfWork<IdentityTx> {
+  return {
+   run: <R>(work: (tx: IdentityTx) => Promise<R>): Promise<R> =>
+    withSerializableTx(db, async (tx) => {
+     const port: IdentityTx = {
+      activeProfessional: (id) =>
+       tx.profissional.findFirst({ where: { id, salonId: ctx.salonId, ativo: true } }),
+      emailTaken: async (email) => Boolean(await tx.usuario.findUnique({ where: { email } })),
+      professionalHasUser: async (id) =>
+       Boolean(await tx.usuario.findFirst({ where: { profissionalId: id, salonId: ctx.salonId } })),
+      insertProfessionalUser: (input) =>
+       tx.usuario.create({
+        data: {
+         email: input.email,
+         nome: input.nome,
+         senha: input.senhaHash,
+         salonId: ctx.salonId,
+         profissionalId: input.profissionalId,
+        },
+       }),
+      salon: async () => {
+       const s = await tx.salon.findUnique({ where: { id: ctx.salonId } })
+       if (!s) return null
+       return {
+        id: s.id,
+        nome: s.nome,
+        slug: s.slug,
+        horaAbertura: s.horaAbertura,
+        horaFechamento: s.horaFechamento,
+        cicloRetornoPadraoDias: s.cicloRetornoPadraoDias,
+        cooldownPromoDias: s.cooldownPromoDias,
+        reativacaoAuto: s.reativacaoAuto,
+        webhookUrl: s.webhookUrl,
+        webhookSecret: s.webhookSecret,
+       }
+      },
+      slugTakenByOtherSalon: async (slug) =>
+       Boolean(await tx.salon.findFirst({ where: { slug, id: { not: ctx.salonId } } })),
+      updateSalon: async (value) => {
+       const updated = await tx.salon.update({ where: { id: ctx.salonId }, data: value })
+       return {
+        id: updated.id,
+        nome: updated.nome,
+        slug: updated.slug,
+        tema: updated.tema,
+        horaAbertura: updated.horaAbertura,
+        horaFechamento: updated.horaFechamento,
+       }
+      },
+     }
+     return work(port)
+    }),
+  }
+ }
  async activeIdentity(ctx:TenantRequestContext){
   const user=await db.usuario.findUnique({
    where:{id:ctx.userId,salonId:ctx.salonId},
@@ -21,30 +93,34 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   }
  }
  salon(salonId:string){return db.salon.findUnique({where:{id:salonId}})}
- userByEmail(email:string){return db.usuario.findUnique({where:{email},include:{profissional:true}})}
+ userByEmail(email:string){return db.usuario.findUnique({where:{email:normalizeEmail(email)},include:{profissional:true}})}
  register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}){
-  return withSerializableTx(db,async tx=>{
-   if(await tx.usuario.findUnique({where:{email:input.email}}))throw new ConflictError('Email ja cadastrado')
-   if(await tx.salon.findUnique({where:{slug:input.slug}}))throw new ConflictError('Link ja esta em uso, escolha outro')
-   const salao=await tx.salon.create({data:{nome:input.nomeSalao,slug:input.slug}})
-   const usuario=await tx.usuario.create({data:{email:input.email,nome:input.nome,senha:input.senhaHash,salonId:salao.id}})
+  const email=normalizeEmail(input.email)
+  return this.registrationUnitOfWork().run(async tx=>{
+   if(await tx.emailTaken(email))throw new ConflictError('Email ja cadastrado')
+   if(await tx.slugTaken(input.slug))throw new ConflictError('Link ja esta em uso, escolha outro')
+   const salao=await tx.insertSalon(input.nomeSalao,input.slug)
+   const usuario=await tx.insertManager(salao.id,{email,nome:input.nome,senhaHash:input.senhaHash})
    return {salao,usuario}
   })
  }
  async inviteTarget(salonId:string,profissionalId:string,email:string){
+  const normalizedEmail=normalizeEmail(email)
   const professional=await db.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true},include:{salon:true}})
   if(!professional||professional.ativo===false)throw new NotFoundError('Profissional nao encontrado')
-  if(await db.usuario.findUnique({where:{email}}))throw new ConflictError('Email ja cadastrado')
+  if(await db.usuario.findUnique({where:{email:normalizedEmail}}))throw new ConflictError('Email ja cadastrado')
   if(await db.usuario.findFirst({where:{profissionalId,salonId}}))throw new ConflictError('Este profissional ja tem acesso ao sistema')
   return professional
  }
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string){
-  return withSerializableTx(db,async tx=>{
-   const professional=await tx.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true}})
+  const normalizedEmail=normalizeEmail(email)
+  const ctx:TenantRequestContext={salonId,userId:`accept:${profissionalId}`,role:'profissional',profissionalId}
+  return this.identityUnitOfWork(ctx).run(async tx=>{
+   const professional=await tx.activeProfessional(profissionalId)
    if(!professional||professional.ativo===false)throw new ForbiddenError('Profissional inativa ou nao encontrada')
-   if(await tx.usuario.findUnique({where:{email}}))throw new ConflictError('Email ja cadastrado')
-   if(await tx.usuario.findFirst({where:{profissionalId,salonId}}))throw new ConflictError('Este profissional ja tem acesso ao sistema')
-   return tx.usuario.create({data:{email,nome:professional.nome,senha:passwordHash,salonId,profissionalId}})
+   if(await tx.emailTaken(normalizedEmail))throw new ConflictError('Email ja cadastrado')
+   if(await tx.professionalHasUser(profissionalId))throw new ConflictError('Este profissional ja tem acesso ao sistema')
+   return tx.insertProfessionalUser({profissionalId,nome:professional.nome,email:normalizedEmail,senhaHash:passwordHash})
   })
  }
  async me(ctx:TenantRequestContext){
@@ -61,21 +137,11 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  }
  async config(ctx:TenantRequestContext,input?:SalonConfigInput){
   if(!input){const s=await db.salon.findUnique({where:{id:ctx.salonId}});if(!s)throw new NotFoundError('Salao nao encontrado');return {id:s.id,nome:s.nome,slug:s.slug,tema:s.tema,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret}}
-  return withSerializableTx(db,async tx=>{
-   const s=await tx.salon.findUnique({where:{id:ctx.salonId}});if(!s)throw new NotFoundError('Salao nao encontrado')
-   validateHours(Number(input.horaAbertura??s.horaAbertura),Number(input.horaFechamento??s.horaFechamento))
-   const data:SalonConfigInput={}
-   for(const key of ['cicloRetornoPadraoDias','cooldownPromoDias'] as const)if(input[key]!==undefined){const n=Number(input[key]);if(!Number.isInteger(n)||n<(key==='cooldownPromoDias'?0:1)||n>2147483647)throw new ValidationError('Parâmetro de retenção inválido');data[key]=n}
-   if(input.reativacaoAuto!==undefined){if(typeof input.reativacaoAuto!=='boolean')throw new ValidationError('Automação inválida');data.reativacaoAuto=input.reativacaoAuto}
-   if(input.webhookUrl!==undefined){if(input.webhookUrl!==null&&input.webhookUrl!==''){let url:URL;try{url=new URL(String(input.webhookUrl))}catch{throw new ValidationError('URL do webhook inválida')};if(url.protocol!=='https:'||url.username||url.password||url.hash)throw new ValidationError('Webhook deve usar HTTPS sem credenciais ou fragmentos na URL')};data.webhookUrl=input.webhookUrl||null}
-   if(input.webhookSecret!==undefined)data.webhookSecret=input.webhookSecret?String(input.webhookSecret):null
-
-   if(input.nome!==undefined){if(!String(input.nome).trim())throw new ValidationError('nome nao pode ser vazio');data.nome=String(input.nome).trim()}
-   if(input.slug!==undefined){const slug=String(input.slug).toLowerCase().trim();validateSlug(slug);if(await tx.salon.findFirst({where:{slug,id:{not:ctx.salonId}}}))throw new ConflictError('slug ja em uso');data.slug=slug}
-   if(input.horaAbertura!==undefined)data.horaAbertura=Number(input.horaAbertura)
-   if(input.horaFechamento!==undefined)data.horaFechamento=Number(input.horaFechamento)
-   const updated=await tx.salon.update({where:{id:ctx.salonId},data})
-   return {id:updated.id,nome:updated.nome,slug:updated.slug,tema:updated.tema,horaAbertura:updated.horaAbertura,horaFechamento:updated.horaFechamento}
+  return this.identityUnitOfWork(ctx).run(async tx=>{
+   const s=await tx.salon();if(!s)throw new NotFoundError('Salao nao encontrado')
+   const data=normalizeSalonChanges(s,input)
+   if(data.slug!==undefined&&await tx.slugTakenByOtherSalon(data.slug))throw new ConflictError('slug ja em uso')
+   return tx.updateSalon(data)
   })
  }
  async onboarding(ctx:TenantRequestContext){const salonId=ctx.salonId

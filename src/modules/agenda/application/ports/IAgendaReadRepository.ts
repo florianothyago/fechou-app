@@ -8,6 +8,25 @@ export interface AgendaAppointment {
  adicionais: { adicional: AgendaExtra }[]
 }
 export interface AgendaPeriod { salonId: string; start: Date; end: Date; profissionalId?: string; occupiedOnly?: boolean }
+export interface PublicBookingRecord {
+ id: string
+ salonId: string
+ publicActorId: string | null
+ status: string
+ dataHora: Date
+ duracaoMinutos: number | null
+ profissional: { id: string; salonId: string; nome: string }
+ servico: { id: string; salonId: string; nome: string; duracaoMinutos: number }
+ adicionais: { adicional: { salonId: string; duracaoMinutos: number } }[]
+}
+export interface PublicBookingSummary {
+ id: string
+ status: string
+ dataHoraCivil: string
+ duracaoMinutos: number
+ profissional: { id: string; nome: string }
+ servico: { id: string; nome: string }
+}
 export interface IAgendaReadRepository {
  salonBySlug(slug: string): Promise<AgendaSalon | null>
  salonById(salonId: string): Promise<AgendaSalon | null>
@@ -16,5 +35,6 @@ export interface IAgendaReadRepository {
  services(salonId: string): Promise<(AgendaService & { upsells: { adicional: AgendaExtra }[] })[]>
  appointments(period: AgendaPeriod): Promise<AgendaAppointment[]>
  dates(period: AgendaPeriod): Promise<{ dataHora: Date }[]>
+ publicBookingById(salonId: string, bookingId: string): Promise<PublicBookingRecord | null>
 }
 export interface AgendaQuery { data?: string; mes?: string; inicio?: string; fim?: string; slug?: string; profissional?: string; profissionalId?: string; duracaoServico?: string }
