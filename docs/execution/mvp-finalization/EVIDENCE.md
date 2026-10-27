@@ -25,3 +25,16 @@ A retomada executa novamente testes focais, arquitetura, TypeScript, validação
 - Validador de plano implementado e executado: 61 tarefas, 1 concluída localmente, DAG/referências/lote inicial válidos.
 - UI-00.A permanece sem wiring em telas; nenhuma outra spec da nova rodada recebeu implementação de runtime.
 - Specs/helper/validador continuam locais na branch; sem novo commit/push. Ver [STATUS](STATUS.md) para resumo por spec.
+
+## Lote 1 executado — 2026-10-27 (substitui o estado de implementação acima)
+
+Specs/helper commitados em `e5c7086`. Três executores menores trabalharam em worktrees distintas; revisão do coordenador exigiu correções de HeadersInit/abort/tokens na UI antes da integração. Commits integrados: CID-A `e81f0cf`, UI-00.B `28e8a59`, FIN-A `befb128`.
+
+- 434 PASS/0 SKIP, 52 arquivos, 63 PostgreSQL; tsc/lint/build PASS; 4 Playwright PASS.
+- CID-A: 7 testes focais, API /me compatível com salonId adicional, prova PG de tenant/papel/ator inativo.
+- UI-00.B: 23 testes focais de transporte/erro/abort/estados/concorrência de leitura; ainda sem wiring nas telas.
+- FIN-A: 6 testes focais de datas/leap year/zero/período inválido; prova PG de fechamento persistido, início inclusivo/fim exclusivo, isolamento e totais BRL.
+- Arquitetura 19 PASS; sonda temporária com import Prisma em feature provocou exit1, regra ARCH-003 e annotation do path exato. Sonda removida; nova execução verde.
+- CI com jobs separados e relatórios: [contrato e limites](CI.md). Ver Actions do SHA publicado para resultado remoto; PASS local não substitui esse resultado.
+
+Próximo lote: TMP-A/ARC-00.A/UI-00.C. Demais specs/decisões permanecem como no STATUS; nenhum ambiente remoto, envio real ou aceite comercial foi inferido.

@@ -74,6 +74,8 @@ export function extractImports(sourceCode: string): string[] {
   const visit = (node: ts.Node) => {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) imports.push(node.moduleSpecifier.text)
     if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require')) && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) imports.push(node.arguments[0].text)
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) imports.push(node.argument.literal.text)
+    if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && node.moduleReference.expression && ts.isStringLiteral(node.moduleReference.expression)) imports.push(node.moduleReference.expression.text)
     ts.forEachChild(node, visit)
   }
   visit(source)
@@ -133,11 +135,22 @@ export function validateArch002ApplicationFile(relFile: string, sourceCode: stri
   const imports = extractImports(sourceCode)
 
   for (const imp of imports) {
-    if (isDbImport(relFile, imp) || /(^|\/)infrastructure(\/|$)/.test(imp)) {
+    if (isDbImport(relFile, imp) || /^(?:@prisma\/client|next|react)(?:\/|$)/.test(imp) || /(^|\/)infrastructure(\/|$)/.test(imp)) {
       violations.push(`${relFile} viola isolamento Hexagonal ao importar diretamente: "${imp}"`)
     }
   }
   return violations
+}
+
+/** Features run in the browser; server composition belongs behind HTTP. */
+export function validateFeatureBoundary(relFile: string, sourceCode: string): string[] {
+  return extractImports(sourceCode).flatMap(imp => {
+    const resolved = resolveImportToRelPath(relFile, imp) ?? ''
+    const forbidden = isDbImport(relFile, imp) || /^(?:@prisma\/|node:|next\/(?:server|headers)(?:\/|$))/.test(imp)
+      || resolved.startsWith('src/modules/')
+      || /^src\/shared\/(?:transactional-events|serializable-retry|public-booking|session-response)(?:\/|$)/.test(resolved)
+    return forbidden ? [`${relFile}: feature importa dependência de servidor: "${imp}"`] : []
+  })
 }
 
 export function validateArch003ModuleBoundaryFile(relFile: string, sourceCode: string): string[] {
@@ -316,10 +329,31 @@ export function validateFacadeExports(relFile: string, sourceCode: string): stri
 }
 
 describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agênticos)', () => {
+  it('ARCH-003: features acessam o servidor por contratos HTTP', () => {
+    const files = listFilesRecursive(path.join(SRC_DIR, 'features'), file => /\.tsx?$/.test(file) && !file.includes('__tests__') && !/\.test\.tsx?$/.test(file))
+    const violations = files.flatMap(file => validateFeatureBoundary(toRelPath(file), fs.readFileSync(file, 'utf8')))
+    expect(violations, violations.join('\n')).toEqual([])
+  })
+
+  it('detecta persistência por import de tipo e dependências de servidor em features', () => {
+    expect(validateArch002ApplicationFile('src/modules/agenda/application/read.ts', `type Bad = import('@prisma/client').PrismaClient`)).toHaveLength(1)
+    expect(validateArch002ApplicationFile('src/modules/agenda/application/read.ts', `import React from 'react'`)).toHaveLength(1)
+    for (const source of [
+      `import { agenda } from '@/modules/agenda'`,
+      `import type { PrismaClient } from '@prisma/client'`,
+      `const db = require('@/lib/db')`,
+      `const module = import('../../modules/agenda')`,
+      `import db = require('@/lib/db')`,
+    ]) expect(validateFeatureBoundary('src/features/shared/read.ts', source)).toHaveLength(1)
+    expect(validateFeatureBoundary('src/features/shared/read.ts', `// import x from '@/lib/db'\nconst label = "@/modules/agenda"`)).toEqual([])
+    expect(validateFeatureBoundary('src/features/shared/read.ts', `import type { HttpError } from './http/http-error'`)).toEqual([])
+  })
+
   it('ARCH-002: todos os ports e DTOs têm contratos explícitos sem any, Prisma ou transporte HTTP', () => {
-    const files = listFilesRecursive(path.join(SRC_DIR, 'modules'), file => /[/\\]application[/\\]ports[/\\].*\.ts$/.test(file))
+    const files = [...listFilesRecursive(path.join(SRC_DIR, 'modules'), file => /[/\\]application[/\\]ports[/\\].*\.ts$/.test(file)), ...listFilesRecursive(path.join(SRC_DIR, 'shared/application/ports'), file => /\.ts$/.test(file) && !file.includes('__tests__'))]
     expect(files.length).toBeGreaterThan(6)
-    expect(files.flatMap(file => validatePortContract(toRelPath(file), fs.readFileSync(file, 'utf8')))).toEqual([])
+    const violations = files.flatMap(file => validatePortContract(toRelPath(file), fs.readFileSync(file, 'utf8')))
+    expect(violations, violations.join('\n')).toEqual([])
   })
 
   it('ARCH-003: fachadas não reexportam consultas de infraestrutura', () => {
@@ -353,13 +387,13 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       violations.push(...validateArch001DomainFile(toRelPath(file), content))
     }
 
-    expect(violations).toEqual([])
+    expect(violations, violations.join('\n')).toEqual([])
   })
 
   it('ARCH-002: Camada application/ (src/modules/*/application) não pode importar cliente Prisma (db) nem infrastructure/', () => {
     const appFiles = listFilesRecursive(path.join(SRC_DIR, 'modules'), (f) =>
       /src[/\\]modules[/\\][^/\\]+[/\\]application[/\\].*\.(ts|tsx)$/.test(f)
-    ).filter((f) => !f.endsWith('.test.ts'))
+    ).concat(listFilesRecursive(path.join(SRC_DIR, 'shared/application'), f => /\.tsx?$/.test(f))).filter((f) => !f.endsWith('.test.ts'))
 
     const violations: string[] = []
     for (const file of appFiles) {
@@ -367,7 +401,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       violations.push(...validateArch002ApplicationFile(toRelPath(file), content))
     }
 
-    expect(violations).toEqual([])
+    expect(violations, violations.join('\n')).toEqual([])
   })
 
   it('ARCH-003: Fronteira entre os 6 subdomínios (src/modules/*) deve respeitar lista canônica e encapsulamento via index.ts', () => {
@@ -397,7 +431,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       violations.push(...validateArch003ModuleBoundaryFile(rel, content))
     }
 
-    expect(violations).toEqual([])
+    expect(violations, violations.join('\n')).toEqual([])
   })
 
   it('ARCH-004: Route Handlers (src/app/api/**/route.ts) devem ser finos e respeitar a Catraca de Migração (Ratchet Allowlist)', () => {
@@ -427,7 +461,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       }
     }
 
-    expect(violations).toEqual([])
+    expect(violations, violations.join('\n')).toEqual([])
     expect(staleAllowlistEntries).toEqual([])
   })
 

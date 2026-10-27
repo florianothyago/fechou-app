@@ -31,3 +31,6 @@ docs/private/
 .maestri/
 *.dump
 *.sql.gz
+
+# Local and CI architecture reports
+artifacts/

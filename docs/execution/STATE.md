@@ -10,15 +10,17 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — specs de finalização e retomada 2026-10-27
+## 0. Cursor atual — primeiro lote de specs e CI por regra, 2026-10-27
 
-Pedido: preparar todo o plano de finalização para executores menores/paralelos, e na retomada informar o que já foi implementado e o que falta. Branch `codex/mvp-specs-20261027`, base publicada `ee09ad4` (CI remoto success confirmado). [Resumo por spec](mvp-finalization/STATUS.md), [plano mestre](mvp-finalization/README.md), [fila de tarefas](mvp-finalization/WORK-QUEUE.json).
+Thyago autorizou a execução por módulos, com tarefas independentes em paralelo e integração sequencial. Branch `codex/mvp-specs-20261027`, base `ee09ad4`; plano/helper em `e5c7086`. [Estado por spec](mvp-finalization/STATUS.md), [fila](mvp-finalization/WORK-QUEUE.json), [CI e limites](mvp-finalization/CI.md).
 
-- Escritas 23 specs, contratos API, decisões, rastreabilidade, despacho e fila de 61 tarefas/pacotes. Validador `node scripts/validate-mvp-plan.mjs` verifica dependências, links e lote inicial sem colisão.
-- Somente **UI-00.A** recebeu código novo: helper cliente de intenção/key/snapshot recuperáveis e 16 testes. Ainda não integrado a repasse/fechamento/logout; não conclui IMP-02.
-- Verificação na retomada: 391 PASS/0 SKIP (61 PostgreSQL, 46 arquivos), arquitetura17 PASS e TypeScript PASS. Destino E2E 55435 conferido. Sem novo E2E completo ou alegação de produção.
-- Primeiro lote independente: CID-A, UI-00.B e FIN-A em paralelo, com ownership distinto. Demais implementações CORE/ARC/UI/OPS continuam pendentes. Decisões abertas bloqueiam só fatias dependentes.
-- Conteúdo desta rodada ainda local e sem commit/push. Especialistas entregaram specs; revisão independente final do master foi interrompida por limite de uso, não declarada concluída. Worktrees/serviços e trabalho concorrente preservados.
+- CID-A `e81f0cf`: /me expõe salonId, valida papel/vínculo/atividade contra persistência. Não conclui revogação de todas as operações (CID-B).
+- UI-00.B `28e8a59`: transporte JSON com decoder/erros seguros, headers preservados, abort e estados de leitura com descarte de respostas atrasadas. UI-00.A/B ainda precisam de wiring nas jornadas.
+- FIN-A `befb128`: semana com sete datas civis, série ISO/zeros e metadados explícitos em BRL, mantendo contrato legado. Não decide fuso/legado.
+- Gates: 434 PASS/0 SKIP, 52 arquivos, 63 PostgreSQL; arquitetura19, tsc/lint/build e 4 Playwright PASS. PG16.15 E2E 55435 verificado. Sonda negativa do CI rejeitou import de servidor na feature e apontou path exato; removida após teste.
+- CI ampliado: plano/DAG, arquitetura com resumo/artifact/annotations, qualidade, PostgreSQL e E2E em jobs separados. Resultado remoto precisa ser conferido por SHA; não configurar required checks nem inferir produção.
+- Fila: 61 tarefas, 4 done_local (UI-00.A/B, CID-A, FIN-A). Próximo lote independente: TMP-A/ARC-00.A/UI-00.C. Outras CORE/ARC/UI/OPS continuam pendentes; decisões abertas afetam só fatias dependentes.
+- Três worktrees preservadas, commits dos executores integrados um a um. A autorização anterior de merge/push segue válida; consultar Git/Actions para publicação efetiva desta branch.
 
 ## 0. Correção de instalação no CI — 2026-10-27
 

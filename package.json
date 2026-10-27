@@ -21,6 +21,8 @@
     "db:integration:migrate": "node scripts/local-postgres.mjs migrate",
     "db:reset": "prisma migrate reset",
     "test": "vitest run",
+    "check:plan": "node scripts/validate-mvp-plan.mjs",
+    "check:arch": "node scripts/check-architecture.mjs",
     "test:arch": "vitest run src/__tests__/architecture/dec-024-architecture.test.ts",
     "test:integration": "node scripts/local-postgres.mjs test",
     "test:integration:ci": "node scripts/local-postgres.mjs test-ci",

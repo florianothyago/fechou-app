@@ -35,7 +35,7 @@ IMP-01→CORE-02 + TMP + UI-01/02/06/07 + QA tempo. IMP-02→UI-00/05/06/07 + CO
 
 ## Ordem para executar agora
 
-**Primeiro lote, três executores menores em paralelo:** CID-A (identidade mínima autenticada), UI-00.B (HTTP/estados de leitura), FIN-A (sete dias/série financeira). São paths distintos. UI-00.A já recebeu implementação local nesta rodada, com revisão e testes; não redistribuir como tarefa não iniciada. TMP-A e ARC-00.A também estão prontos e entram conforme uma vaga libere. DEP-A/ENV-A/COM-A podem ser preparados pelo coordenador/responsável, respeitando limite total de trabalho ativo.
+**Primeiro lote implementado:** CID-A (`e81f0cf`), UI-00.B (`28e8a59`) e FIN-A (`befb128`), revisados e integrados após execução em três worktrees. UI-00.A já estava em `e5c7086`. **Próximo lote independente:** TMP-A, ARC-00.A e UI-00.C. O coordenador integra mudanças sequencialmente e mantém os gates do [CI](CI.md). DEP-A/ENV-A/COM-A podem ser preparados respeitando limite total de trabalho ativo.
 
 **Lote de contratos backend:** CID-B/C, FIN-B/C/E e AG-A/B fecham segurança/contratos para as telas; CORE não espera extração de todos módulos. ARC-00.A→B→C estabiliza o runner; depois extrações por módulo podem paralelizar **entre módulos**, na ordem local da fila. TMP-B aguarda D-01; arquitetura puramente estrutural e correções independentes continuam enquanto isso.
 

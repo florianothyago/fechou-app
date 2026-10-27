@@ -25,6 +25,6 @@ Integrar um owner por vez, resolver conflitos e executar gates comuns no SHA res
 
 ## Estados permitidos
 
-`todo` → `claimed` → `implemented` → `verified_local` → `integrated` → `verified_environment` → `accepted_pilot`, quando aplicável. `blocked_decision`/`blocked_environment` precisam causa concreta e afetam só a parte dependente. `done_local` na fila UI-00.A significa helper puro verificado localmente, **não** AC-02 concluído, release ou receita.
+`todo` → `claimed` → `implemented` → `verified_local` → `integrated` → `verified_environment` → `accepted_pilot`, quando aplicável. `blocked_decision`/`blocked_environment` precisam causa concreta e afetam só a parte dependente. `done_local` significa a fatia revisada e verificada localmente (UI-00.A/B, CID-A e FIN-A nesta rodada), **não** AC-02 concluído, release ou receita.
 
 Economia vem de contrato fechado, contexto pequeno, fixtures reaproveitadas, testes focais e integração coordenada. Não remover testes/segurança, usar mocks no lugar de SQL ou fazer merges sem revisão para reduzir custo.

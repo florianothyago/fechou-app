@@ -67,7 +67,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-shared",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "Commit 28e8a59; 23 transport/read-state tests; architecture + TypeScript"
     },
     {
       "id": "CID-A",
@@ -84,7 +85,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "identidade",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "Commit e81f0cf; tests/identity-session-scope.test.ts; tests/integration/mvp-first-batch.test.ts"
     },
     {
       "id": "CID-B",
@@ -169,7 +171,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "financeiro",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "Commit befb128; tests/financial-series.test.ts; tests/integration/mvp-first-batch.test.ts"
     },
     {
       "id": "FIN-B",

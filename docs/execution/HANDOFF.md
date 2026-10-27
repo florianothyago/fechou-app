@@ -45,6 +45,15 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#021` — `2026-10-27` — Primeiro lote paralelo e CI por regra
+
+- Branch `codex/mvp-specs-20261027`; plano/helper `e5c7086`. CID-A `e81f0cf`, UI-00.B `28e8a59`, FIN-A `befb128` integradas em sequência após três worktrees e revisão. Workers usaram modelo menor, ownership exclusivo; docs/schema/CI ficaram no coordenador.
+- CID-A inclui identidade persistida/tenant/role/ativo e salonId adicional. UI-00.B tem 23 testes e revisão de headers/abort/tokens. FIN-A corrige sete datas e expõe series/unit/period sem decidir fuso. Novos testes PG verificam contrato e limites/isolamento reais.
+- Verificação local: 434 PASS/0 SKIP (63 PG, 52 arquivos), arquitetura19, TypeScript/lint/build PASS, 4 Playwright PASS. Atualização apenas dos mocks de /me para incluir salonId real; proteção não foi relaxada.
+- CI: cinco jobs, relatório de regras no Actions/artifact/annotations; casos de relatório ausente/skips/crash e sonda de import inválido comprovam falha fechada. Gates estáticos não provam Clean completa nem isolamento semântico; ver [CI](mvp-finalization/CI.md).
+- Publicação: autorização prévia de merge/push permanece; verificar Git/Actions do SHA efetivo. Não reutilizar resultado remoto da base. Nenhuma migração remota ou envio real.
+- Próximo prompt: ler STATUS/fila, assumir TMP-A, ARC-00.A e UI-00.C em worktrees distintas, uma microfatia por executor. Não redistribuir UI-00.A/B, CID-A ou FIN-A como não iniciadas. Integração/API/schema coordenados; D-01..04 continuam pendentes.
+
 ### Handoff `#020` — `2026-10-27` — Plano completo e primeira microfatia local
 
 - **Escopo:** specs para finalizar MVP/arquitetura, execução por modelo menor e divisão paralela; retomada pediu resumo de implementação e pendências.

@@ -69,13 +69,13 @@ function overlap(a, b) {
 }
 const ready = [...tasks.values()].filter(task => task.status === 'todo' && blockers(task).length === 0)
 const initial = (queue.initialBatch ?? []).map(id => tasks.get(id))
-for (const task of initial) ensure(task && ready.includes(task), `Lote inicial não pronto: ${task?.id ?? 'ID desconhecido'}`)
+for (const task of initial) ensure(task && (ready.includes(task) || completeStates.has(task.status)), `Lote inicial não pronto/concluído: ${task?.id ?? 'ID desconhecido'}`)
 ensure(initial.length <= queue.maxParallelImplementers, 'Lote inicial excede o limite de implementadores')
 for (let i = 0; i < initial.length; i++) for (let j = i + 1; j < initial.length; j++) if (initial[i] && initial[j]) ensure(!overlap(initial[i], initial[j]), `Ownership concorrente no lote inicial: ${initial[i].id} / ${initial[j].id}`)
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1 }
 else {
   console.log(`Plano válido: ${tasks.size} tarefas/pacotes; ${[...tasks.values()].filter(task => completeStates.has(task.status)).length} concluída(s) localmente.`)
   console.log(`Prontas sem nova decisão/ambiente: ${ready.map(task => task.id).join(', ')}`)
-  console.log(`Lote inicial sem conflito: ${(queue.initialBatch ?? []).join(', ')}`)
+  console.log(`Lote inicial (pronto ou concluído) sem conflito: ${(queue.initialBatch ?? []).join(', ')}`)
   console.log('Validação estrutural: não executa tarefas, não comprova aceites de produto e não autoriza ambiente.')
 }
