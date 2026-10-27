@@ -1,0 +1,1150 @@
+{
+  "formatVersion": 1,
+  "date": "2026-10-27",
+  "baseline": "ee09ad4",
+  "handoffRef": "codex/mvp-specs-20261027",
+  "environmentApproved": false,
+  "maxParallelImplementers": 3,
+  "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
+  "decisions": [
+    {
+      "id": "D-01",
+      "status": "open",
+      "question": "Fonte IANA por salão e confirmação do fuso/legado; proposta Sao Paulo, não aprovada"
+    },
+    {
+      "id": "D-02",
+      "status": "open",
+      "question": "Conferência simples/expandida; saldo inicial e movimentos pós-corte"
+    },
+    {
+      "id": "D-03",
+      "status": "open",
+      "question": "Canal/provedor de recuperação e revogação de sessões após troca"
+    },
+    {
+      "id": "D-04",
+      "status": "open",
+      "question": "Antecedência/limites de reserva e cancelamento público; manter regra vigente enquanto aberta"
+    },
+    {
+      "id": "PILOT-SALON",
+      "status": "open",
+      "question": "Salão piloto, decisor, operadores, dados e modo de comunicação acordado"
+    },
+    {
+      "id": "PRICE-TERMS",
+      "status": "open",
+      "question": "Preço/escopo/condições e canal de recebimento escolhidos por Thyago"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "UI-00.A",
+      "spec": "ui/UI-00A-COMMAND-INTENT.md",
+      "slice": "helper puro implementado; integração/PG/E2E não concluídos",
+      "writes": [
+        "src/features/shared/commands/command-intent.ts",
+        "src/features/shared/commands/__tests__/command-intent.test.ts"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "commands-foundation",
+      "status": "done_local"
+    },
+    {
+      "id": "UI-00.B",
+      "spec": "ui/UI-00-FUNDACAO-E-CONTRATOS.md",
+      "slice": "HTTP/ReadState: duas subtarefas sequenciais, testes próprios",
+      "writes": [
+        "src/features/shared/http/**",
+        "src/features/shared/feedback/**"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-shared",
+      "status": "todo"
+    },
+    {
+      "id": "CID-A",
+      "spec": "core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "slice": "DTO autenticado salonId aditivo e usuário validado",
+      "writes": [
+        "src/modules/identidade/application/ports/IdentidadeResults.ts",
+        "src/modules/identidade/infrastructure/PrismaIdentidadeRepository.ts",
+        "src/modules/identidade/application/use-cases/IdentidadeUseCases.ts",
+        "tests/identity-session-scope.test.ts"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo"
+    },
+    {
+      "id": "CID-B",
+      "spec": "core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "slice": "política/snapshot e facade de autorização ativa, sem editar outros módulos",
+      "writes": [
+        "src/modules/identidade/**",
+        "tests/identity-active-session.test.ts"
+      ],
+      "dependsOn": [
+        "CID-A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo"
+    },
+    {
+      "id": "CID-C",
+      "spec": "core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "slice": "normalização/limiter por fatias; recuperação produtiva separada",
+      "writes": [
+        "src/modules/identidade/**",
+        "src/lib/auth.ts",
+        "tests/identity-abuse.test.ts"
+      ],
+      "dependsOn": [
+        "CID-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo"
+    },
+    {
+      "id": "TMP-A",
+      "spec": "core/CORE-02-TEMPO-E-CAIXA.md",
+      "slice": "helpers/regressões IANA explícitos, sem default/schema",
+      "writes": [
+        "src/shared/civil-time/**",
+        "tests/civil-context.test.ts"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "time",
+      "status": "todo"
+    },
+    {
+      "id": "TMP-B",
+      "spec": "core/CORE-02-TEMPO-E-CAIXA.md",
+      "slice": "fonte de fuso e legado: mudança DB pelo integrador",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/**",
+        "scripts/timezone-dry-run.ts"
+      ],
+      "dependsOn": [
+        "TMP-A"
+      ],
+      "requiresDecisions": [
+        "D-01"
+      ],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "database",
+      "status": "todo"
+    },
+    {
+      "id": "FIN-A",
+      "spec": "core/CORE-03-FINANCEIRO-E-LEITURAS.md",
+      "slice": "sete dias + série/contrato aditivo, sem alegar corte local final",
+      "writes": [
+        "src/modules/financeiro/**",
+        "tests/financial-series.test.ts"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo"
+    },
+    {
+      "id": "FIN-B",
+      "spec": "core/CORE-03-FINANCEIRO-E-LEITURAS.md",
+      "slice": "FIN-PREVIEW + expectedPreviewVersion compatível no fechamento",
+      "writes": [
+        "src/modules/financeiro/**",
+        "tests/financial-preview.test.ts"
+      ],
+      "dependsOn": [
+        "FIN-A",
+        "CID-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo"
+    },
+    {
+      "id": "FIN-C",
+      "spec": "core/CORE-03-FINANCEIRO-E-LEITURAS.md",
+      "slice": "autorização ativa no snapshot/replay e regressões financeiras",
+      "writes": [
+        "src/modules/financeiro/**",
+        "tests/integration/financial.test.ts"
+      ],
+      "dependsOn": [
+        "FIN-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo"
+    },
+    {
+      "id": "FIN-E",
+      "spec": "core/CORE-03-FINANCEIRO-E-LEITURAS.md",
+      "slice": "FIN-MOVEMENTS autorizado/paginado para alvo de estorno",
+      "writes": [
+        "src/modules/financeiro/**",
+        "tests/financial-movements.test.ts"
+      ],
+      "dependsOn": [
+        "FIN-C"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo"
+    },
+    {
+      "id": "FIN-D",
+      "spec": "core/CORE-03-FINANCEIRO-E-LEITURAS.md",
+      "slice": "corte financeiro local e competência/caixa sem inventar legado",
+      "writes": [
+        "src/modules/financeiro/**",
+        "tests/integration/financial.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-01",
+        "TMP-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo"
+    },
+    {
+      "id": "AG-A",
+      "spec": "core/CORE-04-AGENDA-E-COMUNICACAO.md",
+      "slice": "BKG-SUMMARY por grant e read port; entrega facade, não rota global",
+      "writes": [
+        "src/modules/agenda/**",
+        "tests/booking-summary.test.ts"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo"
+    },
+    {
+      "id": "AG-B",
+      "spec": "core/CORE-04-AGENDA-E-COMUNICACAO.md",
+      "slice": "estado/disponibilidade/autorização ativa no snapshot; aliases preservados",
+      "writes": [
+        "src/modules/agenda/**",
+        "tests/integration/agenda.test.ts"
+      ],
+      "dependsOn": [
+        "AG-A",
+        "CID-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo"
+    },
+    {
+      "id": "AG-TIME",
+      "spec": "core/CORE-02-TEMPO-E-CAIXA.md",
+      "slice": "TMP-C somente integração no módulo agenda",
+      "writes": [
+        "src/modules/agenda/**",
+        "tests/agenda-civil-context.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-02",
+        "TMP-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo"
+    },
+    {
+      "id": "CRM-A",
+      "spec": "core/CORE-04-AGENDA-E-COMUNICACAO.md",
+      "slice": "reprodução de H02 e snapshot revalidado antes de entrega",
+      "writes": [
+        "src/modules/comunicacao/**",
+        "tests/integration/comunicacao.test.ts"
+      ],
+      "dependsOn": [
+        "CID-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo"
+    },
+    {
+      "id": "CRM-B",
+      "spec": "core/CORE-04-AGENDA-E-COMUNICACAO.md",
+      "slice": "TMP-C clientes/comunicação: fila, cooldown, estados por fatias",
+      "writes": [
+        "src/modules/clientes/**",
+        "src/modules/comunicacao/**",
+        "tests/integration/clientes.test.ts",
+        "tests/integration/comunicacao.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-03.L",
+        "ARC-04",
+        "TMP-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "crm",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-00.A",
+      "spec": "architecture/ARC-00-TRANSACTION-PORTS.md",
+      "slice": "tipos/contratos JSON+codec revisados; 2 ports e testes",
+      "writes": [
+        "src/shared/application/ports/IDurableOperation.ts",
+        "src/shared/application/ports/IUnitOfWork.ts",
+        "src/shared/application/ports/__tests__/durable-contract.test.ts"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "shared-tx",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-00.B",
+      "spec": "architecture/ARC-00-TRANSACTION-PORTS.md",
+      "slice": "runner e compatibilidade com API antiga, sem consumidores",
+      "writes": [
+        "src/shared/infrastructure/operations/PrismaOperationRunner.ts",
+        "src/shared/events/transactional-outbox.ts",
+        "src/shared/events/__tests__/outbox.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "shared-tx",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-00.C",
+      "spec": "architecture/ARC-00-TRANSACTION-PORTS.md",
+      "slice": "prova PG e congelamento do contrato transacional",
+      "writes": [
+        "tests/integration/outbox.test.ts",
+        "docs/execution/mvp-finalization/EVIDENCE.md"
+      ],
+      "dependsOn": [
+        "ARC-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "shared-tx",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-01",
+      "spec": "architecture/ARC-01-FINANCEIRO.md",
+      "slice": "executar A→B→C→D; uma fatia por despacho, não pacote inteiro",
+      "writes": [
+        "src/modules/financeiro/**",
+        "tests/integration/financial.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.C",
+        "FIN-E"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-02",
+      "spec": "architecture/ARC-02-AGENDA.md",
+      "slice": "executar A→B→C→D; uma fatia por despacho",
+      "writes": [
+        "src/modules/agenda/**",
+        "tests/integration/agenda.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.C",
+        "AG-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-03.I",
+      "spec": "architecture/ARC-03-IDENTIDADE-CATALOGO-CLIENTES.md",
+      "slice": "subpacote I, uma microfatia por despacho",
+      "writes": [
+        "src/modules/identidade/**",
+        "tests/integration/identity-catalog.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.C",
+        "CID-C"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo"
+    },
+    {
+      "id": "CID-D",
+      "spec": "core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "slice": "prontidão coerente completa com fuso confirmado",
+      "writes": [
+        "src/modules/identidade/**",
+        "tests/onboarding-readiness.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-03.I",
+        "TMP-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-03.C",
+      "spec": "architecture/ARC-03-IDENTIDADE-CATALOGO-CLIENTES.md",
+      "slice": "subpacote C; incluir snapshot de ator ativo CID-B",
+      "writes": [
+        "src/modules/catalogo/**",
+        "tests/integration/identity-catalog.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.C",
+        "CID-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "catalogo",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-03.L",
+      "spec": "architecture/ARC-03-IDENTIDADE-CATALOGO-CLIENTES.md",
+      "slice": "subpacote L; incluir snapshot de ator ativo CID-B",
+      "writes": [
+        "src/modules/clientes/**",
+        "tests/integration/clientes.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.C",
+        "CID-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "clientes",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-04",
+      "spec": "architecture/ARC-04-COMUNICACAO.md",
+      "slice": "A→B→C→D, não mover SQL/locks/fencing para aplicação",
+      "writes": [
+        "src/modules/comunicacao/**",
+        "tests/integration/comunicacao.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-00.C",
+        "CRM-A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo"
+    },
+    {
+      "id": "API-I",
+      "spec": "API-CONTRACTS.md",
+      "slice": "integrar rotas/authz/API.md e guardas de leitura; nenhum módulo concorrente",
+      "writes": [
+        "src/app/api/**",
+        "src/lib/authz.ts",
+        "docs/API.md",
+        "tests/api-contracts.test.ts"
+      ],
+      "dependsOn": [
+        "CID-D",
+        "FIN-D",
+        "AG-TIME",
+        "CRM-B",
+        "ARC-03.C"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "http-integration",
+      "status": "todo"
+    },
+    {
+      "id": "UI-00.C",
+      "spec": "ui/UI-00-FUNDACAO-E-CONTRATOS.md",
+      "slice": "controllers de comando/escopo, wiring global no UI-I",
+      "writes": [
+        "src/features/shared/commands/**"
+      ],
+      "dependsOn": [
+        "UI-00.A",
+        "UI-00.B",
+        "CID-A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "commands-foundation",
+      "status": "todo"
+    },
+    {
+      "id": "UI-01.A",
+      "spec": "ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/identity/**",
+        "src/features/onboarding/**",
+        "src/features/catalog/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-01",
+      "status": "todo"
+    },
+    {
+      "id": "UI-01.FINAL",
+      "spec": "ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/identity/**",
+        "src/features/onboarding/**",
+        "src/features/catalog/**"
+      ],
+      "dependsOn": [
+        "UI-01.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-01",
+      "status": "todo"
+    },
+    {
+      "id": "UI-02.A",
+      "spec": "ui/UI-02-RESERVA-E-GESTAO-PUBLICA.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/booking/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-02",
+      "status": "todo"
+    },
+    {
+      "id": "UI-02.FINAL",
+      "spec": "ui/UI-02-RESERVA-E-GESTAO-PUBLICA.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/booking/**"
+      ],
+      "dependsOn": [
+        "UI-02.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-02",
+      "status": "todo"
+    },
+    {
+      "id": "UI-03.A",
+      "spec": "ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/agenda/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-03",
+      "status": "todo"
+    },
+    {
+      "id": "UI-03.FINAL",
+      "spec": "ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/agenda/**"
+      ],
+      "dependsOn": [
+        "UI-03.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-03",
+      "status": "todo"
+    },
+    {
+      "id": "UI-04.A",
+      "spec": "ui/UI-04-PORTAL-PROFISSIONAL.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/professional/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-04",
+      "status": "todo"
+    },
+    {
+      "id": "UI-04.FINAL",
+      "spec": "ui/UI-04-PORTAL-PROFISSIONAL.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/professional/**"
+      ],
+      "dependsOn": [
+        "UI-04.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-04",
+      "status": "todo"
+    },
+    {
+      "id": "UI-05.A",
+      "spec": "ui/UI-05-FECHAMENTO-COMPARTILHADO.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/closing/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-05",
+      "status": "todo"
+    },
+    {
+      "id": "UI-05.FINAL",
+      "spec": "ui/UI-05-FECHAMENTO-COMPARTILHADO.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/closing/**"
+      ],
+      "dependsOn": [
+        "UI-05.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-05",
+      "status": "todo"
+    },
+    {
+      "id": "UI-06.A",
+      "spec": "ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/finance/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-06",
+      "status": "todo"
+    },
+    {
+      "id": "UI-06.FINAL",
+      "spec": "ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/finance/**"
+      ],
+      "dependsOn": [
+        "UI-06.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-06",
+      "status": "todo"
+    },
+    {
+      "id": "UI-07.A",
+      "spec": "ui/UI-07-CLIENTES-RETENCAO-E-COMUNICACAO.md",
+      "slice": "extração inicial view/client tipado; sem roots, browserfiles ou nova regra",
+      "writes": [
+        "src/features/crm/**"
+      ],
+      "dependsOn": [
+        "UI-00.B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-07",
+      "status": "todo"
+    },
+    {
+      "id": "UI-07.FINAL",
+      "spec": "ui/UI-07-CLIENTES-RETENCAO-E-COMUNICACAO.md",
+      "slice": "demais microfatias sequenciais e integração com contratos reais",
+      "writes": [
+        "src/features/crm/**"
+      ],
+      "dependsOn": [
+        "UI-07.A",
+        "UI-00.C",
+        "API-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-07",
+      "status": "todo"
+    },
+    {
+      "id": "UI-I",
+      "spec": "ui/UI-00-FUNDACAO-E-CONTRATOS.md",
+      "slice": "wiring das jornadas em roots/wrappers/pages, um integrador por lote",
+      "writes": [
+        "src/app/page.tsx",
+        "src/app/profissional/page.tsx",
+        "src/components/config-drawer.tsx",
+        "src/components/onboarding-wizard.tsx",
+        "src/components/servico-form.tsx",
+        "src/hooks/useSession.ts",
+        "src/app/login/page.tsx",
+        "src/app/aceitar-convite/page.tsx",
+        "src/app/onboarding/page.tsx",
+        "src/app/cadastros/page.tsx",
+        "src/app/configuracoes/page.tsx",
+        "src/app/[slug]/**",
+        "src/app/agenda/page.tsx",
+        "src/app/financeiro/page.tsx",
+        "src/app/dashboard/page.tsx",
+        "src/components/financial-overview.tsx",
+        "src/app/clientes/page.tsx",
+        "src/components/crm-workspace.tsx"
+      ],
+      "dependsOn": [
+        "UI-01.FINAL",
+        "UI-02.FINAL",
+        "UI-03.FINAL",
+        "UI-04.FINAL",
+        "UI-05.FINAL",
+        "UI-06.FINAL",
+        "UI-07.FINAL"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "ui-integration",
+      "status": "todo"
+    },
+    {
+      "id": "DEP-A",
+      "spec": "operations/OPS-01-DEPENDENCIAS-E-CI.md",
+      "slice": "inventário/triagem por imports e advisory atual",
+      "writes": [
+        "docs/execution/mvp-finalization/operations/DEPENDENCY-TRIAGE.md"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "dependencies",
+      "status": "todo"
+    },
+    {
+      "id": "DEP-B",
+      "spec": "operations/OPS-01-DEPENDENCIAS-E-CI.md",
+      "slice": "patch runtime/lockfile, um grupo acoplado por despacho em worktree isolada",
+      "writes": [
+        "package.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [
+        "DEP-A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "dependencies",
+      "status": "todo"
+    },
+    {
+      "id": "CI-A",
+      "spec": "operations/OPS-01-DEPENDENCIAS-E-CI.md",
+      "slice": "job E2E e adaptação runner CI com guardas",
+      "writes": [
+        ".github/workflows/**",
+        "scripts/e2e-postgres.mjs",
+        "playwright.config.ts",
+        "tests/helpers/postgres-fixtures.ts"
+      ],
+      "dependsOn": [
+        "DEP-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "ci-runner",
+      "status": "todo"
+    },
+    {
+      "id": "QA-A",
+      "spec": "operations/OPS-02-EVIDENCIAS-E-OPERACAO.md",
+      "slice": "inventariar/rascunhar cenários por jornada com assertions reais",
+      "writes": [
+        "tests/e2e/**",
+        "docs/execution/mvp-finalization/EVIDENCE.md"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "qa",
+      "status": "todo"
+    },
+    {
+      "id": "QA-B",
+      "spec": "operations/OPS-02-EVIDENCIAS-E-OPERACAO.md",
+      "slice": "executar matriz completa PG/browser em fila por ambiente",
+      "writes": [
+        "tests/e2e/**",
+        "docs/execution/mvp-finalization/EVIDENCE.md"
+      ],
+      "dependsOn": [
+        "QA-A",
+        "UI-I",
+        "CI-A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "qa",
+      "status": "todo"
+    },
+    {
+      "id": "OPS-A",
+      "spec": "operations/OPS-02-EVIDENCIAS-E-OPERACAO.md",
+      "slice": "logs/correlação/backlog e runbook de worker sem corpo de mensagem",
+      "writes": [
+        "scripts/communication-worker.ts",
+        "src/modules/comunicacao/**",
+        "docs/execution/mvp-finalization/operations/WORKER-RUNBOOK.md"
+      ],
+      "dependsOn": [
+        "ARC-04"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo"
+    },
+    {
+      "id": "OPS-B",
+      "spec": "operations/OPS-02-EVIDENCIAS-E-OPERACAO.md",
+      "slice": "paginação/lotes por módulo em subtarefas exclusivas, sem mudar DTO isolado",
+      "writes": [
+        "src/modules/clientes/**",
+        "src/modules/comunicacao/**",
+        "src/modules/financeiro/**",
+        "src/features/finance/**",
+        "src/features/crm/**",
+        "tests/integration/pagination.test.ts"
+      ],
+      "dependsOn": [
+        "ARC-01",
+        "ARC-03.L",
+        "ARC-04",
+        "UI-I"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "pagination",
+      "status": "todo"
+    },
+    {
+      "id": "OPS-C",
+      "spec": "operations/OPS-02-EVIDENCIAS-E-OPERACAO.md",
+      "slice": "baseline volume/latência/queries com ambiente e limites",
+      "writes": [
+        "scripts/benchmark-mvp.ts",
+        "docs/execution/mvp-finalization/operations/BENCHMARK.md"
+      ],
+      "dependsOn": [
+        "OPS-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "benchmark",
+      "status": "todo"
+    },
+    {
+      "id": "ARC-05",
+      "spec": "architecture/ARC-05-INTEGRACAO-E-SENTINELAS.md",
+      "slice": "sentinelas/retirada de legado e matriz de responsabilidade por módulo",
+      "writes": [
+        "src/__tests__/architecture/**",
+        "docs/Architecture.md",
+        "docs/Technical-Guidelines.md"
+      ],
+      "dependsOn": [
+        "ARC-01",
+        "ARC-02",
+        "ARC-03.I",
+        "ARC-03.C",
+        "ARC-03.L",
+        "ARC-04"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "architecture-integration",
+      "status": "todo"
+    },
+    {
+      "id": "ENV-A",
+      "spec": "operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "slice": "ficha e runbook parametrizados, sem executar destino real",
+      "writes": [
+        "docs/execution/mvp-finalization/operations/PILOT-ENVIRONMENT.md"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "environment",
+      "status": "todo"
+    },
+    {
+      "id": "BKP-A",
+      "spec": "operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "slice": "backup/restore ensaio local em destino distinto e guardado",
+      "writes": [
+        "scripts/pilot-restore-rehearsal.mjs",
+        "docs/execution/mvp-finalization/operations/RESTORE-EVIDENCE.md"
+      ],
+      "dependsOn": [
+        "ENV-A"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "database",
+      "status": "todo"
+    },
+    {
+      "id": "REL-A",
+      "spec": "operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "slice": "release staging autorizado, aceitar E2E/restore e rollback",
+      "writes": [
+        "docs/execution/mvp-finalization/operations/RELEASE-EVIDENCE.md"
+      ],
+      "dependsOn": [
+        "QA-B",
+        "BKP-A",
+        "DEP-B",
+        "OPS-A",
+        "OPS-C"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": true,
+      "executionClass": "integration",
+      "ownerGroup": "release",
+      "status": "todo"
+    },
+    {
+      "id": "PIL-A",
+      "spec": "operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "slice": "implantação assistida, dados reconciliados e aceite de usuárias",
+      "writes": [
+        "docs/execution/mvp-finalization/operations/PILOT-EVIDENCE.md"
+      ],
+      "dependsOn": [
+        "REL-A"
+      ],
+      "requiresDecisions": [
+        "PILOT-SALON"
+      ],
+      "requiresEnvironment": true,
+      "executionClass": "decision",
+      "ownerGroup": "pilot",
+      "status": "todo"
+    },
+    {
+      "id": "CAX-B",
+      "spec": "core/CORE-02-TEMPO-E-CAIXA.md",
+      "slice": "somente conferência expandida/revisões após D02; desenho DB aditivo",
+      "writes": [
+        "src/modules/financeiro/**",
+        "prisma/schema.prisma",
+        "prisma/migrations/**",
+        "src/features/finance/**"
+      ],
+      "dependsOn": [
+        "FIN-D",
+        "UI-I"
+      ],
+      "requiresDecisions": [
+        "D-02"
+      ],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "database",
+      "status": "todo"
+    },
+    {
+      "id": "RECOVERY",
+      "spec": "core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "slice": "recuperação e revogação após troca; provedor/ambiente selecionados",
+      "writes": [
+        "src/modules/identidade/**",
+        "prisma/schema.prisma",
+        "prisma/migrations/**",
+        "src/features/identity/**"
+      ],
+      "dependsOn": [
+        "CID-C",
+        "UI-I"
+      ],
+      "requiresDecisions": [
+        "D-03"
+      ],
+      "requiresEnvironment": true,
+      "executionClass": "integration",
+      "ownerGroup": "database",
+      "status": "todo"
+    },
+    {
+      "id": "COM-A",
+      "spec": "operations/OPS-04-PRIMEIRO-CLIENTE-E-RECEITA.md",
+      "slice": "identificar salão/decisor/rotina e preparar oferta sem preço inventado",
+      "writes": [
+        "docs/execution/mvp-finalization/operations/COMMERCIAL-BRIEF.md"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "decision",
+      "ownerGroup": "commercial",
+      "status": "todo"
+    },
+    {
+      "id": "COM-D",
+      "spec": "operations/OPS-04-PRIMEIRO-CLIENTE-E-RECEITA.md",
+      "slice": "cobrança manual por responsável e recebimento conciliado, sem envio pelo agente",
+      "writes": [
+        "docs/execution/mvp-finalization/operations/COMMERCIAL-STATUS.md"
+      ],
+      "dependsOn": [
+        "COM-A",
+        "PIL-A"
+      ],
+      "requiresDecisions": [
+        "PRICE-TERMS"
+      ],
+      "requiresEnvironment": false,
+      "executionClass": "decision",
+      "ownerGroup": "commercial",
+      "status": "todo"
+    }
+  ],
+  "initialBatch": [
+    "CID-A",
+    "UI-00.B",
+    "FIN-A"
+  ]
+}

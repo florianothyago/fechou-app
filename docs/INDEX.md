@@ -15,6 +15,10 @@ status: vigente
 
 [Local-Database.md](Local-Database.md): PostgreSQL de integração em 127.0.0.1:55434 e E2E em 127.0.0.1:55435, comandos com validação de destino e limites da evidência.
 
+## Finalização do MVP — planejamento e retomada 2026-10-27
+
+[Plano executável](execution/mvp-finalization/README.md) e [resumo por spec](execution/mvp-finalization/STATUS.md): 23 specs, 61 tarefas/pacotes, contratos e ownership para executores menores/paralelos. Apenas UI-00.A implementada localmente nesta nova rodada; demais tarefas ainda pendentes. O cursor de STATE distingue a base publicada do trabalho local.
+
 ## Trabalho atual — 2026-10-26
 
 [Acabamento dos contratos e fronteiras](execution/ARCHITECTURE-COMPLETION-2026-10-26.md): implementação na branch `codex/architecture-completion-20261026`, com integração/push autorizados posteriormente; gates e limites. [Revisão das pastas](execution/STRUCTURE-REVIEW-2026-10-26.md). Consulte o cursor atual de STATE antes do histórico de consolidação abaixo.

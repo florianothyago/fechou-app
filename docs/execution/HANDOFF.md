@@ -45,6 +45,15 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#020` — `2026-10-27` — Plano completo e primeira microfatia local
+
+- **Escopo:** specs para finalizar MVP/arquitetura, execução por modelo menor e divisão paralela; retomada pediu resumo de implementação e pendências.
+- **Git:** `codex/mvp-specs-20261027` sobre `ee09ad4`, sem commit/push desta nova rodada. Base main publicada tem CI success confirmado; isso não é CI da branch atual.
+- **Entregas:** [23 specs e plano](mvp-finalization/README.md), [STATUS por spec](mvp-finalization/STATUS.md), contratos API, rastreabilidade e fila de 61 tarefas/pacotes. Helper UI-00.A implementado por executor menor e corrigido após revisão; 16 testes locais, sem integração nas telas. Nenhuma outra implementação nova de runtime.
+- **Gates da retomada:** suíte 391 PASS/0 SKIP com 61 PG (destino E2E55435 identificado), arquitetura17 PASS, TypeScript PASS, plano/links/DAG/lote inicial e diff-check PASS. Não reexecutado E2E completo.
+- **Continuidade:** versionar handoff quando aplicável e despachar CID-A/UI-00.B/FIN-A por arquivos separados; não mandar os 61 pacotes a um executor. JSON da fila e DISPATCH fecham ownership; API-I/UI-I/DB-I/QA integram paths globais. Decisões D01..04/ambiente/salão/termos continuam explicitamente pendentes.
+- **Limite:** especialistas entregaram specs mas revisão independente final do master foi interrompida por limite de uso. Revisão estrutural/validações foram retomadas pelo coordenador; não afirmar aceite humano, implantação ou receita.
+
 ### Handoff `#019` — `2026-10-27` — Correção de lockfile identificada após o push
 
 - **Integração entregue:** implementação `5e281c4`, merge `b924660`, push confirmado em `origin/main`; estrutura revisada e preview `http://127.0.0.1:3101/login` HTTP 200, aberto no navegador.

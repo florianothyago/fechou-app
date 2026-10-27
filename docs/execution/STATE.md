@@ -10,6 +10,16 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
+## 0. Cursor atual — specs de finalização e retomada 2026-10-27
+
+Pedido: preparar todo o plano de finalização para executores menores/paralelos, e na retomada informar o que já foi implementado e o que falta. Branch `codex/mvp-specs-20261027`, base publicada `ee09ad4` (CI remoto success confirmado). [Resumo por spec](mvp-finalization/STATUS.md), [plano mestre](mvp-finalization/README.md), [fila de tarefas](mvp-finalization/WORK-QUEUE.json).
+
+- Escritas 23 specs, contratos API, decisões, rastreabilidade, despacho e fila de 61 tarefas/pacotes. Validador `node scripts/validate-mvp-plan.mjs` verifica dependências, links e lote inicial sem colisão.
+- Somente **UI-00.A** recebeu código novo: helper cliente de intenção/key/snapshot recuperáveis e 16 testes. Ainda não integrado a repasse/fechamento/logout; não conclui IMP-02.
+- Verificação na retomada: 391 PASS/0 SKIP (61 PostgreSQL, 46 arquivos), arquitetura17 PASS e TypeScript PASS. Destino E2E 55435 conferido. Sem novo E2E completo ou alegação de produção.
+- Primeiro lote independente: CID-A, UI-00.B e FIN-A em paralelo, com ownership distinto. Demais implementações CORE/ARC/UI/OPS continuam pendentes. Decisões abertas bloqueiam só fatias dependentes.
+- Conteúdo desta rodada ainda local e sem commit/push. Especialistas entregaram specs; revisão independente final do master foi interrompida por limite de uso, não declarada concluída. Worktrees/serviços e trabalho concorrente preservados.
+
 ## 0. Correção de instalação no CI — 2026-10-27
 
 A integração solicitada foi publicada em `origin/main` no merge `b924660` (implementação `5e281c4`), com árvore limpa e preview local HTTP 200. O primeiro CI remoto falhou na instalação: npm 10.9.9/Node 22 exigiu uma entrada de peer opcional `@swc/helpers@0.5.23` de `next-intl` ausente no lockfile, embora npm 11 local aceitasse o arquivo.
