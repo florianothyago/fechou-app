@@ -26,3 +26,7 @@ Rollback mantém campos compatíveis/recibos e ledger; não apaga movimentos. Se
 > Execute apenas FIN-A/B/C/D/E atribuído, dentro do módulo financeiro e testes designados. Preserve chamadas/DTOs públicos até consumidores migrarem; entregue contrato preciso antes da UI. Não invente regra financeira nem edite páginas ou schema compartilhado. Rode prova PostgreSQL, tipos e sentinelas; relacione cada AC à evidência e ao limite.
 
 Contratos FIN-PREVIEW, FIN-SERIES e FIN-MOVEMENTS estão fechados em [API-CONTRACTS](../API-CONTRACTS.md); prevalecem sobre descrições abreviadas e eliminam a necessidade de o executor inventar endpoint/DTO.
+
+## Ordem ajustada — autorização antes da prévia
+
+FIN-C depende do contrato CID-B e pode ser implementada antes de FIN-B. Leituras verificam ator atual; comandos/replays verificam snapshot na própria transação, sem preflight externo substituir a guarda. Esta segurança não depende de FIN-PREVIEW. FIN-B mantém prévia/versionamento no seu pacote e depende da autorização já instalada. Preservar centavos, recibos, eventos e regras existentes.

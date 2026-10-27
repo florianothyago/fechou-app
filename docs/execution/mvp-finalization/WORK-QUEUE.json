@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "date": "2026-10-27",
   "baseline": "ee09ad4",
-  "handoffRef": "codex/mvp-batch2-20261027",
+  "handoffRef": "codex/mvp-batch3-20261027",
   "environmentApproved": false,
   "maxParallelImplementers": 3,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
@@ -185,7 +185,7 @@
       ],
       "dependsOn": [
         "FIN-A",
-        "CID-B"
+        "FIN-C"
       ],
       "requiresDecisions": [],
       "requiresEnvironment": false,
@@ -196,13 +196,13 @@
     {
       "id": "FIN-C",
       "spec": "core/CORE-03-FINANCEIRO-E-LEITURAS.md",
-      "slice": "autorização ativa no snapshot/replay e regressões financeiras",
+      "slice": "autorização ativa transacional antes de mutação/replay e nas leituras financeiras; independe de prévia",
       "writes": [
         "src/modules/financeiro/**",
         "tests/integration/financial.test.ts"
       ],
       "dependsOn": [
-        "FIN-B"
+        "CID-B"
       ],
       "requiresDecisions": [],
       "requiresEnvironment": false,
@@ -533,7 +533,8 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "http-integration",
-      "status": "todo"
+      "status": "todo",
+      "integrationPolicy": "Owner único integra cada endpoint quando seu módulo/contrato estiver pronto; dependências globais regem somente conclusão integral/auditoria. Não bloquear jornada pronta por módulos independentes."
     },
     {
       "id": "UI-00.C",
@@ -720,13 +721,15 @@
       "dependsOn": [
         "UI-05.A",
         "UI-00.C",
-        "API-I"
+        "FIN-C",
+        "FIN-B"
       ],
       "requiresDecisions": [],
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-05",
-      "status": "todo"
+      "status": "todo",
+      "integrationPolicy": "Integrar por jornada: recuperação atual após UI-05.A/UI-00.C/FIN-C; prévia depois FIN-B e sua tradução HTTP. API-I é auditoria final global, não bloqueio das integrações parciais."
     },
     {
       "id": "UI-06.A",
@@ -1176,8 +1179,8 @@
     }
   ],
   "nextBatch": [
-    "ARC-00.B",
     "CID-B",
+    "UI-05.A",
     "UI-06.A"
   ]
 }
