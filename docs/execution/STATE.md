@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-26
+updated: 2026-10-27
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -9,6 +9,12 @@ project: Fechou
 # Estado operacional de retomada
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
+
+## 0. Correção de instalação no CI — 2026-10-27
+
+A integração solicitada foi publicada em `origin/main` no merge `b924660` (implementação `5e281c4`), com árvore limpa e preview local HTTP 200. O primeiro CI remoto falhou na instalação: npm 10.9.9/Node 22 exigiu uma entrada de peer opcional `@swc/helpers@0.5.23` de `next-intl` ausente no lockfile, embora npm 11 local aceitasse o arquivo.
+
+Correção na branch própria `codex/ci-lockfile-20261027`: acrescentar somente a entrada faltante, preservando versões existentes e metadados de plataforma. `npm@10.9.9 ci --dry-run --ignore-scripts` em diretório temporário sem node_modules passou. A correção é integrada e publicada pelo mesmo pedido de commit/merge/push; consultar SHA e nova execução do Actions no GitHub para o resultado remoto final. Nenhum código/regra de produto foi alterado por essa correção.
 
 ## 0. Cursor de integração e publicação — 2026-10-26
 

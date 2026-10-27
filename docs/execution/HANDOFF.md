@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-26
+updated: 2026-10-27
 status: vigente
 ---
 
@@ -44,6 +44,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#019` — `2026-10-27` — Correção de lockfile identificada após o push
+
+- **Integração entregue:** implementação `5e281c4`, merge `b924660`, push confirmado em `origin/main`; estrutura revisada e preview `http://127.0.0.1:3101/login` HTTP 200, aberto no navegador.
+- **Falha observada:** Actions `40441646925`, etapa npm ci, npm 10.9.9/Node 22: entrada opcional `@swc/helpers@0.5.23` faltante em next-intl. Os testes locais anteriores usaram npm 11, que aceitava o lockfile.
+- **Correção:** branch `codex/ci-lockfile-20261027`; acrescentada somente a entrada ausente, sem atualizar versões já travadas nem alterar código. Dry-run npm 10.9.9 em diretório isolado passou. Gates locais reexecutados: arquitetura 17 PASS, suíte 375 PASS/0 SKIP (61 PostgreSQL) e TypeScript PASS. Verificar o novo SHA no Actions após merge/push; o resultado remoto não deve ser inferido do dry-run local.
+- **Autoridade:** mesmo pedido explícito de fazer tudo, integrar e dar push; sem nova autorização necessária para corrigir a instalação da própria entrega. Preview e serviços externos preservados.
 
 ### Handoff `#018` — `2026-10-26` — Integração/push autorizados e estrutura revisada
 
