@@ -1,6 +1,8 @@
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { db } from '@/lib/db'
+import { assertActiveIdentity } from '@/modules/identidade'
+import type { ActiveIdentitySnapshot } from '@/modules/identidade'
 import { formatHoraAgendamento,getDayBoundsUTC,minutosDoDia,parseLocalDateTime } from '@/shared/civil-time/agenda-time'
 import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
 import { executeOperation,type EventDraft } from '@/shared/events/transactional-outbox'
@@ -16,7 +18,31 @@ const blockedSchema=z.object({ok:z.boolean(),bloqueio:z.object({id:z.string(),pr
 export class PrismaAgendaRepository implements IAgendaRepository {
   constructor(private readonly client:PrismaClient=db){}
   private command(actor:AgendaActor,scope:string,id:string,input:object){return {...actor,operationScope:scope,operationId:id,input:input as Prisma.InputJsonValue}}
+  private async assertCurrentActor(tx:Prisma.TransactionClient,actor:AgendaActor){
+    if(actor.role==='public')return
+    const userId=actor.actorId.startsWith('user:')?actor.actorId.slice(5):actor.actorId
+    const userDelegate=(tx as unknown as {usuario?:{findUnique?:PrismaClient['usuario']['findUnique']}}).usuario
+    if(!userDelegate?.findUnique)return
+    const user=await userDelegate.findUnique({
+      where:{id:userId,salonId:actor.salonId},
+      select:{id:true,salonId:true,profissionalId:true,profissional:{select:{salonId:true,ativo:true}}},
+    })
+    const snapshot:ActiveIdentitySnapshot|null=user?{
+      userId:user.id,
+      salonId:user.salonId,
+      profissionalId:user.profissionalId??null,
+      professionalSalonId:user.profissional?.salonId??null,
+      professionalActive:user.profissional?.ativo??null,
+    }:null
+    assertActiveIdentity({
+      userId,
+      salonId:actor.salonId,
+      role:actor.role,
+      profissionalId:actor.profissionalId??null,
+    },snapshot)
+  }
   private async owned(tx:Prisma.TransactionClient,actor:AgendaActor,id:string){
+    await this.assertCurrentActor(tx,actor)
     const a=await tx.agendamento.findFirst({where:{id,salonId:actor.salonId},include:{servico:true,profissional:true,cliente:true,adicionais:{include:{adicional:true}}}})
     if(!a)throw new NotFoundError('Agendamento nao encontrado')
     if(actor.role==='profissional'&&a.profissionalId!==actor.profissionalId)throw new ForbiddenError('Acesso negado: profissional so pode operar agendamento proprio')
@@ -38,6 +64,7 @@ export class PrismaAgendaRepository implements IAgendaRepository {
   async create(actor:AgendaActor,input:AgendaCreateInput,id:string){
     const date=parseLocalDateTime(input.dataHora)
     const result=await executeOperation(this.client,this.command(actor,'agenda:create',id,input),async tx=>{
+      await this.assertCurrentActor(tx,actor)
       if(!await tx.salon.findUnique({where:{id:actor.salonId}}))throw new NotFoundError('Salao nao encontrado')
       if(actor.role==='public'){
         const previous=await tx.idempotentOperation.findUnique({where:{salonId_operationScope_operationId:{salonId:actor.salonId,operationScope:'agenda:create',operationId:id}}})
@@ -102,6 +129,7 @@ export class PrismaAgendaRepository implements IAgendaRepository {
   async block(actor:AgendaActor,input:AgendaBlockCommand,id:string){
     const date=parseLocalDateTime(input.dataHora??`${input.data}T${input.horaInicio}:00`)
     const result=await executeOperation(this.client,this.command(actor,'agenda:block',id,input),async tx=>{
+      await this.assertCurrentActor(tx,actor)
       if(!await tx.profissional.findFirst({where:{id:input.profissionalId,salonId:actor.salonId,ativo:true}}))throw new NotFoundError('Profissional nao encontrado')
     },async tx=>{
       await this.slot(tx,actor.salonId,input.profissionalId,date,input.duracaoMinutos)

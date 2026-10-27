@@ -1,6 +1,12 @@
 import {IdentidadeUseCases} from './application/use-cases/IdentidadeUseCases'
 import {PrismaIdentidadeRepository} from './infrastructure/PrismaIdentidadeRepository'
 import {identityCrypto} from './infrastructure/JosePasswordService'
+import {
+ InMemoryIdentityRateLimiter as InMemoryIdentityRateLimiterImpl,
+ InMemoryPasswordRecoveryStore as InMemoryPasswordRecoveryStoreImpl,
+ prepareSingleUseRecoveryToken as prepareSingleUseRecoveryTokenImpl,
+ verifyAndConsumeRecoveryToken as verifyAndConsumeRecoveryTokenImpl,
+} from './infrastructure/InMemoryIdentityAbuseControl'
 export {
  assertActiveIdentity,
  auditEmailCollisions,
@@ -14,12 +20,10 @@ export type {
  ActiveIdentitySnapshot,
  EmailCollisionGroup,
 } from './domain/IdentityPolicy'
-export {
- InMemoryIdentityRateLimiter,
- InMemoryPasswordRecoveryStore,
- prepareSingleUseRecoveryToken,
- verifyAndConsumeRecoveryToken,
-} from './infrastructure/InMemoryIdentityAbuseControl'
+export const InMemoryIdentityRateLimiter = InMemoryIdentityRateLimiterImpl
+export const InMemoryPasswordRecoveryStore = InMemoryPasswordRecoveryStoreImpl
+export const prepareSingleUseRecoveryToken = prepareSingleUseRecoveryTokenImpl
+export const verifyAndConsumeRecoveryToken = verifyAndConsumeRecoveryTokenImpl
 export type {
  IIdentityRateLimiter,
  IPasswordRecoveryStore,
