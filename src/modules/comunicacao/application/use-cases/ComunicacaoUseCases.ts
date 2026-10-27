@@ -31,6 +31,8 @@ import type {
 } from '../ports/ComunicacaoTx'
 import type {
   ClaimedMessage,
+  CommunicationBacklogDiagnosis,
+  CommunicationBacklogRawMetrics,
   CommunicationInput,
   EventClaim,
   GatewayResult,
@@ -38,6 +40,7 @@ import type {
   MessageClaim,
   MessagingGateway,
   PreparedCommunication,
+  WorkerOperationalStatus,
 } from '../ports/IComunicacaoRepository'
 
 const CONSUMER_ID = 'comunicacao-v1'
@@ -398,6 +401,39 @@ export async function emitRemindersWithRunner(
   })
 }
 
+export function classifyCommunicationBacklog(
+  salonId: string,
+  metrics: CommunicationBacklogRawMetrics,
+  deliveryEnabled: boolean,
+  now: Date,
+  stalledThresholdMs = 120000,
+): CommunicationBacklogDiagnosis {
+  let operationalStatus: WorkerOperationalStatus = 'idle'
+  const hasExpiredLeases =
+    metrics.expiredEventLeasesCount > 0 || metrics.expiredMessageLeasesCount > 0
+  const hasStalledPendingEvent =
+    metrics.oldestPendingEventAgeMs !== null &&
+    metrics.oldestPendingEventAgeMs >= stalledThresholdMs
+
+  if (metrics.uncertainMessagesCount > 0) {
+    operationalStatus = 'attention_uncertain'
+  } else if (hasExpiredLeases || hasStalledPendingEvent) {
+    operationalStatus = 'backlog_stalled'
+  } else if (metrics.dueWebhookMessagesCount > 0 && !deliveryEnabled) {
+    operationalStatus = 'provider_disabled'
+  } else if (metrics.pendingEventsCount > 0 || metrics.dueWebhookMessagesCount > 0) {
+    operationalStatus = 'ready'
+  }
+
+  return {
+    salonId,
+    ...metrics,
+    deliveryEnabled,
+    operationalStatus,
+    evaluatedAtIso: now.toISOString(),
+  }
+}
+
 export class ComunicacaoUseCases {
   constructor(
     private readonly repo: IComunicacaoRepository,
@@ -530,5 +566,34 @@ export class ComunicacaoUseCases {
       ? await emitRemindersWithRunner(factory, ctx, key, this.clock())
       : await this.repo.reminders(ctx, key, this.clock())
     return { emissao: emitted, ...(await this.process(ctx)) }
+  }
+
+  async diagnoseBacklog(
+    ctx: TenantRequestContext,
+    options: { deliveryEnabled?: boolean; stalledThresholdMs?: number } = {},
+  ): Promise<CommunicationBacklogDiagnosis> {
+    requireRole(ctx, ['gestor'])
+    const now = this.clock()
+    const deliveryEnabled =
+      options.deliveryEnabled ?? process.env.FECHOU_WEBHOOK_DELIVERY_ENABLED === 'true'
+    const raw: CommunicationBacklogRawMetrics = this.repo.backlogMetrics
+      ? await this.repo.backlogMetrics(ctx.salonId, now)
+      : {
+          pendingEventsCount: 0,
+          oldestPendingEventAgeMs: null,
+          expiredEventLeasesCount: 0,
+          dueWebhookMessagesCount: 0,
+          expiredMessageLeasesCount: 0,
+          uncertainMessagesCount: 0,
+          retryableFailedMessagesCount: 0,
+          blockedMessagesCount: 0,
+        }
+    return classifyCommunicationBacklog(
+      ctx.salonId,
+      raw,
+      deliveryEnabled,
+      now,
+      options.stalledThresholdMs,
+    )
   }
 }

@@ -12,6 +12,23 @@ export interface PreparedCommunication { campanhaId: string | null; links: { id:
 export interface CampaignRecord { id: string; salonId: string; nome: string; createdAt: Date; conteudo: string }
 export interface GatewayResult { ok: boolean; error?: string; uncertain?: boolean }
 export interface MessagingGateway { send(input: { url: string; secret: string | null; key: string; payload: Record<string, unknown> }): Promise<GatewayResult> }
+export interface CommunicationBacklogRawMetrics {
+ readonly pendingEventsCount: number
+ readonly oldestPendingEventAgeMs: number | null
+ readonly expiredEventLeasesCount: number
+ readonly dueWebhookMessagesCount: number
+ readonly expiredMessageLeasesCount: number
+ readonly uncertainMessagesCount: number
+ readonly retryableFailedMessagesCount: number
+ readonly blockedMessagesCount: number
+}
+export type WorkerOperationalStatus = 'idle' | 'ready' | 'backlog_stalled' | 'provider_disabled' | 'attention_uncertain'
+export interface CommunicationBacklogDiagnosis extends CommunicationBacklogRawMetrics {
+ readonly salonId: string
+ readonly deliveryEnabled: boolean
+ readonly operationalStatus: WorkerOperationalStatus
+ readonly evaluatedAtIso: string
+}
 export interface IComunicacaoRepository {
  forSalon?(salonId: string): IDurableOperation<ComunicacaoTx> & IUnitOfWork<ComunicacaoTx>
  bookingLinkBuilder?: IBookingLinkBuilder
@@ -25,4 +42,5 @@ export interface IComunicacaoRepository {
  list(ctx: TenantRequestContext): Promise<MessageRecord[]>
  campaigns(ctx: TenantRequestContext): Promise<CampaignRecord[]>
  reminders(ctx: TenantRequestContext, key: string, now: Date): Promise<{ emitidos: number }>
+ backlogMetrics?(salonId: string, now: Date): Promise<CommunicationBacklogRawMetrics>
 }

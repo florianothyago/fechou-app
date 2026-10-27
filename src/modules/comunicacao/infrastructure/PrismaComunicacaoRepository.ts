@@ -12,6 +12,7 @@ import type {
 } from '../application/ports/ComunicacaoTx'
 import type {
   ClaimedMessage,
+  CommunicationBacklogRawMetrics,
   CommunicationInput,
   EventClaim,
   GatewayResult,
@@ -142,5 +143,96 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository, IEve
 
   async reminders(ctx: TenantRequestContext, key: string, now: Date) {
     return emitRemindersWithRunner({ forSalon: this.forSalon.bind(this) }, ctx, key, now)
+  }
+
+  async backlogMetrics(salonId: string, now: Date): Promise<CommunicationBacklogRawMetrics> {
+    if (!salonId) throw new Error('salonId obrigatorio')
+    const [outboxRow] = await db.$queryRaw<
+      Array<{
+        pendingCount: bigint | number
+        oldestCreatedAt: Date | null
+        expiredLeasesCount: bigint | number
+      }>
+    >(Prisma.sql`
+      SELECT
+        COUNT(*) FILTER (
+          WHERE c.event_id IS NULL
+             OR (c.status = 'PROCESSANDO' AND c.lease_until <= ${now} AND c.attempts < 5)
+        ) AS "pendingCount",
+        MIN(e.created_at) FILTER (
+          WHERE c.event_id IS NULL
+             OR (c.status = 'PROCESSANDO' AND c.lease_until <= ${now} AND c.attempts < 5)
+        ) AS "oldestCreatedAt",
+        COUNT(*) FILTER (
+          WHERE c.status = 'PROCESSANDO' AND c.lease_until <= ${now}
+        ) AS "expiredLeasesCount"
+      FROM domain_event_outbox e
+      LEFT JOIN outbox_consumptions c
+        ON c.event_id = e.event_id
+       AND c.salon_id = e.salon_id
+       AND c.consumer_id = ${CONSUMER_ID}
+      WHERE e.salon_id = ${salonId}
+    `)
+
+    const [dueWebhookCount, expiredMsgLeases, uncertainCount, retryableFailed, blockedCount] =
+      await Promise.all([
+        db.mensagemDisparo.count({
+          where: {
+            salonId,
+            canal: 'WEBHOOK',
+            attempts: { lt: 5 },
+            resultadoIncerto: false,
+            OR: [
+              { status: { in: ['PENDENTE', 'FALHOU'] }, nextAttemptAt: { lte: now } },
+              { status: 'PROCESSANDO', leaseUntil: { lte: now } },
+            ],
+          },
+        }),
+        db.mensagemDisparo.count({
+          where: {
+            salonId,
+            status: 'PROCESSANDO',
+            leaseUntil: { lte: now },
+          },
+        }),
+        db.mensagemDisparo.count({
+          where: {
+            salonId,
+            resultadoIncerto: true,
+          },
+        }),
+        db.mensagemDisparo.count({
+          where: {
+            salonId,
+            status: 'FALHOU',
+            resultadoIncerto: false,
+            attempts: { lt: 5 },
+          },
+        }),
+        db.mensagemDisparo.count({
+          where: {
+            salonId,
+            status: 'BLOQUEADO_REGRA',
+          },
+        }),
+      ])
+
+    const pendingEventsCount = Number(outboxRow?.pendingCount ?? 0)
+    const oldestCreatedAt = outboxRow?.oldestCreatedAt ? new Date(outboxRow.oldestCreatedAt) : null
+    const oldestPendingEventAgeMs =
+      oldestCreatedAt && pendingEventsCount > 0
+        ? Math.max(0, now.getTime() - oldestCreatedAt.getTime())
+        : null
+
+    return {
+      pendingEventsCount,
+      oldestPendingEventAgeMs,
+      expiredEventLeasesCount: Number(outboxRow?.expiredLeasesCount ?? 0),
+      dueWebhookMessagesCount: dueWebhookCount,
+      expiredMessageLeasesCount: expiredMsgLeases,
+      uncertainMessagesCount: uncertainCount,
+      retryableFailedMessagesCount: retryableFailed,
+      blockedMessagesCount: blockedCount,
+    }
   }
 }

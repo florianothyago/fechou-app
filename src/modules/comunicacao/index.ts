@@ -1,12 +1,18 @@
 import {
   buildMessageCompletion,
   claimMessageOnTx,
+  classifyCommunicationBacklog,
   ComunicacaoUseCases,
   emitRemindersWithRunner,
   evaluateEligibility,
   planHookOnTx,
   prepareCommunicationWithRunner,
 } from './application/use-cases/ComunicacaoUseCases'
+import {
+  formatSanitizedWorkerLog,
+  processAvailableCommunications,
+  runCommunicationWorker,
+} from './application/use-cases/ComunicacaoWorker'
 import { PrismaComunicacaoRepository } from './infrastructure/PrismaComunicacaoRepository'
 import {
   LocalBookingLinkBuilder as LocalBookingLinkBuilderImpl,
@@ -21,13 +27,18 @@ export const LocalBookingLinkBuilder = LocalBookingLinkBuilderImpl
 export {
   buildMessageCompletion,
   claimMessageOnTx,
+  classifyCommunicationBacklog,
   ComunicacaoUseCases,
   emitRemindersWithRunner,
   evaluateEligibility,
+  formatSanitizedWorkerLog,
   planHookOnTx,
   prepareCommunicationWithRunner,
+  processAvailableCommunications,
+  runCommunicationWorker,
 }
 export type * from './application/ports/ComunicacaoTx'
+export type * from './application/ports/IComunicacaoRepository'
 export function createCommunicationService(gateway: MessagingGateway, clock?: () => Date) {
   return new ComunicacaoUseCases(
     new PrismaComunicacaoRepository(),
