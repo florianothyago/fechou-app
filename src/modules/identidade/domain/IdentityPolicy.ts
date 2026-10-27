@@ -114,6 +114,94 @@ export function generateRecoveryTokenPair(
  }
 }
 
+export interface IdentitySalonSnapshot {
+ id: string
+ nome: string
+ slug: string
+ horaAbertura: number
+ horaFechamento: number
+ cicloRetornoPadraoDias: number
+ cooldownPromoDias: number
+ reativacaoAuto: boolean
+ webhookUrl: string | null
+ webhookSecret: string | null
+}
+
+export interface NormalizedSalonChanges {
+ nome?: string
+ slug?: string
+ horaAbertura?: number
+ horaFechamento?: number
+ cicloRetornoPadraoDias?: number
+ cooldownPromoDias?: number
+ reativacaoAuto?: boolean
+ webhookUrl?: string | null
+ webhookSecret?: string | null
+}
+
+export function normalizeSalonChanges(
+ current: Pick<IdentitySalonSnapshot, 'horaAbertura' | 'horaFechamento'>,
+ input: {
+  nome?: unknown
+  slug?: unknown
+  horaAbertura?: unknown
+  horaFechamento?: unknown
+  cicloRetornoPadraoDias?: unknown
+  cooldownPromoDias?: unknown
+  reativacaoAuto?: unknown
+  webhookUrl?: unknown
+  webhookSecret?: unknown
+ },
+): NormalizedSalonChanges {
+ validateHours(
+  Number(input.horaAbertura ?? current.horaAbertura),
+  Number(input.horaFechamento ?? current.horaFechamento),
+ )
+ const data: NormalizedSalonChanges = {}
+ for (const key of ['cicloRetornoPadraoDias', 'cooldownPromoDias'] as const) {
+  if (input[key] !== undefined) {
+   const n = Number(input[key])
+   if (!Number.isInteger(n) || n < (key === 'cooldownPromoDias' ? 0 : 1) || n > 2147483647) {
+    throw new ValidationError('Parâmetro de retenção inválido')
+   }
+   data[key] = n
+  }
+ }
+ if (input.reativacaoAuto !== undefined) {
+  if (typeof input.reativacaoAuto !== 'boolean') throw new ValidationError('Automação inválida')
+  data.reativacaoAuto = input.reativacaoAuto
+ }
+ if (input.webhookUrl !== undefined) {
+  if (input.webhookUrl !== null && input.webhookUrl !== '') {
+   let url: URL
+   try {
+    url = new URL(String(input.webhookUrl))
+   } catch {
+    throw new ValidationError('URL do webhook inválida')
+   }
+   if (url.protocol !== 'https:' || url.username || url.password || url.hash) {
+    throw new ValidationError('Webhook deve usar HTTPS sem credenciais ou fragmentos na URL')
+   }
+  }
+  data.webhookUrl = input.webhookUrl ? String(input.webhookUrl) : null
+ }
+ if (input.webhookSecret !== undefined) {
+  data.webhookSecret = input.webhookSecret ? String(input.webhookSecret) : null
+ }
+ if (input.nome !== undefined) {
+  if (!String(input.nome).trim()) throw new ValidationError('nome nao pode ser vazio')
+  data.nome = String(input.nome).trim()
+ }
+ if (input.slug !== undefined) {
+  const slug = String(input.slug).toLowerCase().trim()
+  validateSlug(slug)
+  data.slug = slug
+ }
+ if (input.horaAbertura !== undefined) data.horaAbertura = Number(input.horaAbertura)
+ if (input.horaFechamento !== undefined) data.horaFechamento = Number(input.horaFechamento)
+ return data
+}
+
 export function validateSlug(slug:string){if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new ValidationError('Slug invalido (use apenas letras minusculas, numeros e hifen)')}
 export function validateHours(open:number,close:number){if(!Number.isInteger(open)||!Number.isInteger(close)||open<0||close>1440||close<=open)throw new ValidationError('Expediente deve usar minutos inteiros entre 0 e 1440, fechamento após abertura')}
 export function validatePassword(password:unknown){if(typeof password!=='string'||password.length<6)throw new ValidationError('Senha deve ter pelo menos 6 caracteres')}

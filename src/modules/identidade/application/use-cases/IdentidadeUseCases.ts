@@ -1,10 +1,10 @@
-import { ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
+import { ConflictError,ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
-import { assertActiveIdentity, normalizeEmail, RateLimitExceededError, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
+import { assertActiveIdentity, normalizeEmail, normalizeSalonChanges, RateLimitExceededError, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
 import type { ActiveIdentitySnapshot } from '../../domain/IdentityPolicy'
 import type { IIdentidadeRepository,IIdentityCrypto,IIdentityRateLimiter,IdentityInput,SalonConfigInput } from '../ports/IIdentidadeRepository'
-import type { MeResult } from '../ports/IdentidadeResults'
+import type { ConfigResult, MeResult } from '../ports/IdentidadeResults'
 export class IdentidadeUseCases{
  constructor(
   private readonly repo:IIdentidadeRepository,
@@ -32,7 +32,16 @@ export class IdentidadeUseCases{
   const email=normalizeEmail(input.email)
   validatePassword(input.senha);validateSlug(input.slug)
   await this.enforceRateLimit('register',email)
-  const {usuario,salao}=await this.repo.register({nome:input.nome,email,nomeSalao:input.nomeSalao,slug:input.slug,senhaHash:await this.crypto.hash(input.senha)})
+  const senhaHash=await this.crypto.hash(input.senha)
+  const {usuario,salao}=typeof this.repo.registrationUnitOfWork==='function'
+   ? await this.repo.registrationUnitOfWork().run(async tx=>{
+      if(await tx.emailTaken(email))throw new ConflictError('Email ja cadastrado')
+      if(await tx.slugTaken(input.slug!))throw new ConflictError('Link ja esta em uso, escolha outro')
+      const createdSalon=await tx.insertSalon(input.nomeSalao!,input.slug!)
+      const createdUser=await tx.insertManager(createdSalon.id,{nome:input.nome!,email,senhaHash})
+      return {salao:createdSalon,usuario:createdUser}
+     })
+   : await this.repo.register({nome:input.nome,email,nomeSalao:input.nomeSalao,slug:input.slug,senhaHash})
   return {body:{ok:true,nome:usuario.nome,slug:salao.slug},sessionToken:await this.session(usuario)}
  }
  async invite(ctx:TenantRequestContext,input:IdentityInput){
@@ -47,7 +56,16 @@ export class IdentidadeUseCases{
   requireRole(ctx,['gestor']);if(!input.profissionalId||!input.email)throw new ValidationError('Profissional, email e senha obrigatorios');if(!input.senha)return this.invite(ctx,input)
   const email=normalizeEmail(input.email)
   validatePassword(input.senha);await this.repo.inviteTarget(ctx.salonId,input.profissionalId,email)
-  const user=await this.repo.accept(ctx.salonId,input.profissionalId,email,await this.crypto.hash(input.senha))
+  const senhaHash=await this.crypto.hash(input.senha)
+  const user=typeof this.repo.identityUnitOfWork==='function'
+   ? await this.repo.identityUnitOfWork(ctx).run(async tx=>{
+      const prof=await tx.activeProfessional(input.profissionalId!)
+      if(!prof||prof.ativo===false)throw new ForbiddenError('Profissional inativa ou nao encontrada')
+      if(await tx.emailTaken(email))throw new ConflictError('Email ja cadastrado')
+      if(await tx.professionalHasUser(input.profissionalId!))throw new ConflictError('Este profissional ja tem acesso ao sistema')
+      return tx.insertProfessionalUser({profissionalId:input.profissionalId!,nome:prof.nome,email,senhaHash})
+     })
+   : await this.repo.accept(ctx.salonId,input.profissionalId,email,senhaHash)
   return {ok:true,id:user.id,email:user.email,nome:user.nome}
  }
  async previewInvite(token:string){
@@ -63,7 +81,17 @@ export class IdentidadeUseCases{
   validatePassword(input.senha);const payload=await this.crypto.verifyInvite(input.token)
   if(!payload)throw new ValidationError('Token invalido ou expirado')
   const email=normalizeEmail(payload.email)
-  const user=await this.repo.accept(payload.salonId,payload.profissionalId,email,await this.crypto.hash(input.senha))
+  const senhaHash=await this.crypto.hash(input.senha)
+  const inviteCtx:TenantRequestContext={salonId:payload.salonId,userId:`invite:${payload.profissionalId}`,role:'profissional',profissionalId:payload.profissionalId}
+  const user=typeof this.repo.identityUnitOfWork==='function'
+   ? await this.repo.identityUnitOfWork(inviteCtx).run(async tx=>{
+      const prof=await tx.activeProfessional(payload.profissionalId)
+      if(!prof||prof.ativo===false)throw new ForbiddenError('Profissional inativa ou nao encontrada')
+      if(await tx.emailTaken(email))throw new ConflictError('Email ja cadastrado')
+      if(await tx.professionalHasUser(payload.profissionalId))throw new ConflictError('Este profissional ja tem acesso ao sistema')
+      return tx.insertProfessionalUser({profissionalId:payload.profissionalId,nome:prof.nome,email,senhaHash})
+     })
+   : await this.repo.accept(payload.salonId,payload.profissionalId,email,senhaHash)
   return {body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
  }
  me(ctx:TenantRequestContext):Promise<MeResult>{return this.repo.me(ctx)}
@@ -71,6 +99,21 @@ export class IdentidadeUseCases{
   const snapshot:ActiveIdentitySnapshot|null=await this.repo.activeIdentity(ctx)
   assertActiveIdentity(ctx,snapshot)
  }
- config(ctx:TenantRequestContext,input?:SalonConfigInput){requireRole(ctx,['gestor']);return this.repo.config(ctx,input)}
+ async config(ctx:TenantRequestContext,input?:SalonConfigInput):Promise<ConfigResult>{
+  requireRole(ctx,['gestor'])
+  if(!input)return this.repo.config(ctx)
+  if(typeof this.repo.identityUnitOfWork==='function'){
+   return this.repo.identityUnitOfWork(ctx).run(async tx=>{
+    const current=await tx.salon()
+    if(!current)throw new NotFoundError('Salao nao encontrado')
+    const changes=normalizeSalonChanges(current,input)
+    if(changes.slug!==undefined&&await tx.slugTakenByOtherSalon(changes.slug)){
+     throw new ConflictError('slug ja em uso')
+    }
+    return tx.updateSalon(changes)
+   })
+  }
+  return this.repo.config(ctx,input)
+ }
  onboarding(ctx:TenantRequestContext){requireRole(ctx,['gestor']);return this.repo.onboarding(ctx)}
 }

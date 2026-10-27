@@ -13,22 +13,27 @@ export {
  generateRecoveryTokenPair,
  hashRecoveryToken,
  normalizeEmail,
+ normalizeSalonChanges,
  pseudonymizeRateLimitKey,
  RateLimitExceededError,
 } from './domain/IdentityPolicy'
 export type {
  ActiveIdentitySnapshot,
  EmailCollisionGroup,
+ IdentitySalonSnapshot,
+ NormalizedSalonChanges,
 } from './domain/IdentityPolicy'
 export const InMemoryIdentityRateLimiter = InMemoryIdentityRateLimiterImpl
 export const InMemoryPasswordRecoveryStore = InMemoryPasswordRecoveryStoreImpl
 export const prepareSingleUseRecoveryToken = prepareSingleUseRecoveryTokenImpl
 export const verifyAndConsumeRecoveryToken = verifyAndConsumeRecoveryTokenImpl
 export type {
+ IdentityTx,
  IIdentityRateLimiter,
  IPasswordRecoveryStore,
  RateLimitConsumeInput,
  RateLimitDecision,
  RecoveryTokenRecord,
+ RegistrationTx,
 } from './application/ports/IIdentidadeRepository'
 export const identidade=new IdentidadeUseCases(new PrismaIdentidadeRepository(),identityCrypto)
