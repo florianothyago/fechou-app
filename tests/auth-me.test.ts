@@ -50,6 +50,7 @@ describe('GET /api/auth/me', () => {
   it('200 — gestor: papel=gestor, profissionalId=null, profissional=null', async () => {
     mockUsuarioFindUnique.mockResolvedValue({
       id: 'user-g',
+      salonId: 'salon-1',
       nome: 'Maria',
       email: 'maria@salao.com',
       profissionalId: null,
@@ -64,6 +65,7 @@ describe('GET /api/auth/me', () => {
 
     expect(res.status).toBe(200)
     const data = await res.json()
+    expect(data.salonId).toBe('salon-1')
     expect(data.papel).toBe('gestor')
     expect(data.profissionalId).toBeNull()
     expect(data.profissional).toBeNull()
@@ -74,11 +76,13 @@ describe('GET /api/auth/me', () => {
   it('200 — profissional: papel=profissional, profissionalId preenchido', async () => {
     mockUsuarioFindUnique.mockResolvedValue({
       id: 'user-p',
+      salonId: 'salon-1',
       nome: 'Joana',
       email: 'joana@salao.com',
       profissionalId: 'prof-1',
       profissional: {
         id: 'prof-1',
+        salonId: 'salon-1',
         nome: 'Joana',
         tipoVinculo: 'comissionada',
         geraFinanceiro: true,
@@ -96,6 +100,7 @@ describe('GET /api/auth/me', () => {
 
     expect(res.status).toBe(200)
     const data = await res.json()
+    expect(data.salonId).toBe('salon-1')
     expect(data.papel).toBe('profissional')
     expect(data.profissionalId).toBe('prof-1')
     expect(data.profissional).not.toBeNull()

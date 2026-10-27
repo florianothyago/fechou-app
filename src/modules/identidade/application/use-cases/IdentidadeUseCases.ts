@@ -3,6 +3,7 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
 import { validatePassword,validateSlug } from '../../domain/IdentityPolicy'
 import type { IIdentidadeRepository,IIdentityCrypto,IdentityInput,SalonConfigInput } from '../ports/IIdentidadeRepository'
+import type { MeResult } from '../ports/IdentidadeResults'
 export class IdentidadeUseCases{
  constructor(private readonly repo:IIdentidadeRepository,private readonly crypto:IIdentityCrypto){}
  private async session(user:{id:string;salonId:string;email:string;profissionalId:string|null}){return this.crypto.signSession({userId:user.id,salonId:user.salonId,email:user.email,role:user.profissionalId?'profissional':'gestor',profissionalId:user.profissionalId??null})}
@@ -46,7 +47,7 @@ export class IdentidadeUseCases{
   const user=await this.repo.accept(payload.salonId,payload.profissionalId,payload.email,await this.crypto.hash(input.senha))
   return {body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
  }
- me(ctx:TenantRequestContext){return this.repo.me(ctx)}
+ me(ctx:TenantRequestContext):Promise<MeResult>{return this.repo.me(ctx)}
  config(ctx:TenantRequestContext,input?:SalonConfigInput){requireRole(ctx,['gestor']);return this.repo.config(ctx,input)}
  onboarding(ctx:TenantRequestContext){requireRole(ctx,['gestor']);return this.repo.onboarding(ctx)}
 }

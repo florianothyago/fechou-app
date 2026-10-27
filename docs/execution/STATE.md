@@ -10,6 +10,18 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
+## 0. Cursor atual — primeiro lote de specs e CI por regra, 2026-10-27
+
+Thyago autorizou a execução por módulos, com tarefas independentes em paralelo e integração sequencial. Branch `codex/mvp-specs-20261027`, base `ee09ad4`; plano/helper em `e5c7086`. [Estado por spec](mvp-finalization/STATUS.md), [fila](mvp-finalization/WORK-QUEUE.json), [CI e limites](mvp-finalization/CI.md).
+
+- CID-A `e81f0cf`: /me expõe salonId, valida papel/vínculo/atividade contra persistência. Não conclui revogação de todas as operações (CID-B).
+- UI-00.B `28e8a59`: transporte JSON com decoder/erros seguros, headers preservados, abort e estados de leitura com descarte de respostas atrasadas. UI-00.A/B ainda precisam de wiring nas jornadas.
+- FIN-A `befb128`: semana com sete datas civis, série ISO/zeros e metadados explícitos em BRL, mantendo contrato legado. Não decide fuso/legado.
+- Gates: 434 PASS/0 SKIP, 52 arquivos, 63 PostgreSQL; arquitetura19, tsc/lint/build e 4 Playwright PASS. PG16.15 E2E 55435 verificado. Sonda negativa do CI rejeitou import de servidor na feature e apontou path exato; removida após teste.
+- CI ampliado: plano/DAG, arquitetura com resumo/artifact/annotations, qualidade, PostgreSQL e E2E em jobs separados. Resultado remoto precisa ser conferido por SHA; não configurar required checks nem inferir produção.
+- Fila: 61 tarefas, 4 done_local (UI-00.A/B, CID-A, FIN-A). Próximo lote independente: TMP-A/ARC-00.A/UI-00.C. Outras CORE/ARC/UI/OPS continuam pendentes; decisões abertas afetam só fatias dependentes.
+- Três worktrees preservadas, commits dos executores integrados um a um. A autorização anterior de merge/push segue válida; consultar Git/Actions para publicação efetiva desta branch.
+
 ## 0. Correção de instalação no CI — 2026-10-27
 
 A integração solicitada foi publicada em `origin/main` no merge `b924660` (implementação `5e281c4`), com árvore limpa e preview local HTTP 200. O primeiro CI remoto falhou na instalação: npm 10.9.9/Node 22 exigiu uma entrada de peer opcional `@swc/helpers@0.5.23` de `next-intl` ausente no lockfile, embora npm 11 local aceitasse o arquivo.

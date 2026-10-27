@@ -3,6 +3,7 @@ import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/sh
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import type { IIdentidadeRepository,SalonConfigInput } from '../application/ports/IIdentidadeRepository'
+import type { IdentityRole } from '../application/ports/IdentidadeResults'
 import { validateHours,validateSlug } from '../domain/IdentityPolicy'
 export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  salon(salonId:string){return db.salon.findUnique({where:{id:salonId}})}
@@ -35,8 +36,14 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  async me(ctx:TenantRequestContext){
   const user=await db.usuario.findUnique({where:{id:ctx.userId,salonId:ctx.salonId},include:{profissional:true}})
   if(!user)throw new NotFoundError('Usuario nao encontrado')
+  const profissionalId=user.profissionalId??null
+  const papel:IdentityRole=profissionalId?'profissional':'gestor'
+  if(papel!==ctx.role||profissionalId!==ctx.profissionalId)throw new ForbiddenError('Sessao nao corresponde ao usuario atual')
+  const profissional=user.profissional
+  if(profissionalId&&(!profissional||profissional.id!==profissionalId||profissional.salonId!==ctx.salonId||!profissional.ativo))throw new ForbiddenError('Profissional inativa ou de outro salão')
   const salao=await db.salon.findUnique({where:{id:ctx.salonId},select:{nome:true,slug:true}})
-  return {id:user.id,nome:user.nome,email:user.email,papel:user.profissionalId?'profissional':'gestor',profissionalId:user.profissionalId??null,profissional:user.profissionalId?user.profissional:null,salao}
+  if(!salao)throw new NotFoundError('Salao nao encontrado')
+  return {id:user.id,salonId:user.salonId,nome:user.nome,email:user.email,papel,profissionalId,profissional:profissionalId?profissional:null,salao}
  }
  async config(ctx:TenantRequestContext,input?:SalonConfigInput){
   if(!input){const s=await db.salon.findUnique({where:{id:ctx.salonId}});if(!s)throw new NotFoundError('Salao nao encontrado');return {id:s.id,nome:s.nome,slug:s.slug,tema:s.tema,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret}}

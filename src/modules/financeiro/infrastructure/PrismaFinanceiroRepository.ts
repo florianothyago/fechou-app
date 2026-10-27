@@ -9,6 +9,7 @@ import type { CloseInput,FinancialContext,FinancialQuery,IFinanceiroRepository }
 import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngine'
 import type { ItemComanda } from '../domain/comissao/types'
 import { applyTipAndAssistant,financialSnapshot,nonnegativeMoney,roundMoney } from '../domain/FinancialPolicy'
+import { buildFinancialSeries, getFinancialHistoryWindow } from '../domain/historico/financial-series'
 
 
 const closeResultSchema = z.object({agendamentoId:z.string(),status:z.string(),valorTotal:z.number(),valorCheio:z.number(),descontoAplicado:z.number(),gorjeta:z.number(),formaPagamento:z.string(),reguaUsada:z.string(),comissao:z.object({fatiaA:z.number(),fatiaB:z.number(),fatiaC:z.number(),totalProfissional:z.number(),lucroSalao:z.number()})})
@@ -217,37 +218,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
 
   async historico(ctx: FinancialContext, query: FinancialQuery) {
   const salonId = ctx.salonId
-  const searchParams = query
-  const dataParam = searchParams.data // formato: YYYY-MM-DD (dia específico)
-  const periodo = searchParams.periodo // 'semana' | 'mes' | 'ano'
-
-  let inicio: Date
-  let fim: Date
-
-  if (dataParam) {
-    const bounds=getDayBoundsUTC(dataParam); inicio=bounds.start; fim=bounds.end
-  } else if (periodo) {
-    fim = new Date()
-    fim = getDayBoundsUTC(fim.toISOString().slice(0,10)).end
-    inicio = new Date(fim)
-    if (periodo === 'semana') {
-      inicio.setUTCDate(inicio.getUTCDate() - 6)
-    } else if (periodo === 'mes') {
-      inicio.setUTCMonth(inicio.getUTCMonth() - 1)
-      inicio.setUTCDate(inicio.getUTCDate() + 1) // dia seguinte ao de um mês atrás
-    } else if (periodo === 'ano') {
-      inicio.setUTCFullYear(inicio.getUTCFullYear() - 1)
-      inicio.setUTCDate(inicio.getUTCDate() + 1)
-    }
-    inicio.setUTCHours(0, 0, 0, 0)
-  } else {
-    // Sem parâmetro = últimos 7 dias
-    fim = new Date()
-    fim = getDayBoundsUTC(fim.toISOString().slice(0,10)).end
-    inicio = new Date(fim)
-    inicio.setUTCDate(inicio.getUTCDate() - 6)
-    inicio.setUTCHours(0, 0, 0, 0)
-  }
+  const { start: inicio, end: fim, period } = getFinancialHistoryWindow(query, new Date())
 
   const agendamentos = await this.client.agendamento.findMany({
     where: {
@@ -313,11 +284,19 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     total: Math.round(total * 100) / 100,
   }))
 
+  const series = buildFinancialSeries(inicio, fim, agendamentos.map((a) => ({
+    date: new Date(a.dataHora).toISOString().slice(0, 10),
+    total: a.pagamentos[0]?.valorTotal ?? 0,
+  })))
+
   return ({
     itens,
     resumoDiario,
     total: Math.round(agendamentos.reduce((acc, a) => acc + (a.pagamentos[0]?.valorTotal ?? 0), 0) * 100) / 100,
     quantidade: itens.length,
+    unit: 'BRL' as const,
+    series,
+    period,
   })
 
   }
