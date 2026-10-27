@@ -23,3 +23,84 @@ export function applyTipAndAssistant(credits: Record<string, number>, executor: 
   result[executor] = roundMoney((result[executor] ?? 0) + tip)
   return result
 }
+
+export interface PreviewDigestSnapshot {
+  agendamentoId: string
+  profissionalId: string
+  profissionalTipoVinculo: string
+  profissionalGeraFinanceiro: boolean
+  servicoId: string
+  servicoPrecoBase: number
+  reguaAplicada: { id: string; nome: string; percentualA: number; percentualB: number; percentualC: number }
+  valorPrincipalCobrado: number
+  valorGorjeta: number
+  fornecedorPrincipalId: string | null
+  assistenteId: string | null
+  taxaAssistente: number
+  adicionais: ReadonlyArray<{
+    adicionalId: string
+    preco: number
+    modoComissao: string
+    valorFixo: number
+    executanteId: string
+    fornecedorId: string | null
+    reguaPropria: { id: string; nome: string; percentualA: number; percentualB: number; percentualC: number } | null
+  }>
+}
+
+export function buildPreviewDigestInput(snapshot: PreviewDigestSnapshot): string {
+  const toCents = (v: number) => Math.round(v * 100)
+  const toBps = (v: number) => Math.round(v * 100)
+  const normalized = {
+    agendamentoId: snapshot.agendamentoId,
+    profissionalId: snapshot.profissionalId,
+    profissionalTipoVinculo: snapshot.profissionalTipoVinculo,
+    profissionalGeraFinanceiro: snapshot.profissionalGeraFinanceiro,
+    servicoId: snapshot.servicoId,
+    servicoPrecoBaseCents: toCents(snapshot.servicoPrecoBase),
+    reguaAplicada: {
+      id: snapshot.reguaAplicada.id,
+      nome: snapshot.reguaAplicada.nome,
+      percentualABps: toBps(snapshot.reguaAplicada.percentualA),
+      percentualBBps: toBps(snapshot.reguaAplicada.percentualB),
+      percentualCBps: toBps(snapshot.reguaAplicada.percentualC),
+    },
+    valorPrincipalCobradoCents: toCents(snapshot.valorPrincipalCobrado),
+    valorGorjetaCents: toCents(snapshot.valorGorjeta),
+    fornecedorPrincipalId: snapshot.fornecedorPrincipalId,
+    assistenteId: snapshot.assistenteId,
+    taxaAssistenteCents: toCents(snapshot.taxaAssistente),
+    adicionais: [...snapshot.adicionais]
+      .map(item => ({
+        adicionalId: item.adicionalId,
+        precoCents: toCents(item.preco),
+        modoComissao: item.modoComissao,
+        valorFixoCents: toCents(item.valorFixo),
+        executanteId: item.executanteId,
+        fornecedorId: item.fornecedorId,
+        reguaPropria: item.reguaPropria
+          ? {
+              id: item.reguaPropria.id,
+              nome: item.reguaPropria.nome,
+              percentualABps: toBps(item.reguaPropria.percentualA),
+              percentualBBps: toBps(item.reguaPropria.percentualB),
+              percentualCBps: toBps(item.reguaPropria.percentualC),
+            }
+          : null,
+      }))
+      .sort((a, b) =>
+        `${a.adicionalId}:${a.executanteId}:${a.fornecedorId ?? ''}`.localeCompare(
+          `${b.adicionalId}:${b.executanteId}:${b.fornecedorId ?? ''}`,
+        ),
+      ),
+  }
+  return JSON.stringify(normalized)
+}
+
+export function validateExpectedPreviewVersion(value: unknown): string | undefined {
+  if (value === undefined) return undefined
+  if (typeof value !== 'string' || !/^pv1_[0-9a-f]{64}$/.test(value)) {
+    throw new ValidationError('expectedPreviewVersion inválida')
+  }
+  return value
+}

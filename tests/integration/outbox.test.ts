@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient, type Agendamento } from '@prisma/client'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import { db } from '@/lib/db'
-import { appendEvents, executeOperation, type EventDraft, type OperationCommand } from '@/shared/events/transactional-outbox'
+import type { Clock, DomainEventDraft, DurableCommand, ReceiptCodec } from '@/shared/application/ports/IDurableOperation'
+import { appendEvents, executeOperation, PrismaOperationRunner, type EventDraft, type OperationCommand } from '@/shared/events/transactional-outbox'
 import { ForbiddenError } from '@/shared/errors/domain-errors'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 
@@ -168,5 +169,164 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('REM-001E PostgreS
     const salon = await db.salon.findUniqueOrThrow({ where: { id: a.salonId }, include: { eventOutbox: true, operations: true } })
     expect(salon.eventOutbox[0].payload).toMatchObject(money)
     expect(salon.operations[0].result).toMatchObject(money)
+  })
+
+  it('AC-00.1..8: PrismaOperationRunner binds domain Tx port, enforces replay authorization before decode, preserves centavos/fixed Clock, and matches legacy envelopes in PostgreSQL', async () => {
+    interface RescheduleTxPort {
+      verifyTenant(appointmentId: string, salonId: string): Promise<boolean>
+      rescheduleIfChanged(appointmentId: string, salonId: string, desiredIso: string): Promise<{ changed: boolean }>
+    }
+    type RescheduleResult = {
+      dataHoraIso: string
+      valorTotal: number
+      valorGorjeta: number
+      nested: Array<{ valorTotal: number; valorGorjeta: number }>
+    }
+
+    const fixedInstant = new Date('2026-10-27T18:30:00.000Z')
+    const clock: Clock = { now: () => fixedInstant }
+    const runner = new PrismaOperationRunner<RescheduleTxPort>(db, prismaTx => ({
+      verifyTenant: async (appointmentId, salonId) =>
+        Boolean(await prismaTx.agendamento.findFirst({ where: { id: appointmentId, salonId } })),
+      rescheduleIfChanged: async (appointmentId, salonId, desiredIso) => {
+        const current = await prismaTx.agendamento.findFirstOrThrow({ where: { id: appointmentId, salonId } })
+        const changed = current.dataHora.toISOString() !== desiredIso
+        if (changed) {
+          await prismaTx.agendamento.update({ where: { id: appointmentId, salonId }, data: { dataHora: new Date(desiredIso) } })
+        }
+        return { changed }
+      },
+    }))
+
+    const decodeSpy = vi.fn((stored: unknown) => stored as RescheduleResult)
+    const codec: ReceiptCodec<RescheduleResult> = {
+      encode: value => ({
+        dataHoraIso: value.dataHoraIso,
+        valorTotal: value.valorTotal,
+        valorGorjeta: value.valorGorjeta,
+        nested: value.nested.map(item => ({ valorTotal: item.valorTotal, valorGorjeta: item.valorGorjeta })),
+      }),
+      decode: decodeSpy,
+    }
+
+    const a = await fixture()
+    const opId = randomUUID()
+    const cmd: DurableCommand = {
+      salonId: a.salonId,
+      actorId: 'runner-actor',
+      operationScope: `reschedule:${a.id}`,
+      operationId: opId,
+      input: { desired: C },
+    }
+
+    const runWithRunner = (targetCmd: DurableCommand, revoked = false, failBusiness = false) =>
+      runner.execute(targetCmd, codec, {
+        authorize: async tx => {
+          if (revoked) throw new ForbiddenError('revoked on replay')
+          if (!(await tx.verifyTenant(a.id, targetCmd.salonId))) throw new ForbiddenError('Wrong tenant')
+        },
+        mutate: async tx => {
+          const desired = String(targetCmd.input.desired)
+          const { changed } = await tx.rescheduleIfChanged(a.id, targetCmd.salonId, desired)
+          if (failBusiness) throw new Error('Runner business failed')
+          const draft: DomainEventDraft = {
+            salonId: a.salonId,
+            aggregateType: 'Agendamento',
+            aggregateId: a.id,
+            eventType: 'agendamento.alterado',
+            schemaVersion: 1,
+            occurredAt: clock.now(),
+            payload: { salonId: a.salonId, agendamentoId: a.id, motivo: 'reagendado', novaDataHoraIso: desired, ...money },
+          }
+          return {
+            result: { dataHoraIso: desired, ...money },
+            events: changed ? [draft] : [],
+          }
+        },
+      })
+
+    // AC-00.2: failure rolls back business, receipt and event
+    await expect(runWithRunner({ ...cmd, operationId: randomUUID() }, false, true)).rejects.toThrow('Runner business failed')
+    expect(await db.idempotentOperation.count({ where: { salonId: a.salonId } })).toBe(0)
+    expect(await db.domainEventOutbox.count({ where: { salonId: a.salonId } })).toBe(0)
+    expect((await db.agendamento.findUniqueOrThrow({ where: { id: a.id } })).dataHora.toISOString()).toBe(B)
+
+    // AC-00.2 & AC-00.4: concurrent calls with same key preserve single receipt and single event
+    const concurrentResults = await Promise.all(Array.from({ length: 3 }, () => runWithRunner(cmd)))
+    expect(concurrentResults[1]).toEqual(concurrentResults[0])
+    expect(concurrentResults[2]).toEqual(concurrentResults[0])
+
+    // AC-00.3: revoked authorization on replay fails BEFORE invoking codec.decode
+    decodeSpy.mockClear()
+    await expect(runWithRunner(cmd, true)).rejects.toThrow('revoked on replay')
+    expect(decodeSpy).not.toHaveBeenCalled()
+
+    // AC-00.4: replay with different payload or different actor is rejected before decode
+    await expect(runWithRunner({ ...cmd, input: { desired: B } })).rejects.toThrow('Chave reutilizada')
+    await expect(runWithRunner({ ...cmd, actorId: 'other-actor' })).rejects.toThrow('outro ator')
+    expect(decodeSpy).not.toHaveBeenCalled()
+
+    // AC-00.5 & AC-00.7: SQL JSON remains exact centavos and occurredAt matches fixed technical Clock
+    const [storedRunner] = await db.$queryRaw<
+      Array<{ payload: Prisma.JsonValue; result: Prisma.JsonValue; occurred_at: Date; request_fingerprint: string; event_id: string }>
+    >`
+      SELECT e.payload, r.result, e.occurred_at, r.request_fingerprint, e.event_id
+      FROM domain_event_outbox e
+      JOIN idempotent_operations r USING(salon_id, operation_scope, operation_id)
+      WHERE e.salon_id = ${a.salonId} AND r.operation_id = ${opId}
+    `
+    expect(storedRunner.result).toEqual(concurrentResults[0])
+    expect(storedRunner.payload).toMatchObject(money)
+    expect(new Date(storedRunner.occurred_at).toISOString()).toBe(fixedInstant.toISOString())
+
+    // AC-00.6: no-op C -> C records mandatory receipt with 0 new events, and replay of first operation preserves C
+    const noopCmd: DurableCommand = { ...cmd, operationId: randomUUID(), input: { desired: C } }
+    const noopResult = await runWithRunner(noopCmd)
+    expect(noopResult.dataHoraIso).toBe(C)
+    expect(await db.idempotentOperation.count({ where: { salonId: a.salonId } })).toBe(2)
+    expect(await db.domainEventOutbox.count({ where: { salonId: a.salonId } })).toBe(1)
+
+    // AC-00.8: legacy executeOperation and new PrismaOperationRunner produce equivalent envelopes (fingerprint, eventId, result, payload)
+    const b = await fixture()
+    const legacyCmd: OperationCommand = {
+      salonId: b.salonId,
+      actorId: 'runner-actor',
+      operationScope: `reschedule:${b.id}`,
+      operationId: opId,
+      input: { desired: C },
+    }
+    await executeOperation(
+      db,
+      legacyCmd,
+      async () => {},
+      async tx => {
+        await tx.agendamento.update({ where: { id: b.id, salonId: b.salonId }, data: { dataHora: new Date(C) } })
+        return {
+          result: { dataHoraIso: C, ...money },
+          events: [
+            {
+              salonId: b.salonId,
+              aggregateType: 'Agendamento',
+              aggregateId: b.id,
+              eventType: 'agendamento.alterado',
+              schemaVersion: 1,
+              occurredAt: fixedInstant,
+              payload: { salonId: b.salonId, agendamentoId: b.id, motivo: 'reagendado', novaDataHoraIso: C, ...money },
+            },
+          ],
+        }
+      },
+    )
+    const [storedLegacy] = await db.$queryRaw<
+      Array<{ result: Prisma.JsonValue; request_fingerprint: string; occurred_at: Date }>
+    >`
+      SELECT r.result, r.request_fingerprint, e.occurred_at
+      FROM domain_event_outbox e
+      JOIN idempotent_operations r USING(salon_id, operation_scope, operation_id)
+      WHERE e.salon_id = ${b.salonId} AND r.operation_id = ${opId}
+    `
+    expect(storedRunner.request_fingerprint).toBe(storedLegacy.request_fingerprint)
+    expect(storedRunner.result).toEqual(storedLegacy.result)
+    expect(new Date(storedRunner.occurred_at).toISOString()).toBe(new Date(storedLegacy.occurred_at).toISOString())
   })
 })

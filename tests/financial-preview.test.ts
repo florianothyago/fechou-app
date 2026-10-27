@@ -1,0 +1,347 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import type { PrismaClient } from '@prisma/client'
+import { FinanceiroUseCases } from '@/modules/financeiro/application/use-cases/FinanceiroUseCases'
+import { PrismaFinanceiroRepository } from '@/modules/financeiro/infrastructure/PrismaFinanceiroRepository'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/domain-errors'
+import type { FinancialContext } from '@/modules/financeiro/application/ports/IFinanceiroRepository'
+
+const SALON_ID = 'salon-preview-1'
+const EXEC_PROF_ID = 'prof-exec-1'
+const ASSIST_PROF_ID = 'prof-assist-1'
+const FORNECEDOR_PROF_ID = 'prof-forn-1'
+const CLIENT_ID = 'client-1'
+const SERVICE_ID = 'service-1'
+const APPOINTMENT_ID = 'appointment-1'
+
+const managerCtx: FinancialContext = {
+  salonId: SALON_ID,
+  userId: 'user-manager-1',
+  role: 'gestor',
+  profissionalId: null,
+}
+
+const professionalCtx: FinancialContext = {
+  salonId: SALON_ID,
+  userId: 'user-prof-1',
+  role: 'profissional',
+  profissionalId: EXEC_PROF_ID,
+}
+
+describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion', () => {
+  let servicePrice = 200
+  let appointmentStatus = 'agendado'
+  let storedReceipt: { actorId: string; requestFingerprint: string; result: unknown } | null = null
+  const activeProfessionals = new Set([EXEC_PROF_ID, ASSIST_PROF_ID, FORNECEDOR_PROF_ID])
+
+  const usuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => {
+    if (where.salonId !== SALON_ID) return null
+    if (where.id === 'user-manager-1') {
+      return { id: where.id, salonId: SALON_ID, profissionalId: null, profissional: null }
+    }
+    if (where.id === 'user-prof-1') {
+      return {
+        id: where.id,
+        salonId: SALON_ID,
+        profissionalId: EXEC_PROF_ID,
+        profissional: { salonId: SALON_ID, ativo: activeProfessionals.has(EXEC_PROF_ID) },
+      }
+    }
+    return null
+  })
+
+  const agendamentoFindFirst = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => {
+    if (where.id !== APPOINTMENT_ID || where.salonId !== SALON_ID) return null
+    return {
+      id: APPOINTMENT_ID,
+      salonId: SALON_ID,
+      profissionalId: EXEC_PROF_ID,
+      clienteId: CLIENT_ID,
+      servicoId: SERVICE_ID,
+      status: appointmentStatus,
+      profissional: {
+        id: EXEC_PROF_ID,
+        salonId: SALON_ID,
+        nome: 'Joana',
+        tipoVinculo: 'comissionada',
+        geraFinanceiro: true,
+        ativo: activeProfessionals.has(EXEC_PROF_ID),
+      },
+      cliente: { id: CLIENT_ID, salonId: SALON_ID, nome: 'Maria' },
+      servico: { id: SERVICE_ID, salonId: SALON_ID, nome: 'Mechas', precoBase: servicePrice, duracaoMinutos: 120 },
+      adicionais: [
+        {
+          adicionalId: 'adic-2',
+          profissionalId: EXEC_PROF_ID,
+          fornecedorId: null,
+          adicional: {
+            id: 'adic-2',
+            salonId: SALON_ID,
+            nome: 'Finalizacao',
+            preco: 30,
+            modoComissao: 'fixo',
+            valorFixo: 10,
+          },
+        },
+        {
+          adicionalId: 'adic-1',
+          profissionalId: EXEC_PROF_ID,
+          fornecedorId: null,
+          adicional: {
+            id: 'adic-1',
+            salonId: SALON_ID,
+            nome: 'Tonalizante',
+            preco: 50,
+            modoComissao: 'herda',
+            valorFixo: 0,
+          },
+        },
+      ],
+    }
+  })
+
+  const reguaFindMany = vi.fn(async () => [
+    { id: 'regua-padrao', nome: 'Padrao 30/20/50', percentualA: 30, percentualB: 20, percentualC: 50 },
+  ])
+  const reguaAdicionalFindMany = vi.fn(async () => [])
+  const profissionalFindFirst = vi.fn(async ({ where }: { where: { id: string; salonId: string; ativo: boolean } }) => {
+    if (where.salonId === SALON_ID && where.ativo && activeProfessionals.has(where.id)) {
+      return { id: where.id, salonId: SALON_ID, ativo: true }
+    }
+    return null
+  })
+
+  const agendamentoUpdateMany = vi.fn(async () => {
+    if (appointmentStatus !== 'agendado' && appointmentStatus !== 'em_atendimento') return { count: 0 }
+    appointmentStatus = 'finalizado'
+    return { count: 1 }
+  })
+  const pagamentoCreate = vi.fn(async () => ({ id: 'pay-1' }))
+  const comissaoCreate = vi.fn(async () => ({ id: 'com-1' }))
+  const comissaoBeneficiarioCreateMany = vi.fn(async () => ({ count: 2 }))
+  const saldoFindFirst = vi.fn(async () => null)
+  const saldoCreate = vi.fn(async () => ({ id: 'saldo-1' }))
+  const saldoUpdate = vi.fn(async () => ({ id: 'saldo-1' }))
+  const ledgerCreate = vi.fn(async () => ({ id: 'ledger-1' }))
+  const outboxCreate = vi.fn(async () => ({}))
+
+  const tx = {
+    usuario: { findUnique: usuarioFindUnique },
+    agendamento: { findFirst: agendamentoFindFirst, updateMany: agendamentoUpdateMany },
+    reguaComissao: { findMany: reguaFindMany },
+    reguaComissaoAdicional: { findMany: reguaAdicionalFindMany },
+    profissional: { findFirst: profissionalFindFirst },
+    pagamento: { create: pagamentoCreate },
+    comissao: { create: comissaoCreate },
+    comissaoBeneficiario: { createMany: comissaoBeneficiarioCreateMany },
+    saldoProfissional: { findFirst: saldoFindFirst, create: saldoCreate, update: saldoUpdate },
+    ledger: { create: ledgerCreate },
+    domainEventOutbox: { create: outboxCreate },
+    idempotentOperation: {
+      findUnique: vi.fn(async () => storedReceipt),
+      create: vi.fn(async ({ data }) => {
+        storedReceipt = { actorId: data.actorId, requestFingerprint: data.requestFingerprint, result: null }
+      }),
+      update: vi.fn(async ({ data }) => {
+        if (storedReceipt) storedReceipt.result = data.result
+      }),
+    },
+  }
+
+  const client = {
+    $transaction: vi.fn(async (work: (t: typeof tx) => Promise<unknown>) => work(tx)),
+  } as unknown as PrismaClient
+
+  const useCases = new FinanceiroUseCases(new PrismaFinanceiroRepository(client))
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    servicePrice = 200
+    appointmentStatus = 'agendado'
+    storedReceipt = null
+    activeProfessionals.clear()
+    activeProfessionals.add(EXEC_PROF_ID)
+    activeProfessionals.add(ASSIST_PROF_ID)
+    activeProfessionals.add(FORNECEDOR_PROF_ID)
+  })
+
+  it('AC-FIN-B1: calcula prévia server-authoritative com desconto, adicionais, fornecedor, assistente e gorjeta sem gravar no banco', async () => {
+    const preview = await useCases.previaFechamento(managerCtx, {
+      agendamentoId: APPOINTMENT_ID,
+      formaPagamento: 'pix',
+      valorCobrado: 180,
+      valorGorjeta: 30,
+      fornecedorPrincipalId: FORNECEDOR_PROF_ID,
+      assistenteId: ASSIST_PROF_ID,
+      taxaAssistente: 15,
+    })
+
+    // Principal: cobrado 180 (desconto 20 sobre 200). 30% A (54), 20% B fornecedor (36), 50% C exec (90)
+    // Adicional 1 (herda 50, s/ fornecedor): A absorve B = 50% (25), C exec = 50% (25)
+    // Adicional 2 (fixo 30, fixo 10): salão 20, exec 10
+    // Salão total: 54 + 25 + 20 = 99
+    // Exec base: 90 + 25 + 10 = 125; menos assistente 15 + gorjeta 30 = 140
+    // Assistente: 15; Fornecedor: 36
+    expect(preview).toEqual({
+      agendamentoId: APPOINTMENT_ID,
+      unit: 'BRL',
+      valorServicos: 260,
+      valorGorjeta: 30,
+      valorTotal: 290,
+      descontoAplicado: 20,
+      distribuicao: {
+        salao: 99,
+        profissionais: [
+          { profissionalId: ASSIST_PROF_ID, valor: 15 },
+          { profissionalId: EXEC_PROF_ID, valor: 140 },
+          { profissionalId: FORNECEDOR_PROF_ID, valor: 36 },
+        ],
+      },
+      previewVersion: expect.stringMatching(/^pv1_[0-9a-f]{64}$/),
+    })
+
+    expect(pagamentoCreate).not.toHaveBeenCalled()
+    expect(comissaoCreate).not.toHaveBeenCalled()
+    expect(ledgerCreate).not.toHaveBeenCalled()
+    expect(agendamentoUpdateMany).not.toHaveBeenCalled()
+
+    // Preview version é determinística e independe da forma de pagamento
+    const preview2 = await useCases.previaFechamento(professionalCtx, {
+      agendamentoId: APPOINTMENT_ID,
+      formaPagamento: 'dinheiro',
+      valorCobrado: 180,
+      valorGorjeta: 30,
+      fornecedorPrincipalId: FORNECEDOR_PROF_ID,
+      assistenteId: ASSIST_PROF_ID,
+      taxaAssistente: 15,
+    })
+    expect(preview2.previewVersion).toBe(preview.previewVersion)
+  })
+
+  it('AC-FIN-B1: rejeita expectedPreviewVersion na chamada de prévia, formato inválido no fechamento e detecta PREVIEW_SUPERADA (409) quando preço muda', async () => {
+    await expect(
+      useCases.previaFechamento(managerCtx, {
+        agendamentoId: APPOINTMENT_ID,
+        formaPagamento: 'pix',
+        expectedPreviewVersion: 'pv1_' + '0'.repeat(64),
+      }),
+    ).rejects.toBeInstanceOf(ValidationError)
+
+    await expect(
+      useCases.fechar(
+        managerCtx,
+        { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix', expectedPreviewVersion: 'invalida' },
+        'op-invalid-version',
+      ),
+    ).rejects.toBeInstanceOf(ValidationError)
+
+    const preview = await useCases.previaFechamento(managerCtx, {
+      agendamentoId: APPOINTMENT_ID,
+      formaPagamento: 'pix',
+      valorGorjeta: 20,
+    })
+
+    // Preço base do serviço muda antes do fechamento
+    servicePrice = 220
+
+    await expect(
+      useCases.fechar(
+        managerCtx,
+        {
+          agendamentoId: APPOINTMENT_ID,
+          formaPagamento: 'pix',
+          valorGorjeta: 20,
+          expectedPreviewVersion: preview.previewVersion,
+        },
+        'op-stale-preview',
+      ),
+    ).rejects.toMatchObject({
+      name: 'ConflictError',
+      code: 'PREVIEW_SUPERADA',
+      statusCode: 409,
+    })
+    expect(pagamentoCreate).not.toHaveBeenCalled()
+    expect(agendamentoUpdateMany).not.toHaveBeenCalled()
+  })
+
+  it('AC-FIN-B1: fechamento com expectedPreviewVersion coincidente grava e replay posterior retorna recibo original mesmo após mudança de preço e sem exigir nova prévia', async () => {
+    const preview = await useCases.previaFechamento(managerCtx, {
+      agendamentoId: APPOINTMENT_ID,
+      formaPagamento: 'pix',
+      valorCobrado: 180,
+      valorGorjeta: 30,
+      fornecedorPrincipalId: FORNECEDOR_PROF_ID,
+      assistenteId: ASSIST_PROF_ID,
+      taxaAssistente: 15,
+    })
+
+    const closed = await useCases.fechar(
+      managerCtx,
+      {
+        agendamentoId: APPOINTMENT_ID,
+        formaPagamento: 'pix',
+        valorCobrado: 180,
+        valorGorjeta: 30,
+        fornecedorPrincipalId: FORNECEDOR_PROF_ID,
+        assistenteId: ASSIST_PROF_ID,
+        taxaAssistente: 15,
+        expectedPreviewVersion: preview.previewVersion,
+      },
+      'op-close-ok',
+    )
+
+    expect(closed.valorTotal).toBe(preview.valorTotal)
+    expect(closed.descontoAplicado).toBe(preview.descontoAplicado)
+    expect(closed.comissao.lucroSalao).toBe(preview.distribuicao.salao)
+    expect(closed.comissao.totalProfissional).toBe(
+      preview.distribuicao.profissionais.reduce((sum, p) => sum + p.valor, 0),
+    )
+
+    // Mesmo se o preço do serviço mudar depois do commit, o replay da mesma operação devolve o recibo original
+    servicePrice = 350
+    const replay = await useCases.fechar(
+      managerCtx,
+      {
+        agendamentoId: APPOINTMENT_ID,
+        formaPagamento: 'pix',
+        valorCobrado: 180,
+        valorGorjeta: 30,
+        fornecedorPrincipalId: FORNECEDOR_PROF_ID,
+        assistenteId: ASSIST_PROF_ID,
+        taxaAssistente: 15,
+        expectedPreviewVersion: preview.previewVersion,
+      },
+      'op-close-ok',
+    )
+    expect(replay).toEqual(closed)
+    expect(pagamentoCreate).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC-FIN-B1: preserva compatibilidade quando expectedPreviewVersion é omitida e valida isolamento de ator/beneficiário', async () => {
+    const closedWithoutVersion = await useCases.fechar(
+      managerCtx,
+      { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix' },
+      'op-legacy-close',
+    )
+    expect(closedWithoutVersion.status).toBe('finalizado')
+
+    appointmentStatus = 'agendado'
+    // Profissional tentando prévia de comanda de outra profissional
+    await expect(
+      useCases.previaFechamento(
+        { salonId: SALON_ID, userId: 'user-prof-1', role: 'profissional', profissionalId: 'other-prof' },
+        { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix' },
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenError)
+
+    // Beneficiário inativo ou de outro salão é negado na prévia
+    activeProfessionals.delete(ASSIST_PROF_ID)
+    await expect(
+      useCases.previaFechamento(managerCtx, {
+        agendamentoId: APPOINTMENT_ID,
+        formaPagamento: 'pix',
+        assistenteId: ASSIST_PROF_ID,
+        taxaAssistente: 10,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundError)
+  })
+})
