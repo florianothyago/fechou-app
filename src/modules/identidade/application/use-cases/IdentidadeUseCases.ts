@@ -1,51 +1,69 @@
 import { ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
-import { assertActiveIdentity, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
+import { assertActiveIdentity, normalizeEmail, RateLimitExceededError, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
 import type { ActiveIdentitySnapshot } from '../../domain/IdentityPolicy'
-import type { IIdentidadeRepository,IIdentityCrypto,IdentityInput,SalonConfigInput } from '../ports/IIdentidadeRepository'
+import type { IIdentidadeRepository,IIdentityCrypto,IIdentityRateLimiter,IdentityInput,SalonConfigInput } from '../ports/IIdentidadeRepository'
 import type { MeResult } from '../ports/IdentidadeResults'
 export class IdentidadeUseCases{
- constructor(private readonly repo:IIdentidadeRepository,private readonly crypto:IIdentityCrypto){}
+ constructor(
+  private readonly repo:IIdentidadeRepository,
+  private readonly crypto:IIdentityCrypto,
+  private readonly rateLimiter?:IIdentityRateLimiter,
+ ){}
  private async session(user:{id:string;salonId:string;email:string;profissionalId:string|null}){return this.crypto.signSession({userId:user.id,salonId:user.salonId,email:user.email,role:user.profissionalId?'profissional':'gestor',profissionalId:user.profissionalId??null})}
+ private async enforceRateLimit(scope:string,key:string,maxAttempts=5,windowMs=15*60*1000){
+  if(!this.rateLimiter)return
+  const decision=await this.rateLimiter.consume({scope,key,maxAttempts,windowMs})
+  if(!decision.allowed)throw new RateLimitExceededError(decision.retryAfterSeconds)
+ }
  async login(input:IdentityInput){
   if(!input.email||!input.senha)throw new ValidationError('Email e senha obrigatorios')
-  const user=await this.repo.userByEmail(input.email)
+  const email=normalizeEmail(input.email)
+  await this.enforceRateLimit('login',email)
+  const user=await this.repo.userByEmail(email)
   if(!user||!await this.crypto.verify(input.senha,user.senha))throw new UnauthorizedError('Email ou senha incorretos')
   if(user.profissionalId&&(!user.profissional?.ativo||user.profissional.salonId!==user.salonId))throw new ForbiddenError('Profissional inativa ou de outro salão')
+  if(this.rateLimiter)await this.rateLimiter.reset('login',email)
   return {body:{ok:true,nome:user.nome,papel:user.profissionalId?'profissional':'gestor'},sessionToken:await this.session(user)}
  }
  async register(input:IdentityInput){
   if(!input.nome||!input.email||!input.senha||!input.nomeSalao||!input.slug)throw new ValidationError('Todos os campos sao obrigatorios')
+  const email=normalizeEmail(input.email)
   validatePassword(input.senha);validateSlug(input.slug)
-  const {usuario,salao}=await this.repo.register({nome:input.nome,email:input.email,nomeSalao:input.nomeSalao,slug:input.slug,senhaHash:await this.crypto.hash(input.senha)})
+  await this.enforceRateLimit('register',email)
+  const {usuario,salao}=await this.repo.register({nome:input.nome,email,nomeSalao:input.nomeSalao,slug:input.slug,senhaHash:await this.crypto.hash(input.senha)})
   return {body:{ok:true,nome:usuario.nome,slug:salao.slug},sessionToken:await this.session(usuario)}
  }
  async invite(ctx:TenantRequestContext,input:IdentityInput){
   requireRole(ctx,['gestor'])
   if(!input.profissionalId||!input.email)throw new ValidationError('profissionalId e email sao obrigatorios')
-  await this.repo.inviteTarget(ctx.salonId,input.profissionalId,input.email)
-  const token=await this.crypto.signInvite({salonId:ctx.salonId,profissionalId:input.profissionalId,email:input.email})
-  return {ok:true,token,conviteUrl:`/aceitar-convite?token=${token}`,email:input.email,profissionalId:input.profissionalId}
+  const email=normalizeEmail(input.email)
+  await this.repo.inviteTarget(ctx.salonId,input.profissionalId,email)
+  const token=await this.crypto.signInvite({salonId:ctx.salonId,profissionalId:input.profissionalId,email})
+  return {ok:true,token,conviteUrl:`/aceitar-convite?token=${token}`,email,profissionalId:input.profissionalId}
  }
  async access(ctx:TenantRequestContext,input:IdentityInput){
   requireRole(ctx,['gestor']);if(!input.profissionalId||!input.email)throw new ValidationError('Profissional, email e senha obrigatorios');if(!input.senha)return this.invite(ctx,input)
-  validatePassword(input.senha);await this.repo.inviteTarget(ctx.salonId,input.profissionalId,input.email)
-  const user=await this.repo.accept(ctx.salonId,input.profissionalId,input.email,await this.crypto.hash(input.senha))
+  const email=normalizeEmail(input.email)
+  validatePassword(input.senha);await this.repo.inviteTarget(ctx.salonId,input.profissionalId,email)
+  const user=await this.repo.accept(ctx.salonId,input.profissionalId,email,await this.crypto.hash(input.senha))
   return {ok:true,id:user.id,email:user.email,nome:user.nome}
  }
  async previewInvite(token:string){
   const payload=await this.crypto.verifyInvite(token)
   if(!payload)throw new ValidationError('Token invalido ou expirado')
-  const target=await this.repo.inviteTarget(payload.salonId,payload.profissionalId,payload.email)
+  const email=normalizeEmail(payload.email)
+  const target=await this.repo.inviteTarget(payload.salonId,payload.profissionalId,email)
   const salon=target.salon??await this.repo.salon(payload.salonId);if(!salon)throw new NotFoundError('Salao nao encontrado')
-  return {ok:true,email:payload.email,profissionalId:payload.profissionalId,profissionalNome:target.nome,salonNome:salon.nome}
+  return {ok:true,email,profissionalId:payload.profissionalId,profissionalNome:target.nome,salonNome:salon.nome}
  }
  async acceptInvite(input:IdentityInput){
   if(!input.token||!input.senha)throw new ValidationError('Token e senha sao obrigatorios')
   validatePassword(input.senha);const payload=await this.crypto.verifyInvite(input.token)
   if(!payload)throw new ValidationError('Token invalido ou expirado')
-  const user=await this.repo.accept(payload.salonId,payload.profissionalId,payload.email,await this.crypto.hash(input.senha))
+  const email=normalizeEmail(payload.email)
+  const user=await this.repo.accept(payload.salonId,payload.profissionalId,email,await this.crypto.hash(input.senha))
   return {body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
  }
  me(ctx:TenantRequestContext):Promise<MeResult>{return this.repo.me(ctx)}

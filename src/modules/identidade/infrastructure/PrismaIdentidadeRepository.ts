@@ -4,7 +4,7 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import type { IIdentidadeRepository,SalonConfigInput } from '../application/ports/IIdentidadeRepository'
 import type { IdentityRole } from '../application/ports/IdentidadeResults'
-import { validateHours,validateSlug } from '../domain/IdentityPolicy'
+import { normalizeEmail, validateHours,validateSlug } from '../domain/IdentityPolicy'
 export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  async activeIdentity(ctx:TenantRequestContext){
   const user=await db.usuario.findUnique({
@@ -21,30 +21,33 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   }
  }
  salon(salonId:string){return db.salon.findUnique({where:{id:salonId}})}
- userByEmail(email:string){return db.usuario.findUnique({where:{email},include:{profissional:true}})}
+ userByEmail(email:string){return db.usuario.findUnique({where:{email:normalizeEmail(email)},include:{profissional:true}})}
  register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}){
+  const email=normalizeEmail(input.email)
   return withSerializableTx(db,async tx=>{
-   if(await tx.usuario.findUnique({where:{email:input.email}}))throw new ConflictError('Email ja cadastrado')
+   if(await tx.usuario.findUnique({where:{email}}))throw new ConflictError('Email ja cadastrado')
    if(await tx.salon.findUnique({where:{slug:input.slug}}))throw new ConflictError('Link ja esta em uso, escolha outro')
    const salao=await tx.salon.create({data:{nome:input.nomeSalao,slug:input.slug}})
-   const usuario=await tx.usuario.create({data:{email:input.email,nome:input.nome,senha:input.senhaHash,salonId:salao.id}})
+   const usuario=await tx.usuario.create({data:{email,nome:input.nome,senha:input.senhaHash,salonId:salao.id}})
    return {salao,usuario}
   })
  }
  async inviteTarget(salonId:string,profissionalId:string,email:string){
+  const normalizedEmail=normalizeEmail(email)
   const professional=await db.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true},include:{salon:true}})
   if(!professional||professional.ativo===false)throw new NotFoundError('Profissional nao encontrado')
-  if(await db.usuario.findUnique({where:{email}}))throw new ConflictError('Email ja cadastrado')
+  if(await db.usuario.findUnique({where:{email:normalizedEmail}}))throw new ConflictError('Email ja cadastrado')
   if(await db.usuario.findFirst({where:{profissionalId,salonId}}))throw new ConflictError('Este profissional ja tem acesso ao sistema')
   return professional
  }
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string){
+  const normalizedEmail=normalizeEmail(email)
   return withSerializableTx(db,async tx=>{
    const professional=await tx.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true}})
    if(!professional||professional.ativo===false)throw new ForbiddenError('Profissional inativa ou nao encontrada')
-   if(await tx.usuario.findUnique({where:{email}}))throw new ConflictError('Email ja cadastrado')
+   if(await tx.usuario.findUnique({where:{email:normalizedEmail}}))throw new ConflictError('Email ja cadastrado')
    if(await tx.usuario.findFirst({where:{profissionalId,salonId}}))throw new ConflictError('Este profissional ja tem acesso ao sistema')
-   return tx.usuario.create({data:{email,nome:professional.nome,senha:passwordHash,salonId,profissionalId}})
+   return tx.usuario.create({data:{email:normalizedEmail,nome:professional.nome,senha:passwordHash,salonId,profissionalId}})
   })
  }
  async me(ctx:TenantRequestContext){

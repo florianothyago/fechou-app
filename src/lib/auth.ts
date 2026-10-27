@@ -45,15 +45,20 @@ export async function verifyPassword(
 
 // ── JWT ───────────────────────────────────────────────────
 
+export function normalizeAuthEmail(email: string): string {
+  return email.trim().toLowerCase()
+}
+
 export async function signToken(payload: SessionPayload): Promise<string> {
   if (payload.userId === 'convite') {
     throw new Error('Use signInviteToken para emitir tokens de convite')
   }
+  const normalizedEmail = normalizeAuthEmail(payload.email)
   const jwtPayload: Record<string, unknown> = {
     purpose: 'session',
     userId: payload.userId,
     salonId: payload.salonId,
-    email: payload.email,
+    email: normalizedEmail,
     role: payload.role,
   }
   if (payload.profissionalId) {
@@ -70,11 +75,12 @@ export async function signInviteToken(payload: InviteTokenPayload): Promise<stri
   if (!payload.salonId || !payload.email || !payload.profissionalId) {
     throw new Error('salonId, email e profissionalId sao obrigatorios para token de convite')
   }
+  const normalizedEmail = normalizeAuthEmail(payload.email)
   return new SignJWT({
     purpose: 'invite',
     userId: 'convite',
     salonId: payload.salonId,
-    email: payload.email,
+    email: normalizedEmail,
     role: 'profissional',
     profissionalId: payload.profissionalId,
   })

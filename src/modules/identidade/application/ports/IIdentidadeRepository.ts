@@ -20,3 +20,30 @@ export interface IIdentityCrypto {
  hash(password:string):Promise<string>;verify(password:string,hash:string):Promise<boolean>
  signSession(payload:SessionClaims):Promise<string>;signInvite(payload:InviteClaims):Promise<string>;verifyInvite(token:string):Promise<InviteClaims | null>
 }
+export interface RateLimitConsumeInput {
+ scope: string
+ key: string
+ maxAttempts: number
+ windowMs: number
+}
+export interface RateLimitDecision {
+ allowed: boolean
+ remaining: number
+ retryAfterSeconds: number
+}
+export interface IIdentityRateLimiter {
+ consume(input: RateLimitConsumeInput): Promise<RateLimitDecision>
+ reset(scope: string, key: string): Promise<void>
+}
+export interface RecoveryTokenRecord {
+ id: string
+ userId: string
+ salonId: string
+ tokenHash: string
+ expiresAt: Date
+ usedAt: Date | null
+}
+export interface IPasswordRecoveryStore {
+ save(record: RecoveryTokenRecord): Promise<void>
+ consumeByHash(tokenHash: string, now: Date): Promise<RecoveryTokenRecord | null>
+}
