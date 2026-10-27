@@ -21,8 +21,9 @@ export type UserByEmailResult = (IdentityUser & { profissional: IdentityProfessi
 export interface RegisterResult { salao: SalonSummary; usuario: IdentityUser }
 export type InviteTargetResult = IdentityProfessional & { salon: SalonSummary }
 export type AcceptResult = IdentityUser
+export type IdentityRole = 'gestor' | 'profissional'
 export interface MeResult {
- id: string; nome: string; email: string; papel: string; profissionalId: string | null
+ id: string; salonId: string; nome: string; email: string; papel: IdentityRole; profissionalId: string | null
  profissional: IdentityProfessional | null
  salao: { nome: string; slug: string } | null
 }
