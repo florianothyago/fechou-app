@@ -68,14 +68,22 @@ function overlap(a, b) {
   }))
 }
 const ready = [...tasks.values()].filter(task => task.status === 'todo' && blockers(task).length === 0)
-const initial = (queue.initialBatch ?? []).map(id => tasks.get(id))
-for (const task of initial) ensure(task && (ready.includes(task) || completeStates.has(task.status)), `Lote inicial não pronto/concluído: ${task?.id ?? 'ID desconhecido'}`)
-ensure(initial.length <= queue.maxParallelImplementers, 'Lote inicial excede o limite de implementadores')
-for (let i = 0; i < initial.length; i++) for (let j = i + 1; j < initial.length; j++) if (initial[i] && initial[j]) ensure(!overlap(initial[i], initial[j]), `Ownership concorrente no lote inicial: ${initial[i].id} / ${initial[j].id}`)
+function validateBatch(ids, label) {
+  ensure(Array.isArray(ids), `${label}: lote precisa ser array`)
+  if (!Array.isArray(ids)) return
+  ensure(new Set(ids).size === ids.length, `${label}: tarefa duplicada`)
+  const batch = ids.map(id => tasks.get(id))
+  for (const task of batch) ensure(task && (ready.includes(task) || completeStates.has(task.status)), `${label}: tarefa não pronta/concluída: ${task?.id ?? 'ID desconhecido'}`)
+  ensure(batch.length <= queue.maxParallelImplementers, `${label}: excede limite de implementadores`)
+  for (let i = 0; i < batch.length; i++) for (let j = i + 1; j < batch.length; j++) if (batch[i] && batch[j]) ensure(!overlap(batch[i], batch[j]), `${label}: ownership concorrente: ${batch[i].id} / ${batch[j].id}`)
+}
+validateBatch(queue.initialBatch ?? [], 'Lote inicial')
+validateBatch(queue.nextBatch ?? [], 'Próximo lote')
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1 }
 else {
   console.log(`Plano válido: ${tasks.size} tarefas/pacotes; ${[...tasks.values()].filter(task => completeStates.has(task.status)).length} concluída(s) localmente.`)
   console.log(`Prontas sem nova decisão/ambiente: ${ready.map(task => task.id).join(', ')}`)
   console.log(`Lote inicial (pronto ou concluído) sem conflito: ${(queue.initialBatch ?? []).join(', ')}`)
+  console.log(`Próximo lote sem conflito: ${(queue.nextBatch ?? []).join(', ')}`)
   console.log('Validação estrutural: não executa tarefas, não comprova aceites de produto e não autoriza ambiente.')
 }

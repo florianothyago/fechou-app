@@ -1,7 +1,7 @@
 'use client'
 
 import {FinancialOverview} from '@/components/financial-overview'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { Coins, Sun, Moon, Loader2, Wallet, History, Banknote } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -11,6 +11,9 @@ import { BottomNav } from '@/components/bottom-nav'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { useTema } from '@/hooks/useTema'
 import { useSession } from '@/hooks/useSession'
+import { RepasseControl } from '@/features/finance/components/repasse-control'
+import { loadBalances, loadHistory } from '@/features/finance/clients/financial-client'
+import type { FinancialHistory } from '@/features/finance/clients/financial-client'
 
 // --- Types ---
 interface SaldoItem {
@@ -33,102 +36,77 @@ interface HistoricoItem {
   formaLabel: string
 }
 
-interface ResumoDiario {
-  dia: string
-  total: number
-}
 
 function fmt(v: number) {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
 export default function FinanceiroPage() {
+  const session = useSession()
+  if (session.loading) return <main className="p-6" role="status">Verificando sua conta…</main>
+  if (!session.scope) return <main className="p-6 space-y-3">
+    <p role="alert">{session.error?.message ?? 'Não foi possível confirmar sua conta para acessar o financeiro.'}</p>
+    <button type="button" className="underline" onClick={() => void session.reload()}>Tentar novamente</button>
+    <a className="block underline" href="/login">Entrar na conta</a>
+  </main>
+  return <FinanceiroWorkspace key={`${session.scope.salonId}:${session.scope.userId}`} session={session} />
+}
+
+function FinanceiroWorkspace({ session }: { session: ReturnType<typeof useSession> }) {
   const { tema, toggleTema, isDay } = useTema()
-  const { userName } = useSession()
+  const { userName, scope, error: sessionError } = session
   const [loading, setLoading] = useState(true)
-  const [pagandoId, setPagandoId] = useState<string | null>(null)
-  const [valoresParciais, setValoresParciais] = useState<Record<string, string>>({})
-  const [erroRepasse, setErroRepasse] = useState<string | null>(null)
   const [saldos, setSaldos] = useState<SaldoItem[]>([])
   const [totalGeral, setTotalGeral] = useState(0)
   const [historico, setHistorico] = useState<HistoricoItem[]>([])
-  const [resumoDiario, setResumoDiario] = useState<ResumoDiario[]>([])
   const [historicoTotal, setHistoricoTotal] = useState(0)
   const [historicoQtd, setHistoricoQtd] = useState(0)
   const [filtroAtivo, setFiltroAtivo] = useState<'semana' | 'mes' | 'ano'>('semana')
   const [configOpen, setConfigOpen] = useState(false)
+  const [balancesError, setBalancesError] = useState<string | null>(null)
+  const [balancesLoaded, setBalancesLoaded] = useState(false)
+  const [historyError, setHistoryError] = useState<string | null>(null)
+  const [historyResult, setHistoryResult] = useState<FinancialHistory | null>(null)
+  const [historyPeriod, setHistoryPeriod] = useState<string | null>(null)
+  const historyRequest = useRef(0)
 
   const fetchSaldos = useCallback(async () => {
     try {
-      const res = await fetch('/api/saldos')
-      const data = await res.json()
-      setSaldos(data.profissionais ?? [])
-      setTotalGeral(data.totalGeral ?? 0)
-    } catch (err) {
-      console.error('Erro ao buscar saldos:', err)
+      const data = await loadBalances()
+      setSaldos(data.profissionais)
+      setTotalGeral(data.totalGeral)
+      setBalancesLoaded(true)
+      setBalancesError(null)
+    } catch (error) {
+      setBalancesError('Não foi possível atualizar os saldos. Os valores anteriores podem estar desatualizados.')
+      throw error
     }
   }, [])
 
   const fetchHistorico = useCallback(async () => {
+    const id = ++historyRequest.current
     try {
-      const res = await fetch(`/api/historico?periodo=${filtroAtivo}`)
-      const data = await res.json()
-      setHistorico(data.itens ?? [])
-      setResumoDiario(data.resumoDiario ?? [])
-      setHistoricoTotal(data.total ?? 0)
-      setHistoricoQtd(data.quantidade ?? 0)
-    } catch (err) {
-      console.error('Erro ao buscar historico:', err)
+      const data = await loadHistory(filtroAtivo)
+      if (id !== historyRequest.current) return
+      setHistorico(data.itens)
+      setHistoricoTotal(data.total)
+      setHistoricoQtd(data.quantidade)
+      setHistoryResult(data)
+      setHistoryPeriod(filtroAtivo)
+      setHistoryError(null)
+    } catch (error) {
+      if (id === historyRequest.current) setHistoryError('Não foi possível atualizar o histórico deste período.')
+      throw error
     }
   }, [filtroAtivo])
 
   useEffect(() => {
+    let active = true
     queueMicrotask(() => {
-      Promise.all([fetchSaldos(), fetchHistorico()]).finally(() => setLoading(false))
+      if (active) void Promise.allSettled([fetchSaldos(), fetchHistorico()]).then(() => { if (active) setLoading(false) })
     })
+    return () => { active = false; historyRequest.current++ }
   }, [fetchSaldos, fetchHistorico])
-
-  const handlePagar = async (item: SaldoItem) => {
-    if (pagandoId) return
-
-    const valorInformado = Number(valoresParciais[item.profissionalId] ?? item.saldoAPagar)
-    if (!Number.isFinite(valorInformado) || valorInformado <= 0) {
-      setErroRepasse('Informe um valor válido para o repasse.')
-      return
-    }
-
-    if (valorInformado > item.saldoAPagar) {
-      setErroRepasse('Valor informado excede o saldo disponível.')
-      return
-    }
-
-    const valor = Number(valorInformado.toFixed(2))
-    setErroRepasse(null)
-    setPagandoId(item.profissionalId)
-    try {
-      const res = await fetch('/api/saldos/pagar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profissionalId: item.profissionalId, valor }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setValoresParciais(prev => ({
-          ...prev,
-          [item.profissionalId]: String(Math.max(0, Number(data.saldoRestante ?? item.saldoAPagar - valor) || 0)),
-        }))
-        await fetchSaldos()
-      } else {
-        const data = await res.json().catch(() => ({}))
-        setErroRepasse(data.erro || 'Não foi possível processar o repasse.')
-      }
-    } catch (err) {
-      console.error('Erro ao pagar:', err)
-      setErroRepasse('Não foi possível processar o repasse.')
-    } finally {
-      setPagandoId(null)
-    }
-  }
 
   // --- Derived ---
   const cardBg = isDay ? 'bg-white' : 'bg-[#252830]'
@@ -137,19 +115,11 @@ export default function FinanceiroPage() {
   const textMuted = isDay ? 'text-gray-400' : 'text-gray-500'
   const borderColor = isDay ? 'border-gray-100' : 'border-white/5'
 
-  // Mini chart: ensure 7 bars for last 7 days
-  const chartData: { label: string; value: number }[] = (() => {
-    const days: { label: string; value: number }[] = []
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date()
-      d.setDate(d.getDate() - i)
-      const label = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')
-      const labelFormatted = d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
-      const found = (resumoDiario ?? []).find(r => r.dia === labelFormatted)
-      days.push({ label, value: found?.total ?? 0 })
-    }
-    return days
-  })()
+  const historyVisible = historyResult !== null && historyPeriod === filtroAtivo
+  const chartData = filtroAtivo === 'semana' && historyVisible ? historyResult.series.map(point => ({
+    label: new Date(`${point.date}T12:00:00Z`).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', ''),
+    value: point.total,
+  })) : []
 
   const maxChartValue = Math.max(...chartData.map(d => d.value), 1)
 
@@ -211,6 +181,7 @@ export default function FinanceiroPage() {
       <div className="max-w-5xl mx-auto px-4"><FinancialOverview/></div>
 
       <main className="max-w-5xl mx-auto px-4 py-5 space-y-5 pb-24">
+        {sessionError && <p role="alert">{sessionError.message}</p>}
         {/* Filter tabs */}
         <div className="flex gap-2">
           {(['semana', 'mes', 'ano'] as const).map(f => (
@@ -265,21 +236,17 @@ export default function FinanceiroPage() {
                 <p className={`text-[11px] ${textMuted}`}>Repasse parcial: ajuste o valor antes de pagar.</p>
               </CardHeader>
               <CardContent className="px-4 pb-4">
-                {saldos.length === 0 ? (
+                {balancesError && <p role="alert" className="text-sm mb-3">{balancesError} <button type="button" className="underline" onClick={() => void fetchSaldos().catch(() => {})}>Atualizar saldos</button></p>}
+                {!balancesLoaded ? <p role="status">Saldos indisponíveis. Tente atualizar.</p> : saldos.length === 0 ? (
                   <div className="py-6 text-center">
                     <Banknote className={`h-8 w-8 mx-auto mb-2 ${textMuted}`} />
                     <p className={`text-sm ${textMuted}`}>Nenhum saldo pendente</p>
                   </div>
                 ) : (
                   <div className="space-y-0">
-                    {erroRepasse && (
-                      <div className={`mb-3 rounded-lg border px-3 py-2 text-sm ${isDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-red-900/40 bg-red-950/30 text-red-300'}`}>
-                        {erroRepasse}
-                      </div>
-                    )}
                     {saldos.map((item, idx) => (
                       <div key={item.profissionalId}>
-                        <div className="flex items-center justify-between py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                           <div className="flex-1 min-w-0 mr-3">
                             <div className="flex items-center gap-2 mb-0.5">
                               <span className={`text-sm font-medium truncate ${textPrimary}`}>{item.nome}</span>
@@ -292,7 +259,7 @@ export default function FinanceiroPage() {
                             </div>
                             <span className={`text-xs ${textMuted}`}>Saldo acumulado</span>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto min-w-0">
                             <span
                               className={`text-sm font-semibold tabular-nums ${
                                 item.saldoAPagar > 0
@@ -302,39 +269,7 @@ export default function FinanceiroPage() {
                             >
                               {fmt(item.saldoAPagar)}
                             </span>
-                            {item.saldoAPagar > 0 && (
-                              <div className="flex items-center gap-2">
-                                <div className="flex flex-col items-end gap-1">
-                                  <label htmlFor={`valor-repasse-${item.profissionalId}`} className={`text-[10px] ${textMuted}`}>
-                                    Repasse parcial
-                                  </label>
-                                  <input
-                                    id={`valor-repasse-${item.profissionalId}`}
-                                    type="number"
-                                    min="0.01"
-                                    step="0.01"
-                                    max={item.saldoAPagar}
-                                    value={valoresParciais[item.profissionalId] ?? item.saldoAPagar}
-                                    onChange={(e) => setValoresParciais(prev => ({ ...prev, [item.profissionalId]: e.target.value }))}
-                                    className={`h-8 w-24 rounded-md border px-2 text-sm ${isDay ? 'border-gray-200 bg-white' : 'border-white/10 bg-[#1F232B] text-white'}`}
-                                    aria-label="Valor do repasse"
-                                  />
-                                </div>
-                                <Button
-                                  size="sm"
-                                  className={`h-7 px-3 text-xs font-medium text-white border-0 rounded-lg gap-1 ${
-                                    isDay ? 'bg-[#907AD6] hover:bg-[#7D6AC2]' : 'bg-[#907AD6] hover:bg-[#7D6AC2]'
-                                  }`}
-                                  disabled={pagandoId === item.profissionalId}
-                                  onClick={() => handlePagar(item)}
-                                >
-                                  {pagandoId === item.profissionalId ? (
-                                    <Loader2 className="h-3 w-3 animate-spin" />
-                                  ) : null}
-                                  Pagar
-                                </Button>
-                              </div>
-                            )}
+                            <RepasseControl item={item} scope={scope ?? null} onConfirmed={fetchSaldos} isDay={isDay} />
                           </div>
                         </div>
                         {idx < saldos.length - 1 && (
@@ -370,9 +305,11 @@ export default function FinanceiroPage() {
                   </CardTitle>
                 </div>
                 <p className={`text-xs ${textMuted}`}>
-                {filtroAtivo === 'semana' ? 'Ultimos 7 dias' : filtroAtivo === 'mes' ? 'Ultimos 30 dias' : 'Ultimos 12 meses'} &middot; {historicoQtd} atendimento{historicoQtd !== 1 ? 's' : ''}</p>
+                {filtroAtivo === 'semana' ? 'Ultimos 7 dias' : filtroAtivo === 'mes' ? 'Ultimos 30 dias' : 'Ultimos 12 meses'} {historyVisible && <> &middot; {historicoQtd} atendimento{historicoQtd !== 1 ? 's' : ''}</>}</p>
               </CardHeader>
               <CardContent className="px-4 pb-4 space-y-5">
+                {historyError && <p role="alert">{historyError} {historyVisible && 'Os dados exibidos podem estar desatualizados.'} <button type="button" className="underline" onClick={() => void fetchHistorico().catch(() => {})}>Atualizar histórico</button></p>}
+                {!historyVisible ? <p role="status">Histórico indisponível para este período.</p> : <>
                 {/* Mini Bar Chart */}
                 <div className="flex items-end gap-2 h-28 px-1">
                   {chartData.map((d, i) => {
@@ -443,6 +380,7 @@ export default function FinanceiroPage() {
                     ))}
                   </div>
                 )}
+                </>}
               </CardContent>
             </Card>
           </>

@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { useSession } from '@/hooks/useSession'
+import { requestJson, HttpError } from '@/features/shared/http/request-json'
+import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
 
 // --- Helpers ---
 function minutosParaHora(min: number): string {
@@ -89,11 +91,24 @@ export function ConfigDrawer({
 }) {
   const isDay = tema === 'day'
   const [section, setSection] = useState<Section>('main')
-  const { user, userName } = useSession()
+  const { user, userName, scope, loading: sessionLoading } = useSession()
+  const [logoutPending, setLogoutPending] = useState(false)
+  const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    window.location.href = '/login'
+    if (logoutPending || sessionLoading) return
+    setLogoutPending(true)
+    setLogoutError(null)
+    try {
+      await requestJson('/api/auth/logout', value => {
+        if (!value || typeof value !== 'object' || (value as {ok?: unknown}).ok !== true) throw new Error('Invalid logout response')
+        return true
+      }, { method: 'POST' })
+      try { if (scope) clearSessionCommands(scope) } finally { window.location.href = '/login' }
+    } catch (error) {
+      setLogoutError(error instanceof HttpError ? error.message : 'Não foi possível concluir a saída. Tente novamente.')
+      setLogoutPending(false)
+    }
   }
 
   // Conta state
@@ -406,6 +421,7 @@ export function ConfigDrawer({
 
                 <button
                   onClick={handleLogout}
+                  disabled={logoutPending || sessionLoading}
                   aria-label="Sair"
                   title="Sair da conta"
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer border-0 ${
@@ -415,11 +431,12 @@ export function ConfigDrawer({
                   }`}
                 >
                   <LogOut className="h-4 w-4" />
-                  <span>Sair</span>
+                  <span>{logoutPending ? 'Saindo…' : 'Sair'}</span>
                 </button>
               </div>
             </div>
 
+            {logoutError && <p role="alert" className="px-4 text-sm text-red-600">{logoutError}</p>}
             <div className="px-4 space-y-1 pb-8">
               <MenuItem icon={Store} label="Dados da Conta" subtitle="Nome, slug e horarios do salao" onClick={() => openSection('conta')} isDay={isDay} />
               <MenuItem icon={Users} label="Profissionais" subtitle="Cadastro e tipos de vinculo" onClick={() => openSection('profissionais')} isDay={isDay} />

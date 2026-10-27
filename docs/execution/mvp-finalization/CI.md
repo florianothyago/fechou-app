@@ -10,7 +10,7 @@ O workflow executa em PR e push na main. Cinco jobs independentes permitem local
 | Architecture rules and diagnostics | Regras ARCH-001..006 e testes negativos | Summary do Actions, annotation do arquivo e artifact architecture-report |
 | quality | Lint, tipos, testes unitários e build | Erro do compilador/linter/teste |
 | integration | Migrações e contratos reais PostgreSQL 16 | Teste de comportamento/persistência/tenant/transação |
-| Browser journeys with disposable PostgreSQL | Quatro E2E iniciais, build e banco isolado | Artifact browser-test-report e trace da falha |
+| Browser journeys with disposable PostgreSQL | Cinco E2E: autenticação/tenant/acessibilidade e recuperação de repasse com SQL; build e banco isolado | Artifact browser-test-report e trace da falha |
 
 `check:arch` executa os próprios testes de arquitetura, sem duplicar a implementação dos validadores. Falha se o processo quebra, relatório falta, regra ARCH-001..006 some ou qualquer teste é ignorado/falha. Gera `artifacts/architecture/report.json` e `summary.md`; no GitHub também publica o resumo e annotations. Não aceita relatório verde de execução anterior. Artifacts retidos por sete dias.
 
@@ -25,4 +25,4 @@ O workflow executa em PR e push na main. Cinco jobs independentes permitem local
 
 Um import inválido gera regra + path + módulo no diagnóstico. Corrigir a dependência na camada certa e repetir o gate; não adicionar allowlist para conseguir verde. A sonda de integração do reporter foi executada com uma violação temporária real e removida após comprovar exit1 e annotation do arquivo infrator.
 
-Essas verificações são estáticas. Referenciar salonId não comprova que toda consulta está isolada; ausência de import proibido não comprova separação completa das regras de negócio. Autorização, centavos, replay, atomicidade e concorrência precisam dos testes de comportamento/PG e revisão. As extrações ARC continuam na fila. Quatro E2E não equivalem às doze jornadas planejadas. Proteção da branch/required checks não foi configurada nesta rodada; ter workflow não impede, por si, merge manual de CI vermelho.
+Essas verificações são estáticas. Referenciar salonId não comprova que toda consulta está isolada; ausência de import proibido não comprova separação completa das regras de negócio. Autorização, centavos, replay, atomicidade e concorrência precisam dos testes de comportamento/PG e revisão. As extrações ARC continuam na fila. Cinco E2E não equivalem às doze jornadas planejadas. Proteção da branch/required checks não foi configurada nesta rodada; ter workflow não impede, por si, merge manual de CI vermelho.

@@ -16,7 +16,7 @@ Os três pilares DEC-025 continuam no plano. Uma operação inicial em modo manu
 ## Índice de specs e fonte de verdade
 
 - [Fila executável — WORK-QUEUE.json](WORK-QUEUE.json): 61 tarefas/pacotes com dependências, paths exclusivos, decisões e tipo de executor. Cada pacote com A/B/C é despachado **uma microfatia de cada vez**, nunca tudo ao mesmo modelo menor.
-- [Contratos API/DTO](API-CONTRACTS.md): CORE-ID, prontidão, BKG-SUMMARY, FIN-PREVIEW/SERIES/MOVEMENTS. São adições propostas para implementação; não presumir endpoints já existentes.
+- [Contratos API/DTO](API-CONTRACTS.md): CORE-ID, prontidão, BKG-SUMMARY, FIN-PREVIEW/SERIES/MOVEMENTS. CID-A e FIN-A já entregaram suas adições; os demais endpoints/contratos propostos ainda precisam de implementação.
 - [Rastreabilidade IMP-01..12 e E2E-01..12](TRACEABILITY.md): diferencia implementação/evidência parcial/pedência/decisão. Os AC originais continuam estáveis; os IDs novos detalham tarefas, não substituem aceite.
 - [Decisões pendentes](DECISIONS.md), [contrato de despacho/revisão](DISPATCH.md) e [evidência desta rodada](EVIDENCE.md).
 
@@ -35,7 +35,7 @@ IMP-01→CORE-02 + TMP + UI-01/02/06/07 + QA tempo. IMP-02→UI-00/05/06/07 + CO
 
 ## Ordem para executar agora
 
-**Primeiro lote implementado:** CID-A (`e81f0cf`), UI-00.B (`28e8a59`) e FIN-A (`befb128`), revisados e integrados após execução em três worktrees. UI-00.A já estava em `e5c7086`. **Próximo lote independente:** TMP-A, ARC-00.A e UI-00.C. O coordenador integra mudanças sequencialmente e mantém os gates do [CI](CI.md). DEP-A/ENV-A/COM-A podem ser preparados respeitando limite total de trabalho ativo.
+**Primeiro lote implementado:** CID-A (`e81f0cf`), UI-00.B (`28e8a59`) e FIN-A (`befb128`), revisados e integrados após execução em três worktrees. UI-00.A já estava em `e5c7086`. **Segundo lote implementado:** TMP-A (`6d319a1`), ARC-00.A (`99df668`) e UI-00.C (`2179169` + revisão integrada), com sessão/logout e repasse recuperável conectados à interface. **Próximo lote independente:** ARC-00.B, CID-B e UI-06.A. O coordenador integra mudanças sequencialmente e mantém os gates do [CI](CI.md). DEP-A/ENV-A/COM-A podem ser preparados respeitando limite total de trabalho ativo.
 
 **Lote de contratos backend:** CID-B/C, FIN-B/C/E e AG-A/B fecham segurança/contratos para as telas; CORE não espera extração de todos módulos. ARC-00.A→B→C estabiliza o runner; depois extrações por módulo podem paralelizar **entre módulos**, na ordem local da fila. TMP-B aguarda D-01; arquitetura puramente estrutural e correções independentes continuam enquanto isso.
 

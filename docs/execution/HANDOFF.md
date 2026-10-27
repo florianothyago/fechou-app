@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#022` — `2026-10-27` — Lote 2 e recuperação de repasse com prova SQL
+
+- Branch `codex/mvp-batch2-20261027`, base `b9db760`. TMP-A `6d319a1`, ARC-00.A `99df668`, UI-00.C `2179169` + revisões integradas. Workers menores em paths distintos; root revisou e integrou sessão/logout/repasse. Worktrees preservadas.
+- Gates locais: 478 PASS/0 SKIP (63 PG, 57 arquivos), arquitetura19/tsc/lint/build PASS, cinco Playwright PASS. E2E novo em `tests/e2e/finance-repasse-recovery.spec.ts`: commit real + resposta interrompida + reload/retry, key/body estáveis, saldo6000→4000, ledger único -2000 e recibo2000/4000. Refresh503 não muda confirmação, logout preserva scopeB.
+- Contrato transacional ainda só A, runner B/C pendente. TMP-A sem default/schema/legado; integração dos fusos depende D-01. UI-00.C ligada ao repasse; fechamento e demais operações ainda precisam de adoção/prova. Não marcar UI-I/UI-06 inteiras concluídas.
+- Organização: `src/features/finance/**` é o caminho canônico desta jornada. `useSession` mantém userName/user/loading e adiciona scope/error/reload. Página financeira remonta por identidade para não reutilizar dados de outra conta. AGENTS explica termos técnicos na comunicação com Thyago.
+- Próximo: ARC-00.B, CID-B e UI-06.A em paralelo, um owner por arquivo; PG/E2E serial. Fila/validador agora conferem também o próximo lote. Publicação autorizada, conferir SHA/GitHub Actions; nenhuma operação remota ou política comercial aprovada por inferência.
+
 ### Handoff `#021` — `2026-10-27` — Primeiro lote paralelo e CI por regra
 
 - Branch `codex/mvp-specs-20261027`; plano/helper `e5c7086`. CID-A `e81f0cf`, UI-00.B `28e8a59`, FIN-A `befb128` integradas em sequência após três worktrees e revisão. Workers usaram modelo menor, ownership exclusivo; docs/schema/CI ficaram no coordenador.
