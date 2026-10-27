@@ -1,14 +1,14 @@
-import {randomUUID,createHmac} from 'node:crypto'
-import {createServer,type Server} from 'node:http'
-import {afterAll,beforeAll,describe,expect,it} from 'vitest'
-import {db} from '@/lib/db'
-import {agenda,agendaActor} from '@/modules/agenda'
-import {financeiro} from '@/modules/financeiro'
-import {createCommunicationService} from '@/modules/comunicacao'
-import {PrismaComunicacaoRepository} from '@/modules/comunicacao/infrastructure/PrismaComunicacaoRepository'
-import {HttpWebhookMessagingGateway} from '@/modules/comunicacao/infrastructure/HttpWebhookMessagingGateway'
-import {POST as campaignApi} from '@/app/api/crm/campanhas/route'
-import {financialFixture,cleanupSalon} from '../helpers/postgres-fixtures'
+import { POST as campaignApi } from '@/app/api/crm/campanhas/route'
+import { db } from '@/lib/db'
+import { agenda,agendaActor } from '@/modules/agenda'
+import { createCommunicationService } from '@/modules/comunicacao'
+import { HttpWebhookMessagingGateway } from '@/modules/comunicacao/infrastructure/HttpWebhookMessagingGateway'
+import { PrismaComunicacaoRepository } from '@/modules/comunicacao/infrastructure/PrismaComunicacaoRepository'
+import { financeiro } from '@/modules/financeiro'
+import { createHmac,randomUUID } from 'node:crypto'
+import { createServer,type Server } from 'node:http'
+import { afterAll,beforeAll,describe,expect,it } from 'vitest'
+import { cleanupSalon,financialFixture } from '../helpers/postgres-fixtures'
 const salons:string[]=[],now=new Date('2026-10-19T12:00:00Z')
 let server:Server,url='',requests:Array<{key:string;body:string;signature:string}>=[],mode:'ok'|'500'|'timeout'='ok'
 async function fixture(){const f=await financialFixture();salons.push(f.salon.id);await db.cliente.update({where:{id:f.cliente.id},data:{telefone:'11988887777'}});await db.salon.update({where:{id:f.salon.id},data:{webhookUrl:url,webhookSecret:'local-provider-test-secret'}});await db.agendamento.update({where:{id:f.agendamento.id},data:{dataHora:new Date('2026-10-20T10:00Z')}});return f}
@@ -69,9 +69,9 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-006 PostgreSQL c
  it('E-12: crashed claim is recovered; old owner is fenced; event is kept',async()=>{
   mode='ok';const f=await fixture();await emit(f)
   const repo=new PrismaComunicacaoRepository(),claim=await repo.claimEvent(f.salon.id,'crashed-worker',now)
-  expect(claim).not.toBeNull()
+  expect(claim).not.toBeNull(); if(!claim)throw new Error('Expected event claim')
   await db.outboxConsumption.updateMany({where:{salonId:f.salon.id},data:{leaseUntil:new Date(now.getTime()-1)}})
-  const recovered=await repo.claimEvent(f.salon.id,'replacement-worker',now)
+  const recovered=await repo.claimEvent(f.salon.id,'replacement-worker',now); if(!recovered)throw new Error('Expected recovered claim')
   expect((await repo.planHook(f.salon.id,claim,now)).reason).toBe('LEASE_PERDIDO')
   await repo.planHook(f.salon.id,recovered,now)
   expect(await db.mensagemDisparo.count({where:{salonId:f.salon.id}})).toBe(1)
@@ -123,8 +123,8 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-006 PostgreSQL c
   expect(message.status).toBe('PENDENTE');expect(message.enviadoEm).toBeNull();expect(message.waMeUrl).toContain('5511988887777')
  })
  it('stale sender cannot overwrite lease successor and external delivery is disabled by default',async()=>{
-  const f=await fixture();await emit(f);const repo=new PrismaComunicacaoRepository(),claim=await repo.claimEvent(f.salon.id,'consumer',now);await repo.planHook(f.salon.id,claim,now)
-  const message=await repo.claimMessage(f.salon.id,'sender-old',now)
+  const f=await fixture();await emit(f);const repo=new PrismaComunicacaoRepository(),claim=await repo.claimEvent(f.salon.id,'consumer',now);if(!claim)throw new Error('Expected claim');await repo.planHook(f.salon.id,claim,now)
+  const message=await repo.claimMessage(f.salon.id,'sender-old',now); if(!message||message.skip)throw new Error('Expected claimed message')
   await db.mensagemDisparo.updateMany({where:{salonId:f.salon.id},data:{leaseOwner:'sender-new'}})
   expect(await repo.completeMessage(f.salon.id,message,{ok:true},now)).toBe(false)
   expect(await new HttpWebhookMessagingGateway().send({url,secret:null,key:'x',payload:{}})).toMatchObject({ok:false,error:'ENTREGA_EXTERNA_DESABILITADA'})

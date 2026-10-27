@@ -1,18 +1,16 @@
-import { gerarSlots, slotsDisponiveis, minutosParaHora } from '../../domain/DisponibilidadeEngine'
-import { db } from '@/lib/db'
-import { minutosDoDia, parseLocalDateOnly } from '@/lib/agenda-time'
-import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { parseLocalDateOnly } from '@/lib/agenda-time'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { gerarSlots,minutosParaHora,slotsDisponiveis } from '../../domain/DisponibilidadeEngine'
+import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
-import { DomainError } from '@/shared/errors/domain-errors'
 
-export async function availability(ctx: TenantRequestContext | null, query: URLSearchParams) {
+export async function availability(ctx: TenantRequestContext | null, query: AgendaQuery, repo: IAgendaReadRepository) {
 const searchParams = query
-  const slug = searchParams.get('slug')
-  const profissionalId = searchParams.get('profissionalId')
-  const dataStr = searchParams.get('data')
-  const duracaoStr = searchParams.get('duracaoServico')
+  const slug = searchParams.slug
+  const profissionalId = searchParams.profissionalId
+  const dataStr = searchParams.data
+  const duracaoStr = searchParams.duracaoServico
 
   if (!slug || !profissionalId || !dataStr || !duracaoStr) {
     return asDTO({ erro: 'slug, profissionalId, data e duracaoServico sao obrigatorios' }, { status: 400 })
@@ -23,13 +21,10 @@ const searchParams = query
     return asDTO({ erro: 'data ou duracaoServico invalida' }, { status: 400 })
   }
 
-  const salon = await db.salon.findUnique({ where: { slug } })
+  const salon = await repo.salonBySlug(slug)
   if (!salon) return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
 
-  const profissional = await db.profissional.findFirst({
-    where: { id: profissionalId, salonId: salon.id, ativo: true },
-    select: { id: true },
-  })
+  const profissional = await repo.professional(salon.id, profissionalId)
   if (!profissional) return asDTO({ erro: 'Profissional nao encontrado' }, { status: 404 })
 
   const salonId = salon.id
@@ -49,19 +44,7 @@ const searchParams = query
   const horaFechamento = salon.horaFechamento ?? 1200
 
   // Busca agendamentos do profissional na data (somente agendados)
-  const agendamentos = await db.agendamento.findMany({
-    where: {
-      salonId,
-      profissionalId,
-      status: { in: OCCUPIED_APPOINTMENT_STATUSES },
-      dataHora: { gte: dataInicio, lt: dataFim },
-    },
-    include: {
-      servico: true,
-      adicionais: { include: { adicional: true } },
-    },
-    orderBy: { dataHora: 'asc' },
-  })
+  const agendamentos = await repo.appointments({salonId,start:dataInicio,end:dataFim,profissionalId,occupiedOnly:true})
 
   const slots=slotsDisponiveis(
     gerarSlots(minutosParaHora(horaAbertura),minutosParaHora(horaFechamento)),

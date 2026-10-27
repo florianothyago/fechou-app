@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-20
+updated: 2026-10-26
 status: vigente
 ---
 
@@ -44,6 +44,25 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#018` — `2026-10-26` — Integração/push autorizados e estrutura revisada
+
+- **Pedido:** fazer merge na main, push e conferir organização de pastas, com visualização da versão atual. Autorização explícita substitui o limite anterior de não-commit/merge/push.
+- **Git:** commit da implementação e revisão primeiro em `codex/architecture-completion-20261026`, integração na `main` e publicação em `origin/main`; conferir SHAs no Git. Remoto estava 18 commits atrás da main consolidada, sem divergência após fetch.
+- **Pastas:** seis módulos com domain/application/infrastructure/fachada; queries de agenda na aplicação; aliases legados e worktrees preservados. [Revisão](STRUCTURE-REVIEW-2026-10-26.md) e README contêm o mapa atual.
+- **Verificação atual:** arquitetura 17 PASS; suíte completa 375 PASS/0 SKIP (61 PostgreSQL) e TypeScript PASS. Implementação já passou build/lint/worker-check e quatro E2E na etapa anterior.
+- **Visualização:** servidor standalone local `http://127.0.0.1:3101/login`, usando banco E2E 55435 conferido e entrega externa desligada. Sem homepage/deploy registrado no GitHub consultado; não afirmar publicação web automática pelo push.
+- **Limites:** controles transacionais e apresentação ainda têm refinamentos documentados; decisões e aceites pendentes do produto não foram resolvidos pelo merge. Retomar futuras edições em nova branch, sem editar diretamente na main.
+
+### Handoff `#017` — `2026-10-26` — Contratos e fronteiras arquiteturais
+
+- **Pedido:** retomar e executar o acabamento da arquitetura com rapidez; interpretar a autorização atual para estrutura, preservando decisões de produto abertas.
+- **Base/branch:** `app`, base limpa `c7b510c`; `codex/architecture-completion-20261026`. Trabalho local ainda sem commit/merge/push/deploy.
+- **Entregue:** ports tipados nos seis módulos; 20 operações explícitas de catálogo; regras puras centralizadas; oito consultas de agenda na aplicação com read port; retenção classificada/ordenada pela aplicação; recibos decodificados na saída do adaptador. Quatro sentinelas/negativos e nove testes de aplicação adicionados. [Plano/relatório](ARCHITECTURE-COMPLETION-2026-10-26.md).
+- **Ambiente:** dependências do lockfile reinstaladas, Prisma Client regenerado. Docker retomado; destino descartável E2E 55435 conferido, configuração gerada reaproveitada em arquivo ignorado. Sem banco remoto/envio real; não usar a configuração antiga de integração deste checkout como se fosse o destino verificado.
+- **Gates:** arquitetura 17 PASS; suíte completa 375 PASS/0 SKIP (61 PostgreSQL), TypeScript PASS. Lint/build/worker-check PASS e quatro E2E Playwright PASS; diff-check PASS.
+- **Limite:** não afirmar Clean Architecture integral: orquestração de comandos continua nos repositórios transacionais e apresentação não foi decomposta. Não marcar IMP-01..12 ou D-01..D-04 concluídos.
+- **Retomada:** confira Git e o relatório atual; não repetir as waves nem reintroduzir despachante genérico/`any` nos ports. Uma extração transacional adicional precisa de ports específicos e mesma prova de atomicidade/replay; separação de UI deve seguir os aceites da jornada afetada.
 
 ### Handoff `#016` — Consolidação autorizada da versão de trabalho
 

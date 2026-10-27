@@ -117,3 +117,7 @@ export interface ClienteRetentionResult {
 ## Implementação WP-005 / DA-01.A
 
 A fila calcula retenção em domínio puro e consulta somente mensagens realmente `ENVIADO` para o cooldown; preparação de campanha/link não constitui envio. `optOutComunicacao`, parâmetros do salão e histórico ficam tenant-scoped. A WP-006 revalida elegibilidade sob lock imediatamente antes do webhook. Evidência PostgreSQL: `tests/integration/financial.test.ts`, `tests/integration/agenda.test.ts` e `tests/integration/comunicacao.test.ts`.
+
+## Acabamento arquitetural — 2026-10-26
+
+PrismaClientesRepository.retentionCandidates carrega dados escopados; ClientesUseCases.queue aplica RetentionPolicy, separa elegíveis/bloqueados e ordena por atraso. DTOs de entrada e saída são explícitos. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).

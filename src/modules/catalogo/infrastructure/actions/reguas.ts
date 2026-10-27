@@ -1,10 +1,10 @@
+import type { ReguaInput,RemoverReguaInput } from '../../application/ports/CatalogoContracts'
 
-import type { Prisma } from '@prisma/client'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import { DomainError } from '@/shared/errors/domain-errors'
+import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
-export async function reguas_GET(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
+export async function reguas_GET(ctx:TenantRequestContext,db:Prisma.TransactionClient){
   const salonId = ctx.salonId
   const [reguasServico, reguasAdicional] = await Promise.all([
     db.reguaComissao.findMany({
@@ -44,17 +44,14 @@ export async function reguas_GET(ctx:TenantRequestContext,input:Record<string,an
 
 }
 
-export async function reguas_POST(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
-  try {
+export async function reguas_POST(ctx:TenantRequestContext,input:ReguaInput,db:Prisma.TransactionClient){
+
     const salonId = ctx.salonId
     if (!salonId) return asDTO({ erro: 'Nao autenticado' }, { status: 401 })
     const body = input
     const { tipo, tipoId, nome, percentualA, percentualB, percentualC } = body
     if (!tipo || !tipoId || !nome || percentualA === undefined || percentualB === undefined || percentualC === undefined) {
       return asDTO({ erro: 'tipo, tipoId, nome e os 3 percentuais sao obrigatorios' }, { status: 400 })
-    }
-    if (Math.abs(Number(percentualA) + Number(percentualB) + Number(percentualC) - 100) > 0.0100000001) {
-      return asDTO({ erro: 'A soma dos percentuais deve ser 100%' }, { status: 400 })
     }
 
     if (tipo === 'servico') {
@@ -94,15 +91,11 @@ export async function reguas_POST(ctx:TenantRequestContext,input:Record<string,a
     } else {
       return asDTO({ erro: 'tipo invalido (servico ou adicional)' }, { status: 400 })
     }
-  } catch (error) {
-    if(error instanceof DomainError) throw error
-    throw error
-  }
 
 }
 
-export async function reguas_PUT(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
-  try {
+export async function reguas_PUT(ctx:TenantRequestContext,input:ReguaInput,db:Prisma.TransactionClient){
+
     const salonId = ctx.salonId
     if (!salonId) return asDTO({ erro: 'Nao autenticado' }, { status: 401 })
 
@@ -110,14 +103,6 @@ export async function reguas_PUT(ctx:TenantRequestContext,input:Record<string,an
     const { id, tipo, nome, percentualA, percentualB, percentualC } = body
     if (!id || !tipo) return asDTO({ erro: 'id e tipo sao obrigatorios' }, { status: 400 })
 
-    if (percentualA !== undefined || percentualB !== undefined || percentualC !== undefined) {
-      const a = percentualA ?? 0
-      const b = percentualB ?? 0
-      const c = percentualC ?? 0
-      if (Math.abs(Number(a) + Number(b) + Number(c) - 100) > 0.0100000001) {
-        return asDTO({ erro: 'A soma dos percentuais deve ser 100%' }, { status: 400 })
-      }
-    }
 
     const data: Record<string, unknown> = {}
     if (nome !== undefined) data.nome = nome
@@ -144,21 +129,16 @@ export async function reguas_PUT(ctx:TenantRequestContext,input:Record<string,an
     } else {
       return asDTO({ erro: 'tipo invalido' }, { status: 400 })
     }
-  } catch (error) {
-    if(error instanceof DomainError) throw error
-    throw error
-  }
 
 }
 
-export async function reguas_DELETE(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
-  try {
+export async function reguas_DELETE(ctx:TenantRequestContext,input:RemoverReguaInput,db:Prisma.TransactionClient){
+
     const salonId = ctx.salonId
     if (!salonId) return asDTO({ erro: 'Nao autenticado' }, { status: 401 })
 
-    const searchParams = query
-    const id = searchParams.get('id')
-    const tipo = searchParams.get('tipo')
+    const id = input.id
+    const tipo = input.tipo
     if (!id || !tipo) return asDTO({ erro: 'id e tipo sao obrigatorios' }, { status: 400 })
 
     if (tipo === 'servico') {
@@ -179,9 +159,5 @@ export async function reguas_DELETE(ctx:TenantRequestContext,input:Record<string
       return asDTO({ erro: 'tipo invalido' }, { status: 400 })
     }
     return asDTO({ ok: true })
-  } catch (error) {
-    if(error instanceof DomainError) throw error
-    throw error
-  }
 
 }

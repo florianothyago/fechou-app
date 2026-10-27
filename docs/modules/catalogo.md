@@ -84,3 +84,7 @@ src/modules/catalogo/
 ## Implementação WP-004
 
 Catálogo possui fronteiras domain/application/infrastructure e as rotas existentes delegam pela fachada. Vínculos de upsell validam serviço e adicional ativos no mesmo salão na transação Serializable; exclusões lógicas preservam histórico. A suite PostgreSQL `tests/integration/identity-catalog.test.ts` verifica ownership, concorrência e soft-delete.
+
+## Acabamento arquitetural — 2026-10-26
+
+Ports e aplicação expõem 20 operações nomeadas com DTOs, sem resource/method/URLSearchParams. A política de entrada é pura e centralizada no domínio; ownership e checks do snapshot permanecem transacionais no adaptador. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).

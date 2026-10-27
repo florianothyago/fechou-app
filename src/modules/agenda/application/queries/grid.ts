@@ -1,45 +1,32 @@
-import { db } from '@/lib/db'
-import { gerarSlots } from '@/lib/calcDisponibilidade'
-import { formatDataAgendamento, formatHoraAgendamento, minutosDoDia, parseLocalDateOnly } from '@/lib/agenda-time'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { formatDataAgendamento,formatHoraAgendamento,minutosDoDia,parseLocalDateOnly } from '@/lib/agenda-time'
+import { gerarSlots } from '@/lib/calcDisponibilidade'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
-import { DomainError } from '@/shared/errors/domain-errors'
 
-export async function grid(ctx: TenantRequestContext | null, query: URLSearchParams) {
+export async function grid(ctx: TenantRequestContext | null, query: AgendaQuery, repo: IAgendaReadRepository) {
 const salonId = ctx?.salonId ?? ''
   if (!salonId) return asDTO({ erro: 'Nao autenticado' }, { status: 401 })
 
   const searchParams = query
-  const dataParam = searchParams.get('data')
+  const dataParam = searchParams.data
   const data = dataParam
     ? parseLocalDateOnly(dataParam)
     : parseLocalDateOnly(new Date().toISOString().slice(0, 10))
   const amanha = new Date(data)
   amanha.setUTCDate(amanha.getUTCDate() + 1)
 
-  const salon = await db.salon.findUnique({ where: { id: salonId } })
+  const salon = await repo.salonById(salonId)
   if (!salon) return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
 
   // Hardcoded até Fase 1.1 (horaAbertura/horaFechamento no Salon)
   const horaAbertura = '08:00'
   const horaFechamento = '20:00'
 
-  const profissionais = await db.profissional.findMany({
-    where: { salonId, ativo: true },
-    orderBy: { nome: 'asc' },
-  })
+  const profissionais = await repo.professionals(salonId)
 
-  const agendamentos = await db.agendamento.findMany({
-    where: { salonId, dataHora: { gte: data, lt: amanha } },
-    include: {
-      cliente: true,
-      profissional: true,
-      servico: true,
-      adicionais: { include: { adicional: true } },
-    },
-    orderBy: { dataHora: 'asc' },
-  })
+  const agendamentos = await repo.appointments({salonId,start:data,end:amanha})
 
   const slots = gerarSlots(horaAbertura, horaFechamento)
 
@@ -56,10 +43,10 @@ const salonId = ctx?.salonId ?? ''
           slotFim: inicioMin + duracao,
           cliente: a.cliente.nome,
           servico: a.servico.nome,
-          adicionais: a.adicionais.map((ad: any) => ad.adicional.nome),
+          adicionais: a.adicionais.map((ad) => ad.adicional.nome),
           status: a.status,
           observacoes: a.observacoes,
-          preco: a.servico.precoBase + a.adicionais.reduce((s: number, ad: any) => s + ad.adicional.preco, 0),
+          preco: a.servico.precoBase + a.adicionais.reduce((s, ad) => s + ad.adicional.preco, 0),
           duracaoMinutos: duracao,
           hora: formatHoraAgendamento(dt),
         }

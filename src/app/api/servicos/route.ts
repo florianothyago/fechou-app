@@ -1,29 +1,29 @@
-import { NextResponse } from 'next/server'
 import { catalogo } from '@/modules/catalogo'
-import { extractTenantContext } from '@/shared/http/tenant-context'
 import { errorToHttpResponse } from '@/shared/http/error-mapper'
+import { extractTenantContext } from '@/shared/http/tenant-context'
+import { NextResponse } from 'next/server'
 export const dynamic='force-dynamic'
 
 export async function GET(request:Request){
  try{const ctx=extractTenantContext(request);const input={};const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.execute('servicos','GET',ctx,input,query,{}),{status:200})
+ return NextResponse.json(await catalogo.listarServicos(ctx),{status:200})
  }catch(error){return errorToHttpResponse(error)}
 }
 
 export async function POST(request:Request){
  try{const ctx=extractTenantContext(request);const input=await request.json();const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.execute('servicos','POST',ctx,input,query,{}),{status:201})
+ return NextResponse.json(await catalogo.criarServico(ctx, input),{status:201})
  }catch(error){return errorToHttpResponse(error)}
 }
 
 export async function PUT(request:Request){
  try{const ctx=extractTenantContext(request);const input=await request.json();const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.execute('servicos','PUT',ctx,input,query,{}),{status:200})
+ return NextResponse.json(await catalogo.atualizarServico(ctx, input),{status:200})
  }catch(error){return errorToHttpResponse(error)}
 }
 
 export async function DELETE(request:Request){
  try{const ctx=extractTenantContext(request);const input={};const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.execute('servicos','DELETE',ctx,input,query,{}),{status:200})
+ return NextResponse.json(await catalogo.removerServico(ctx, {id: query.get('id') ?? ''}),{status:200})
  }catch(error){return errorToHttpResponse(error)}
 }

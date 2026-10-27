@@ -1,15 +1,20 @@
-import { AGENDAMENTO_STATUS, STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { AGENDAMENTO_STATUS,STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
 import { db } from '@/lib/db'
+import { getDayBoundsUTC,getMonthBoundsUTC,parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
+import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
 import { executeOperation } from '@/shared/events/transactional-outbox'
-import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/domain-errors'
-import { getDayBoundsUTC, getMonthBoundsUTC, parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
-import type { CloseInput, FinancialContext, IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
+import { Prisma,type PrismaClient } from '@prisma/client'
+import { z } from 'zod'
+import type { CloseInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../application/ports/IFinanceiroRepository'
 import { fecharAtendimento as calculate } from '../domain/comissao/ComissionEngine'
 import type { ItemComanda } from '../domain/comissao/types'
-import { applyTipAndAssistant, financialSnapshot, nonnegativeMoney, roundMoney } from '../domain/FinancialPolicy'
+import { applyTipAndAssistant,financialSnapshot,nonnegativeMoney,roundMoney } from '../domain/FinancialPolicy'
 
+
+const closeResultSchema = z.object({agendamentoId:z.string(),status:z.string(),valorTotal:z.number(),valorCheio:z.number(),descontoAplicado:z.number(),gorjeta:z.number(),formaPagamento:z.string(),reguaUsada:z.string(),comissao:z.object({fatiaA:z.number(),fatiaB:z.number(),fatiaC:z.number(),totalProfissional:z.number(),lucroSalao:z.number()})})
+const paymentResultSchema = z.object({profissional:z.string(),valorRepasse:z.number(),saldoRestante:z.number()})
+const entryResultSchema = z.object({id:z.string(),valor:z.number()})
+const cashClosingResultSchema = z.object({id:z.string(),data:z.string(),totalCentavos:z.number()})
 export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   constructor(private readonly client: PrismaClient = db) {}
   private command(ctx: FinancialContext, scope: string, id: string, input: Prisma.InputJsonValue) { return { salonId: ctx.salonId, actorId: `user:${ctx.userId}`, operationScope: scope, operationId: id, input } }
@@ -60,7 +65,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
       const result = { agendamentoId, status:'finalizado', valorTotal:roundMoney(calculated.totalFaturamento+gorjeta), valorCheio:a.servico.precoBase+a.adicionais.reduce((sum,e)=>sum+e.adicional.preco,0), descontoAplicado:roundMoney(a.servico.precoBase-principal), gorjeta, formaPagamento, reguaUsada:rule.nome, comissao:{ fatiaA:byType('salao'), fatiaB:byType('produto'), fatiaC:byType('execucao'), totalProfissional:roundMoney(Object.values(credits).reduce((sum,v)=>sum+v,0)), lucroSalao:sublet ? 0 : calculated.totalSalao } }
       return { result:financialSnapshot(result,'cents'), events:[{ eventType:'atendimento.concluido', schemaVersion:1, salonId:ctx.salonId, aggregateType:'Agendamento', aggregateId:a.id, occurredAt:new Date(), payload:{ salonId:ctx.salonId, agendamentoId:a.id, clienteId:a.clienteId, profissionalId:a.profissionalId, valorTotal:Math.round((calculated.totalFaturamento+gorjeta)*100), valorGorjeta:Math.round(gorjeta*100), formaPagamento } }] }
     })
-    return financialSnapshot(value,'reais')
+    return closeResultSchema.parse(financialSnapshot(value,'reais'))
   }
   async pagar(ctx: FinancialContext, input: { profissionalId: string; valor:number }, id: string) {
     const result = await executeOperation(this.client,this.command(ctx,`pagar:${input.profissionalId}`,id,input), async tx => {
@@ -74,7 +79,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
       if (!updated.count) throw new ValidationError('Saldo insuficiente para realizar o repasse')
       await tx.ledger.create({ data:{ salonId:ctx.salonId, agendamentoId:null, tipoMovimento:'pagamento_profissional', descricao:`Repasse: ${saldo.profissional.nome}`, valor:-amount, profissionalId:input.profissionalId } })
       return { result:financialSnapshot({ profissional:saldo.profissional.nome, valorRepasse:amount, saldoRestante:roundMoney(saldo.saldoAPagar-amount) },'cents'), events:[] }
-    }); return financialSnapshot(result,'reais')
+    }); return paymentResultSchema.parse(financialSnapshot(result,'reais'))
   }
   async estornar(ctx: FinancialContext, originalId:string, operationId:string) {
     const command=this.command(ctx,`estornar:${originalId}`,operationId,{ originalId })
@@ -88,22 +93,23 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
       }
       const entry=await tx.ledger.create({data:{salonId:ctx.salonId,agendamentoId:original.agendamentoId,profissionalId:original.profissionalId,tipoMovimento:'estorno',descricao:`Estorno: ${original.descricao}`,valor:-original.valor,estornoDeId:originalId}})
       return {result:{id:entry.id,valor:Math.round(entry.valor*100)},events:[]}
-    });return financialSnapshot(result,'reais')
+    });return entryResultSchema.parse(financialSnapshot(result,'reais'))
   }
   async despesa(ctx:FinancialContext,input:{valor:number;descricao:string},id:string){
     const result=await executeOperation(this.client,this.command(ctx,'despesa',id,input),async()=>{},async tx=>{
       const e=await tx.ledger.create({data:{salonId:ctx.salonId,tipoMovimento:'despesa',descricao:input.descricao.trim(),valor:-nonnegativeMoney(input.valor)}})
       return {result:{id:e.id,valor:Math.round(e.valor*100)},events:[]}
-    });return financialSnapshot(result,'reais')
+    });return entryResultSchema.parse(financialSnapshot(result,'reais'))
   }
   async fecharCaixa(ctx:FinancialContext,date:string,id:string){
     const {start,end}=getDayBoundsUTC(date)
-    return executeOperation(this.client,this.command(ctx,`caixa:${date}`,id,{date}),async()=>{},async tx=>{
+    const result = await executeOperation(this.client,this.command(ctx,`caixa:${date}`,id,{date}),async()=>{},async tx=>{
       const rows=await tx.ledger.findMany({where:{salonId:ctx.salonId,createdAt:{gte:start,lt:end}}})
       const total=Math.round(rows.reduce((sum,row)=>sum+row.valor,0)*100)
       const caixa=await tx.fechamentoCaixa.create({data:{salonId:ctx.salonId,data:start,totalCentavos:total}})
       return {result:{id:caixa.id,data:date,totalCentavos:total},events:[]}
     })
+    return cashClosingResultSchema.parse(result)
   }
   async saldos(ctx: FinancialContext) {
   const salonId = ctx.salonId
@@ -209,11 +215,11 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
 
   }
 
-  async historico(ctx: FinancialContext, query: URLSearchParams) {
+  async historico(ctx: FinancialContext, query: FinancialQuery) {
   const salonId = ctx.salonId
   const searchParams = query
-  const dataParam = searchParams.get('data') // formato: YYYY-MM-DD (dia específico)
-  const periodo = searchParams.get('periodo') // 'semana' | 'mes' | 'ano'
+  const dataParam = searchParams.data // formato: YYYY-MM-DD (dia específico)
+  const periodo = searchParams.periodo // 'semana' | 'mes' | 'ano'
 
   let inicio: Date
   let fim: Date
@@ -316,9 +322,9 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
 
   }
 
-  async resumo(ctx: FinancialContext, query: URLSearchParams) {
+  async resumo(ctx: FinancialContext, query: FinancialQuery) {
   const salonId = ctx.salonId
-  const now = new Date(); const day=getDayBoundsUTC(query.get('data') ?? now.toISOString().slice(0,10)); const month=getMonthBoundsUTC(Number(query.get('ano') ?? now.getUTCFullYear()), Number(query.get('mes') ?? now.getUTCMonth()+1)); const hoje=day.start, amanha=day.end
+  const now = new Date(); const day=getDayBoundsUTC(query.data ?? now.toISOString().slice(0,10)); const month=getMonthBoundsUTC(Number(query.ano ?? now.getUTCFullYear()), Number(query.mes ?? now.getUTCMonth()+1)); const hoje=day.start, amanha=day.end
 
   // Busca pagamentos de atendimentos finalizados hoje
   // com profissionais que geram financeiro (exclui sublocadas)

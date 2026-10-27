@@ -1,15 +1,33 @@
-import { AgendaUseCases } from './application/use-cases/AgendaUseCases'
-import { PrismaAgendaRepository } from './infrastructure/PrismaAgendaRepository'
+import { NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import type { AgendaQuery } from './application/ports/IAgendaReadRepository'
+import { availability as availabilityQuery } from './application/queries/availability'
+import { catalog as catalogQuery } from './application/queries/catalog'
+import { day as dayQuery } from './application/queries/day'
+import { grid as gridQuery } from './application/queries/grid'
+import { list as listQuery } from './application/queries/list'
+import { month as monthQuery } from './application/queries/month'
+import { professionalAgenda as professionalAgendaQuery } from './application/queries/professionalAgenda'
+import { publicCatalog as publicCatalogQuery } from './application/queries/publicCatalog'
+import { AgendaUseCases } from './application/use-cases/AgendaUseCases'
+import { PrismaAgendaReadRepository } from './infrastructure/PrismaAgendaReadRepository'
+import { PrismaAgendaRepository } from './infrastructure/PrismaAgendaRepository'
 export const agenda = new AgendaUseCases(new PrismaAgendaRepository())
 export const agendaActor = (ctx:TenantRequestContext) => ({salonId:ctx.salonId,actorId:`user:${ctx.userId}`,role:ctx.role,profissionalId:ctx.profissionalId})
 export type { AgendaActor } from './application/ports/IAgendaRepository'
-export { list } from './infrastructure/queries/list'
-export { grid } from './infrastructure/queries/grid'
-export { day } from './infrastructure/queries/day'
-export { month } from './infrastructure/queries/month'
-export { availability } from './infrastructure/queries/availability'
-export { publicCatalog } from './infrastructure/queries/publicCatalog'
-export { professionalAgenda } from './infrastructure/queries/professionalAgenda'
-export { catalog } from './infrastructure/queries/catalog'
-export { resolvePublicSalon } from './infrastructure/resolve-public-salon'
+const reads = new PrismaAgendaReadRepository()
+const agendaQuery = (query: URLSearchParams): AgendaQuery => ({
+ data: query.get('data') ?? undefined, mes: query.get('mes') ?? undefined,
+ inicio: query.get('inicio') ?? undefined, fim: query.get('fim') ?? undefined,
+ slug: query.get('slug') ?? undefined, profissional: query.get('profissional') ?? undefined,
+ profissionalId: query.get('profissionalId') ?? undefined, duracaoServico: query.get('duracaoServico') ?? undefined,
+})
+export const list = (ctx: TenantRequestContext | null, query: URLSearchParams) => listQuery(ctx,agendaQuery(query),reads)
+export const grid = (ctx: TenantRequestContext | null, query: URLSearchParams) => gridQuery(ctx,agendaQuery(query),reads)
+export const day = (ctx: TenantRequestContext | null, query: URLSearchParams) => dayQuery(ctx,agendaQuery(query),reads)
+export const month = (ctx: TenantRequestContext | null, query: URLSearchParams) => monthQuery(ctx,agendaQuery(query),reads)
+export const availability = (ctx: TenantRequestContext | null, query: URLSearchParams) => availabilityQuery(ctx,agendaQuery(query),reads)
+export const publicCatalog = (ctx: TenantRequestContext | null, query: URLSearchParams) => publicCatalogQuery(ctx,agendaQuery(query),reads)
+export const professionalAgenda = (ctx: TenantRequestContext | null, query: URLSearchParams) => professionalAgendaQuery(ctx,agendaQuery(query),reads)
+export const catalog = (ctx: TenantRequestContext | null, query: URLSearchParams) => catalogQuery(ctx,agendaQuery(query),reads)
+export async function resolvePublicSalon(slug:string) { const salon=await reads.salonBySlug(slug); if(!salon) throw new NotFoundError('Salao nao encontrado'); return salon.id }

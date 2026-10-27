@@ -9,9 +9,39 @@ Aplicação de agenda e gestão financeira para salões, com gestão, portal pro
 3. Consulte o [índice](docs/INDEX.md), os [contratos das waves](docs/execution/WORK-PACKAGES.md) e as [pendências da auditoria](docs/execution/AUDIT-2026-10-19.md).
 4. Consulte o [plano pós-auditoria](docs/execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md): as waves estão implementadas; as melhorias IMP-01..12 têm estados próprios.
 
-`src/shared/` e os seis módulos em `src/modules/` estão implementados, com fachadas, domínio, aplicação e infraestrutura. A migração estrutural cumpriu os gates das waves; contratos genéricos, responsabilidades ainda na infraestrutura e UI concentrada continuam como pontos de acabamento. IMP-10/11 têm uma primeira fatia E2E/autenticação entregue; isso não conclui as 12 specs nem comprova produção.
+`src/shared/` e os seis módulos em `src/modules/` estão implementados, com fachadas, domínio, aplicação e infraestrutura. A migração estrutural cumpriu os gates das waves. O acabamento de 2026-10-26 colocou contratos tipados nos seis módulos, operações nomeadas no catálogo e consultas da agenda na aplicação. Orquestração transacional ainda nos repositórios e UI concentrada permanecem como pontos de refinamento. IMP-10/11 têm uma primeira fatia E2E/autenticação entregue; isso não conclui as 12 specs nem comprova produção.
 
-A consolidação local na `main` foi autorizada em 2026-10-20. O diretório principal é `Fechou/app`; `Fechou/docs` aponta para seu `docs/`. Confira `git branch --show-current`, `git log -3 --oneline` e `git status` ao retomar. Mudanças futuras usam branch própria; não editar diretamente na `main`.
+A consolidação local foi autorizada em 2026-10-20; em 2026-10-26, Thyago autorizou commit, merge na `main` e push da versão atual. O diretório principal é `Fechou/app`; `Fechou/docs` aponta para seu `docs/`. Confira `git branch --show-current`, `git log -3 --oneline` e `git status` ao retomar. Mudanças futuras usam branch própria; não editar diretamente na `main`.
+
+## Organização das pastas
+
+```text
+src/
+  app/                         # páginas Next.js e adaptadores HTTP
+  components/                  # apresentação compartilhada
+  modules/
+    agenda/                    # agenda e disponibilidade
+    catalogo/                  # serviços, profissionais, adicionais e réguas
+    clientes/                  # clientes e retenção
+    comunicacao/                # hooks, campanhas e consumo da Outbox
+    financeiro/                # fechamento, comissões, caixa e saldos
+    identidade/                # sessão, convites e configuração
+    <cada-modulo>/
+      domain/                  # políticas puras de cada módulo
+      application/ports/       # contratos e DTOs
+      application/use-cases/   # casos de uso
+      infrastructure/          # adaptadores de persistência/integração
+      index.ts                 # fachada de cada módulo
+  shared/                      # banco, transações, tempo, erros e HTTP
+  lib/                         # utilitários e compatibilidade
+  domain/                      # reexports legados do motor de comissão
+prisma/                        # schema e migrations
+scripts/                       # runners de banco, E2E e worker
+tests/                        # testes de rotas, integração e navegador
+docs/                          # documentação técnica versionada
+```
+
+As três camadas e a fachada existem em **cada um dos seis módulos**. A agenda também tem `application/queries/`; testes locais dos módulos ficam próximos ao código. [Revisão da estrutura](docs/execution/STRUCTURE-REVIEW-2026-10-26.md) e [entrega arquitetural](docs/execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
 
 ## Desenvolvimento e verificação
 

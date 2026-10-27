@@ -1,13 +1,15 @@
-import {Prisma} from '@prisma/client'
-import {db} from '@/lib/db'
-import {withSerializableTx} from '@/shared/serializable-retry/with-serializable-tx'
-import {executeOperation,type EventDraft} from '@/shared/events/transactional-outbox'
-import {ForbiddenError,NotFoundError,ValidationError} from '@/shared/errors/domain-errors'
-import {bookingGrant} from '@/shared/http/public-booking'
-import type {TenantRequestContext} from '@/shared/http/tenant-context'
-import {retention} from '@/modules/clientes'
-import {hookValidity,messageEligibility,normalizeWhatsApp,renderHook,whatsAppLink} from '../domain/MessagePolicy'
-import type {GatewayResult,IComunicacaoRepository} from '../application/ports/IComunicacaoRepository'
+import { db } from '@/lib/db'
+import { retention } from '@/modules/clientes'
+import { ForbiddenError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
+import { executeOperation,type EventDraft } from '@/shared/events/transactional-outbox'
+import { bookingGrant } from '@/shared/http/public-booking'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import { Prisma,type Cliente,type Salon } from '@prisma/client'
+import { z } from 'zod'
+import type { ClaimedMessage,CommunicationInput,EventClaim,GatewayResult,IComunicacaoRepository,MessageClaim } from '../application/ports/IComunicacaoRepository'
+import { hookValidity,messageEligibility,normalizeWhatsApp,renderHook,whatsAppLink } from '../domain/MessagePolicy'
+const preparedSchema=z.object({campanhaId:z.string().nullable(),links:z.array(z.object({id:z.string(),clienteId:z.string(),nome:z.string(),waMeUrl:z.string(),status:z.string(),motivoStatus:z.string().nullable()})),bloqueados:z.number()})
 const consumerId='comunicacao-v1'
 const lease=(now:Date)=>new Date(now.getTime()+30000)
 const promotion=(type:string)=>['PROMOCAO','REATIVACAO'].includes(type)
@@ -26,24 +28,24 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository{
    return {...event,leaseOwner:owner}
   })
  }
- private async held(tx:Prisma.TransactionClient,salonId:string,claim:any,now:Date){
+ private async held(tx:Prisma.TransactionClient,salonId:string,claim:EventClaim,now:Date){
   return tx.outboxConsumption.findFirst({where:{salonId,consumerId,eventId:claim.eventId,leaseOwner:claim.leaseOwner,leaseUntil:{gte:now},status:'PROCESSANDO'}})
  }
- private async eligibility(tx:Prisma.TransactionClient,salon:any,customer:any,tipo:string,now:Date){
+ private async eligibility(tx:Prisma.TransactionClient,salon:Salon,customer:Cliente,tipo:string,now:Date){
   const appointments=await tx.agendamento.findMany({where:{salonId:salon.id,clienteId:customer.id},select:{dataHora:true,status:true}})
   const last=await tx.mensagemDisparo.findFirst({where:{salonId:salon.id,clienteId:customer.id,tipo:{in:['PROMOCAO','REATIVACAO']},status:'ENVIADO',enviadoEm:{not:null}},orderBy:{enviadoEm:'desc'}})
   const future=appointments.some(a=>['agendado','confirmado','em_andamento','em_atendimento'].includes(a.status)&&a.dataHora>now)
   const retentionResult=retention({ativo:customer.ativo,optOutComunicacao:customer.optOutComunicacao,telefone:customer.telefone,datasVisitasFinalizadasUTC:appointments.filter(a=>a.status==='finalizado').map(a=>a.dataHora),temAgendamentoFuturoAtivo:future,dataUltimoDisparoPromoOuReativacaoUTC:last?.enviadoEm??null,hojeUTC:now,cicloDefaultSalaoDias:salon.cicloRetornoPadraoDias,cooldownDias:salon.cooldownPromoDias})
   return messageEligibility({tipo,telefone:customer.telefone,ativo:customer.ativo,optOut:customer.optOutComunicacao,futuro:future,lastPromo:last?.enviadoEm??null,now,cooldownDias:salon.cooldownPromoDias,retentionEligible:retentionResult.elegivel})
  }
- async planHook(salonId:string,claim:any,now:Date){
+ async planHook(salonId:string,claim:EventClaim,now:Date){
   return withSerializableTx(db,async tx=>{
    if(!await this.held(tx,salonId,claim,now))return {skipped:true,reason:'LEASE_PERDIDO'}
    const a=await tx.agendamento.findFirst({where:{id:claim.aggregateId,salonId},include:{cliente:true,profissional:true,servico:true,salon:true}})
    let reason:string|null=!a?'AGENDAMENTO_REMOVIDO':null
    if(a){
     if(a.cliente.salonId!==salonId||a.profissional.salonId!==salonId||a.servico.salonId!==salonId)throw new ForbiddenError('Relacionamento de comunicação fora do salão')
-    const payload=claim.payload as Record<string,any>
+    const payload=claim.payload as Record<string,unknown>
     reason=hookValidity(claim.eventType,payload,a,new Date(claim.occurredAt),now)
     if(payload.clienteId&&payload.clienteId!==a.clienteId)reason='RELACIONAMENTO_ALTERADO'
     if(!reason){
@@ -62,10 +64,10 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository{
    return {skipped:!!reason,reason}
   })
  }
- async failClaim(salonId:string,claim:any,reason:string,now:Date){
+ async failClaim(salonId:string,claim:EventClaim,reason:string,now:Date){
   await withSerializableTx(db,async tx=>{await tx.outboxConsumption.updateMany({where:{salonId,consumerId,eventId:claim.eventId,leaseOwner:claim.leaseOwner,status:'PROCESSANDO'},data:{reason,leaseUntil:new Date(now.getTime()+60000)}})})
  }
- async claimMessage(salonId:string,owner:string,now:Date){
+ async claimMessage(salonId:string,owner:string,now:Date):Promise<MessageClaim|null>{
   return withSerializableTx(db,async tx=>{
    const [row]=await tx.$queryRaw<Array<{id:string}>>(Prisma.sql`
     SELECT id FROM mensagens_disparo WHERE salon_id=${salonId} AND canal='WEBHOOK' AND attempts<5 AND resultado_incerto=false
@@ -85,18 +87,18 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository{
    return {...updated,webhookUrl:salon.webhookUrl,webhookSecret:salon.webhookSecret}
   })
  }
- async completeMessage(salonId:string,message:any,result:GatewayResult,now:Date){
+ async completeMessage(salonId:string,message:ClaimedMessage,result:GatewayResult,now:Date){
   return withSerializableTx(db,async tx=>{
    const updated=await tx.mensagemDisparo.updateMany({where:{id:message.id,salonId,leaseOwner:message.leaseOwner,leaseUntil:{gte:now},status:'PROCESSANDO'},data:{status:result.ok?'ENVIADO':'FALHOU',erroDetalhe:result.error??null,resultadoIncerto:result.uncertain??false,enviadoEm:result.ok?now:null,leaseOwner:null,leaseUntil:null,nextAttemptAt:!result.ok&&!result.uncertain&&message.attempts<5?new Date(now.getTime()+60000*message.attempts):null}})
    return updated.count===1
   })
  }
- async prepare(ctx:TenantRequestContext,input:Record<string,any>,key:string,now:Date){
-  const command={salonId:ctx.salonId,actorId:`user:${ctx.userId}`,operationScope:`crm:${input.tipo}`,operationId:key,input:input as Prisma.InputJsonValue}
-  return executeOperation(db,command,async()=>{},async tx=>{
+ async prepare(ctx:TenantRequestContext,input:CommunicationInput,key:string,now:Date){
+  const command={salonId:ctx.salonId,actorId:`user:${ctx.userId}`,operationScope:`crm:${input.tipo}`,operationId:key,input:input as unknown as Prisma.InputJsonValue}
+  const result=await executeOperation(db,command,async()=>{},async tx=>{
    const salon=await tx.salon.findUniqueOrThrow({where:{id:ctx.salonId}})
-   const ids=input.tipo==='DIRETA'?[input.clienteId]:(input.clienteIds??null)
    if(input.tipo==='DIRETA'&&!input.clienteId)throw new ValidationError('clienteId obrigatorio')
+   const ids=input.tipo==='DIRETA'?[input.clienteId!]:(input.clienteIds??null)
    if(ids&&(!Array.isArray(ids)||ids.some((id:unknown)=>typeof id!=='string')))throw new ValidationError('Lista de clientes inválida')
    const customers=await tx.cliente.findMany({where:{salonId:ctx.salonId,ativo:true,nome:{not:'Bloqueio de Horario'},...(ids?{id:{in:ids}}:{})}})
    if(ids&&new Set(ids).size!==customers.length)throw new NotFoundError('Cliente nao encontrado')
@@ -109,11 +111,12 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository{
    }
    return {result:{campanhaId:campaign?.id??null,links,bloqueados:links.filter(m=>m.status==='BLOQUEADO_REGRA').length},events:[]}
   })
+  return preparedSchema.parse(result)
  }
  list(ctx:TenantRequestContext){return db.mensagemDisparo.findMany({where:{salonId:ctx.salonId},orderBy:{createdAt:'desc'},take:200})}
  campaigns(ctx:TenantRequestContext){return db.campanhaComunicacao.findMany({where:{salonId:ctx.salonId},orderBy:{createdAt:'desc'},take:100})}
  async reminders(ctx:TenantRequestContext,key:string,now:Date){
-  return executeOperation(db,{salonId:ctx.salonId,actorId:`user:${ctx.userId}`,operationScope:'crm:reminders',operationId:key,input:{civilDay:now.toISOString().slice(0,10)}},async()=>{},async tx=>{
+  const result=await executeOperation(db,{salonId:ctx.salonId,actorId:`user:${ctx.userId}`,operationScope:'crm:reminders',operationId:key,input:{civilDay:now.toISOString().slice(0,10)}},async()=>{},async tx=>{
    const appointments=await tx.agendamento.findMany({where:{salonId:ctx.salonId,status:{in:['agendado','confirmado','em_andamento','em_atendimento']},dataHora:{gt:now,lte:new Date(now.getTime()+86400000)}}})
    const events:EventDraft[]=[]
    for(const a of appointments){
@@ -124,5 +127,6 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository{
    }
    return {result:{emitidos:events.length},events}
   })
+  return z.object({emitidos:z.number()}).parse(result)
  }
 }

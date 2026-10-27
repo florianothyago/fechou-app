@@ -15,6 +15,10 @@ status: vigente
 
 [Local-Database.md](Local-Database.md): PostgreSQL de integração em 127.0.0.1:55434 e E2E em 127.0.0.1:55435, comandos com validação de destino e limites da evidência.
 
+## Trabalho atual — 2026-10-26
+
+[Acabamento dos contratos e fronteiras](execution/ARCHITECTURE-COMPLETION-2026-10-26.md): implementação na branch `codex/architecture-completion-20261026`, com integração/push autorizados posteriormente; gates e limites. [Revisão das pastas](execution/STRUCTURE-REVIEW-2026-10-26.md). Consulte o cursor atual de STATE antes do histórico de consolidação abaixo.
+
 ## Versão de trabalho consolidada — 2026-10-20
 
 O [cursor atual](execution/STATE.md#0-cursor-da-consolidação--2026-10-20) distingue waves entregues, harness parcial e melhorias pendentes. A última autorização inclui commit e merge local na `main`, sem push/deploy. Após o merge, use `Fechou/app` como checkout principal e confirme Git antes de editar. A definição de resultado esperado com o Thyago é o próximo passo; não tratar merge como aceite final do produto.

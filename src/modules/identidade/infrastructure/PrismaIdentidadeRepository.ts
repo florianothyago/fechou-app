@@ -1,9 +1,9 @@
 import { db } from '@/lib/db'
-import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import { ConflictError,ForbiddenError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import type { IIdentidadeRepository } from '../application/ports/IIdentidadeRepository'
-import {validateSlug,validateHours} from '../domain/IdentityPolicy'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import type { IIdentidadeRepository,SalonConfigInput } from '../application/ports/IIdentidadeRepository'
+import { validateHours,validateSlug } from '../domain/IdentityPolicy'
 export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  salon(salonId:string){return db.salon.findUnique({where:{id:salonId}})}
  userByEmail(email:string){return db.usuario.findUnique({where:{email},include:{profissional:true}})}
@@ -38,13 +38,13 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   const salao=await db.salon.findUnique({where:{id:ctx.salonId},select:{nome:true,slug:true}})
   return {id:user.id,nome:user.nome,email:user.email,papel:user.profissionalId?'profissional':'gestor',profissionalId:user.profissionalId??null,profissional:user.profissionalId?user.profissional:null,salao}
  }
- async config(ctx:TenantRequestContext,input?:Record<string,any>){
+ async config(ctx:TenantRequestContext,input?:SalonConfigInput){
   if(!input){const s=await db.salon.findUnique({where:{id:ctx.salonId}});if(!s)throw new NotFoundError('Salao nao encontrado');return {id:s.id,nome:s.nome,slug:s.slug,tema:s.tema,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret}}
   return withSerializableTx(db,async tx=>{
    const s=await tx.salon.findUnique({where:{id:ctx.salonId}});if(!s)throw new NotFoundError('Salao nao encontrado')
    validateHours(Number(input.horaAbertura??s.horaAbertura),Number(input.horaFechamento??s.horaFechamento))
-   const data:Record<string,any>={}
-   for(const key of ['cicloRetornoPadraoDias','cooldownPromoDias'])if(input[key]!==undefined){const n=Number(input[key]);if(!Number.isInteger(n)||n<(key==='cooldownPromoDias'?0:1)||n>2147483647)throw new ValidationError('Parâmetro de retenção inválido');data[key]=n}
+   const data:SalonConfigInput={}
+   for(const key of ['cicloRetornoPadraoDias','cooldownPromoDias'] as const)if(input[key]!==undefined){const n=Number(input[key]);if(!Number.isInteger(n)||n<(key==='cooldownPromoDias'?0:1)||n>2147483647)throw new ValidationError('Parâmetro de retenção inválido');data[key]=n}
    if(input.reativacaoAuto!==undefined){if(typeof input.reativacaoAuto!=='boolean')throw new ValidationError('Automação inválida');data.reativacaoAuto=input.reativacaoAuto}
    if(input.webhookUrl!==undefined){if(input.webhookUrl!==null&&input.webhookUrl!==''){let url:URL;try{url=new URL(String(input.webhookUrl))}catch{throw new ValidationError('URL do webhook inválida')};if(url.protocol!=='https:'||url.username||url.password||url.hash)throw new ValidationError('Webhook deve usar HTTPS sem credenciais ou fragmentos na URL')};data.webhookUrl=input.webhookUrl||null}
    if(input.webhookSecret!==undefined)data.webhookSecret=input.webhookSecret?String(input.webhookSecret):null

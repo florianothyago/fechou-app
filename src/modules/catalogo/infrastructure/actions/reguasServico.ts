@@ -1,11 +1,11 @@
+import type { CatalogoId } from '../../application/ports/CatalogoContracts'
 
-import type { Prisma } from '@prisma/client'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import { DomainError } from '@/shared/errors/domain-errors'
+import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
-export async function reguasServico_GET(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
-  const { id } = routeParams
+export async function reguasServico_GET(ctx:TenantRequestContext,input:CatalogoId,db:Prisma.TransactionClient){
+  const { id } = input
   const salonId = ctx.salonId
 
   // Verify service belongs to salon

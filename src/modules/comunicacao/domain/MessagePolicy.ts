@@ -16,7 +16,7 @@ export function messageEligibility(input:{tipo:string;telefone:string;ativo:bool
  }
  return null
 }
-export function hookValidity(type:string,payload:Record<string,any>,appointment:{status:string;dataHora:Date},occurredAt:Date,now:Date):string|null{
+export function hookValidity(type:string,payload:Record<string,unknown>,appointment:{status:string;dataHora:Date},occurredAt:Date,now:Date):string|null{
  const active=['agendado','confirmado','em_andamento','em_atendimento'].includes(appointment.status)
  if(type==='atendimento.concluido')return appointment.status==='finalizado'&&occurredAt.toISOString().slice(0,10)===now.toISOString().slice(0,10)?null:'POS_ATENDIMENTO_HISTORICO'
  if(type==='agendamento.alterado'&&payload.motivo==='cancelado')return appointment.status==='cancelado'&&appointment.dataHora>now?null:'CANCELAMENTO_HISTORICO_OU_SUPERADO'

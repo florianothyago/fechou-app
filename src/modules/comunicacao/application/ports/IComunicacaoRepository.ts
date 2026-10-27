@@ -1,14 +1,22 @@
-import type {TenantRequestContext} from '@/shared/http/tenant-context'
-export interface GatewayResult {ok:boolean;error?:string;uncertain?:boolean}
-export interface MessagingGateway {send(input:{url:string;secret:string|null;key:string;payload:Record<string,unknown>}):Promise<GatewayResult>}
+import type { TenantRequestContext } from '@/shared/http/tenant-context';
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined }
+export interface EventClaim { eventId: string; aggregateId: string; eventType: string; payload: JsonValue; occurredAt: Date; leaseOwner: string }
+export interface MessageRecord { id: string; salonId: string; status: string; enviadoEm: Date | null; clienteId: string; createdAt: Date; agendamentoId: string | null; campanhaId: string | null; tipo: string; canal: string; telefoneDestino: string; conteudo: string; waMeUrl: string; leaseOwner: string | null; leaseUntil: Date | null; nextAttemptAt: Date | null; attempts: number; resultadoIncerto: boolean; motivoStatus: string | null; erroDetalhe: string | null; chaveIdempotencia: string }
+export interface ClaimedMessage extends MessageRecord { webhookUrl: string; webhookSecret: string | null; skip?: false }
+export type MessageClaim = { skip: true } | ClaimedMessage
+export interface CommunicationInput { tipo: string; conteudo: string; nome?: string; clienteId?: string; clienteIds?: string[] }
+export interface PreparedCommunication { campanhaId: string | null; links: { id: string; clienteId: string; nome: string; waMeUrl: string; status: string; motivoStatus: string | null }[]; bloqueados: number }
+export interface CampaignRecord { id: string; salonId: string; nome: string; createdAt: Date; conteudo: string }
+export interface GatewayResult { ok: boolean; error?: string; uncertain?: boolean }
+export interface MessagingGateway { send(input: { url: string; secret: string | null; key: string; payload: Record<string, unknown> }): Promise<GatewayResult> }
 export interface IComunicacaoRepository {
- claimEvent(salonId:string,owner:string,now:Date):Promise<any>
- planHook(salonId:string,claim:any,now:Date):Promise<any>
- failClaim(salonId:string,claim:any,reason:string,now:Date):Promise<void>
- claimMessage(salonId:string,owner:string,now:Date):Promise<any>
- completeMessage(salonId:string,message:any,result:GatewayResult,now:Date):Promise<boolean>
- prepare(ctx:TenantRequestContext,input:Record<string,any>,key:string,now:Date):Promise<any>
- list(ctx:TenantRequestContext):Promise<any>
- campaigns(ctx:TenantRequestContext):Promise<any>
- reminders(ctx:TenantRequestContext,key:string,now:Date):Promise<any>
+ claimEvent(salonId: string, owner: string, now: Date): Promise<EventClaim | null>
+ planHook(salonId: string, claim: EventClaim, now: Date): Promise<{ skipped: boolean; reason: string | null }>
+ failClaim(salonId: string, claim: EventClaim, reason: string, now: Date): Promise<void>
+ claimMessage(salonId: string, owner: string, now: Date): Promise<MessageClaim | null>
+ completeMessage(salonId: string, message: ClaimedMessage, result: GatewayResult, now: Date): Promise<boolean>
+ prepare(ctx: TenantRequestContext, input: CommunicationInput, key: string, now: Date): Promise<PreparedCommunication>
+ list(ctx: TenantRequestContext): Promise<MessageRecord[]>
+ campaigns(ctx: TenantRequestContext): Promise<CampaignRecord[]>
+ reminders(ctx: TenantRequestContext, key: string, now: Date): Promise<{ emitidos: number }>
 }

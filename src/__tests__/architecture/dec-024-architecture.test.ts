@@ -1,7 +1,7 @@
-import ts from 'typescript'
 import fs from 'node:fs'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import ts from 'typescript'
+import { describe,expect,it } from 'vitest'
 
 const ROOT_DIR = path.resolve(__dirname, '../../..')
 const SRC_DIR = path.join(ROOT_DIR, 'src')
@@ -291,7 +291,54 @@ export function validateArch006RepositoryTenancy(relFile: string, sourceCode: st
   return violations
 }
 
+/** Ports describe domain operations and DTOs; transport and persistence stay at the edges. */
+export function validatePortContract(relFile: string, sourceCode: string): string[] {
+  const source = ts.createSourceFile(relFile, sourceCode, ts.ScriptTarget.Latest, true)
+  const violations: string[] = []
+  const visit = (node: ts.Node) => {
+    if (node.kind === ts.SyntaxKind.AnyKeyword) violations.push(`${relFile}: contrato contém any`)
+    if (ts.isTypeReferenceNode(node) && ['URLSearchParams', 'Request', 'Response', 'NextRequest', 'NextResponse'].includes(node.typeName.getText(source)))
+      violations.push(`${relFile}: contrato depende do transporte HTTP`)
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  for (const imported of extractImports(sourceCode)) {
+    if (imported.startsWith('@prisma/') || imported.startsWith('next/')) violations.push(`${relFile}: contrato depende de ${imported}`)
+  }
+  return violations
+}
+
+export function validateFacadeExports(relFile: string, sourceCode: string): string[] {
+  const source = ts.createSourceFile(relFile, sourceCode, ts.ScriptTarget.Latest, true)
+  return source.statements.flatMap(node =>
+    ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier) && node.moduleSpecifier.text.includes('/infrastructure/')
+      ? [`${relFile}: fachada exporta infraestrutura diretamente`] : [])
+}
+
 describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agênticos)', () => {
+  it('ARCH-002: todos os ports e DTOs têm contratos explícitos sem any, Prisma ou transporte HTTP', () => {
+    const files = listFilesRecursive(path.join(SRC_DIR, 'modules'), file => /[/\\]application[/\\]ports[/\\].*\.ts$/.test(file))
+    expect(files.length).toBeGreaterThan(6)
+    expect(files.flatMap(file => validatePortContract(toRelPath(file), fs.readFileSync(file, 'utf8')))).toEqual([])
+  })
+
+  it('ARCH-003: fachadas não reexportam consultas de infraestrutura', () => {
+    expect([...ALLOWED_SUBDOMAINS].flatMap(module => {
+      const rel = `src/modules/${module}/index.ts`
+      return validateFacadeExports(rel, fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'))
+    })).toEqual([])
+  })
+
+  it('detecta contratos frouxos e transporte/persistência nos ports, inclusive imports de tipo', () => {
+    expect(validatePortContract('port.ts', `import type {Prisma} from '@prisma/client'; interface Bad { execute(q:URLSearchParams):Promise<any> }`)).toHaveLength(3)
+    expect(validatePortContract('port.ts', `interface Good { save(input:{nome:string}):Promise<{id:string}> }`)).toEqual([])
+  })
+
+  it('detecta reexport de infraestrutura sem confundir composição por import ou exports de domínio', () => {
+    expect(validateFacadeExports('index.ts', `export {list} from './infrastructure/queries/list'`)).toHaveLength(1)
+    expect(validateFacadeExports('index.ts', `import {Repo} from './infrastructure/Repo'; export {policy} from './domain/Policy'`)).toEqual([])
+  })
+
   it('ARCH-001: Camada domain/ (em src/domain e src/modules/*/domain) deve ser 100% pura (zero Prisma, Next, React ou Infra)', () => {
     const domainFiles = [
       ...listFilesRecursive(path.join(SRC_DIR, 'domain'), (f) => /\.(ts|tsx)$/.test(f)),
