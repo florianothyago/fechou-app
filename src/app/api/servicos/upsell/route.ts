@@ -1,17 +1,17 @@
-import { NextResponse } from 'next/server'
 import { catalogo } from '@/modules/catalogo'
-import { extractTenantContext } from '@/shared/http/tenant-context'
 import { errorToHttpResponse } from '@/shared/http/error-mapper'
+import { extractTenantContext } from '@/shared/http/tenant-context'
+import { NextResponse } from 'next/server'
 export const dynamic='force-dynamic'
 
 export async function POST(request:Request){
  try{const ctx=extractTenantContext(request);const input=await request.json();const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.execute('upsell','POST',ctx,input,query,{}),{status:201})
+ return NextResponse.json(await catalogo.vincularUpsell(ctx, input),{status:201})
  }catch(error){return errorToHttpResponse(error)}
 }
 
 export async function DELETE(request:Request){
  try{const ctx=extractTenantContext(request);const input={};const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.execute('upsell','DELETE',ctx,input,query,{}),{status:200})
+ return NextResponse.json(await catalogo.desvincularUpsell(ctx, {servicoId: query.get('servicoId') ?? '', adicionalId: query.get('adicionalId') ?? ''}),{status:200})
  }catch(error){return errorToHttpResponse(error)}
 }

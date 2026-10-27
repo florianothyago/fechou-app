@@ -1,9 +1,8 @@
-import {db} from '@/lib/db'
-import {withSerializableTx} from '@/shared/serializable-retry/with-serializable-tx'
-import {NotFoundError} from '@/shared/errors/domain-errors'
-import type {TenantRequestContext} from '@/shared/http/tenant-context'
-import type {IClientesRepository} from '../application/ports/IClientesRepository'
-import {retention} from '../domain/RetentionPolicy'
+import { db } from '@/lib/db'
+import { NotFoundError } from '@/shared/errors/domain-errors'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import type { IClientesRepository,RetentionCandidate } from '../application/ports/IClientesRepository'
 export class PrismaClientesRepository implements IClientesRepository {
  async list(ctx:TenantRequestContext){return db.cliente.findMany({where:{salonId:ctx.salonId,ativo:true,nome:{not:'Bloqueio de Horario'}},select:{id:true,nome:true,telefone:true,optOutComunicacao:true},orderBy:{nome:'asc'}})}
  save(ctx:TenantRequestContext,input:{id?:string;nome:string;telefone?:string;optOutComunicacao?:boolean}){
@@ -15,11 +14,10 @@ export class PrismaClientesRepository implements IClientesRepository {
    return tx.cliente.create({data:{salonId:ctx.salonId,nome:input.nome,telefone:input.telefone??'',optOutComunicacao:input.optOutComunicacao??false,ativo:true},select:{id:true,nome:true,telefone:true,optOutComunicacao:true}})
   })
  }
- async queue(ctx:TenantRequestContext,now:Date){
+ async retentionCandidates(ctx:TenantRequestContext,now:Date):Promise<RetentionCandidate[]>{
   const salon=await db.salon.findUniqueOrThrow({where:{id:ctx.salonId}})
   const customers=await db.cliente.findMany({where:{salonId:ctx.salonId,ativo:true,nome:{not:'Bloqueio de Horario'}},include:{agendamentos:{where:{salonId:ctx.salonId,OR:[{status:'finalizado'},{status:{in:['agendado','confirmado','em_andamento','em_atendimento']},dataHora:{gte:now}}]},orderBy:{dataHora:'asc'}},mensagens:{where:{salonId:ctx.salonId,tipo:{in:['REATIVACAO','PROMOCAO']},status:'ENVIADO',enviadoEm:{not:null}},orderBy:{enviadoEm:'desc'},take:1}}})
-  const items=customers.map(c=>({id:c.id,nome:c.nome,telefone:c.telefone,...retention({ativo:c.ativo,optOutComunicacao:c.optOutComunicacao,telefone:c.telefone,datasVisitasFinalizadasUTC:c.agendamentos.filter(a=>a.status==='finalizado').map(a=>a.dataHora),temAgendamentoFuturoAtivo:c.agendamentos.some(a=>a.status!=='finalizado'),dataUltimoDisparoPromoOuReativacaoUTC:c.mensagens[0]?.enviadoEm??null,hojeUTC:now,cicloDefaultSalaoDias:salon.cicloRetornoPadraoDias,cooldownDias:salon.cooldownPromoDias})}))
-  return {clientes:items.filter(c=>c.elegivel).sort((a,b)=>b.atrasoRelativo-a.atrasoRelativo),bloqueados:items.filter(c=>!c.elegivel)}
+  return customers.map(c=>({id:c.id,nome:c.nome,telefone:c.telefone,retention:{ativo:c.ativo,optOutComunicacao:c.optOutComunicacao,telefone:c.telefone,datasVisitasFinalizadasUTC:c.agendamentos.filter(a=>a.status==='finalizado').map(a=>a.dataHora),temAgendamentoFuturoAtivo:c.agendamentos.some(a=>a.status!=='finalizado'),dataUltimoDisparoPromoOuReativacaoUTC:c.mensagens[0]?.enviadoEm??null,hojeUTC:now,cicloDefaultSalaoDias:salon.cicloRetornoPadraoDias,cooldownDias:salon.cooldownPromoDias}}))
  }
  async history(ctx:TenantRequestContext,id:string){
  const salonId=ctx.salonId

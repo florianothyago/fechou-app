@@ -1,14 +1,14 @@
-import {randomUUID} from 'node:crypto'
-import {afterAll,describe,expect,it} from 'vitest'
-import {db} from '@/lib/db'
-import {identidade} from '@/modules/identidade'
-import {catalogo} from '@/modules/catalogo'
-import {verifyToken,verifyPassword,hashPassword,signToken,signInviteToken} from '@/lib/auth'
-import {POST as login} from '@/app/api/auth/login/route'
-import {POST as accept} from '@/app/api/auth/aceitar-convite/route'
-import {POST as upsell} from '@/app/api/servicos/upsell/route'
-import {POST as register} from '@/app/api/auth/register/route'
-import {financialFixture,cleanupSalon} from '../helpers/postgres-fixtures'
+import { POST as accept } from '@/app/api/auth/aceitar-convite/route'
+import { POST as login } from '@/app/api/auth/login/route'
+import { POST as register } from '@/app/api/auth/register/route'
+import { POST as upsell } from '@/app/api/servicos/upsell/route'
+import { hashPassword,signInviteToken,signToken,verifyPassword,verifyToken } from '@/lib/auth'
+import { db } from '@/lib/db'
+import { catalogo } from '@/modules/catalogo'
+import { identidade } from '@/modules/identidade'
+import { randomUUID } from 'node:crypto'
+import { afterAll,describe,expect,it } from 'vitest'
+import { cleanupSalon,financialFixture } from '../helpers/postgres-fixtures'
 const salons:string[]=[]
 async function fixture(){const f=await financialFixture();salons.push(f.salon.id);return f}
 const request=(path:string,body:any,ctx?:{salonId:string;userId:string})=>new Request('http://localhost/api/'+path,{method:'POST',headers:{'content-type':'application/json',...(ctx?{'x-salon-id':ctx.salonId,'x-user-id':ctx.userId,'x-user-role':'gestor'}:{})},body:JSON.stringify(body)})
@@ -59,20 +59,20 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-004 identity and
  })
  it('EC-WP4-05: rule sum validation rejects 90%, accepts 33.33+33.33+33.34 and persists correct basis points',async()=>{
   const f=await fixture(),base={tipo:'servico',tipoId:f.servico.id,nome:'Fractional',percentualA:33.33,percentualB:33.33,percentualC:33.34}
-  await expect(async()=>catalogo.execute('reguas','POST',f.ctx,{...base,percentualA:30,percentualB:20,percentualC:40},new URLSearchParams(),{})).rejects.toThrow()
-  const value=await catalogo.execute('reguas','POST',f.ctx,base,new URLSearchParams(),{})
+  await expect(async()=>catalogo.criarRegua(f.ctx,{...base,percentualA:30,percentualB:20,percentualC:40})).rejects.toThrow()
+  const value=await catalogo.criarRegua(f.ctx,base)
   expect(value.percentualC).toBe(33.34)
   const [row]=await db.$queryRaw<Array<{percentual_a:number;percentual_b:number;percentual_c:number}>>`SELECT percentual_a,percentual_b,percentual_c FROM reguas_comissao WHERE id=${value.id}`
   expect(row).toEqual({percentual_a:3333,percentual_b:3333,percentual_c:3334})
  })
  it('catalog mutations validate current tenant and soft-delete preserves references and hides inactive profiles',async()=>{
   const f=await fixture(),other=await fixture()
-  await expect(catalogo.execute('servicos','PUT',other.ctx,{id:f.servico.id,nome:'Stolen'},new URLSearchParams(),{})).rejects.toThrow()
-  await expect(catalogo.execute('profissionais','DELETE',f.ctx,{},new URLSearchParams({id:f.profissional.id}),{})).rejects.toThrow()
+  await expect(catalogo.atualizarServico(other.ctx,{id:f.servico.id,nome:'Stolen'})).rejects.toThrow()
+  await expect(catalogo.removerProfissional(f.ctx,{id:f.profissional.id})).rejects.toThrow()
   const unused=await db.profissional.create({data:{salonId:f.salon.id,nome:'Unused'}})
-  await catalogo.execute('profissionais','DELETE',f.ctx,{},new URLSearchParams({id:unused.id}),{})
+  await catalogo.removerProfissional(f.ctx,{id:unused.id})
   expect((await db.profissional.findUniqueOrThrow({where:{id:unused.id}})).ativo).toBe(false)
-  expect((await catalogo.execute('profissionais','GET',f.ctx,{},new URLSearchParams(),{})).some((p:any)=>p.id===unused.id)).toBe(false)
+  expect((await catalogo.listarProfissionais(f.ctx)).some((p:any)=>p.id===unused.id)).toBe(false)
  })
  it('hours require integer minutes and closing after opening, including partial config updates',async()=>{
   const f=await fixture()

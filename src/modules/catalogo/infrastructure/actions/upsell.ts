@@ -1,11 +1,12 @@
+import type { DesvincularUpsellInput,UpsellInput } from '../../application/ports/CatalogoContracts'
 
-import type { Prisma } from '@prisma/client'
-import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { DomainError } from '@/shared/errors/domain-errors'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
-export async function upsell_POST(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
-  try {
+export async function upsell_POST(ctx:TenantRequestContext,input:UpsellInput,db:Prisma.TransactionClient){
+
     const body = input
     const { servicoId, adicionalId, nome, preco, duracaoMinutos, modoComissao, valorFixo } = body
 
@@ -68,18 +69,13 @@ export async function upsell_POST(ctx:TenantRequestContext,input:Record<string,a
       modoComissao: adicional.modoComissao,
       valorFixo: adicional.valorFixo,
     }, { status: 201 })
-  } catch (error) {
-    if(error instanceof DomainError) throw error
-    throw error
-  }
 
 }
 
-export async function upsell_DELETE(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
-  try {
-    const searchParams = query
-    const servicoId = searchParams.get('servicoId')
-    const adicionalId = searchParams.get('adicionalId')
+export async function upsell_DELETE(ctx:TenantRequestContext,input:DesvincularUpsellInput,db:Prisma.TransactionClient){
+
+    const servicoId = input.servicoId
+    const adicionalId = input.adicionalId
     if (!servicoId || !adicionalId) {
       return asDTO({ erro: 'servicoId e adicionalId obrigatorios' }, { status: 400 })
     }
@@ -95,9 +91,5 @@ export async function upsell_DELETE(ctx:TenantRequestContext,input:Record<string
       where: { servicoId_adicionalId: { servicoId, adicionalId } },
     })
     return asDTO({ ok: true })
-  } catch (error) {
-    if(error instanceof DomainError) throw error
-    throw error
-  }
 
 }

@@ -7,9 +7,10 @@ export function nonnegativeMoney(v: unknown): number {
 }
 const moneyKeys = new Set(['valorTotal','valorCheio','descontoAplicado','gorjeta','valorGorjeta','fatiaA','fatiaB','fatiaC','totalProfissional','lucroSalao','valorRepasse','saldoRestante','valor'])
 /** Explicit financial DTO conversion; unrelated JSON is never interpreted by db middleware. */
-export function financialSnapshot(value: any, direction: 'cents' | 'reais'): any {
-  if (Array.isArray(value)) return value.map(v => financialSnapshot(v, direction))
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,v]) => [key, moneyKeys.has(key) && typeof v === 'number' ? (direction === 'cents' ? Math.round(v * 100) : v / 100) : financialSnapshot(v, direction)]))
+type FinancialJSON = string | number | boolean | null | FinancialJSON[] | { [key: string]: FinancialJSON | undefined }
+export function financialSnapshot<T extends FinancialJSON | undefined>(value: T, direction: 'cents' | 'reais'): T {
+  if (Array.isArray(value)) return value.map(v => financialSnapshot(v, direction)) as T
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,v]) => [key, moneyKeys.has(key) && typeof v === 'number' ? (direction === 'cents' ? Math.round(v * 100) : v / 100) : financialSnapshot(v, direction)])) as T
   return value
 }
 export function applyTipAndAssistant(credits: Record<string, number>, executor: string, tip: number, assistantId?: string, fee = 0) {

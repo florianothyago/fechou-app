@@ -1,20 +1,95 @@
-import { profissionais_GET, profissionais_POST, profissionais_PUT, profissionais_DELETE } from './actions/profissionais'
-import { servicos_GET, servicos_POST, servicos_PUT, servicos_DELETE } from './actions/servicos'
-import { adicionais_GET, adicionais_POST, adicionais_PUT, adicionais_DELETE } from './actions/adicionais'
-import { reguas_GET, reguas_POST, reguas_PUT, reguas_DELETE } from './actions/reguas'
-import { upsell_POST, upsell_DELETE } from './actions/upsell'
-import { reguasServico_GET } from './actions/reguasServico'
-import { servicosProfissional_GET } from './actions/servicosProfissional'
 import { db } from '@/lib/db'
-import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import type { AdicionalDTO,AdicionalInput,CatalogoId,CatalogoSuccess,DesvincularUpsellInput,ProfissionalDTO,ProfissionalInput,ReguaDTO,ReguaInput,ReguasDTO,RemoverReguaInput,ServicoDTO,ServicoInput,ServicosProfissionalDTO,UpsellInput } from '../application/ports/CatalogoContracts'
 import type { ICatalogoRepository } from '../application/ports/ICatalogoRepository'
-const actions:Record<string,(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,params:Record<string,string>,tx:import('@prisma/client').Prisma.TransactionClient)=>Promise<any>>={'profissionais:GET':profissionais_GET,'profissionais:POST':profissionais_POST,'profissionais:PUT':profissionais_PUT,'profissionais:DELETE':profissionais_DELETE,'servicos:GET':servicos_GET,'servicos:POST':servicos_POST,'servicos:PUT':servicos_PUT,'servicos:DELETE':servicos_DELETE,'adicionais:GET':adicionais_GET,'adicionais:POST':adicionais_POST,'adicionais:PUT':adicionais_PUT,'adicionais:DELETE':adicionais_DELETE,'reguas:GET':reguas_GET,'reguas:POST':reguas_POST,'reguas:PUT':reguas_PUT,'reguas:DELETE':reguas_DELETE,'upsell:POST':upsell_POST,'upsell:DELETE':upsell_DELETE,'reguasServico:GET':reguasServico_GET,'servicosProfissional:GET':servicosProfissional_GET}
-export class PrismaCatalogoRepository implements ICatalogoRepository{
- async execute(resource:string,method:string,ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,params:Record<string,string>){
-  if(!ctx.salonId)throw new NotFoundError('Salão ausente')
-  const action=actions[resource+':'+method];if(!action)throw new NotFoundError('Operação de catálogo não encontrada')
-  return method==='GET'?action(ctx,input,query,params,db):withSerializableTx(db,tx=>action(ctx,input,query,params,tx))
- }
+import { adicionais_DELETE,adicionais_GET,adicionais_POST,adicionais_PUT } from './actions/adicionais'
+import { profissionais_DELETE,profissionais_GET,profissionais_POST,profissionais_PUT } from './actions/profissionais'
+import { reguas_DELETE,reguas_GET,reguas_POST,reguas_PUT } from './actions/reguas'
+import { reguasServico_GET } from './actions/reguasServico'
+import { servicos_DELETE,servicos_GET,servicos_POST,servicos_PUT } from './actions/servicos'
+import { servicosProfissional_GET } from './actions/servicosProfissional'
+import { upsell_DELETE,upsell_POST } from './actions/upsell'
+export class PrismaCatalogoRepository implements ICatalogoRepository {
+  async listarProfissionais(ctx: TenantRequestContext): Promise<ProfissionalDTO[]> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return profissionais_GET(ctx, db)
+  }
+  async criarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => profissionais_POST(ctx, input, tx))
+  }
+  async atualizarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => profissionais_PUT(ctx, input, tx))
+  }
+  async removerProfissional(ctx: TenantRequestContext, input: CatalogoId): Promise<CatalogoSuccess> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => profissionais_DELETE(ctx, input, tx))
+  }
+  async listarServicos(ctx: TenantRequestContext): Promise<ServicoDTO[]> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return servicos_GET(ctx, db)
+  }
+  async criarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => servicos_POST(ctx, input, tx))
+  }
+  async atualizarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => servicos_PUT(ctx, input, tx))
+  }
+  async removerServico(ctx: TenantRequestContext, input: CatalogoId): Promise<CatalogoSuccess> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => servicos_DELETE(ctx, input, tx))
+  }
+  async listarAdicionais(ctx: TenantRequestContext): Promise<AdicionalDTO[]> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return adicionais_GET(ctx, db)
+  }
+  async criarAdicional(ctx: TenantRequestContext, input: AdicionalInput): Promise<AdicionalDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => adicionais_POST(ctx, input, tx))
+  }
+  async atualizarAdicional(ctx: TenantRequestContext, input: AdicionalInput): Promise<AdicionalDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => adicionais_PUT(ctx, input, tx))
+  }
+  async removerAdicional(ctx: TenantRequestContext, input: CatalogoId): Promise<CatalogoSuccess> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => adicionais_DELETE(ctx, input, tx))
+  }
+  async listarReguas(ctx: TenantRequestContext): Promise<ReguasDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return reguas_GET(ctx, db)
+  }
+  async criarRegua(ctx: TenantRequestContext, input: ReguaInput): Promise<ReguaDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => reguas_POST(ctx, input, tx))
+  }
+  async atualizarRegua(ctx: TenantRequestContext, input: ReguaInput): Promise<ReguaDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => reguas_PUT(ctx, input, tx))
+  }
+  async removerRegua(ctx: TenantRequestContext, input: RemoverReguaInput): Promise<CatalogoSuccess> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => reguas_DELETE(ctx, input, tx))
+  }
+  async vincularUpsell(ctx: TenantRequestContext, input: UpsellInput): Promise<AdicionalDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => upsell_POST(ctx, input, tx))
+  }
+  async desvincularUpsell(ctx: TenantRequestContext, input: DesvincularUpsellInput): Promise<CatalogoSuccess> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return withSerializableTx(db, tx => upsell_DELETE(ctx, input, tx))
+  }
+  async listarReguasServico(ctx: TenantRequestContext, input: CatalogoId): Promise<ReguaDTO[]> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return reguasServico_GET(ctx, input, db)
+  }
+  async listarServicosProfissional(ctx: TenantRequestContext): Promise<ServicosProfissionalDTO> {
+    if (!ctx.salonId) throw new NotFoundError('Salão ausente')
+    return servicosProfissional_GET(ctx, db)
+  }
 }

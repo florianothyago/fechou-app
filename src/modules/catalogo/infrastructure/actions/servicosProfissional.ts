@@ -1,10 +1,9 @@
 import { AGENDAMENTO_STATUS } from '@/lib/agendamento-status'
-import type { Prisma } from '@prisma/client'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import { DomainError } from '@/shared/errors/domain-errors'
+import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
-export async function servicosProfissional_GET(ctx:TenantRequestContext,input:Record<string,any>,query:URLSearchParams,routeParams:Record<string,string>,db:Prisma.TransactionClient){
+export async function servicosProfissional_GET(ctx:TenantRequestContext,db:Prisma.TransactionClient){
   const profissionalId = ctx.profissionalId
   const salonId = ctx.salonId
 

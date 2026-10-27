@@ -1,12 +1,11 @@
-import { db } from '@/lib/db'
-import { formatHoraAgendamento, parseLocalDateOnly } from '@/lib/agenda-time'
-import { normalizarAgendamentoStatus } from '@/lib/agendamento-status'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
+import { formatHoraAgendamento,parseLocalDateOnly } from '@/lib/agenda-time'
+import { normalizarAgendamentoStatus } from '@/lib/agendamento-status'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
-import { DomainError } from '@/shared/errors/domain-errors'
 
-export async function professionalAgenda(ctx: TenantRequestContext | null, query: URLSearchParams) {
+export async function professionalAgenda(ctx: TenantRequestContext | null, query: AgendaQuery, repo: IAgendaReadRepository) {
 const profissionalId = ctx?.profissionalId ?? null
   const salonId = ctx?.salonId ?? ''
 
@@ -14,23 +13,20 @@ const profissionalId = ctx?.profissionalId ?? null
     return asDTO({ erro: 'Acesso restrito a profissionais' }, { status: 403 })
   }
 
-  const profissional = await db.profissional.findFirst({
-    where: { id: profissionalId, salonId, ativo: true },
-    select: { id: true },
-  })
+  const profissional = await repo.professional(salonId, profissionalId)
   if (!profissional) {
     return asDTO({ erro: 'Profissional inativa ou nao encontrada' }, { status: 404 })
   }
 
-  const salao = await db.salon.findUnique({ where: { id: salonId }, select: { id: true } })
+  const salao = await repo.salonById(salonId)
   if (!salao) {
     return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
   }
 
   const searchParams = query
-  const dataStr = searchParams.get('data')
-  const inicioStr = searchParams.get('inicio')
-  const fimStr = searchParams.get('fim')
+  const dataStr = searchParams.data
+  const inicioStr = searchParams.inicio
+  const fimStr = searchParams.fim
   const datePattern = /^\d{4}-\d{2}-\d{2}$/
   const isValidCivilDate = (value: string) => {
     if (!datePattern.test(value)) return false
@@ -60,15 +56,7 @@ const profissionalId = ctx?.profissionalId ?? null
   }
   const fim = new Date(fimInicio.getTime() + 86_400_000)
 
-  const agendamentos = await db.agendamento.findMany({
-    where: { profissionalId, salonId, dataHora: { gte: inicio, lt: fim } },
-    include: {
-      cliente: true,
-      servico: true,
-      adicionais: { include: { adicional: true } },
-    },
-    orderBy: { dataHora: 'asc' },
-  })
+  const agendamentos = await repo.appointments({salonId,start:inicio,end:fim,profissionalId})
 
   const itens = agendamentos.map(a => ({
     id: a.id,

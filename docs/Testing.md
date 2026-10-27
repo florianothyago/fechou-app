@@ -11,6 +11,10 @@ status: vigente
 
 ---
 
+## Evidência atual — 2026-10-26
+
+O [acabamento arquitetural](execution/ARCHITECTURE-COMPLETION-2026-10-26.md) acrescenta quatro testes de sentinelas/negativos (ports sem `any`/HTTP/Prisma e fachada sem reexport de infraestrutura) e nove testes de aplicação. Resultado: 375 PASS/0 SKIP, incluindo 61 PostgreSQL no destino E2E 55435 verificado; arquitetura 17 PASS. A cobertura agora inclui `src/modules/**` e `src/shared/**`, sem meta percentual inventada. TypeScript/lint/build/worker-check e quatro E2E Playwright PASS; detalhes no relatório. O histórico abaixo continua datado.
+
 ## 1. Comandos Oficiais de Verificação (Gates)
 
 Revisão atual (2026-10-20): a entrega das waves foi complementada pelo harness de `0d2d214`. `npm run test:e2e` existe e executa quatro casos iniciais de autenticação/isolamento/acessibilidade; as demais jornadas da [spec temporal e E2E](execution/SPEC-CIVIL-TIME-E2E.md) continuam pendentes. O smoke de #012 é histórico e não substitui essa suíte.

@@ -6,7 +6,7 @@ knowledge_kind: fact
 project: Fechou
 area: architecture
 created: 2026-07-21
-updated: 2026-10-19
+updated: 2026-10-26
 source_of_truth: codebase
 tags: [fechou, architecture, c4, modular-monolith]
 ---
@@ -17,7 +17,9 @@ tags: [fechou, architecture, c4, modular-monolith]
 
 ## Limite do aceite arquitetural e acabamento
 
-A entrega das waves comprovou as regras estáticas existentes, não toda propriedade de Clean Architecture. O catálogo ainda despacha `resource/method/URLSearchParams` em um caso de uso genérico; contratos de ports usam `Promise<any>`; há validações de negócio em `infrastructure/actions`, consultas de agenda exportadas pela fachada e telas extensas com várias responsabilidades. Esses pontos devem ser tratados nas jornadas/pacotes existentes com contratos tipados, regras no domínio/aplicação e adaptadores restritos a persistência/transporte, acompanhados de regressões. Não abrir uma reescrita global somente para renomear pastas.
+Em 2026-10-26, o [acabamento dos contratos e fronteiras](execution/ARCHITECTURE-COMPLETION-2026-10-26.md) substituiu ports com `any` por DTOs explícitos nos seis módulos, trocou o despachante de catálogo por 20 operações nomeadas e colocou as consultas da agenda atrás de um port de leitura na aplicação. A classificação/ordenação da retenção também saiu da persistência. Recibos de comandos têm decodificação explícita na fronteira do adaptador. As sentinelas agora impedem `any`/tipos HTTP nos ports e reexport direto de infraestrutura pela fachada.
+
+Os comandos ainda encapsulam parte da orquestração dentro dos repositórios transacionais; telas extensas continuam com múltiplas responsabilidades. Esses refinamentos permanecem abertos e exigem preservar atomicidade, contrato HTTP e aceites das jornadas. A suíte estática não prova Clean Architecture integral.
 
 `src/app` continua sendo o roteamento/UI do Next e `components` continua sendo apresentação. Re-exports antigos em `lib`/`domain` são compatibilidade enquanto existirem consumidores; não representam duas implementações independentes. O [plano pós-auditoria](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) organiza os próximos ajustes. Integração local na main é consolidação de versão, não publicação nem conclusão das melhorias.
 

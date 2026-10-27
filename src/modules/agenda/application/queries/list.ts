@@ -1,18 +1,13 @@
-import { db } from '@/lib/db'
-import { temSobreposicao } from '@/lib/calcDisponibilidade'
-import { Prisma } from '@prisma/client'
-import { formatDataAgendamento, formatHoraAgendamento, minutosDoDia, parseLocalDateTime, parseLocalDateOnly } from '@/lib/agenda-time'
-import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
-import { withSerializableRetry } from '@/lib/prisma-retry'
+import { formatDataAgendamento,formatHoraAgendamento,parseLocalDateOnly } from '@/lib/agenda-time'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
-import { DomainError } from '@/shared/errors/domain-errors'
 
-export async function list(ctx: TenantRequestContext | null, query: URLSearchParams) {
+export async function list(ctx: TenantRequestContext | null, query: AgendaQuery, repo: IAgendaReadRepository) {
 const searchParams = query
-  const dataParam = searchParams.get('data')   // YYYY-MM-DD for a specific day
-  const mesParam = searchParams.get('mes')     // YYYY-MM for month overview
+  const dataParam = searchParams.data   // YYYY-MM-DD for a specific day
+  const mesParam = searchParams.mes     // YYYY-MM for month overview
 
   // --- Month overview: return array of date strings that have appointments ---
   if (mesParam) {
@@ -23,13 +18,7 @@ const searchParams = query
     const startOfMonth = parseLocalDateOnly(`${year}-${String(month + 1).padStart(2, '0')}-01`)
     const endOfMonth = new Date(Date.UTC(year, month+1, 1))
 
-    const agendamentosMes = await db.agendamento.findMany({
-      where: {
-        salonId: ctx?.salonId ?? '',
-        dataHora: { gte: startOfMonth, lt: endOfMonth },
-      },
-      select: { dataHora: true },
-    })
+    const agendamentosMes = await repo.dates({salonId:ctx?.salonId ?? '',start:startOfMonth,end:endOfMonth})
 
     const datasSet = new Set<string>()
     for (const a of agendamentosMes) {
@@ -56,19 +45,7 @@ const searchParams = query
     diaFim = new Date(diaInicio.getTime() + 24 * 60 * 60 * 1000)
   }
 
-  const agendamentos = await db.agendamento.findMany({
-    where: {
-      salonId: ctx?.salonId ?? '',
-      dataHora: { gte: diaInicio, lt: diaFim },
-    },
-    include: {
-      cliente: true,
-      profissional: true,
-      servico: true,
-      adicionais: { include: { adicional: true } },
-    },
-    orderBy: { dataHora: 'asc' },
-  })
+  const agendamentos = await repo.appointments({salonId:ctx?.salonId ?? '',start:diaInicio,end:diaFim})
 
   const dataExtenso = diaExtenso.toLocaleDateString('pt-BR', {
     weekday: 'long',

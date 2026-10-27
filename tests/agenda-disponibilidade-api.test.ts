@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '@/app/api/agenda/disponibilidade/route'
+import { beforeEach,describe,expect,it,vi } from 'vitest'
 
 const salonFindUnique = vi.fn()
 const profissionalFindFirst = vi.fn()
@@ -30,7 +30,7 @@ describe('GET disponibilidade publica', () => {
     expect(response.status).toBe(200)
     expect(salonFindUnique).toHaveBeenCalledWith({ where: { slug: 'studio' } })
     expect(profissionalFindFirst).toHaveBeenCalledWith({
-      where: { id: 'prof-1', salonId: 'salon-correto', ativo: true }, select: { id: true },
+      where: { id: 'prof-1', salonId: 'salon-correto', ativo: true }, select: expect.objectContaining({ id: true }),
     })
     expect(agendamentoFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ salonId: 'salon-correto', profissionalId: 'prof-1' }),

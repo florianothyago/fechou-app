@@ -1,7 +1,7 @@
-import type { CloseInput, FinancialContext, IFinanceiroRepository } from '../ports/IFinanceiroRepository'
+import { ForbiddenError,ValidationError } from '@/shared/errors/domain-errors'
 import { requireRole } from '@/shared/http/tenant-context'
-import { ForbiddenError, ValidationError } from '@/shared/errors/domain-errors'
 import { nonnegativeMoney } from '../../domain/FinancialPolicy'
+import type { CloseInput,FinancialContext,FinancialQuery,IFinanceiroRepository } from '../ports/IFinanceiroRepository'
 export class FinanceiroUseCases {
   constructor(private readonly repo: IFinanceiroRepository) {}
   fechar(ctx: FinancialContext, input: CloseInput, operationId: string) {
@@ -20,8 +20,8 @@ export class FinanceiroUseCases {
     return this.repo.despesa(ctx,input,op)
   }
   fecharCaixa(ctx: FinancialContext, date: string, op: string) { requireRole(ctx,['gestor']); return this.repo.fecharCaixa(ctx,date,op) }
-  resumo(ctx: FinancialContext, q: URLSearchParams) { requireRole(ctx,['gestor']); return this.repo.resumo(ctx,q) }
-  historico(ctx: FinancialContext, q: URLSearchParams) { requireRole(ctx,['gestor']); return this.repo.historico(ctx,q) }
+  resumo(ctx: FinancialContext, q: FinancialQuery) { requireRole(ctx,['gestor']); return this.repo.resumo(ctx,q) }
+  historico(ctx: FinancialContext, q: FinancialQuery) { requireRole(ctx,['gestor']); return this.repo.historico(ctx,q) }
   saldos(ctx: FinancialContext) { requireRole(ctx,['gestor']); return this.repo.saldos(ctx) }
   profissional(ctx: FinancialContext) { if(ctx.role!=='profissional') throw new ForbiddenError('Acesso restrito a profissionais'); return this.repo.profissional(ctx) }
 }

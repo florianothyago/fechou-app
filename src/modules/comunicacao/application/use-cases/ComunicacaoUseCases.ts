@@ -1,8 +1,8 @@
-import {randomUUID} from 'node:crypto'
-import type {TenantRequestContext} from '@/shared/http/tenant-context'
-import {requireRole} from '@/shared/http/tenant-context'
-import {ValidationError} from '@/shared/errors/domain-errors'
-import type {IComunicacaoRepository,MessagingGateway,GatewayResult} from '../ports/IComunicacaoRepository'
+import { ValidationError } from '@/shared/errors/domain-errors'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { requireRole } from '@/shared/http/tenant-context'
+import { randomUUID } from 'node:crypto'
+import type { CommunicationInput,GatewayResult,IComunicacaoRepository,MessagingGateway } from '../ports/IComunicacaoRepository'
 export class ComunicacaoUseCases{
  constructor(private readonly repo:IComunicacaoRepository,private readonly gateway:MessagingGateway,private readonly clock:()=>Date=()=>new Date()){}
  async process(ctx:TenantRequestContext,limit=25){
@@ -20,7 +20,7 @@ export class ComunicacaoUseCases{
   }
   return {processados:processed,enviados:sent,falhas:failed}
  }
- async send(ctx:TenantRequestContext,input:Record<string,any>,key:string){
+ async send(ctx:TenantRequestContext,input:CommunicationInput,key:string){
   requireRole(ctx,['gestor'])
   if(typeof input.conteudo!=='string'||!input.conteudo.trim()||input.conteudo.length>1600)throw new ValidationError('Mensagem deve conter entre 1 e 1600 caracteres')
   if(!['DIRETA','PROMOCAO','REATIVACAO'].includes(input.tipo))throw new ValidationError('Tipo de comunicação inválido')

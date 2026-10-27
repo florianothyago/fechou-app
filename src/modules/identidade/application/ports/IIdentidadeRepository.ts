@@ -1,15 +1,20 @@
-import type { TenantRequestContext } from '@/shared/http/tenant-context'
+export interface IdentityInput { nome?: string; email?: string; senha?: string; nomeSalao?: string; slug?: string; profissionalId?: string; token?: string }
+export interface SalonConfigInput { nome?: string; slug?: string; horaAbertura?: number; horaFechamento?: number; cicloRetornoPadraoDias?: number; cooldownPromoDias?: number; reativacaoAuto?: boolean; webhookUrl?: string | null; webhookSecret?: string | null }
+export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional'; profissionalId: string | null }
+export interface InviteClaims { salonId: string; profissionalId: string; email: string }
+import type { TenantRequestContext } from '@/shared/http/tenant-context';
+import type { AcceptResult,ConfigResult,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,UserByEmailResult } from './IdentidadeResults';
 export interface IIdentidadeRepository {
- salon(salonId:string):Promise<any>
- userByEmail(email:string):Promise<any>
- register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}):Promise<any>
- inviteTarget(salonId:string,profissionalId:string,email:string):Promise<any>
- accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<any>
- me(ctx:TenantRequestContext):Promise<any>
- config(ctx:TenantRequestContext,input?:Record<string,any>):Promise<any>
- onboarding(ctx:TenantRequestContext):Promise<any>
+ salon(salonId:string):Promise<SalonResult>
+ userByEmail(email:string):Promise<UserByEmailResult>
+ register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}):Promise<RegisterResult>
+ inviteTarget(salonId:string,profissionalId:string,email:string):Promise<InviteTargetResult>
+ accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<AcceptResult>
+ me(ctx:TenantRequestContext):Promise<MeResult>
+ config(ctx:TenantRequestContext,input?:SalonConfigInput):Promise<ConfigResult>
+ onboarding(ctx:TenantRequestContext):Promise<OnboardingResult>
 }
 export interface IIdentityCrypto {
  hash(password:string):Promise<string>;verify(password:string,hash:string):Promise<boolean>
- signSession(payload:any):Promise<string>;signInvite(payload:any):Promise<string>;verifyInvite(token:string):Promise<any>
+ signSession(payload:SessionClaims):Promise<string>;signInvite(payload:InviteClaims):Promise<string>;verifyInvite(token:string):Promise<InviteClaims | null>
 }

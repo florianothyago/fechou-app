@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-20
+updated: 2026-10-26
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -9,6 +9,26 @@ project: Fechou
 # Estado operacional de retomada
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
+
+## 0. Cursor de integração e publicação — 2026-10-26
+
+Thyago autorizou explicitamente **commit, merge na `main` e push**, além de revisar a organização de pastas e disponibilizar visualização. Essa autorização substitui a restrição de não-merge/não-push da entrega imediatamente anterior. Trabalho é commitado primeiro na branch própria e depois integrado; não autoriza novo banco remoto nem mensagem externa.
+
+- Branch de origem: `codex/architecture-completion-20261026`, base `c7b510c`; destino `main` e `origin/main`. Consulte Git para SHAs efetivos de commit/merge e confirmação remota.
+- Revisão de pastas: [estrutura conferida](STRUCTURE-REVIEW-2026-10-26.md), README atualizado. Os seis módulos têm as camadas e fachadas exigidas; compatibilidade e worktrees preservadas.
+- Verificação pré-integração: arquitetura 17 PASS, suíte completa 375 PASS/0 SKIP (61 PostgreSQL), TypeScript PASS. Build/lint/worker-check e quatro E2E passaram na mesma implementação na etapa anterior.
+- Preview local: `http://127.0.0.1:3101/login`, runner E2E com destino 55435 verificado e gateway externo desligado. Conferir processo antes de reutilizar. Push não é evidência de deploy; não havia homepage/deployment registrado no GitHub consultado.
+- Pendências arquiteturais/produto registradas abaixo continuam identificadas; a publicação não as transforma em concluídas.
+
+## 0. Cursor atual — acabamento arquitetural 2026-10-26
+
+Pedido atual: retomar planejamento/execução da arquitetura com prioridade de rapidez. Branch `codex/architecture-completion-20261026`, criada no checkout principal limpo a partir de `c7b510c`. [Plano executado e evidências](ARCHITECTURE-COMPLETION-2026-10-26.md).
+
+- Contratos dos seis módulos explícitos, sem `any`, Prisma ou tipos de transporte HTTP nos ports. Catálogo com 20 operações nomeadas; consultas da agenda passam por aplicação/port de leitura; seleção da retenção na aplicação.
+- Recibos de agenda/financeiro/comunicação decodificados no adaptador, inclusive replay; atomicidade e semântica monetária preservadas. Coverage inclui módulos/shared.
+- Arquitetura 17 PASS; suíte completa 375 PASS/0 SKIP (61 PostgreSQL), TypeScript PASS. Lint/build/worker-check PASS; quatro Playwright E2E PASS.
+- Acabamento dos contratos/fronteiras entregue; extração adicional da orquestração transacional e decomposição da apresentação permanecem explicitamente abertas. IMP-01..12 e D-01..D-04 não foram concluídos/decididos por este pedido.
+- Sem commit/merge/push/deploy ou banco remoto. O cursor abaixo é histórico e não suspende o acabamento arquitetural autorizado nesta conversa.
 
 ## 0. Cursor da consolidação — 2026-10-20
 
