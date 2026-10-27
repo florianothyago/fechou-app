@@ -21,16 +21,17 @@ const jsonResponse = (body: unknown, status = 200) =>
   })
 
 function HostedCustomersView(props: { deps?: CustomersControllerDeps }) {
+  const [, setVersion] = useState(0)
   const [controller] = useState(() =>
     createCustomersController({
       ...props.deps,
       onChange: next => {
-        setState(next)
+        setVersion(v => v + 1)
         props.deps?.onChange?.(next)
       },
     }),
   )
-  const [state, setState] = useState(() => controller.getState())
+  const state = controller.getState()
 
   useEffect(() => {
     void controller.refreshList()

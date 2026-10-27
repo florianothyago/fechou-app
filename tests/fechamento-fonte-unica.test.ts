@@ -20,9 +20,12 @@ describe('fonte unica do fechamento financeiro', () => {
     )
 
     expect(route).toContain("@/modules/financeiro")
-    const repository=readFileSync(join(root,'src/modules/financeiro/infrastructure/PrismaFinanceiroRepository.ts'),'utf8')
-    expect(repository).toContain("../domain/comissao/ComissionEngine")
-    expect(repository).toContain('calculate(items)')
+    const useCase = readFileSync(
+      join(root, 'src/modules/financeiro/application/use-cases/FinanceiroUseCases.ts'),
+      'utf8',
+    )
+    expect(useCase).toContain("../../domain/comissao/ComissionEngine")
+    expect(useCase).toContain('calculate(items)')
     expect(existsSync(join(root,'src/lib/calcFatias.ts'))).toBe(false)
   })
 

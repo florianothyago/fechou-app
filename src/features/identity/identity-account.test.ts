@@ -22,16 +22,17 @@ const jsonResponse = (body: unknown, status = 200) =>
   })
 
 function HostedAccountAccess(props: { deps?: AccountAuthControllerDeps }) {
+  const [, setVersion] = useState(0)
   const [controller] = useState(() =>
     createAccountAuthController({
       ...props.deps,
       onChange: next => {
-        setState(next)
+        setVersion(v => v + 1)
         props.deps?.onChange?.(next)
       },
     }),
   )
-  const [state, setState] = useState(() => controller.getState())
+  const state = controller.getState()
 
   return React.createElement(AccountAccessShell, {
     tab: state.tab,
