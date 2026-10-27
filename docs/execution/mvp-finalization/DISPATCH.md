@@ -36,3 +36,12 @@ Thyago autorizou aproximar autorização, fechamento protegido e financeiro, res
 O escopo continua em 61 pacotes, alguns agregando microfatias já descritas. UI-05.B (recuperação), C (prévia) e D (prova completa) têm evidência própria dentro de UI-05.FINAL. A recuperação pode ser integrada após autorização financeira transacional e contrato atual; a prévia aguarda FIN-B. UI-05.FINAL só conclui quando todas suas fatias/aceites estiverem provados. API-I integra endpoints por jornada e só termina integralmente quando todas as áreas estiverem validadas.
 
 Economia: executor com contexto mínimo e raciocínio médio para fatia delimitada; testes focais durante desenvolvimento e gate completo uma vez na integração, repetindo só após mudança/falha pertinente. O CI pós-merge é automático; se o conteúdo é idêntico ao PR aprovado, não é necessário repetir toda a inspeção manual dos mesmos logs.
+
+## Modo Econômico / Cerimônia por Marco — aprovado em 2026-10-27
+
+Para evitar esgotamento da janela de contexto por burocracia documental e logs verbosos a cada micro-lote:
+
+1. **Branch contínua por marco (commits atômicos por pacote):** trabalhar numa branch contínua do marco (ex.: `codex/mvp-stream-*`), fazendo um `git commit` atômico por pacote concluído. `git merge --no-ff` na `main` e `git push` acontecem apenas ao fechar um **marco completo** ou no encerramento da sessão.
+2. **Testes focais silenciosos por tarefa:** ao concluir cada pacote individual, rodar apenas o teste focal com saída enxuta (`npx vitest run <arquivo> --reporter=dot`) e `npx tsc --noEmit`. Reservar a suíte completa (`npx vitest run --reporter=dot`), `npm run check:arch`, `npm run lint` e `npm run test:e2e` (Playwright + `next build`) para o fechamento do marco antes do merge na `main` (ou quando a tarefa alterar diretamente E2E/rotas).
+3. **Atualização documental consolidada:** atualizar `WORK-QUEUE.json`, `STATE.md`, `HANDOFF.md`, `STATUS.md` e `EVIDENCE.md` **uma única vez no fechamento do marco/sessão**, em vez de reescrever os 5 arquivos a cada 3 microtarefas. Durante a execução do marco, o histórico de commits da branch é o registro imediato de progresso.
+4. **Execução direta para fatias pequenas:** quando o agente principal já estiver com o contexto carregado e a microfatia tocar poucos arquivos (1 a 4 arquivos), implementar diretamente sem despachar subagente separado para não pagar leitura duplicada de contexto.

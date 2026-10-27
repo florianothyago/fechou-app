@@ -1,6 +1,7 @@
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import type { AgendaQuery } from './application/ports/IAgendaReadRepository'
+import type { AgendaQuery, PublicBookingSummary } from './application/ports/IAgendaReadRepository'
+import type { AgendaActor } from './application/ports/IAgendaRepository'
 import { availability as availabilityQuery } from './application/queries/availability'
 import { catalog as catalogQuery } from './application/queries/catalog'
 import { day as dayQuery } from './application/queries/day'
@@ -8,6 +9,7 @@ import { grid as gridQuery } from './application/queries/grid'
 import { list as listQuery } from './application/queries/list'
 import { month as monthQuery } from './application/queries/month'
 import { professionalAgenda as professionalAgendaQuery } from './application/queries/professionalAgenda'
+import { publicBookingSummary as publicBookingSummaryQuery } from './application/queries/publicBookingSummary'
 import { publicCatalog as publicCatalogQuery } from './application/queries/publicCatalog'
 import { AgendaUseCases } from './application/use-cases/AgendaUseCases'
 import { PrismaAgendaReadRepository } from './infrastructure/PrismaAgendaReadRepository'
@@ -15,6 +17,7 @@ import { PrismaAgendaRepository } from './infrastructure/PrismaAgendaRepository'
 export const agenda = new AgendaUseCases(new PrismaAgendaRepository())
 export const agendaActor = (ctx:TenantRequestContext) => ({salonId:ctx.salonId,actorId:`user:${ctx.userId}`,role:ctx.role,profissionalId:ctx.profissionalId})
 export type { AgendaActor } from './application/ports/IAgendaRepository'
+export type { PublicBookingSummary } from './application/ports/IAgendaReadRepository'
 const reads = new PrismaAgendaReadRepository()
 const agendaQuery = (query: URLSearchParams): AgendaQuery => ({
  data: query.get('data') ?? undefined, mes: query.get('mes') ?? undefined,
@@ -30,4 +33,6 @@ export const availability = (ctx: TenantRequestContext | null, query: URLSearchP
 export const publicCatalog = (ctx: TenantRequestContext | null, query: URLSearchParams) => publicCatalogQuery(ctx,agendaQuery(query),reads)
 export const professionalAgenda = (ctx: TenantRequestContext | null, query: URLSearchParams) => professionalAgendaQuery(ctx,agendaQuery(query),reads)
 export const catalog = (ctx: TenantRequestContext | null, query: URLSearchParams) => catalogQuery(ctx,agendaQuery(query),reads)
+export const publicBookingSummary = (actor: AgendaActor, bookingId: string): Promise<PublicBookingSummary> =>
+  publicBookingSummaryQuery(actor, bookingId, reads)
 export async function resolvePublicSalon(slug:string) { const salon=await reads.salonBySlug(slug); if(!salon) throw new NotFoundError('Salao nao encontrado'); return salon.id }

@@ -10,4 +10,20 @@ export class PrismaAgendaReadRepository implements IAgendaReadRepository {
  private where(period: AgendaPeriod) { return {salonId:period.salonId,dataHora:{gte:period.start,lt:period.end},...(period.profissionalId?{profissionalId:period.profissionalId}:{}),...(period.occupiedOnly?{status:{in:OCCUPIED_APPOINTMENT_STATUSES}}:{})} }
  appointments(period: AgendaPeriod) { return db.agendamento.findMany({where:this.where(period),include:{cliente:true,profissional:true,servico:true,adicionais:{include:{adicional:true}}},orderBy:{dataHora:'asc'}}) }
  dates(period: AgendaPeriod) { return db.agendamento.findMany({where:this.where(period),select:{dataHora:true}}) }
+ publicBookingById(salonId: string, bookingId: string) {
+  return db.agendamento.findFirst({
+   where: { id: bookingId, salonId },
+   select: {
+    id: true,
+    salonId: true,
+    publicActorId: true,
+    status: true,
+    dataHora: true,
+    duracaoMinutos: true,
+    profissional: { select: { id: true, salonId: true, nome: true } },
+    servico: { select: { id: true, salonId: true, nome: true, duracaoMinutos: true } },
+    adicionais: { select: { adicional: { select: { salonId: true, duracaoMinutos: true } } } },
+   },
+  })
+ }
 }
