@@ -1,4 +1,6 @@
 import { ValidationError } from '@/shared/errors/domain-errors'
+import { z } from 'zod'
+
 export const roundMoney = (v: number) => Math.round(v * 100) / 100
 export function nonnegativeMoney(v: unknown): number {
   const n = Number(v)
@@ -7,11 +9,96 @@ export function nonnegativeMoney(v: unknown): number {
 }
 const moneyKeys = new Set(['valorTotal','valorCheio','descontoAplicado','gorjeta','valorGorjeta','fatiaA','fatiaB','fatiaC','totalProfissional','lucroSalao','valorRepasse','saldoRestante','valor'])
 /** Explicit financial DTO conversion; unrelated JSON is never interpreted by db middleware. */
-type FinancialJSON = string | number | boolean | null | FinancialJSON[] | { [key: string]: FinancialJSON | undefined }
+export type FinancialJSON = string | number | boolean | null | FinancialJSON[] | { [key: string]: FinancialJSON | undefined }
 export function financialSnapshot<T extends FinancialJSON | undefined>(value: T, direction: 'cents' | 'reais'): T {
   if (Array.isArray(value)) return value.map(v => financialSnapshot(v, direction)) as T
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,v]) => [key, moneyKeys.has(key) && typeof v === 'number' ? (direction === 'cents' ? Math.round(v * 100) : v / 100) : financialSnapshot(v, direction)])) as T
   return value
+}
+
+export const closeResultSchema = z.object({
+  agendamentoId: z.string(),
+  status: z.string(),
+  valorTotal: z.number(),
+  valorCheio: z.number(),
+  descontoAplicado: z.number(),
+  gorjeta: z.number(),
+  formaPagamento: z.string(),
+  reguaUsada: z.string(),
+  comissao: z.object({
+    fatiaA: z.number(),
+    fatiaB: z.number(),
+    fatiaC: z.number(),
+    totalProfissional: z.number(),
+    lucroSalao: z.number(),
+  }),
+})
+
+export const paymentResultSchema = z.object({
+  profissional: z.string(),
+  valorRepasse: z.number(),
+  saldoRestante: z.number(),
+})
+
+export const entryResultSchema = z.object({
+  id: z.string(),
+  valor: z.number(),
+})
+
+export const cashClosingResultSchema = z.object({
+  id: z.string(),
+  data: z.string(),
+  totalCentavos: z.number().int(),
+})
+
+export const closeReceiptCodec = {
+  encode(result: z.infer<typeof closeResultSchema>) {
+    const validated = closeResultSchema.parse(result)
+    return financialSnapshot(validated, 'cents')
+  },
+  decode(stored: unknown) {
+    const inReais = financialSnapshot(stored as FinancialJSON, 'reais')
+    return closeResultSchema.parse(inReais)
+  },
+}
+
+export const paymentReceiptCodec = {
+  encode(result: z.infer<typeof paymentResultSchema>) {
+    const validated = paymentResultSchema.parse(result)
+    return financialSnapshot(validated, 'cents')
+  },
+  decode(stored: unknown) {
+    const inReais = financialSnapshot(stored as FinancialJSON, 'reais')
+    return paymentResultSchema.parse(inReais)
+  },
+}
+
+export const entryReceiptCodec = {
+  encode(result: z.infer<typeof entryResultSchema>) {
+    const validated = entryResultSchema.parse(result)
+    return {
+      id: validated.id,
+      valor: Math.round(validated.valor * 100),
+    }
+  },
+  decode(stored: unknown) {
+    const inReais = financialSnapshot(stored as FinancialJSON, 'reais')
+    return entryResultSchema.parse(inReais)
+  },
+}
+
+export const cashClosingReceiptCodec = {
+  encode(result: z.infer<typeof cashClosingResultSchema>) {
+    const validated = cashClosingResultSchema.parse(result)
+    return {
+      id: validated.id,
+      data: validated.data,
+      totalCentavos: validated.totalCentavos,
+    }
+  },
+  decode(stored: unknown) {
+    return cashClosingResultSchema.parse(stored)
+  },
 }
 export function applyTipAndAssistant(credits: Record<string, number>, executor: string, tip: number, assistantId?: string, fee = 0) {
   const result = { ...credits }
