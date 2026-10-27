@@ -9,7 +9,7 @@ function candidate(id: string, lastVisit: string, optOut = false): RetentionCand
 }
 function repository(candidates: RetentionCandidate[]): IClientesRepository {
  const unexpected = (): never => { throw new Error('Unexpected operation') }
- return { list: unexpected, save: unexpected, history: unexpected, retentionCandidates: vi.fn().mockResolvedValue(candidates) }
+ return { list: unexpected, unitOfWork: unexpected, save: unexpected, historyData: unexpected, history: unexpected, retentionCandidates: vi.fn().mockResolvedValue(candidates) }
 }
 describe('Customer retention orchestration', () => {
  it('applies eligibility and ordering in application using domain policy', async () => {

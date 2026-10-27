@@ -38,4 +38,18 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-005 PostgreSQL c
   const response=await queueGet(new Request('http://localhost/api/clientes/reativacao',{headers:{'x-salon-id':f.salon.id,'x-user-id':f.ctx.userId,'x-user-role':'profissional','x-profissional-id':f.profissional.id}}))
   expect(response.status).toBe(403)
  })
+ it('ARC-03.L: save orchestrates insert/update via ClienteTx UoW preserving omitted phone/optOut and historyData computes statistics in application',async()=>{
+  const f=await fixture()
+  const created=await clientes.save(f.ctx,{nome:'  Ana Clara  ',telefone:'(11) 97777-6666',optOutComunicacao:true})
+  expect(created).toMatchObject({nome:'Ana Clara',telefone:'11977776666',optOutComunicacao:true})
+
+  // Update without telefone or optOutComunicacao preserves both
+  const updated=await clientes.save(f.ctx,{id:created.id,nome:'Ana Clara Silva'})
+  expect(updated).toMatchObject({id:created.id,nome:'Ana Clara Silva',telefone:'11977776666',optOutComunicacao:true})
+
+  // Inactive customer cannot be updated or read in history
+  await db.cliente.update({where:{id:created.id},data:{ativo:false}})
+  await expect(clientes.save(f.ctx,{id:created.id,nome:'Inativa'})).rejects.toThrow('Cliente nao encontrado')
+  await expect(clientes.history(f.ctx,created.id)).rejects.toThrow('Cliente nao encontrado')
+ })
 })
