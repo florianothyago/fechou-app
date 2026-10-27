@@ -80,6 +80,24 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository{
    const salon=await tx.salon.findUniqueOrThrow({where:{id:salonId}})
    let blocked=await this.eligibility(tx,salon,customer,message.tipo,now)
    if(normalizeWhatsApp(customer.telefone)!==message.telefoneDestino)blocked='DESTINO_ALTERADO'
+   if(!blocked&&message.agendamentoId){
+    const appointment=await tx.agendamento.findFirst({where:{id:message.agendamentoId,salonId}})
+    if(!appointment){
+     blocked='AGENDAMENTO_REMOVIDO'
+    }else if(appointment.clienteId!==message.clienteId){
+     blocked='RELACIONAMENTO_ALTERADO'
+    }else{
+     const prefix=`hook:${consumerId}:`
+     const eventId=message.chaveIdempotencia.startsWith(prefix)?message.chaveIdempotencia.slice(prefix.length):null
+     const sourceEvent=eventId?await tx.domainEventOutbox.findFirst({where:{salonId,eventId}}):null
+     if(sourceEvent){
+      blocked=hookValidity(sourceEvent.eventType,sourceEvent.payload as Record<string,unknown>,appointment,new Date(sourceEvent.occurredAt),now)
+     }else{
+      const syntheticType=({'CONFIRMACAO':'agendamento.criado','LEMBRETE':'agendamento.lembrete','ALTERACAO':'agendamento.alterado','POS_ATENDIMENTO':'atendimento.concluido'} as Record<string,string>)[message.tipo]??message.tipo
+      blocked=hookValidity(syntheticType,{},appointment,message.createdAt,now)
+     }
+    }
+   }
    if(promotion(message.tipo)&&await tx.mensagemDisparo.findFirst({where:{salonId,clienteId:customer.id,id:{not:message.id},tipo:{in:['PROMOCAO','REATIVACAO']},status:'PROCESSANDO',leaseUntil:{gt:now}}}))blocked='ENVIO_PROMOCIONAL_EM_CURSO'
    if(blocked){await tx.mensagemDisparo.update({where:{id:message.id,salonId},data:{status:'BLOQUEADO_REGRA',motivoStatus:blocked}});return {skip:true}}
    if(!salon.webhookUrl){await tx.mensagemDisparo.update({where:{id:message.id,salonId},data:{canal:'WHATSAPP_LINK',status:'PENDENTE'}});return {skip:true}}

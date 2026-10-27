@@ -130,4 +130,35 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-006 PostgreSQL c
   expect(await new HttpWebhookMessagingGateway().send({url,secret:null,key:'x',payload:{}})).toMatchObject({ok:false,error:'ENTREGA_EXTERNA_DESABILITADA'})
   expect(await new HttpWebhookMessagingGateway({enabled:true}).send({url:'https://127.0.0.1',secret:null,key:'x',payload:{}})).toMatchObject({ok:false,error:'WEBHOOK_DESTINO_PRIVADO_BLOQUEADO'})
  })
+ it('CRM-A / H-02: planned confirmation becomes stale after appointment reschedule/cancellation and is blocked before webhook delivery',async()=>{
+  mode='ok';requests=[];const f=await fixture()
+  const created=await emit(f,'14:00')
+  const repo=new PrismaComunicacaoRepository()
+
+  // 1. Plan the confirmation hook while appointment is still at 14:00
+  const claim1=await repo.claimEvent(f.salon.id,'planner',now)
+  expect(claim1).not.toBeNull();if(!claim1)throw new Error('Expected creation event claim')
+  const planned1=await repo.planHook(f.salon.id,claim1,now)
+  expect(planned1.skipped).toBe(false)
+
+  // Verify the confirmation message is PENDENTE in DB
+  const confirmMsg=await db.mensagemDisparo.findFirstOrThrow({where:{salonId:f.salon.id,agendamentoId:created.id,tipo:'CONFIRMACAO'}})
+  expect(confirmMsg.status).toBe('PENDENTE')
+
+  // 2. Reschedule appointment to 16:00 BEFORE the confirmation message is claimed/sent
+  await agenda.change(agendaActor(f.ctx),'reagendar',{agendamentoId:created.id,novaData:'2026-10-20',novaHora:'16:00'},randomUUID())
+
+  // 3. Process communication queue: stale confirmation must transition to BLOQUEADO_REGRA (EVENTO_SUPERADO) and only the new ALTERACAO is sent
+  await service().process(f.ctx)
+
+  const updatedConfirm=await db.mensagemDisparo.findUniqueOrThrow({where:{id:confirmMsg.id}})
+  expect(updatedConfirm.status).toBe('BLOQUEADO_REGRA')
+  expect(updatedConfirm.motivoStatus).toBe('EVENTO_SUPERADO')
+  expect(updatedConfirm.enviadoEm).toBeNull()
+
+  const alteracaoMsg=await db.mensagemDisparo.findFirstOrThrow({where:{salonId:f.salon.id,agendamentoId:created.id,tipo:'ALTERACAO'}})
+  expect(alteracaoMsg.status).toBe('ENVIADO')
+  expect(requests).toHaveLength(1)
+  expect(requests[0].key).toBe(alteracaoMsg.chaveIdempotencia)
+ })
 })
