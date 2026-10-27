@@ -164,4 +164,103 @@ describe('ClosingFlow', () => {
     expect(await screen.findByRole('button', { name: 'Retomar fechamento' })).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+
+  it('UI-05.C: loads server-authoritative preview, sends expectedPreviewVersion on close, and reloads preview on 409 PREVIEW_SUPERADA without charging stale values', async () => {
+    window.sessionStorage.clear()
+    const previewV1 = {
+      agendamentoId: 'appointment-preview',
+      unit: 'BRL',
+      valorServicos: 200,
+      valorGorjeta: 30,
+      valorTotal: 230,
+      descontoAplicado: 0,
+      distribuicao: {
+        salao: 60,
+        profissionais: [
+          { profissionalId: 'supplier-1', valor: 40 },
+          { profissionalId: 'professional-1', valor: 115 },
+          { profissionalId: 'assistant-1', valor: 15 },
+        ],
+      },
+      previewVersion: 'v1-digest-hash',
+    }
+    const previewV2 = {
+      ...previewV1,
+      valorServicos: 220,
+      valorTotal: 250,
+      distribuicao: {
+        salao: 66,
+        profissionais: [
+          { profissionalId: 'supplier-1', valor: 44 },
+          { profissionalId: 'professional-1', valor: 125 },
+          { profissionalId: 'assistant-1', valor: 15 },
+        ],
+      },
+      previewVersion: 'v2-digest-hash',
+    }
+    const receiptV2 = {
+      agendamentoId: 'appointment-preview',
+      status: 'fechado',
+      valorTotal: 250,
+      valorCheio: 220,
+      descontoAplicado: 0,
+      gorjeta: 30,
+      formaPagamento: 'pix',
+      reguaUsada: 'Padrão',
+      comissao: { fatiaA: 66, fatiaB: 44, fatiaC: 110, totalProfissional: 140, lucroSalao: 66 },
+    }
+    const fetchMock = vi.fn()
+      // 1. POST /api/atendimentos/previa -> previewV1
+      .mockResolvedValueOnce(Response.json(previewV1))
+      // 2. POST /api/atendimentos/fechar with v1 -> 409 Conflict (PREVIEW_SUPERADA)
+      .mockResolvedValueOnce(new Response(JSON.stringify({ erro: 'Prévia superada', code: 'PREVIEW_SUPERADA' }), { status: 409 }))
+      // 3. Auto-reload POST /api/atendimentos/previa -> previewV2
+      .mockResolvedValueOnce(Response.json(previewV2))
+      // 4. POST /api/atendimentos/fechar with v2 -> 200 receiptV2
+      .mockResolvedValueOnce(Response.json(receiptV2))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const onConfirmed = vi.fn()
+    render(
+      React.createElement(ClosingFlow, {
+        appointment: { ...appointment, id: 'appointment-preview', price: 200 },
+        actor: { role: 'profissional', profissionalId: 'professional-1' },
+        scope: { salonId: 'salon-1', userId: 'user-1' },
+        open: true,
+        onOpenChange: vi.fn(),
+        onConfirmed,
+      }),
+    )
+
+    fireEvent.change(await screen.findByLabelText('Gorjeta (R$)'), { target: { value: '30' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular prévia' }))
+
+    const previewRegion = await screen.findByLabelText('Resumo da prévia')
+    expect(previewRegion.textContent).toContain('230,00')
+    expect(previewRegion.textContent).toContain('60,00')
+    expect(previewRegion.textContent).toContain('170,00')
+
+    // Try to confirm with v1; server rejects with 409 and UI auto-reloads v2
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar fechamento' }))
+
+    expect(await screen.findByText(/valores ou regras mudaram no servidor/i)).toBeTruthy()
+    await waitFor(() => expect(screen.getByLabelText('Resumo da prévia').textContent).toContain('250,00'))
+
+    const firstCloseBody = JSON.parse(String(fetchMock.mock.calls[1][1]?.body))
+    expect(firstCloseBody).toMatchObject({
+      agendamentoId: 'appointment-preview',
+      valorGorjeta: 30,
+      expectedPreviewVersion: 'v1-digest-hash',
+    })
+
+    // Confirm again with updated v2 preview
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar fechamento' }))
+    await waitFor(() => expect(onConfirmed).toHaveBeenCalledWith(receiptV2))
+    const secondCloseBody = JSON.parse(String(fetchMock.mock.calls[3][1]?.body))
+    expect(secondCloseBody).toMatchObject({
+      agendamentoId: 'appointment-preview',
+      valorGorjeta: 30,
+      expectedPreviewVersion: 'v2-digest-hash',
+    })
+  })
 })

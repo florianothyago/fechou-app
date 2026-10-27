@@ -10,7 +10,17 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — lote 3 concluído localmente e integrado, 2026-10-27
+## 0. Cursor atual — lote 4 concluído localmente e integrado, 2026-10-27
+
+**Branch:** `codex/mvp-batch4-20261027`, base publicada `e4ca567` (lote 3), integrada à `main` e publicada em `origin/main` (conferir SHA efetivo no Git e execução remota no GitHub Actions). **Próxima ação concreta:** despachar o lote 5 independente (`CID-C`, `FIN-E`, `AG-A`) ou concluir `UI-05.FINAL` (`UI-05.D`) em branch própria a partir da `main` atualizada.
+
+- **Contrato Transacional (`ARC-00.B` `3467856` + `ARC-00.C`):** `PrismaOperationRunner<Tx>` implementa `IDurableOperation<Tx>` e `IUnitOfWork<Tx>`, delegando `executeOperation` legado sem duplicar algoritmo. Provados `AC-00.1..8` em 7 testes unitários e 14 testes PostgreSQL (`tests/integration/outbox.test.ts`), destravando as extrações `ARC-01..04`.
+- **Prévia Financeira (`FIN-B` `18d942e` + `POST /api/atendimentos/previa` + `UI-05.C`):** `previaFechamento` calcula valores e distribuição em transação `Serializable` sem efeitos colaterais e emite `previewVersion` determinístico (SHA-256). `fechar` valida `expectedPreviewVersion` opcional na primeira mutação (`409 PREVIEW_SUPERADA`, zero escrita) e preserva recibo confirmado no replay mesmo se o catálogo mudar depois (`tests/financial-preview.test.ts` 4 PASS + `tests/integration/financial.test.ts` 9 PASS). `ClosingFlow` consome a prévia e recarrega automaticamente em `409` (`src/features/closing/closing-flow.test.ts` 8 PASS).
+- **Agenda Gestora (`UI-03.A` `595a534`):** clients tipados com Zod, `createAgendaReadBlock` e `AgendaCalendarView` extraídos em `src/features/agenda/`, distinguindo erro de leitura de estado vazio (`src/features/agenda/agenda-read.test.ts` 5 PASS).
+- **Gates validados:** 534 testes PASS/0 SKIP em 65 arquivos, incluindo 67 PostgreSQL; arquitetura 19 PASS, TypeScript, lint, build, `check:plan`, `worker:communication:check` e **7/7 Playwright E2E PASS**.
+- Fila: 61 pacotes, **15 concluídos/verificados localmente** (`UI-00.A`, `UI-00.B`, `UI-00.C`, `CID-A`, `CID-B`, `TMP-A`, `FIN-A`, `FIN-B`, `FIN-C`, `ARC-00.A`, `ARC-00.B`, `ARC-00.C`, `UI-03.A`, `UI-05.A`, `UI-06.A`).
+
+## 0. Cursor anterior — lote 3 concluído localmente e integrado, 2026-10-27
 
 **Branch:** `codex/mvp-batch3-20261027`, base publicada `e2373c7`, integrada à `main` e publicada em `origin/main` (conferir SHA efetivo no Git e execução remota no GitHub Actions). **Próxima ação concreta:** despachar o lote 4 independente (`FIN-B`, `UI-03.A`, `ARC-00.B`) em branch própria a partir da `main` atualizada.
 

@@ -100,7 +100,9 @@ tags: [fechou, api, authorization, rbac]
 
 | Método e Caminho | Papel | Sucesso | Erros | Contrato e Observações |
 | :--- | :---: | :---: | :---: | :--- |
-| `POST /api/atendimentos/fechar` | `A` | `200` | `400, 401, 403, 404, 500` | Fecha atendimento `agendado` (`{ agendamentoId, formaPagamento, reguaNome?, valorCobrado?, valorGorjeta? }`), calcula comissões via `ComissionEngine` e grava pagamento, comissões, ledger e saldo. Se `role === 'profissional'`, restringe aos próprios atendimentos (`DEC-021`). |
+| `POST /api/atendimentos/fechar` | `A` | `200` | `400, 401, 403, 404, 409, 500` | Fecha atendimento `agendado` (`{ agendamentoId, formaPagamento, reguaNome?, valorCobrado?, valorGorjeta?, fornecedorPrincipalId?, assistenteId?, taxaAssistente?, expectedPreviewVersion? }`), calcula comissões via `ComissionEngine` e grava pagamento, comissões, ledger e saldo. Se `role === 'profissional'`, restringe aos próprios atendimentos (`DEC-021`). Se `expectedPreviewVersion` divergir na primeira mutação, retorna `409 PREVIEW_SUPERADA`. |
+| `POST /api/atendimentos/previa` | `A` | `200` | `400, 401, 403, 404, 409, 500` | Calcula prévia autorizada do fechamento (`FIN-PREVIEW`, `Cache-Control: private, no-store`) sem persistir pagamento/ledger/recibo. Retorna `{ agendamentoId, unit: 'BRL', valorServicos, valorGorjeta, valorTotal, descontoAplicado, distribuicao, previewVersion }`. |
+| `GET /api/atendimentos/[id]/fechamento` | `A` | `200` | `401, 403, 404` | Consulta contexto privado de fechamento/recuperação (`CLOSING-CONTEXT`, `Cache-Control: private, no-store`) para gestora ou profissional da própria comanda. |
 | `GET /api/saldos` | `G` | `200` | - | Lista saldos a pagar por profissional do salão e `totalGeral`. |
 | `POST /api/saldos/pagar` | `G` | `200` | `400, 401, 403, 404, 409, 500` | Registra repasse financeiro (`{ profissionalId, valor }`), abate `SaldoProfissional` e grava saída no `Ledger`. |
 | `GET /api/historico` | `G` | `200` | - | Histórico de atendimentos finalizados por `?data=YYYY-MM-DD` ou `?periodo=semana\|mes\|ano`. |

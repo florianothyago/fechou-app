@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "date": "2026-10-27",
   "baseline": "ee09ad4",
-  "handoffRef": "codex/mvp-batch3-20261027",
+  "handoffRef": "codex/mvp-batch4-20261027",
   "environmentApproved": false,
   "maxParallelImplementers": 3,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
@@ -192,7 +192,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "financeiro",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "18d942e + rota POST /api/atendimentos/previa; tests/financial-preview.test.ts (4 PASS) + tests/integration/financial.test.ts (9 PASS, incluindo 409 PREVIEW_SUPERADA e replay preservado após mudança de catálogo)."
     },
     {
       "id": "FIN-C",
@@ -369,7 +370,8 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "shared-tx",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "3467856; PrismaOperationRunner<Tx> + jsonIdentityCodec + executeLegacyOperation; src/shared/events/__tests__/outbox.test.ts (7 PASS)."
     },
     {
       "id": "ARC-00.C",
@@ -386,7 +388,8 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "shared-tx",
-      "status": "todo"
+      "status": "verified_local",
+      "evidence": "tests/integration/outbox.test.ts (14 PASS em PostgreSQL 16.15 descartável, cobrindo AC-00.1..8 e equivalência de envelopes entre executeOperation legado e PrismaOperationRunner)."
     },
     {
       "id": "ARC-01",
@@ -537,7 +540,7 @@
       "ownerGroup": "http-integration",
       "status": "todo",
       "integrationPolicy": "Owner único integra cada endpoint quando seu módulo/contrato estiver pronto; dependências globais regem somente conclusão integral/auditoria. Não bloquear jornada pronta por módulos independentes.",
-      "progress": "Consulta privada GET /api/atendimentos/[id]/fechamento integrada por jornada. Auditoria/guarda das demais rotas e contratos ainda pendentes."
+      "progress": "Consulta privada GET /api/atendimentos/[id]/fechamento e prévia POST /api/atendimentos/previa integradas por jornada. Auditoria/guarda das demais rotas e contratos ainda pendentes."
     },
     {
       "id": "UI-00.C",
@@ -644,7 +647,8 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-03",
-      "status": "todo"
+      "status": "done_local",
+      "evidence": "595a534; clients/controller/view extraídos em src/features/agenda com distinção explícita entre erro e vazio; src/features/agenda/agenda-read.test.ts (5 PASS)."
     },
     {
       "id": "UI-03.FINAL",
@@ -734,7 +738,7 @@
       "ownerGroup": "ui-05",
       "status": "todo",
       "integrationPolicy": "Integrar por jornada: recuperação atual após UI-05.A/UI-00.C/FIN-C; prévia depois FIN-B e sua tradução HTTP. API-I é auditoria final global, não bloqueio das integrações parciais.",
-      "progress": "A e microfatia B implementadas/integradas e provadas em navegador (closing-recovery.spec.ts). C prévia FIN-B e D matriz completa permanecem pendentes."
+      "progress": "A, B e C (prévia server-authoritative FIN-B + expectedPreviewVersion + tratamento 409 PREVIEW_SUPERADA) implementadas e provadas (8 testes focais + 2 E2E). D matriz completa E2E-07 permanece pendente."
     },
     {
       "id": "UI-06.A",
@@ -1192,29 +1196,40 @@
         "UI-05.A",
         "UI-06.A"
       ],
-      "branch": "codex/mvp-batch3-20261027"
+      "branch": "codex/mvp-batch3-20261027",
+      "merge": "e4ca567"
+    },
+    {
+      "id": "batch-4",
+      "tasks": [
+        "ARC-00.B",
+        "ARC-00.C",
+        "FIN-B",
+        "UI-03.A"
+      ],
+      "branch": "codex/mvp-batch4-20261027"
     }
   ],
   "nextBatch": [
-    "FIN-B",
-    "UI-03.A",
-    "ARC-00.B"
+    "CID-C",
+    "FIN-E",
+    "AG-A"
   ],
   "currentBatch": {
-    "id": "batch-3",
-    "branch": "codex/mvp-batch3-20261027",
+    "id": "batch-4",
+    "branch": "codex/mvp-batch4-20261027",
     "status": "verified_local",
     "parallel": [
-      "CID-B",
-      "UI-05.A",
-      "UI-06.A"
+      "ARC-00.B",
+      "FIN-B",
+      "UI-03.A"
     ],
     "sequential": [
-      "FIN-C"
+      "ARC-00.C"
     ],
     "validation": {
-      "vitestPassed": 518,
-      "postgresPassed": 65,
+      "vitestPassed": 534,
+      "postgresPassed": 67,
       "architecturePassed": 19,
       "browserPassed": 7
     }

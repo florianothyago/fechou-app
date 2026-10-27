@@ -45,6 +45,15 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#024` — `2026-10-27` — Lote 4 concluído (`ARC-00.B/C`, `FIN-B`, `UI-03.A`, `POST /api/atendimentos/previa`, `UI-05.C`)
+
+- Branch `codex/mvp-batch4-20261027`, base `e4ca567` (merge do lote 3). Commits: `ARC-00.B` (`3467856`), `FIN-B` (`18d942e`), `UI-03.A` (`595a534`) + integração de `ARC-00.C`, rota `POST /api/atendimentos/previa` e `UI-05.C` em `src/features/closing/`.
+- Gates locais: **534 PASS/0 SKIP** (67 PG, 65 arquivos), arquitetura 19 PASS, TypeScript, lint, build, `worker:communication:check`, `check:plan` e **7 Playwright E2E PASS** (12.5s) contra o banco descartável `127.0.0.1:55435/fechou_e2e`.
+- `ARC-00` completo (`A/B/C`): `PrismaOperationRunner<Tx>` congelado com prova PostgreSQL de `AC-00.1..8` e equivalência de envelopes com `executeOperation`, destravando `ARC-01`, `ARC-02`, `ARC-03.*` e `ARC-04`.
+- `FIN-B` + `UI-05.C`: prévia autoritativa sem escrita e `expectedPreviewVersion` com proteção `409 PREVIEW_SUPERADA` na primeira mutação e preservação de replay confirmado após mudança de catálogo.
+- `UI-03.A`: clients, controller de leitura e `AgendaCalendarView` extraídos em `src/features/agenda/` sem mascarar falha de rede/5xx como agenda vazia.
+- Próximo passo: iniciar branch do lote 5 com `CID-C`, `FIN-E` e `AG-A` (ownership disjunto: `identidade`, `financeiro`, `agenda`) ou concluir `UI-05.FINAL` (`UI-05.D`).
+
 ### Handoff `#023` — `2026-10-27` — Lote 3 concluído por jornada com prova E2E e SQL
 
 - Branch `codex/mvp-batch3-20261027`, base `e2373c7`. Plano `4460e40`; CID-B `7a559bb`, FIN-C `6608722`, UI-06.A `f5b6117`, UI-05.A/B `ae1ed91` e integração dos roots/endpoint privado `GET /api/atendimentos/[id]/fechamento` + E2E em `tests/e2e/closing-recovery.spec.ts`.

@@ -1,12 +1,12 @@
 # Onde estamos — retomada de 2026-10-27
 
-## Rodada atual — lote 3 validado localmente e publicado
+## Rodada atual — lote 4 validado localmente e publicado
 
-Main anterior: `e2373c7`, lote 2. Trabalho do lote 3 na branch `codex/mvp-batch3-20261027`: política de identidade (`7a559bb`), autorização financeira transacional (`6608722`), fechamento compartilhado/recuperável (`ae1ed91`), extração da tela financeira (`f5b6117`) e integração nos roots/APIs/E2E.
+Main anterior: `e4ca567`, lote 3. Trabalho do lote 4 na branch `codex/mvp-batch4-20261027`: runner transacional `ARC-00.B` (`3467856`) + prova PostgreSQL `ARC-00.C`, prévia autoritativa `FIN-B` (`18d942e`) + rota `POST /api/atendimentos/previa` + integração `UI-05.C` no `ClosingFlow`, e extração de leituras/view da agenda gestora `UI-03.A` (`595a534`).
 
-**Validado nesta entrega:** 518 PASS/0 SKIP em 63 arquivos, incluindo 65 PostgreSQL; arquitetura 19 PASS, TypeScript, lint, build, `worker:communication:check` e **7 Playwright E2E PASS** (incluindo os dois cenários novos em `tests/e2e/closing-recovery.spec.ts` com verificação SQL e revogação de sessão). Conferir Git/Actions do SHA publicado na `main` para o resultado remoto do CI. Prévia FIN-B e matriz completa do fechamento continuam pendentes; UI-05.FINAL e UI-06.FINAL não estão concluídas.
+**Validado nesta entrega:** 534 PASS/0 SKIP em 65 arquivos, incluindo 67 PostgreSQL; arquitetura 19 PASS, TypeScript, lint, build, `worker:communication:check` e **7 Playwright E2E PASS**. Conferir Git/Actions do SHA publicado na `main` para o resultado remoto do CI. A matriz completa E2E-07 (`UI-05.D`) continua pendente antes de encerrar `UI-05.FINAL`; `UI-03.FINAL` e `UI-06.FINAL` ainda estão parciais.
 
-A fila registra 61 pacotes, 11 com validação local, e aponta o próximo lote independente (`FIN-B`, `UI-03.A`, `ARC-00.B`). Não inferir percentual de produto ou piloto pronto desses números.
+A fila registra 61 pacotes, **15 com validação local**, e aponta o próximo lote independente (`CID-C`, `FIN-E`, `AG-A`). Não inferir percentual de produto ou piloto pronto desses números.
 
 ## Já integrado e publicado antes deste plano
 
@@ -20,23 +20,23 @@ Foram escritas **23 specs** e uma fila de **61 tarefas/pacotes**. Cada pacote po
 
 | Spec/frente | Estado de implementação desta rodada | Falta |
 | --- | --- | --- |
-| ARC-00 contrato transacional | **A implementada e validada** | B/C: runner compatível e prova PG antes dos módulos consumidores |
+| ARC-00 contrato transacional | **A/B/C implementadas e validadas em PostgreSQL** | Adoção nos módulos consumidores (`ARC-01..04`) |
 | ARC-01 financeiro | Especificada, não iniciada | Tirar orquestração dos adapters preservando centavos/replay/atomicidade |
 | ARC-02 agenda | Especificada, não iniciada | Casos de uso/ports de dados, disponibilidade/estado e replay público |
 | ARC-03 identidade/catálogo/clientes | Especificada, não iniciada | Extração por subpacote, sem regras em persistência |
 | ARC-04 comunicação | Especificada, não iniciada | Planejamento/elegibilidade na aplicação, locks/fencing na infra |
 | ARC-05 integração arquitetural | Especificada, não iniciada | Sentinelas adicionais, legado e revisão por módulo |
-| CORE-01 identidade/prontidão | **CID-A implementada e validada** | CID-B/C: revogação em todas as operações, abuso e checklist coerente |
+| CORE-01 identidade/prontidão | **CID-A/B implementadas e validadas** | CID-C: abuso/normalização; CID-D: checklist coerente após fuso |
 | CORE-02 tempo/caixa | **TMP-A implementada e validada** | Fonte/fuso/legado após D-01, integração por módulo; caixa expandido após D-02 |
-| CORE-03 financeiro/leituras | **FIN-A implementada e validada** | Prévia autoritativa, movimentos/estorno e corte coerente |
+| CORE-03 financeiro/leituras | **FIN-A/B/C implementadas e validadas** | FIN-E: movimentos/estorno paginados; FIN-D: corte coerente após D-01 |
 | CORE-04 agenda/CRM | Especificada, não iniciada | Resumo por grant, autorização e mensagens revalidadas no envio |
-| UI-00.A intenção de comando | **Implementada; integrada no repasse e logout** | Consumidores de fechamento e demais comandos; não conclui IMP-02 inteiro |
-| UI-00 fundação restante | **A/B/C implementadas; sessão/logout/repasse integrados** | Adoção nas demais jornadas e suas provas E2E/SQL |
+| UI-00.A intenção de comando | **Implementada; integrada no repasse, fechamento e logout** | Adoção nos demais comandos; não conclui IMP-02 inteiro |
+| UI-00 fundação restante | **A/B/C implementadas; sessão/logout/repasse/fechamento integrados** | Adoção nas demais jornadas e suas provas E2E/SQL |
 | UI-01 conta/onboarding/catálogo | Especificada, não iniciada | Extrair responsabilidades e corrigir retomada/prontidão |
 | UI-02 reserva/gestão pública | Especificada, não iniciada | Confirmação com grant, resumo e gestão recuperável |
-| UI-03 agenda gestora/dashboard | Especificada, não iniciada | Views/controllers/clients, estados e operações |
+| UI-03 agenda gestora/dashboard | **Parcial: UI-03.A extraída e validada** | Comandos/operações e integração no wrapper (`UI-03.FINAL` / `UI-I`) |
 | UI-04 portal profissional | Especificada, não iniciada | Composição e autonomia própria com feedback correto |
-| UI-05 fechamento comum | Especificada, não iniciada | Gestora/profissional com formulário, prévia e recibo compartilhados |
+| UI-05 fechamento comum | **Parcial: UI-05.A/B/C implementadas e integradas** | UI-05.D: matriz financeira E2E-07 completa |
 | UI-06 financeiro/caixa/repasses | **Parcial: client, leituras e repasse recuperável integrados** | Extração restante da view, despesas/estornos/caixa e demais aceites |
 | UI-07 CRM/contato | Especificada, não iniciada | Elegibilidade, preview, estados e comunicação rastreável |
 | OPS-01 dependências/CI | **CI ampliado nesta rodada** | Remediação de dependências continua pendente; CI não conclui toda OPS-01 |
