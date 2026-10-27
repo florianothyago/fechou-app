@@ -1,0 +1,167 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { CommandIntentStore } from '@/features/shared/commands/command-intent'
+import { ClosingFlow, type ClosingAppointment } from './closing-flow'
+import { ClosingRecoveryPanel, pendingClosingAppointmentIds } from './closing-recovery-panel'
+
+const appointment: ClosingAppointment = {
+  id: 'appointment-1', client: 'Ana', service: 'Corte', serviceId: 'service-1', price: 100, additions: ['Escova'],
+}
+
+describe('ClosingFlow', () => {
+  it('sends a decoded close input and keeps the backend receipt visible after closing', async () => {
+    const receipt = {
+      agendamentoId: 'appointment-1', status: 'fechado', valorTotal: 115, valorCheio: 120,
+      descontoAplicado: 5, gorjeta: 15, formaPagamento: 'pix', reguaUsada: 'Padrão',
+      comissao: { fatiaA: 50, fatiaB: 30, fatiaC: 20, totalProfissional: 50, lucroSalao: 50 },
+    }
+    const fetchMock = vi.fn().mockResolvedValueOnce(Response.json(receipt))
+    vi.stubGlobal('fetch', fetchMock)
+    const onConfirmed = vi.fn()
+    const onOpenChange = vi.fn()
+    render(React.createElement(ClosingFlow, { appointment, actor: { role: 'profissional', profissionalId: 'professional-1' }, scope: { salonId: 'salon-1', userId: 'user-1' }, open: true, onOpenChange, onConfirmed }))
+
+    fireEvent.change(await screen.findByLabelText('Gorjeta (R$)'), { target: { value: '15' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar fechamento' }))
+
+    await waitFor(() => expect(onConfirmed).toHaveBeenCalledWith(receipt))
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'POST' })
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({ agendamentoId: 'appointment-1', valorGorjeta: 15 })
+    expect(await screen.findByText(/115,00/)).toBeTruthy()
+    expect(screen.getByText('Gorjeta').parentElement?.textContent).toContain('15,00')
+    expect(screen.getByText('Total profissional').parentElement?.textContent).toContain('50,00')
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('shows field validation and does not send an invalid amount', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(Response.json([]))
+    vi.stubGlobal('fetch', fetchMock)
+    render(React.createElement(ClosingFlow, { appointment, actor: { role: 'gestor' }, scope: { salonId: 'salon-1', userId: 'user-1' }, open: true, onOpenChange: vi.fn(), onConfirmed: vi.fn() }))
+    fireEvent.change(await screen.findByLabelText('Valor cobrado (R$)'), { target: { value: 'abc' } })
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Confirmar fechamento' }) as HTMLButtonElement).disabled).toBe(false))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar fechamento' }))
+    expect(await screen.findByText('Informe um valor monetário válido.')).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('recovers an uncertain close after remount and retries with the stored key', async () => {
+    window.sessionStorage.clear()
+    const recoverableAppointment = { ...appointment, id: 'recoverable-appointment' }
+    const receipt = {
+      agendamentoId: recoverableAppointment.id, status: 'fechado', valorTotal: 100, valorCheio: 100,
+      descontoAplicado: 0, gorjeta: 0, formaPagamento: 'pix', reguaUsada: 'Padrão',
+      comissao: { fatiaA: 50, fatiaB: 30, fatiaC: 20, totalProfissional: 50, lucroSalao: 50 },
+    }
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json([{ id: 'rule-1', nome: 'Padrão' }]))
+      .mockRejectedValueOnce(new TypeError('connection lost'))
+      .mockResolvedValueOnce(Response.json([{ id: 'rule-1', nome: 'Padrão' }]))
+      .mockResolvedValueOnce(Response.json(receipt))
+    vi.stubGlobal('fetch', fetchMock)
+    const props = { appointment: recoverableAppointment, actor: { role: 'gestor' as const }, scope: { salonId: 'salon-1', userId: 'user-1' }, open: true, onOpenChange: vi.fn(), onConfirmed: vi.fn() }
+    const first = render(React.createElement(ClosingFlow, props))
+    fireEvent.change(await screen.findByLabelText('Valor cobrado (R$)'), { target: { value: '75' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar fechamento' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy())
+    // A tentativa incerta não é enviada novamente até a pessoa acionar a recuperação.
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const firstKey = new Headers(fetchMock.mock.calls[1][1]?.headers).get('Idempotency-Key')
+    first.unmount()
+
+    render(React.createElement(ClosingFlow, { ...props, onConfirmed: vi.fn() }))
+    const recoveredAmount = await screen.findByLabelText('Valor cobrado (R$)')
+    expect((recoveredAmount as HTMLInputElement).value).toBe('75')
+    expect((recoveredAmount as HTMLInputElement).disabled).toBe(true)
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }))
+    await screen.findByText('Fechamento confirmado')
+    const retryKey = new Headers(fetchMock.mock.calls[3][1]?.headers).get('Idempotency-Key')
+    expect(retryKey).toBe(firstKey)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+
+  it('keeps a confirmed receipt and hides submit when the refresh callback fails', async () => {
+    window.sessionStorage.clear()
+    const receipt = {
+      agendamentoId: 'refresh-failure', status: 'fechado', valorTotal: 100, valorCheio: 100,
+      descontoAplicado: 0, gorjeta: 0, formaPagamento: 'pix', reguaUsada: 'Padrão',
+      comissao: { fatiaA: 50, fatiaB: 30, fatiaC: 20, totalProfissional: 50, lucroSalao: 50 },
+    }
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json([{ id: 'rule-1', nome: 'Padrão' }]))
+      .mockResolvedValueOnce(Response.json(receipt))
+    vi.stubGlobal('fetch', fetchMock)
+    const props = {
+      appointment: { ...appointment, id: 'refresh-failure' }, actor: { role: 'gestor' as const },
+      scope: { salonId: 'salon-1', userId: 'user-1' }, open: true, onOpenChange: vi.fn(),
+      onConfirmed: vi.fn().mockRejectedValue(new Error('agenda refresh failed')),
+    }
+    render(React.createElement(ClosingFlow, props))
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar fechamento' }))
+    expect(await screen.findByText('Fechamento confirmado')).toBeTruthy()
+    expect(await screen.findByText(/agenda não atualizou/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Confirmar fechamento' })).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not keep a confirmed receipt visible after the authenticated scope changes', async () => {
+    window.sessionStorage.clear()
+    const receipt = {
+      agendamentoId: 'scope-receipt', status: 'fechado', valorTotal: 100, valorCheio: 100,
+      descontoAplicado: 0, gorjeta: 0, formaPagamento: 'pix', reguaUsada: 'Padrão',
+      comissao: { fatiaA: 50, fatiaB: 30, fatiaC: 20, totalProfissional: 50, lucroSalao: 50 },
+    }
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json([{ id: 'rule-1', nome: 'Padrão' }]))
+      .mockResolvedValueOnce(Response.json(receipt))
+    vi.stubGlobal('fetch', fetchMock)
+    const props = {
+      appointment: { ...appointment, id: 'scope-receipt' }, actor: { role: 'gestor' as const },
+      scope: { salonId: 'salon-1', userId: 'user-1' }, open: true, onOpenChange: vi.fn(), onConfirmed: vi.fn(),
+    }
+    const { rerender } = render(React.createElement(ClosingFlow, props))
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar fechamento' }))
+    expect(await screen.findByText('Fechamento confirmado')).toBeTruthy()
+    rerender(React.createElement(ClosingFlow, { ...props, scope: { salonId: 'salon-2', userId: 'user-2' } }))
+    await waitFor(() => expect(screen.queryByText('Fechamento confirmado')).toBeNull())
+  })
+
+  it('resumes a pending appointment outside the current list without reading another scope', async () => {
+    window.sessionStorage.clear()
+    const store = new CommandIntentStore(window.sessionStorage, () => 'pending-key')
+    const allowed = ['agendamentoId', 'formaPagamento']
+    store.prepare({ salonId: 'salon-a', userId: 'user-a' }, 'closing:older-appointment', { agendamentoId: 'older-appointment', formaPagamento: 'pix' }, allowed)
+    store.prepare({ salonId: 'salon-b', userId: 'user-b' }, 'closing:other-appointment', { agendamentoId: 'other-appointment', formaPagamento: 'pix' }, allowed)
+    const context = { id: 'older-appointment', client: 'Cliente atual', service: 'Serviço', serviceId: 'service-9', price: 85, additions: ['Hidratação'], status: 'fechado' }
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(context))
+    vi.stubGlobal('fetch', fetchMock)
+    const onResume = vi.fn()
+    render(React.createElement(ClosingRecoveryPanel, { scope: { salonId: 'salon-a', userId: 'user-a' }, revision: 0, onResume }))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retomar fechamento' }))
+    expect(onResume).toHaveBeenCalledWith({ id: context.id, client: context.client, service: context.service, serviceId: context.serviceId, price: context.price, additions: context.additions })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/atendimentos/older-appointment/fechamento')
+  })
+
+  it('keeps a pending lane when context lookup fails and offers an explicit recovery retry', async () => {
+    window.sessionStorage.clear()
+    const scope = { salonId: 'salon-retry', userId: 'user-retry' }
+    new CommandIntentStore(window.sessionStorage, () => 'retry-key').prepare(scope, 'closing:missing-appointment', {
+      agendamentoId: 'missing-appointment', formaPagamento: 'pix',
+    }, ['agendamentoId', 'formaPagamento'])
+    const context = { id: 'missing-appointment', client: 'Cliente', service: 'Corte', serviceId: 'service-1', price: 50, additions: [], status: 'agendado' }
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(Response.json(context))
+    vi.stubGlobal('fetch', fetchMock)
+    render(React.createElement(ClosingRecoveryPanel, { scope, revision: 0, onResume: vi.fn() }))
+
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(pendingClosingAppointmentIds(scope)).toEqual(['missing-appointment'])
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar recuperar' }))
+    expect(await screen.findByRole('button', { name: 'Retomar fechamento' })).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+})
