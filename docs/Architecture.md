@@ -17,9 +17,13 @@ tags: [fechou, architecture, c4, modular-monolith]
 
 ## Limite do aceite arquitetural e acabamento
 
-Em 2026-10-26, o [acabamento dos contratos e fronteiras](execution/ARCHITECTURE-COMPLETION-2026-10-26.md) substituiu ports com `any` por DTOs explícitos nos seis módulos, trocou o despachante de catálogo por 20 operações nomeadas e colocou as consultas da agenda atrás de um port de leitura na aplicação. A classificação/ordenação da retenção também saiu da persistência. Recibos de comandos têm decodificação explícita na fronteira do adaptador. As sentinelas agora impedem `any`/tipos HTTP nos ports e reexport direto de infraestrutura pela fachada.
+Em 2026-10-27 (`ARC-00..05`), o acabamento dos contratos, fronteiras e orquestração transacional concluiu a extração dos seis módulos (`financeiro`, `agenda`, `identidade`, `catalogo`, `clientes`, `comunicacao`):
+- Ports explícitos sem `any`, Prisma ou transporte HTTP (`FinanceiroTx`, `AgendaTx`, `RegistrationTx`/`IdentityTx`, `CatalogoTx`, `ClienteTx`, `ComunicacaoTx`).
+- Orquestração de comandos, seleção de réguas/cálculos (`ComissionEngine`, `applyTipAndAssistant`), disponibilidade/estado (`DisponibilidadeEngine`, `AgendamentoStatusMachine`), preparação de catálogo (`CatalogPolicy`), retenção (`RetentionPolicy`) e planejamento/elegibilidade de comunicação (`MessagePolicy`) residem na camada `application/` + `domain/`.
+- Os adaptadores `infrastructure/` executam exclusivamente queries escopadas por `salonId`, writes condicionais, locks SQL/leases/fencing (`FOR UPDATE SKIP LOCKED`), codecs de recibo e o runner transacional `PrismaOperationRunner` (`IDurableOperation<Tx>` / `IUnitOfWork<Tx>`).
+- As sentinelas AST (`ARCH-001..007` em `src/__tests__/architecture/dec-024-architecture.test.ts`) bloqueiam regressões de fronteira, `any`/HTTP nos ports, reexport de infraestrutura nas fachadas e importação de motores de decisão nos adaptadores.
 
-Os comandos ainda encapsulam parte da orquestração dentro dos repositórios transacionais; telas extensas continuam com múltiplas responsabilidades. Esses refinamentos permanecem abertos e exigem preservar atomicidade, contrato HTTP e aceites das jornadas. A suíte estática não prova Clean Architecture integral.
+A suíte estática e a conclusão arquitetural (`ARC-00..05`) não substituem os aceites de produto nem declaram piloto/produção prontos: decisões de produto abertas (`D-01..D-04`), decomposição completa de apresentação (`UI-01..07`) e gates operacionais continuam regidos pelo plano mestre.
 
 `src/app` continua sendo o roteamento/UI do Next e `components` continua sendo apresentação. Re-exports antigos em `lib`/`domain` são compatibilidade enquanto existirem consumidores; não representam duas implementações independentes. O [plano pós-auditoria](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) organiza os próximos ajustes. Integração local na main é consolidação de versão, não publicação nem conclusão das melhorias.
 
