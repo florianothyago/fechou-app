@@ -263,4 +263,123 @@ describe('ClosingFlow', () => {
       expectedPreviewVersion: 'v2-digest-hash',
     })
   })
+
+  it('UI-05.D: supports full closing financial matrix (supplier, assistant, assistant fee, discount, zero charged amount) and renders persistent breakdown', async () => {
+    window.sessionStorage.clear()
+    const matrixReceipt = {
+      agendamentoId: 'appointment-matrix',
+      status: 'finalizado',
+      valorTotal: 230,
+      valorCheio: 200,
+      descontoAplicado: 0,
+      gorjeta: 30,
+      formaPagamento: 'pix',
+      reguaUsada: 'Regua 30/20/50',
+      comissao: {
+        fatiaA: 60,
+        fatiaB: 40,
+        fatiaC: 100,
+        totalProfissional: 170,
+        lucroSalao: 60,
+      },
+    }
+    const zeroReceipt = {
+      agendamentoId: 'appointment-zero',
+      status: 'finalizado',
+      valorTotal: 0,
+      valorCheio: 200,
+      descontoAplicado: 200,
+      gorjeta: 0,
+      formaPagamento: 'dinheiro',
+      reguaUsada: 'Regua 30/20/50',
+      comissao: {
+        fatiaA: 0,
+        fatiaB: 0,
+        fatiaC: 0,
+        totalProfissional: 0,
+        lucroSalao: 0,
+      },
+    }
+    const fetchMock = vi.fn()
+      // 1. Rules for manager
+      .mockResolvedValueOnce(Response.json([{ id: 'r-302050', nome: 'Regua 30/20/50' }]))
+      // 2. Close with R$200, supplier, assistant R$15, tip R$30
+      .mockResolvedValueOnce(Response.json(matrixReceipt))
+      // 3. Rules for second close (zero allowed)
+      .mockResolvedValueOnce(Response.json([{ id: 'r-302050', nome: 'Regua 30/20/50' }]))
+      // 4. Close with valorCobrado = 0
+      .mockResolvedValueOnce(Response.json(zeroReceipt))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const onConfirmed = vi.fn()
+    const first = render(
+      React.createElement(ClosingFlow, {
+        appointment: { ...appointment, id: 'appointment-matrix', price: 200 },
+        actor: { role: 'gestor' },
+        scope: { salonId: 'salon-1', userId: 'user-1' },
+        open: true,
+        onOpenChange: vi.fn(),
+        onConfirmed,
+        assignmentOptions: {
+          fornecedores: [{ id: 'prof-forn-1', nome: 'Fornecedora Paula' }],
+          assistentes: [{ id: 'prof-assist-1', nome: 'Assistente Carla' }],
+          allowTaxa: true,
+        },
+      }),
+    )
+
+    await screen.findByDisplayValue('Regua 30/20/50')
+    fireEvent.change(screen.getByLabelText('Valor cobrado (R$)'), { target: { value: '200' } })
+    fireEvent.change(screen.getByLabelText('Gorjeta (R$)'), { target: { value: '30' } })
+    fireEvent.change(screen.getByLabelText('Fornecedor principal'), { target: { value: 'prof-forn-1' } })
+    fireEvent.change(screen.getByLabelText('Assistente'), { target: { value: 'prof-assist-1' } })
+    fireEvent.change(screen.getByLabelText('Taxa de assistência (R$)'), { target: { value: '15' } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar fechamento' }))
+    await waitFor(() => expect(onConfirmed).toHaveBeenCalledWith(matrixReceipt))
+
+    const sentPayload = JSON.parse(String(fetchMock.mock.calls[1][1]?.body))
+    expect(sentPayload).toEqual({
+      agendamentoId: 'appointment-matrix',
+      formaPagamento: 'pix',
+      reguaNome: 'Regua 30/20/50',
+      valorCobrado: 200,
+      valorGorjeta: 30,
+      fornecedorPrincipalId: 'prof-forn-1',
+      assistenteId: 'prof-assist-1',
+      taxaAssistente: 15,
+    })
+
+    const receiptSection = await screen.findByLabelText('Recibo do atendimento')
+    expect(receiptSection.textContent).toContain('230,00')
+    expect(receiptSection.textContent).toContain('60,00')
+    expect(receiptSection.textContent).toContain('40,00')
+    expect(receiptSection.textContent).toContain('100,00')
+    expect(receiptSection.textContent).toContain('170,00')
+    first.unmount()
+
+    // Second render: zero charged amount (cortesia / 100% discount)
+    const onConfirmedZero = vi.fn()
+    render(
+      React.createElement(ClosingFlow, {
+        appointment: { ...appointment, id: 'appointment-zero', price: 200 },
+        actor: { role: 'gestor' },
+        scope: { salonId: 'salon-1', userId: 'user-1' },
+        open: true,
+        onOpenChange: vi.fn(),
+        onConfirmed: onConfirmedZero,
+      }),
+    )
+
+    await screen.findByDisplayValue('Regua 30/20/50')
+    fireEvent.change(screen.getByLabelText('Valor cobrado (R$)'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar fechamento' }))
+    await waitFor(() => expect(onConfirmedZero).toHaveBeenCalledWith(zeroReceipt))
+
+    const zeroPayload = JSON.parse(String(fetchMock.mock.calls[3][1]?.body))
+    expect(zeroPayload).toMatchObject({
+      agendamentoId: 'appointment-zero',
+      valorCobrado: 0,
+    })
+  })
 })
