@@ -4,3 +4,20 @@ export type HistoricoResult = { itens: { id: string; data: string; horario: stri
 export type ResumoResult = { mes: { faturamentoBruto: number; quantidadeAtendimentos: number; }; faturamentoBruto: number; totalComissaoProfissional: number; lucroSalao: number; quantidadeAtendimentos: number; formas: { forma: string; valor: number; }[]; aluguelMensal: number; aluguelDiario: number; profissionaisAluguel: number; }
 export type ClosingContextResult = { id: string; client: string; service: string; serviceId: string; price: number; additions: string[]; status: string }
 export type ClosePreview = { agendamentoId: string; unit: 'BRL'; valorServicos: number; valorGorjeta: number; valorTotal: number; descontoAplicado: number; distribuicao: { salao: number; profissionais: { profissionalId: string; valor: number }[] }; previewVersion: string }
+export type FinancialMovementItem = {
+  id: string
+  kind: string
+  amount: number
+  occurredAt: string
+  profissionalId: string | null
+  agendamentoId: string | null
+  estornoDeId: string | null
+  reversed: boolean
+  canReverse: boolean
+  description: string
+}
+export type FinancialMovementsResult = {
+  unit: 'BRL'
+  items: FinancialMovementItem[]
+  nextCursor: string | null
+}
