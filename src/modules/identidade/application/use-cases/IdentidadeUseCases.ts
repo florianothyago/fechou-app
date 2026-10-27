@@ -1,7 +1,8 @@
 import { ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
-import { validatePassword,validateSlug } from '../../domain/IdentityPolicy'
+import { assertActiveIdentity, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
+import type { ActiveIdentitySnapshot } from '../../domain/IdentityPolicy'
 import type { IIdentidadeRepository,IIdentityCrypto,IdentityInput,SalonConfigInput } from '../ports/IIdentidadeRepository'
 import type { MeResult } from '../ports/IdentidadeResults'
 export class IdentidadeUseCases{
@@ -48,6 +49,10 @@ export class IdentidadeUseCases{
   return {body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
  }
  me(ctx:TenantRequestContext):Promise<MeResult>{return this.repo.me(ctx)}
+ async authorizeActiveSession(ctx:TenantRequestContext):Promise<void>{
+  const snapshot:ActiveIdentitySnapshot|null=await this.repo.activeIdentity(ctx)
+  assertActiveIdentity(ctx,snapshot)
+ }
  config(ctx:TenantRequestContext,input?:SalonConfigInput){requireRole(ctx,['gestor']);return this.repo.config(ctx,input)}
  onboarding(ctx:TenantRequestContext){requireRole(ctx,['gestor']);return this.repo.onboarding(ctx)}
 }

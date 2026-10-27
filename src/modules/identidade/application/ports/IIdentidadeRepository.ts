@@ -4,6 +4,7 @@ export interface SessionClaims { userId: string; salonId: string; email: string;
 export interface InviteClaims { salonId: string; profissionalId: string; email: string }
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
 import type { AcceptResult,ConfigResult,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,UserByEmailResult } from './IdentidadeResults';
+import type { ActiveIdentitySnapshot } from '../../domain/IdentityPolicy'
 export interface IIdentidadeRepository {
  salon(salonId:string):Promise<SalonResult>
  userByEmail(email:string):Promise<UserByEmailResult>
@@ -11,6 +12,7 @@ export interface IIdentidadeRepository {
  inviteTarget(salonId:string,profissionalId:string,email:string):Promise<InviteTargetResult>
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<AcceptResult>
  me(ctx:TenantRequestContext):Promise<MeResult>
+ activeIdentity(ctx:TenantRequestContext):Promise<ActiveIdentitySnapshot | null>
  config(ctx:TenantRequestContext,input?:SalonConfigInput):Promise<ConfigResult>
  onboarding(ctx:TenantRequestContext):Promise<OnboardingResult>
 }

@@ -6,6 +6,20 @@ import type { IIdentidadeRepository,SalonConfigInput } from '../application/port
 import type { IdentityRole } from '../application/ports/IdentidadeResults'
 import { validateHours,validateSlug } from '../domain/IdentityPolicy'
 export class PrismaIdentidadeRepository implements IIdentidadeRepository{
+ async activeIdentity(ctx:TenantRequestContext){
+  const user=await db.usuario.findUnique({
+   where:{id:ctx.userId,salonId:ctx.salonId},
+   select:{id:true,salonId:true,profissionalId:true,profissional:{select:{salonId:true,ativo:true}}},
+  })
+  if(!user)return null
+  return {
+   userId:user.id,
+   salonId:user.salonId,
+   profissionalId:user.profissionalId??null,
+   professionalSalonId:user.profissional?.salonId??null,
+   professionalActive:user.profissional?.ativo??null,
+  }
+ }
  salon(salonId:string){return db.salon.findUnique({where:{id:salonId}})}
  userByEmail(email:string){return db.usuario.findUnique({where:{email},include:{profissional:true}})}
  register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}){
