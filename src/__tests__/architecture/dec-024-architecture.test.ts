@@ -644,7 +644,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
       ).toHaveLength(1)
     })
 
-    it('ARC-05 / ARCH-007: adaptadores de infraestrutura dos 6 módulos não importam nem executam motores de cálculo, elegibilidade ou máquina de estados', () => {
+    it('ARCH-007: adaptadores de infraestrutura dos 6 módulos não importam nem executam motores de cálculo, elegibilidade ou máquina de estados (ARC-05)', () => {
       const infraFiles = listFilesRecursive(path.join(SRC_DIR, 'modules'), f =>
         /src[/\\]modules[/\\][^/\\]+[/\\]infrastructure[/\\].*\.ts$/.test(f) && !f.endsWith('.test.ts')
       )

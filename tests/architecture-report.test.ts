@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { architectureReport, annotations, markdownSummary } from '../scripts/lib/architecture-report.mjs'
-const results = () => Array.from({ length: 6 }, (_, index) => ({
+const results = () => Array.from({ length: 7 }, (_, index) => ({
   title: `ARCH-00${index + 1}: check`, status: 'passed', failureMessages: [] as string[],
 }))
 const input = (checks = results()) => ({ success: true, testResults: [{ assertionResults: checks }] })
 describe('architecture CI report fails closed', () => {
-  it('accepts all six rules and produces an inspectable summary', () => {
+  it('accepts all seven rules and produces an inspectable summary', () => {
     const report = architectureReport(input(), 0)
     expect(report.passed).toBe(true)
     expect(markdownSummary(report)).toContain('| ARCH-006 | passed |')
@@ -16,6 +16,7 @@ describe('architecture CI report fails closed', () => {
     expect(architectureReport(input([]), 0).passed).toBe(false)
     expect(architectureReport(input(results().slice(1)), 0).passed).toBe(false)
     expect(architectureReport(input(), null).passed).toBe(false)
+    expect(architectureReport(input(results().slice(0, 6)), 0)).toMatchObject({ passed: false, missingRules: ['ARCH-007'] })
     for (const status of ['pending', 'skipped', 'failed', 'todo']) {
       const checks = results(); checks[0].status = status
       expect(architectureReport(input(checks), 0).passed).toBe(false)
