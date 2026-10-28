@@ -163,3 +163,12 @@ Implementação `b3968eb` sobre main1732f78 (marco7, PR#4/CI5 jobs success). 584
 - `closing-recovery.spec.ts` agora3 cenários (mais4 auth e1 repasse =8): novo teste usa UI real para selecionar fornecedora/assistente/taxa15, serviço200/gorjeta30 e prévia versionada. SQL via Prisma sem normalização confirma recebimento23000, salão6000, fornecedora4000, executora11500, assistente1500 centavos, soma23000 e um pagamento/recibo/evento. Opções não incluem profissional inativa nem profissional de outro salão.
 - Fechamento com fornecedor/assistente está ligado à página gestora. UI-05.FINAL continua parcial: P1 matriz base resolvida; faltam desconto/zero/modos de adicionais/sublocada/concorrência browser, P2 409 browser e demais aceites. P3 wiring da gestora resolvido; escopo profissional não foi ampliado.
 - Worker de preparo Gemini4 Argon Medium no terminal lateral atingiu quota, sem modificar código; coordenador executou diretamente. Fila permanece39/61, sem transformar microfatias em novos pacotes concluídos.
+
+## Levantamento documental — resíduos de UI e autenticação — 2026-10-28
+
+Sobre main0a972fc, sem mudança de runtime. Arquitetura21 PASS nesta consulta; check:plan estrutural. Gates584/8 permanecem a evidência da entrega anterior, não foram reexecutados para esta análise.
+
+- Busca por símbolos/imports: ProfessionalPortalView, AccountAccessShell, BookingSlotsGrid, CustomerListView e AgendaCalendarView aparecem em definições/testes, sem integração nas páginas/roots pesquisados. Contagens de linhas/fetch no relatório são indícios de responsabilidade ainda concentrada, não avaliação automática de qualidade.
+- Composição identidade/index.ts fornece repo+crypto ao IdentidadeUseCases, cujo rateLimiter é opcional. Sem essa injeção enforceRateLimit retorna imediatamente. Isso qualifica os claims CID-C/IMP-03: mecanismo testado não equivale a proteção ativa da rota. Recuperação segue sem fluxo completo localizado; D-03 não resolvida.
+- Pesquisa de opções em documentação oficial (URLs e trade-offs no relatório), sem medição de mercado, cotação, instalação de fornecedor ou migração. Brain consultado para propósito/papéis, não estado atual de código.
+- Proposta rastreada nos22 pacotes restantes em REFACTOR-AND-JOURNEYS-2026-10-28.md. Não há novos IDs nem aceites promovidos por essa proposta.

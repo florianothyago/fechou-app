@@ -123,7 +123,8 @@
       "executionClass": "bounded",
       "ownerGroup": "identidade",
       "status": "verified_local",
-      "evidence": "ddea53e; normalização trim/lowercase + auditoria de colisões + InMemoryIdentityRateLimiter com chaves pseudonimizadas e Retry-After + store de token de recuperação hash/uso único; tests/identity-abuse.test.ts (4 PASS)."
+      "evidence": "ddea53e; normalização trim/lowercase + auditoria de colisões + InMemoryIdentityRateLimiter com chaves pseudonimizadas e Retry-After + store de token de recuperação hash/uso único; tests/identity-abuse.test.ts (4 PASS).",
+      "progress": "Levantamento de28/10: fundação/testes entregues, mas identidade/index.ts ainda instancia IdentidadeUseCases sem rateLimiter opcional. Proteção não está injetada nesse caminho atual. Resolver wiring/prova da composição em integração de acesso; não inferir proteção produtiva pelos testes isolados."
     },
     {
       "id": "TMP-A",
@@ -1150,7 +1151,8 @@
       "requiresEnvironment": true,
       "executionClass": "integration",
       "ownerGroup": "database",
-      "status": "todo"
+      "status": "todo",
+      "progress": "Levantamento documental REFACTOR-AND-JOURNEYS-2026-10-28.md compara solução própria, Better Auth, Supabase Auth e Clerk. Nenhuma escolhida; D-03 permanece aberta; funções/armazenamento em memória não equivalem ao fluxo completo de recuperação."
     },
     {
       "id": "COM-A",
@@ -1301,5 +1303,12 @@
       "browserPassed": 8
     },
     "limits": "Pacote UI-05.FINAL ainda parcial; permanecem 39/61 pacotes verificados. Argon médio no terminal lateral atingiu quota; implementação/integração concluídas pelo coordenador."
+  },
+  "planningReview": {
+    "date": "2026-10-28",
+    "document": "../REFACTOR-AND-JOURNEYS-2026-10-28.md",
+    "status": "proposal",
+    "scope": "validar fluxos e estratégia de acesso antes de acabamento; integrar extrações por jornada",
+    "runtimeChanged": false
   }
 }

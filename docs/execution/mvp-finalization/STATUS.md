@@ -1,12 +1,14 @@
 # Onde estamos — fechamento avançado em 2026-10-28
 
-## Marco 7 publicado; fatia do marco 8 validada localmente
+## Marco 8 publicado; levantamento de jornadas em revisão
 
 **39/61 pacotes** validados localmente. Marco7 integrado em `1732f78`, [PR #4](https://github.com/florianothyago/fechou-app/pull/4), cinco jobs remotos aprovados no head `472506b`. Marco8: `b3968eb` conecta fornecedor/assistente/taxa no fechamento da gestora e prova a matriz base no navegador + banco real.
 
 **Validação marco8:** 584 testes/0 SKIP, arquitetura21, tipos/build e 8 Playwright PASS. Lint sem erros (um aviso existente). A matriz R$230 = salão60 + fornecedora40 + executora115 + assistente15 foi conferida em centavos. Inativa e profissional de outro salão ausentes das opções; permissões administrativas permanecem restritas.
 
-UI-05.FINAL continua parcial: próximas provas são desconto/zero, adicionais, sublocada, prévia superada e concorrência no navegador. Demais integrações, decisões temporais/caixa/recuperação e piloto seguem pendentes. Argon médio no terminal lateral atingiu quota; coordenador concluiu esta fatia diretamente. Publicação/CI marco8 devem ser conferidos pelo SHA.
+UI-05.FINAL continua parcial: próximas provas são desconto/zero, adicionais, sublocada, prévia superada e concorrência no navegador. Demais integrações, decisões temporais/caixa/recuperação e piloto seguem pendentes. Argon médio no terminal lateral atingiu quota; coordenador concluiu esta fatia diretamente. Marco8 já integrado em main `0a972fc` pelo PR5; cinco jobs remotos aprovados no head `648e0d7`, conforme entrega anterior.
+
+**Levantamento atual:** [resíduos de UI, fluxos e acesso](../REFACTOR-AND-JOURNEYS-2026-10-28.md). Componentes extraídos ainda sem adoção nas telas antigas; limiter não injetado na fachada de identidade; recuperação produtiva incompleta. Proposta de sequência por jornada e comparação de biblioteca/serviço prontas documentadas, sem aprovação de fornecedor e sem mudança de código. A contagem39/61 não comprova integração de todos os mecanismos existentes.
 
 [Estado operacional](../STATE.md), [fila](WORK-QUEUE.json), [evidências](EVIDENCE.md), [processo econômico](DISPATCH.md).
 

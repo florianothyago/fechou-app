@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-27
+updated: 2026-10-28
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -10,12 +10,13 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — marco 8, fatia do fechamento validada; publicação em curso — 2026-10-28
+## 0. Cursor atual — marco 8 publicado; levantamento de jornadas em revisão — 2026-10-28
 
-Marco 7 publicado na main `1732f78`, PR #4 com cinco jobs remotos success no head `472506b`. Trabalho novo na branch `codex/mvp-stream-batch8-20261028`, implementação `b3968eb`; conferir Git para merge/publicação e CI do novo SHA.
+Marco 7 publicado na main `1732f78` (PR4); marco 8 publicado em `0a972fc` (PR5, implementação `b3968eb`). Cinco jobs remotos do PR5 aprovados no head `648e0d7`, conforme entrega anterior. Consulta atual confirmou o checkout em `0a972fc` antes da branch documental; arquitetura21 PASS. Resultados584/8 abaixo são da última entrega, não reexecutados para o levantamento.
 
 - **Entregue:** gestora usa GET /api/profissionais já existente (atores ativos no próprio salão) para selecionar fornecedor/assistente/taxa no ClosingFlow compartilhado. Falha de leitura impede novo fechamento e oferece retry; recuperação de comando persistido continua disponível. Profissional não passa a consultar o endpoint administrativo.
 - **Prova real:** 8/8 Playwright PASS, com nova matriz R$200 + gorjeta30: recebimento230, salão60, fornecedora40, executora115, assistente15, somas em SQL bruto/centavos, um pagamento/recibo/evento e ausência de inativa/estrangeira nas opções. 584 Vitest PASS/0 SKIP/74 arquivos no PG local verificado, arquitetura21/tipos/build PASS e lint sem erros (um aviso existente).
+- **Pedido novo:** levantar resíduos da refatoração, validar fluxos profissional/gestora e pesquisar autenticação pronta antes de acabamento visual. [Inventário e proposta](REFACTOR-AND-JOURNEYS-2026-10-28.md), branch documental `codex/refactor-journey-inventory-20261028`. Não aprova provedor nem redesenho. Achados: views extraídas de identidade/reserva/agenda/profissional/CRM ainda usadas só por testes; limiter de identidade não injetado na fachada ativa; recuperação não integrada com persistência/envio real. Esses achados qualificam a prontidão dos pacotes, sem apagar a fundação já testada. Não houve alteração de runtime nesta análise.
 - **Fila:** permanece 39/61. UI-05.FINAL continua parcial: faltam browser de desconto/zero/adicionais herda-próprio-fixo/sublocada/409/concorrência e demais aceites; a matriz base já está comprovada, não repetir esse trabalho. Próxima microfatia: 409 PREVIEW_SUPERADA e desconto/zero no navegador, dentro do mesmo pacote.
 - **Agentes/processo:** terminal lateral na mesma aba, conforme pedido de Thyago. Gemini4 Argon Medium confirmado pela tela atingiu cota (erro Individual quota reached); tentativa de leitura abandonada na coordenação, terminal preservado, código executado diretamente pelo coordenador. Não iniciar novos workers Argon enquanto a cota impedir. Configuração Orca do projeto app foi cadastro da pasta existente, não cópia do código.
 - **Preservação:** AGENTS.md e CLAUDE.md pessoais fora dos commits. Sem banco remoto, deploy ou envio externo. D-01..04 e decisões do piloto continuam abertas.

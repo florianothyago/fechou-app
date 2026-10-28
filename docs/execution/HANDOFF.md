@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-27
+updated: 2026-10-28
 status: vigente
 ---
 
@@ -44,6 +44,15 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#030` — `2026-10-28` — Levantamento de jornadas, resíduos de UI e opções de autenticação
+
+- Pedido: avaliar sequência entre concluir refatoração, validar uso diário profissional/gestora e fazer ajustes visuais; levantar login/senha/recuperação própria versus solução pronta. Entrega documental: REFACTOR-AND-JOURNEYS-2026-10-28.md, sobre main0a972fc, branch `codex/refactor-journey-inventory-20261028`. Não houve mudança de código, provedor, schema ou regra de negócio.
+- Evidência: definições/testes das views de identidade/reserva/agenda/profissional/CRM sem import nos roots atuais; telas antigas ainda contêm transporte/coordenação. Limiter de IdentidadeUseCases é opcional e identidade/index.ts instancia apenas repo+crypto, portanto não está injetado nesse caminho ativo. Recuperação tem fundação em memória, sem fluxo completo localizado de persistência/rotas/envio/revogação.
+- Pesquisa oficial Next.js, Better Auth, Supabase Auth, Clerk e OWASP; alternativa madura recomendada como direção, nenhum fornecedor escolhido. Consultados hub/visão no Brain apenas para contexto de papéis e reserva pública sem conta; snapshots antigos não usados para afirmar runtime atual. Brain não alterado.
+- Proposta de próxima execução: validar cenários prioritários e escolha de acesso antes de reescrever formulários; integrar/refatorar por jornada, reaproveitando componentes existentes e removendo legado sem consumidores; acabamento visual ao fechar cada jornada. Não converter proposta em aprovação; D-01..04 continuam abertas. Fila permanece39/61, com ressalva no progresso CID-C e RECOVERY.
+- Arquitetura21 PASS e check:plan PASS nesta consulta documental. Últimos gates completos584/8 são do marco8 anterior; não repetidos porque não houve código alterado. Preview local está em Next dev3101/PG55435 após ajuste HTTP para Safari, sem alteração de política de cookie em produção. AGENTS.md/CLAUDE.md pessoais preservados.
+
 
 ### Handoff `#029` — `2026-10-28` — Marco 7 publicado e matriz financeira real do fechamento
 
