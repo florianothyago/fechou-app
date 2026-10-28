@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Checkpoint `#031` — `2026-10-28` — Claude Code prototipando, ainda sem escolha visual
+
+- Thyago escolheu Supabase Auth + Resend e depois determinou explicitamente deixar a integração no backlog para o momento de implementação. Registro em mvp-finalization/core/CORE-01-SUPABASE-RESEND-BACKLOG.md e RECOVERY na fila. Nenhuma configuração externa, migração, envio ou revogação foi executada; não fazer essa integração durante a prototipação.
+- Pedido de prototipação no Claude Code antes de implementar ajustes nas telas. Brief e entregáveis exclusivos em docs/prototypes/ui-exploration-20261028/. Recorte inicial agenda do dia/fechamento profissional; pergunta opcional aguarda eventual correção do usuário. Duas alternativas devem diferir em hierarquia/fluxo, não só cores.
+- Agente no mesmo tab, split lateral: term_db993237-e00d-4624-97fa-fb853b509434, modelo Opus5.5 Medium visto na tela. Orca run run_3f1ee777f819, task task_50cefe792e29, dispatch ctx_32569b1badd8. Acompanhar até worker_done, revisar protótipos e dar decisão de retenção/release; não duplicar o editor nem mudar src/package/schema/env/servidor3101.
+- Preferência monocromática anterior usada apenas como orientação inicial; nenhuma alternativa nova aprovada. Dados fictícios, estados de operação simulados, não são prova de backend ou de uso real. Direitos/permissões e financeiro não devem ser inventados no mock.
+
+
 ### Handoff `#030` — `2026-10-28` — Levantamento de jornadas, resíduos de UI e opções de autenticação
 
 - Pedido: avaliar sequência entre concluir refatoração, validar uso diário profissional/gestora e fazer ajustes visuais; levantar login/senha/recuperação própria versus solução pronta. Entrega documental: REFACTOR-AND-JOURNEYS-2026-10-28.md, sobre main0a972fc, branch `codex/refactor-journey-inventory-20261028`. Não houve mudança de código, provedor, schema ou regra de negócio.

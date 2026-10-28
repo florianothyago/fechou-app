@@ -1152,7 +1152,8 @@
       "executionClass": "integration",
       "ownerGroup": "database",
       "status": "todo",
-      "progress": "Levantamento documental REFACTOR-AND-JOURNEYS-2026-10-28.md compara solução própria, Better Auth, Supabase Auth e Clerk. Nenhuma escolhida; D-03 permanece aberta; funções/armazenamento em memória não equivalem ao fluxo completo de recuperação."
+      "progress": "Supabase Auth + Resend selecionados por Thyago em28/10 e integração expressamente adiada para etapa de implementação. Ver core/CORE-01-SUPABASE-RESEND-BACKLOG.md. Não executar durante protótipos UI/UX. D-03 parcial: política de sessões/migração e ambiente pendentes; nada integrado/enviado.",
+      "backlogRef": "core/CORE-01-SUPABASE-RESEND-BACKLOG.md"
     },
     {
       "id": "COM-A",
@@ -1309,6 +1310,15 @@
     "document": "../REFACTOR-AND-JOURNEYS-2026-10-28.md",
     "status": "proposal",
     "scope": "validar fluxos e estratégia de acesso antes de acabamento; integrar extrações por jornada",
-    "runtimeChanged": false
+    "runtimeChanged": false,
+    "authIntegration": {
+      "providers": [
+        "Supabase Auth",
+        "Resend"
+      ],
+      "status": "backlog_user_deferred",
+      "reference": "core/CORE-01-SUPABASE-RESEND-BACKLOG.md",
+      "implementDuringPrototype": false
+    }
   }
 }
