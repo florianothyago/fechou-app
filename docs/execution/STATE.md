@@ -10,7 +10,18 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — marco 6 concluído localmente e integrado, 2026-10-27
+## 0. Cursor atual — marco 7 validado localmente, integração/publicação em curso — 2026-10-28
+
+Branch `codex/mvp-stream-batch7-20261027`, base `main` `60c537e` (CI remoto dessa base success). Marco 7: DEP-A `281a07d`, ENV-A `8a7efe1`, BKP-A `fc52d16`, COM-A `d7ee51a`, UI-05.D DOM `38873ef`, QA-A `3b381aa`, DEP-B `357291a`, CI-A `6e82a7f`. Consultar Git para merge e SHA publicado; não inferir CI remoto do PASS local.
+
+- **Validação desta retomada:** 582 Vitest PASS/0 SKIP em 74 arquivos, PostgreSQL E2E `127.0.0.1:55435/fechou_e2e` conferido; arquitetura 21 PASS, reporter focal 3 PASS, tipos PASS, lint sem erros (um aviso de navegação), build PASS e **7/7 Playwright PASS**. Audit produção: zero achados, mantendo Prisma CLI em dependencies para preservar migração após omit=dev. Instalação isolada real npm10 full/omit=dev e CLI em Node22 PASS; limites em DEPENDENCY-VALIDATION.md.
+- **Fila reconciliada:** 39/61 pacotes validados localmente. Preparação de ambiente/oferta e restore local não equivalem a piloto implantado ou aceite comercial. D-01..04, PILOT-SALON, PRICE-TERMS e ambiente real continuam abertos.
+- **Correções da revisão:** reporter exige ARCH-007; título canônico alinhado. Browser de recuperação agora alinha fixture ao dia UTC que a agenda padrão realmente usa, preservando teste civil SP do profissional. Duas falhas iniciais e limite temporal registrados em EVIDENCE.md; D-01 não foi decidida.
+- **UI-05.FINAL permanece parcial:** matriz DOM com recibos mockados não prova matriz financeira no navegador. Fornecedor/assistente/taxa existem no ClosingFlow, mas os roots ainda não passam assignmentOptions. Próxima execução: integrar opções autorizadas nos roots (UI-I.5) e provar matriz R$230/60/40/115/15 em browser+SQL, depois demais cenários da spec. Sem inventar política de fuso/caixa.
+- **Processo econômico mantido:** branch contínua, commit por pacote, testes focais por tarefa e gate completo por marco; cinco registros atualizados no fechamento. Agentes devem abrir em terminal ao lado do coordenador na mesma tela, conforme correção explícita de Thyago. Agentes já iniciados em outro projeto foram liquidados/preservados conforme autoridade do Orca; nenhum duplicado deve retomar a mesma tarefa.
+- **Trabalho pessoal preservado fora dos commits:** AGENTS.md modificado e CLAUDE.md não rastreado.
+
+## 0. Cursor anterior — marco 6 concluído localmente e integrado, 2026-10-27
 
 **Branch:** `codex/mvp-stream-batch6-20261027`, base publicada `876922c` (marco 5), integrada à `main` e publicada em `origin/main`. **Próxima ação concreta:** despachar o lote 7 (`DEP-A`, `ENV-A`, `BKP-A`, `QA-A`, `COM-A` e frentes de integração por jornada `API-I`, `UI-01..07.FINAL`, `UI-I` que não dependem de `D-01..D-04`) em branch própria a partir da `main` atualizada.
 

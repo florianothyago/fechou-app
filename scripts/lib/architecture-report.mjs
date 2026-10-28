@@ -1,4 +1,4 @@
-const RULES = ['ARCH-001', 'ARCH-002', 'ARCH-003', 'ARCH-004', 'ARCH-005', 'ARCH-006']
+const RULES = ['ARCH-001', 'ARCH-002', 'ARCH-003', 'ARCH-004', 'ARCH-005', 'ARCH-006', 'ARCH-007']
 const clean = value => String(value).replace(/\u001b\[[0-9;]*m/g, '')
 export function architectureReport(input, exitCode) {
   if (!input || !Array.isArray(input.testResults)) throw new Error('Relatório Vitest ausente ou inválido')

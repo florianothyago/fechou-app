@@ -1,3 +1,19 @@
+# Onde estamos — retomada de 2026-10-28
+
+## Marco 7 validado localmente; publicação e CI por SHA no Git
+
+**39/61 pacotes** validados localmente. Somados ao marco 6: DEP-A/B, CI-A, QA-A, ENV-A, BKP-A e COM-A. Branch `codex/mvp-stream-batch7-20261027`, base `60c537e`. DEP-B `357291a`, CI-A `6e82a7f`; demais commits/evidências no STATE e na fila.
+
+Validação desta retomada: **582 testes/0 SKIP**, arquitetura **21**, reporter **3**, tipos e build PASS; lint sem erros (um aviso); **7 browser PASS**. Audit de produção zero achados; Prisma CLI preservada em dependencies e instalação npm10 full/omit=dev ensaiada. CI remoto da base marco6 confirmado success; resultado do marco7 deve ser conferido pelo SHA publicado.
+
+**Fechamento integral segue parcial:** UI-05.D acrescentou provas DOM mockadas; fornecedor/assistente/taxa ainda precisam ser conectados nas páginas reais e comprovados em browser+SQL. Próximo pacote é UI-05.FINAL, integração UI-I.5 por jornada. Demais integrações de telas/APIs, matriz QA e operação continuam na fila; decisões D-01..04 e ambiente/salão/termos comerciais continuam pendentes.
+
+Durante o marco, commits são o registro imediato; consolidação dos cinco documentos acontece ao fechar marco/sessão. [Processo vigente](DISPATCH.md), [estado operacional](../STATE.md), [fila](WORK-QUEUE.json), [evidências](EVIDENCE.md).
+
+---
+
+## Registro histórico anterior — não é o cursor atual
+
 # Onde estamos — retomada de 2026-10-27
 
 ## Rodada atual — marco 6 (stream contínuo) validado localmente e publicado
@@ -36,7 +52,7 @@ Foram escritas **23 specs** e uma fila de **61 tarefas/pacotes**. Cada pacote po
 | UI-02 reserva/gestão pública | **Parcial: UI-02.A extraída e validada (`4d67cb9`)** | `UI-02.FINAL` (comandos e gestão recuperável) e integração (`UI-I`) |
 | UI-03 agenda gestora/dashboard | **Parcial: UI-03.A extraída e validada** | Comandos/operações e integração no wrapper (`UI-03.FINAL` / `UI-I`) |
 | UI-04 portal profissional | **Parcial: UI-04.A extraída e validada (`ba55ee4`)** | `UI-04.FINAL` (ações do portal) e integração (`UI-I`) |
-| UI-05 fechamento comum | **Parcial: UI-05.A/B/C implementadas e integradas** | UI-05.D: matriz financeira E2E-07 completa |
+| UI-05 fechamento comum | **Parcial: A/B/C integradas e D com provas DOM** | Conectar fornecedor/assistente nos roots e completar matriz browser+SQL |
 | UI-06 financeiro/caixa/repasses | **Parcial: client, leituras e repasse recuperável integrados** | Extração restante da view, despesas/estornos/caixa e demais aceites |
 | UI-07 CRM/contato | **Parcial: UI-07.A extraída e validada (`2f2f6c1`)** | `UI-07.FINAL` (retenção/comunicação rastreável) e integração (`UI-I`) |
 | OPS-01 dependências/CI | **CI ampliado nesta rodada** | `DEP-A`/`DEP-B`/`CI-A`: inventário e remediação de dependências |

@@ -25,6 +25,8 @@ type Fixture = {
   serviceName: string
   serviceId: string
   tag: string
+  /** Civil day the appointment lives on; gestor aligns it to the day the real /api/agenda returns. */
+  agendaDay: string
 }
 type CloseAttempt = { key: string | undefined; body: unknown; status: number }
 const fixtureSalonIds: string[] = []
@@ -36,6 +38,34 @@ function civilDate(offsetDays = 0) {
   const part = (type: string) => parts.find(item => item.type === type)!.value
   const current = new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + offsetDays))
   return current.toISOString().slice(0, 10)
+}
+
+function shiftDay(day: string, offsetDays: number) {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, date + offsetDays)).toISOString().slice(0, 10)
+}
+
+// D-01 (civil-day owner for default /api/agenda) is undecided: the dashboard asks the server for its default day,
+// which can differ from the Sao Paulo day near midnight. This helper does not hide that; it follows the endpoint.
+async function alignAppointmentToAgendaDay(page: Page, fixture: Fixture) {
+  const agenda = await page.evaluate(async () => {
+    const response = await fetch('/api/agenda', { credentials: 'same-origin' })
+    return { status: response.status, body: await response.json() }
+  })
+  expect(agenda.status).toBe(200)
+  // Existing GET /api/agenda defaults to the UTC calendar day (D-01 remains open).
+  // Its data field is a localized display label, not an ISO date.
+  fixture.agendaDay = new Date().toISOString().slice(0, 10)
+  expect(agenda.body.data).toBe(new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long',
+  }).format(databaseCivilDate(fixture.agendaDay)))
+  await prisma.agendamento.update({
+    where: { id: fixture.appointmentId }, data: { dataHora: databaseCivilDate(fixture.agendaDay) },
+  })
+  const aligned = await page.evaluate(async () => (await (await fetch('/api/agenda', { credentials: 'same-origin' })).json()))
+  expect(aligned.data).toBe(agenda.body.data)
+  expect(aligned.agendamentos.map((item: { id: string }) => item.id)).toContain(fixture.appointmentId)
+  await page.reload()
 }
 
 function databaseCivilDate(value: string) {
@@ -77,7 +107,7 @@ async function createFixture(label: string): Promise<Fixture> {
   const fixture = {
     salonId: salon.id, managerEmail, professionalEmail, professionalId: professional.id,
     appointmentId: appointment.id, clientName: client.nome, serviceName: service.nome,
-    serviceId: service.id, tag,
+    serviceId: service.id, tag, agendaDay: civilDate(),
   }
   return fixture
 }
@@ -146,7 +176,7 @@ async function performInterruptedClose(page: Page, fixture: Fixture, label: 'Fec
 
   // Move the committed appointment out of today's agenda; recovery must come from its scoped receipt context.
   await prisma.agendamento.update({
-    where: { id: fixture.appointmentId }, data: { dataHora: databaseCivilDate(civilDate(-1)) },
+    where: { id: fixture.appointmentId }, data: { dataHora: databaseCivilDate(shiftDay(fixture.agendaDay, -1)) },
   })
   return attempts
 }
@@ -208,6 +238,7 @@ test('gestor retoma fechamento incerto com mesma chave e recibo, mesmo fora da a
   try {
     const fixture = await createFixture('gestor')
     await login(page, fixture.managerEmail, '/')
+    await alignAppointmentToAgendaDay(page, fixture)
     await page.setViewportSize({ width: 360, height: 800 })
     await checkNoHorizontalOverflow(page)
     await page.setViewportSize({ width: 320, height: 740 })
