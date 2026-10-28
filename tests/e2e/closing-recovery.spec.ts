@@ -337,3 +337,51 @@ test('profissional retoma fechamento com mesma chave e profissional inativo não
     await context.close()
   }
 })
+
+
+test('gestora fecha com fornecedor e assistente e reconcilia 230/60/40/115/15 em centavos', async ({ browser }) => {
+  const { context, page } = await newBrowserPage(browser)
+  try {
+    const fixture = await createFixture('matriz')
+    const supplier = await prisma.profissional.create({ data: { salonId: fixture.salonId, nome: `Fornecedora ${fixture.tag}` } })
+    const assistant = await prisma.profissional.create({ data: { salonId: fixture.salonId, nome: `Assistente ${fixture.tag}` } })
+    const inactive = await prisma.profissional.create({ data: { salonId: fixture.salonId, nome: `Inativa ${fixture.tag}`, ativo: false } })
+    const foreign = await createFixture('matriz-foreign')
+    await login(page, fixture.managerEmail, '/')
+    await alignAppointmentToAgendaDay(page, fixture)
+    const dialog = await openCloseDialog(page, 'Fechar', fixture.tag)
+    const supplierField = dialog.getByLabel('Fornecedor principal')
+    await expect(supplierField).toBeVisible()
+    await expect(supplierField.locator(`option[value="${inactive.id}"]`)).toHaveCount(0)
+    await expect(supplierField.locator(`option[value="${foreign.professionalId}"]`)).toHaveCount(0)
+    await supplierField.selectOption(supplier.id)
+    await dialog.getByLabel('Assistente', { exact: true }).selectOption(assistant.id)
+    await dialog.getByLabel('Taxa de assistência (R$)').fill('15')
+    await dialog.getByRole('button', { name: 'Calcular prévia' }).click()
+    await expect(dialog.locator('dl[aria-label="Resumo da prévia"]')).toContainText('R$ 230,00')
+    await checkNoHorizontalOverflow(page)
+    const closingResponse = page.waitForResponse(response => response.url().endsWith('/api/atendimentos/fechar') && response.request().method() === 'POST')
+    await dialog.getByRole('button', { name: 'Confirmar fechamento' }).click()
+    const response = await closingResponse
+    expect(response.status()).toBe(200)
+    expect(response.request().postDataJSON()).toMatchObject({ fornecedorPrincipalId: supplier.id, assistenteId: assistant.id, taxaAssistente: 15, valorGorjeta: 30, expectedPreviewVersion: expect.any(String) })
+    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 230,00')
+    const payment = await prisma.pagamento.findMany({ where: { agendamentoId: fixture.appointmentId } })
+    expect(payment).toHaveLength(1)
+    expect(payment[0]).toMatchObject({ valorTotal: 23000, valorServicos: 20000, valorGorjeta: 3000 })
+    const balances = await prisma.saldoProfissional.findMany({ where: { salonId: fixture.salonId } })
+    const balance = (id: string) => balances.find(row => row.profissionalId === id)?.saldoAPagar
+    expect(balance(supplier.id)).toBe(4000)
+    expect(balance(assistant.id)).toBe(1500)
+    expect(balance(fixture.professionalId)).toBe(11500)
+    const commissions = await prisma.comissao.findMany({ where: { agendamentoId: fixture.appointmentId }, include: { beneficiarios: true } })
+    expect(commissions).toHaveLength(1)
+    const salonAmount = commissions[0].beneficiarios.filter(row => row.profissionalId === null).reduce((sum, row) => sum + row.valor, 0)
+    expect(salonAmount).toBe(6000)
+    expect(salonAmount + balance(supplier.id)! + balance(assistant.id)! + balance(fixture.professionalId)!).toBe(payment[0].valorTotal)
+    expect(await prisma.domainEventOutbox.count({ where: { salonId: fixture.salonId, aggregateId: fixture.appointmentId, eventType: 'atendimento.concluido' } })).toBe(1)
+    expect(await prisma.idempotentOperation.count({ where: { salonId: fixture.salonId, operationScope: `fechar:${fixture.appointmentId}` } })).toBe(1)
+  } finally {
+    await context.close()
+  }
+})

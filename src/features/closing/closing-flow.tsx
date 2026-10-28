@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { HttpError } from '@/features/shared/http/http-error'
-import { getClosingPreview, getClosingRules, submitClosing } from './closing-client'
+import { getClosingPreview, getClosingProfessionals, getClosingRules, submitClosing } from './closing-client'
 import {
   moneyField,
   type ClosingActor,
@@ -28,6 +28,7 @@ export type ClosingFlowProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirmed: (receipt: ClosingReceipt) => void | Promise<void>
+  loadAssignmentOptions?: boolean
   assignmentOptions?: {
     fornecedores: { id: string; nome: string }[]
     assistentes: { id: string; nome: string }[]
@@ -53,7 +54,13 @@ function visibleError(error: Error | null) {
 }
 
 export function ClosingFlow(props: ClosingFlowProps) {
-  const { appointment, actor, scope, open, onOpenChange, onConfirmed, assignmentOptions } = props
+  const { appointment, actor, scope, open, onOpenChange, onConfirmed } = props
+  const [loadedProfessionals, setLoadedProfessionals] = useState<{ id: string; nome: string }[] | null>(null)
+  const [assignmentError, setAssignmentError] = useState<string | null>(null)
+  const loadAssignments = props.loadAssignmentOptions === true && actor.role === 'gestor' && !props.assignmentOptions
+  const assignmentOptions = props.assignmentOptions ?? (loadAssignments && loadedProfessionals ? {
+    fornecedores: loadedProfessionals, assistentes: loadedProfessionals, allowTaxa: true,
+  } : undefined)
   const [payment, setPayment] = useState('pix')
   const [charged, setCharged] = useState('')
   const [tip, setTip] = useState('')
@@ -123,6 +130,17 @@ export function ClosingFlow(props: ClosingFlowProps) {
   const isUncertain = command.status === 'uncertain'
   const needsRecovery = isUncertain || command.status === 'prepared'
   const isConfirmed = command.status === 'confirmed' && command.receipt !== null
+  const assignmentsUnavailable = loadAssignments && loadedProfessionals === null && !needsRecovery && !isConfirmed
+  useEffect(() => {
+    if (!open || !scope || !loadAssignments || loadedProfessionals !== null || assignmentError || needsRecovery || isConfirmed) return
+    const abort = new AbortController()
+    void getClosingProfessionals(abort.signal).then(professionals => {
+      if (!abort.signal.aborted) setLoadedProfessionals(professionals)
+    }).catch(() => {
+      if (!abort.signal.aborted) setAssignmentError('Não foi possível carregar fornecedor e assistente. Tente novamente antes de fechar.')
+    })
+    return () => abort.abort()
+  }, [open, scope, loadAssignments, loadedProfessionals, assignmentError, needsRecovery, isConfirmed])
   const locked = isBusy || needsRecovery || isConfirmed
   const pendingInput = command.intent && ['prepared', 'sending', 'uncertain'].includes(command.intent.state)
     ? command.intent.payload as unknown as Partial<ClosingInput>
@@ -186,6 +204,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
 
   const execute = () => {
     setFieldError(null)
+    if (assignmentsUnavailable) return
     if (!scope) {
       setFieldError('Carregue sua sessão para fechar este atendimento.')
       return
@@ -239,6 +258,11 @@ export function ClosingFlow(props: ClosingFlowProps) {
           <MoneyField label="Valor cobrado (R$)" value={shownCharged} onChange={val => { invalidatePreview(); setCharged(val) }} disabled={locked} />
           <MoneyField label="Gorjeta (R$)" value={shownTip} onChange={val => { invalidatePreview(); setTip(val) }} disabled={locked} />
 
+          {assignmentsUnavailable && (assignmentError ? <div role="alert" className="space-y-2 text-sm text-destructive">
+            <p>{assignmentError}</p>
+            <Button type="button" variant="outline" onClick={() => setAssignmentError(null)}>Recarregar profissionais</Button>
+          </div> : <p role="status" className="text-sm text-muted-foreground">Carregando fornecedor e assistente…</p>)}
+
           {optionalAssignmentsAllowed && <>
             {assignmentOptions!.fornecedores.length > 0 && <SelectField label="Fornecedor principal" value={shownSupplierId} options={assignmentOptions!.fornecedores} onChange={val => { invalidatePreview(); setSupplierId(val) }} disabled={locked} />}
             {assignmentOptions!.assistentes.length > 0 && <SelectField label="Assistente" value={shownAssistantId} options={assignmentOptions!.assistentes} onChange={val => { invalidatePreview(); setAssistantId(val) }} disabled={locked} />}
@@ -253,7 +277,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={!command.hydrated || !scope || isBusy || previewLoading}
+                  disabled={!command.hydrated || !scope || isBusy || previewLoading || assignmentsUnavailable}
                   onClick={() => void requestPreview()}
                 >
                   {previewLoading ? (
@@ -288,7 +312,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
             <Button type="button" variant="outline" onClick={() => void command.retry()}>Tentar novamente</Button>
           </div>}
 
-          {!isConfirmed && <Button type="button" className="w-full" onClick={execute} disabled={!command.hydrated || !scope || isBusy || needsRecovery}>
+          {!isConfirmed && <Button type="button" className="w-full" onClick={execute} disabled={!command.hydrated || !scope || isBusy || needsRecovery || assignmentsUnavailable}>
             {isBusy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Fechando…</> : 'Confirmar fechamento'}
           </Button>}
           {actor.profissionalId && <span className="sr-only">Profissional autenticado</span>}

@@ -505,6 +505,7 @@ export default function Dashboard() {
       {closingAppointment && session.user && session.scope && <ClosingFlow
         key={`${session.scope.salonId}:${session.scope.userId}:${closingAppointment.id}`}
         appointment={closingAppointment} actor={{ role: session.user.role, profissionalId: session.user.profissionalId }}
+        loadAssignmentOptions={session.user.role === 'gestor'}
         scope={session.scope} open={modalAberto} onOpenChange={setModalAberto}
         onConfirmed={async () => { setRecoveryRevision(value => value + 1); await fetchData() }}
       />}
