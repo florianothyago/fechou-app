@@ -45,6 +45,16 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#028` — `2026-10-28` — Marco 7 validado, correção de evidência e retomada coordenada
+
+- Branch `codex/mvp-stream-batch7-20261027`, base `60c537e`; DEP-B `357291a` e CI-A `6e82a7f`. Sete pacotes novos verificados, fila 39/61. Integração/publicação autorizadas; conferir SHA/Actions no Git, sem alegar deploy.
+- Gates desta retomada: 582 Vitest/0 SKIP/74 arquivos com PG local conferido, arquitetura21, reporter3, tipos/build PASS, lint sem erros com um aviso, 7 browser PASS. Audit produção zero; npm10 instalação real full/omit=dev, CLI Prisma preservada e smoke Node22. Não repetir todos os testes sem mudança/falha pertinente.
+- E2E inicial 6/7: fixture SP divergia da data UTC padrão da agenda. Primeira correção do executor assumiu que data era ISO, mas é texto localizado; revisão corrigiu usando o contrato UTC atual e conferindo ID no endpoint real. Execução final 7/7. Regra de produto D-01 permanece aberta.
+- Não aceitar UI-05.FINAL como concluída: DOM mockado não prova matriz browser. Roots já compartilham ClosingFlow, mas não fornecem assignmentOptions; próximo executor integra fornecedor/assistente/taxa permitidos e QA prova R$230/60/40/115/15 no navegador+SQL. Seguir spec e autorização, sem inventar fuso/caixa/canal de senha.
+- Processo: DISPATCH modo econômico; agentes menores com contexto delimitado. Thyago corrigiu posição: abrir terminal ao lado nesta mesma tela/aba. Terminal lateral criado `term_984b2360-5000-48ee-9fa0-b97260f6ed24`, título Fechou — execução, cwd app. Descobrir handles de novo após restart. Modelo exato dos workers Antigravity não foi exposto pelo recibo; não afirmar modelo menor sem verificar.
+- AGENTS.md/CLAUDE.md pessoais preservados fora dos commits. Nenhum banco remoto, deploy ou envio externo.
+
+
 ### Handoff `#027` — `2026-10-27` — Marco 7 parcial (checkpoint, não integrado)
 
 - Branch `codex/mvp-stream-batch7-20261027` sobre `main` `60c537e`. Commits: `DEP-A` `281a07d`, `ENV-A` `8a7efe1`, `BKP-A` `fc52d16`, `COM-A` `d7ee51a`, `UI-05.D` `38873ef`, `QA-A` `3b381aa`. Não mesclado nem publicado.
