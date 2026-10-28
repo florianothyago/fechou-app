@@ -10,7 +10,18 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — marco 6 concluído localmente e integrado, 2026-10-27
+## 0. Cursor atual — marco 7 EM ANDAMENTO (não integrado), 2026-10-27
+
+**Branch:** `codex/mvp-stream-batch7-20261027` (base `main` `60c537e`, marco 6 já publicado). **Nada do marco 7 está na `main`.** Os commits abaixo são locais.
+
+- **Commitados (6):** `DEP-A` `281a07d` (DEPENDENCY-TRIAGE.md), `ENV-A` `8a7efe1` (PILOT-ENVIRONMENT.md), `BKP-A` `fc52d16` (script de restore + RESTORE-EVIDENCE.md; ensaio local PASS, 497 ms), `COM-A` `d7ee51a` (COMMERCIAL-BRIEF.md, sem preços inventados), `UI-05.D` `38873ef` (matriz de fechamento, 9 testes focais PASS), `QA-A` `3b381aa` (matriz IMP/E2E em EVIDENCE.md).
+- **DEP-B EM ANDAMENTO, NÃO COMMITADO:** `package.json` e `package-lock.json` modificados. Mudanças: `@mdxeditor/editor` removido (0 imports); `next` e `eslint-config-next` para `^16.4.3`; `zod` para `^4.6.7`; `sharp` para `^0.35.5`; `prisma` movido para `devDependencies`; overrides de `js-yaml`, `nanoid`, `source-map-js`, `baseline-browser-mapping` e `deepmerge-ts ^8.0.2`. `npm audit --omit=dev` passou de 11 achados para **0**; `prisma generate` OK.
+- **Falta validar DEP-B antes de commitar:** `npx tsc --noEmit`, `npm run lint`, suíte Vitest completa com env PG local, `npm run build`, E2E Playwright e `npm@10.9.9 ci --dry-run --ignore-scripts` em diretório limpo (CI usa Node 22/npm 10). Risco: `prisma` em devDependencies pode quebrar `db:migrate:deploy` em deploy que faça `npm ci --omit=dev`. Conferir. Se algo falhar, reverter com `git checkout package.json package-lock.json`.
+- **Arquivos não relacionados:** `AGENTS.md` (modificado) e `CLAUDE.md` (não rastreado) ficam fora de qualquer commit.
+- **Fila:** `WORK-QUEUE.json`, `STATUS.md` e `HANDOFF.md` ainda **não** refletem o marco 7 (32/61 oficiais). Candidatos a `verified_local`: `DEP-A`, `ENV-A`, `BKP-A`, `QA-A`, `COM-A` (COM-A é material para Thyago revisar). `UI-05.FINAL` fica parcial até conferir E2E. `DEP-B` só após validação.
+- **Próxima ação:** validar e commitar DEP-B; depois `CI-A`. Ao fechar o marco, atualizar os 5 arquivos de status, rodar o gate completo, `--no-ff` na `main` e push.
+
+## 0. Cursor anterior — marco 6 concluído localmente e integrado, 2026-10-27
 
 **Branch:** `codex/mvp-stream-batch6-20261027`, base publicada `876922c` (marco 5), integrada à `main` e publicada em `origin/main`. **Próxima ação concreta:** despachar o lote 7 (`DEP-A`, `ENV-A`, `BKP-A`, `QA-A`, `COM-A` e frentes de integração por jornada `API-I`, `UI-01..07.FINAL`, `UI-I` que não dependem de `D-01..D-04`) em branch própria a partir da `main` atualizada.
 

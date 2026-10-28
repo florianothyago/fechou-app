@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#027` — `2026-10-27` — Marco 7 parcial (checkpoint, não integrado)
+
+- Branch `codex/mvp-stream-batch7-20261027` sobre `main` `60c537e`. Commits: `DEP-A` `281a07d`, `ENV-A` `8a7efe1`, `BKP-A` `fc52d16`, `COM-A` `d7ee51a`, `UI-05.D` `38873ef`, `QA-A` `3b381aa`. Não mesclado nem publicado.
+- Validação feita: focais de cada fatia, `tsc` no UI-05.D, ensaio de restore real (PG local, origem preservada). **Gate completo do marco 7 não rodado.**
+- Trabalho pendente no working tree: `DEP-B` (`package.json`/`package-lock.json`), audit de prod 11 → 0. Sem tsc/lint/testes/build/E2E após a troca de versões (Next 16.4.3, zod 4.6.7, sharp 0.35.5, prisma em devDependencies). Detalhes e riscos em STATE.md.
+- Decisões abertas inalteradas: D-01..D-04, PILOT-SALON, PRICE-TERMS. COM-A não define preço nem salão.
+- Próximo passo: validar DEP-B (ou reverter), commitar, seguir com CI-A, atualizar os 5 arquivos de status, gate completo, merge e push.
+
 ### Handoff `#026` — `2026-10-27` — Marco 6 concluído (`ARC-01`, `ARC-02`, `ARC-04`, `ARC-05`, `UI-01.A`, `UI-02.A`, `UI-04.A`, `UI-07.A`, `OPS-A`)
 
 - Branch `codex/mvp-stream-batch6-20261027`, base `876922c` (merge do marco 5). Nove pacotes commitados em modo econômico (cerimônia por marco): `ARC-01` (`df2d186`), `ARC-02` (`7534f02`), `ARC-04` (`af48360`), `ARC-05` (`99855b1` + `1473c9f`), `UI-01.A` (`18ba241`), `UI-02.A` (`4d67cb9`), `UI-04.A` (`ba55ee4`), `UI-07.A` (`2f2f6c1`) e `OPS-A` (`9867677`).
