@@ -10,7 +10,17 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — marco 7 validado localmente, integração/publicação em curso — 2026-10-28
+## 0. Cursor atual — marco 8, fatia do fechamento validada; publicação em curso — 2026-10-28
+
+Marco 7 publicado na main `1732f78`, PR #4 com cinco jobs remotos success no head `472506b`. Trabalho novo na branch `codex/mvp-stream-batch8-20261028`, implementação `b3968eb`; conferir Git para merge/publicação e CI do novo SHA.
+
+- **Entregue:** gestora usa GET /api/profissionais já existente (atores ativos no próprio salão) para selecionar fornecedor/assistente/taxa no ClosingFlow compartilhado. Falha de leitura impede novo fechamento e oferece retry; recuperação de comando persistido continua disponível. Profissional não passa a consultar o endpoint administrativo.
+- **Prova real:** 8/8 Playwright PASS, com nova matriz R$200 + gorjeta30: recebimento230, salão60, fornecedora40, executora115, assistente15, somas em SQL bruto/centavos, um pagamento/recibo/evento e ausência de inativa/estrangeira nas opções. 584 Vitest PASS/0 SKIP/74 arquivos no PG local verificado, arquitetura21/tipos/build PASS e lint sem erros (um aviso existente).
+- **Fila:** permanece 39/61. UI-05.FINAL continua parcial: faltam browser de desconto/zero/adicionais herda-próprio-fixo/sublocada/409/concorrência e demais aceites; a matriz base já está comprovada, não repetir esse trabalho. Próxima microfatia: 409 PREVIEW_SUPERADA e desconto/zero no navegador, dentro do mesmo pacote.
+- **Agentes/processo:** terminal lateral na mesma aba, conforme pedido de Thyago. Gemini4 Argon Medium confirmado pela tela atingiu cota (erro Individual quota reached); tentativa de leitura abandonada na coordenação, terminal preservado, código executado diretamente pelo coordenador. Não iniciar novos workers Argon enquanto a cota impedir. Configuração Orca do projeto app foi cadastro da pasta existente, não cópia do código.
+- **Preservação:** AGENTS.md e CLAUDE.md pessoais fora dos commits. Sem banco remoto, deploy ou envio externo. D-01..04 e decisões do piloto continuam abertas.
+
+## 0. Cursor anterior — marco 7 validado localmente, integração/publicação em curso — 2026-10-28
 
 Branch `codex/mvp-stream-batch7-20261027`, base `main` `60c537e` (CI remoto dessa base success). Marco 7: DEP-A `281a07d`, ENV-A `8a7efe1`, BKP-A `fc52d16`, COM-A `d7ee51a`, UI-05.D DOM `38873ef`, QA-A `3b381aa`, DEP-B `357291a`, CI-A `6e82a7f`. Consultar Git para merge e SHA publicado; não inferir CI remoto do PASS local.
 

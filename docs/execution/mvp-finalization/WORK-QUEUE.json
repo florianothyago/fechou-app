@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "date": "2026-10-27",
   "baseline": "ee09ad4",
-  "handoffRef": "codex/mvp-stream-batch7-20261027",
+  "handoffRef": "codex/mvp-stream-batch8-20261028",
   "environmentApproved": false,
   "maxParallelImplementers": 3,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
@@ -752,7 +752,7 @@
       "ownerGroup": "ui-05",
       "status": "todo",
       "integrationPolicy": "Integrar por jornada: recuperação atual após UI-05.A/UI-00.C/FIN-C; prévia depois FIN-B e sua tradução HTTP. API-I é auditoria final global, não bloqueio das integrações parciais.",
-      "progress": "A/B/C integradas; UI-05.D tem testes DOM mockados adicionais (38873ef), não conclui matriz browser. Pendência concreta: assignmentOptions ainda não fornecida pelos roots para fornecedor/assistente; seguir integração UI-I.5 e browser+SQL da matriz, desconto/zero/sublocada/409/concorrência."
+      "progress": "b3968eb: gestora carrega profissionais ativos via endpoint atual, fornecedor/assistente/taxa integrados, falha de leitura bloqueia novo fechamento com retry e não bloqueia recuperação. E2E-07 matriz base R$230/60/40/115/15 comprovada em browser+SQL; inativa/estrangeira ausentes das opções. Faltam browser desconto/zero/adicionais herda-proprio-fixo/sublocada/409/concorrência e demais aceites da spec; pacote continua parcial."
     },
     {
       "id": "UI-06.A",
@@ -863,7 +863,7 @@
       "executionClass": "integration",
       "ownerGroup": "ui-integration",
       "status": "todo",
-      "progress": "Sessão/logout/repasse publicados; gestora/profissional compartilham ClosingFlow e financeiro virou wrapper (7/7 Playwright E2E PASS). Demais jornadas ainda pendentes."
+      "progress": "Sessão/logout/repasse, fechamento compartilhado e wrapper financeiro integrados; b3968eb conecta assignmentOptions da gestora sem ampliar permissão profissional; 8 browser PASS. Integrações restantes seguem pendentes."
     },
     {
       "id": "DEP-A",
@@ -1275,32 +1275,31 @@
         "QA-A",
         "COM-A"
       ],
-      "branch": "codex/mvp-stream-batch7-20261027"
+      "branch": "codex/mvp-stream-batch7-20261027",
+      "merge": "1732f78",
+      "pullRequest": "https://github.com/florianothyago/fechou-app/pull/4"
     }
   ],
   "nextBatch": [
     "UI-05.FINAL"
   ],
   "currentBatch": {
-    "id": "batch-7",
-    "branch": "codex/mvp-stream-batch7-20261027",
-    "status": "verified_local",
-    "parallel": [
-      "DEP-A",
-      "ENV-A",
-      "QA-A",
-      "COM-A"
+    "id": "batch-8",
+    "branch": "codex/mvp-stream-batch8-20261028",
+    "status": "verified_local_partial_package",
+    "implementedSlices": [
+      "UI-I.5 opções da gestora",
+      "UI-05.D matriz base browser+SQL"
     ],
+    "parallel": [],
     "sequential": [
-      "BKP-A",
-      "DEP-B",
-      "CI-A"
+      "UI-05.FINAL"
     ],
     "validation": {
-      "vitestPassed": 582,
+      "vitestPassed": 584,
       "architecturePassed": 21,
-      "browserPassed": 7
+      "browserPassed": 8
     },
-    "limits": "39/61 pacotes verificados localmente; UI-05.FINAL parcial; CI remoto/publicação conferidos por SHA no Git."
+    "limits": "Pacote UI-05.FINAL ainda parcial; permanecem 39/61 pacotes verificados. Argon médio no terminal lateral atingiu quota; implementação/integração concluídas pelo coordenador."
   }
 }

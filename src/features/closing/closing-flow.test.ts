@@ -382,4 +382,43 @@ describe('ClosingFlow', () => {
       valorCobrado: 0,
     })
   })
+  it('loads manager assignment options from the active-salon endpoint and blocks closing on read failure until retry', async () => {
+    let reads = 0
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/api/profissionais') {
+        reads++
+        if (reads === 1) return Response.json({ error: 'offline' }, { status: 503 })
+        return Response.json([{ id: 'supplier', nome: 'Fornecedor ativo', aluguelMensal: 900 }])
+      }
+      return Response.json([{ id: 'rule', nome: 'Padrão' }])
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(React.createElement(ClosingFlow, {
+      appointment: { ...appointment, id: 'manager-options' }, actor: { role: 'gestor' },
+      scope: { salonId: 'salon-options', userId: 'manager-options' },
+      open: true, loadAssignmentOptions: true, onOpenChange: vi.fn(), onConfirmed: vi.fn(),
+    }))
+    expect(await screen.findByText('Não foi possível carregar fornecedor e assistente. Tente novamente antes de fechar.')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Confirmar fechamento' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(fetchMock.mock.calls.every(call => call[0] !== '/api/atendimentos/fechar')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Recarregar profissionais' }))
+    await screen.findByLabelText('Fornecedor principal')
+    expect((screen.getByLabelText('Assistente') as HTMLSelectElement).options[1].value).toBe('supplier')
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Confirmar fechamento' }) as HTMLButtonElement).disabled).toBe(false))
+  })
+
+  it('never loads the manager-only professionals endpoint for a professional actor', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    render(React.createElement(ClosingFlow, {
+      appointment: { ...appointment, id: 'professional-options' },
+      actor: { role: 'profissional', profissionalId: 'professional-1' },
+      scope: { salonId: 'salon-options', userId: 'professional-options' },
+      open: true, loadAssignmentOptions: true, onOpenChange: vi.fn(), onConfirmed: vi.fn(),
+    }))
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Confirmar fechamento' }) as HTMLButtonElement).disabled).toBe(false))
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByLabelText('Fornecedor principal')).toBeNull()
+  })
+
 })
