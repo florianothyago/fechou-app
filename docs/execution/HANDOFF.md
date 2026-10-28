@@ -45,6 +45,16 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#029` — `2026-10-28` — Marco 7 publicado e matriz financeira real do fechamento
+
+- Marco7: main `1732f78`, PR#4 head472506b, cinco jobs remotos PASS. Marco8 branch `codex/mvp-stream-batch8-20261028`, implementação `b3968eb`, integração/publicação autorizadas em curso; conferir Git/Actions do SHA final.
+- Conectados fornecedor/assistente/taxa da gestora via lista ativa e escopada já existente. Read failure bloqueia novos comandos até retry; profissional não chama endpoint administrativo; recuperação persistida não depende da leitura da lista.
+- Gates: 584 Vitest/0 SKIP/74 arquivos com PG local conferido, arquitetura21, tipos/build, 8 Playwright PASS; lint zero erros e um aviso de navegação existente. Nova matriz SQL bruto comprova230/60/40/115/15 e unicidade pagamento/recibo/evento. Testes DOM11 cobrem falha/retry da lista e proibição de GET administrativo pelo ator profissional.
+- UI-05.FINAL permanece parcial e fila39/61: faltam browser desconto/zero, adicionais herda/próprio/fixo, sublocada, 409 PREVIEW_SUPERADA e concorrência/aceites. Próximo executor recebe apenas a microfatia browser409/desconto/zero; não refazer matriz base nem extrações ARC concluídas.
+- Thyago pediu terminal lado a lado nesta mesma aba. Terminal lateral term_984b2360-5000-48ee-9fa0-b97260f6ed24 está em app, agente Gemini4 Argon Medium confirmado, mas quota Individual quota reached. Tentativa ctx_822537bab939 abandonada na coordenação com terminal preservado; implementação feita pelo coordenador. Não lançar outro Argon como se fosse resolver quota. Redescobrir handles após reinício.
+- AGENTS.md/CLAUDE.md pessoais preservados fora dos commits; nenhum deploy, banco remoto ou envio externo.
+
+
 ### Handoff `#028` — `2026-10-28` — Marco 7 validado, correção de evidência e retomada coordenada
 
 - Branch `codex/mvp-stream-batch7-20261027`, base `60c537e`; DEP-B `357291a` e CI-A `6e82a7f`. Sete pacotes novos verificados, fila 39/61. Integração/publicação autorizadas; conferir SHA/Actions no Git, sem alegar deploy.
