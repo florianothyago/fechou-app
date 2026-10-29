@@ -1,4 +1,5 @@
 import { identidade } from '@/modules/identidade'
+import { dinheiroRotinaHoje } from '@/modules/financeiro'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import type { AgendaQuery, PublicBookingSummary } from './application/ports/IAgendaReadRepository'
@@ -57,7 +58,7 @@ export const publicBookingSummary = (actor: AgendaActor, bookingId: string): Pro
 export async function resolvePublicSalon(slug:string) { const salon=await reads.salonBySlug(slug); if(!salon) throw new NotFoundError('Salao nao encontrado'); return salon.id }
 
 import { RegistrarBalcaoUseCase } from './application/use-cases/RegistrarBalcaoUseCase'
-import { montarHoje, montarSemana } from './application/queries/balcao'
+import { montarHoje, montarSemana, adicionarDinheiroHoje } from './application/queries/balcao'
 import { carregarBalcao } from './infrastructure/PrismaBalcaoRepository'
 import { ForbiddenError } from '@/shared/errors/domain-errors'
 const balcao = new RegistrarBalcaoUseCase(new PrismaAgendaCommandsFactoryImpl())
@@ -65,7 +66,7 @@ export const registrarBalcao = (ctx:TenantRequestContext, id:string, action:'che
 export async function rotinaHoje(ctx:TenantRequestContext, data:string|null) {
  await identidade.authorizeActiveSession(ctx)
  const now = new Date(), { dados, inicio } = await carregarBalcao(ctx,data,2,now)
- return montarHoje(dados,inicio,now)
+ return adicionarDinheiroHoje(montarHoje(dados,inicio,now),ctx.role,() => dinheiroRotinaHoje(ctx,inicio,dados.salon.timeZone))
 }
 export async function ocupacaoSemana(ctx:TenantRequestContext, inicio:string|null) {
  await identidade.authorizeActiveSession(ctx)

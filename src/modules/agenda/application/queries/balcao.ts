@@ -4,8 +4,8 @@ import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 type Pessoa = { id: string; nome: string }
-type Atendimento = { id: string; profissionalId: string; clienteId: string; servicoId: string; dataHora: Date; status: string; chegadaEm: Date | null; iniciadoEm: Date | null; duracaoMinutos: number | null; cliente: Pessoa; profissional: Pessoa; servico: Pessoa & { duracaoMinutos: number }; adicionais: { adicional: { duracaoMinutos: number } }[] }
-export type BalcaoDados = { salon: { id: string; timeZone: string | null; horaAbertura: number; horaFechamento: number }; profissionais: Pessoa[]; horarios: { diaSemana: number; abreMin: number | null; fechaMin: number | null }[]; feriados: { data: string; fechado: boolean; abreMin: number | null; fechaMin: number | null }[]; agendamentos: Atendimento[]; faltas: Record<string, number> }
+type Atendimento = { id: string; profissionalId: string; clienteId: string; servicoId: string; dataHora: Date; status: string; chegadaEm: Date | null; iniciadoEm: Date | null; duracaoMinutos: number | null; cliente: Pessoa & { telefone?: string }; profissional: Pessoa; servico: Pessoa & { duracaoMinutos: number }; adicionais: { adicional: { duracaoMinutos: number } }[] }
+export type BalcaoDados = { salon: { id: string; timeZone: string | null; horaAbertura: number; horaFechamento: number }; profissionais: Pessoa[]; horarios: { diaSemana: number; abreMin: number | null; fechaMin: number | null }[]; feriados: { data: string; fechado: boolean; abreMin: number | null; fechaMin: number | null }[]; agendamentos: Atendimento[]; faltas: Record<string, number>; primeiraVisita?: Record<string, boolean>; cuidadosAtivos?: Record<string, boolean> }
 const diaMs = 86400000
 export function validarData(value: string): string { try { return toCivilDate(value) } catch { throw new ValidationError('Data invalida; use YYYY-MM-DD') } }
 export function maisDias(data: string, n: number): string { const date = new Date(`${validarData(data)}T00:00:00Z`); return new Date(date.getTime() + n * diaMs).toISOString().slice(0, 10) }
@@ -28,14 +28,14 @@ function ocupados(rows: Atendimento[], profissionalId: string, data: string, ini
  for (const [a,b] of intervals) { const last = merged.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else merged.push([a,b]) }
  return merged
 }
-const ident = (a: Atendimento) => ({ agendamentoId: a.id, cliente: a.cliente, profissional: a.profissional, servico: { id: a.servico.id, nome: a.servico.nome } })
+const ident = (a: Atendimento, d: BalcaoDados) => ({ agendamentoId: a.id, cliente: { ...a.cliente, faltasRecentes: d.faltas[a.clienteId] ?? 0, primeiraVisita: d.primeiraVisita?.[a.id] ?? d.primeiraVisita?.[a.clienteId] ?? true, temCuidado: d.cuidadosAtivos?.[a.clienteId] ?? false }, profissional: a.profissional, servico: { id: a.servico.id, nome: a.servico.nome } })
 export function montarHoje(d: BalcaoDados, data: string, now: Date) {
  validarData(data)
  const agora = civilAgora(now, d.salon.timeZone), hoje = d.agendamentos.filter(a => emDia(a, data)), amanhaData = maisDias(data, 1)
  const amanhaRows = d.agendamentos.filter(a => emDia(a, amanhaData) && OCCUPIED_APPOINTMENT_STATUSES.includes(a.status)).sort((a,b) => a.dataHora.getTime()-b.dataHora.getTime())
- const naEspera = hoje.filter(a => a.status === 'agendado' && a.chegadaEm).sort((a,b) => a.chegadaEm!.getTime()-b.chegadaEm!.getTime()).map(a => ({ ...ident(a), horario: civil(a.dataHora), chegadaEm: a.chegadaEm!.toISOString(), esperaMin: Math.max(0, Math.floor((now.getTime()-a.chegadaEm!.getTime())/60000)) }))
- const emAtendimento = hoje.filter(a => ['em_atendimento','em_andamento'].includes(a.status) && a.iniciadoEm).map(a => ({ ...ident(a), iniciadoEm: a.iniciadoEm!.toISOString(), previstoFim: civil(new Date(a.dataHora.getTime()+duracaoTotalAgendamento(a)*60000)) }))
- const proximas = hoje.filter(a => a.status === 'agendado' && !a.chegadaEm && civil(a.dataHora) >= agora).sort((a,b) => a.dataHora.getTime()-b.dataHora.getTime()).slice(0,8).map(a => ({ ...ident(a), cliente: { ...a.cliente, faltasRecentes: d.faltas[a.clienteId] ?? 0 }, horario: civil(a.dataHora), duracaoMin: duracaoTotalAgendamento(a), status: a.status }))
+ const naEspera = hoje.filter(a => a.status === 'agendado' && a.chegadaEm).sort((a,b) => a.chegadaEm!.getTime()-b.chegadaEm!.getTime()).map(a => ({ ...ident(a,d), horario: civil(a.dataHora), chegadaEm: a.chegadaEm!.toISOString(), esperaMin: Math.max(0, Math.floor((now.getTime()-a.chegadaEm!.getTime())/60000)) }))
+ const emAtendimento = hoje.filter(a => ['em_atendimento','em_andamento'].includes(a.status) && a.iniciadoEm).map(a => ({ ...ident(a,d), iniciadoEm: a.iniciadoEm!.toISOString(), previstoFim: civil(new Date(a.dataHora.getTime()+duracaoTotalAgendamento(a)*60000)) }))
+ const proximas = hoje.filter(a => a.status === 'agendado' && !a.chegadaEm && civil(a.dataHora) >= agora).sort((a,b) => a.dataHora.getTime()-b.dataHora.getTime()).slice(0,8).map(a => ({ ...ident(a,d), confirmacao: null, horario: civil(a.dataHora), duracaoMin: duracaoTotalAgendamento(a), status: a.status }))
  const lacunas: { profissional: Pessoa; inicio: string; fim: string; minutos: number }[] = []
  const horas = expediente(d, data)
  if (horas && data >= agora.slice(0,10)) for (const p of d.profissionais) {
@@ -43,7 +43,16 @@ export function montarHoje(d: BalcaoDados, data: string, now: Date) {
   for (const [a,b] of ocupados(hoje,p.id,data,from,horas[1])) { if (a-cursor >= 30) lacunas.push({ profissional:p, inicio:civilMin(data,cursor), fim:civilMin(data,a), minutos:a-cursor }); cursor = Math.max(cursor,b) }
   if (horas[1]-cursor >= 30) lacunas.push({ profissional:p, inicio:civilMin(data,cursor), fim:civilMin(data,horas[1]), minutos:horas[1]-cursor })
  }
- return { data, timeZone:d.salon.timeZone, agora:now.toISOString(), resumo:{ total:hoje.length, concluidos:hoje.filter(a=>a.status==='finalizado').length, cancelados:hoje.filter(a=>a.status==='cancelado').length, naoCompareceu:hoje.filter(a=>['nao_compareceu','no_show','nao-compareceu'].includes(a.status)).length }, naEspera, emAtendimento, proximas, lacunas, amanha: { total:amanhaRows.length, primeiro:amanhaRows[0] ? civil(amanhaRows[0].dataHora) : null, porProfissional:d.profissionais.map(profissional=>({ profissional, total:amanhaRows.filter(a=>a.profissionalId===profissional.id).length })) } }
+ const minutos = horas ? horas[1] - horas[0] : 0
+ const ocupado = horas ? d.profissionais.reduce((sum,p) => sum + ocupados(hoje,p.id,data,horas[0],horas[1]).reduce((n,[a,b]) => n+b-a,0),0) : 0
+ const ocupacaoPct = minutos > 0 && d.profissionais.length ? Math.min(100,Math.round(ocupado/(minutos*d.profissionais.length)*100)) : 0
+ const equipe = d.profissionais.map(profissional => {
+  const atendimentos = hoje.filter(a => a.profissionalId === profissional.id && OCCUPIED_APPOINTMENT_STATUSES.includes(a.status))
+  const proximo = atendimentos.filter(a => a.status === 'agendado' && civil(a.dataHora) >= agora).sort((a,b) => a.dataHora.getTime()-b.dataHora.getTime())[0]
+  const status = !horas ? 'folga' as const : atendimentos.some(a => ['em_atendimento','em_andamento'].includes(a.status)) ? 'atendendo' as const : 'livre' as const
+  return { profissional, status, proximoHorario: proximo ? civil(proximo.dataHora) : null, atendimentosHoje: atendimentos.length }
+ })
+ return { data, timeZone:d.salon.timeZone, agora:now.toISOString(), ocupacaoPct, equipe, resumo:{ total:hoje.length, concluidos:hoje.filter(a=>a.status==='finalizado').length, cancelados:hoje.filter(a=>a.status==='cancelado').length, naoCompareceu:hoje.filter(a=>['nao_compareceu','no_show','nao-compareceu'].includes(a.status)).length }, naEspera, emAtendimento, proximas, lacunas, amanha: { total:amanhaRows.length, primeiro:amanhaRows[0] ? civil(amanhaRows[0].dataHora) : null, porProfissional:d.profissionais.map(profissional=>({ profissional, total:amanhaRows.filter(a=>a.profissionalId===profissional.id).length })) } }
 }
 export function montarSemana(d: BalcaoDados, inicio: string) {
  validarData(inicio)
@@ -53,4 +62,8 @@ export function montarSemana(d: BalcaoDados, inicio: string) {
   return { data, fechado:!horas, atendimentos:rows.length, ocupacaoPct:minutos>0 && d.profissionais.length ? Math.min(100,Math.round(totalOcupado/(minutos*d.profissionais.length)*100)) : 0, porProfissional }
  })
  return { inicio, fim:maisDias(inicio,7), timeZone:d.salon.timeZone, dias }
+}
+
+export async function adicionarDinheiroHoje<T extends object>(resultado: T, papel: string, consultar: () => Promise<{ recebido: number; previsto: number }>): Promise<T & { dinheiro?: { recebido: number; previsto: number } }> {
+ return papel === 'gestor' ? { ...resultado, dinheiro: await consultar() } : resultado
 }
