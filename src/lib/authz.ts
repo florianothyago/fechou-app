@@ -8,7 +8,13 @@ type Rule = {
   access: Exclude<Access, 'deny'>
 }
 
+// Kit visual v3 (/dev/kit): só fora de produção; a página também responde 404 em produção.
+const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
+  ? []
+  : [{ methods: ['GET', 'HEAD'], path: /^\/dev\/kit$/, access: 'public' }]
+
 const RULES: readonly Rule[] = [
+  ...DEV_ONLY_RULES,
  {methods:['GET','HEAD'],path:/^\/[a-z0-9-]+\/reagendar\/[^/]+$/,access:'public'},
  {methods:['GET','POST'],path:/^\/api\/crm\/(?:mensagens|campanhas)$/,access:'gestor'},
  {methods:['POST'],path:/^\/api\/crm\/(?:reativacao\/disparar|lembretes\/processar|outbox\/processar)$/,access:'gestor'},

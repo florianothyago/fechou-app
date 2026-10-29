@@ -38,7 +38,7 @@ export default defineConfig({
           environmentOptions: {
             jsdom: { resources: 'usable' },
           },
-          include: ['tests/**/*.test.tsx'],
+          include: ['tests/**/*.test.tsx', 'src/**/*.test.tsx'],
         },
       },
     ],
