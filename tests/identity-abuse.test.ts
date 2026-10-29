@@ -106,6 +106,7 @@ describe('CID-C: Controles de conta, normalização de email e prevenção de ab
         nome: 'Maria',
         email: 'maria@salao.com',
         senha: 'hashed-password',
+        papel: 'gestor',
         profissionalId: null,
         profissional: null,
       }),

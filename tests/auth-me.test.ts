@@ -50,6 +50,7 @@ describe('GET /api/auth/me', () => {
   it('200 — gestor: papel=gestor, profissionalId=null, profissional=null', async () => {
     mockUsuarioFindUnique.mockResolvedValue({
       id: 'user-g',
+      papel: 'gestor',
       salonId: 'salon-1',
       nome: 'Maria',
       email: 'maria@salao.com',
@@ -76,6 +77,7 @@ describe('GET /api/auth/me', () => {
   it('200 — profissional: papel=profissional, profissionalId preenchido', async () => {
     mockUsuarioFindUnique.mockResolvedValue({
       id: 'user-p',
+      papel: 'profissional',
       salonId: 'salon-1',
       nome: 'Joana',
       email: 'joana@salao.com',
@@ -105,5 +107,6 @@ describe('GET /api/auth/me', () => {
     expect(data.profissionalId).toBe('prof-1')
     expect(data.profissional).not.toBeNull()
     expect(data.profissional.tipoVinculo).toBe('comissionada')
+    expect(data.profissional).not.toHaveProperty('aluguelMensal')
   })
 })

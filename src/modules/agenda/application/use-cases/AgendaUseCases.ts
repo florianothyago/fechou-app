@@ -522,7 +522,7 @@ export class AgendaUseCases {
     id: string,
   ): Promise<AgendaChanged> {
     if (!input.agendamentoId) throw new ValidationError('agendamentoId obrigatorio')
-    if (['no-show', 'adicional'].includes(action) && actor.role !== 'gestor') {
+    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && actor.role !== 'gestor' && actor.role !== 'recepcionista')) {
       throw new ForbiddenError('Operação exclusiva da gestora')
     }
     if (action === 'reagendar' && actor.role === 'profissional') {

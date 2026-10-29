@@ -13,6 +13,7 @@ export interface ActiveIdentitySnapshot {
  userId: string
  salonId: string
  profissionalId: string | null
+ papel?: string
  professionalSalonId: string | null
  professionalActive: boolean | null
 }
@@ -21,7 +22,7 @@ export interface ActiveIdentitySnapshot {
 export interface ActiveIdentityActor {
  userId: string
  salonId: string
- role: 'gestor' | 'profissional'
+ role: 'gestor' | 'profissional' | 'recepcionista'
  profissionalId: string | null
 }
 
@@ -32,7 +33,7 @@ export function assertActiveIdentity(ctx: ActiveIdentityActor, snapshot: ActiveI
  }
 
  const isProfessional = snapshot.profissionalId !== null
- if ((isProfessional ? 'profissional' : 'gestor') !== ctx.role || snapshot.profissionalId !== ctx.profissionalId) {
+ if (snapshot.papel !== ctx.role || (ctx.role === 'profissional') !== isProfessional || snapshot.profissionalId !== ctx.profissionalId) {
   throw new ForbiddenError('Sessão não corresponde ao papel ou vínculo atual do usuário')
  }
 

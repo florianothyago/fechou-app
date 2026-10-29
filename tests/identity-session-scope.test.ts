@@ -24,14 +24,14 @@ const managerContext: TenantRequestContext = {
 function managerUser() {
   return {
     id: 'user-a', salonId: 'salon-a', nome: 'Maria', email: 'maria@example.test',
-    senha: 'must-not-leak', profissionalId: null, profissional: null,
+    senha: 'must-not-leak', papel: 'gestor', profissionalId: null, profissional: null,
   }
 }
 
 function professionalUser(overrides: Record<string, unknown> = {}) {
   return {
     id: 'user-p', salonId: 'salon-a', nome: 'Joana', email: 'joana@example.test',
-    senha: 'must-not-leak', profissionalId: 'professional-a',
+    senha: 'must-not-leak', papel: 'profissional', profissionalId: 'professional-a',
     profissional: {
       id: 'professional-a', salonId: 'salon-a', nome: 'Joana', ativo: true,
       tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0,

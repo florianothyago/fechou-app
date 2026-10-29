@@ -37,3 +37,5 @@ export type {
  RegistrationTx,
 } from './application/ports/IIdentidadeRepository'
 export const identidade=new IdentidadeUseCases(new PrismaIdentidadeRepository(),identityCrypto)
+
+export { projetarPara } from './application/projetar-para'

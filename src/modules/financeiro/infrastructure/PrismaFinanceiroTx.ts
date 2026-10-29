@@ -32,6 +32,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
       return {
         userId: this.ctx.userId,
         salonId: this.ctx.salonId,
+        papel: this.ctx.role,
         profissionalId: this.ctx.profissionalId ?? null,
         professionalSalonId: this.ctx.profissionalId ? this.ctx.salonId : null,
         professionalActive: this.ctx.profissionalId ? true : null,
@@ -43,6 +44,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
         id: true,
         salonId: true,
         profissionalId: true,
+        papel: true,
         profissional: { select: { salonId: true, ativo: true } },
       },
     })
@@ -50,6 +52,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
     return {
       userId: user.id,
       salonId: user.salonId,
+      papel: user.papel,
       profissionalId: user.profissionalId ?? null,
       professionalSalonId: user.profissional?.salonId ?? null,
       professionalActive: user.profissional?.ativo ?? null,
