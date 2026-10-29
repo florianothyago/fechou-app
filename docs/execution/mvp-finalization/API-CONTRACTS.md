@@ -178,3 +178,101 @@ interface EventoAoVivo { id: string; tipo: 'agendamento.criado' | 'agendamento.a
 ```
 
 Filtro por papel: `C` não recebe `caixa.*`, `despesa.*`, `repasse.*`; `R` só eventos dos próprios atendimentos e notificações dela.
+
+## v3 — DTOs fechados de M3 a M7 (orquestrador, 2026-10-29)
+
+Fechados para que backend e telas andem em paralelo (4 trilhos). Mesmas regras: dinheiro em **reais BRL** (`number`, duas casas) no HTTP e centavos no banco; datas do salão como `CivilDate` (`YYYY-MM-DD`) e `CivilDateTime` (`YYYY-MM-DDTHH:mm`), instantes em ISO UTC; erros `{erro,code}`; leituras privadas `no-store`. Campo omitido por papel **não aparece** na resposta (`DEC-027`). Tipos auxiliares: `Ref = { id: string; nome: string }`.
+
+### M3 — vitrine, reserva pública, minha reserva, lista de espera
+
+```ts
+// GET /api/vitrine/[slug]  (P, cache público 60 s)
+interface Vitrine {
+  salao: { nome: string; slug: string; endereco: string | null; comoChegar: string | null; comodidades: string[]; abertoHoje: { abre: string; fecha: string } | null; timeZone: string | null }
+  hojeAindaTem: CivilDateTime[] // até 4 horários livres de hoje
+  categorias: Array<{ id: 'unhas' | 'cabelo' | 'cilios' | 'sobrancelha' | 'outro'; nome: string }>
+  servicos: Array<{ id: string; nome: string; categoria: string; preco: number; duracaoMin: number; descricao: string | null; fotos: string[] /* URLs públicas, 1..3 */; maisPedido: boolean; proximoHorario: CivilDateTime | null; adicionais: Array<{ id: string; nome: string; preco: number; duracaoMin: number }>; profissionais: Ref[] }>
+}
+// GET /api/agenda/disponibilidade?slug&servicoId&adicionais=a,b&profissionalId?&mes=YYYY-MM
+interface DisponibilidadeMes { mes: string; timeZone: string | null; dias: Array<{ data: CivilDate; nivel: 'livre' | 'pouco' | 'lotado' | 'fechado'; listaEspera: boolean }> }
+// GET ...&data=YYYY-MM-DD  -> horários do dia
+interface DisponibilidadeDia { data: CivilDate; horarios: Array<{ inicio: CivilDateTime; profissionalId: string }> ; proximoLivre: CivilDateTime | null }
+// POST /api/agendar/[slug]  body atual + { origem?: 'instagram'|'indicacao'|'google'|'passou_na_frente'|'outro'; listaEspera?: { data: CivilDate; periodo: 'qualquer'|'manha'|'tarde' } }
+// resposta: recibo atual + { reserva?: { id: string; dataHoraCivil: CivilDateTime; comoChegar: string | null; linkMinhaReserva: string }; listaEspera?: { id: string; posicao: number } }
+// POST /api/agendar/[slug]/verificacao {telefone} -> 202 {enviado: true, expiraEm: ISO}   |  PUT {telefone, codigo} -> {grant: string, cliente: { nome: string }}  (401 código errado, 429 tentativas)
+// PUT  /api/agendar/[slug]/perfil  Authorization: Bearer <grant>
+interface PerfilPublicoInput { aniversario?: { dia: number; mes: number } | null; email?: string | null; cuidados?: Array<{ tipo: 'alergia'|'gestacao'|'quimica'|'sensibilidade'|'livre'; texto: string }>; consentimentoCuidados?: true }
+// cuidados sem consentimentoCuidados:true -> 400 CONSENTIMENTO_OBRIGATORIO
+// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number }
+// POST /api/agenda/[id]/ofertas-cancelamento -> { ofertas: Array<{ inicio: CivilDateTime; profissional: Ref }> } (0..3)
+// POST /api/agenda/[id]/cancelar-link {motivo?: string} -> { status: 'cancelado' }  | 409 FORA_DO_PRAZO_LINK {contatoSalao: string}
+// GET  /api/marcar-de-novo/[token] -> { salaoSlug: string; servicoId: string; adicionais: string[]; profissionalId: string | null; cliente: { nome: string }; grant: string }  | 410 LINK_EXPIRADO
+// Lista de espera (interno, G e C): GET /api/agenda/lista-espera?data -> Array<{ id; cliente: Ref; servico: Ref; profissional: Ref | null; periodo; posicao; status: 'aguardando'|'avisada'|'garantiu'|'expirou'|'saiu'; avisadaEm: ISO | null; expiraEm: ISO | null }>
+// Fotos (G): POST /api/servicos/[id]/fotos multipart {arquivo, autorizacao:'true'} -> { id; url; ordem }  | 409 LIMITE_FOTOS ; DELETE /api/servicos/[id]/fotos/[fotoId] ; PUT /api/servicos/[id]/fotos {ordem: string[]}
+// Habilitações (G): PUT /api/profissionais/[id]/servicos {servicoIds: string[]} -> { servicoIds: string[] }
+// Escala (G): GET/PUT /api/profissionais/[id]/escala { dias: Array<{ diaSemana: 0..6; abreMin: number | null; fechaMin: number | null }> } (vazio = segue o salão)
+```
+
+### M4 — fechamento por papel, ganhos, notificações
+
+```ts
+// POST /api/atendimentos/previa e /fechar: contrato FIN-PREVIEW + { anotacaoTecnica?: string } no comando.
+// Projeção da resposta:
+//  G: ClosePreview/CloseResult completos.
+//  R: { agendamentoId; unit:'BRL'; valorTotal; descontoAplicado; valorGorjeta; minhaParte: number; previewVersion }  (sem distribuicao)
+//  C: { agendamentoId; unit:'BRL'; valorTotal; descontoAplicado; valorGorjeta; previewVersion }
+// GET /api/clientes/[id]/anotacoes (G C R*) -> Array<{ id; texto; autor: Ref; criadoEm: ISO; agendamentoId }>  (R* só se atende a cliente)
+// GET /api/profissional/ganhos?periodo=dia|semana|mes&ref=YYYY-MM-DD (R)
+interface Ganhos { periodo: { de: CivilDate; ate: CivilDate }; total: number; comissoes: number; gorjetas: number; atendimentos: number; serie: Array<{ data: CivilDate; total: number }>; recibos: Array<{ agendamentoId; data: CivilDateTime; cliente: Ref; servico: Ref; minhaParte: number; gorjeta: number }>; saldoAPagar: number; proximoRepasse: { quando: CivilDateTime; regra: string } | null }
+// GET /api/notificacoes?cursor (G C R) -> { itens: Array<{ id; tipo: 'reserva.nova'|'reserva.cancelada'|'reserva.remarcada'|'mensagem.falhou'|'caixa.diferenca'|'lista-espera.vaga'|'repasse.vence'; titulo: string; texto: string; recurso: { tipo: string; id: string } | null; criadaEm: ISO; lidaEm: ISO | null }>; naoLidas: number; nextCursor: string | null }
+// POST /api/notificacoes { ids: string[] } -> { naoLidas: number }
+```
+
+### M5 — dinheiro (só G)
+
+```ts
+type Forma = 'dinheiro' | 'pix' | 'debito' | 'credito_vista' | 'credito_parcelado'
+// GET /api/financeiro/dia?data
+interface FinanceiroDia { data: CivilDate; fechado: boolean; entradas: Array<{ forma: Forma; valor: number; quantidade: number }>; despesasGaveta: number; repasses: number; comandasAbertas: Array<{ agendamentoId; cliente: Ref; profissional: Ref; valorPrevisto: number }>; trocoInicial: number; esperado: Array<{ forma: Forma; valor: number }>; fechamento: { fechadoEm: ISO; fechadoPor: Ref; formas: Array<{ forma: Forma; esperado: number; informado: number; diferenca: number; motivo: string | null }> } | null; tardios: Array<{ pagamentoId; valor: number; forma: Forma; ocorridoEm: ISO }> }
+// POST /api/financeiro/fechamento-caixa { data: CivilDate; formas: Array<{ forma: Forma; informado: number }>; motivo?: string } -> FinanceiroDia
+//   400 MOTIVO_OBRIGATORIO | 409 CAIXA_JA_FECHADO
+// POST /api/financeiro/despesas { descricao; valor; origem: 'gaveta'|'pix'|'cartao'; tipo: 'fixa'|'variavel'; competencia: 'YYYY-MM'; pagaEm: CivilDate } -> Despesa
+interface Despesa { id; descricao; valor: number; origem; tipo; competencia: string; pagaEm: CivilDate; recorrenteId: string | null; criadaEm: ISO }
+// GET /api/financeiro/despesas?mes=YYYY-MM -> { itens: Despesa[]; total: number; porTipo: { fixa: number; variavel: number }; lembretes: Array<{ recorrenteId; descricao; dia: number }> }
+// GET/POST/PUT /api/financeiro/despesas/recorrentes  { id?; descricao; valor: number | null /* null = só lembrar */; diaDoMes: 1..31; origem; ativa: boolean }
+// GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]
+interface FinanceiroMes { mes: string; basis: 'appointment-civil'; faturamento: number; comissoes: number; gorjetas: number; aluguelSublocadas: number; despesas: { fixa: number; variavel: number }; resultado: number; repassesPagos: number; saldoPendente: number; porDia: Array<{ data: CivilDate; faturamento: number }> }
+// GET /api/financeiro/visao-geral?periodo=semana|mes|ano&ref=YYYY-MM-DD
+interface VisaoGeral { periodo: { de: CivilDate; ate: CivilDate; basis: 'appointment-civil'; timeZone: string | null }; indicadores: { faturamento: number; ticketMedio: number; atendimentos: number; ocupacaoPct: number; resultado: number; variacaoPct: { faturamento: number | null; ticketMedio: number | null; atendimentos: number | null; ocupacaoPct: number | null } }; acumulado: Array<{ data: CivilDate; realizado: number | null; previsto: number | null }>; meta: number | null; servicos: Array<{ servico: Ref; faturamento: number; atendimentos: number }>; profissionais: Array<{ profissional: Ref; faturamento: number; atendimentos: number; ocupacaoPct: number }>; clientes: { novas: number; retorno: number; sumidas: number }; ocupacaoPorHora: Array<{ diaSemana: 0..6; hora: number; pct: number }>; despesasPorTipo: { fixa: number; variavel: number } }
+// POST /api/saldos/pagar { profissionalId; valor } (valor <= saldo; parcial permitido) -> { profissional; valorRepasse; saldoRestante }
+// PUT  /api/profissionais/[id]/regra-repasse { frequencia: 'diaria'|'semanal'|'quinzenal'|'mensal'; diaSemana?: 0..6; hora?: 'HH:mm' } -> mesmo objeto
+// GET  /api/saldos -> SaldosResult + por profissional { regraRepasse: {...} | null; proximoVencimento: CivilDateTime | null }
+```
+
+### M6 — clientes, mensagens, e-mail
+
+```ts
+// GET /api/clientes?q&ritmo=em_dia|perto|passou&cursor (G C)
+interface ClienteLinha { id; nome; telefone; ultimaVisita: CivilDate | null; visitas: number; ritmo: 'em_dia' | 'perto' | 'passou' | 'novo'; cicloDias: number; faltasRecentes: number; aniversario: { dia: number; mes: number } | null; totalGasto?: number /* só G */ }
+// -> { itens: ClienteLinha[]; nextCursor: string | null }
+// GET /api/clientes/[id] (G C; R só cliente que atendeu, sem totalGasto)
+interface FichaCliente extends ClienteLinha { email: string | null; origem: string | null; optOutComunicacao: boolean; cuidados: Array<{ id; tipo; texto; consentimentoEm: ISO; consentimentoOrigem: 'link' | 'balcao' }>; anotacoes: Array<{ id; texto; autor: Ref; criadoEm: ISO }>; historico: Array<{ agendamentoId; data: CivilDateTime; servico: Ref; profissional: Ref; status: string; valor?: number /* só G */ }>; proximo: { agendamentoId; data: CivilDateTime; servico: Ref; profissional: Ref } | null }
+// PUT /api/clientes/[id] { nome?; telefone?; email?; aniversario?; optOutComunicacao? }
+// POST /api/clientes/[id]/cuidados { tipo; texto; consentimento: { origem: 'balcao' | 'link' } }  | DELETE /api/clientes/[id]/cuidados (todos, a pedido)
+// GET /api/crm/fila?data (G C)
+interface FilaMensagens { itens: Array<{ id: string; motivo: 'confirmar' | 'lembrar' | 'reativar' | 'aniversario' | 'avaliar' | 'lista_espera'; cliente: Ref & { telefone: string }; texto: string; whatsappUrl: string; status: 'PENDENTE' | 'ABERTA_WHATSAPP' | 'ENVIADO' | 'BLOQUEADO_REGRA'; motivoBloqueio: string | null }>; porMotivo: Record<string, number> }
+// POST /api/crm/mensagens/[id]/aberta -> { status: 'ABERTA_WHATSAPP' }
+// GET/PUT /api/crm/modelos  Array<{ tipo; canal: 'WHATSAPP' | 'EMAIL'; ativo: boolean; texto: string; variaveis: string[]; previa: string }>
+// POST /api/crm/campanhas/previa { publico: 'todas'|'sumidas'|'servico'|'aniversariantes_mes'; servicoId?; texto } -> { elegiveis: number; bloqueadas: { cooldown: number; optOut: number; futuro: number; semTelefone: number }; amostra: string }
+// POST /api/crm/campanhas { publico; servicoId?; texto; canal: 'WHATSAPP_LINK' | 'EMAIL' } -> { campanhaId; enfileiradas: number }
+// GET /api/crm/historico?cursor&clienteId? (G) -> { itens: Array<{ id; tipo; canal; cliente: Ref; status; motivoStatus: string | null; enviadoEm: ISO | null; criadoEm: ISO }>; nextCursor }
+```
+
+### M7 — integrações (G para telas; I para n8n)
+
+```ts
+// GET /api/integracoes
+interface Integracoes { whatsapp: { status: 'desconectada' | 'conectando' | 'ativa' | 'erro'; numero: string | null; conectadoEm: ISO | null; erro: string | null; usoMes: { franquia: number | null; usadas: number; porCategoria: Record<'utility' | 'marketing' | 'service', number> } }; email: { status: 'ativo' | 'inativo' | 'erro'; remetente: string | null }; modoUmClique: boolean }
+// POST /api/integracoes/whatsapp/conectar { etapa: 'iniciar' } -> { urlCadastro: string }  |  { etapa: 'concluir'; codigo: string } -> Integracoes['whatsapp']
+// Rotas I: ver "Integração n8n e Resend (BE-INT-V3)" acima; ferramentas do robô devolvem os mesmos DTOs públicos (Vitrine.servicos, DisponibilidadeDia, recibo de reserva) sem dados de outras clientes.
+```
