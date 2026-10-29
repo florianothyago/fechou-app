@@ -18,6 +18,12 @@ export async function professionalActorFixture(salonId:string,profissionalId:str
   return {user,ctx:{salonId,userId:user.id,role:'profissional' as const,profissionalId}}
 }
 export async function cleanupSalon(salonId:string){
+  await db.conversaRobo.deleteMany({where:{salonId}});await db.usoMensagemMensal.deleteMany({where:{salonId}});await db.integracaoSalao.deleteMany({where:{salonId}})
+  await db.modeloMensagem.deleteMany({where:{salonId}})
+  await db.ajusteCaixa.deleteMany({where:{salonId}});await db.fechamentoCaixaForma.deleteMany({where:{salonId}});await db.despesa.deleteMany({where:{salonId}});await db.despesaRecorrente.deleteMany({where:{salonId}});await db.regraRepasse.deleteMany({where:{salonId}})
+  await db.clienteAnotacaoTecnica.deleteMany({where:{salonId}});await db.notificacaoEquipe.deleteMany({where:{salonId}})
+  await db.listaEspera.deleteMany({where:{salonId}});await db.linkPessoalCliente.deleteMany({where:{salonId}});await db.verificacaoTelefone.deleteMany({where:{salonId}});await db.clienteCuidado.deleteMany({where:{salonId}})
+  await db.escalaProfissional.deleteMany({where:{salonId}});await db.profissionalServico.deleteMany({where:{salonId}});await db.servicoFoto.deleteMany({where:{salonId}})
   await db.outboxConsumption.deleteMany({where:{salonId}})
   await db.mensagemDisparo.deleteMany({where:{salonId}});await db.campanhaComunicacao.deleteMany({where:{salonId}})
   await db.domainEventOutbox.deleteMany({where:{salonId}});await db.idempotentOperation.deleteMany({where:{salonId}})

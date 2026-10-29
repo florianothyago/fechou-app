@@ -34,6 +34,24 @@ model Salon {
   horaFechamento Int      @default(1200) @map("hora_fechamento")
   createdAt      DateTime @default(now()) @map("created_at")
 
+  integracoes IntegracaoSalao[]
+  usoMensal UsoMensagemMensal[]
+  conversasRobo ConversaRobo[]
+  modelosMensagem ModeloMensagem[]
+  fechamentoFormas FechamentoCaixaForma[]
+  ajustesCaixa AjusteCaixa[]
+  despesas Despesa[]
+  despesasRecorrentes DespesaRecorrente[]
+  regrasRepasse RegraRepasse[]
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
+  notificacoesEquipe NotificacaoEquipe[]
+  fotosServico ServicoFoto[]
+  habilitacoes ProfissionalServico[]
+  escalas EscalaProfissional[]
+  cuidados ClienteCuidado[]
+  verificacoesTelefone VerificacaoTelefone[]
+  linksPessoaisCliente LinkPessoalCliente[]
+  listaEspera ListaEspera[]
   profissionais Profissional[]
   clientes      Cliente[]
   servicos      Servico[]
@@ -63,6 +81,7 @@ model Usuario {
 
   salon       Salon          @relation(fields: [salonId], references: [id], onDelete: Cascade)
   profissional Profissional?  @relation(fields: [profissionalId], references: [id])
+  notificacoes NotificacaoEquipe[]
 
   @@unique([salonId, profissionalId])
   @@index([salonId])
@@ -125,6 +144,11 @@ model Profissional {
   saldoProfissional      SaldoProfissional[]
   ledger                 Ledger[]                 @relation("LedgerProf")
   usuarios               Usuario[]
+  regraRepasse RegraRepasse?
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
+  servicosHabilitados ProfissionalServico[]
+  escalas EscalaProfissional[]
+  listaEspera ListaEspera[]
 
   @@index([salonId])
   @@map("profissionais")
@@ -137,6 +161,15 @@ model Cliente {
   nome     String
   telefone String
   ativo    Boolean @default(true)
+  email String?
+  aniversarioDia Int? @map("aniversario_dia")
+  aniversarioMes Int? @map("aniversario_mes")
+  origem String?
+  criadoPor String? @map("criado_por")
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
+  cuidados ClienteCuidado[]
+  linksPessoais LinkPessoalCliente[]
+  listaEspera ListaEspera[]
   optOutComunicacao Boolean @default(false) @map("opt_out_comunicacao")
   mensagens MensagemDisparo[]
 
@@ -155,6 +188,11 @@ model Servico {
   nome           String
   precoBase      Int     @map("preco_base")
   duracaoMinutos Int     @map("duracao_minutos")
+  categoria String?
+  descricaoVitrine String? @map("descricao_vitrine")
+  fotos ServicoFoto[]
+  profissionaisHabilitados ProfissionalServico[]
+  listaEspera ListaEspera[]
   ativo          Boolean @default(true)
 
   salon        Salon            @relation(fields: [salonId], references: [id])
@@ -256,6 +294,8 @@ model Agendamento {
   cliente      Cliente                @relation(fields: [clienteId], references: [id])
   profissional Profissional           @relation(fields: [profissionalId], references: [id])
   servico      Servico                @relation(fields: [servicoId], references: [id])
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
+  linksPessoaisOrigem LinkPessoalCliente[]
   adicionais   AgendamentoAdicional[]
   pagamentos   Pagamento[]
   comissoes    Comissao[]
@@ -414,6 +454,13 @@ model FechamentoCaixa {
   salonId String @map("salon_id")
   data DateTime @db.Date
   totalCentavos Int @map("total_centavos")
+  trocoInicial Int? @map("troco_inicial")
+  despesasGaveta Int? @map("despesas_gaveta")
+  comandasAbertas Json? @map("comandas_abertas")
+  fechadoPor String? @map("fechado_por")
+  fechadoEm DateTime? @map("fechado_em")
+  formas FechamentoCaixaForma[]
+  ajustes AjusteCaixa[]
   createdAt DateTime @default(now()) @map("created_at")
   salon Salon @relation(fields:[salonId], references:[id])
   @@unique([salonId,data])
@@ -441,6 +488,11 @@ model MensagemDisparo {
  tipo String
  canal String
  telefoneDestino String @map("telefone_destino")
+ emailDestino String? @map("email_destino")
+ categoriaMeta String? @map("categoria_meta")
+ modelo String?
+ variaveis Json?
+ provedorMensagemId String? @map("provedor_mensagem_id")
  conteudo String
  waMeUrl String @map("wa_me_url")
  leaseOwner String? @map("lease_owner")
@@ -476,4 +528,256 @@ model OutboxConsumption {
  @@id([salonId,consumerId,eventId])
  @@index([salonId,consumerId,status,leaseUntil])
  @@map("outbox_consumptions")
+}
+
+model ServicoFoto {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ servicoId String @map("servico_id")
+ caminho String
+ ordem Int
+ autorizacaoDeclaradaPor String @map("autorizacao_declarada_por")
+ autorizacaoEm DateTime @map("autorizacao_em")
+ removidaEm DateTime? @map("removida_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ servico Servico @relation(fields: [servicoId], references: [id])
+ @@unique([servicoId, ordem])
+ @@index([salonId])
+ @@map("servico_fotos")
+}
+model ProfissionalServico {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @map("profissional_id")
+ servicoId String @map("servico_id")
+ salon Salon @relation(fields: [salonId], references: [id])
+ profissional Profissional @relation(fields: [profissionalId], references: [id])
+ servico Servico @relation(fields: [servicoId], references: [id])
+ @@unique([salonId, profissionalId, servicoId])
+ @@index([salonId])
+ @@map("profissional_servicos")
+}
+model EscalaProfissional {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @map("profissional_id")
+ diaSemana Int @map("dia_semana")
+ abreMin Int? @map("abre_min")
+ fechaMin Int? @map("fecha_min")
+ salon Salon @relation(fields: [salonId], references: [id])
+ profissional Profissional @relation(fields: [profissionalId], references: [id])
+ @@unique([salonId, profissionalId, diaSemana])
+ @@index([salonId])
+ @@map("escalas_profissional")
+}
+model ClienteCuidado {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ tipo String
+ texto String
+ consentimentoEm DateTime @map("consentimento_em")
+ consentimentoOrigem String @map("consentimento_origem")
+ removidoEm DateTime? @map("removido_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ @@index([salonId])
+ @@map("cliente_cuidados")
+}
+model VerificacaoTelefone {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ telefone String
+ codigoHash String @map("codigo_hash")
+ expiraEm DateTime @map("expira_em")
+ tentativas Int @default(0)
+ consumidoEm DateTime? @map("consumido_em")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@index([salonId, telefone, criadoEm])
+ @@map("verificacoes_telefone")
+}
+model LinkPessoalCliente {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ agendamentoOrigemId String? @map("agendamento_origem_id")
+ tokenHash String @unique @map("token_hash")
+ expiraEm DateTime @map("expira_em")
+ revogadoEm DateTime? @map("revogado_em")
+ ultimoUsoEm DateTime? @map("ultimo_uso_em")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ agendamentoOrigem Agendamento? @relation(fields: [agendamentoOrigemId], references: [id])
+ @@index([salonId])
+ @@map("links_pessoais_cliente")
+}
+model ListaEspera {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ profissionalId String? @map("profissional_id")
+ servicoId String @map("servico_id")
+ data String
+ periodo String
+ posicao Int
+ avisadaEm DateTime? @map("avisada_em")
+ expiraEm DateTime? @map("expira_em")
+ status String
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ profissional Profissional? @relation(fields: [profissionalId], references: [id])
+ servico Servico @relation(fields: [servicoId], references: [id])
+ @@index([salonId])
+ @@map("lista_espera")
+}
+
+model ClienteAnotacaoTecnica {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ agendamentoId String @map("agendamento_id")
+ autorProfissionalId String @map("autor_profissional_id")
+ texto String
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ agendamento Agendamento @relation(fields: [agendamentoId], references: [id])
+ autorProfissional Profissional @relation(fields: [autorProfissionalId], references: [id])
+ @@index([salonId])
+ @@map("cliente_anotacoes_tecnicas")
+}
+model NotificacaoEquipe {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ destinatarioUsuarioId String @map("destinatario_usuario_id")
+ tipo String
+ recursoId String @map("recurso_id")
+ lidaEm DateTime? @map("lida_em")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ destinatarioUsuario Usuario @relation(fields: [destinatarioUsuarioId], references: [id])
+ @@index([salonId])
+ @@map("notificacoes_equipe")
+}
+
+model FechamentoCaixaForma {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ fechamentoCaixaId String @map("fechamento_caixa_id")
+ forma String
+ esperado Int
+ informado Int
+ diferenca Int
+ motivo String?
+ salon Salon @relation(fields: [salonId], references: [id])
+ fechamentoCaixa FechamentoCaixa @relation(fields: [fechamentoCaixaId], references: [id])
+ @@unique([fechamentoCaixaId, forma])
+ @@index([salonId])
+ @@map("fechamento_caixa_formas")
+}
+model AjusteCaixa {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ fechamentoCaixaId String @map("fechamento_caixa_id")
+ forma String
+ valorCentavos Int @map("valor_centavos")
+ motivo String
+ criadoPorUsuarioId String @map("criado_por_usuario_id")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ fechamentoCaixa FechamentoCaixa @relation(fields: [fechamentoCaixaId], references: [id])
+ @@index([salonId])
+ @@map("ajustes_caixa")
+}
+model Despesa {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ descricao String
+ valorCentavos Int @map("valor_centavos")
+ origem String
+ tipo String
+ competencia String
+ pagaEm DateTime? @map("paga_em")
+ recorrenteId String? @map("recorrente_id")
+ salon Salon @relation(fields: [salonId], references: [id])
+ recorrente DespesaRecorrente? @relation(fields: [recorrenteId], references: [id])
+ @@unique([salonId, recorrenteId, competencia])
+ @@index([salonId])
+ @@map("despesas")
+}
+model DespesaRecorrente {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ descricao String
+ valorCentavos Int? @map("valor_centavos")
+ diaDoMes Int @map("dia_do_mes")
+ origem String
+ ativa Boolean @default(true)
+ salon Salon @relation(fields: [salonId], references: [id])
+ despesas Despesa[]
+ @@index([salonId])
+ @@map("despesas_recorrentes")
+}
+model RegraRepasse {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @unique @map("profissional_id")
+ frequencia String
+ diaSemana Int? @map("dia_semana")
+ hora String?
+ salon Salon @relation(fields: [salonId], references: [id])
+ profissional Profissional @relation(fields: [profissionalId], references: [id])
+ @@index([salonId])
+ @@map("regras_repasse")
+}
+
+model ModeloMensagem {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ tipo String
+ texto String
+ variaveisPermitidas Json @map("variaveis_permitidas")
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@unique([salonId, tipo])
+ @@index([salonId])
+ @@map("modelos_mensagem")
+}
+
+model IntegracaoSalao {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ tipo String
+ status String
+ numeroExibicao String? @map("numero_exibicao")
+ chaveRoboHash String? @map("chave_robo_hash")
+ segredoWebhookRef String? @map("segredo_webhook_ref")
+ conectadoEm DateTime? @map("conectado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@unique([salonId, tipo])
+ @@index([salonId])
+ @@map("integracoes_salao")
+}
+model UsoMensagemMensal {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ mes String
+ categoria String
+ quantidade Int @default(0)
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@unique([salonId, mes, categoria])
+ @@index([salonId])
+ @@map("uso_mensagem_mensal")
+}
+model ConversaRobo {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ telefone String
+ pausadaAte DateTime? @map("pausada_ate")
+ motivoPausa String? @map("motivo_pausa")
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@unique([salonId, telefone])
+ @@index([salonId])
+ @@map("conversas_robo")
 }
