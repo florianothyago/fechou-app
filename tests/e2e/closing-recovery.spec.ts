@@ -90,12 +90,12 @@ async function createFixture(label: string): Promise<Fixture> {
   const managerEmail = `gestora-${tag}@example.test`
   const professionalEmail = `profissional-${tag}@example.test`
   await prisma.usuario.create({
-    data: { salonId: salon.id, nome: `Gestora ${tag}`, email: managerEmail, senha: await bcrypt.hash(password, 10) },
+    data: { salonId: salon.id, nome: `Gestora ${tag}`, email: managerEmail, senha: await bcrypt.hash(password, 10), papel: 'gestor' },
   })
   await prisma.usuario.create({
     data: {
       salonId: salon.id, nome: professional.nome, email: professionalEmail,
-      senha: await bcrypt.hash(password, 10), profissionalId: professional.id,
+      senha: await bcrypt.hash(password, 10), profissionalId: professional.id, papel: 'profissional',
     },
   })
   const appointment = await prisma.agendamento.create({

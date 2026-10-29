@@ -24,7 +24,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-004 identity and
  })
  it('AC-WP4-02: professional inactivated before login receives 403 and no session',async()=>{
   const f=await fixture(),email=`pro-${randomUUID()}@example.test`
-  await db.usuario.create({data:{email,nome:'Pro',senha:await hashPassword('password-test'),salonId:f.salon.id,profissionalId:f.profissional.id}})
+  await db.usuario.create({data:{email,nome:'Pro',senha:await hashPassword('password-test'),salonId:f.salon.id,profissionalId:f.profissional.id,papel:'profissional'}})
   const active=await login(request('auth/login',{email,senha:'password-test'}));expect(active.status).toBe(200)
   await db.profissional.update({where:{id:f.profissional.id},data:{ativo:false}})
   const inactive=await login(request('auth/login',{email,senha:'password-test'}));expect(inactive.status).toBe(403);expect(inactive.headers.get('set-cookie')).toBeNull()

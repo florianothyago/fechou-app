@@ -33,6 +33,7 @@ async function createFixture(): Promise<Fixture> {
   const user = await prisma.usuario.create({
     data: {
       salonId: salon.id,
+      papel: 'gestor',
       nome: `Gestora Repasse ${tag}`,
       email: `gestora-${tag}@example.test`,
       senha: await bcrypt.hash(password, 10),
