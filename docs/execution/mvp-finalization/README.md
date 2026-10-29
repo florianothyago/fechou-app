@@ -66,7 +66,7 @@ O diagrama resume frentes, não substitui as dependências por microfatia da fil
 
 ## Regras de paralelismo e integração
 
-- Até **3 implementadores simultâneos**, mais coordenador/revisor. Mais agentes não removem dependência de contrato, disputa de arquivo ou banco.
+- Sem limite fixo de implementadores simultâneos (decisão de Thyago, 2026-10-29). O que vale é não haver dois donos do mesmo arquivo, área (`ownerGroup`) ou banco ao mesmo tempo; o validador confere isso no próximo lote.
 - Uma branch/worktree por owner e tarefa a partir do **commit de handoff desta branch**, não de main antiga sem specs. Preservar checkout e alterações de outras sessões. Install/build isolados por worktree; package/lockfile/workflow têm owner próprio.
 - Um owner por módulo enquanto seus ports/DTOs/infra mudam; correção funcional e extração do mesmo módulo são sequenciais. ARC-03.I/C/L são separados, mas teste compartilhado identity-catalog não pode ser editado por dois workers ao mesmo tempo.
 - **Ownership consolidado prevalece sobre permissões amplas nas specs individuais:** UI workers escrevem `src/features/<jornada>/**` e testes de componente da jornada. UI-I é dono de **todas as pages/wrappers legados/hooks globais** durante o wiring. QA é o único escritor de `tests/e2e/**`; workers entregam cenários ao QA. API-I é dono de `src/app/api/**`, authz e API.md. DB-I é dono de schema/migrations. Coordenador é dono de STATE/HANDOFF/master/fila. Primitives/tokens globais só em tarefa própria.

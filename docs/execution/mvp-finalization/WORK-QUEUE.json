@@ -4,7 +4,6 @@
   "baseline": "ee09ad4",
   "handoffRef": "codex/mvp-stream-batch8-20261028",
   "environmentApproved": false,
-  "maxParallelImplementers": 4,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
   "decisions": [
     {

@@ -15,7 +15,6 @@ const executors = new Set(Object.keys(queue.v3Plan?.executors ?? {}))
 const tasks = new Map()
 const decisions = new Map((queue.decisions ?? []).map(item => [item.id, item]))
 ensure(queue.formatVersion === 1, 'Formato da fila desconhecido')
-ensure(Number.isInteger(queue.maxParallelImplementers) && queue.maxParallelImplementers > 0 && queue.maxParallelImplementers <= 4, 'Limite de implementadores inválido')
 for (const task of queue.tasks ?? []) {
   ensure(typeof task.id === 'string' && /^[A-Z0-9.-]+$/.test(task.id), `ID inválido: ${task.id}`)
   ensure(!tasks.has(task.id), `ID duplicado: ${task.id}`)
@@ -86,7 +85,6 @@ function validateBatch(ids, label) {
   ensure(new Set(ids).size === ids.length, `${label}: tarefa duplicada`)
   const batch = ids.map(id => tasks.get(id))
   for (const task of batch) ensure(task && (ready.includes(task) || completeStates.has(task.status)), `${label}: tarefa não pronta/concluída: ${task?.id ?? 'ID desconhecido'}`)
-  ensure(batch.length <= queue.maxParallelImplementers, `${label}: excede limite de implementadores`)
   for (let i = 0; i < batch.length; i++) for (let j = i + 1; j < batch.length; j++) if (batch[i] && batch[j]) ensure(!overlap(batch[i], batch[j]), `${label}: ownership concorrente: ${batch[i].id} / ${batch[j].id}`)
 }
 validateBatch(queue.initialBatch ?? [], 'Lote inicial')
