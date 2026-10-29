@@ -1,0 +1,6 @@
+export { AppProviders } from './app-providers'
+export { AppShell } from './app-shell'
+export { NotificationBell, ListaDeNotificacoes } from './notification-bell'
+export { SemAcesso } from './no-access'
+export { ehTelaComMoldura, papelPodeVer, barraCelular, barraLateral, rotaAtiva, ROTAS } from './access'
+export type { ShellRoute, ShellId } from './access'
