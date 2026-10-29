@@ -13,6 +13,9 @@ model Salon {
   id             String   @id @default(cuid())
   nome           String
   slug           String   @unique
+  endereco       String?
+  comoChegar     String? @map("como_chegar")
+  comodidades    Json?
   timeZone       String?  @default("America/Sao_Paulo") @map("time_zone")
   janelaReservaDias Int @default(60) @map("janela_reserva_dias")
   antecedenciaReservaMin Int @default(120) @map("antecedencia_reserva_min")
