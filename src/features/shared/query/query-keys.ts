@@ -74,6 +74,14 @@ export const qk = {
     todas: todas('mensagens'),
     lista: recurso<'mensagens', 'lista', readonly [filtro: ParametroDeChave]>('mensagens', 'lista'),
   },
+  /** Configurações da gestora (UI-08). `secao` é `salao | horarios | agenda-online | mensagens | dinheiro`. */
+  configuracoes: {
+    todas: todas('configuracoes'),
+    secao: recurso<'configuracoes', 'secao', readonly [secao: string]>('configuracoes', 'secao'),
+    historico: recurso('configuracoes', 'historico'),
+    pendencias: recurso('configuracoes', 'pendencias'),
+    equipe: recurso('configuracoes', 'equipe'),
+  },
   notificacoes: {
     todas: todas('notificacoes'),
     lista: recurso('notificacoes', 'lista'),
