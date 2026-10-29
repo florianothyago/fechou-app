@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { AppProviders, AppShell } from "@/features/shell";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -28,7 +29,9 @@ export default function RootLayout({
         className={`${poppins.variable} font-sans antialiased`}
         style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}
       >
-        {children}
+        <AppProviders>
+          <AppShell>{children}</AppShell>
+        </AppProviders>
         <Toaster />
       </body>
     </html>
