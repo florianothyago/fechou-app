@@ -2,6 +2,7 @@ import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { formatDataAgendamento,formatHoraAgendamento,minutosDoDia,parseLocalDateOnly } from '@/lib/agenda-time'
 import { gerarSlots } from '@/lib/calcDisponibilidade'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { instantToCivilDate, toInstant, toIanaTimeZone } from '@/shared/civil-time'
 import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
 
@@ -11,14 +12,13 @@ const salonId = ctx?.salonId ?? ''
 
   const searchParams = query
   const dataParam = searchParams.data
-  const data = dataParam
-    ? parseLocalDateOnly(dataParam)
-    : parseLocalDateOnly(new Date().toISOString().slice(0, 10))
-  const amanha = new Date(data)
-  amanha.setUTCDate(amanha.getUTCDate() + 1)
-
   const salon = await repo.salonById(salonId)
   if (!salon) return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
+  const now = new Date()
+  const hoje = salon.timeZone ? instantToCivilDate(toInstant(now), toIanaTimeZone(salon.timeZone)) : now.toISOString().slice(0, 10)
+  const data = parseLocalDateOnly(dataParam ?? hoje)
+  const amanha = new Date(data)
+  amanha.setUTCDate(amanha.getUTCDate() + 1)
 
   // Hardcoded até Fase 1.1 (horaAbertura/horaFechamento no Salon)
   const horaAbertura = '08:00'

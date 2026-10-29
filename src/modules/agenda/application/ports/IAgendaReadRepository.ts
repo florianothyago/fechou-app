@@ -1,4 +1,4 @@
-export interface AgendaSalon { id: string; nome: string; slug: string; horaAbertura: number; horaFechamento: number }
+export interface AgendaSalon { id: string; nome: string; slug: string; horaAbertura: number; horaFechamento: number; timeZone?: string | null }
 export interface AgendaProfessional { id: string; nome: string; tipoVinculo: string }
 export interface AgendaExtra { id: string; nome: string; preco: number; duracaoMinutos: number }
 export interface AgendaService { id: string; nome: string; precoBase: number; duracaoMinutos: number }

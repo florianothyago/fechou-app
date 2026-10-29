@@ -2,6 +2,7 @@ import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { formatHoraAgendamento,parseLocalDateOnly } from '@/lib/agenda-time'
 import { normalizarAgendamentoStatus } from '@/lib/agendamento-status'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { instantToCivilDate, toInstant, toIanaTimeZone } from '@/shared/civil-time'
 import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
 
@@ -38,7 +39,8 @@ const profissionalId = ctx?.profissionalId ?? null
     return asDTO({ erro: 'Informe data ou o intervalo inicio e fim' }, { status: 400 })
   }
 
-  const hoje = new Date().toISOString().slice(0, 10)
+  const now = new Date()
+  const hoje = salao.timeZone ? instantToCivilDate(toInstant(now), toIanaTimeZone(salao.timeZone)) : now.toISOString().slice(0, 10)
   const inicioCivil = inicioStr ?? dataStr ?? hoje
   const fimCivil = fimStr ?? dataStr ?? hoje
   if (!isValidCivilDate(inicioCivil) || !isValidCivilDate(fimCivil)) {
