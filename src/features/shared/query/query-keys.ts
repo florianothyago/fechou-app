@@ -1,0 +1,81 @@
+/**
+ * Fábrica de chaves do TanStack Query.
+ *
+ * Regras (cartão dados-ao-vivo, regra 2): o `salaoId` é sempre o primeiro item da chave
+ * e nenhuma tela escreve chave à mão. Formato: `[salaoId, dominio, recurso, ...parametros]`.
+ *
+ * Cada recurso é uma função que monta a chave completa e tem `.prefixo(salaoId)` para
+ * invalidar todas as variações (ex.: todos os dias da agenda). `familia.todas(salaoId)`
+ * cobre a família inteira. O TanStack Query casa chaves por prefixo, então
+ * `invalidateQueries({ queryKey: qk.agenda.dia.prefixo(salaoId) })` atinge `qk.agenda.dia(salaoId, '2026-10-29')`.
+ *
+ * Só as famílias citadas no cartão existem aqui; telas novas acrescentam recursos neste arquivo.
+ */
+
+/** Parâmetro serializável de chave (data, período, filtro). */
+export type ParametroDeChave = string | number | boolean | null | { readonly [campo: string]: string | number | boolean | null }
+
+export type ChaveDoSalao = readonly [salaoId: string, dominio: string, ...resto: readonly unknown[]]
+
+type ChaveDeFamilia<D extends string> = readonly [salaoId: string, dominio: D]
+
+export type RecursoDeChave<D extends string, R extends string, P extends readonly ParametroDeChave[]> = {
+  (salaoId: string, ...parametros: P): readonly [string, D, R, ...P]
+  /** Prefixo que casa com toda chave deste recurso, para invalidação. */
+  prefixo(salaoId: string): readonly [string, D, R]
+}
+
+function recurso<D extends string, R extends string, P extends readonly ParametroDeChave[] = readonly []>(
+  dominio: D,
+  nome: R,
+): RecursoDeChave<D, R, P> {
+  const montar = (salaoId: string, ...parametros: P) => [salaoId, dominio, nome, ...parametros] as const
+  return Object.assign(montar, {
+    prefixo: (salaoId: string) => [salaoId, dominio, nome] as const,
+  })
+}
+
+function todas<D extends string>(dominio: D) {
+  return (salaoId: string): ChaveDeFamilia<D> => [salaoId, dominio] as const
+}
+
+export const qk = {
+  /** Escopo do salão inteiro (ex.: limpar o cache ao trocar de salão). */
+  salao: (salaoId: string) => [salaoId] as const,
+
+  inicio: {
+    todas: todas('inicio'),
+    painel: recurso('inicio', 'painel'),
+  },
+  agenda: {
+    todas: todas('agenda'),
+    dia: recurso<'agenda', 'dia', readonly [data: string]>('agenda', 'dia'),
+    semana: recurso<'agenda', 'semana', readonly [semana: string]>('agenda', 'semana'),
+  },
+  clientes: {
+    todas: todas('clientes'),
+    lista: recurso<'clientes', 'lista', readonly [filtro: ParametroDeChave]>('clientes', 'lista'),
+    ficha: recurso<'clientes', 'ficha', readonly [clienteId: string]>('clientes', 'ficha'),
+  },
+  financeiro: {
+    todas: todas('financeiro'),
+    /** "Visão geral" do Financeiro. */
+    painel: recurso<'financeiro', 'painel', readonly [periodo: ParametroDeChave]>('financeiro', 'painel'),
+    dia: recurso<'financeiro', 'dia', readonly [data: string]>('financeiro', 'dia'),
+    despesas: recurso<'financeiro', 'despesas', readonly [periodo: ParametroDeChave]>('financeiro', 'despesas'),
+    repasses: recurso<'financeiro', 'repasses', readonly [periodo: ParametroDeChave]>('financeiro', 'repasses'),
+  },
+  /** Ganhos da profissional logada (a profissional vem da sessão, não da chave). */
+  ganhos: {
+    todas: todas('ganhos'),
+    resumo: recurso<'ganhos', 'resumo', readonly [periodo: ParametroDeChave]>('ganhos', 'resumo'),
+  },
+  mensagens: {
+    todas: todas('mensagens'),
+    lista: recurso<'mensagens', 'lista', readonly [filtro: ParametroDeChave]>('mensagens', 'lista'),
+  },
+  notificacoes: {
+    todas: todas('notificacoes'),
+    lista: recurso('notificacoes', 'lista'),
+  },
+} as const
