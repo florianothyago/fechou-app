@@ -45,3 +45,13 @@ Reversão: voltar o consumidor da jornada preservando contratos compatíveis, da
 ## Integração por jornada — prioridade atual
 
 Autorizado em 2026-10-27: A/B e sua integração são prioritárias, com FIN-C garantindo ator ativo na mesma transação antes do comando/replay. Não precisam aguardar API-I inteiro, outros módulos ou a prévia ainda não entregue. C continua dependendo de FIN-B e da tradução HTTP daquele contrato. D prova cada cenário aplicável; não declarar UI-05.FINAL completa somente por A/B. O mesmo owner integra roots sequencialmente depois da entrega da feature, sem expor um fechamento desprotegido provisório.
+
+## v3 — telas do lab (2026-10-29)
+
+Marco **M4**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) § Regras comuns — inclusive a fidelidade ao lab, que substitui qualquer "não mudar identidade visual/tokens" acima. Os contratos v2 desta spec continuam valendo onde a v3 não os altera.
+
+- **Telas de referência:** `pro-04-fechar-comanda`, `pro-05-resultado-fechamento`, `desk-05-fechar-comanda` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
+- **Depende de:** BE-04 (e UI-05.FINAL em andamento) e UI-00.D.
+
+1. **M4.UI-FECHAMENTO:** aplicar o visual v3 ao fluxo de UI-05.FINAL sem mudar a lógica de intenção/recibo: profissional vê só a parte dela e "Para a próxima vez" (anotação técnica); resultado em etapas; no computador, painel com divisão completa para a gestora e sem valores para a recepcionista. AC: os AC de UI-05 continuam valendo; projeção por papel conferida no E2E.
+

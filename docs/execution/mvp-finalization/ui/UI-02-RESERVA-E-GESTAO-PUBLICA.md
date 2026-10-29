@@ -42,3 +42,14 @@ Aplicar os contratos de [UI-00](UI-00-FUNDACAO-E-CONTRATOS.md). Rodar arquitetur
 Reversão: voltar o consumidor da jornada preservando contratos compatíveis, dados persistidos, recibos e acessos protegidos. Não apagar histórico/catálogo/Outbox nem reduzir assertions para obter verde. Escalar ao integrador se faltar DTO, regra aprovada, endpoint ou autorização; não aumentar o write scope para resolver isso silenciosamente.
 
 > **Prompt para executor menor:** leia AGENTS, esta spec, UI-00 e apenas a read list da fatia atribuída. Confirme branch/status; há trabalho concorrente. Implemente uma única microtarefa, somente nos paths autorizados, com tipos explícitos e teste do comportamento descrito. Não importe infraestrutura/Prisma ou fachada servidor no cliente; não edite arquivos UI-I, src/modules, schema ou rotas HTTP. Preserve o backend como autoridade, resultado incerto e dados sensíveis. Entregue arquivos, interfaces exportadas, ACs demonstrados, comandos/resultados e wiring ainda necessário. Não faça commit/merge/push, deploy, envio real ou alteração de banco remoto.
+
+## v3 — telas do lab (2026-10-29)
+
+Marco **M3**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) § Regras comuns — inclusive a fidelidade ao lab, que substitui qualquer "não mudar identidade visual/tokens" acima. Os contratos v2 desta spec continuam valendo onde a v3 não os altera.
+
+- **Telas de referência:** `cli-01-vitrine` … `cli-17-lista-de-espera` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
+- **Depende de:** BE-03 e UI-00.D.
+
+1. **M3.UI-RESERVA:** vitrine com fotos (fundo da categoria sem foto), folha do serviço, adicionais depois de escolher, barra com total, "Com quem", calendário semana ↔ mês com próximo horário livre, seus dados, confirmada (como chegar), completar perfil com aceite LGPD. AC: dias fora da janela/antecedência não clicáveis; dia lotado clicável só com lista de espera; telefone já cadastrado não revela dados sem verificação (`BR-CLI-008`).
+2. **M3.UI-MINHA-RESERVA:** minha reserva pelo link (remarcar, segurar cancelamento com até 3 horários, menos de 24 h), marcar de novo, dia lotado e lista de espera. AC: cancelamento < 24 h mostra o contato do salão; escolher oferta vira remarcação; link alheio mostra erro sem dados.
+

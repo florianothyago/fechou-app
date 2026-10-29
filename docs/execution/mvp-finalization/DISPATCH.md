@@ -45,3 +45,34 @@ Para evitar esgotamento da janela de contexto por burocracia documental e logs v
 2. **Testes focais silenciosos por tarefa:** ao concluir cada pacote individual, rodar apenas o teste focal com saída enxuta (`npx vitest run <arquivo> --reporter=dot`) e `npx tsc --noEmit`. Reservar a suíte completa (`npx vitest run --reporter=dot`), `npm run check:arch`, `npm run lint` e `npm run test:e2e` (Playwright + `next build`) para o fechamento do marco antes do merge na `main` (ou quando a tarefa alterar diretamente E2E/rotas).
 3. **Atualização documental consolidada:** atualizar `WORK-QUEUE.json`, `STATE.md`, `HANDOFF.md`, `STATUS.md` e `EVIDENCE.md` **uma única vez no fechamento do marco/sessão**, em vez de reescrever os 5 arquivos a cada 3 microtarefas. Durante a execução do marco, o histórico de commits da branch é o registro imediato de progresso.
 4. **Execução direta para fatias pequenas:** quando o agente principal já estiver com o contexto carregado e a microfatia tocar poucos arquivos (1 a 4 arquivos), implementar diretamente sem despachar subagente separado para não pagar leitura duplicada de contexto.
+
+## Roteamento v3 — telas do lab e integrações (2026-10-29)
+
+Decisão de Thyago: telas com **Claude Sonnet 5.5 (esforço alto)**, backend com **Codex GPT Terra 6.1 (esforço alto)**, orquestração pelo **Claude Opus 5.5**. Tudo do lab entra no MVP; a ordem é por dependência. Campo `executor` e `marco` em cada tarefa da [fila](WORK-QUEUE.json); `node scripts/validate-mvp-plan.mjs` exige os dois nas tarefas abertas.
+
+| Marco | Backend (Codex) | Telas (Sonnet) | Orquestrador (Opus) |
+| --- | --- | --- | --- |
+| **M1 Base** | [BE-01](backend/BE-01-BASE.md): DEPS, PROXY, TMP-B, schema, papéis, configurações, canal ao vivo | [UI-00.D](ui/UI-00D-DESIGN-SYSTEM-V3.md): tokens, kit, dados, molduras | cartões de movimento e vaul/sonner/cmdk; M1.INT |
+| **M2 Agenda** | [BE-02](backend/BE-02-AGENDA-E-BALCAO.md) | [UI-03](ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md), [UI-04](ui/UI-04-PORTAL-PROFISSIONAL.md) (agenda) | cartões de calendário, fuso e dnd-kit; M2.INT |
+| **M3 Cliente** | [BE-03](backend/BE-03-RESERVA-PUBLICA.md) | [UI-02](ui/UI-02-RESERVA-E-GESTAO-PUBLICA.md) | M3.INT |
+| **M4 Atendimento** | [BE-04](backend/BE-04-ATENDIMENTO.md) | [UI-05](ui/UI-05-FECHAMENTO-COMPARTILHADO.md), [UI-04](ui/UI-04-PORTAL-PROFISSIONAL.md) (ganhos) | M4.INT |
+| **M5 Dinheiro** | [BE-05](backend/BE-05-DINHEIRO.md) | [UI-06](ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md) | cartão Recharts 3; M5.INT |
+| **M6 Comunicação** | [BE-06](backend/BE-06-CLIENTES-E-MENSAGENS.md) | [UI-07](ui/UI-07-CLIENTES-RETENCAO-E-COMUNICACAO.md), [UI-01](ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md), [UI-08](ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md) | M6.INT |
+| **M7 Integração** | [INT-01](integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md) | [UI-08](ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md) (Integrações) | M7.INT, QA-B |
+
+### Ciclo de cada marco
+
+1. **Backend primeiro:** `M?.BE-SCHEMA` (migração única), depois as tarefas do módulo. As telas de uma fatia começam quando o contrato dela está entregue (pode ser no meio do marco).
+2. **Uma worktree por executor**, criada a partir da branch do marco; no máximo 3 executores em paralelo, sem ownerGroup repetido (o validador confere o próximo lote).
+3. **Pacote de contexto por despacho:** a spec da tarefa (só a seção da tarefa e o "Pacote de contexto"), [_COMUM](backend/_COMUM.md) (backend) ou [UI-00.D § Regras comuns](ui/UI-00D-DESIGN-SYSTEM-V3.md) (telas), os cartões da fatia, as capturas da tela e o trecho de [API-CONTRACTS](API-CONTRACTS.md). Nada de plano inteiro.
+4. **Teste focal por tarefa**; gates completos (`test:arch`, Vitest, `tsc`, lint, PostgreSQL, Playwright, axe, `next build`) uma vez no `M?.INT`.
+5. **`M?.INT` (Opus):** integra um dono por vez, roda os gates, gera as capturas das telas do marco no viewport do lab, confere a fidelidade com [INVENTORY-V3](../../prototypes/ui-exploration-20261028/INVENTORY-V3.md), junta os desvios declarados para Thyago aprovar e atualiza fila/STATE/HANDOFF/EVIDENCE uma vez.
+6. **Merge na `main` e push só com OK de Thyago** ao fechar o marco.
+
+### Prompt v3 (acrescentar ao prompt padrão)
+
+> Executor `[Sonnet 5.5 | Codex Terra 6.1]`, esforço alto. Tarefa `[ID]` do marco `[M?]`. Leia só: `[spec § tarefa + Pacote de contexto]`, `[_COMUM | UI-00.D § Regras comuns]`, `[cartões]`, `[capturas]`. Telas: siga a captura; mudança só se for melhor, declarada no handoff com antes/depois. Backend: não toque schema fora de `M?.BE-SCHEMA`. Rode só o teste focal e `tsc`. Não faça commit na `main`, merge, push ou envio real de mensagem.
+
+### O que não é despachado sem Thyago
+Mensagem para outro terminal/agente (Orca) sem OK; `M3.BE-STORAGE` (D-06) e `M7.CONECTAR` (D-05) antes da decisão e do ambiente; qualquer envio real (só para o número/e-mail do Thyago, com OK).
+

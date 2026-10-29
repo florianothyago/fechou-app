@@ -41,3 +41,15 @@ Aplicar os contratos de [UI-00](UI-00-FUNDACAO-E-CONTRATOS.md). Rodar arquitetur
 Reversão: voltar o consumidor da jornada preservando contratos compatíveis, dados persistidos, recibos e acessos protegidos. Não apagar histórico/catálogo/Outbox nem reduzir assertions para obter verde. Escalar ao integrador se faltar DTO, regra aprovada, endpoint ou autorização; não aumentar o write scope para resolver isso silenciosamente.
 
 > **Prompt para executor menor:** leia AGENTS, esta spec, UI-00 e apenas a read list da fatia atribuída. Confirme branch/status; há trabalho concorrente. Implemente uma única microtarefa, somente nos paths autorizados, com tipos explícitos e teste do comportamento descrito. Não importe infraestrutura/Prisma ou fachada servidor no cliente; não edite arquivos UI-I, src/modules, schema ou rotas HTTP. Preserve o backend como autoridade, resultado incerto e dados sensíveis. Entregue arquivos, interfaces exportadas, ACs demonstrados, comandos/resultados e wiring ainda necessário. Não faça commit/merge/push, deploy, envio real ou alteração de banco remoto.
+
+## v3 — telas do lab (2026-10-29)
+
+Marco **M5**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) § Regras comuns — inclusive a fidelidade ao lab, que substitui qualquer "não mudar identidade visual/tokens" acima. Os contratos v2 desta spec continuam valendo onde a v3 não os altera.
+
+- **Telas de referência:** `desk-21-financeiro-visao-geral` … `desk-32-financeiro-mes`, `gm-06-financeiro` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
+- **Depende de:** BE-05 e UI-00.D.
+
+1. **M5.UI-VISAO-GERAL:** painel com indicadores, acumulado com previsão e meta, serviços, profissionais (barras horizontais), clientes, ocupação (mapa de calor roxo), despesas. AC: regras de gráfico do PATTERNS 2.16 (uma série = uma cor, nunca dois eixos, tooltip e tabela alternativa); cartão `stack/recharts-3-e-regras-de-grafico.md` obrigatório (escrito pelo orquestrador antes do M5).
+2. **M5.UI-DIA-CAIXA:** Dia e fechar caixa por forma (esperado, informado, diferença, motivo); celular só consulta. AC: diferença sem motivo não envia; dia fechado fica somente leitura.
+3. **M5.UI-REPASSES-DESPESAS:** repasses com pagamento parcial e extrato com estorno; despesas com recorrentes; mês com planilha. AC: valor parcial acima do saldo recusado pelo servidor com mensagem; estorno pede confirmação.
+

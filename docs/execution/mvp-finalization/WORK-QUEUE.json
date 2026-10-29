@@ -9,13 +9,15 @@
   "decisions": [
     {
       "id": "D-01",
-      "status": "open",
-      "question": "Fonte IANA por salão e confirmação do fuso/legado; proposta Sao Paulo, não aprovada"
+      "status": "approved",
+      "question": "Fonte IANA por salão e confirmação do fuso/legado; proposta Sao Paulo, não aprovada",
+      "answer": "Thyago 2026-10-29; ver Business-Rules 1.5 e DECISIONS.md"
     },
     {
       "id": "D-02",
-      "status": "open",
-      "question": "Conferência simples/expandida; saldo inicial e movimentos pós-corte"
+      "status": "approved",
+      "question": "Conferência simples/expandida; saldo inicial e movimentos pós-corte",
+      "answer": "Thyago 2026-10-29; ver Business-Rules 1.5 e DECISIONS.md"
     },
     {
       "id": "D-03",
@@ -24,8 +26,9 @@
     },
     {
       "id": "D-04",
-      "status": "open",
-      "question": "Antecedência/limites de reserva e cancelamento público; manter regra vigente enquanto aberta"
+      "status": "approved",
+      "question": "Antecedência/limites de reserva e cancelamento público; manter regra vigente enquanto aberta",
+      "answer": "Thyago 2026-10-29; ver Business-Rules 1.5 e DECISIONS.md"
     },
     {
       "id": "PILOT-SALON",
@@ -36,6 +39,21 @@
       "id": "PRICE-TERMS",
       "status": "open",
       "question": "Preço/escopo/condições e canal de recebimento escolhidos por Thyago"
+    },
+    {
+      "id": "D-05",
+      "status": "open",
+      "question": "Caminho do WhatsApp: provedor credenciado (360dialog/Twilio/Blip/Zenvia) ou Fechou Tech Provider; confirmar coexistência no Brasil"
+    },
+    {
+      "id": "D-06",
+      "status": "open",
+      "question": "Fotos no Supabase Storage (DEC-029): bucket, retenção 30 dias, ambiente local de teste"
+    },
+    {
+      "id": "D-07",
+      "status": "open",
+      "question": "Aprovação das ADRs DEC-026..030 (propostas)"
     }
   ],
   "tasks": [
@@ -160,7 +178,9 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "database",
-      "status": "todo"
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "FIN-A",
@@ -249,7 +269,9 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "financeiro",
-      "status": "todo"
+      "status": "todo",
+      "marco": "M5",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "AG-A",
@@ -302,7 +324,9 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "agenda",
-      "status": "todo"
+      "status": "todo",
+      "marco": "M2",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "CRM-A",
@@ -341,7 +365,9 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "crm",
-      "status": "todo"
+      "status": "todo",
+      "marco": "M6",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "ARC-00.A",
@@ -470,7 +496,11 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "identidade",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M1.BE-CONFIG"
+      ],
+      "supersededReason": "prontidão v3 com fuso entra nas configurações v3"
     },
     {
       "id": "ARC-03.C",
@@ -550,9 +580,19 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "http-integration",
-      "status": "todo",
+      "status": "superseded",
       "integrationPolicy": "Owner único integra cada endpoint quando seu módulo/contrato estiver pronto; dependências globais regem somente conclusão integral/auditoria. Não bloquear jornada pronta por módulos independentes.",
-      "progress": "Consulta privada GET /api/atendimentos/[id]/fechamento e prévia POST /api/atendimentos/previa integradas por jornada. Auditoria/guarda das demais rotas e contratos ainda pendentes."
+      "progress": "Consulta privada GET /api/atendimentos/[id]/fechamento e prévia POST /api/atendimentos/previa integradas por jornada. Auditoria/guarda das demais rotas e contratos ainda pendentes.",
+      "supersededBy": [
+        "M1.INT",
+        "M2.INT",
+        "M3.INT",
+        "M4.INT",
+        "M5.INT",
+        "M6.INT",
+        "M7.INT"
+      ],
+      "supersededReason": "integração de rotas por marco em vez de integrador global"
     },
     {
       "id": "UI-00.C",
@@ -610,7 +650,12 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-01",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M6.UI-CADASTROS",
+        "M6.UI-ONBOARDING"
+      ],
+      "supersededReason": "telas redesenhadas no lab v3 (DEC-028); contratos v2 da spec continuam valendo"
     },
     {
       "id": "UI-02.A",
@@ -645,7 +690,12 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-02",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M3.UI-RESERVA",
+        "M3.UI-MINHA-RESERVA"
+      ],
+      "supersededReason": "telas redesenhadas no lab v3 (DEC-028); contratos v2 da spec continuam valendo"
     },
     {
       "id": "UI-03.A",
@@ -680,7 +730,13 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-03",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M2.UI-DESK-INICIO",
+        "M2.UI-DESK-AGENDA",
+        "M2.UI-GM"
+      ],
+      "supersededReason": "telas redesenhadas no lab v3 (DEC-028); contratos v2 da spec continuam valendo"
     },
     {
       "id": "UI-04.A",
@@ -715,7 +771,12 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-04",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M2.UI-PRO-AGENDA",
+        "M4.UI-PRO-GANHOS"
+      ],
+      "supersededReason": "telas redesenhadas no lab v3 (DEC-028); contratos v2 da spec continuam valendo"
     },
     {
       "id": "UI-05.A",
@@ -753,7 +814,9 @@
       "ownerGroup": "ui-05",
       "status": "todo",
       "integrationPolicy": "Integrar por jornada: recuperação atual após UI-05.A/UI-00.C/FIN-C; prévia depois FIN-B e sua tradução HTTP. API-I é auditoria final global, não bloqueio das integrações parciais.",
-      "progress": "b3968eb: gestora carrega profissionais ativos via endpoint atual, fornecedor/assistente/taxa integrados, falha de leitura bloqueia novo fechamento com retry e não bloqueia recuperação. E2E-07 matriz base R$230/60/40/115/15 comprovada em browser+SQL; inativa/estrangeira ausentes das opções. Faltam browser desconto/zero/adicionais herda-proprio-fixo/sublocada/409/concorrência e demais aceites da spec; pacote continua parcial."
+      "progress": "b3968eb: gestora carrega profissionais ativos via endpoint atual, fornecedor/assistente/taxa integrados, falha de leitura bloqueia novo fechamento com retry e não bloqueia recuperação. E2E-07 matriz base R$230/60/40/115/15 comprovada em browser+SQL; inativa/estrangeira ausentes das opções. Faltam browser desconto/zero/adicionais herda-proprio-fixo/sublocada/409/concorrência e demais aceites da spec; pacote continua parcial.",
+      "marco": "M4",
+      "executor": "claude-sonnet-5.5-alto"
     },
     {
       "id": "UI-06.A",
@@ -789,7 +852,13 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-06",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M5.UI-VISAO-GERAL",
+        "M5.UI-DIA-CAIXA",
+        "M5.UI-REPASSES-DESPESAS"
+      ],
+      "supersededReason": "telas redesenhadas no lab v3 (DEC-028); contratos v2 da spec continuam valendo"
     },
     {
       "id": "UI-07.A",
@@ -824,7 +893,12 @@
       "requiresEnvironment": false,
       "executionClass": "bounded",
       "ownerGroup": "ui-07",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M6.UI-CLIENTES",
+        "M6.UI-MENSAGENS"
+      ],
+      "supersededReason": "telas redesenhadas no lab v3 (DEC-028); contratos v2 da spec continuam valendo"
     },
     {
       "id": "UI-I",
@@ -863,8 +937,18 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "ui-integration",
-      "status": "todo",
-      "progress": "Sessão/logout/repasse, fechamento compartilhado e wrapper financeiro integrados; b3968eb conecta assignmentOptions da gestora sem ampliar permissão profissional; 8 browser PASS. Integrações restantes seguem pendentes."
+      "status": "superseded",
+      "progress": "Sessão/logout/repasse, fechamento compartilhado e wrapper financeiro integrados; b3968eb conecta assignmentOptions da gestora sem ampliar permissão profissional; 8 browser PASS. Integrações restantes seguem pendentes.",
+      "supersededBy": [
+        "M1.INT",
+        "M2.INT",
+        "M3.INT",
+        "M4.INT",
+        "M5.INT",
+        "M6.INT",
+        "M7.INT"
+      ],
+      "supersededReason": "wiring por marco pelo orquestrador"
     },
     {
       "id": "DEP-A",
@@ -945,14 +1029,16 @@
       ],
       "dependsOn": [
         "QA-A",
-        "UI-I",
+        "M7.INT",
         "CI-A"
       ],
       "requiresDecisions": [],
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "qa",
-      "status": "todo"
+      "status": "todo",
+      "marco": "M7",
+      "executor": "claude-opus-5.5-orquestrador"
     },
     {
       "id": "OPS-A",
@@ -989,13 +1075,15 @@
         "ARC-01",
         "ARC-03.L",
         "ARC-04",
-        "UI-I"
+        "M7.INT"
       ],
       "requiresDecisions": [],
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "pagination",
-      "status": "todo"
+      "status": "todo",
+      "marco": "PILOTO",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "OPS-C",
@@ -1012,7 +1100,9 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "benchmark",
-      "status": "todo"
+      "status": "todo",
+      "marco": "PILOTO",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "ARC-05",
@@ -1089,7 +1179,9 @@
       "requiresEnvironment": true,
       "executionClass": "integration",
       "ownerGroup": "release",
-      "status": "todo"
+      "status": "todo",
+      "marco": "PILOTO",
+      "executor": "claude-opus-5.5-orquestrador"
     },
     {
       "id": "PIL-A",
@@ -1107,7 +1199,9 @@
       "requiresEnvironment": true,
       "executionClass": "decision",
       "ownerGroup": "pilot",
-      "status": "todo"
+      "status": "todo",
+      "marco": "PILOTO",
+      "executor": "thyago"
     },
     {
       "id": "CAX-B",
@@ -1129,7 +1223,11 @@
       "requiresEnvironment": false,
       "executionClass": "integration",
       "ownerGroup": "database",
-      "status": "todo"
+      "status": "superseded",
+      "supersededBy": [
+        "M5.BE-CAIXA"
+      ],
+      "supersededReason": "D-02 encerrada; conferência por forma em BE-05"
     },
     {
       "id": "RECOVERY",
@@ -1143,7 +1241,7 @@
       ],
       "dependsOn": [
         "CID-C",
-        "UI-I"
+        "M1.INT"
       ],
       "requiresDecisions": [
         "D-03"
@@ -1153,7 +1251,9 @@
       "ownerGroup": "database",
       "status": "todo",
       "progress": "Supabase Auth + Resend selecionados por Thyago em28/10 e integração expressamente adiada para etapa de implementação. Ver core/CORE-01-SUPABASE-RESEND-BACKLOG.md. Não executar durante protótipos UI/UX. D-03 parcial: política de sessões/migração e ambiente pendentes; nada integrado/enviado.",
-      "backlogRef": "core/CORE-01-SUPABASE-RESEND-BACKLOG.md"
+      "backlogRef": "core/CORE-01-SUPABASE-RESEND-BACKLOG.md",
+      "marco": "PILOTO",
+      "executor": "codex-gpt-terra-6.1-alto"
     },
     {
       "id": "COM-A",
@@ -1187,7 +1287,1330 @@
       "requiresEnvironment": false,
       "executionClass": "decision",
       "ownerGroup": "commercial",
-      "status": "todo"
+      "status": "todo",
+      "marco": "PILOTO",
+      "executor": "thyago"
+    },
+    {
+      "id": "M1.DEPS",
+      "spec": "backend/BE-01-BASE.md",
+      "slice": "React 19.3, Recharts 3, TanStack Query, @date-fns/tz; next build",
+      "writes": [
+        "package.json",
+        "package-lock.json",
+        "src/components/ui/chart.tsx"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "dependencies",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M1.PROXY",
+      "spec": "backend/BE-01-BASE.md",
+      "slice": "middleware -> proxy (Next 16) mantendo DEC-014/ARCH-006",
+      "writes": [
+        "src/proxy.ts",
+        "src/middleware.ts",
+        "src/__tests__/architecture/*",
+        "src/__tests__/middleware*"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "auth-edge",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M1.BE-SCHEMA",
+      "spec": "backend/BE-01-BASE.md",
+      "slice": "migração aditiva única do marco M1 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "TMP-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M1.BE-ROLE",
+      "spec": "backend/BE-01-BASE.md",
+      "slice": "papel recepcionista, convite e projeção por papel (DEC-027)",
+      "writes": [
+        "src/lib/authz.ts",
+        "src/modules/identidade/*",
+        "src/app/api/recepcionistas/*"
+      ],
+      "dependsOn": [
+        "M1.BE-SCHEMA",
+        "M1.PROXY"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M1.BE-CONFIG",
+      "spec": "backend/BE-01-BASE.md",
+      "slice": "configurações v3 por seção, histórico e pendências (absorve CID-D)",
+      "writes": [
+        "src/modules/identidade/*",
+        "src/app/api/configuracoes/*",
+        "src/app/api/onboarding/status/*"
+      ],
+      "dependsOn": [
+        "M1.BE-ROLE"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "identidade",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M1.BE-LIVE",
+      "spec": "backend/BE-01-BASE.md",
+      "slice": "GET /api/eventos SSE por salão (DEC-030)",
+      "writes": [
+        "src/app/api/eventos/*",
+        "src/shared/live/*"
+      ],
+      "dependsOn": [
+        "M1.BE-ROLE"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "shared-live",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M1.CARDS",
+      "spec": "ui/UI-STACK-V3.md",
+      "slice": "cartões framer-motion-e-movimento e vaul-sonner-cmdk",
+      "writes": [
+        "docs/execution/mvp-finalization/ui/stack/*"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "docs-stack",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M1.UI-TOKENS",
+      "spec": "ui/UI-00D-DESIGN-SYSTEM-V3.md",
+      "slice": "tokens v3, Poppins, vidro, cores de gráfico",
+      "writes": [
+        "src/app/globals.css",
+        "src/app/layout.tsx",
+        "src/__tests__/ui/tokens*"
+      ],
+      "dependsOn": [],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-shared",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M1.UI-KIT",
+      "spec": "ui/UI-00D-DESIGN-SYSTEM-V3.md",
+      "slice": "componentes v3 e página /dev/kit",
+      "writes": [
+        "src/components/v3/*",
+        "src/app/dev/kit/*"
+      ],
+      "dependsOn": [
+        "M1.UI-TOKENS",
+        "M1.DEPS",
+        "M1.CARDS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-kit",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M1.UI-DATA",
+      "spec": "ui/UI-00D-DESIGN-SYSTEM-V3.md",
+      "slice": "provider TanStack, qk, adaptador ReadState, EventSource e event-keys",
+      "writes": [
+        "src/features/shared/query/*",
+        "src/features/shared/live/*"
+      ],
+      "dependsOn": [
+        "M1.DEPS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-data",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M1.UI-SHELL",
+      "spec": "ui/UI-00D-DESIGN-SYSTEM-V3.md",
+      "slice": "molduras por papel, barras, sino",
+      "writes": [
+        "src/features/shell/*",
+        "src/components/bottom-nav.tsx"
+      ],
+      "dependsOn": [
+        "M1.UI-KIT",
+        "M1.UI-DATA",
+        "M1.BE-ROLE"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-shell",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M1.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M1: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "M1.DEPS",
+        "M1.PROXY",
+        "TMP-B",
+        "M1.BE-SCHEMA",
+        "M1.BE-ROLE",
+        "M1.BE-CONFIG",
+        "M1.BE-LIVE",
+        "M1.CARDS",
+        "M1.UI-TOKENS",
+        "M1.UI-KIT",
+        "M1.UI-DATA",
+        "M1.UI-SHELL"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M1",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M2.CARDS",
+      "spec": "ui/UI-STACK-V3.md",
+      "slice": "cartões react-day-picker-9, date-fns-tz e dnd-kit",
+      "writes": [
+        "docs/execution/mvp-finalization/ui/stack/*"
+      ],
+      "dependsOn": [
+        "M1.CARDS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "docs-stack",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M2.BE-SCHEMA",
+      "spec": "backend/BE-02-AGENDA-E-BALCAO.md",
+      "slice": "migração aditiva única do marco M2 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "M1.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M2.BE-BALCAO",
+      "spec": "backend/BE-02-AGENDA-E-BALCAO.md",
+      "slice": "chegada, início, rotina do dia, semana",
+      "writes": [
+        "src/modules/agenda/*",
+        "src/app/api/agenda/*"
+      ],
+      "dependsOn": [
+        "M2.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M2.BE-PRO",
+      "spec": "backend/BE-02-AGENDA-E-BALCAO.md",
+      "slice": "profissional marca, busca clientes, não compareceu e desfazer",
+      "writes": [
+        "src/modules/agenda/*",
+        "src/app/api/agenda/*",
+        "src/app/api/profissional/clientes/*"
+      ],
+      "dependsOn": [
+        "M2.BE-BALCAO"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M2.BE-REMARCAR",
+      "spec": "backend/BE-02-AGENDA-E-BALCAO.md",
+      "slice": "remarcar com troca de profissional",
+      "writes": [
+        "src/modules/agenda/*",
+        "src/app/api/agenda/reagendar/*"
+      ],
+      "dependsOn": [
+        "M2.BE-PRO"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M2.UI-DESK-INICIO",
+      "spec": "ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md",
+      "slice": "Início rotina do dia, notificações, busca, detalhe, recepcionista",
+      "writes": [
+        "src/features/dashboard/*",
+        "src/app/page.tsx"
+      ],
+      "dependsOn": [
+        "M2.BE-BALCAO",
+        "M1.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-03",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M2.UI-DESK-AGENDA",
+      "spec": "ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md",
+      "slice": "agenda do balcão, encaixe, remarcar arrastando, semana",
+      "writes": [
+        "src/features/agenda/*",
+        "src/app/agenda/*"
+      ],
+      "dependsOn": [
+        "M2.UI-DESK-INICIO",
+        "M2.BE-REMARCAR",
+        "M2.CARDS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-03",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M2.UI-GM",
+      "spec": "ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md",
+      "slice": "Início e Agenda da gestora no celular",
+      "writes": [
+        "src/features/gestora-mobile/*"
+      ],
+      "dependsOn": [
+        "M2.BE-BALCAO",
+        "M1.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-03-gm",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M2.UI-PRO-AGENDA",
+      "spec": "ui/UI-04-PORTAL-PROFISSIONAL.md",
+      "slice": "Início, marcar, bloquear e agenda da profissional",
+      "writes": [
+        "src/features/profissional/*",
+        "src/app/profissional/*"
+      ],
+      "dependsOn": [
+        "M2.BE-PRO",
+        "M1.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-04",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M2.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M2: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "AG-TIME",
+        "M2.CARDS",
+        "M2.BE-SCHEMA",
+        "M2.BE-BALCAO",
+        "M2.BE-PRO",
+        "M2.BE-REMARCAR",
+        "M2.UI-DESK-INICIO",
+        "M2.UI-DESK-AGENDA",
+        "M2.UI-GM",
+        "M2.UI-PRO-AGENDA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M2",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M3.BE-SCHEMA",
+      "spec": "backend/BE-03-RESERVA-PUBLICA.md",
+      "slice": "migração aditiva única do marco M3 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "M2.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M3.BE-VITRINE",
+      "spec": "backend/BE-03-RESERVA-PUBLICA.md",
+      "slice": "fotos (porta), habilitações, vitrine, disponibilidade por mês",
+      "writes": [
+        "src/modules/catalogo/*",
+        "src/app/api/servicos/*",
+        "src/app/api/profissionais/*",
+        "src/app/api/vitrine/*"
+      ],
+      "dependsOn": [
+        "M3.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "catalogo",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M3.BE-STORAGE",
+      "spec": "backend/BE-03-RESERVA-PUBLICA.md",
+      "slice": "adaptador Supabase Storage real",
+      "writes": [
+        "src/modules/catalogo/infrastructure/*"
+      ],
+      "dependsOn": [
+        "M3.BE-VITRINE"
+      ],
+      "requiresDecisions": [
+        "D-06"
+      ],
+      "requiresEnvironment": true,
+      "executionClass": "bounded",
+      "ownerGroup": "catalogo",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M3.BE-PUBLICO",
+      "spec": "backend/BE-03-RESERVA-PUBLICA.md",
+      "slice": "verificação, perfil com consentimento, minha reserva, ofertas, cancelar pelo link, marcar de novo",
+      "writes": [
+        "src/modules/clientes/*",
+        "src/app/api/agendar/*",
+        "src/app/api/marcar-de-novo/*"
+      ],
+      "dependsOn": [
+        "M3.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "publico",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M3.BE-ESPERA",
+      "spec": "backend/BE-03-RESERVA-PUBLICA.md",
+      "slice": "lista de espera e vaga com prazo de 30 min",
+      "writes": [
+        "src/modules/agenda/*"
+      ],
+      "dependsOn": [
+        "M3.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "agenda",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M3.UI-RESERVA",
+      "spec": "ui/UI-02-RESERVA-E-GESTAO-PUBLICA.md",
+      "slice": "vitrine até completar perfil",
+      "writes": [
+        "src/features/public-booking/*",
+        "src/app/[slug]/*"
+      ],
+      "dependsOn": [
+        "M3.BE-VITRINE",
+        "M3.BE-PUBLICO"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-02",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M3.UI-MINHA-RESERVA",
+      "spec": "ui/UI-02-RESERVA-E-GESTAO-PUBLICA.md",
+      "slice": "minha reserva, marcar de novo, lista de espera",
+      "writes": [
+        "src/features/public-booking/*",
+        "src/app/[slug]/*"
+      ],
+      "dependsOn": [
+        "M3.UI-RESERVA",
+        "M3.BE-ESPERA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-02",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M3.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M3: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "M3.BE-SCHEMA",
+        "M3.BE-VITRINE",
+        "M3.BE-PUBLICO",
+        "M3.BE-ESPERA",
+        "M3.UI-RESERVA",
+        "M3.UI-MINHA-RESERVA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M3",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M4.BE-SCHEMA",
+      "spec": "backend/BE-04-ATENDIMENTO.md",
+      "slice": "migração aditiva única do marco M4 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "M3.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M4.BE-FECHAMENTO",
+      "spec": "backend/BE-04-ATENDIMENTO.md",
+      "slice": "fechamento e prévia por papel, anotação técnica",
+      "writes": [
+        "src/modules/financeiro/*",
+        "src/app/api/atendimentos/*"
+      ],
+      "dependsOn": [
+        "M4.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M4.BE-GANHOS",
+      "spec": "backend/BE-04-ATENDIMENTO.md",
+      "slice": "ganhos e histórico da profissional",
+      "writes": [
+        "src/modules/financeiro/*",
+        "src/app/api/profissional/ganhos/*"
+      ],
+      "dependsOn": [
+        "M4.BE-FECHAMENTO"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M4.BE-NOTIF",
+      "spec": "backend/BE-04-ATENDIMENTO.md",
+      "slice": "notificações da equipe",
+      "writes": [
+        "src/modules/comunicacao/*",
+        "src/app/api/notificacoes/*"
+      ],
+      "dependsOn": [
+        "M4.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M4.UI-FECHAMENTO",
+      "spec": "ui/UI-05-FECHAMENTO-COMPARTILHADO.md",
+      "slice": "visual v3 do fechamento por papel",
+      "writes": [
+        "src/features/closing/*"
+      ],
+      "dependsOn": [
+        "UI-05.FINAL",
+        "M4.BE-FECHAMENTO"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-05",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M4.UI-PRO-GANHOS",
+      "spec": "ui/UI-04-PORTAL-PROFISSIONAL.md",
+      "slice": "ganhos, histórico, perfil e notificações",
+      "writes": [
+        "src/features/profissional/*",
+        "src/app/profissional/*"
+      ],
+      "dependsOn": [
+        "M4.BE-GANHOS",
+        "M4.BE-NOTIF"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-04",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M4.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M4: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "M4.BE-SCHEMA",
+        "M4.BE-FECHAMENTO",
+        "M4.BE-GANHOS",
+        "M4.BE-NOTIF",
+        "UI-05.FINAL",
+        "M4.UI-FECHAMENTO",
+        "M4.UI-PRO-GANHOS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M4",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M5.CARDS",
+      "spec": "ui/UI-STACK-V3.md",
+      "slice": "cartão recharts-3-e-regras-de-grafico",
+      "writes": [
+        "docs/execution/mvp-finalization/ui/stack/*"
+      ],
+      "dependsOn": [
+        "M2.CARDS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "docs-stack",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M5.BE-SCHEMA",
+      "spec": "backend/BE-05-DINHEIRO.md",
+      "slice": "migração aditiva única do marco M5 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "M4.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M5.BE-CAIXA",
+      "spec": "backend/BE-05-DINHEIRO.md",
+      "slice": "conferência por forma (absorve CAX-B)",
+      "writes": [
+        "src/modules/financeiro/*",
+        "src/app/api/financeiro/*"
+      ],
+      "dependsOn": [
+        "M5.BE-SCHEMA",
+        "FIN-D"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M5.BE-DESPESAS",
+      "spec": "backend/BE-05-DINHEIRO.md",
+      "slice": "despesas, recorrentes e mês com planilha",
+      "writes": [
+        "src/modules/financeiro/*",
+        "src/app/api/financeiro/*"
+      ],
+      "dependsOn": [
+        "M5.BE-CAIXA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M5.BE-REPASSE",
+      "spec": "backend/BE-05-DINHEIRO.md",
+      "slice": "repasse parcial e regra por profissional",
+      "writes": [
+        "src/modules/financeiro/*",
+        "src/app/api/saldos/*",
+        "src/app/api/profissionais/*"
+      ],
+      "dependsOn": [
+        "M5.BE-DESPESAS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M5.BE-VISAO-GERAL",
+      "spec": "backend/BE-05-DINHEIRO.md",
+      "slice": "painel visão geral",
+      "writes": [
+        "src/modules/financeiro/*",
+        "src/app/api/financeiro/*"
+      ],
+      "dependsOn": [
+        "M5.BE-REPASSE"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "financeiro",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M5.UI-VISAO-GERAL",
+      "spec": "ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md",
+      "slice": "painel com gráficos",
+      "writes": [
+        "src/features/financeiro/*",
+        "src/app/financeiro/*"
+      ],
+      "dependsOn": [
+        "M5.BE-VISAO-GERAL",
+        "M5.CARDS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-06",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M5.UI-DIA-CAIXA",
+      "spec": "ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md",
+      "slice": "dia e fechar caixa",
+      "writes": [
+        "src/features/financeiro/*",
+        "src/app/financeiro/*"
+      ],
+      "dependsOn": [
+        "M5.UI-VISAO-GERAL",
+        "M5.BE-CAIXA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-06",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M5.UI-REPASSES-DESPESAS",
+      "spec": "ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md",
+      "slice": "repasses, extrato, despesas e mês",
+      "writes": [
+        "src/features/financeiro/*",
+        "src/app/financeiro/*"
+      ],
+      "dependsOn": [
+        "M5.UI-DIA-CAIXA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-06",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M5.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M5: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "FIN-D",
+        "M5.CARDS",
+        "M5.BE-SCHEMA",
+        "M5.BE-CAIXA",
+        "M5.BE-DESPESAS",
+        "M5.BE-REPASSE",
+        "M5.BE-VISAO-GERAL",
+        "M5.UI-VISAO-GERAL",
+        "M5.UI-DIA-CAIXA",
+        "M5.UI-REPASSES-DESPESAS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M5",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M6.BE-SCHEMA",
+      "spec": "backend/BE-06-CLIENTES-E-MENSAGENS.md",
+      "slice": "migração aditiva única do marco M6 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "M5.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M6.BE-CLIENTES",
+      "spec": "backend/BE-06-CLIENTES-E-MENSAGENS.md",
+      "slice": "ficha, cuidados com consentimento, ritmo e faltas",
+      "writes": [
+        "src/modules/clientes/*",
+        "src/app/api/clientes/*"
+      ],
+      "dependsOn": [
+        "M6.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "clientes",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M6.BE-MENSAGENS",
+      "spec": "backend/BE-06-CLIENTES-E-MENSAGENS.md",
+      "slice": "fila, modelos, campanhas, histórico e aniversário",
+      "writes": [
+        "src/modules/comunicacao/*",
+        "src/app/api/crm/*"
+      ],
+      "dependsOn": [
+        "M6.BE-SCHEMA",
+        "CRM-B"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M6.BE-EMAIL",
+      "spec": "backend/BE-06-CLIENTES-E-MENSAGENS.md",
+      "slice": "canal e-mail pelo Resend (porta + adaptador)",
+      "writes": [
+        "src/modules/comunicacao/*",
+        "src/app/api/integracoes/email/*"
+      ],
+      "dependsOn": [
+        "M6.BE-MENSAGENS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M6.UI-CLIENTES",
+      "spec": "ui/UI-07-CLIENTES-RETENCAO-E-COMUNICACAO.md",
+      "slice": "clientes e ficha",
+      "writes": [
+        "src/features/clientes/*",
+        "src/app/clientes/*"
+      ],
+      "dependsOn": [
+        "M6.BE-CLIENTES"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-07",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M6.UI-MENSAGENS",
+      "spec": "ui/UI-07-CLIENTES-RETENCAO-E-COMUNICACAO.md",
+      "slice": "mensagens, automáticas, campanhas, histórico",
+      "writes": [
+        "src/features/crm/*",
+        "src/app/mensagens/*"
+      ],
+      "dependsOn": [
+        "M6.UI-CLIENTES",
+        "M6.BE-MENSAGENS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-07",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M6.UI-CADASTROS",
+      "spec": "ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
+      "slice": "cadastros com fotos, réguas e equipe",
+      "writes": [
+        "src/features/cadastros/*",
+        "src/app/cadastros/*"
+      ],
+      "dependsOn": [
+        "M6.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-01",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M6.UI-ONBOARDING",
+      "spec": "ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
+      "slice": "primeiro acesso da gestora e convites",
+      "writes": [
+        "src/features/onboarding/*",
+        "src/app/onboarding/*",
+        "src/app/aceitar-convite/*"
+      ],
+      "dependsOn": [
+        "M6.UI-CADASTROS"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-01",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M6.UI-CONFIG",
+      "spec": "ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md",
+      "slice": "configurações por seção e resumo no celular",
+      "writes": [
+        "src/features/configuracoes/*",
+        "src/app/configuracoes/*"
+      ],
+      "dependsOn": [
+        "M6.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-08",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M6.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M6: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "CRM-B",
+        "M6.BE-SCHEMA",
+        "M6.BE-CLIENTES",
+        "M6.BE-MENSAGENS",
+        "M6.BE-EMAIL",
+        "M6.UI-CLIENTES",
+        "M6.UI-MENSAGENS",
+        "M6.UI-CADASTROS",
+        "M6.UI-ONBOARDING",
+        "M6.UI-CONFIG"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M6",
+      "executor": "claude-opus-5.5-orquestrador"
+    },
+    {
+      "id": "M7.BE-SCHEMA",
+      "spec": "integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "slice": "migração aditiva única do marco M7 (campos de docs/modules § Extensão v3)",
+      "writes": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*"
+      ],
+      "dependsOn": [
+        "M6.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "database",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M7.BE-OUTBOX",
+      "spec": "integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "slice": "saída renderizada para o n8n, categoria e uso mensal",
+      "writes": [
+        "src/modules/comunicacao/*"
+      ],
+      "dependsOn": [
+        "M7.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M7.BE-STATUS",
+      "spec": "integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "slice": "status, eco e pausa do robô",
+      "writes": [
+        "src/modules/comunicacao/*",
+        "src/app/api/integracoes/whatsapp/*"
+      ],
+      "dependsOn": [
+        "M7.BE-OUTBOX"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M7.BE-BOT",
+      "spec": "integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "slice": "ferramentas do robô com chave por salão",
+      "writes": [
+        "src/app/api/integracoes/bot/*",
+        "src/modules/agenda/application/bot/*"
+      ],
+      "dependsOn": [
+        "M7.BE-SCHEMA"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "integracao-bot",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M7.N8N",
+      "spec": "integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "slice": "fluxos n8n versionados com provedor simulado",
+      "writes": [
+        "integrations/n8n/*"
+      ],
+      "dependsOn": [
+        "M7.BE-STATUS",
+        "M7.BE-BOT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "n8n",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M7.CONECTAR",
+      "spec": "integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "slice": "conexão real do WhatsApp (Embedded Signup) com o número do Thyago",
+      "writes": [
+        "src/modules/comunicacao/infrastructure/*"
+      ],
+      "dependsOn": [
+        "M7.N8N"
+      ],
+      "requiresDecisions": [
+        "D-05"
+      ],
+      "requiresEnvironment": true,
+      "executionClass": "bounded",
+      "ownerGroup": "comunicacao",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "codex-gpt-terra-6.1-alto"
+    },
+    {
+      "id": "M7.UI-INTEGRACOES",
+      "spec": "ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md",
+      "slice": "Integrações com Conectar WhatsApp e uso do mês",
+      "writes": [
+        "src/features/configuracoes/integracoes/*"
+      ],
+      "dependsOn": [
+        "M7.BE-STATUS",
+        "M6.INT"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "bounded",
+      "ownerGroup": "ui-08",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "claude-sonnet-5.5-alto"
+    },
+    {
+      "id": "M7.INT",
+      "spec": "DISPATCH.md",
+      "slice": "integração do marco M7: merge por pacote, gates completos, E2E, capturas de fidelidade, estado/handoff",
+      "writes": [
+        "docs/execution/STATE.md",
+        "docs/execution/HANDOFF.md",
+        "docs/execution/mvp-finalization/EVIDENCE.md",
+        "docs/execution/mvp-finalization/WORK-QUEUE.json"
+      ],
+      "dependsOn": [
+        "M7.BE-SCHEMA",
+        "M7.BE-OUTBOX",
+        "M7.BE-STATUS",
+        "M7.BE-BOT",
+        "M7.N8N",
+        "M7.UI-INTEGRACOES"
+      ],
+      "requiresDecisions": [],
+      "requiresEnvironment": false,
+      "executionClass": "integration",
+      "ownerGroup": "marco-integration",
+      "status": "todo",
+      "marco": "M7",
+      "executor": "claude-opus-5.5-orquestrador"
     }
   ],
   "initialBatch": [
@@ -1284,7 +2707,9 @@
     }
   ],
   "nextBatch": [
-    "UI-05.FINAL"
+    "M1.DEPS",
+    "M1.PROXY",
+    "M1.UI-TOKENS"
   ],
   "currentBatch": {
     "id": "batch-8",
@@ -1320,5 +2745,26 @@
       "reference": "core/CORE-01-SUPABASE-RESEND-BACKLOG.md",
       "implementDuringPrototype": false
     }
+  },
+  "v3Plan": {
+    "date": "2026-10-29",
+    "branch": "docs/ux-v3-specs",
+    "marcos": {
+      "M1": "base",
+      "M2": "agenda e balcão",
+      "M3": "cliente",
+      "M4": "atendimento",
+      "M5": "dinheiro",
+      "M6": "clientes, mensagens, cadastros e configurações",
+      "M7": "integração WhatsApp/n8n",
+      "PILOTO": "pós-MVP técnico: QA, release e piloto"
+    },
+    "executors": {
+      "codex-gpt-terra-6.1-alto": "backend (Codex GPT Terra 6.1, esforço alto)",
+      "claude-sonnet-5.5-alto": "telas (Claude Sonnet 5.5, esforço alto)",
+      "claude-opus-5.5-orquestrador": "orquestração, cartões, integração e fidelidade (Claude Opus 5.5)",
+      "thyago": "decisão/ação humana"
+    },
+    "note": "M7.CONECTAR e M3.BE-STORAGE dependem de decisão e ambiente; o restante do marco segue sem eles."
   }
 }

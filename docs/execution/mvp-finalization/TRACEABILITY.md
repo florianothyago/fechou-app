@@ -76,3 +76,35 @@ Bloqueios de validação (não equivalentes a impedimentos de código): não há
 ## Correção de leitura na retomada
 
 Parcial em AC-02.2/3, AC-03.3, AC-04.4, AC-06.4, AC-07.4, AC-09.3 e AC-10.4 reconhece provas backend já presentes em `tests/integration/{outbox,identity-catalog,financial,agenda,comunicacao}.test.ts`: recibos/fingerprint, convite isolado/corrida, ownership/soft-delete, transações/concorrência e provedor HTTP local/leases. O total de casos não prova a composição integral desses AC com UI/recarga/períodos/ambiente. Ao despachar, reutilizar essas provas e acrescentar os cenários faltantes, sem reescrever o que já passou. UI-00.A, implementada depois desta auditoria, tem somente provas do helper cliente, ainda sem wiring nas telas.
+
+## v3 — regras do lab → spec → tarefa → prova (2026-10-29)
+
+Status de todas as linhas: **Pendente** (especificado, não implementado). "Prova" é o teste que fecha a regra; o E2E por marco cobre a jornada e a fidelidade ([DISPATCH](DISPATCH.md) § Roteamento v3).
+
+| Regra / decisão | Spec | Tarefa(s) | Prova mínima |
+| --- | --- | --- | --- |
+| `BR-AGE-013` fuso por salão (D-01) | [BE-01](backend/BE-01-BASE.md) | TMP-B, AG-TIME, FIN-D, CRM-B | Teste com dois fusos em agenda, caixa e lembrete |
+| `BR-AUT-007` recepcionista, `DEC-027` | [BE-01](backend/BE-01-BASE.md), [UI-00.D](ui/UI-00D-DESIGN-SYSTEM-V3.md) | M1.BE-ROLE, M1.UI-SHELL | RBAC `403` + chaves ausentes na resposta |
+| `BR-AUT-008` gestora no celular | [UI-00.D](ui/UI-00D-DESIGN-SYSTEM-V3.md), [UI-03](ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md) | M1.UI-SHELL, M2.UI-GM | E2E celular 390 px |
+| `BR-AGE-011/014` janela, antecedência, cancelamento (D-04) | [BE-01](backend/BE-01-BASE.md), [BE-03](backend/BE-03-RESERVA-PUBLICA.md) | M1.BE-CONFIG, M3.BE-PUBLICO | `409 FORA_DO_PRAZO_LINK`; dia fora da janela recusado |
+| `DEC-030` canal ao vivo | [BE-01](backend/BE-01-BASE.md), [UI-00.D](ui/UI-00D-DESIGN-SYSTEM-V3.md) | M1.BE-LIVE, M1.UI-DATA | Rota SSE (sessão, tenant, papel, `Last-Event-ID`) + mapa evento → chaves |
+| `DEC-028` design system e fidelidade | [UI-00.D](ui/UI-00D-DESIGN-SYSTEM-V3.md) | M1.UI-TOKENS, M1.UI-KIT, todos `M?.INT` | Teste de tokens + capturas por marco |
+| `BR-AGE-015` chegada | [BE-02](backend/BE-02-AGENDA-E-BALCAO.md), [UI-03](ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md) | M2.BE-BALCAO, M2.UI-DESK-INICIO | Chegada idempotente; aparece em outro aparelho |
+| `BR-AGE-010/012` profissional marca e não compareceu | [BE-02](backend/BE-02-AGENDA-E-BALCAO.md), [UI-04](ui/UI-04-PORTAL-PROFISSIONAL.md) | M2.BE-PRO, M2.UI-PRO-AGENDA | Agenda de outra `403`; `409` concorrente |
+| `BR-AGE-007` remarcar com troca | [BE-02](backend/BE-02-AGENDA-E-BALCAO.md) | M2.BE-REMARCAR, M2.UI-DESK-AGENDA | Não habilitada `400` |
+| `BR-CAD-006` fotos, `DEC-029` | [BE-03](backend/BE-03-RESERVA-PUBLICA.md), [UI-01](ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md) | M3.BE-VITRINE, M3.BE-STORAGE (D-06), M6.UI-CADASTROS | 4ª foto recusada; sem foto fora da vitrine |
+| `BR-CLI-006/007/008/010` cadastro, LGPD, verificação, marcar de novo | [BE-03](backend/BE-03-RESERVA-PUBLICA.md), [BE-06](backend/BE-06-CLIENTES-E-MENSAGENS.md) | M3.BE-PUBLICO, M6.BE-CLIENTES, M3.UI-RESERVA | Sem consentimento não grava; sem verificação não expõe |
+| `BR-AGE-016/017` lista de espera, segurar cancelamento | [BE-03](backend/BE-03-RESERVA-PUBLICA.md), [UI-02](ui/UI-02-RESERVA-E-GESTAO-PUBLICA.md) | M3.BE-ESPERA, M3.BE-PUBLICO, M3.UI-MINHA-RESERVA | Ordem e prazo de 30 min; até 3 ofertas |
+| `BR-FIN-010` só a própria parte | [BE-04](backend/BE-04-ATENDIMENTO.md), [UI-05](ui/UI-05-FECHAMENTO-COMPARTILHADO.md) | M4.BE-FECHAMENTO, M4.BE-GANHOS, M4.UI-FECHAMENTO | Resposta da profissional sem chaves de divisão |
+| `BR-CLI-009` anotação técnica | [BE-04](backend/BE-04-ATENDIMENTO.md) | M4.BE-FECHAMENTO | Anotação na próxima visita |
+| `BR-MSG-007` notificações da equipe | [BE-04](backend/BE-04-ATENDIMENTO.md) | M4.BE-NOTIF, M4.UI-PRO-GANHOS | Profissional só dos próprios horários |
+| `BR-FIN-011` caixa por forma (D-02) | [BE-05](backend/BE-05-DINHEIRO.md), [UI-06](ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md) | M5.BE-CAIXA, M5.UI-DIA-CAIXA | Motivo obrigatório; imutável; pós-fechamento no dia seguinte |
+| `BR-FIN-012` repasse parcial e regra | [BE-05](backend/BE-05-DINHEIRO.md) | M5.BE-REPASSE, M5.UI-REPASSES-DESPESAS | Concorrência sem saldo negativo (PostgreSQL) |
+| `BR-FIN-013/014` competência, despesas, recorrentes, planilha | [BE-05](backend/BE-05-DINHEIRO.md) | M5.BE-DESPESAS, FIN-D | Recorrente idempotente; mês = soma dos atendimentos |
+| `BR-FIN-009` visão geral | [BE-05](backend/BE-05-DINHEIRO.md), [UI-06](ui/UI-06-FINANCEIRO-CAIXA-E-REPASSES.md) | M5.BE-VISAO-GERAL, M5.UI-VISAO-GERAL | Total do painel = total do mês; erro ≠ zero |
+| `BR-MSG-003` `ABERTA_WHATSAPP`, `BR-MSG-005` aniversário | [BE-06](backend/BE-06-CLIENTES-E-MENSAGENS.md), [UI-07](ui/UI-07-CLIENTES-RETENCAO-E-COMUNICACAO.md) | M6.BE-MENSAGENS, M6.UI-MENSAGENS | Conta na trava de 15 dias; aniversário só com data |
+| `BR-MSG-006` e-mail | [BE-06](backend/BE-06-CLIENTES-E-MENSAGENS.md) | M6.BE-EMAIL | Sem e-mail não envia; replay do webhook sem efeito |
+| Configurações v3 e histórico | [BE-01](backend/BE-01-BASE.md), [UI-08](ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md) | M1.BE-CONFIG, M6.UI-CONFIG | Faixa inválida `400`; histórico com antes/depois |
+| `DEC-026` WhatsApp, n8n, robô | [INT-01](integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md), [UI-08](ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md) | M7.BE-OUTBOX, M7.BE-STATUS, M7.BE-BOT, M7.N8N, M7.CONECTAR (D-05), M7.UI-INTEGRACOES | HMAC `401`; replay sem efeito; chave de outro salão `403`; fluxos com provedor simulado |
+
+Tarefas v2 substituídas pelo v3 (estado `superseded` na fila): CID-D, API-I, CAX-B, UI-01/02/03/04/06/07.FINAL e UI-I. Os critérios v2 que continuam valendo estão referenciados nas specs v3 correspondentes.

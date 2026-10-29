@@ -43,3 +43,14 @@ Aplicar os contratos de [UI-00](UI-00-FUNDACAO-E-CONTRATOS.md). Rodar arquitetur
 Reversão: voltar o consumidor da jornada preservando contratos compatíveis, dados persistidos, recibos e acessos protegidos. Não apagar histórico/catálogo/Outbox nem reduzir assertions para obter verde. Escalar ao integrador se faltar DTO, regra aprovada, endpoint ou autorização; não aumentar o write scope para resolver isso silenciosamente.
 
 > **Prompt para executor menor:** leia AGENTS, esta spec, UI-00 e apenas a read list da fatia atribuída. Confirme branch/status; há trabalho concorrente. Implemente uma única microtarefa, somente nos paths autorizados, com tipos explícitos e teste do comportamento descrito. Não importe infraestrutura/Prisma ou fachada servidor no cliente; não edite arquivos UI-I, src/modules, schema ou rotas HTTP. Preserve o backend como autoridade, resultado incerto e dados sensíveis. Entregue arquivos, interfaces exportadas, ACs demonstrados, comandos/resultados e wiring ainda necessário. Não faça commit/merge/push, deploy, envio real ou alteração de banco remoto.
+
+## v3 — telas do lab (2026-10-29)
+
+Marco **M6**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) § Regras comuns — inclusive a fidelidade ao lab, que substitui qualquer "não mudar identidade visual/tokens" acima. Os contratos v2 desta spec continuam valendo onde a v3 não os altera.
+
+- **Telas de referência:** `onb-01` … `onb-08`, `desk-33-cadastros-servicos` … `desk-38-editar-profissional` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
+- **Depende de:** BE-01 (convites, configurações), BE-03 (fotos e habilitações) e UI-00.D.
+
+1. **M6.UI-CADASTROS:** Cadastros no computador — serviços com fotos (até 3, recorte 4:5, declaração de autorização) e prévia da vitrine, réguas A/B/C, equipe com convite e habilitações. AC: 4ª foto recusada pelo servidor com mensagem; serviço sem foto marcado "fora da vitrine"; soma A+B+C validada.
+2. **M6.UI-ONBOARDING:** primeiro acesso da gestora em 5 passos (salão, horário, serviços com régua, equipe com convite, link e QR) e da profissional/recepcionista (convite, criar senha, convite expirado). AC: retomar no passo certo sem duplicar; convite expirado com ação para pedir outro.
+

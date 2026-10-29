@@ -42,3 +42,14 @@ Aplicar os contratos de [UI-00](UI-00-FUNDACAO-E-CONTRATOS.md). Rodar arquitetur
 Reversão: voltar o consumidor da jornada preservando contratos compatíveis, dados persistidos, recibos e acessos protegidos. Não apagar histórico/catálogo/Outbox nem reduzir assertions para obter verde. Escalar ao integrador se faltar DTO, regra aprovada, endpoint ou autorização; não aumentar o write scope para resolver isso silenciosamente.
 
 > **Prompt para executor menor:** leia AGENTS, esta spec, UI-00 e apenas a read list da fatia atribuída. Confirme branch/status; há trabalho concorrente. Implemente uma única microtarefa, somente nos paths autorizados, com tipos explícitos e teste do comportamento descrito. Não importe infraestrutura/Prisma ou fachada servidor no cliente; não edite arquivos UI-I, src/modules, schema ou rotas HTTP. Preserve o backend como autoridade, resultado incerto e dados sensíveis. Entregue arquivos, interfaces exportadas, ACs demonstrados, comandos/resultados e wiring ainda necessário. Não faça commit/merge/push, deploy, envio real ou alteração de banco remoto.
+
+## v3 — telas do lab (2026-10-29)
+
+Marco **M6**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) § Regras comuns — inclusive a fidelidade ao lab, que substitui qualquer "não mudar identidade visual/tokens" acima. Os contratos v2 desta spec continuam valendo onde a v3 não os altera.
+
+- **Telas de referência:** `desk-11-clientes` … `desk-20-historico-mensagens`, `gm-03-clientes`, `gm-04-ficha`, `gm-05-mensagens` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
+- **Depende de:** BE-06 e UI-00.D.
+
+1. **M6.UI-CLIENTES:** tabela com ritmo e faltas, ficha no painel (perfil, cuidados com aceite, anotações, histórico), mensagem direta; no celular, lista e ficha. AC: total gasto só para a gestora; cuidado sem aceite não pode ser salvo.
+2. **M6.UI-MENSAGENS:** para enviar (fila de 1 clique, envio em sequência), automáticas e edição com prévia, campanhas com público e contagem, histórico com status. AC: abrir no WhatsApp registra `ABERTA_WHATSAPP`; campanha mostra quantas recebem antes de confirmar; recepcionista sem campanhas e automáticas.
+

@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#034` — `2026-10-29` — Documentação v3 (F0–F4) e roteamento por marcos
+
+- Branch `docs/ux-v3-specs`. Só documentação (nenhuma mudança em src/, schema, package ou .env). Commits: F0 `30a24da` (stack, cartões, inventário, 93 capturas sem fotos do salão), F1+F2 `7bd84ff` (ADRs DEC-026..030 propostas, PRD v3, DECISIONS, módulos, API-CONTRACTS v3), F3+F4 neste commit (specs de backend BE-01..06, INT-01 com os fluxos n8n, UI-00.D, UI-08, seções v3 em UI-00..07, fila com marco/executor, DISPATCH § Roteamento v3, TRACEABILITY § v3, validador).
+- Regra de Thyago: telas seguem o padrão do lab; só mudam se for para melhor, com desvio declarado e aprovado (DEC-028). Brain: notas genéricas de Next 16, Tailwind 4 e dados ao vivo; hub do Fechou atualizado.
+- Gates de código não executados: entrega sem código executável. Validador do plano: válido (126 pacotes).
+- Pendências humanas: aprovar DEC-026..030 (D-07); D-05 provedor WhatsApp; D-06 Storage; D-03; revisão do Codex sobre API-CONTRACTS § v3 (não despachada: exige OK de Thyago para mandar a outro agente).
+- **Next Action Prompt:** com o OK de Thyago, criar a branch do marco M1 e as worktrees, despachar `M1.DEPS` e `M1.PROXY` (Codex) e `M1.UI-TOKENS` (Sonnet) com o pacote de contexto do DISPATCH § Roteamento v3; o orquestrador escreve os cartões `M1.CARDS` em paralelo.
+
 ### Handoff `#033` — `2026-10-29` — Lab fechado por usuário, Configurações e Visão geral do Financeiro
 
 - Ainda só documentação/protótipo (nenhuma mudança em src/, schema, package ou .env). Lab: lacunas fechadas (decisões refletidas, cliente remarca/cancela pelo link com oferta de outro horário, "Marcar de novo", lista de espera, como chegar, primeiro acesso da gestora e convite da profissional, estados padrão, gestora no celular com operação rápida), "Chegou"/Na espera, anotação técnica, notificações, faltas, recepcionista (troca pelo avatar no lab).

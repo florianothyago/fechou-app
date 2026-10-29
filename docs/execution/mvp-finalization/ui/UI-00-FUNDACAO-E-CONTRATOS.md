@@ -53,3 +53,7 @@ Escalar se for necessário inventar formato de recibo, canal de recuperação, r
 > Execute somente a fatia UI-00.A/B/C que foi atribuída a você, após ler esta spec e seus arquivos mínimos. Confirme branch/status; há agentes concorrentes, preserve suas mudanças. Trabalhe apenas no write scope da fatia, mantendo tipos explícitos e todos os estados discriminados. Não edite arquivos UI-I nem src/modules/prisma. Implemente os casos de aceite descritos, registre testes reais e limites; interrompa para informar ao integrador se o contrato exigir decisão nova. Não faça commit/merge/push ou toque serviços externos. Entregue paths, contrato exportado, testes e o wiring pendente.
 
 A interface exata da fatia A está em [UI-00.A](UI-00A-COMMAND-INTENT.md). Contratos backend aditivos e novos endpoints estão em [API-CONTRACTS](../API-CONTRACTS.md). A implementação local de A não conclui integração financeira, logout ou AC-02.*.
+
+## v3 (2026-10-29)
+
+A base visual, o kit, as molduras e os dados ao vivo das telas v3 estão em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) (marco M1). Os contratos de leitura e intenção de comando desta spec continuam valendo. A integração por marco (M?.INT) substitui o integrador único UI-I das telas v2.

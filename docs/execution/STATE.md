@@ -10,7 +10,16 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — lab de UX v3 completo e rodada de decisões — 2026-10-29
+## 0. Cursor atual — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
+
+Branch `docs/ux-v3-specs` (a partir de `codex/refactor-journey-inventory-20261028`). Só documentação; código executável inalterado. Fila: **126 pacotes** (39 concluídos localmente, 10 substituídos pelo v3, 77 abertos em M1–M7 e PILOTO); `node scripts/validate-mvp-plan.mjs` válido.
+
+- **Escopo:** tudo do lab v3 no MVP; PWA depois. Executores: telas Claude Sonnet 5.5 (alto), backend Codex GPT Terra 6.1 (alto), orquestração Opus 5.5 ([DISPATCH § Roteamento v3](mvp-finalization/DISPATCH.md)).
+- **Entregue:** F0 inventário e 93 capturas ([INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md)); stack e cartões ([UI-STACK-V3](mvp-finalization/ui/UI-STACK-V3.md)); ADRs DEC-026..030 **propostas**; PRD § 3.7; extensão v3 dos 6 módulos e shared; API-CONTRACTS § v3; specs BE-01..06, INT-01 (fluxos n8n), UI-00.D, UI-08 e seção v3 em UI-00..07; TRACEABILITY § v3; validador exige marco/executor.
+- **Decisões abertas:** D-03 (recuperação de senha), D-05 (provedor WhatsApp x Tech Provider), D-06 (Supabase Storage), D-07 (aprovar DEC-026..030), PILOT-SALON, PRICE-TERMS.
+- **Próxima ação:** Thyago aprova as ADRs (ou ajusta) e autoriza o despacho do M1; primeiro lote sem conflito: `M1.DEPS`, `M1.PROXY`, `M1.UI-TOKENS`. UI-05.FINAL (v2, parcial) segue no M4.
+
+## 0. Cursor anterior — lab de UX v3 completo e rodada de decisões — 2026-10-29
 
 Branch `codex/refactor-journey-inventory-20261028`. Entrega só de documentação e protótipo; código executável inalterado (fila segue 39/61; UI-05.FINAL parcial).
 

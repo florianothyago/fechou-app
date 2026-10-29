@@ -40,3 +40,14 @@ Aplicar os contratos de [UI-00](UI-00-FUNDACAO-E-CONTRATOS.md). Rodar arquitetur
 Reversão: voltar o consumidor da jornada preservando contratos compatíveis, dados persistidos, recibos e acessos protegidos. Não apagar histórico/catálogo/Outbox nem reduzir assertions para obter verde. Escalar ao integrador se faltar DTO, regra aprovada, endpoint ou autorização; não aumentar o write scope para resolver isso silenciosamente.
 
 > **Prompt para executor menor:** leia AGENTS, esta spec, UI-00 e apenas a read list da fatia atribuída. Confirme branch/status; há trabalho concorrente. Implemente uma única microtarefa, somente nos paths autorizados, com tipos explícitos e teste do comportamento descrito. Não importe infraestrutura/Prisma ou fachada servidor no cliente; não edite arquivos UI-I, src/modules, schema ou rotas HTTP. Preserve o backend como autoridade, resultado incerto e dados sensíveis. Entregue arquivos, interfaces exportadas, ACs demonstrados, comandos/resultados e wiring ainda necessário. Não faça commit/merge/push, deploy, envio real ou alteração de banco remoto.
+
+## v3 — telas do lab (2026-10-29)
+
+Marco **M2 (agenda) e M4 (ganhos)**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-00.D](UI-00D-DESIGN-SYSTEM-V3.md) § Regras comuns — inclusive a fidelidade ao lab, que substitui qualquer "não mudar identidade visual/tokens" acima. Os contratos v2 desta spec continuam valendo onde a v3 não os altera.
+
+- **Telas de referência:** `pro-01-inicio` … `pro-11-perfil` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
+- **Depende de:** BE-02, BE-04 e UI-00.D.
+
+1. **M2.UI-PRO-AGENDA:** Início da profissional (próxima cliente com Chegou · começar, cuidado e "Da última vez"), em atendimento, marcar horário para cliente dela (busca por nome/WhatsApp), bloquear horário, agenda com encaixe, "não compareceu". AC: só a própria agenda; busca mostra só nome, telefone e visitas.
+2. **M4.UI-PRO-GANHOS:** ganhos (só a própria parte), histórico com recibos, perfil com link pessoal, notificações. AC: nenhuma tela mostra divisão ou parte do salão (`BR-FIN-010`).
+

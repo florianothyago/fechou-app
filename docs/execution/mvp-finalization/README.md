@@ -79,3 +79,13 @@ O diagrama resume frentes, não substitui as dependências por microfatia da fil
 Executor menor recebe contrato exato, paths e teste do comportamento. Usa os prompts de cada spec e DISPATCH. Revisão humana/técnica maior fica em contrato Tx, dinheiro, autorização, migração, ambientes e integração. Se o executor precisa decidir produto/preço/fuso, inventar API ou ampliar write scope, ele retorna a divergência e segue apenas partes independentes; não redesenha por conta própria. Registrar tokens/custo reais se a plataforma os fornecer; não pressupor economia por chamar um modelo de menor.
 
 A prioridade é chegar a um salão que usa e paga com segurança, não acumular classes/specs. As tarefas desta fila são necessárias aos aceites mapeados, com fases distintas; funcionalidades novas fora deles entram depois de evidência do piloto. O fato de planejar não compra serviço, dispara mensagem, autoriza banco remoto ou promete lucro.
+
+## v3 — telas do lab, integrações e marcos M1–M7 (2026-10-29)
+
+Thyago decidiu levar **todas as telas do lab v3 ao MVP** ("ja quero tudo no mvp"), com integrações de WhatsApp oficial/n8n e e-mail. Isso amplia o escopo acima; a ordem é por dependência em sete marcos.
+
+- **Comece por:** [DISPATCH § Roteamento v3](DISPATCH.md) (marcos, executores, ciclo, prompt), [UI-STACK-V3](ui/UI-STACK-V3.md) (stack, dados ao vivo, fidelidade ao lab), [INVENTORY-V3](../../prototypes/ui-exploration-20261028/INVENTORY-V3.md) (tela → captura → regra → spec).
+- **Specs novas:** [backend/](backend/_COMUM.md) BE-01..06, [integration/INT-01](integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md), [UI-00.D](ui/UI-00D-DESIGN-SYSTEM-V3.md), [UI-08](ui/UI-08-CONFIGURACOES-E-INTEGRACOES.md) e seção "v3" em UI-00..07; cartões em [ui/stack/](ui/stack/next-16.md).
+- **Contratos e decisões:** [API-CONTRACTS § v3](API-CONTRACTS.md), [DECISIONS](DECISIONS.md) (D-01/02/04 encerradas; D-03, D-05..07 abertas), ADRs DEC-026..030 (propostas) em `docs/adr/`.
+- **Ownership v3 (prevalece sobre o item de ownership acima para tarefas v3):** cada tarefa declara `writes`; schema só em `M?.BE-SCHEMA`; rotas novas pela tarefa de backend dona do módulo; E2E, capturas e wiring final pelo `M?.INT` (orquestrador), sem integrador global UI-I/API-I.
+- **Rastreabilidade:** [TRACEABILITY § v3](TRACEABILITY.md). Validação estrutural: `node scripts/validate-mvp-plan.mjs` (exige `marco` e `executor` nas tarefas abertas).
