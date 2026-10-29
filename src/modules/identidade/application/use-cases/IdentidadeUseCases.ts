@@ -115,7 +115,7 @@ export class IdentidadeUseCases{
    : await this.repo.accept(payload.salonId,payload.profissionalId,email,senhaHash)
   return {body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
  }
- async me(ctx:TenantRequestContext):Promise<MeResult>{return projetarPara(ctx.role,await this.repo.me(ctx))}
+ async me(ctx:TenantRequestContext){return projetarPara(ctx.role,await this.repo.me(ctx))}
  async authorizeActiveSession(ctx:TenantRequestContext):Promise<void>{
   const snapshot:ActiveIdentitySnapshot|null=await this.repo.activeIdentity(ctx)
   assertActiveIdentity(ctx,snapshot)
