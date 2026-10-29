@@ -139,7 +139,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-002 real financi
     }
     let balance = 100
     const fakeTx: FinanceiroTx = {
-      activeIdentity: async userId => ({ userId, salonId: 'salon-fake-1', profissionalId: null, professionalSalonId: null, professionalActive: null }),
+      activeIdentity: async userId => ({ userId, salonId: 'salon-fake-1', papel: 'gestor', profissionalId: null, professionalSalonId: null, professionalActive: null }),
       loadClosing: async () => closingSnapshot,
       activeProfessionalIds: async ids => ids,
       loadBalance: async profId => ({ profissionalId: profId, nome: 'Joana', saldoAPagar: balance }),

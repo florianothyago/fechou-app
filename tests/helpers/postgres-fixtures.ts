@@ -29,5 +29,6 @@ export async function cleanupSalon(salonId:string){
   await db.reguaComissao.deleteMany({where:{servico:{salonId}}});await db.servicoAdicional.deleteMany({where:{servico:{salonId}}});await db.servico.deleteMany({where:{salonId}})
   await db.reguaComissaoAdicional.deleteMany({where:{adicional:{salonId}}});await db.adicional.deleteMany({where:{salonId}})
   await db.saldoProfissional.deleteMany({where:{salonId}});await db.usuario.deleteMany({where:{salonId}})
+  await db.configuracaoHistorico.deleteMany({where:{salonId}});await db.feriado.deleteMany({where:{salonId}});await db.horarioFuncionamento.deleteMany({where:{salonId}})
   await db.profissional.deleteMany({where:{salonId}});await db.cliente.deleteMany({where:{salonId}});await db.salon.delete({where:{id:salonId}})
 }
