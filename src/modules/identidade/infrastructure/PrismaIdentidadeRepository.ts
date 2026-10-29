@@ -35,6 +35,7 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
       emailTaken: async (email) => Boolean(await tx.usuario.findUnique({ where: { email } })),
       professionalHasUser: async (id) =>
        Boolean(await tx.usuario.findFirst({ where: { profissionalId: id, salonId: ctx.salonId } })),
+      insertReceptionistUser: (input) => tx.usuario.create({data:{email:input.email,nome:input.nome,senha:input.senhaHash,salonId:ctx.salonId,papel:'recepcionista'}}),
       insertProfessionalUser: (input) =>
        tx.usuario.create({
         data: {
@@ -83,12 +84,13 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  async activeIdentity(ctx:TenantRequestContext){
   const user=await db.usuario.findUnique({
    where:{id:ctx.userId,salonId:ctx.salonId},
-   select:{id:true,salonId:true,profissionalId:true,profissional:{select:{salonId:true,ativo:true}}},
+   select:{id:true,salonId:true,profissionalId:true,papel:true,profissional:{select:{salonId:true,ativo:true}}},
   })
   if(!user)return null
   return {
    userId:user.id,
    salonId:user.salonId,
+   papel:user.papel,
    profissionalId:user.profissionalId??null,
    professionalSalonId:user.profissional?.salonId??null,
    professionalActive:user.profissional?.ativo??null,
@@ -129,7 +131,8 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   const user=await db.usuario.findUnique({where:{id:ctx.userId,salonId:ctx.salonId},include:{profissional:true}})
   if(!user)throw new NotFoundError('Usuario nao encontrado')
   const profissionalId=user.profissionalId??null
-  const papel:IdentityRole=profissionalId?'profissional':'gestor'
+  const papel=user.papel as IdentityRole
+  if (!['gestor','profissional','recepcionista'].includes(papel) || (papel === 'profissional') !== Boolean(profissionalId)) throw new ForbiddenError('Papel ou vínculo inválido')
   if(papel!==ctx.role||profissionalId!==ctx.profissionalId)throw new ForbiddenError('Sessao nao corresponde ao usuario atual')
   const profissional=user.profissional
   if(profissionalId&&(!profissional||profissional.id!==profissionalId||profissional.salonId!==ctx.salonId||!profissional.ativo))throw new ForbiddenError('Profissional inativa ou de outro salão')

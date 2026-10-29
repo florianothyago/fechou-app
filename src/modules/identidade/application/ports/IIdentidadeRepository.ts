@@ -1,7 +1,7 @@
 export interface IdentityInput { nome?: string; email?: string; senha?: string; nomeSalao?: string; slug?: string; profissionalId?: string; token?: string }
 export interface SalonConfigInput { nome?: string; slug?: string; horaAbertura?: number; horaFechamento?: number; cicloRetornoPadraoDias?: number; cooldownPromoDias?: number; reativacaoAuto?: boolean; webhookUrl?: string | null; webhookSecret?: string | null }
-export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional'; profissionalId: string | null }
-export interface InviteClaims { salonId: string; profissionalId: string; email: string }
+export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional' | 'recepcionista'; profissionalId: string | null }
+export interface InviteClaims { salonId: string; profissionalId?: string; email: string; role?: 'profissional' | 'recepcionista' }
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork';
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
 import type { AcceptResult,ConfigResult,IdentityProfessional,IdentityUser,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,SalonSummary,UserByEmailResult } from './IdentidadeResults';
@@ -17,6 +17,7 @@ export interface IdentityTx {
  activeProfessional(id: string): Promise<IdentityProfessional | null>
  emailTaken(email: string): Promise<boolean>
  professionalHasUser(id: string): Promise<boolean>
+ insertReceptionistUser(input: { nome: string; email: string; senhaHash: string }): Promise<IdentityUser>
  insertProfessionalUser(input: { profissionalId: string; nome: string; email: string; senhaHash: string }): Promise<IdentityUser>
  salon(): Promise<IdentitySalonSnapshot | null>
  slugTakenByOtherSalon(slug: string): Promise<boolean>

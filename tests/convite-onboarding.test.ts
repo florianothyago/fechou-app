@@ -157,7 +157,7 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
       const { token } = await resConv.json()
 
       mockProfFindUnique.mockResolvedValue({ id: 'prof-1', nome: 'Bia' })
-      mockUsuarioCreate.mockResolvedValue({ id: 'user-novo', email: 'bia@salao.com', nome: 'Bia', salonId: 'salon-1', profissionalId: 'prof-1' })
+      mockUsuarioCreate.mockResolvedValue({ id: 'user-novo', email: 'bia@salao.com', nome: 'Bia', salonId: 'salon-1', papel: 'profissional', profissionalId: 'prof-1' })
 
       const reqPost = new Request('http://localhost/api/auth/aceitar-convite', {
         method: 'POST',

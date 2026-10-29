@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/lib/auth'
-import { requiredAccess } from '@/lib/authz'
+import { requiredAccess, isAllowed } from '@/lib/authz'
 
 const INTERNAL_HEADERS = ['x-salon-id', 'x-user-id', 'x-user-email', 'x-profissional-id', 'x-user-role']
 
@@ -49,10 +49,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  if (access === 'deny' || (access !== 'authenticated' && access !== session.role)) {
+  if (!isAllowed(pathname, request.method, session.role)) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json({ erro: 'Acesso negado' }, { status: 403 })
     }
+    if (session.role === 'recepcionista') return new NextResponse('Acesso negado', { status: 403 })
     return NextResponse.redirect(new URL(session.role === 'profissional' ? '/profissional' : '/', request.url))
   }
 

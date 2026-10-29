@@ -1,6 +1,6 @@
 import { ForbiddenError, UnauthorizedError } from '../errors/domain-errors'
 
-export type TenantRole = 'gestor' | 'profissional'
+export type TenantRole = 'gestor' | 'profissional' | 'recepcionista'
 
 export interface TenantRequestContext {
   salonId: string
@@ -31,7 +31,7 @@ export function extractTenantContext(req: RequestLike): TenantRequestContext {
     throw new UnauthorizedError('Token de convite não pode autenticar sessão')
   }
 
-  if (rawRole !== 'gestor' && rawRole !== 'profissional') {
+  if (rawRole !== 'gestor' && rawRole !== 'profissional' && rawRole !== 'recepcionista') {
     throw new ForbiddenError('Papel de sessão inválido')
   }
 
@@ -39,7 +39,7 @@ export function extractTenantContext(req: RequestLike): TenantRequestContext {
     throw new ForbiddenError('Sessão profissional sem profissionalId vinculado')
   }
 
-  if (rawRole === 'gestor' && profissionalId) {
+  if (rawRole !== 'profissional' && profissionalId) {
     throw new ForbiddenError('Sessão de gestor não pode conter profissionalId vinculado')
   }
 
