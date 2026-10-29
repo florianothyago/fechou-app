@@ -1,6 +1,5 @@
 import { db } from '@/shared/db/client'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import { ValidationError } from '@/shared/errors/domain-errors'
 
 // Only event types currently produced by the transactional outbox and present in the live contract.
 const tipos: Readonly<Record<string, string>> = {
@@ -12,68 +11,91 @@ const tipos: Readonly<Record<string, string>> = {
 type Cursor = { eventId: string; createdAt: Date }
 const pauseMs = 2000
 const heartbeatMs = 25000
+const overlapMs = 5000
+const seenLimit = 500
 
 export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string | null, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
-  let cursor: Cursor | null = lastId
+  const anchor: Cursor | null = lastId
     ? await db.domainEventOutbox.findFirst({ where: { salonId: ctx.salonId, eventId: lastId }, select: { eventId: true, createdAt: true } })
-    : await db.domainEventOutbox.findFirst({ where: { salonId: ctx.salonId }, orderBy: [{ createdAt: 'desc' }, { eventId: 'desc' }], select: { eventId: true, createdAt: true } })
-  if (lastId && !cursor) throw new ValidationError('Cursor de eventos inválido')
+    : null
+  const startedAt = new Date()
+  let highWater = anchor?.createdAt ?? startedAt
+  // A new connection starts now; a valid resumption replays the preceding window.
+  const floor = new Date(anchor ? anchor.createdAt.getTime() - overlapMs : startedAt.getTime())
+  const seen = new Set<string>(anchor ? [anchor.eventId] : [])
+  const remember = (id: string) => {
+    seen.add(id)
+    if (seen.size > seenLimit) seen.delete(seen.values().next().value!)
+  }
 
   const encoder = new TextEncoder()
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let ping: ReturnType<typeof setInterval> | undefined
   let controllerRef: ReadableStreamDefaultController<Uint8Array> | undefined
-  const stop = () => {
+  const stop = (close = true) => {
     if (stopped) return
     stopped = true
     if (timer) clearTimeout(timer)
     if (ping) clearInterval(ping)
-    signal.removeEventListener('abort', stop)
-    controllerRef?.close()
+    signal.removeEventListener('abort', onAbort)
+    if (close) controllerRef?.close()
   }
+  const onAbort = () => stop()
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controllerRef = controller
       if (signal.aborted) { stop(); return }
-      signal.addEventListener('abort', stop, { once: true })
+      signal.addEventListener('abort', onAbort, { once: true })
       ping = setInterval(() => { if (!stopped) controller.enqueue(encoder.encode(': ping\n\n')) }, heartbeatMs)
       const poll = async () => {
         try {
-          const batch = await db.domainEventOutbox.findMany({
-            where: {
-              salonId: ctx.salonId,
-              ...(cursor ? { OR: [{ createdAt: { gt: cursor.createdAt } }, { createdAt: cursor.createdAt, eventId: { gt: cursor.eventId } }] } : {}),
-            },
-            orderBy: [{ createdAt: 'asc' }, { eventId: 'asc' }], take: 100,
-          })
-          if (stopped) return
+          const cutoff = new Date(Math.max(floor.getTime(), highWater.getTime() - overlapMs))
+          let page: Cursor | null = null
           let output = ''
-          for (const event of batch) {
-            cursor = { eventId: event.eventId, createdAt: event.createdAt }
-            if (!Object.hasOwn(tipos, event.eventType)) continue
-            const tipo = tipos[event.eventType]
-            if (ctx.role === 'recepcionista' && /^(caixa|despesa|repasse)\./.test(tipo)) continue
-            if (ctx.role === 'profissional') {
-              const payload = event.payload
-              if (event.aggregateType !== 'Agendamento' || !payload || typeof payload !== 'object' || Array.isArray(payload) || payload.profissionalId !== ctx.profissionalId) continue
+          let batch
+          do {
+            batch = await db.domainEventOutbox.findMany({
+              where: {
+                salonId: ctx.salonId,
+                createdAt: { gt: cutoff },
+                ...(page ? { OR: [{ createdAt: { gt: page.createdAt } }, { createdAt: page.createdAt, eventId: { gt: page.eventId } }] } : {}),
+              },
+              orderBy: [{ createdAt: 'asc' }, { eventId: 'asc' }], take: 100,
+            })
+            if (stopped) return
+            for (const event of batch) {
+              page = { eventId: event.eventId, createdAt: event.createdAt }
+              if (event.createdAt > highWater) highWater = event.createdAt
+              if (seen.has(event.eventId)) continue
+              if (!Object.hasOwn(tipos, event.eventType)) continue
+              const tipo = tipos[event.eventType]
+              if (ctx.role === 'recepcionista' && /^(caixa|despesa|repasse)\./.test(tipo)) continue
+              if (ctx.role === 'profissional') {
+                const payload = event.payload
+                if (event.aggregateType !== 'Agendamento' || !payload || typeof payload !== 'object' || Array.isArray(payload) || payload.profissionalId !== ctx.profissionalId) continue
+              }
+              remember(event.eventId)
+              const data = { id: event.eventId, tipo, recurso: event.aggregateType, recursoId: event.aggregateId, ocorridoEm: event.occurredAt.toISOString() }
+              output += `id: ${event.eventId}\ndata: ${JSON.stringify(data)}\n\n`
             }
-            const data = { id: event.eventId, tipo, recurso: event.aggregateType, recursoId: event.aggregateId, ocorridoEm: event.occurredAt.toISOString() }
-            output += `id: ${event.eventId}\ndata: ${JSON.stringify(data)}\n\n`
-          }
-          if (output) controller.enqueue(encoder.encode(output))
-          timer = setTimeout(poll, batch.length === 100 ? 0 : pauseMs)
+            if (output) {
+              controller.enqueue(encoder.encode(output))
+              output = ''
+            }
+          } while (batch.length === 100)
+          timer = setTimeout(poll, pauseMs)
         } catch (error) {
           if (!stopped) {
             stopped = true
             if (ping) clearInterval(ping)
-            signal.removeEventListener('abort', stop)
+            signal.removeEventListener('abort', onAbort)
             controller.error(error)
           }
         }
       }
       void poll()
     },
-    cancel() { stop() },
+    cancel() { stop(false) },
   })
 }

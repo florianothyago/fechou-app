@@ -20,7 +20,7 @@ beforeEach(() => {
     const found = rows.filter(r => r.salonId === where.salonId && (!where.eventId || r.eventId === where.eventId))
     return where.eventId ? found[0] ?? null : found.at(-1) ?? null
   })
-  db.domainEventOutbox.findMany.mockImplementation(async ({ where }: { where: { salonId: string, OR?: Array<{ createdAt: { gt?: Date }, eventId?: { gt: string } }> } }) => rows.filter(r => r.salonId === where.salonId && (!where.OR || r.createdAt > (where.OR[0].createdAt.gt as Date) || (r.createdAt.getTime() === (where.OR[1].createdAt as unknown as Date).getTime() && r.eventId > where.OR[1].eventId!.gt))))
+  db.domainEventOutbox.findMany.mockImplementation(async ({ where }: { where: { salonId: string, createdAt: { gt: Date } } }) => rows.filter(r => r.salonId === where.salonId && r.createdAt > where.createdAt.gt))
 })
 
 afterEach(() => vi.useRealTimers())
@@ -89,8 +89,33 @@ describe('GET /api/eventos', () => {
     expect(db.domainEventOutbox.findMany).toHaveBeenCalledTimes(calls)
     expect((await reader.read()).done).toBe(true)
   })
-  it('cursor de outro salão não é aceito', async () => {
-    const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': '2' } }))
-    expect(res.status).toBe(400)
+  it('entrega evento confirmado depois dentro da janela sem repetir o mesmo id', async () => {
+    vi.useFakeTimers()
+    const earlier = row('3', 's1', 'agendamento.criado')
+    const later = row('4', 's1', 'agendamento.alterado')
+    const anchor = row('1', 's1', 'agendamento.criado')
+    db.domainEventOutbox.findFirst.mockResolvedValue(anchor)
+    db.domainEventOutbox.findMany.mockResolvedValueOnce([later]).mockResolvedValue([earlier, later])
+    const abort = new AbortController()
+    const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': '1' }, signal: abort.signal }))
+    const reader = res.body!.getReader()
+    expect(new TextDecoder().decode((await reader.read()).value)).toContain('id: 4\n')
+    await vi.advanceTimersByTimeAsync(2000)
+    const text = new TextDecoder().decode((await reader.read()).value)
+    expect(text).toContain('id: 3\n')
+    expect(text).not.toContain('id: 4\n')
+    expect(db.domainEventOutbox.findMany.mock.calls[0][0].where.createdAt.gt).toEqual(new Date(anchor.createdAt.getTime() - 5000))
+    abort.abort()
+  })
+  it('cursor de outro salão recomeça do agora', async () => {
+    vi.useFakeTimers()
+    const now = new Date('2026-01-02T00:00:00Z')
+    vi.setSystemTime(now)
+    for (const id of ['2', 'inexistente']) {
+      const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': id } }))
+      expect(res.status).toBe(200)
+      expect(db.domainEventOutbox.findMany.mock.lastCall?.[0].where).toEqual({ salonId: 's1', createdAt: { gt: now } })
+      await res.body!.cancel()
+    }
   })
 })
