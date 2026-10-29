@@ -160,6 +160,7 @@ function buildChangedEvent(
   reason: 'reagendado' | 'cancelado',
   occurredAt: Date,
   date?: Date,
+  profissionalIdAnterior?: string,
 ): DomainEventDraft {
   return {
     salonId: actor.salonId,
@@ -173,6 +174,7 @@ function buildChangedEvent(
       agendamentoId: a.id,
       clienteId: a.clienteId,
       profissionalId: a.profissionalId,
+      ...(profissionalIdAnterior ? { profissionalIdAnterior } : {}),
       motivo: reason,
       ...(date ? { novaDataHoraIso: date.toISOString() } : {}),
     },
@@ -343,8 +345,15 @@ export class AlterarReservaUseCase {
           const date = parseLocalDateTime(
             input.novaDataHora ?? `${input.novaData}T${input.novaHora}:00`,
           )
+          const novaProfissionalId = input.profissionalId ?? a.profissionalId
+          const trocouProfissional = novaProfissionalId !== a.profissionalId
+          if (trocouProfissional) {
+            if (actor.role !== 'gestor' && actor.role !== 'recepcionista') throw new ForbiddenError('Troca de profissional exclusiva do balcao')
+            const profissional = await tx.activeProfessional(novaProfissionalId)
+            if (!profissional || !await tx.professionalCanDoService?.(novaProfissionalId, a.servicoId)) throw new ValidationError('Profissional nao habilitada para o servico', 'PROFISSIONAL_NAO_HABILITADA')
+          }
           const same =
-            a.dataHora.getTime() === date.getTime() &&
+            !trocouProfissional && a.dataHora.getTime() === date.getTime() &&
             (input.observacoes === undefined || a.observacoes === String(input.observacoes))
           if (same) {
             return {
@@ -354,20 +363,21 @@ export class AlterarReservaUseCase {
           }
           await assertAvailableSlot(
             tx,
-            a.profissionalId,
+            novaProfissionalId,
             date,
             duracaoTotalAgendamento(a),
             a.id,
           )
           await tx.changeBooking(a.id, {
             dataHora: date,
+            ...(trocouProfissional ? { profissionalId:novaProfissionalId } : {}),
             ...(input.observacoes !== undefined
               ? { observacoes: String(input.observacoes) }
               : {}),
           })
           return {
             result: { ok: true, status: a.status, dataHoraIso: date.toISOString() },
-            events: [buildChangedEvent(actor, a, 'reagendado', this.clock.now(), date)],
+            events: [buildChangedEvent(actor, { ...a, profissionalId:novaProfissionalId }, 'reagendado', this.clock.now(), date, trocouProfissional ? a.profissionalId : undefined)],
           }
         }
 

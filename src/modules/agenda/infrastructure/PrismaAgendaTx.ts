@@ -145,6 +145,10 @@ export class PrismaAgendaTx implements AgendaTx {
     }
   }
 
+  async professionalCanDoService(profissionalId: string, servicoId: string): Promise<boolean> {
+    return Boolean(await this.tx.agendamento.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,status:'finalizado',profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{id:true} }))
+  }
+
   async activeProfessional(id: string): Promise<BookingParty | null> {
     const p = await this.tx.profissional.findFirst({
       where: { id, salonId: this.salonId, ativo: true },
@@ -342,11 +346,12 @@ export class PrismaAgendaTx implements AgendaTx {
 
   async changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void> {
     await this.tx.agendamento.update({
       where: { id, salonId: this.salonId },
       data: {
+        ...(change.profissionalId !== undefined ? { profissionalId: change.profissionalId } : {}),
         ...(change.noShowMarcadoPor !== undefined ? { noShowMarcadoPor: change.noShowMarcadoPor } : {}),
         ...(change.noShowDesfeitoEm !== undefined ? { noShowDesfeitoEm: change.noShowDesfeitoEm } : {}),
         ...(change.dataHora !== undefined ? { dataHora: change.dataHora } : {}),
