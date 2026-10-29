@@ -27,3 +27,13 @@ export const financeiro = {
 }
 export { calcularItemComissao,fecharAtendimento } from './domain/comissao/ComissionEngine'
 export type * from './domain/comissao/types'
+
+import { identidade } from '@/modules/identidade'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { ForbiddenError } from '@/shared/errors/domain-errors'
+import { carregarDinheiroHoje } from './infrastructure/PrismaRotinaFinanceira'
+export async function dinheiroRotinaHoje(ctx: TenantRequestContext, data: string, timeZone: string | null) {
+ await identidade.authorizeActiveSession(ctx)
+ if (ctx.role !== 'gestor') throw new ForbiddenError()
+ return carregarDinheiroHoje(ctx.salonId, data, timeZone)
+}
