@@ -39,3 +39,15 @@ export type {
 export const identidade=new IdentidadeUseCases(new PrismaIdentidadeRepository(),identityCrypto)
 
 export { projetarPara } from './application/projetar-para'
+
+import { PrismaConfiguracoesRepository } from './infrastructure/PrismaConfiguracoesRepository'
+import { isConfigSecao, validarSecao } from './application/configuracoes'
+import { requireRole } from '@/shared/http/tenant-context'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { ValidationError } from '@/shared/errors/domain-errors'
+const configuracoesRepo = new PrismaConfiguracoesRepository()
+export const configuracoes = {
+ async get(ctx:TenantRequestContext, secao:string) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); if (!isConfigSecao(secao)) throw new ValidationError('Seção inválida'); return configuracoesRepo.get(ctx,secao) },
+ async put(ctx:TenantRequestContext, secao:string, data:unknown) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); if (!isConfigSecao(secao)) throw new ValidationError('Seção inválida'); return configuracoesRepo.update(ctx,secao,validarSecao(secao,data)) },
+ async historico(ctx:TenantRequestContext) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); return configuracoesRepo.historico(ctx) },
+}

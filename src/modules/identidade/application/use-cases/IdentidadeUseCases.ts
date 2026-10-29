@@ -122,6 +122,7 @@ export class IdentidadeUseCases{
  }
  async config(ctx:TenantRequestContext,input?:SalonConfigInput):Promise<ConfigResult>{
   requireRole(ctx,['gestor'])
+  await this.authorizeActiveSession(ctx)
   if(!input)return this.repo.config(ctx)
   if(typeof this.repo.identityUnitOfWork==='function'){
    return this.repo.identityUnitOfWork(ctx).run(async tx=>{
@@ -136,5 +137,5 @@ export class IdentidadeUseCases{
   }
   return this.repo.config(ctx,input)
  }
- onboarding(ctx:TenantRequestContext){requireRole(ctx,['gestor']);return this.repo.onboarding(ctx)}
+ async onboarding(ctx:TenantRequestContext){requireRole(ctx,['gestor']);await this.authorizeActiveSession(ctx);return this.repo.onboarding(ctx)}
 }
