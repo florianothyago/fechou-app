@@ -94,7 +94,7 @@ export function dataExtensa(data: string): string {
 /** `Qua, 28 out`. */
 export function dataCurta(data: string): string {
   const texto = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dataUtc(data))
-  return capitalizar(texto.replace(/\./g, ''))
+  return capitalizar(texto.replace(/\./g, '').replace(' de ', ' '))
 }
 
 /** `quinta, 29`. */

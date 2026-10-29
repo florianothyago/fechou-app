@@ -7,7 +7,9 @@ import { ReadStateView } from '@/components/v3'
 import { OnboardingWizard } from '@/components/onboarding-wizard'
 import { requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
+import { GestoraInicio } from '@/features/gestora-mobile/gestora-inicio'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
+import { useIsDesktop } from '@/features/shell/use-is-desktop'
 import { InicioDesktop } from './inicio-desktop'
 
 /**
@@ -27,10 +29,12 @@ function PortaDoOnboarding({ me }: { me: ShellMe }) {
   return <OnboardingWizard onComplete={() => void queryClient.invalidateQueries({ queryKey: qk.inicio.todas(me.salonId) })} />
 }
 
+/** Computador: rotina do dia com trilho lateral. Celular: o Início de bolso (`gestora-mobile`). Mesmo dado, mesma regra de papel. */
 function InicioDoPapel({ me }: { me: ShellMe }) {
+  const computador = useIsDesktop()
   return (
     <>
-      <InicioDesktop me={me} />
+      {computador ? <InicioDesktop me={me} /> : <GestoraInicio me={me} />}
       <PortaDoOnboarding me={me} />
     </>
   )

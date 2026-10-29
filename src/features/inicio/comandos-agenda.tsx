@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader2Icon } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { focusRing } from '@/components/v3/focus'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
@@ -78,6 +79,31 @@ export function useComandoAgenda(
   const incerto = controlador.status === 'uncertain'
   const recusado = controlador.status === 'rejected' ? controlador.error : null
   return { controlador, executar, ocupado, incerto, recusado }
+}
+
+/** Desfazer "não veio": `DELETE /api/agenda/no-show` `{ id }` (só gestora, API-CONTRACTS § Agenda e balcão). */
+export function useDesfazerNaoVeio(scope: CommandScope | null) {
+  const queryClient = useQueryClient()
+  return React.useCallback(
+    async (agendamentoId: string) => {
+      try {
+        await requestJson('/api/agenda/no-show', decodificarReciboAgenda, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `desfazer-no-show:${agendamentoId}:${Date.now()}` },
+          body: JSON.stringify({ id: agendamentoId }),
+        })
+        toast('Marcação desfeita.')
+      } catch {
+        toast('Não foi possível desfazer. Confira a agenda.')
+      } finally {
+        if (scope) {
+          await queryClient.invalidateQueries({ queryKey: qk.inicio.todas(scope.salonId) })
+          await queryClient.invalidateQueries({ queryKey: qk.agenda.todas(scope.salonId) })
+        }
+      }
+    },
+    [queryClient, scope],
+  )
 }
 
 export interface BotaoComandoProps {

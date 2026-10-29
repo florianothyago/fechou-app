@@ -1,19 +1,15 @@
 'use client'
 
 import * as React from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { AlertTriangleIcon, CheckIcon, ClockIcon, UserXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PillTag, SidePanel, toastUndo } from '@/components/v3'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
-import { requestJson } from '@/features/shared/http/request-json'
-import { qk } from '@/features/shared/query'
-import { BotaoComando } from './comandos-agenda'
+import { BotaoComando, useDesfazerNaoVeio } from './comandos-agenda'
 import { Avatar } from './avatar'
 import type { Hoje } from './hoje-contract'
 import { horaDe, horaDoInstante, plural, primeiroNome, somarMinutos } from './hoje-model'
-import { decodificarReciboAgenda } from './hoje-contract'
 
 export type SituacaoDoAtendimento = 'espera' | 'atendimento' | 'proxima'
 
@@ -83,31 +79,6 @@ export interface DetalheAtendimentoProps {
   onFechar: () => void
   scope: CommandScope | null
   papel: 'gestor' | 'recepcionista' | 'profissional'
-}
-
-/** Desfazer "não veio": `DELETE /api/agenda/no-show` `{ id }` (só gestora, API-CONTRACTS § Agenda e balcão). */
-function useDesfazerNaoVeio(scope: CommandScope | null) {
-  const queryClient = useQueryClient()
-  return React.useCallback(
-    async (agendamentoId: string) => {
-      try {
-        await requestJson('/api/agenda/no-show', decodificarReciboAgenda, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `desfazer-no-show:${agendamentoId}:${Date.now()}` },
-          body: JSON.stringify({ id: agendamentoId }),
-        })
-        toast('Marcação desfeita.')
-      } catch {
-        toast('Não foi possível desfazer. Confira a agenda.')
-      } finally {
-        if (scope) {
-          await queryClient.invalidateQueries({ queryKey: qk.inicio.todas(scope.salonId) })
-          await queryClient.invalidateQueries({ queryKey: qk.agenda.todas(scope.salonId) })
-        }
-      }
-    },
-    [queryClient, scope],
-  )
 }
 
 /** Painel lateral do atendimento (lab `desk-04`): Chegou, Começar, Não veio e faltas recentes. */
