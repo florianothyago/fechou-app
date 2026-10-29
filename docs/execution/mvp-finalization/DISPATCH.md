@@ -63,7 +63,7 @@ Decisão de Thyago: telas com **Claude Sonnet 5.5 (esforço alto)**, backend com
 ### Ciclo de cada marco
 
 1. **Backend primeiro:** `M?.BE-SCHEMA` (migração única), depois as tarefas do módulo. As telas de uma fatia começam quando o contrato dela está entregue (pode ser no meio do marco).
-2. **Uma worktree por executor**, criada a partir da branch do marco; no máximo 3 executores em paralelo, sem ownerGroup repetido (o validador confere o próximo lote).
+2. **Uma worktree por executor**, criada a partir da branch contínua (`codex/v3-stream`); sem limite fixo de executores, mas sem dois donos do mesmo arquivo ou ownerGroup ao mesmo tempo (o validador confere o próximo lote).
 3. **Pacote de contexto por despacho:** a spec da tarefa (só a seção da tarefa e o "Pacote de contexto"), [_COMUM](backend/_COMUM.md) (backend) ou [UI-00.D § Regras comuns](ui/UI-00D-DESIGN-SYSTEM-V3.md) (telas), os cartões da fatia, as capturas da tela e o trecho de [API-CONTRACTS](API-CONTRACTS.md). Nada de plano inteiro.
 4. **Teste focal por tarefa**; gates completos (`test:arch`, Vitest, `tsc`, lint, PostgreSQL, Playwright, axe, `next build`) uma vez no `M?.INT`.
 5. **`M?.INT` (Opus):** integra um dono por vez, roda os gates, gera as capturas das telas do marco no viewport do lab, confere a fidelidade com [INVENTORY-V3](../../prototypes/ui-exploration-20261028/INVENTORY-V3.md), junta os desvios declarados para Thyago aprovar e atualiza fila/STATE/HANDOFF/EVIDENCE uma vez.
