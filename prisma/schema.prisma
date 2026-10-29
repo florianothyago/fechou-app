@@ -243,6 +243,13 @@ model Agendamento {
   status         String   @default("agendado")
   duracaoMinutos Int?     @map("duracao_minutos")
   observacoes    String?
+  chegadaEm            DateTime? @map("chegada_em")
+  iniciadoEm           DateTime? @map("iniciado_em")
+  origem               String?
+  criadoPorUsuarioId   String?   @map("criado_por_usuario_id")
+  noShowMarcadoPor     String?   @map("no_show_marcado_por")
+  noShowDesfeitoEm     DateTime? @map("no_show_desfeito_em")
+  motivoCancelamento   String?   @map("motivo_cancelamento")
   createdAt      DateTime @default(now()) @map("created_at")
 
   salon        Salon                  @relation(fields: [salonId], references: [id])
