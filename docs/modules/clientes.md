@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, clientes, crm, retencao, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -121,3 +121,23 @@ A fila calcula retenção em domínio puro e consulta somente mensagens realment
 ## Acabamento arquitetural — 2026-10-26
 
 PrismaClientesRepository.retentionCandidates carrega dados escopados; ClientesUseCases.queue aplica RetentionPolicy, separa elegíveis/bloqueados e ordena por atraso. DTOs de entrada e saída são explícitos. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`BR-CLI-006..010`, faltas na ficha (`BR-AGE-010`), `RF-CLI-005`, `RF-CLI-006`, projeção sem total gasto para recepcionista (`DEC-027`).
+
+### Schema proposto
+- `Cliente`: `email?`, `aniversarioDia?`, `aniversarioMes?`, `origem?` (instagram, indicacao, google, passou_na_frente, outro), `criadoPor` (publico, profissional, balcao).
+- `ClienteCuidado`: `salonId`, `clienteId`, `tipo` (alergia, gestacao, quimica, sensibilidade, livre), `texto`, `consentimentoEm`, `consentimentoOrigem` (link, balcao), `removidoEm?` (`BR-CLI-007`).
+- `ClienteAnotacaoTecnica`: `salonId`, `clienteId`, `agendamentoId`, `autorProfissionalId`, `texto`, `criadoEm` (`BR-CLI-009`).
+- `VerificacaoTelefone`: código de 6 dígitos com hash, expiração 10 min, 5 tentativas (`BR-CLI-008`).
+- `LinkPessoalCliente`: token assinado de uso da própria cliente, gerado no agradecimento (`BR-CLI-010`).
+
+### Casos de uso novos
+`CompletarPerfilClienteUseCase` (pós-confirmação), `RegistrarCuidadoComConsentimentoUseCase`, `ExcluirCuidadosUseCase`, `RegistrarAnotacaoTecnicaUseCase` (no fechamento), `IniciarVerificacaoTelefoneUseCase` / `ConfirmarVerificacaoTelefoneUseCase`, `ResolverLinkPessoalUseCase`, `BuscarClientesParaProfissionalQuery` (só nome, telefone e visitas, `BR-AGE-012`), `FichaClienteQuery` com faltas recentes e projeção por papel.
+
+### Testes obrigatórios
+Cuidado sem consentimento não grava; exclusão a pedido; fluxo público sem verificação não expõe dados; link pessoal expirado/alheio recusado; busca da profissional não retorna histórico nem total gasto.

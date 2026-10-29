@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, identidade, auth, rbac, onboarding, dec-023]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -85,3 +85,22 @@ src/modules/identidade/
 ## Implementação WP-004
 
 Login, registro, convites, configuração e onboarding delegam ao módulo de identidade. Sessão própria bcrypt/JWT/cookie continua separada do token de convite; login valida profissional ativa e tenant. Configuração só devolve `webhookConfigurado`, nunca o segredo armazenado. O update valida URL HTTPS sem credenciais/fragmento e converte URL malformada em `ValidationError` HTTP 400. Testes comportamentais PostgreSQL: `tests/integration/identity-catalog.test.ts`.
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`BR-AUT-007` (recepcionista), `BR-AUT-008` (gestora no celular: corte só de interface), `BR-AGE-011/013/014`, `BR-FIN-012/014`, `BR-MSG-005` (configurações), `RF-IDN-006`, `RF-IDN-007`, `DEC-027`.
+
+### Schema proposto
+- `Usuario.papel` (`'gestor' | 'profissional' | 'recepcionista'`), preenchido a partir do legado (`profissionalId = null` → `gestor`); deixa de inferir papel só por `profissionalId`.
+- `Salon`: `timeZone` (IANA, padrão `America/Sao_Paulo`, `BR-AGE-013`), `janelaReservaDias` (60), `antecedenciaReservaMin` (120), `limiteCancelamentoLinkMin` (1440), `trocoInicialCentavos`, `aniversarioAtivo`, `aniversarioTexto`, `listaEsperaAtiva`.
+- `ConfiguracaoHistorico` (append-only): `salonId`, `usuarioId`, `secao`, `antes`, `depois`, `criadoEm` (tela Configurações › Histórico).
+- `HorarioFuncionamento` por dia da semana e `Feriado` (data, fechado ou horário especial) — substituem `horaAbertura/horaFechamento` únicos, mantidos como legado na leitura.
+
+### Casos de uso novos
+`ConvidarRecepcionistaUseCase` (convite `purpose: 'invite'`, `DEC-023`), `AtualizarConfiguracoesSalaoUseCase` (valida faixas e grava histórico), `ListarPendenciasConfiguracaoUseCase` (estende `/api/onboarding/status` com pendências v3), `ProjetarPorPapel` (função pura compartilhada, `DEC-027`).
+
+### Testes obrigatórios
+RBAC da recepcionista (rotas permitidas e `403`), convite de recepcionista recusado como sessão, faixas de configuração, histórico gravado em toda alteração, fuso inválido recusado.

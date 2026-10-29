@@ -1,7 +1,7 @@
 ---
 tags: [fechou, product, prd, requirements, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 source_reference: reference/PRD-source.md
 ---
@@ -38,6 +38,9 @@ O **Fechou** é um SaaS multi-tenant para salões de beleza estruturado em **tr�
 | **Gestora do Salão** | `gestor` | `G` (e rotas `A`) | `/`, `/agenda`, `/clientes`, `/cadastros`, `/financeiro`, `/dashboard`, `/configuracoes`, `/onboarding` | Acesso administrativo completo dentro do `salonId`. |
 | **Profissional** | `profissional` | `R` (e rotas `A`) | `/profissional`, `/aceitar-convite` | Escopo restrito ao próprio `profissionalId` + `salonId` (agenda própria, saldo, serviços, link pessoal, bloqueio, cancelamento próprio e fechamento de comanda própria). |
 | **Cliente Final** | *Anônimo* | `P` | `/[slug]/agendar` | Escopo público por `slug` do salão para reserva sem senha. |
+| **Recepcionista** *(v3, `DEC-027` proposta)* | `recepcionista` | `C` *(novo)* | Início, Agenda, Clientes, Mensagens (computador) | Balcão do `salonId`: marca, encaixa, remarca, chegada e fecha comanda, **sem ver dinheiro** (`BR-AUT-007`). |
+
+> **Superfícies v3 (2026-10-29):** a gestora usa o **computador** para administrar e fechar o dia e o **celular** para operação rápida (`BR-AUT-008`); a cliente usa vitrine, reserva, "minha reserva" e "marcar de novo" por link; telas e capturas de referência em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md).
 
 ---
 
@@ -98,6 +101,33 @@ O **Fechou** é um SaaS multi-tenant para salões de beleza estruturado em **tr�
 
 ---
 
+### 3.7. Requisitos do lab de UX v3 (2026-10-29, ainda não implementados)
+
+Todos entram no MVP ("ja quero tudo no mvp", Thyago, 2026-10-29). Regras em [Business-Rules](Business-Rules.md) 1.4–1.6; telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); specs em [`mvp-finalization/ui/`](../execution/mvp-finalization/ui/) e contratos em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md).
+
+| ID | Requisito Funcional | Módulo | Regras `BR-*` / `DEC-*` | Critério de Aceite Executável |
+| :--- | :--- | :--- | :--- | :--- |
+| **`RF-IDN-006`** | Papel `recepcionista` com convite, allowlist e projeção sem dinheiro. | `identidade` | `BR-AUT-007`, `DEC-027` | Rotas financeiras → `403`; respostas sem chaves de dinheiro. |
+| **`RF-IDN-007`** | Fuso IANA por salão e configurações v3 (janela 60 d, antecedência 2 h, cancelamento 24 h, troco inicial, aniversário, regras de repasse). | `identidade` | `BR-AGE-011/013/014`, `BR-FIN-012/014`, `BR-MSG-005` | `PUT /api/configuracoes` valida faixas; histórico de alterações registrado. |
+| **`RF-CAT-005`** | Fotos dos serviços (1 a 3) com autorização de imagem; vitrine só com serviço com foto. | `catalogo` | `BR-CAD-006`, `DEC-029` | 4ª foto recusada; serviço sem foto fora da vitrine pública. |
+| **`RF-CLI-005`** | Cadastro em 3 momentos, cuidados com consentimento LGPD, anotação técnica e faltas na ficha. | `clientes` | `BR-CLI-006/007/009`, `BR-AGE-010` | Cuidado sem aceite não é gravado; aceite com data e origem. |
+| **`RF-CLI-006`** | Verificação de posse do número e link pessoal "marcar de novo". | `clientes` | `BR-CLI-008/010` | Sem verificação, nenhum dado salvo é exibido no fluxo público. |
+| **`RF-AGE-008`** | Profissional marca horário e "não compareceu" na própria agenda. | `agenda` | `BR-AGE-010/012`, `DEC-021` | Agenda de outra profissional → `403`; mesma concorrência da reserva. |
+| **`RF-AGE-009`** | Chegada no balcão ("Na espera") e início do atendimento. | `agenda` | `BR-AGE-015` | `chegadaEm` registrado (status segue `agendado` até iniciar); evento `atendimento.chegada`. |
+| **`RF-AGE-010`** | Janela, antecedência e cancelamento pelo link; "segurar o cancelamento"; remarcar com troca de profissional. | `agenda` | `BR-AGE-007/011/014/017` | Cancelamento < 24 h pelo link recusado; oferta de até 3 horários. |
+| **`RF-AGE-011`** | Lista de espera do dia com aviso e prazo de 30 min. | `agenda` | `BR-AGE-016` | Ordem preservada; prazo vencido passa à próxima. |
+| **`RF-FIN-006`** | Conferência do caixa por forma, com motivo da diferença e imutabilidade. | `financeiro` | `BR-FIN-011` | Diferença ≠ 0 sem motivo recusada; pagamento pós-fechamento vai ao dia seguinte. |
+| **`RF-FIN-007`** | Repasse parcial e regra de repasse por profissional; extrato com estorno. | `financeiro` | `BR-FIN-007/008/012` | Saldo nunca negativo sob concorrência. |
+| **`RF-FIN-008`** | Despesas (fixas, variáveis, recorrentes) e visão do mês por competência com planilha. | `financeiro` | `BR-FIN-013/014` | Recorrente fixa lançada no dia; variável só lembra. |
+| **`RF-FIN-009`** | Visão geral do financeiro (indicadores, acumulado e previsão, serviços, profissionais, clientes, ocupação). | `financeiro` | `BR-FIN-009/013` | Totais batem com a visão do mês; erro não vira R$ 0,00. |
+| **`RF-FIN-010`** | Profissional vê só a própria parte. | `financeiro` | `BR-FIN-010`, `DEC-027` | Resposta da profissional sem chaves de divisão. |
+| **`RF-MSG-005`** | Canal e-mail (Resend), aniversário automático e status `ABERTA_WHATSAPP`. | `comunicacao` | `BR-MSG-003/005/006`, `DEC-029` | Cliente sem e-mail não gera envio; trava de 15 dias aplicada. |
+| **`RF-MSG-006`** | WhatsApp oficial com coexistência: outbox renderizada para o n8n, retorno de status, ferramentas do robô e medição de uso. | `comunicacao` | `DEC-026` | HMAC inválido → `401`; replay sem efeito; uso por salão somado no mês. |
+| **`RF-MSG-007`** | Notificações da equipe no sino do app. | `comunicacao` | `BR-MSG-007` | Profissional só recebe avisos dos próprios horários. |
+| **`RF-SHR-001`** | Canal de eventos ao vivo por salão (SSE) com fallback de 30 s. | `shared` | `DEC-030` | Sem sessão → `401`; nenhum evento de outro salão. |
+
+---
+
 ## 4. Matriz de Requisitos Não-Funcionais (`RNF-*`)
 
 | ID | Atributo de Qualidade | Regra Obrigatória | Gate de Verificação Automatizada |
@@ -109,3 +139,6 @@ O **Fechou** é um SaaS multi-tenant para salões de beleza estruturado em **tr�
 | **`RNF-TIM-001`** | Horário Civil Determinístico | Datas operacionais usam `src/shared/civil-time` (UTC wall-clock), nunca `new Date(y, m, d)` local. | Testes de Timezone / Civil-Time |
 | **`RNF-REL-001`** | Desacoplamento de Hooks | Falha externa no Webhook de mensagem registra `status: 'FALHOU'` na Outbox, mas **nunca** reverte o agendamento ou fechamento. | Testes Unitários de UseCase com Mock de Falha no Webhook |
 | **`RNF-ARC-001`** | Arquitetura Modular (`DEC-024`) | 6 subdomínios em `src/modules/` com camadas `domain`, `application` e `infrastructure` isoladas e Route Handlers finos. | `npm run test:arch` (`ARCH-001` a `ARCH-006`) |
+| **`RNF-UX-001`** | Fidelidade ao lab v3 | Cada tela segue a captura de referência; desvio só para melhor, declarado e aprovado (`DEC-028`). | Capturas Playwright + revisão por marco |
+| **`RNF-LIVE-001`** | Dados ao vivo | Telas do dia e painéis refletem mudanças de outro aparelho em segundos; sem canal, até 30 s (`DEC-030`). | Testes da rota `/api/eventos` + E2E por marco |
+| **`RNF-PRIV-001`** | Dado de saúde e dinheiro por papel | Cuidados só com consentimento (`BR-CLI-007`); dinheiro projetado no servidor por papel (`DEC-027`). | Testes de projeção e de consentimento |

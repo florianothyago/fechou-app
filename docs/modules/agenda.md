@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, agenda, disponibilidade, bloqueios, public-booking, dec-021, dec-022]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -105,3 +105,24 @@ Na WP-006, o consumidor `comunicacao` aplica validade e elegibilidade sobre o es
 ## Acabamento arquitetural — 2026-10-26
 
 As oito consultas de leitura passaram para application/queries e usam IAgendaReadRepository; PrismaAgendaReadRepository concentra as consultas SQL/Prisma. A fachada mantém os contratos HTTP por adaptação. Comandos e resultados têm tipos explícitos; recibos são decodificados inclusive no replay. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`BR-AGE-007` (troca de profissional), `BR-AGE-010..017`, `RF-AGE-008..011`, eventos ao vivo (`DEC-030`).
+
+### Schema proposto
+- `Agendamento`: `chegadaEm?` (`BR-AGE-015`; status segue `agendado` até iniciar), `iniciadoEm?`, `origem` (link_master, link_pessoal, profissional, balcao, robo), `criadoPorUsuarioId?`, `noShowMarcadoPor?`, `noShowDesfeitoEm?`, `motivoCancelamento?`.
+- `ListaEspera`: `salonId`, `clienteId`, `profissionalId?`, `servicoId`, `data`, `periodo` (qualquer, manha, tarde), `posicao`, `avisadaEm?`, `expiraEm?`, `status` (aguardando, avisada, garantiu, expirou, saiu) (`BR-AGE-016`).
+
+### Casos de uso novos
+`CriarAgendamentoPelaProfissionalUseCase` (própria agenda, `Serializable`), `MarcarNaoCompareceuUseCase` ampliado para profissional (própria, não fechada) e `DesfazerNaoCompareceuUseCase` (gestora), `RegistrarChegadaUseCase`, `IniciarAtendimentoUseCase`, `ReagendarAtendimentoUseCase` com troca de profissional (habilitação via `catalogo`), `OfertarHorariosAoCancelarQuery` (até 3, `BR-AGE-017`), `CancelarPeloLinkUseCase` (limite 24 h), `EntrarListaEsperaUseCase`, `ProcessarVagaListaEsperaUseCase` (aviso + prazo 30 min, reage a `agendamento.alterado`), `ProximoHorarioLivreQuery` (vitrine e calendário), `OcupacaoSemanaQuery`.
+- Todas as datas pelo fuso do salão (`BR-AGE-013`); janela e antecedência do link (`BR-AGE-011/014`) validadas no servidor.
+
+### Eventos novos
+`atendimento.chegada`, `atendimento.iniciado`, `lista-espera.vaga`, `agendamento.nao-compareceu`.
+
+### Testes obrigatórios
+Profissional na agenda de outra `403`; conflito `409` em `Serializable`; cancelamento pelo link < 24 h recusado; reserva < 2 h recusada; fora da janela recusada; troca para profissional não habilitada recusada; lista de espera: ordem e expiração.

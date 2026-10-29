@@ -54,3 +54,120 @@ Preservar `{erro,code}` de erros; HTTP 401/403/409/429/5xx são diferenciados no
 Implementado nesta rodada: `GET /api/atendimentos/[id]/fechamento`, sessão autenticada de gestora/profissional; `Cache-Control: private, no-store`. Retorna `{id,client,service,serviceId,price,additions:string[],status}`. Nomes são consultados no servidor, nunca persistidos no comando do navegador. `price` é referência atual do serviço/adicionais em reais BRL; não é recibo, valor historicamente cobrado ou FIN-PREVIEW. Consulta também atendimentos de outros dias/finalizados; limita tenant de atendimento e relações, e profissional só lê o próprio atendimento. Usuário removido/vínculo inativo:403; ausente/fora do escopo:404. Nenhuma mutação ou acesso público.
 
 Esta tradução HTTP é uma fatia de API-I entregue junto do fechamento. Não aguarda agenda/CRM/fuso de áreas independentes. FIN-PREVIEW continua pendente no FIN-B.
+
+---
+
+## v3 — contratos das telas do lab, integrações e canal ao vivo (2026-10-29, propostos)
+
+Base: branch `docs/ux-v3-specs`. Mesmas regras acima: erros `{erro,code}`, reais BRL no HTTP, centavos no JSON durável, nada de escopo vindo do corpo/query, `Cache-Control: private, no-store` em leituras privadas. Regras em [Business-Rules](../../product/Business-Rules.md) 1.4–1.6 e ADRs DEC-026..030. **Projeção por papel (`DEC-027`):** toda resposta com dinheiro é cortada no servidor; a coluna "Papéis" indica quem chama, e o DTO de cada papel é um subconjunto declarado na spec de backend.
+
+Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` público com link/verificação, `I` integração (n8n/Resend, HMAC ou chave por salão).
+
+### Agenda e balcão (BE-AGE-V3)
+
+| Rota | Método | Papéis | Contrato |
+| --- | --- | --- | --- |
+| `/api/agenda` | `POST` | `G` `C` `R`* | *R só na própria agenda (`BR-AGE-012`); body atual + `clienteNovo?:{nome,telefone}`; `origem` definida no servidor |
+| `/api/agenda/[id]/chegada` | `POST` | `G` `C` `R`* | Registra `chegadaEm`; idempotente; evento `atendimento.chegada` |
+| `/api/agenda/[id]/iniciar` | `POST` | `G` `C` `R`* | `agendado` → `em_atendimento`; evento `atendimento.iniciado` |
+| `/api/agenda/no-show` | `PUT` | `G` `C` `R`* | *R: próprio e não fechado; `DELETE` com `{id}` desfaz (só `G`) |
+| `/api/agenda/reagendar` | `PUT` | `G` `C` | + `profissionalId?` (troca, exige habilitação) |
+| `/api/agenda/semana` | `GET` | `G` `C` | `?inicio=YYYY-MM-DD` → ocupação por dia e profissional (sem valores) |
+| `/api/agenda/hoje` | `GET` | `G` `C` `R` | Rotina do dia: na espera (com minutos), próximas chegadas, lacunas livres, amanhã; R só a própria |
+| `/api/profissional/clientes` | `GET` | `R` | `?q=` → `{id,nome,telefone,visitas}[]` (máx. 10) |
+
+### Reserva pública e "minha reserva" (BE-PUB-V3)
+
+| Rota | Método | Papéis | Contrato |
+| --- | --- | --- | --- |
+| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), serviços com foto por categoria, adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
+| `/api/agenda/disponibilidade` | `GET` | `P` | + `?mes=YYYY-MM` → `{dias:Array<{data,nivel:'livre'|'pouco'|'lotado'|'fechado'}>}`; janela/antecedência/fuso aplicados no servidor |
+| `/api/agendar/[slug]` | `POST` | `P` | + `origem?` (como conheceu), `listaEspera?:{data,periodo}` |
+| `/api/agendar/[slug]/verificacao` | `POST` | `P` | `{telefone}` → envia código (rate limit); `PUT {telefone,codigo}` → grant de leitura do próprio cadastro (`BR-CLI-008`) |
+| `/api/agendar/[slug]/perfil` | `PUT` | `PL` | Aniversário, e-mail, cuidados com `consentimento:true` obrigatório para cuidados |
+| `/api/agenda/[id]/resumo-publico` | `POST` | `PL` | Contrato BKG-SUMMARY + `podeAlterarAte`, `endereco`, `comoChegar` |
+| `/api/agenda/[id]/ofertas-cancelamento` | `POST` | `PL` | Até 3 horários `{dataHoraCivil,profissional}` com a mesma profissional (`BR-AGE-017`) |
+| `/api/agenda/[id]/cancelar-link` | `POST` | `PL` | `{motivo?}`; < 24 h → `409 FORA_DO_PRAZO_LINK` |
+| `/api/marcar-de-novo/[token]` | `GET` | `PL` | Resolve link pessoal → `{servicoId,adicionais,profissionalId,cliente:{nome}}` (`BR-CLI-010`) |
+
+### Clientes e mensagens (BE-CLI-V3, BE-MSG-V3)
+
+| Rota | Método | Papéis | Contrato |
+| --- | --- | --- | --- |
+| `/api/clientes` | `GET` | `G` `C` | + `ritmo` (em dia, perto, passou), `faltasRecentes`, `ultimaVisita`; `totalGasto` só `G` |
+| `/api/clientes/[id]` | `GET` `PUT` | `G` `C` | Ficha: perfil, cuidados (com consentimento), anotações técnicas, histórico; `PUT` sem campos financeiros |
+| `/api/clientes/[id]/cuidados` | `POST` `DELETE` | `G` `C` `R`* | Exige `consentimento:{origem:'balcao'|'link'}`; `DELETE` = exclusão a pedido |
+| `/api/atendimentos/fechar` | `POST` | `G` `C` `R` | + `anotacaoTecnica?:string` (`BR-CLI-009`); resposta projetada por papel |
+| `/api/crm/fila` | `GET` | `G` `C` | Fila do dia por motivo (confirmar, lembrar, reativar, aniversário, avaliar) com `whatsappUrl` |
+| `/api/crm/mensagens/[id]/aberta` | `POST` | `G` `C` | Registra `ABERTA_WHATSAPP` (idempotente) |
+| `/api/crm/modelos` | `GET` `PUT` | `G` | Modelos por tipo com variáveis permitidas e prévia renderizada |
+| `/api/crm/campanhas` | `GET` `POST` | `G` | Contrato atual + `publico` (todas, sumidas, por serviço, aniversariantes do mês) e contagem elegível antes de enviar |
+| `/api/crm/historico` | `GET` | `G` | Envios com canal, status e motivo; cursor |
+| `/api/notificacoes` | `GET` `POST` | `G` `C` `R` | Lista do usuário; `POST {ids}` marca lidas |
+
+### Financeiro (BE-FIN-V3) — só `G`, exceto onde dito
+
+| Rota | Método | Contrato |
+| --- | --- | --- |
+| `/api/financeiro/visao-geral` | `GET` | `?periodo=mes|semana|ano&ref=` → indicadores (faturamento, ticket, atendimentos, ocupação, resultado), série acumulada diária + previsão + meta, top serviços, profissionais, clientes novas/retorno, ocupação por hora (heatmap), despesas por tipo; `period` com `basis:'appointment-civil'` e `timeZone` |
+| `/api/financeiro/dia` | `GET` | Entradas por forma, despesas da gaveta, repasses do dia, comandas abertas, esperado por forma |
+| `/api/financeiro/fechamento-caixa` | `POST` | `{formas:Array<{forma,informado}>,motivo?}`; diferença ≠ 0 sem motivo → `400 MOTIVO_OBRIGATORIO`; dia já fechado → `409` |
+| `/api/financeiro/despesas` | `GET` `POST` | Lançar/listar por mês; `origem`, `tipo`, `competencia` |
+| `/api/financeiro/despesas/recorrentes` | `GET` `POST` `PUT` | Cadastro de recorrentes; `valor:null` = só lembrar |
+| `/api/financeiro/mes` | `GET` | Resultado por competência (`BR-FIN-013`); `?formato=csv` exporta planilha |
+| `/api/saldos/pagar` | `POST` | + `valor` parcial (≤ saldo) |
+| `/api/profissionais/[id]/regra-repasse` | `PUT` | `{frequencia,diaSemana?,hora?}` |
+| `/api/profissional/ganhos` | `GET` | `R`: só a própria parte, por dia/semana/mês, com recibos |
+
+### Cadastros e configurações (BE-CAD-V3, BE-CFG-V3) — só `G`
+
+| Rota | Método | Contrato |
+| --- | --- | --- |
+| `/api/servicos/[id]/fotos` | `POST` `DELETE` `PUT` | `multipart` com 1 imagem + `autorizacao:true`; máx. 3; `PUT` reordena |
+| `/api/profissionais/[id]/servicos` | `PUT` | Habilitações (para "Com quem" e troca na remarcação) |
+| `/api/recepcionistas/convite` | `POST` | Convite `role:'recepcionista'` (`DEC-027`) |
+| `/api/configuracoes` | `GET` `PUT` | Seções: salão, horários (por dia + feriados), escala, agenda online (janela, antecedência, cancelamento, lista de espera), mensagens, dinheiro (troco, repasse), acessos; `PUT` grava histórico |
+| `/api/configuracoes/historico` | `GET` | Alterações com autora, seção, antes/depois |
+| `/api/onboarding/status` | `GET` | + pendências v3 (`PHOTOS`, `WHATSAPP`, `TIME_ZONE`, `SCHEDULE`) |
+| `/api/integracoes` | `GET` | Estado de WhatsApp, e-mail e n8n por salão (sem segredos) |
+| `/api/integracoes/whatsapp/conectar` | `POST` | Inicia/conclui *Embedded Signup* via adaptador do provedor (D-05) |
+
+### Integração n8n e Resend (BE-INT-V3) — `I`
+
+Assinatura: `x-fechou-signature: sha256=<HMAC(corpo)>`, `x-fechou-timestamp` (janela 5 min), `idempotency-key`. Ferramentas do robô: `Authorization: Bearer <chave do salão>` (hash no banco, escopo `bot`).
+
+```ts
+// Saída Fechou -> n8n (evolução do HttpWebhookMessagingGateway)
+interface MensagemParaEntrega {
+  mensagemId: string; salonId: string; canal: 'WHATSAPP_API'
+  categoria: 'utility' | 'marketing' | 'service'
+  destino: { telefoneE164: string }
+  modelo: { nome: string; idioma: 'pt_BR'; variaveis: string[] } | null // fora da janela de 24 h
+  texto: string // renderizado no Fechou; usado dentro da janela
+  tipo: 'CONFIRMACAO' | 'LEMBRETE' | 'ALTERACAO' | 'POS_ATENDIMENTO' | 'REATIVACAO' | 'PROMOCAO' | 'DIRETA' | 'ANIVERSARIO' | 'LISTA_ESPERA'
+}
+// Retorno n8n/Resend -> Fechou
+// POST /api/integracoes/whatsapp/status  |  POST /api/integracoes/email/status
+interface StatusEntrega { mensagemId: string; status: 'ENVIADO' | 'ENTREGUE' | 'LIDO' | 'FALHOU'; provedorMensagemId?: string; ocorridoEm: string; erro?: { codigo: string; detalhe?: string } }
+```
+
+| Rota | Método | Contrato |
+| --- | --- | --- |
+| `/api/integracoes/whatsapp/status` | `POST` | `StatusEntrega`; replay sem efeito; status não regride (`LIDO` não volta a `ENVIADO`) |
+| `/api/integracoes/whatsapp/eco` | `POST` | Eco de mensagem da gestora pelo app (`smb_message_echoes`) → pausa o robô na conversa |
+| `/api/integracoes/email/status` | `POST` | Webhook do Resend (assinatura do Resend) → `ENTREGUE` / `FALHOU` |
+| `/api/integracoes/bot/servicos` | `GET` | Serviços ativos com preço e duração |
+| `/api/integracoes/bot/horarios` | `GET` | `?servicoId&profissionalId?&data` → mesmos slots da reserva pública |
+| `/api/integracoes/bot/agendamentos` | `POST` | Marca pela cliente do telefone da conversa (`origem:'robo'`); mesmas regras e `Serializable` |
+| `/api/integracoes/bot/agendamentos/[id]` | `GET` `PUT` `DELETE` | Minha reserva / remarcar / cancelar, só da cliente do telefone; limites do link |
+| `/api/integracoes/bot/conversas/[telefone]/pausa` | `POST` `DELETE` | Pausar (pediu pessoa) / retomar |
+
+### Canal ao vivo (BE-LIVE) — `G` `C` `R`
+
+`GET /api/eventos` — `text/event-stream`; cabeçalhos `Cache-Control: no-cache, no-transform`, `X-Accel-Buffering: no`; `Last-Event-ID` opcional; batimento `: ping` a cada 25 s.
+
+```ts
+interface EventoAoVivo { id: string; tipo: 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.nao-compareceu' | 'atendimento.chegada' | 'atendimento.iniciado' | 'atendimento.concluido' | 'caixa.fechado' | 'despesa.lancada' | 'repasse.registrado' | 'mensagem.status' | 'lista-espera.vaga' | 'notificacao.nova'; recurso: string; recursoId: string; ocorridoEm: string }
+```
+
+Filtro por papel: `C` não recebe `caixa.*`, `despesa.*`, `repasse.*`; `R` só eventos dos próprios atendimentos e notificações dela.

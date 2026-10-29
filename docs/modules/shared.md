@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, shared, infrastructure, civil-time, serializable]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -92,3 +92,19 @@ A aprovação posterior do Thyago antecipa `DomainEventOutbox` e `IdempotentOper
 ## Implementação da Outbox transacional — REM-001E
 
 `executeOperation` autentica/autorização ocorre antes do replay, vincula recibo a `salonId`, escopo e ator, exige resultado até em sucesso sem alteração e grava negócio/recibo/eventos no mesmo `Serializable`. IDs de evento derivam da operação e índice. Campos Prisma `Json` ficam opacos no adaptador monetário; JSON usa centavos BRL. `DomainEventOutbox` é fato durável sem TTL e não executa efeitos externos. E-01..E-14 aplicáveis à fundação estão comprovados em `src/shared/events/__tests__/outbox.test.ts` e `tests/integration/outbox.test.ts`; produtores reais e consumidor têm provas adicionais em suas waves.
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`DEC-030` (canal ao vivo), `RNF-LIVE-001`, `BR-AGE-013` (fuso por salão em `civil-time`).
+
+### Peças novas
+- `src/app/api/eventos/route.ts` (SSE, runtime Node, sem cache) lendo `DomainEventOutbox` por cursor do salão, filtrando tipos por papel.
+- `src/shared/civil-time`: conversões com fuso IANA do salão (`@date-fns/tz`), mantendo a convenção legada na leitura até a migração de D-01.
+- `src/features/shared/live/` (cliente): `EventSource` único por aba, mapa `event-keys.ts`, fallback de 30 s.
+- `src/features/shared/query/`: provider do TanStack Query, fábrica de chaves `qk`, adaptador para `ReadState`.
+
+### Testes obrigatórios
+Rota de eventos (sessão, tenant, papel, `Last-Event-ID`), mapa evento → chaves, conversões de fuso nas viradas de horário de verão históricas.

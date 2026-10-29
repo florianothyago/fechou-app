@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, comunicacao, hooks, webhooks, whatsapp, campanhas, crm, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -122,3 +122,24 @@ Esta seção registra o runtime atual; as tabelas e nomes de casos de uso acima 
 - A URL `wa.me` é sempre registrada como contingência. Sem webhook configurado, fica `PENDENTE` para ação manual e jamais é marcada enviada só por gerar link. A variável `FECHOU_WEBHOOK_DELIVERY_ENABLED` vem desligada por padrão.
 - Rotas reais: `/api/crm/mensagens`, `/api/crm/campanhas`, `/api/crm/reativacao/disparar`, `/api/crm/lembretes/processar` e `/api/crm/outbox/processar`; todas operacionais para `gestor`. O worker recorrente pode ser iniciado como processo separado com `npm run worker:communication`; seu período é configurável. Nenhum daemon/cron foi iniciado ou implantado nesta entrega.
 - Provas: `src/modules/comunicacao/domain/MessagePolicy.test.ts`, `tests/integration/comunicacao.test.ts` em PostgreSQL descartável, e smoke local de `/clientes`, `/financeiro` e `/dashboard`. Nenhum envio real foi feito.
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`BR-MSG-003` (status `ABERTA_WHATSAPP`, canal `EMAIL`), `BR-MSG-005..007`, `RF-MSG-005..007`, `DEC-026`, `DEC-029`.
+
+### Schema proposto
+- `MensagemDisparo`: `canal` += `EMAIL`, `WHATSAPP_API`; `status` += `ABERTA_WHATSAPP`, `ENTREGUE`, `LIDO`; `categoriaMeta?` (utility, marketing, service); `modelo?`, `variaveis?`; `provedorMensagemId?`; `emailDestino?`.
+- `IntegracaoSalao`: `salonId`, `tipo` (whatsapp, email, n8n), `status` (desconectada, conectando, ativa, erro), `numeroExibicao?`, `chaveRoboHash`, `segredoWebhookRef`, `conectadoEm?` (segredos fora do banco em claro).
+- `UsoMensagemMensal`: `salonId`, `mes`, `categoria`, `quantidade` (franquia + excedente, `DEC-026`).
+- `ConversaRobo`: `salonId`, `telefone`, `pausadaAte?`, `motivoPausa` (gestora_respondeu, pediu_pessoa).
+- `NotificacaoEquipe`: `salonId`, `destinatarioUsuarioId`, `tipo`, `recursoId`, `lidaEm?` (`BR-MSG-007`).
+- `ModeloMensagem` por salão e tipo, com texto editável e variáveis permitidas (tela Mensagens › Automáticas).
+
+### Casos de uso novos
+`RenderizarMensagemUseCase` (modelo + variáveis no fuso do salão), `EntregarViaN8nGateway` (evolução do `HttpWebhookMessagingGateway` com payload renderizado), `ResendEmailGateway`, `RegistrarStatusEntregaUseCase` (callback n8n/Resend, idempotente), `RegistrarAberturaWhatsAppUseCase` (`ABERTA_WHATSAPP`), `AgendarAniversariosJob` (9h local), `NotificarEquipeUseCase` (reage a eventos da agenda, caixa e falhas), `PausarRoboUseCase`, ferramentas do robô (`BotServicosQuery`, `BotHorariosQuery`, `BotMarcarUseCase`, `BotRemarcarUseCase`, `BotCancelarUseCase`, `BotMinhaReservaQuery`) que delegam para `agenda`/`catalogo`, `ContarUsoMensalUseCase`, `EnvioEmSequenciaUseCase` (fila de 1 clique da gestora).
+
+### Testes obrigatórios
+HMAC inválido `401`; status repetido sem efeito; `ABERTA_WHATSAPP` conta na trava de 15 dias; aniversário só com data e trava; e-mail sem endereço não gera envio; robô pausado não responde; profissional só recebe notificação dos próprios horários; ferramentas do robô com chave de outro salão `403`.

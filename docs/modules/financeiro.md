@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, financeiro, comissoes, ledger, saldos, caixa, dec-021, dec-025]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -105,3 +105,26 @@ As 2 mutações financeiras abaixo **devem** usar `withSerializableTx` (que inje
 ## Implementação WP-002 / DA-01.A
 
 Fechamento, repasse, estorno, despesa e caixa executam pela fachada financeira com persistência `Serializable`. Fechamento persiste `atendimento.concluido` e recibo na mesma transação do negócio; nenhum worker/webhook roda dentro dela. As provas de fechamento/repasse/estorno, gorjeta, assistente, tenant e UTC ficam em `tests/integration/financial.test.ts` (PostgreSQL real descartável). A matriz histórica de rotas acima foi reconciliada no inventário executável das waves.
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`BR-FIN-010..014`, `RF-FIN-006..010`, projeção por papel (`DEC-027`).
+
+### Schema proposto
+- `FechamentoCaixa` ampliado: por forma (`esperado`, `informado`, `diferenca`, `motivo`), `trocoInicial`, `despesasGaveta`, `comandasAbertas` (pendências), `fechadoPor`, `fechadoEm`; imutável depois de fechado; correção por `AjusteCaixa`.
+- `Despesa`: `descricao`, `valorCentavos`, `origem` (gaveta, pix, cartao), `tipo` (fixa, variavel), `competencia`, `pagaEm`, `recorrenteId?`.
+- `DespesaRecorrente`: `descricao`, `valorCentavos?` (nulo = valor varia, só lembra), `diaDoMes`, `origem`, `ativa`.
+- `RegraRepasse` por profissional: `frequencia` (diaria, semanal, quinzenal, mensal), `diaSemana?`, `hora?`.
+- `Pagamento` (repasse) aceita valor parcial; `saldoAPagar` nunca negativo (`BR-FIN-007`).
+
+### Casos de uso novos
+`ConferirCaixaUseCase` / `FecharCaixaUseCase` (por forma, motivo obrigatório), `LancarDespesaUseCase`, `GerarDespesasRecorrentesJob` (diário, fuso do salão), `PagarRepasseParcialUseCase`, `DefinirRegraRepasseUseCase`, `VisaoGeralFinanceiraQuery` (indicadores, acumulado e previsão, meta, ranking de serviços e profissionais, clientes novas/retorno, ocupação por hora), `VisaoMesCompetenciaQuery` (`BR-FIN-013`) e `ExportarPlanilhaMesQuery` (CSV), `GanhosProfissionalQuery` (só a própria parte), `ExtratoProfissionalQuery`.
+
+### Eventos novos
+`caixa.fechado`, `despesa.lancada`, `repasse.registrado`.
+
+### Testes obrigatórios
+Diferença sem motivo recusada; pagamento após fechamento vai para o dia seguinte; repasse parcial concorrente sem saldo negativo; recorrente fixa lançada uma vez por mês (idempotente); visão do mês por competência bate com a soma dos atendimentos; projeção da profissional sem divisão.

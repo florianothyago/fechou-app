@@ -21,3 +21,24 @@ Thyago respondeu: “certo, entao vamos seguir assim o resend e bem famoso no me
 Na mesma mensagem, Thyago priorizou refinamento de UI/UX e pediu usar Claude Code para prototipar alternativas antes da implementação. Exploração isolada em `docs/prototypes/ui-exploration-20261028/`; aprovação de protótipo e implementação nas telas são etapas futuras. Não há escolha de alternativa visual registrada.
 
 **Adiamento explícito:** em2026-10-28 Thyago pediu que a integração fique no backlog para o momento de implementação. Registrada em [CORE-01 — Supabase/Resend backlog](core/CORE-01-SUPABASE-RESEND-BACKLOG.md), vinculada aos pacotes existentes. A tarefa atual continua sendo prototipação, sem integração de autenticação/e-mail.
+
+## Atualização de 2026-10-29 — lab v3, integrações e stack
+
+Respostas de Thyago em 2026-10-29 (registradas em [Business-Rules](../../product/Business-Rules.md) 1.4–1.6):
+
+- **D-01 encerrada:** fuso IANA por salão, padrão `America/Sao_Paulo` (`BR-AGE-013`). Dados legados: levantar e confirmar, sem atribuição silenciosa.
+- **D-02 encerrada:** conferência do caixa por forma de pagamento, com troco inicial, despesas da gaveta e imutabilidade após fechar (`BR-FIN-011`, `BR-FIN-014`).
+- **D-04 encerrada:** reserva pelo link até 2 h antes; cancelar/remarcar pelo link até 24 h antes; janela de 60 dias; tudo configurável (`BR-AGE-011`, `BR-AGE-014`).
+- **D-03 segue aberta** (recuperação de senha e revogação). O Resend foi **antecipado só para mensagens** (`BR-MSG-006`, [DEC-029](../../adr/DEC-029-Storage-de-Fotos-e-Email-Resend-Antecipados.md)); não antecipa Supabase Auth.
+- **Escopo:** "ja quero tudo no mvp" — todas as telas do lab v3 entram no MVP; PWA depois do MVP. Testes no modo econômico por marco ([DISPATCH](DISPATCH.md)).
+- **Integrações:** API oficial da Meta com coexistência, sem perder o número do salão; chatbot começa atendendo clientes no WhatsApp; custo em franquia no plano + excedente; "o Fechou decide, o n8n entrega e conversa" ([DEC-026](../../adr/DEC-026-WhatsApp-Oficial-Coexistencia-e-n8n-na-Borda.md)).
+- **Telas:** mesmo padrão de UI do lab; só muda se for para melhor ([DEC-028](../../adr/DEC-028-Design-System-v3-e-Fidelidade-ao-Lab.md)).
+- **Executores:** telas com Claude Sonnet 5.5 (esforço alto) orquestrado pelo Opus 5.5; backend com Codex GPT Terra 6.1 (esforço alto).
+
+ADRs propostas nesta rodada, aguardando aprovação de Thyago: DEC-026, DEC-027, DEC-028, DEC-029, DEC-030. Proposta não vira decisão por silêncio.
+
+| ID | Decisão/informação | Proposta ou regra vigente | Afeta | Independente que segue |
+| --- | --- | --- | --- | --- |
+| D-05 | Caminho do WhatsApp: provedor credenciado (360dialog, Twilio, Blip, Zenvia) ou Fechou como Tech Provider da Meta; confirmar coexistência no Brasil com o escolhido | Adaptador trocável; contrato Fechou ↔ n8n não muda | M7 (conexão real, custo da franquia) | Outbox renderizada, rotas de status e ferramentas do robô, fluxos n8n com provedor simulado |
+| D-06 | Fotos no Supabase Storage (bucket, retenção de 30 dias) | DEC-029 proposta | Upload real de fotos | Porta e adaptador em memória, vitrine com fundo de categoria |
+| D-07 | Aprovação das ADRs DEC-026..030 | Propostas | Status "Vigente" | Specs e fila seguem como proposta rastreável |

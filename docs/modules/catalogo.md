@@ -1,7 +1,7 @@
 ---
 tags: [fechou, module-spec, catalogo, servicos, profissionais, upsell, reguas]
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -88,3 +88,21 @@ Catálogo possui fronteiras domain/application/infrastructure e as rotas existen
 ## Acabamento arquitetural — 2026-10-26
 
 Ports e aplicação expõem 20 operações nomeadas com DTOs, sem resource/method/URLSearchParams. A política de entrada é pura e centralizada no domínio; ownership e checks do snapshot permanecem transacionais no adaptador. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+
+## Extensão v3 (2026-10-29, proposta; ainda não implementada)
+
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+
+### Regras e requisitos
+`BR-CAD-006` (fotos), vitrine pública, `RF-CAT-005`, `DEC-029`.
+
+### Schema proposto
+- `ServicoFoto`: `salonId`, `servicoId`, `caminho`, `ordem` (1..3), `autorizacaoDeclaradaPor`, `autorizacaoEm`, `removidaEm?`.
+- `Servico`: `categoria` (unhas, cabelo, cílios, sobrancelha, outro: cor de fundo da vitrine sem foto), `descricaoVitrine?`, `publicadoVitrine` derivado (tem foto ativa).
+- `Profissional`: `servicosHabilitados` (N:N `ProfissionalServico`) para "Com quem" e para remarcar com troca de profissional (`BR-AGE-007`); `regraRepasse` fica em `financeiro`.
+
+### Casos de uso novos
+`AdicionarFotoServicoUseCase` (porta `ArmazenamentoDeFotos`, `sharp` WebP 4:5), `RemoverFotoServicoUseCase`, `ReordenarFotosUseCase`, `ListarVitrinePublicaQuery` (só serviços com foto, por categoria, com "próximo horário" vindo de `agenda`), `DefinirHabilitacoesProfissionalUseCase`.
+
+### Testes obrigatórios
+4ª foto recusada; foto de outro salão `403`; serviço sem foto fora da vitrine; habilitação limita "Com quem".
