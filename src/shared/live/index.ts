@@ -20,8 +20,9 @@ export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string
     : null
   const startedAt = new Date()
   let highWater = anchor?.createdAt ?? startedAt
-  // A new connection starts now; a valid resumption replays the preceding window.
-  const floor = new Date(anchor ? anchor.createdAt.getTime() - overlapMs : startedAt.getTime())
+  // Both a new connection and a resumption replay the preceding window: the page may have read
+  // its data just before the stream opened, and invalidations are idempotent.
+  const floor = new Date((anchor ? anchor.createdAt.getTime() : startedAt.getTime()) - overlapMs)
   const seen = new Set<string>(anchor ? [anchor.eventId] : [])
   const remember = (id: string) => {
     seen.add(id)

@@ -107,14 +107,14 @@ describe('GET /api/eventos', () => {
     expect(db.domainEventOutbox.findMany.mock.calls[0][0].where.createdAt.gt).toEqual(new Date(anchor.createdAt.getTime() - 5000))
     abort.abort()
   })
-  it('cursor de outro salão recomeça do agora', async () => {
+  it('cursor de outro salão recomeça da janela de 5 s antes de agora, só do próprio salão', async () => {
     vi.useFakeTimers()
     const now = new Date('2026-01-02T00:00:00Z')
     vi.setSystemTime(now)
     for (const id of ['2', 'inexistente']) {
       const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': id } }))
       expect(res.status).toBe(200)
-      expect(db.domainEventOutbox.findMany.mock.lastCall?.[0].where).toEqual({ salonId: 's1', createdAt: { gt: now } })
+      expect(db.domainEventOutbox.findMany.mock.lastCall?.[0].where).toEqual({ salonId: 's1', createdAt: { gt: new Date(now.getTime() - 5000) } })
       await res.body!.cancel()
     }
   })
