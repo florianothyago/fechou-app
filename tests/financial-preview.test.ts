@@ -36,12 +36,13 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
   const usuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => {
     if (where.salonId !== SALON_ID) return null
     if (where.id === 'user-manager-1') {
-      return { id: where.id, salonId: SALON_ID, profissionalId: null, profissional: null }
+      return { id: where.id, salonId: SALON_ID, papel: 'gestor', profissionalId: null, profissional: null }
     }
     if (where.id === 'user-prof-1') {
       return {
         id: where.id,
         salonId: SALON_ID,
+        papel: 'profissional',
         profissionalId: EXEC_PROF_ID,
         profissional: { salonId: SALON_ID, ativo: activeProfessionals.has(EXEC_PROF_ID) },
       }

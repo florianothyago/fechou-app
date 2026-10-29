@@ -173,6 +173,7 @@ describe('FIN-E: Movimentações financeiras paginadas e elegibilidade de estorn
         findUnique: vi.fn().mockResolvedValue({
           id: 'gestor-1',
           salonId: 'salon-1',
+          papel: 'gestor',
           profissionalId: null,
           profissional: null,
         }),
