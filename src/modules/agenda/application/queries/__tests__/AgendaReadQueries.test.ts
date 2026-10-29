@@ -5,6 +5,8 @@ import { catalog } from '../catalog'
 import { grid } from '../grid'
 import { professionalAgenda } from '../professionalAgenda'
 import { list } from '../list'
+import { day } from '../day'
+import { month } from '../month'
 
 function repository(): IAgendaReadRepository {
  return {
@@ -17,6 +19,19 @@ function repository(): IAgendaReadRepository {
  }
 }
 describe('Agenda reads through application ports', () => {
+ it('keeps civil day, month and availability in salon wall time across UTC day boundaries', async () => {
+  const repo = repository()
+  const appointment = { id: 'a', profissionalId: 'p', servicoId: 'svc', dataHora: new Date('2026-10-29T09:00:00Z'), status: 'agendado', observacoes: null, duracaoMinutos: 60, cliente: { nome: 'Cliente', telefone: '' }, profissional: { nome: 'Ana' }, servico: { id: 'svc', nome: 'Corte', precoBase: 0, duracaoMinutos: 60 }, adicionais: [] }
+  vi.mocked(repo.salonBySlug).mockResolvedValue({ id: 's', nome: 'Studio', slug: 'studio', horaAbertura: 480, horaFechamento: 660, timeZone: 'America/Sao_Paulo' })
+  vi.mocked(repo.appointments).mockResolvedValue([appointment])
+  vi.mocked(repo.dates).mockResolvedValue([{ dataHora: appointment.dataHora }])
+  const ctx = { salonId: 's', userId: 'u', role: 'gestor' as const, profissionalId: null }
+  expect((await day(ctx, { data: '2026-10-29' }, repo)).agendamentos[0].horario).toBe('09:00')
+  expect(repo.appointments).toHaveBeenLastCalledWith(expect.objectContaining({ start: new Date('2026-10-29T00:00:00Z'), end: new Date('2026-10-30T00:00:00Z') }))
+  expect((await month(ctx, { inicio: '2026-10-01', fim: '2026-10-31' }, repo)).dias).toEqual([29])
+  expect(repo.dates).toHaveBeenLastCalledWith(expect.objectContaining({ start: new Date('2026-10-01T00:00:00Z'), end: new Date('2026-11-01T00:00:00Z') }))
+  expect((await availability(ctx, { slug: 'studio', profissionalId: 'p', data: '2026-10-29', duracaoServico: '60' }, repo)).slots).toEqual(['08:00', '10:00'])
+ })
  it('uses the salon civil date for default grid and professional agenda', async () => {
   vi.useFakeTimers()
   try {
