@@ -34,6 +34,8 @@ model Salon {
   horaFechamento Int      @default(1200) @map("hora_fechamento")
   createdAt      DateTime @default(now()) @map("created_at")
 
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
+  notificacoesEquipe NotificacaoEquipe[]
   fotosServico ServicoFoto[]
   habilitacoes ProfissionalServico[]
   escalas EscalaProfissional[]
@@ -70,6 +72,7 @@ model Usuario {
 
   salon       Salon          @relation(fields: [salonId], references: [id], onDelete: Cascade)
   profissional Profissional?  @relation(fields: [profissionalId], references: [id])
+  notificacoes NotificacaoEquipe[]
 
   @@unique([salonId, profissionalId])
   @@index([salonId])
@@ -132,6 +135,7 @@ model Profissional {
   saldoProfissional      SaldoProfissional[]
   ledger                 Ledger[]                 @relation("LedgerProf")
   usuarios               Usuario[]
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
   servicosHabilitados ProfissionalServico[]
   escalas EscalaProfissional[]
   listaEspera ListaEspera[]
@@ -152,6 +156,7 @@ model Cliente {
   aniversarioMes Int? @map("aniversario_mes")
   origem String?
   criadoPor String? @map("criado_por")
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
   cuidados ClienteCuidado[]
   linksPessoais LinkPessoalCliente[]
   listaEspera ListaEspera[]
@@ -279,6 +284,7 @@ model Agendamento {
   cliente      Cliente                @relation(fields: [clienteId], references: [id])
   profissional Profissional           @relation(fields: [profissionalId], references: [id])
   servico      Servico                @relation(fields: [servicoId], references: [id])
+  anotacoesTecnicas ClienteAnotacaoTecnica[]
   linksPessoaisOrigem LinkPessoalCliente[]
   adicionais   AgendamentoAdicional[]
   pagamentos   Pagamento[]
@@ -603,4 +609,33 @@ model ListaEspera {
  servico Servico @relation(fields: [servicoId], references: [id])
  @@index([salonId])
  @@map("lista_espera")
+}
+
+model ClienteAnotacaoTecnica {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ agendamentoId String @map("agendamento_id")
+ autorProfissionalId String @map("autor_profissional_id")
+ texto String
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ agendamento Agendamento @relation(fields: [agendamentoId], references: [id])
+ autorProfissional Profissional @relation(fields: [autorProfissionalId], references: [id])
+ @@index([salonId])
+ @@map("cliente_anotacoes_tecnicas")
+}
+model NotificacaoEquipe {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ destinatarioUsuarioId String @map("destinatario_usuario_id")
+ tipo String
+ recursoId String @map("recurso_id")
+ lidaEm DateTime? @map("lida_em")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ destinatarioUsuario Usuario @relation(fields: [destinatarioUsuarioId], references: [id])
+ @@index([salonId])
+ @@map("notificacoes_equipe")
 }
