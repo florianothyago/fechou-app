@@ -6,12 +6,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { GET } from '@/app/api/agenda-grid/route'
 
+const mockUsuarioFindUnique = vi.fn()
 const mockSalonFindUnique = vi.fn()
 const mockProfissionalFindMany = vi.fn()
 const mockAgendamentoFindMany = vi.fn()
 
 vi.mock('@/lib/db', () => ({
   db: {
+    usuario: { findUnique: (...args: unknown[]) => mockUsuarioFindUnique(...args) },
     salon: {
       findUnique: (...args: unknown[]) => mockSalonFindUnique(...args),
     },
@@ -63,6 +65,7 @@ function makeRequest(headers: Record<string, string> = {}) {
 describe('GET /api/agenda-grid', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockUsuarioFindUnique.mockImplementation((args: QueryArgs) => ({id:args.where?.id,salonId:args.where?.salonId,papel:'gestor',profissionalId:null,profissional:null}))
 
     mockSalonFindUnique.mockImplementation((args: QueryArgs) => {
       const salonId = args.where?.id
@@ -102,6 +105,12 @@ describe('GET /api/agenda-grid', () => {
     expect(await res.json()).toMatchObject({ code: 'UNAUTHORIZED' })
     expect(mockSalonFindUnique).not.toHaveBeenCalled()
     expect(mockProfissionalFindMany).not.toHaveBeenCalled()
+    expect(mockAgendamentoFindMany).not.toHaveBeenCalled()
+  })
+
+  it('recusa sessão cujo papel foi alterado no banco', async () => {
+    const res = await GET(makeRequest({'x-salon-id':'salon-a','x-user-role':'recepcionista'}))
+    expect(res.status).toBe(403)
     expect(mockAgendamentoFindMany).not.toHaveBeenCalled()
   })
 
