@@ -286,7 +286,7 @@ export function validateArch006RouteSession(relFile: string, sourceCode: string)
     /cookies\s*\(\s*\)\.get\s*\(\s*['"]fechou-session['"]/.test(clean)
   ) {
     violations.push(
-      `${relFile} lê/verifica sessão diretamente em vez de usar os headers do middleware via extractTenantContext (DEC-014 / ARCH-006).`
+      `${relFile} lê/verifica sessão diretamente em vez de usar os headers do proxy via extractTenantContext (DEC-014 / ARCH-006).`
     )
   }
   return violations
