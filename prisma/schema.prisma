@@ -13,6 +13,7 @@ model Salon {
   id             String   @id @default(cuid())
   nome           String
   slug           String   @unique
+  timeZone       String?  @default("America/Sao_Paulo") @map("time_zone")
   tema           String   @default("day")
   cicloRetornoPadraoDias Int @default(60) @map("ciclo_retorno_padrao_dias")
   cooldownPromoDias Int @default(15) @map("cooldown_promo_dias")
