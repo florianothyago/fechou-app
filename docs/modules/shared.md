@@ -73,7 +73,7 @@ Expõe helpers determinísticos em UTC wall-clock (`RNF-TIM-001`):
 | `BusinessRuleError` | `422 Unprocessable Entity` | Violação de regra de negócio (ex.: tentativa de estornar transação já estornada ou disparo bloqueado por `BR-CRM-004`). |
 
 ### 2.4. `getRequestTenantContext` (`src/shared/http/tenant-context.ts`)
-Extrai e valida os headers injetados pelo `middleware.ts`:
+Extrai e valida os headers injetados pelo `src/proxy.ts`:
 ```typescript
 export interface TenantRequestContext {
   salonId: string

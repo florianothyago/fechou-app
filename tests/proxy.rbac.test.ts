@@ -1,0 +1,86 @@
+import { NextRequest } from 'next/server'
+import { SignJWT } from 'jose'
+import { describe, expect, it } from 'vitest'
+import { proxy, config } from '@/proxy'
+import { signInviteToken, signToken } from '@/lib/auth'
+
+function request(path: string, token?: string, headers: Record<string, string> = {}) {
+  const req = new NextRequest(`http://localhost:3000${path}`, { headers })
+  if (token) req.cookies.set('fechou-session', token)
+  return req
+}
+
+describe('proxy authorization responses', () => {
+  it('mantem o matcher existente', () => {
+    expect(config.matcher).toEqual(['/((?!_next/static|_next/image|favicon.ico).*)'])
+  })
+
+  it('retorna 401 para API protegida sem sessao', async () => {
+    const response = await proxy(request('/api/clientes'))
+    expect(response.status).toBe(401)
+  })
+
+  it('retorna 403 para papel errado e para API desconhecida autenticada', async () => {
+    const profissional = await signToken({
+      userId: 'u1', salonId: 's1', email: 'p@example.com', role: 'profissional', profissionalId: 'p1',
+    })
+    expect((await proxy(request('/api/clientes', profissional))).status).toBe(403)
+    expect((await proxy(request('/api/desconhecida', profissional))).status).toBe(403)
+  })
+
+  it('AC-P0-02 & AC-P0-03: rejeita com 401 token de convite novo (purpose=invite) e legado (userId=convite) usado como sessao', async () => {
+    const inviteToken = await signInviteToken({
+      salonId: 's1',
+      email: 'p@example.com',
+      profissionalId: 'p1',
+    })
+    expect((await proxy(request('/api/profissional/me', inviteToken))).status).toBe(401)
+
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fechou-development-only-secret')
+    const legacyInviteToken = await new SignJWT({
+      userId: 'convite',
+      salonId: 's1',
+      email: 'p@example.com',
+      role: 'profissional',
+      profissionalId: 'p1',
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('7d')
+      .sign(secret)
+
+    expect((await proxy(request('/api/profissional/me', legacyInviteToken))).status).toBe(401)
+  })
+
+  it('remove headers internos recebidos antes de injetar a sessao', async () => {
+    const gestor = await signToken({ userId: 'u1', salonId: 's1', email: 'g@example.com', role: 'gestor' })
+    const response = await proxy(request('/api/clientes', gestor, {
+      'x-salon-id': 'forjado', 'x-user-id': 'forjado', 'x-user-email': 'forjado',
+      'x-profissional-id': 'forjado', 'x-user-role': 'profissional',
+    }))
+    const forwarded = response.headers.get('x-middleware-request-x-salon-id')
+    expect(forwarded).toBe('s1')
+    expect(response.headers.get('x-middleware-request-x-profissional-id')).toBeNull()
+    expect(response.headers.get('x-middleware-request-x-user-role')).toBe('gestor')
+    expect(response.headers.get('x-middleware-request-x-user-id')).toBe('u1')
+    expect(response.headers.get('x-middleware-request-x-user-email')).toBe('g@example.com')
+  })
+
+  it('remove headers internos em rota publica e preserva outros headers', async () => {
+    const response = await proxy(request('/api/health', undefined, {
+      'x-salon-id': 'forjado', 'x-user-id': 'forjado', 'x-user-email': 'forjado',
+      'x-user-role': 'forjado', 'x-profissional-id': 'forjado', 'x-outro': 'mantido',
+    }))
+    for (const header of ['x-salon-id', 'x-user-id', 'x-user-email', 'x-user-role', 'x-profissional-id']) {
+      expect(response.headers.get(`x-middleware-request-${header}`)).toBeNull()
+    }
+    expect(response.headers.get('x-middleware-request-x-outro')).toBe('mantido')
+  })
+
+  it('injeta profissionalId da sessao em vez do header recebido', async () => {
+    const token = await signToken({
+      userId: 'u1', salonId: 's1', email: 'p@example.com', role: 'profissional', profissionalId: 'p1',
+    })
+    const response = await proxy(request('/api/profissional/me', token, { 'x-profissional-id': 'forjado' }))
+    expect(response.headers.get('x-middleware-request-x-profissional-id')).toBe('p1')
+  })
+})

@@ -45,7 +45,7 @@ src/modules/identidade/
 
 1. **Separação Estrita de Tokens (`TokenScopePolicy` — `DEC-023`):**
    - **Cookie de Sessão (`fechou-session`):** `{ userId, salonId, email, role: 'gestor' | 'profissional', profissionalId? }` — **nunca** contém `purpose: 'invite'`.
-   - **Token de Convite (`URL ?token=`):** `{ purpose: 'invite', salonId, profissionalId, email, nome, salonNome }` — **nunca** é aceito pelo Middleware (`src/middleware.ts`) como sessão válida no cookie `fechou-session`.
+   - **Token de Convite (`URL ?token=`):** `{ purpose: 'invite', salonId, profissionalId, email, nome, salonNome }` — **nunca** é aceito pelo Proxy (`src/proxy.ts`) como sessão válida no cookie `fechou-session`.
 2. **Validação de Profissional Ativa no Login e no Aceite de Convite (`BR-AUT-005`):**
    - Se `usuario.profissionalId !== null`, o login (`POST /api/auth/login`) e o aceite de convite (`POST /api/auth/aceitar-convite`) exigem `profissional.ativo === true` e `profissional.salonId === usuario.salonId`.
 3. **Expediente em Minutos do Dia (`Salon.horaAbertura` / `horaFechamento`):**
@@ -79,7 +79,7 @@ src/modules/identidade/
    - Rejeita token de sessão comum tentando passar por convite;
    - Rejeita aceite se `profissional.ativo === false` ou `profissional.salonId !== token.salonId`;
    - Cria `Usuario` com hash `bcrypt` quando válido.
-3. **`middleware.rbac.test.ts` (`http/edge`):**
+3. **`proxy.rbac.test.ts` (`tests/`, runtime Node.js):**
    - Bloqueia com `401` qualquer requisição cujo cookie `fechou-session` carregue `purpose: 'invite'`.
 
 ## Implementação WP-004
