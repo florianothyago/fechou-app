@@ -1,0 +1,140 @@
+// Apoio dos testes de componente do Início: dados de exemplo no formato do contrato, `fetch` simulado
+// e moldura mínima (QueryProvider, canal ao vivo opcional). Não é um teste.
+import * as React from 'react'
+import { QueryClient } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { vi } from 'vitest'
+
+import { installDomStubs } from '@/components/v3/__tests__/harness'
+import { LiveEventsProvider } from '@/features/shared/live'
+import { QueryProvider } from '@/features/shared/query'
+import type { ShellMe } from '@/features/shell/shell-session'
+import type { Hoje } from '../hoje-contract'
+
+export const SALAO = 'salao-1'
+
+export function meDe(papel: ShellMe['papel'] = 'gestor', nome = 'Rose Almeida'): ShellMe {
+  return { id: 'u1', salonId: SALAO, nome, papel, salaoNome: 'Salão Teste' }
+}
+
+/** Corpo de `GET /api/auth/me` (o que a moldura decodifica). */
+export function corpoMe(papel: ShellMe['papel'] = 'gestor') {
+  return {
+    id: 'u1',
+    salonId: SALAO,
+    nome: 'Rose Almeida',
+    email: 'rose@salao.test',
+    papel,
+    profissionalId: null,
+    profissional: null,
+    salao: { nome: 'Salão Teste', slug: 'salao-teste' },
+  }
+}
+
+const ref = (id: string, nome: string) => ({ id, nome })
+
+/** Dia 28/10/2026, 10:20 em São Paulo (13:20 UTC), no formato de `GET /api/agenda/hoje`. */
+export function hojeBase(): Hoje {
+  const bruna = ref('p-bruna', 'Bruna Lima')
+  const camila = ref('p-camila', 'Camila Souza')
+  const dani = ref('p-dani', 'Dani Alves')
+  return {
+    data: '2026-10-28',
+    timeZone: 'America/Sao_Paulo',
+    agora: '2026-10-28T13:20:00.000Z',
+    resumo: { total: 10, concluidos: 1, cancelados: 0, naoCompareceu: 1 },
+    naEspera: [
+      {
+        agendamentoId: 'ag-1',
+        cliente: ref('c-carla', 'Carla Mendes'),
+        profissional: bruna,
+        servico: ref('s-col', 'Coloração'),
+        horario: '2026-10-28T10:30',
+        chegadaEm: '2026-10-28T13:14:00.000Z',
+        esperaMin: 6,
+      },
+    ],
+    emAtendimento: [
+      {
+        agendamentoId: 'ag-0',
+        cliente: ref('c-gabi', 'Gabi Fontes'),
+        profissional: camila,
+        servico: ref('s-man', 'Manicure'),
+        iniciadoEm: '2026-10-28T12:30:00.000Z',
+        previstoFim: '2026-10-28T11:00',
+      },
+    ],
+    proximas: [
+      { agendamentoId: 'ag-1', cliente: { ...ref('c-carla', 'Carla Mendes'), faltasRecentes: 0 }, profissional: bruna, servico: ref('s-col', 'Coloração'), horario: '2026-10-28T10:30', duracaoMin: 90, status: 'agendado' },
+      { agendamentoId: 'ag-2', cliente: { ...ref('c-katia', 'Kátia Moura'), faltasRecentes: 0 }, profissional: dani, servico: ref('s-prog', 'Progressiva'), horario: '2026-10-28T11:00', duracaoMin: 120, status: 'agendado' },
+      { agendamentoId: 'ag-3', cliente: { ...ref('c-debora', 'Débora Souza'), faltasRecentes: 2 }, profissional: bruna, servico: ref('s-esc', 'Escova'), horario: '2026-10-28T13:30', duracaoMin: 45, status: 'agendado' },
+      { agendamentoId: 'ag-4', cliente: { ...ref('c-iris', 'Íris Campos'), faltasRecentes: 0 }, profissional: camila, servico: ref('s-mani', 'Manicure'), horario: '2026-10-28T14:00', duracaoMin: 45, status: 'agendado' },
+    ],
+    lacunas: [
+      { profissional: dani, inicio: '2026-10-28T10:30', fim: '2026-10-28T11:00', minutos: 30 },
+      { profissional: camila, inicio: '2026-10-28T11:00', fim: '2026-10-28T14:00', minutos: 180 },
+    ],
+    amanha: { total: 34, primeiro: '2026-10-29T09:00', porProfissional: [{ profissional: bruna, total: 5 }, { profissional: camila, total: 3 }] },
+  }
+}
+
+export interface Chamada {
+  url: string
+  metodo: string
+  cabecalhos: Headers
+  corpo: string | null
+}
+
+export type Resposta = { status: number; body?: unknown }
+export type Rotas = Record<string, Resposta | ((chamada: Chamada) => Resposta | Promise<Resposta>)>
+
+/**
+ * `fetch` simulado por "MÉTODO caminho" (ex.: `GET /api/agenda/hoje`, `POST /api/agenda/ag-2/chegada`).
+ * Rota não listada derruba o teste: nenhuma chamada escondida.
+ */
+export function instalarRede(rotas: Rotas) {
+  const chamadas: Chamada[] = []
+  const falso = async (entrada: RequestInfo | URL, init: RequestInit = {}) => {
+    const url = String(entrada)
+    const metodo = (init.method ?? 'GET').toUpperCase()
+    const chamada: Chamada = { url, metodo, cabecalhos: new Headers(init.headers), corpo: typeof init.body === 'string' ? init.body : null }
+    chamadas.push(chamada)
+    const rota = rotas[`${metodo} ${url}`]
+    if (!rota) throw new Error(`fetch inesperado: ${metodo} ${url}`)
+    const { status, body } = typeof rota === 'function' ? await rota(chamada) : rota
+    return new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+  }
+  vi.stubGlobal('fetch', vi.fn(falso))
+  return chamadas
+}
+
+/** `true` = tela de computador (>= 1024 px). */
+export function definirTela(computador: boolean) {
+  installDomStubs()
+  ;(window as unknown as { matchMedia: unknown }).matchMedia = (media: string) => ({
+    matches: computador && media.includes('1024px'),
+    media,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  })
+}
+
+export function novoCliente() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } })
+}
+
+export function renderizar(ui: React.ReactElement, opcoes: { cliente?: QueryClient; aoVivo?: React.ComponentProps<typeof LiveEventsProvider>['createEventSource'] } = {}) {
+  const cliente = opcoes.cliente ?? novoCliente()
+  const conteudo = opcoes.aoVivo ? (
+    <LiveEventsProvider salaoId={SALAO} createEventSource={opcoes.aoVivo} coalesceMs={0}>
+      {ui}
+    </LiveEventsProvider>
+  ) : (
+    ui
+  )
+  return { cliente, ...render(<QueryProvider client={cliente}>{conteudo}</QueryProvider>) }
+}
