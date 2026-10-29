@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-28
+updated: 2026-10-29
 status: vigente
 ---
 
@@ -44,6 +44,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#032` — `2026-10-29` — Lab de UX v3 completo para direção visual e rodada de decisões
+
+- Entrega só de documentação/protótipo em docs/prototypes/ui-exploration-20261028/: lab v3 (lab/v3.html, servido em http://127.0.0.1:8791/lab/v3.html) com profissional, gestora no celular, gestora no computador (Início como rotina do dia, Agenda do balcão, Clientes, Mensagens, Financeiro, Cadastros, Configurações) e cliente (vitrine e reserva do salão do MVP). Padrões e decisões em PATTERNS.md (seções 2.1 a 2.14). Nenhuma alteração em src/, schema, package ou .env.
+- Decisões de Thyago em 2026-10-29 registradas em Business-Rules seções 1.4 e 1.5 (BR-AGE-007 atualizada, BR-AGE-010..014, BR-AUT-007, BR-CAD-006, BR-CLI-006..008, BR-FIN-010..014, BR-MSG-003 atualizada, BR-MSG-005/006). D-01, D-02 e D-04 encerradas (anotado no plano pós-auditoria). **E-mail entra no MVP, antecipando o Resend que estava no backlog.**
+- Fotos do Instagram do salão (lab/img-ig/) e imagens de referência (references/img*) ficam fora do Git, só para uso local. Não publicar nome ou fotos do salão sem decisão de Thyago e autorização do salão.
+- Ainda aberto: D-03; ADR técnica do Supabase Storage para fotos; detalhes de e-mail (remetente, descadastro, falha). Gates do código não executados: entrega sem mudança de código executável.
+- **Next Action Prompt:** fechar as lacunas do lab que mudam a spec (refletir decisões de 2026-10-29 no lab: e-mail, status "Aberta no WhatsApp", recepcionista vendo cuidados; cliente remarcar/cancelar pelo link; onboarding e aceite de convite; estados carregando/vazio/erro; o que das telas do computador vai para a gestora no celular), congelar o lab e então escrever as specs por bloco dentro de docs/modules/ e WORK-PACKAGES.md, em ordem de dependência (fuso por salão primeiro, depois papéis e permissões, depois telas).
 
 ### Checkpoint `#031` — `2026-10-28` — Claude Code prototipando, ainda sem escolha visual
 

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fechou · direção visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>
+  /* Painel das referências visuais enviadas por Thyago em 2026-10-28. Imagens só para estudo interno (img-visual/ fica fora do git). */
+  :root { --bg: #FAF9F6; --ink: #1A1C23; --ink-2: #4A4D57; --ink-3: #8A8D96; --line: #EEECE7; --purple: #907AD6; --purple-d: #7A62C7; --purple-50: #F3F0FC; --coral: #F28482; --coral-50: #FEF1F0; --green: #2E9E6A; --green-50: #EAF7F0; --ease: cubic-bezier(.2,0,0,1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: -20% -10% auto auto; width: 60vw; height: 60vw; background: radial-gradient(circle at 30% 40%, rgba(144,122,214,.22), transparent 60%), radial-gradient(circle at 70% 60%, rgba(242,132,130,.18), transparent 55%); filter: blur(40px); z-index: -1; pointer-events: none; }
+  main { max-width: 1240px; margin: 0 auto; padding: 40px 20px 80px; }
+  .eyebrow { font-size: 12.5px; color: var(--ink-3); }
+  h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 300; letter-spacing: -.03em; line-height: 1.1; margin: 6px 0 10px; }
+  h1 b { font-weight: 600; }
+  .lead { color: var(--ink-2); max-width: 720px; margin: 0; }
+  h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin: 40px 0 14px; }
+  .decs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .dec { background: rgba(255,255,255,.75); backdrop-filter: blur(10px); border-radius: 24px; padding: 18px; box-shadow: 0 1px 2px rgba(26,28,35,.04), 0 8px 24px rgba(26,28,35,.05); }
+  .dec .k { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--green); background: var(--green-50); border-radius: 999px; padding: 3px 10px; }
+  .dec .k.open { color: var(--purple-d); background: var(--purple-50); }
+  .dec p { margin: 10px 0 0; font-weight: 500; }
+  .dec small { display: block; color: var(--ink-3); margin-top: 4px; font-size: 12.5px; }
+  .traits { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .trait { border: 1px solid var(--line); background: #fff; border-radius: 24px; padding: 18px; }
+  .trait .n { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #DDD9D0; display: grid; place-items: center; font-size: 13px; color: var(--ink-2); }
+  .trait b { display: block; margin-top: 12px; }
+  .trait span { color: var(--ink-2); font-size: 13px; }
+  .trait .refs { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .trait .refs a { font-size: 11.5px; font-weight: 600; color: var(--purple-d); background: var(--purple-50); border-radius: 999px; padding: 2px 9px; text-decoration: none; }
+  .grid { columns: 3 320px; column-gap: 16px; }
+  .card { break-inside: avoid; background: #fff; border-radius: 28px; padding: 10px 10px 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(26,28,35,.04), 0 10px 30px rgba(26,28,35,.06); scroll-margin-top: 20px; transition: box-shadow .3s var(--ease); }
+  .card:target { box-shadow: 0 0 0 3px var(--purple), 0 10px 30px rgba(144,122,214,.25); }
+  .card button.img { display: block; width: 100%; border: 0; padding: 0; background: #F2F0EB; border-radius: 20px; overflow: hidden; cursor: zoom-in; }
+  .card img { display: block; width: 100%; height: auto; transition: transform .5s var(--ease); }
+  .card button.img:hover img { transform: scale(1.02); }
+  .card .body { padding: 14px 8px 0; }
+  .card .top { display: flex; align-items: center; gap: 10px; }
+  .card .num { font-size: 12px; font-weight: 600; color: #fff; background: var(--ink); border-radius: 999px; padding: 2px 9px; }
+  .card h3 { margin: 0; font-size: 15.5px; font-weight: 600; }
+  .card dl { margin: 12px 0 0; display: grid; gap: 8px; }
+  .card dt { font-size: 11.5px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+  .card dd { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+  .card dd.use { color: var(--ink); }
+  .card textarea { width: 100%; margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; font: inherit; font-size: 13px; resize: vertical; min-height: 44px; background: var(--bg); }
+  .card textarea:focus { outline: 2px solid var(--purple); border-color: transparent; }
+  .bar { position: sticky; bottom: 16px; display: flex; justify-content: center; margin-top: 24px; }
+  .bar button { border: 0; font: inherit; font-weight: 600; color: #fff; background: var(--purple); border-radius: 999px; padding: 12px 22px; box-shadow: 0 8px 20px rgba(144,122,214,.35); cursor: pointer; }
+  .bar button:active { transform: scale(.97); }
+  dialog { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh; }
+  dialog::backdrop { background: rgba(26,28,35,.75); backdrop-filter: blur(6px); }
+  dialog img { display: block; max-width: 94vw; max-height: 92vh; border-radius: 20px; cursor: zoom-out; }
+  .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Fechou · estudo interno · 28 out 2026</div>
+  <h1>Direção visual <b>das referências</b></h1>
+  <p class="lead">As 10 referências que você mandou, o que tirar de cada uma e onde cada ideia entra no Fechou. As cores continuam as do Fechou: roxo, coral e o fundo creme. Escreva comentários embaixo de cada imagem; eles ficam salvos neste navegador e o botão no rodapé copia todos.</p>
+
+  <h2>Decisões até agora</h2>
+  <div class="decs" id="decs"></div>
+
+  <h2>Linguagem que se repete</h2>
+  <div class="traits" id="traits"></div>
+
+  <h2>As 10 referências</h2>
+  <div class="grid" id="grid"></div>
+  <div class="bar"><button id="export" type="button">Copiar meus comentários</button></div>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+  const DECS = [
+    ["Decidido", "Base clara + 1 destaque por tela", "Fundo creme com manchas suaves, cartões brancos ou cinza-claro e um único cartão em gradiente roxo→coral."],
+    ["Decidido", "Validar com kit + 2 telas", "Kit de componentes, depois o Hoje da profissional e o Hoje da gestora no celular. Só depois as outras telas."],
+    ["Decidido", "Sugestões no MVP com 2 tipos", "\"Cliente sumida\" e \"horário livre hoje\", calculadas por regra simples, sem inteligência artificial."],
+    ["Decidido", "Profissional marca \"não compareceu\"", "Só nos atendimentos dela, como já acontece com cancelar (DEC-021). A gestora vê a falta e pode desfazer."],
+    ["Decidido", "Destaque da gestora muda conforme o dia", "Com pendência: \"Precisa de você\" em roxo de vidro. Tudo resolvido: \"Recebido hoje\" com o anel de dia fechado."],
+    ["Decidido", "Destaque da profissional: ganhos, como na v2", "\"Seus ganhos hoje\" sempre em gradiente. A próxima cliente fica num bloco neutro logo abaixo."],
+    ["Decidido", "Fechamento em uma tela + etapas depois", "Itens, gorjeta e pagamento numa tela só. Depois de confirmar: Fechado → Divisão gravada → Repasse previsto (ref 4)."],
+    ["Decidido", "Mais transparência, estilo Apple", "Cartões em material translúcido com borda de luz; sem blocos cinza ou bege; cabeçalho compacto; filtros em controle segmentado."],
+    ["Em aberto", "Aprovar o resumo", "Depois disso: kit de componentes + Hoje da profissional + Hoje da gestora no celular."]
+  ];
+  const TRAITS = [
+    ["Mosaico de blocos (bento)", "Cartões de tamanhos diferentes encaixados em grade, cantos de 28 a 36px.", [2, 3, 8, 10]],
+    ["Cartão de indicador", "Ícone em círculo com contorno, seta ↗ de \"abrir\", número grande em peso leve e rótulo embaixo.", [3, 10]],
+    ["Um destaque por tela", "Só um cartão ganha gradiente com efeito de vidro (brilho, desfoque); o resto fica neutro.", [3, 4, 6]],
+    ["Fundo vivo", "Manchas de cor desfocadas atrás do conteúdo, em vez de uma cor lisa.", [1, 2]],
+    ["Centavos menores", "R$ 4.860<small>,10</small>: o valor inteiro grande e os centavos menores, para leitura rápida.", [5, 6]],
+    ["Gráficos pequenos", "Barras com uma em destaque, anel de progresso, medidor em meia-lua e linha suave.", [5, 7, 9, 10]],
+    ["Etapas com status", "Linha do tempo vertical, com uma etiqueta de status em cada etapa.", [4]],
+    ["Folha sobre o destaque", "Painel branco que sobe por cima do cartão colorido, com a lista dentro.", [6]],
+    ["Cartões de sugestão", "Avisos curtos com ação, em cartões coloridos que rolam para o lado.", [7, 9]],
+    ["Pílulas", "Filtros e ações em pílula: o ativo fica preenchido e os outros com contorno.", [3, 6, 10]]
+  ];
+  const REFS = [
+    ["Saudação com fundo vivo", "Saudação grande em peso leve, manchas desfocadas de laranja e azul, dois blocos de vidro com contador e busca em pílula.", "Topo do Hoje da profissional: \"Bom dia, Bruna\" com manchas roxo/coral e blocos \"Próxima cliente\" e \"Ganhos de hoje\"."],
+    ["Painel com indicadores", "Indicadores com variação (↑ 12%), cartão grande tingido com gráfico e lista em cartões-pílula com seta.", "Hoje da gestora: indicadores do dia e lista de pendências em pílula."],
+    ["Indicadores em bloco", "Blocos cinza com ícone em círculo e ↗, número leve; um bloco roxo de vidro destaca o que pede atenção; filtros em pílula.", "Mosaico da gestora com \"Precisa de você\" como o único bloco roxo."],
+    ["Acompanhamento por etapas", "Cartão de vidro com valor previsto e próxima ação, e etapas com status em cada linha.", "Depois de fechar uma comanda: Fechado → Divisão gravada → Repasse previsto."],
+    ["Valores com brilho (escuro)", "Dois blocos com valor e centavos menores, barras em pares com gradiente e uma linha de ação em pílula.", "Comparar semanas em Ganhos e o padrão de centavos menores. Base escura descartada; fica só a ideia."],
+    ["Saldo com folha por cima", "Saldo grande sobre gradiente forte, ações em pílula de vidro e o extrato numa folha branca que sobe.", "Tela Ganhos: saldo no gradiente do Fechou, ações (Repasses, Recibos) e o extrato na folha."],
+    ["Sugestões + medidor", "Cartão de saldo de cor única, sugestões coloridas (lavanda e coral, as cores do Fechou), lista com avatares e medidor em meia-lua.", "Cartões \"Renata sumida há 58 dias\" e \"45 min livres às 14h\"; medidor para a divisão do mês."],
+    ["Painel bento no computador", "Mosaico com gráfico de linha pontilhado, medidor e barras de desempenho; um cartão claro entre os escuros.", "Gestora no computador: mosaico do dia, com a agenda em colunas como bloco principal."],
+    ["Pontuação e sugestões (saúde)", "Anel de pontuação, barras com uma em destaque e cartões de sugestão com etiqueta de status.", "Anel \"dia fechado\" (pendências resolvidas) e barras da semana com o dia de hoje destacado."],
+    ["Painel com tabela e etiquetas", "Navegação em pílula no topo, blocos com ↗, barras verticais com brilho e tabela com etiquetas coloridas por categoria.", "Extrato e financeiro no computador: tabela com etiqueta de status por linha (gravado, pendente, incerto)."]
+  ];
+  const KEY = "fechou-visual-notes";
+  let notes = {};
+  try { notes = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pad = n => String(n).padStart(2, "0");
+
+  document.getElementById("decs").innerHTML = DECS.map(([k, t, s]) => `<div class="dec"><span class="k ${k === "Em aberto" ? "open" : ""}">${k}</span><p>${t}</p><small>${s}</small></div>`).join("");
+  document.getElementById("traits").innerHTML = TRAITS.map(([t, s, r], i) => `<div class="trait"><div class="n">${i + 1}</div><b>${t}</b><span>${s}</span><div class="refs">${r.map(n => `<a href="#ref-${pad(n)}">ref ${n}</a>`).join("")}</div></div>`).join("");
+  document.getElementById("grid").innerHTML = REFS.map(([t, what, use], i) => {
+    const id = `ref-${pad(i + 1)}`;
+    return `<article class="card" id="${id}"><button class="img" type="button" data-src="img-visual/${id}.png" aria-label="Ampliar ${t}"><img src="img-visual/${id}.png" alt="${t}" loading="lazy"></button>
+      <div class="body"><div class="top"><span class="num">${i + 1}</span><h3>${t}</h3></div>
+      <dl><div><dt>O que tem</dt><dd>${what}</dd></div><div><dt>No Fechou</dt><dd class="use">${use}</dd></div></dl>
+      <textarea data-id="${id}" placeholder="Seu comentário sobre esta referência…">${esc(notes[id] || "")}</textarea></div></article>`;
+  }).join("");
+
+  const zoom = document.getElementById("zoom"), toast = document.getElementById("toast");
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button.img");
+    if (b) { zoom.querySelector("img").src = b.dataset.src; zoom.showModal(); return; }
+    if (e.target.closest("#zoom")) zoom.close();
+  });
+  document.addEventListener("input", e => { if (e.target.dataset.id) { notes[e.target.dataset.id] = e.target.value; save(); } });
+  document.getElementById("export").addEventListener("click", async () => {
+    const txt = REFS.map(([t], i) => { const id = `ref-${pad(i + 1)}`; return notes[id]?.trim() ? `Ref ${i + 1} (${t}): ${notes[id].trim()}` : null; }).filter(Boolean).join("\n") || "Sem comentários ainda.";
+    try { await navigator.clipboard.writeText(txt); toast.textContent = "Comentários copiados. Cole na conversa."; } catch (e) { toast.textContent = "Não deu para copiar automaticamente."; }
+    toast.classList.add("on"); setTimeout(() => toast.classList.remove("on"), 2200);
+  });
+</script>
+</body>
+</html>

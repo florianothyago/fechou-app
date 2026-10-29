@@ -1,6 +1,6 @@
 ---
 date: 2026-10-12
-updated: 2026-10-19
+updated: 2026-10-29
 type: note
 tags: ["note", "legacy-import", "fechou", "business-rules", "domain", "dec-024", "dec-025"]
 ai-first: true
@@ -95,18 +95,97 @@ This note is the canonical catalog of functional Business Rules (`BR-*`) for [Fe
 - **`BR-MSG-004` - Adaptador de Webhook Plugável e Fallback `wa.me`:**
   - O módulo `comunicacao` envia os payloads via `HttpWebhookMessagingGateway` (compatível com n8n, Evolution API, Z-API, WhatsApp Cloud API) e sempre gera o link `https://wa.me/<telefone>?text=<mensagem_encoded>` para operação manual/assistida de 1 clique quando o salão não tiver webhook ativo ou quando o webhook falhar.
 
+### 1.4. Regras Decididas no Lab de UX v3 (2026-10-29)
+
+Decididas por Thyago durante o lab de UX ([PATTERNS](../prototypes/ui-exploration-20261028/PATTERNS.md)). Ainda **não implementadas**; cada uma exige testes de domínio e, quando houver mudança de permissão, testes de autorização por papel e tenant (`BR-PRO-006`). Os trechos completados pelo agente foram confirmados por Thyago em 2026-10-29.
+
+- **`BR-FIN-010` - Profissional vê só a própria parte:**
+  - No fechamento, na tela de resultado, no recibo e nos ganhos, a profissional vê apenas o valor que ela recebe (incluindo a gorjeta, `BR-FIN-004`), nunca a divisão completa nem a parte do salão, da fornecedora ou da assistente.
+  - A divisão completa (`BR-COM-008`) é exclusiva da gestora.
+  - Motivo: ver o que fica com o salão pode desmotivar a profissional. Os percentuais da parceria continuam formalizados no contrato (Lei Salão-Parceiro), fora da tela do dia a dia.
+- **`BR-AGE-010` - "Não compareceu" pela profissional:**
+  - A profissional pode marcar como "não compareceu" um atendimento **próprio** e ainda não fechado (mesmo escopo individual da `DEC-021`).
+  - A gestora pode desfazer a marcação. O desfazer volta ao estado anterior e fica registrado.
+  - "Não compareceu" não gera efeitos financeiros (`BR-FIN-001`) e conta no histórico da cliente (`BR-CLI-004`).
+- **`BR-AGE-011` - Janela de agendamento público:**
+  - A cliente pode reservar até **60 dias** à frente por padrão; o valor é configurável por salão pela gestora (`BR-CAD-005`).
+  - Dentro da janela, só abrem horários que respeitam o funcionamento do salão e a disponibilidade da profissional (`BR-AGE-002`); dias fora da escala confirmada não aparecem como disponíveis.
+- **`BR-CLI-006` - Cadastro da cliente em 3 momentos:**
+  - **Na reserva (obrigatório):** nome e WhatsApp (`BR-CLI-001`). Opcional: como conheceu o salão (Instagram, indicação, Google, passou na frente, outro).
+  - **Depois de confirmar (opcional):** aniversário (dia e mês, sem ano), e-mail e cuidados/preferências.
+  - **No salão:** a equipe completa a ficha.
+  - O envio por e-mail depende do provedor de e-mail, que ainda está no backlog; guardar o e-mail não autoriza envio.
+- **`BR-CLI-007` - Cuidados são dado de saúde (LGPD):**
+  - Alergias, gestação, química recente, sensibilidades e texto livre de cuidados só são gravados com **consentimento explícito** da cliente, com data e origem do aceite registradas.
+  - A cliente pode pedir a exclusão a qualquer momento.
+  - Ficam visíveis só para a gestora, para a profissional do atendimento e para a recepcionista (`BR-AUT-007`).
+- **`BR-CLI-008` - Sem exposição de dados pelo telefone digitado:**
+  - No fluxo público, encontrar a cliente pelo telefone (`BR-CLI-002`) **não** autoriza exibir nome, histórico ou dados salvos sem verificação de posse do número (ex.: código pelo WhatsApp).
+  - Sem verificação, o fluxo se comporta como para uma cliente nova; a associação ao registro existente acontece só no servidor.
+- **`BR-AGE-012` - Profissional marca horário para a cliente dela:**
+  - A profissional pode criar agendamento **na própria agenda**, para cliente já cadastrada no salão ou nova (nome e WhatsApp, `BR-CLI-001`). Motivo: sem isso a rotina fica engessada.
+  - Valem as mesmas regras de disponibilidade e concorrência da reserva pública (`BR-AGE-002`, `BR-AGE-003`).
+  - Não pode marcar na agenda de outra profissional; isso continua exclusivo da gestora.
+  - A cliente recebe a confirmação pelo gatilho operacional de agendamento (`BR-MSG-001`).
+  - A busca da profissional encontra clientes do salão por nome ou WhatsApp, mostrando só nome, telefone e número de visitas.
+  - A gestora vê o agendamento na agenda do salão e pode cancelar ou remarcar.
+- **`BR-CAD-006` - Fotos dos serviços:**
+  - A gestora pode publicar de 1 a 3 fotos por serviço para a vitrine pública, declarando ter autorização de quem aparece nelas.
+  - Serviço sem foto não aparece na vitrine pública, mas continua disponível na agenda interna.
+  - Pendente: ADR técnica para antecipar o armazenamento de arquivos (Supabase Storage) sem antecipar o Supabase Auth.
+
+### 1.5. Decisões da Rodada de 2026-10-29 (Thyago)
+
+Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3. Encerram D-01, D-02 e D-04 do [plano pós-auditoria](../execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md). Ainda **não implementadas**.
+
+- **`BR-FIN-011` - Conferência do caixa por forma de pagamento (encerra D-02):**
+  - No fim do dia, a gestora confere cada forma (dinheiro na gaveta, Pix, débito, crédito) com valor esperado, valor informado e diferença.
+  - Diferença diferente de zero exige motivo, que fica registrado no fechamento.
+  - Depois de fechado, o registro do caixa do dia é imutável; correção vira ajuste (mesma linha de `BR-FIN-008`).
+  - Pagamento lançado depois do fechamento entra identificado no caixa do dia seguinte, sem reabrir o anterior.
+  - O dinheiro esperado considera o troco inicial do salão e as despesas pagas com o dinheiro da gaveta.
+- **`BR-AGE-013` - Fuso horário por salão (encerra D-01; atualiza `BR-AGE-004/005`):**
+  - Cada salão tem seu fuso (IANA), padrão `America/Sao_Paulo`. Agenda, disponibilidade, lembretes, caixa e visões de dia/mês usam o horário local do salão.
+  - O tratamento dos dados legados exige levantamento e confirmação, sem atribuição silenciosa.
+- **`BR-AGE-014` - Antecedência e cancelamento pelo link (encerra D-04):**
+  - A cliente reserva pelo link até **2 horas antes** do horário e cancela ou remarca pelo link até **24 horas antes**. Depois disso, só pelo salão.
+  - Os dois valores são configuráveis por salão (`BR-CAD-005`).
+- **`BR-AGE-007` atualizada - Remarcar pode trocar de profissional:**
+  - Remarcar pode mudar data, hora **e profissional**, desde que a nova profissional faça o serviço e tenha o horário livre (`BR-AGE-002/003`).
+  - A cliente recebe o aviso de alteração com a nova profissional (`BR-MSG-001`).
+
+- **`BR-AUT-007` - Papel de recepcionista (novo; amplia `BR-AUT-001`):**
+  - Login próprio com papel `recepcionista`, sem acesso a dinheiro.
+  - Vê Início, Agenda, Clientes (sem total gasto) e Mensagens (fila e mensagem direta, sem campanhas).
+  - Marca, encaixa, remarca e fecha comanda **sem ver a divisão**; não vê Financeiro, Cadastros nem Configurações.
+  - Exige testes de autorização por papel e tenant (`BR-PRO-006`).
+- **`BR-MSG-005` - Mensagem automática de aniversário:**
+  - Liga e desliga por salão. Sai no dia do aniversário, às 9h no fuso do salão (`BR-AGE-013`), só para quem informou a data (`BR-CLI-006`).
+  - Respeita a trava de 15 dias (`BR-CRM-004`). Sem cupom no sistema: o presente é texto livre do salão e aplicado manualmente no fechamento.
+- **`BR-MSG-006` - Canal de e-mail no MVP (antecipa o Resend):**
+  - O MVP envia também por e-mail (confirmação e recibo, além do que o salão ligar), para clientes com e-mail cadastrado. Amplia o `canal` de `BR-MSG-003` com `EMAIL`.
+  - Antecipa a integração do Resend, antes adiada para o backlog (decisão de Thyago em 2026-10-29). Detalhes de remetente, descadastro e falha de entrega ficam para a spec.
+- **`BR-MSG-003` atualizada - Status do envio pelo link do WhatsApp:**
+  - Envio manual pelo link `wa.me` registra o status `ABERTA_WHATSAPP` (a conversa foi aberta com a mensagem pronta; o sistema não sabe se foi enviada).
+  - Esse status conta como enviado para a trava de 15 dias (`BR-CRM-004`).
+
+- **`BR-FIN-011` complemento - Caixa com comanda aberta:** o caixa pode ser fechado com comanda ainda aberta; ela fica registrada como pendência do dia e, quando fechada depois, entra no caixa do dia do pagamento.
+- **`BR-FIN-012` - Repasse parcial e regra por profissional:** o repasse pode ser parcial (o saldo nunca fica negativo, `BR-FIN-007`). Cada profissional tem sua regra de repasse (ex.: diária às 17h, semanal na sexta), e o Início lembra quando vence.
+- **`BR-FIN-013` - Visão do mês por data do atendimento:** a visão do mês (`BR-FIN-009`) soma faturamento, comissões e resultado pela data do atendimento (competência). O caixa do dia continua pela data do pagamento.
+- **`BR-FIN-014` - Despesas, troco, aluguel e planilha:** despesa tem descrição, valor, origem (dinheiro da gaveta, Pix, cartão) e tipo (fixa ou variável); troco inicial do caixa configurável por salão; aluguel mensal da sublocada entra como receita do salão; a visão do mês exporta planilha para o contador.
+
 ---
 
 ## 2. Mapeamento das Regras `BR-*` para os 6 Módulos (`DEC-024` + `DEC-025`)
 
 | Subdomínio (`src/modules/*`) | Regras de Negócio Sob Sua Responsabilidade | Camada Principal de Aplicação |
 | :--- | :--- | :--- |
-| **`identidade`** | `BR-TEN-001`, `BR-AUT-001` a `BR-AUT-006`, `BR-ONB-001` | `middleware.ts` + `identidade/domain` + `identidade/application` |
-| **`catalogo`** | `BR-TEN-002` (vínculos de upsell/réguas), `BR-CAD-001` a `BR-CAD-005`, `BR-COM-010` (soma A+B+C = 100%) | `catalogo/domain` + `catalogo/infrastructure` |
-| **`clientes`** | `BR-CLI-001` a `BR-CLI-005`, `BR-CRM-001` a `BR-CRM-004` | `clientes/domain` (`RetentionPolicy`) + `clientes/application` + `clientes/infrastructure` |
-| **`agenda`** | `BR-AGE-001` a `BR-AGE-007`, `BR-PRO-001` a `BR-PRO-005` | `agenda/domain` (`DisponibilidadeEngine`, `AgendamentoStatus`) + `agenda/infrastructure` (`Serializable`) |
-| **`financeiro`** | `BR-AGE-008`, `BR-AGE-009`, `BR-COM-001` a `BR-COM-012`, `BR-FIN-001` a `BR-FIN-009` | `financeiro/domain` (`ComissionEngine`) + `financeiro/infrastructure` (`Serializable`) |
-| **`comunicacao`** | `BR-MSG-001` a `BR-MSG-004`, aplicação de `BR-CRM-004` no envio | `comunicacao/domain` (`MessagePolicy`, `TemplateRenderer`) + `comunicacao/application` + `comunicacao/infrastructure` (`WebhookAdapter`) |
+| **`identidade`** | `BR-TEN-001`, `BR-AUT-001` a `BR-AUT-007`, `BR-ONB-001` | `middleware.ts` + `identidade/domain` + `identidade/application` |
+| **`catalogo`** | `BR-TEN-002` (vínculos de upsell/réguas), `BR-CAD-001` a `BR-CAD-006`, `BR-COM-010` (soma A+B+C = 100%) | `catalogo/domain` + `catalogo/infrastructure` |
+| **`clientes`** | `BR-CLI-001` a `BR-CLI-008`, `BR-CRM-001` a `BR-CRM-004` | `clientes/domain` (`RetentionPolicy`) + `clientes/application` + `clientes/infrastructure` |
+| **`agenda`** | `BR-AGE-001` a `BR-AGE-007`, `BR-AGE-010` a `BR-AGE-014`, `BR-PRO-001` a `BR-PRO-005` | `agenda/domain` (`DisponibilidadeEngine`, `AgendamentoStatus`) + `agenda/infrastructure` (`Serializable`) |
+| **`financeiro`** | `BR-AGE-008`, `BR-AGE-009`, `BR-COM-001` a `BR-COM-012`, `BR-FIN-001` a `BR-FIN-014` | `financeiro/domain` (`ComissionEngine`) + `financeiro/infrastructure` (`Serializable`) |
+| **`comunicacao`** | `BR-MSG-001` a `BR-MSG-006`, aplicação de `BR-CRM-004` no envio | `comunicacao/domain` (`MessagePolicy`, `TemplateRenderer`) + `comunicacao/application` + `comunicacao/infrastructure` (`WebhookAdapter`) |
 
 ---
 
@@ -133,7 +212,7 @@ IDs sao estaveis e devem ser citados em testes, APIs e decisoes. Este documento 
 - **BR-AGE-004 - Horario civil.** `dataHora` representa o horario de parede do salao codificado em componentes UTC; consultas diarias usam o intervalo semiaberto entre dois `00:00` nessa convencao.
 - **BR-AGE-005 - Limite de timezone.** A convencao atual nao equivale a timezone configuravel por salao. Timezones reais e horarios especiais permanecem pendentes.
 - **BR-AGE-006 - Ciclo de vida.** O fluxo reconhece estados operacionais normalizados, incluindo agendado, em atendimento, finalizado, cancelado e nao compareceu; transicoes permitidas devem seguir as validacoes do fluxo responsavel.
-- **BR-AGE-007 - Reagendamento.** Reagendar altera data/hora somente depois de validar disponibilidade para a mesma profissional e duracao aplicavel.
+- **BR-AGE-007 - Reagendamento.** Reagendar altera data/hora somente depois de validar disponibilidade para a mesma profissional e duracao aplicavel. *(Nota 2026-10-29: Thyago decidiu que remarcar pode trocar de profissional; ver seção 1.5).*
 - **BR-AGE-008 - Fechamento.** Apenas atendimento elegivel pode ser fechado; o fechamento registra o pagamento e os efeitos financeiros relacionados e o marca como finalizado.
 - **BR-AGE-009 - Concorrencia pendente.** O comportamento pretendido e um unico fechamento por atendimento, mas a garantia sob requisicoes concorrentes ainda precisa ser comprovada; nao presumir idempotencia.
 

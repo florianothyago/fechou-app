@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-28
+updated: 2026-10-29
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -10,7 +10,15 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — marco 8 publicado; levantamento de jornadas em revisão — 2026-10-28
+## 0. Cursor atual — lab de UX v3 completo e rodada de decisões — 2026-10-29
+
+Branch `codex/refactor-journey-inventory-20261028`. Entrega só de documentação e protótipo; código executável inalterado (fila segue 39/61; UI-05.FINAL parcial).
+
+- **Lab v3** em `docs/prototypes/ui-exploration-20261028/lab/v3.html`: profissional, gestora no celular, gestora no computador (blocos A comunicação/clientes, B balcão, C dinheiro, D cadastros/configurações, Início como rotina do dia) e cliente. Padrões em `PATTERNS.md` 2.1–2.14.
+- **Decisões de 2026-10-29** em Business-Rules 1.4/1.5; D-01, D-02 e D-04 encerradas. **Mudança de prioridade:** e-mail no MVP antecipa o Resend (antes no backlog); Supabase Auth continua adiado.
+- **Próxima ação:** fechar lacunas do lab que mudam a spec, congelar e escrever specs por bloco em `docs/modules/` + `WORK-PACKAGES.md`, ordem: fuso por salão → papéis/permissões (incl. recepcionista) → telas. Ver HANDOFF `#032`.
+
+## 0. Cursor anterior — marco 8 publicado; levantamento de jornadas em revisão — 2026-10-28
 
 Marco 7 publicado na main `1732f78` (PR4); marco 8 publicado em `0a972fc` (PR5, implementação `b3968eb`). Cinco jobs remotos do PR5 aprovados no head `648e0d7`, conforme entrega anterior. Consulta atual confirmou o checkout em `0a972fc` antes da branch documental; arquitetura21 PASS. Resultados584/8 abaixo são da última entrega, não reexecutados para o levantamento.
 

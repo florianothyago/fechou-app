@@ -1,0 +1,1001 @@
+[
+ {
+  "key": "fresha-pro",
+  "name": "Fresha para empresas",
+  "id": "1455346253",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/fresha-para-empresas/id1455346253",
+  "shots": [
+   {
+    "file": "img/fresha-pro/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-pro/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-07.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-pro/ipad-08.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "fresha-cliente",
+  "name": "Fresha para clientes",
+  "id": "1297230801",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/fresha-para-clientes/id1297230801",
+  "shots": [
+   {
+    "file": "img/fresha-cliente/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-09.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/phone-10.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-07.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-08.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-09.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/fresha-cliente/ipad-10.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "booksy-biz",
+  "name": "Booksy Biz: Para Empresas",
+  "id": "725335996",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/booksy-biz-para-empresas/id725335996",
+  "shots": [
+   {
+    "file": "img/booksy-biz/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-biz/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-biz/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-biz/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-biz/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-biz/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-biz/phone-07.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "booksy-cliente",
+  "name": "Booksy para Clientes",
+  "id": "723961236",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/booksy-para-clientes/id723961236",
+  "shots": [
+   {
+    "file": "img/booksy-cliente/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-cliente/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-cliente/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-cliente/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-cliente/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-cliente/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/booksy-cliente/phone-07.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "trinks-pro",
+  "name": "Trinks Profissional",
+  "id": "1514616279",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/trinks-profissional/id1514616279",
+  "shots": [
+   {
+    "file": "img/trinks-pro/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/trinks-pro/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/trinks-pro/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/trinks-pro/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/trinks-pro/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/trinks-pro/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/trinks-pro/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/trinks-pro/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/trinks-pro/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/trinks-pro/ipad-05.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "avec-pro",
+  "name": "Avec PRO: App do Profissional",
+  "id": "1324231062",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/avec-pro-app-do-profissional/id1324231062",
+  "shots": [
+   {
+    "file": "img/avec-pro/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/avec-pro/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/avec-pro/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/avec-pro/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/avec-pro/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/avec-pro/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/avec-pro/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/avec-pro/ipad-04.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "simples-agenda",
+  "name": "Simples Agenda",
+  "id": "1533159581",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/simples-agenda/id1533159581",
+  "shots": [
+   {
+    "file": "img/simples-agenda/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/simples-agenda/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/simples-agenda/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/simples-agenda/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/simples-agenda/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/simples-agenda/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/simples-agenda/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/simples-agenda/ipad-04.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "timely",
+  "name": "Timely – Bookings & payments",
+  "id": "993500668",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/timely-bookings-payments/id993500668",
+  "shots": [
+   {
+    "file": "img/timely/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/phone-09.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/timely/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-07.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-08.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/timely/ipad-09.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "acuity",
+  "name": "Acuity: Appointment Scheduler",
+  "id": "1179146771",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/acuity-appointment-scheduler/id1179146771",
+  "shots": [
+   {
+    "file": "img/acuity/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/acuity/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-07.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/acuity/ipad-08.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "square-pos",
+  "name": "Square Point of Sale (POS)",
+  "id": "335393788",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/square-point-of-sale-pos/id335393788",
+  "shots": [
+   {
+    "file": "img/square-pos/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/square-pos/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/square-pos/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/square-pos/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/square-pos/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/square-pos/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/square-pos/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/square-pos/ipad-07.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "masters-pro",
+  "name": "Masters Pro: Agendamento",
+  "id": "1010198076",
+  "group": "setor",
+  "url": "https://apps.apple.com/br/app/masters-pro-agendamento/id1010198076",
+  "shots": [
+   {
+    "file": "img/masters-pro/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/masters-pro/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/masters-pro/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/masters-pro/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/masters-pro/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/masters-pro/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/masters-pro/phone-07.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "linear",
+  "name": "Linear Mobile",
+  "id": "1645587184",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/linear-mobile/id1645587184",
+  "shots": [
+   {
+    "file": "img/linear/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/linear/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/linear/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/linear/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/linear/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/linear/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/linear/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/linear/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/linear/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/linear/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/linear/ipad-05.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "stripe",
+  "name": "Stripe Dashboard",
+  "id": "978516833",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/stripe-dashboard/id978516833",
+  "shots": [
+   {
+    "file": "img/stripe/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/stripe/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/stripe/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/stripe/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/stripe/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/stripe/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/stripe/phone-07.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "mercury",
+  "name": "Mercury | Bank Differently",
+  "id": "1491984028",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/mercury-bank-differently/id1491984028",
+  "shots": [
+   {
+    "file": "img/mercury/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-09.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/mercury/phone-10.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "notion-calendar",
+  "name": "Notion Calendar",
+  "id": "1607562761",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/notion-calendar/id1607562761",
+  "shots": [
+   {
+    "file": "img/notion-calendar/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/notion-calendar/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/notion-calendar/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/notion-calendar/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/notion-calendar/phone-05.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "nubank",
+  "name": "Nubank: Conta, Cartão e mais",
+  "id": "814456780",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/nubank-conta-cart%C3%A3o-e-mais/id814456780",
+  "shots": [
+   {
+    "file": "img/nubank/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/nubank/phone-08.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "airbnb",
+  "name": "Airbnb",
+  "id": "401626263",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/airbnb/id401626263",
+  "shots": [
+   {
+    "file": "img/airbnb/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/airbnb/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/airbnb/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/airbnb/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/airbnb/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/airbnb/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/airbnb/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/airbnb/ipad-07.jpg",
+    "kind": "ipad"
+   }
+  ]
+ },
+ {
+  "key": "calcom",
+  "name": "Cal.com",
+  "id": "6757157271",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/cal-com/id6757157271",
+  "shots": [
+   {
+    "file": "img/calcom/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/calcom/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/calcom/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/calcom/phone-04.jpg",
+    "kind": "phone"
+   }
+  ]
+ },
+ {
+  "key": "wise",
+  "name": "Wise: Conta international",
+  "id": "612261027",
+  "group": "visual",
+  "url": "https://apps.apple.com/br/app/wise-conta-international/id612261027",
+  "shots": [
+   {
+    "file": "img/wise/phone-01.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-02.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-03.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-04.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-05.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-06.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-07.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/phone-08.jpg",
+    "kind": "phone"
+   },
+   {
+    "file": "img/wise/ipad-01.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-02.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-03.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-04.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-05.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-06.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-07.jpg",
+    "kind": "ipad"
+   },
+   {
+    "file": "img/wise/ipad-08.jpg",
+    "kind": "ipad"
+   }
+  ]
+ }
+]

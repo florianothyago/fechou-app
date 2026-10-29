@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de referências</title>
+<style>
+  :root { --bg:#f6f6f5; --card:#fff; --ink:#1b1b1a; --muted:#6b6b68; --line:#e2e2df; --sel:#1b1b1a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:14px 16px 10px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 10px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--sel); color:#fff; border-color:var(--sel); }
+  .bar { display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
+  .bar button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:13px; }
+  main { padding:16px; max-width:1500px; margin:0 auto; }
+  section h2 { font-size:16px; margin:24px 0 4px; }
+  section > p { color:var(--muted); margin:0 0 12px; font-size:13px; max-width:900px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.wide { grid-column:span 2; }
+  .shot { background:#ececea; display:flex; justify-content:center; align-items:center; height:380px; cursor:zoom-in; }
+  .shot img { max-width:100%; max-height:100%; object-fit:contain; }
+  .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .app { font-weight:600; font-size:14px; display:flex; justify-content:space-between; gap:8px; }
+  .tag { font-weight:400; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:1px 6px; white-space:nowrap; }
+  .note { font-size:13px; margin:0; }
+  .note b { font-weight:600; }
+  .vote { display:flex; gap:6px; margin-top:auto; padding-top:6px; }
+  .vote button { flex:1; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 0; cursor:pointer; font-size:13px; }
+  .vote button[aria-pressed="true"] { background:var(--sel); color:#fff; border-color:var(--sel); }
+  textarea { width:100%; min-height:38px; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font:inherit; font-size:13px; resize:vertical; }
+  dialog { border:0; padding:0; background:transparent; max-width:96vw; max-height:96vh; }
+  dialog::backdrop { background:rgba(0,0,0,.8); }
+  dialog img { max-width:96vw; max-height:92vh; display:block; }
+  .copied { color:var(--ink); }
+  @media (max-width:600px){ .card.wide{ grid-column:auto; } .shot{ height:320px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel de referências — padrões de tela e componentes</h1>
+  <p class="sub">Avalie estrutura, hierarquia e componentes. <b>Ignore cores e marcas.</b> Imagens das lojas de apps, só para estudo interno. Clique na imagem para ampliar.</p>
+  <div class="chips" id="chips"></div>
+  <div class="bar"><span id="count"></span><button id="export">Copiar minhas escolhas</button><span id="copied"></span></div>
+</header>
+<main id="main"></main>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+const CATS = {
+  nav: ["Navegação: celular e computador", "Como os módulos ficam acessíveis. No computador, barra lateral à esquerda com lista e detalhe."],
+  dia: ["Agenda do dia", "Como mostrar o dia: lista, blocos por horário, colunas por profissional, próximo atendimento, intervalos."],
+  acao: ["Ações no atendimento", "Onde ficam as ações (fechar, reagendar, cancelar, não compareceu): folha inferior, menu contextual, lista de ações."],
+  fech: ["Fechamento / pagamento", "Itens, valor em destaque, gorjeta, forma de pagamento, recibo."],
+  din: ["Dinheiro: saldo, ganhos, extrato", "Como mostrar saldo, repasses, extrato e resumo com status por linha."],
+  cli: ["Clientes", "Ficha da cliente, histórico, ações rápidas (ligar, WhatsApp, agendar)."],
+  res: ["Reserva pública (cliente)", "Página do salão, escolha de profissional, dia e horário, confirmação e gerenciar."],
+  util: ["Outros padrões úteis", "Busca global, troca de usuário no mesmo aparelho, onboarding por escolhas, notificações."]
+};
+const R = [
+  // nav
+  ["nav","linear","ipad-01","Linear","visual","Barra lateral fixa com módulos + conteúdo em lista.","Modelo para o computador da gestora: módulos à esquerda, área larga à direita.",1],
+  ["nav","linear","ipad-02","Linear","visual","Caixa de entrada: lista à esquerda, item aberto ao lado.","\"Hoje\" da gestora como caixa de pendências (atrasos, fechamentos incertos).",1],
+  ["nav","square-pos","ipad-05","Square POS","visual","Ícones na lateral, abas Ativos/Agendados/Concluídos, ação por linha.","Lista de atendimentos com status e botão de ação na própria linha.",1],
+  ["nav","timely","ipad-03","Timely","setor","Lista de clientes + ficha aberta lado a lado no tablet.","Padrão lista + detalhe para Clientes e Equipe no computador.",1],
+  ["nav","timely","phone-02","Timely","setor","Barra inferior com 5 itens; agenda como tela inicial.","Celular mantém barra inferior; comparar com a atual do Fechou."],
+  ["nav","calcom","phone-01","Cal.com","visual","Barra inferior em pílula, título grande, busca no topo.","Cabeçalho simples: título + busca + ação."],
+  // dia
+  ["dia","fresha-pro","ipad-01","Fresha (empresas)","setor","Colunas por profissional com foto; blocos com horário, cliente, serviço.","Agenda da gestora no computador.",1],
+  ["dia","simples-agenda","phone-03","Simples Agenda","setor","Colunas por profissional no celular; ausência ocupando a coluna.","Mostra o limite: 3 colunas já apertam no celular."],
+  ["dia","masters-pro","phone-02","Masters Pro","setor","Lista do dia com início/fim à esquerda, valor e foto; almoço como item.","Agenda da profissional em lista; intervalo visível."],
+  ["dia","masters-pro","phone-01","Masters Pro","setor","Resumo do dia: nº de compromissos e valor do dia no topo.","Cabeçalho do \"Hoje\" com contagem e valor."],
+  ["dia","notion-calendar","phone-01","Notion Calendar","visual","Linha do \"agora\"; folha inferior \"Próximo em 19 min\".","Próximo atendimento sem esconder a agenda."],
+  ["dia","trinks-pro","phone-02","Trinks Pro","setor","\"Meus próximos compromissos\" + carteira na mesma tela.","Hoje da profissional: próximos + a receber."],
+  ["dia","trinks-pro","phone-03","Trinks Pro","setor","Alternância Diário/Semanal/Mensal + botão Hoje.","Troca de período e volta rápida para hoje."],
+  ["dia","booksy-biz","phone-01","Booksy Biz","setor","Faixa de dias no topo + blocos; botão + flutuante.","Navegar entre dias com uma faixa de datas."],
+  ["dia","timely","phone-02","Timely","setor","Blocos por horário com profissional no topo e setas de dia.","Troca de profissional no celular."],
+  ["dia","avec-pro","phone-01","Avec PRO","setor","Agenda com faixa de dias e blocos.","Referência direta de concorrente BR."],
+  // acao
+  ["acao","notion-calendar","phone-02","Notion Calendar","visual","Detalhe abre em folha inferior sobre a agenda.","Abrir atendimento sem sair do dia.",1],
+  ["acao","notion-calendar","phone-04","Notion Calendar","visual","Menu contextual: excluir, duplicar, bloquear.","Ações rápidas com toque longo."],
+  ["acao","calcom","phone-01","Cal.com","visual","Menu da reserva com \"Marcar como não compareceu\".","Ação de falta junto do atendimento."],
+  ["acao","acuity","ipad-03","Acuity","setor","Atendimento com lista de ações: novo, reagendar, editar, reenviar, cancelar.","Lista de ações clara e textual."],
+  ["acao","calcom","phone-02","Cal.com","visual","Detalhe com participantes e notas em blocos.","Detalhe do atendimento: blocos de informação."],
+  // fech
+  ["fech","avec-pro","phone-03","Avec PRO","setor","Comanda: itens com profissional, adicionar item, subtotal/desconto/total, Finalizar.","Primeira etapa do fechamento: o que foi feito.",1],
+  ["fech","timely","phone-06","Timely","setor","Itens da venda com profissional e horário; total e Pagar fixo embaixo.","Botão principal fixo no rodapé."],
+  ["fech","timely","phone-07","Timely","setor","Valor grande, pagamento parcial, atalhos de dinheiro, formas em lista.","Etapa forma de pagamento."],
+  ["fech","acuity","ipad-05","Acuity","setor","Valor grande + formas de pagamento em lista simples.","Tela de cobrança limpa."],
+  ["fech","acuity","ipad-06","Acuity","setor","Gorjeta: 15/20/25/30% com valor, Sem gorjeta, Personalizado.","Etapa gorjeta com sugestões em R$.",1],
+  ["fech","acuity","ipad-07","Acuity","setor","Recibo: atendimento, data, valor, enviar recibo, concluir.","Recibo final."],
+  ["fech","fresha-pro","phone-06","Fresha (empresas)","setor","\"Valor a pagar\" + formas em grade de botões grandes.","Grade de formas para toque rápido."],
+  ["fech","square-pos","phone-02","Square POS","visual","Valor enorme, ação principal, outras formas em lista.","Hierarquia: valor > ação > alternativas."],
+  ["fech","simples-agenda","phone-02","Simples Agenda","setor","Venda com muitos botões coloridos e campos.","Contraexemplo: excesso de ações na mesma tela."],
+  // din
+  ["din","stripe","phone-04","Stripe","visual","Saldos (disponível, em trânsito, total) + repasses com status por linha.","Ganhos da profissional e repasses da gestora.",1],
+  ["din","stripe","phone-06","Stripe","visual","Pagamentos com status, cliente e data; filtros no topo.","Extrato com status claro por linha."],
+  ["din","square-pos","phone-03","Square POS","visual","Saldo grande, 2 ações, atividade recente com pendente.","Topo do Financeiro: saldo + ações + últimos movimentos.",1],
+  ["din","square-pos","phone-04","Square POS","visual","Resumo em pares: bruto/líquido, vendas/média, estornos/descontos.","Resumo do dia/mês sem gráfico decorativo."],
+  ["din","square-pos","ipad-03","Square POS","visual","Relatórios no tablet: seções à esquerda, período em abas.","Financeiro no computador."],
+  ["din","mercury","phone-01","Mercury","visual","Saldo + \"Tarefas\" pendentes logo abaixo.","Pendências do financeiro (repasses, estornos) no topo."],
+  ["din","mercury","phone-03","Mercury","visual","Agrupamento por estado: caixa de entrada, aprovação, agendados.","Separar o que precisa de ação do que já foi."],
+  ["din","trinks-pro","phone-05","Trinks Pro","setor","Carteira: produto x serviço, últimos recebidos, relatório de comissões.","Concorrente BR: ganhos da profissional."],
+  ["din","avec-pro","phone-02","Avec PRO","setor","Comissões: produzido x a receber.","Explicar quanto produziu e quanto vai receber."],
+  ["din","wise","phone-01","Wise","visual","Saldo, ações em linha, transações com nome e valor.","Extrato simples em português."],
+  // cli
+  ["cli","masters-pro","phone-05","Masters Pro","setor","Perfil: foto, telefone, ações ligar/mensagem/agendar, números, histórico.","Ficha da cliente com ações rápidas.",1],
+  ["cli","timely","phone-03","Timely","setor","Ficha com mensagens, telefone, fotos, documentos.","O que cabe na ficha do MVP."],
+  ["cli","avec-pro","phone-04","Avec PRO","setor","Lista com telefone e botão de WhatsApp por linha.","Contato rápido na lista."],
+  ["cli","trinks-pro","phone-04","Trinks Pro","setor","Novo agendamento mostra \"cliente desde\" e \"última visita\".","Contexto da cliente ao agendar."],
+  // res
+  ["res","fresha-cliente","phone-01","Fresha (clientes)","setor","Página do salão, serviços em abas, Agendar fixo embaixo.","C1: página pública do salão.",1],
+  ["res","fresha-cliente","phone-02","Fresha (clientes)","setor","Escolha de profissional em grade com foto e preço inicial.","C2: escolha de profissional."],
+  ["res","fresha-cliente","phone-04","Fresha (clientes)","setor","Dias em linha + lista de horários com preço.","C2: dia e horário numa tela.",1],
+  ["res","fresha-cliente","phone-03","Fresha (clientes)","setor","Confirmação: data, como chegar, adicionar à agenda, gerenciar.","C4: confirmação com link para gerenciar."],
+  ["res","booksy-cliente","phone-03","Booksy (clientes)","setor","Profissional no topo com \"Sem preferência\" + calendário + horários.","Profissional e horário na mesma tela."],
+  ["res","booksy-cliente","phone-05","Booksy (clientes)","setor","Reagendar ou cancelar a partir do agendamento.","C5: gerenciar reserva."],
+  ["res","masters-pro","phone-04","Masters Pro","setor","Página web da profissional: agendar, ligar, WhatsApp.","Link pessoal da profissional."],
+  // util
+  ["util","stripe","phone-05","Stripe","visual","Busca única que agrupa clientes, pagamentos e faturas.","Busca global da gestora."],
+  ["util","timely","phone-08","Timely","setor","Trocar de usuário no mesmo aparelho.","Tablet compartilhado no balcão do salão."],
+  ["util","square-pos","phone-05","Square POS","visual","Onboarding por escolhas em chips.","Onboarding curto por escolhas."],
+  ["util","airbnb","phone-06","Airbnb","visual","Cronograma do dia com \"Hoje\" e próximos itens.","Linha do tempo do dia em cartões."],
+  ["util","nubank","phone-05","Nubank","visual","Área com ações em grade de ícones e rótulo curto.","Atalhos de ações em português simples."]
+];
+const KEY = "fechou-ref-board-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+let filter = "all";
+const chips = document.getElementById("chips");
+[["all","Todos"], ...Object.entries(CATS).map(([k,v]) => [k, v[0].split(":")[0]])].forEach(([k,label]) => {
+  const b = document.createElement("button"); b.className = "chip"; b.textContent = label; b.dataset.k = k;
+  b.setAttribute("aria-pressed", k === filter); b.onclick = () => { filter = k; render(); };
+  chips.appendChild(b);
+});
+function render() {
+  chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.k === filter));
+  const main = document.getElementById("main"); main.innerHTML = "";
+  Object.entries(CATS).forEach(([k,[title,desc]]) => {
+    if (filter !== "all" && filter !== k) return;
+    const sec = document.createElement("section");
+    sec.innerHTML = `<h2>${title}</h2><p>${desc}</p>`;
+    const grid = document.createElement("div"); grid.className = "grid";
+    R.filter(r => r[0] === k).forEach(([cat,dir,file,app,kind,obs,use,wide]) => {
+      const id = `${dir}/${file}`; const s = state[id] || {};
+      const isWide = wide && file.startsWith("ipad");
+      const card = document.createElement("article"); card.className = "card" + (isWide ? " wide" : "");
+      card.innerHTML = `
+        <div class="shot"><img loading="lazy" src="img/${dir}/${file}.jpg" alt="${app}: ${obs}"></div>
+        <div class="body">
+          <div class="app">${app}<span class="tag">${kind === "setor" ? "setor" : "visual"} · ${file.startsWith("ipad") ? "tablet" : "celular"}</span></div>
+          <p class="note"><b>Observar:</b> ${obs}</p>
+          <p class="note"><b>Para o Fechou:</b> ${use}</p>
+          <div class="vote">${["Usar","Talvez","Não"].map(v => `<button aria-pressed="${s.v === v}">${v}</button>`).join("")}</div>
+          <textarea placeholder="Comentário (opcional)">${s.n || ""}</textarea>
+        </div>`;
+      card.querySelector(".shot").onclick = () => { const d = document.getElementById("zoom"); d.querySelector("img").src = `img/${dir}/${file}.jpg`; d.showModal(); };
+      card.querySelectorAll(".vote button").forEach(b => b.onclick = () => {
+        state[id] = { ...(state[id] || {}), v: state[id]?.v === b.textContent ? undefined : b.textContent, app, cat, obs }; save(); render();
+      });
+      card.querySelector("textarea").onchange = e => { state[id] = { ...(state[id] || {}), n: e.target.value, app, cat, obs }; save(); };
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid); main.appendChild(sec);
+  });
+  const voted = Object.values(state).filter(s => s.v).length;
+  document.getElementById("count").textContent = `${R.length} referências · ${voted} avaliadas`;
+}
+document.getElementById("zoom").onclick = e => e.currentTarget.close();
+document.getElementById("export").onclick = async () => {
+  const lines = Object.entries(state).filter(([,s]) => s.v || s.n).map(([id,s]) => `- [${s.v || "-"}] ${CATS[s.cat]?.[0] || ""} · ${s.app} (${id}): ${s.obs}${s.n ? " — " + s.n : ""}`);
+  const txt = lines.join("\n") || "(nenhuma escolha ainda)";
+  try { await navigator.clipboard.writeText(txt); document.getElementById("copied").textContent = "Copiado. Cole na conversa."; }
+  catch (e) { prompt("Copie o texto:", txt); }
+};
+render();
+</script>
+</body>
+</html>

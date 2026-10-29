@@ -62,6 +62,8 @@ IDs AC-XX.N são estáveis e pertencem à spec correspondente. Cada entrega deve
 | D-03 | Canal/provedor de recuperação de senha e política de revogar sessões | Port de email com fake local, tokens hash/uso único e revogação; selecionar serviço real depois | Recuperação produtiva/envio real; cadastro/login/revogação de profissional independem |
 | D-04 | Antecedência/limites de reserva e cancelamento público | Definir a partir da operação do salão; manter regra vigente enquanto não decidido | Apenas eventual mudança de política pública; autogestão e segurança independem |
 
+**Respostas de Thyago em 2026-10-29:** D-01 = fuso por salão, padrão São Paulo (`BR-AGE-013`); D-02 = conferência por forma, esperado/informado/diferença com motivo, registro imutável e movimento tardio no dia seguinte (`BR-FIN-011`); D-04 = reserva até 2 h antes e cancelamento/remarcação pelo link até 24 h antes, configuráveis (`BR-AGE-014`). D-03 continua aberta. Ver [Business-Rules seção 1.5](../product/Business-Rules.md).
+
 D-01/D-02 foram perguntadas ao Thyago na conversa, ainda sem resposta registrada no momento da elaboração. Não interpretar silêncio como aceite. Os demais itens não impedem implementar correções sem relação com a escolha. BR-FIN-009 já aprova a distinção caixa diário/visão gerencial: D-02 não reabre essa regra, detalha a conferência e tratamento do legado.
 Escolha documentada deve registrar texto/resposta e data; atualizar specs afetadas. Não transformar recomendação em ADR aprovada. Não registrar decisões no Brain nesta tarefa.
 
