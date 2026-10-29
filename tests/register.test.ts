@@ -10,6 +10,7 @@ import { POST } from '@/app/api/auth/register/route'
 const mockEmailExiste = vi.fn()
 const mockSlugExiste = vi.fn()
 const mockTransaction = vi.fn()
+const mockCreateSalon = vi.fn()
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -54,11 +55,12 @@ describe('POST /api/auth/register', () => {
     mockSlugExiste.mockResolvedValue(null)
     mockTransaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => {
       const tx = {
-        salon: { findUnique:(...a:unknown[])=>mockSlugExiste(...a), create: async ({ data }: { data: Record<string, unknown> }) => ({ id: 'salon-new', ...data }) },
+        salon: { findUnique:(...a:unknown[])=>mockSlugExiste(...a), create: mockCreateSalon },
         usuario: { findUnique:(...a:unknown[])=>mockEmailExiste(...a), create: async ({ data }: { data: Record<string, unknown> }) => ({ id: 'user-new', ...data }) },
       }
       return fn(tx)
     })
+    mockCreateSalon.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({ id: 'salon-new', ...data }))
   })
 
   // ── Validacoes de campos obrigatorios ──
@@ -152,6 +154,7 @@ describe('POST /api/auth/register', () => {
     expect(data.ok).toBe(true)
     expect(data.nome).toBe('Maria')
     expect(data.slug).toBe('salao-maria')
+    expect(mockCreateSalon).toHaveBeenCalledWith({data:{nome:'Salao da Maria',slug:'salao-maria',timeZone:'America/Sao_Paulo'}})
 
     // Cookie setado
     const cookies = res.headers.getSetCookie?.() || []

@@ -3,8 +3,9 @@ import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import { ConflictError,ForbiddenError,NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import { toIanaTimeZone } from '@/shared/civil-time'
 import type { IdentityTx,IIdentidadeRepository,RegistrationTx,SalonConfigInput } from '../application/ports/IIdentidadeRepository'
-import type { IdentityRole } from '../application/ports/IdentidadeResults'
+import type { IdentityRole, OnboardingResult } from '../application/ports/IdentidadeResults'
 import { normalizeEmail, normalizeSalonChanges } from '../domain/IdentityPolicy'
 export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  registrationUnitOfWork(): IUnitOfWork<RegistrationTx> {
@@ -14,7 +15,7 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
      const port: RegistrationTx = {
       emailTaken: async (email) => Boolean(await tx.usuario.findUnique({ where: { email } })),
       slugTaken: async (slug) => Boolean(await tx.salon.findUnique({ where: { slug } })),
-      insertSalon: (nome, slug) => tx.salon.create({ data: { nome, slug } }),
+      insertSalon: (nome, slug) => tx.salon.create({ data: { nome, slug, timeZone: 'America/Sao_Paulo' } }),
       insertManager: (salonId, input) =>
        tx.usuario.create({
         data: { email: input.email, nome: input.nome, senha: input.senhaHash, salonId },
@@ -145,7 +146,11 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   })
  }
  async onboarding(ctx:TenantRequestContext){const salonId=ctx.salonId
-  const [profissionais,servicos,reguas]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaComissao.count({where:{servico:{salonId}}})])
-  return {completo:profissionais>0&&servicos>0&&reguas>0,profissionais,servicos,reguas}
+  const [profissionais,servicos,reguas,salon]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaComissao.count({where:{servico:{salonId}}}),db.salon.findUnique({where:{id:salonId},select:{timeZone:true}})])
+  if(!salon)throw new NotFoundError('Salao nao encontrado')
+  let fusoValido=false
+  try { if(salon.timeZone) { toIanaTimeZone(salon.timeZone); fusoValido=true } } catch { /* Fuso desconhecido ou inválido permanece pendente. */ }
+  const pendencias: OnboardingResult['pendencias'] = fusoValido ? [] : [{code:'TIME_ZONE',action:'configuration'}]
+  return {completo:profissionais>0&&servicos>0&&reguas>0&&fusoValido,profissionais,servicos,reguas,pendencias}
  }
 }

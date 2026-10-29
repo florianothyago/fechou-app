@@ -1,3 +1,5 @@
+import { TZDate } from '@date-fns/tz'
+
 /** Explicit, timezone-aware civil time primitives. Ranges are half-open [start, end). */
 export type IanaTimeZone = string & { readonly __ianaTimeZone: unique symbol }
 export type Instant = Date & { readonly __instant: unique symbol }
@@ -79,7 +81,8 @@ function localMillis(parts: ReturnType<typeof partsAt>): number {
 
 export function instantToCivilDateTime(instant: Instant, timeZone: IanaTimeZone): CivilDateTime {
   const ms = instant.getTime()
-  const p = partsAt(ms, formatter(timeZone))
+  const local = new TZDate(ms, timeZone)
+  const p = { year: local.getFullYear(), month: local.getMonth() + 1, day: local.getDate(), hour: local.getHours(), minute: local.getMinutes(), second: local.getSeconds() }
   const milli = ((ms % 1000) + 1000) % 1000
   return toCivilDateTime(`${String(p.year).padStart(4, '0')}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}T${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}:${String(p.second).padStart(2, '0')}.${String(milli).padStart(3, '0')}`)
 }
