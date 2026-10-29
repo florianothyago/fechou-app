@@ -276,3 +276,12 @@ interface Integracoes { whatsapp: { status: 'desconectada' | 'conectando' | 'ati
 // POST /api/integracoes/whatsapp/conectar { etapa: 'iniciar' } -> { urlCadastro: string }  |  { etapa: 'concluir'; codigo: string } -> Integracoes['whatsapp']
 // Rotas I: ver "Integração n8n e Resend (BE-INT-V3)" acima; ferramentas do robô devolvem os mesmos DTOs públicos (Vitrine.servicos, DisponibilidadeDia, recibo de reserva) sem dados de outras clientes.
 ```
+
+### Ampliação de `GET /api/agenda/hoje` para fidelidade ao lab (orquestrador, 2026-10-29)
+
+Acrescentar à resposta (sem remover nada):
+- `ocupacaoPct: number` — minutos ocupados / minutos de expediente do dia (0..100).
+- `dinheiro?: { recebido: number; previsto: number }` — **só `G`**: recebido = pagamentos de hoje (data do pagamento); previsto = soma dos preços dos atendimentos de hoje ainda não fechados (lido via fachada do `financeiro`/`catalogo`, sem regra nova).
+- `equipe: Array<{ profissional: Ref; status: 'livre' | 'atendendo' | 'folga'; proximoHorario: CivilDateTime | null; atendimentosHoje: number }>` — todas as profissionais ativas do salão (R recebe só a si mesma).
+- Em `naEspera[]`, `emAtendimento[]` e `proximas[]`: `cliente` passa a `{ id, nome, telefone, faltasRecentes, primeiraVisita: boolean, temCuidado: boolean }` (`temCuidado` = existe `ClienteCuidado` ativo; só indicador, sem texto).
+- Em `proximas[]`: `confirmacao: 'pendente' | 'confirmada' | null` — `null` até o M6 (confirmação por mensagem); não inventar.
