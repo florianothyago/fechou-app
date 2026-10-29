@@ -17,7 +17,7 @@ describe('M3 schema', () => {
     expect(field('Cliente', 'criadoPor').isRequired).toBe(false)
   })
   it('preserva unicidades, código protegido e escala sem backfill', () => {
-    expect(model('ServicoFoto').uniqueFields).toContainEqual(['servicoId', 'ordem'])
+    expect(model('ServicoFoto').uniqueFields).not.toContainEqual(['servicoId', 'ordem'])
     expect(model('EscalaProfissional').uniqueFields).toContainEqual(['salonId', 'profissionalId', 'diaSemana'])
     expect(sql).toMatch(/"dia_semana" BETWEEN 0 AND 6/)
     expect(field('EscalaProfissional', 'abreMin').isRequired).toBe(false)

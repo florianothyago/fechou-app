@@ -544,7 +544,8 @@ model ServicoFoto {
  removidaEm DateTime? @map("removida_em")
  salon Salon @relation(fields: [salonId], references: [id])
  servico Servico @relation(fields: [servicoId], references: [id])
- @@unique([servicoId, ordem])
+ // A ordem é única somente entre fotos ativas: índice parcial na migração 20261029001000.
+ // Fotos removidas mantêm a ordem histórica e não bloqueiam o reuso da posição.
  @@index([salonId])
  @@map("servico_fotos")
 }
