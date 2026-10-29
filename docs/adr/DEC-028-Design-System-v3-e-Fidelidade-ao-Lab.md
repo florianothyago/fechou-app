@@ -2,14 +2,14 @@
 tags: [fechou, adr, dec-028, design-system, ui, tailwind]
 created: 2026-10-29
 updated: 2026-10-29
-status: proposta
+status: vigente
 ---
 
 # DEC-028 — Design system v3 e fidelidade ao lab
 
 > **Objetivo deste documento:** Substituir o design system *Rose Luxury* (`DEC-007`) pelo design system v3 validado no lab de UX e tornar o lab a referência de aceite das telas.
 
-**Status:** Proposta. A regra de fidelidade foi decidida por Thyago em 2026-10-29 ("se for mudar, só se for para melhor"); a ADR formaliza e aguarda aprovação. Quando aprovada, `DEC-007` passa a *Superseded por DEC-028*.
+**Status:** Vigente — aprovada por Thyago em 2026-10-29 ("todas decisoes estao de acordo").
 
 ---
 

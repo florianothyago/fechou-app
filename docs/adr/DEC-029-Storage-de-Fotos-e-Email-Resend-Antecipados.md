@@ -2,14 +2,14 @@
 tags: [fechou, adr, dec-029, storage, email, resend, supabase]
 created: 2026-10-29
 updated: 2026-10-29
-status: proposta
+status: vigente
 ---
 
 # DEC-029 — Armazenamento de fotos (Supabase Storage) e e-mail (Resend) antecipados
 
 > **Objetivo deste documento:** Antecipar ao MVP duas peças antes previstas para depois: fotos dos serviços na vitrine (`BR-CAD-006`) e envio de e-mail (`BR-MSG-006`), sem antecipar a troca de autenticação (`D-03`).
 
-**Status:** Proposta. A antecipação do Resend foi decidida por Thyago em 2026-10-29 (`BR-MSG-006`); a direção Supabase + Resend é de 2026-10-28 ([DECISIONS](../execution/mvp-finalization/DECISIONS.md) D-03). O uso do Supabase Storage para fotos aguarda aprovação.
+**Status:** Vigente — aprovada por Thyago em 2026-10-29 ("todas decisoes estao de acordo").
 
 ---
 

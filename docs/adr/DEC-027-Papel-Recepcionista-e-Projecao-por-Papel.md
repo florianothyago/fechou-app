@@ -2,14 +2,14 @@
 tags: [fechou, adr, dec-027, identidade, rbac, recepcionista, financeiro]
 created: 2026-10-29
 updated: 2026-10-29
-status: proposta
+status: vigente
 ---
 
 # DEC-027 — Papel de recepcionista e projeção de dados por papel
 
 > **Objetivo deste documento:** Definir o papel `recepcionista` (`BR-AUT-007`) e a regra técnica que esconde dinheiro de quem não deve vê-lo (`BR-FIN-010`, `BR-AUT-007`) no servidor, não só na tela.
 
-**Status:** Proposta. As regras de produto (`BR-AUT-007`, `BR-AUT-008`, `BR-FIN-010`) foram decididas por Thyago em 2026-10-29; o desenho técnico aguarda aprovação.
+**Status:** Vigente — aprovada por Thyago em 2026-10-29 ("todas decisoes estao de acordo").
 
 ---
 

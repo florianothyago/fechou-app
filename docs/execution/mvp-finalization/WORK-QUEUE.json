@@ -47,13 +47,15 @@
     },
     {
       "id": "D-06",
-      "status": "open",
-      "question": "Fotos no Supabase Storage (DEC-029): bucket, retenção 30 dias, ambiente local de teste"
+      "status": "approved",
+      "question": "Fotos no Supabase Storage (DEC-029): bucket, retenção 30 dias, ambiente local de teste",
+      "answer": "Thyago 2026-10-29: todas decisoes estao de acordo"
     },
     {
       "id": "D-07",
-      "status": "open",
-      "question": "Aprovação das ADRs DEC-026..030 (propostas)"
+      "status": "approved",
+      "question": "Aprovação das ADRs DEC-026..030 (propostas)",
+      "answer": "Thyago 2026-10-29: todas decisoes estao de acordo"
     }
   ],
   "tasks": [

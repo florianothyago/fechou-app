@@ -42,3 +42,6 @@ ADRs propostas nesta rodada, aguardando aprovação de Thyago: DEC-026, DEC-027,
 | D-05 | Caminho do WhatsApp: provedor credenciado (360dialog, Twilio, Blip, Zenvia) ou Fechou como Tech Provider da Meta; confirmar coexistência no Brasil com o escolhido | Adaptador trocável; contrato Fechou ↔ n8n não muda | M7 (conexão real, custo da franquia) | Outbox renderizada, rotas de status e ferramentas do robô, fluxos n8n com provedor simulado |
 | D-06 | Fotos no Supabase Storage (bucket, retenção de 30 dias) | DEC-029 proposta | Upload real de fotos | Porta e adaptador em memória, vitrine com fundo de categoria |
 | D-07 | Aprovação das ADRs DEC-026..030 | Propostas | Status "Vigente" | Specs e fila seguem como proposta rastreável |
+
+**Aprovação de 2026-10-29:** Thyago respondeu "vamos avancar entao. todas decisoes estao de acordo". Ficam **vigentes** DEC-026..030 (D-07 encerrada), o Supabase Storage para fotos da DEC-029 (D-06 encerrada; contas e chaves só no `.env` local colado por ele) e o desvio "Conectar WhatsApp" da UI-08. **D-05 segue aberta:** a escolha entre provedor credenciado e Tech Provider não foi apresentada como opção única; volta a Thyago antes do M7. Despacho do marco M1 autorizado.
+

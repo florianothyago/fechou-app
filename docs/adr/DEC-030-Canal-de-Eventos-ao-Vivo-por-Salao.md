@@ -2,14 +2,14 @@
 tags: [fechou, adr, dec-030, tempo-real, sse, tanstack-query, shared]
 created: 2026-10-29
 updated: 2026-10-29
-status: proposta
+status: vigente
 ---
 
 # DEC-030 — Canal de eventos ao vivo por salão (SSE) e cache no cliente
 
 > **Objetivo deste documento:** Manter Início, Agenda e Financeiro atualizados entre aparelhos sem consulta constante, como pedido por Thyago em 2026-10-29 ("otimizado para atualizar os dash e as informações em tempo real").
 
-**Status:** Proposta. Desenho apresentado e aceito na conversa de 2026-10-29 ([UI-STACK-V3](../execution/mvp-finalization/ui/UI-STACK-V3.md) § Dados ao vivo); a ADR formaliza e aguarda aprovação.
+**Status:** Vigente — aprovada por Thyago em 2026-10-29 ("todas decisoes estao de acordo").
 
 ---
 

@@ -21,7 +21,7 @@ Resultado: a gestora ajusta o salão no computador numa tela com seções, busca
 1. **M6.UI-CONFIG — seções:** navegação por seção com busca, "o que falta" (pendências), Salão, Horários e feriados, Escala, Agenda online com prévia do link, Mensagens com prévia renderizada, Dinheiro (troco, regra de repasse), Acessos (convites de profissional e recepcionista), Histórico; resumo no celular. AC: salvar por seção com Desfazer; valores fora da faixa mostram o erro do servidor; histórico mostra autora, antes e depois; recepcionista não acessa.
 2. **M7.UI-INTEGRACOES — WhatsApp e e-mail:** estado da conexão, botão **"Conectar WhatsApp"** (*Embedded Signup*), número exibido, uso do mês (franquia e excedente), estado do e-mail. AC: sem integração mostra o modo de 1 clique (`wa.me`) como ativo; erro de conexão com ação clara; nenhum segredo exibido.
 
-**Desvio declarado em relação ao lab:** a seção Integrações do lab pede para colar a URL do webhook; a v3 implementa "Conectar WhatsApp" (`DEC-026`). Aguarda o OK de Thyago junto com a DEC-026.
+**Desvio declarado em relação ao lab:** a seção Integrações do lab pede para colar a URL do webhook; a v3 implementa "Conectar WhatsApp" (`DEC-026`). Aprovado por Thyago em 2026-10-29.
 
 ## Não escopo
 Escolha do provedor (D-05); cobrança da franquia (PRICE-TERMS).
