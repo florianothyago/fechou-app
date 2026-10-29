@@ -18,7 +18,7 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
       insertSalon: (nome, slug) => tx.salon.create({ data: { nome, slug, timeZone: 'America/Sao_Paulo' } }),
       insertManager: (salonId, input) =>
        tx.usuario.create({
-        data: { email: input.email, nome: input.nome, senha: input.senhaHash, salonId },
+        data: { email: input.email, nome: input.nome, senha: input.senhaHash, salonId, papel: 'gestor' },
        }),
      }
      return work(port)
@@ -43,6 +43,7 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
          senha: input.senhaHash,
          salonId: ctx.salonId,
          profissionalId: input.profissionalId,
+         papel: 'profissional',
         },
        }),
       salon: async () => {

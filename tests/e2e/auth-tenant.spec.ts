@@ -221,6 +221,7 @@ test('dois tenants mantêm dados separados e o papel profissional não acessa AP
     await prisma.usuario.create({
       data: {
         email: professionalEmail,
+        papel: 'profissional',
         nome: professional.nome,
         senha: await bcrypt.hash(professionalPassword, 10),
         salonId: managerB.salonId,

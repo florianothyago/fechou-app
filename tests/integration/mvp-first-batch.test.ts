@@ -12,7 +12,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('MVP first batch P
   it('CID-A resolves persisted scope, rejects tenant/role mismatch and inactive professionals', async () => {
     const f = await fixture(), other = await fixture()
     const user = await db.usuario.create({ data: {
-      salonId: f.salon.id, profissionalId: f.profissional.id, nome: 'Pro',
+      salonId: f.salon.id, profissionalId: f.profissional.id, nome: 'Pro', papel: 'profissional',
       email: `scope-${randomUUID()}@example.test`, senha: 'test-hash-not-a-login',
     } })
     const ctx = { salonId: f.salon.id, userId: user.id, role: 'profissional' as const, profissionalId: f.profissional.id }
