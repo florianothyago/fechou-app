@@ -257,6 +257,7 @@ export class CriarReservaUseCase {
           dataHora: date,
           status: 'agendado',
           publicActorId: actor.role === 'public' ? actor.actorId : null,
+          ...(actor.role !== 'public' ? { origem: actor.role === 'profissional' ? 'profissional' : 'balcao', criadoPorUsuarioId: actor.actorId.replace(/^user:/, '') } : {}),
         })
         for (const extra of extras) {
           await tx.linkExtra(a.id, extra.id, professional.id)
@@ -392,14 +393,15 @@ export class AlterarReservaUseCase {
           }
         }
 
+        const statusAnterior = a.status
         const status = action === 'cancelar' ? 'cancelado' : 'nao_compareceu'
-        await tx.changeBooking(a.id, { status })
+        await tx.changeBooking(a.id, { status, ...(action === 'no-show' ? { noShowMarcadoPor: actor.actorId.replace(/^user:/, '') } : {}) })
         return {
           result: { ok: true, status },
           events:
             action === 'cancelar'
               ? [buildChangedEvent(actor, a, 'cancelado', this.clock.now())]
-              : [],
+              : [{ eventType:'agendamento.nao-compareceu', schemaVersion:1, salonId:actor.salonId, aggregateType:'Agendamento', aggregateId:a.id, occurredAt:this.clock.now(), payload:{salonId:actor.salonId,agendamentoId:a.id,profissionalId:a.profissionalId,acao:'marcado',statusAnterior,usuarioId:actor.actorId.replace(/^user:/,'')} }],
         }
       },
     })
@@ -494,8 +496,12 @@ export class AgendaUseCases {
   }
 
   create(actor: AgendaActor, input: AgendaCreateInput, id: string): Promise<AgendaCreated> {
-    if (actor.role === 'profissional') {
-      throw new ForbiddenError('Reserva administrativa exclusiva da gestora')
+    if (actor.role === 'profissional' && (!actor.profissionalId || input.profissionalId !== actor.profissionalId)) {
+      throw new ForbiddenError('Profissional so pode marcar na propria agenda')
+    }
+    if (input.clienteNovo) {
+      if (!input.clienteNovo.nome?.trim() || !input.clienteNovo.telefone?.trim()) throw new ValidationError('Nome e telefone obrigatorios')
+      input = { ...input, clienteNome: input.clienteNovo.nome, clienteTelefone: input.clienteNovo.telefone }
     }
     if (
       !input.profissionalId ||
@@ -522,7 +528,7 @@ export class AgendaUseCases {
     id: string,
   ): Promise<AgendaChanged> {
     if (!input.agendamentoId) throw new ValidationError('agendamentoId obrigatorio')
-    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && actor.role !== 'gestor' && actor.role !== 'recepcionista')) {
+    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && actor.role === 'public')) {
       throw new ForbiddenError('Operação exclusiva da gestora')
     }
     if (action === 'reagendar' && actor.role === 'profissional') {

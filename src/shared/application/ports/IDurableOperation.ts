@@ -23,6 +23,7 @@ export type EventType =
   | 'atendimento.concluido'
   | 'atendimento.chegada'
   | 'atendimento.iniciado'
+  | 'agendamento.nao-compareceu'
 
 export interface DomainEventDraft {
   readonly eventType: EventType

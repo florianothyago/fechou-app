@@ -317,6 +317,8 @@ export class PrismaAgendaTx implements AgendaTx {
         dataHora: row.dataHora,
         status: row.status,
         publicActorId: row.publicActorId,
+        ...(row.origem ? { origem: row.origem } : {}),
+        ...(row.criadoPorUsuarioId ? { criadoPorUsuarioId: row.criadoPorUsuarioId } : {}),
         ...(row.duracaoMinutos !== undefined ? { duracaoMinutos: row.duracaoMinutos } : {}),
         ...(row.observacoes !== undefined ? { observacoes: row.observacoes } : {}),
       },
@@ -340,11 +342,13 @@ export class PrismaAgendaTx implements AgendaTx {
 
   async changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void> {
     await this.tx.agendamento.update({
       where: { id, salonId: this.salonId },
       data: {
+        ...(change.noShowMarcadoPor !== undefined ? { noShowMarcadoPor: change.noShowMarcadoPor } : {}),
+        ...(change.noShowDesfeitoEm !== undefined ? { noShowDesfeitoEm: change.noShowDesfeitoEm } : {}),
         ...(change.dataHora !== undefined ? { dataHora: change.dataHora } : {}),
         ...(change.chegadaEm !== undefined ? { chegadaEm: change.chegadaEm } : {}),
         ...(change.iniciadoEm !== undefined ? { iniciadoEm: change.iniciadoEm } : {}),
@@ -352,6 +356,13 @@ export class PrismaAgendaTx implements AgendaTx {
         ...(change.observacoes !== undefined ? { observacoes: change.observacoes } : {}),
       },
     })
+  }
+
+  async lastNoShowStatus(id: string): Promise<string | null> {
+    const event = await this.tx.domainEventOutbox.findFirst({ where:{salonId:this.salonId,aggregateId:id,eventType:'agendamento.nao-compareceu'}, orderBy:[{createdAt:'desc'},{eventId:'desc'}], select:{payload:true} })
+    const payload = event?.payload
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null
+    return typeof payload.statusAnterior === 'string' && payload.acao === 'marcado' ? payload.statusAnterior : null
   }
 
   async findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding> {

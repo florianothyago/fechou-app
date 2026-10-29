@@ -74,3 +74,8 @@ export async function ocupacaoSemana(ctx:TenantRequestContext, inicio:string|nul
  const { dados } = await carregarBalcao(ctx,inicio,7,new Date())
  return montarSemana(dados,inicio)
 }
+import { DesfazerNoShowUseCase } from './application/use-cases/DesfazerNoShowUseCase'
+import { buscarClientesProfissional } from './infrastructure/PrismaProfessionalCustomers'
+const desfazerFalta = new DesfazerNoShowUseCase(new PrismaAgendaCommandsFactoryImpl())
+export const desfazerNoShow = (ctx:TenantRequestContext,id:string,operationId:string) => desfazerFalta.execute(agendaActor(ctx),id,operationId)
+export async function clientesProfissional(ctx:TenantRequestContext,q:string) { await identidade.authorizeActiveSession(ctx); return buscarClientesProfissional(ctx,q) }

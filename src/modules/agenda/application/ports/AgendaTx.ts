@@ -61,6 +61,8 @@ export interface CreateBookingRow {
   publicActorId: string | null
   duracaoMinutos?: number
   observacoes?: string
+  origem?: string
+  criadoPorUsuarioId?: string
 }
 
 export interface ReplayCreateBinding {
@@ -95,8 +97,9 @@ export interface AgendaTx {
   linkExtra(agendamentoId: string, adicionalId: string, profissionalId: string): Promise<void>
   changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void>
+  lastNoShowStatus?(id: string): Promise<string | null>
   findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding>
 }
 

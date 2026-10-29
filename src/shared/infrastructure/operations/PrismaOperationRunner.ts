@@ -33,6 +33,7 @@ const schemas = {
   'agendamento.lembrete': common.extend({ dataHoraIso: z.iso.datetime() }),
   'atendimento.chegada': common.extend({ profissionalId: z.string().min(1) }),
   'atendimento.iniciado': common.extend({ profissionalId: z.string().min(1) }),
+  'agendamento.nao-compareceu': common.extend({ profissionalId:z.string().min(1), acao:z.enum(['marcado','desfeito']), statusAnterior:z.string().min(1), usuarioId:z.string().min(1) }),
   'atendimento.concluido': common.extend({
     valorTotal: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
     valorGorjeta: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
@@ -41,7 +42,7 @@ const schemas = {
 
 export type OperationActor = Readonly<{ salonId: string; actorId: string }>
 export type EventDraft = {
-  eventType: 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.lembrete' | 'atendimento.concluido' | 'atendimento.chegada' | 'atendimento.iniciado'
+  eventType: 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.lembrete' | 'atendimento.concluido' | 'atendimento.chegada' | 'atendimento.iniciado' | 'agendamento.nao-compareceu'
   schemaVersion: 1
   salonId: string
   aggregateType: 'Agendamento'
