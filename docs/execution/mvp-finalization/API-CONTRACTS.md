@@ -76,6 +76,13 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 | `/api/agenda/hoje` | `GET` | `G` `C` `R` | Rotina do dia: na espera (com minutos), próximas chegadas, lacunas livres, amanhã; R só a própria |
 | `/api/profissional/clientes` | `GET` | `R` | `?q=` → `{id,nome,telefone,visitas}[]` (máx. 10) |
 
+**Contratos de resposta do balcão (M2):** nenhum campo de dinheiro. `CivilDate` usa `YYYY-MM-DD`; `CivilDateTime` representa hora civil sem offset; `ISO` é instante ISO 8601.
+
+- `GET /api/agenda/hoje?data=YYYY-MM-DD`: data padrão é hoje no fuso do salão; profissional recebe somente seus itens. Resposta `{data: CivilDate, timeZone: string|null, agora: ISO, resumo: {total, concluidos, cancelados, naoCompareceu}, naEspera: Array<{agendamentoId, cliente:{id,nome}, profissional:{id,nome}, servico:{id,nome}, horario: CivilDateTime, chegadaEm: ISO, esperaMin: number}>, emAtendimento: Array<{agendamentoId, cliente:{id,nome}, profissional:{id,nome}, servico:{id,nome}, iniciadoEm: ISO, previstoFim: CivilDateTime}>, proximas: Array<{agendamentoId, cliente:{id,nome,faltasRecentes:number}, profissional:{id,nome}, servico:{id,nome}, horario: CivilDateTime, duracaoMin, status}>, lacunas: Array<{profissional:{id,nome}, inicio: CivilDateTime, fim: CivilDateTime, minutos}>, amanha: {total, primeiro: CivilDateTime|null, porProfissional: Array<{profissional:{id,nome},total}>}}`. Espera ordenada por chegada; próximas sem chegada a partir de agora, até 8; lacunas livres de pelo menos 30 minutos no restante do expediente (`HorarioFuncionamento` ou legado). Faltas recentes são não comparecimentos da cliente nos últimos 180 dias.
+- `GET /api/agenda/semana?inicio=YYYY-MM-DD` (G e C): `{inicio, fim, timeZone, dias: Array<{data, fechado:boolean, atendimentos, ocupacaoPct, porProfissional: Array<{profissionalId,nome,atendimentos,ocupacaoPct}>}>}`; fim exclusivo após 7 dias. Ocupação é minutos ocupados divididos pelos minutos de expediente, inteiro entre 0 e 100.
+- `POST /api/agenda/[id]/chegada` e `/iniciar`: `{id,status,chegadaEm,iniciadoEm}`.
+- `GET /api/profissional/clientes?q=` (R): `Array<{id,nome,telefone,visitas}>`, até 10; mínimo de 2 caracteres.
+
 ### Reserva pública e "minha reserva" (BE-PUB-V3)
 
 | Rota | Método | Papéis | Contrato |

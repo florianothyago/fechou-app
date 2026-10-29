@@ -44,6 +44,8 @@ export interface StoredBooking extends OccupiedBooking {
   status: string
   observacoes: string | null
   publicActorId: string | null
+  chegadaEm?: Date | null
+  iniciadoEm?: Date | null
   cliente: BookingParty & { telefone: string }
   profissional: BookingParty
   servico: BookingService
@@ -93,7 +95,7 @@ export interface AgendaTx {
   linkExtra(agendamentoId: string, adicionalId: string, profissionalId: string): Promise<void>
   changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date },
   ): Promise<void>
   findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding>
 }

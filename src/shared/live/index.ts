@@ -6,6 +6,8 @@ const tipos: Readonly<Record<string, string>> = {
   'agendamento.criado': 'agendamento.criado',
   'agendamento.alterado': 'agendamento.alterado',
   'atendimento.concluido': 'atendimento.concluido',
+  'atendimento.chegada': 'atendimento.chegada',
+  'atendimento.iniciado': 'atendimento.iniciado',
 }
 
 type Cursor = { eventId: string; createdAt: Date }

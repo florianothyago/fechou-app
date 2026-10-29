@@ -107,6 +107,8 @@ export class PrismaAgendaTx implements AgendaTx {
       status: a.status,
       observacoes: a.observacoes ?? null,
       publicActorId: a.publicActorId ?? null,
+      chegadaEm: a.chegadaEm ?? null,
+      iniciadoEm: a.iniciadoEm ?? null,
       cliente: {
         id: a.cliente.id,
         salonId: a.cliente.salonId,
@@ -338,12 +340,14 @@ export class PrismaAgendaTx implements AgendaTx {
 
   async changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date },
   ): Promise<void> {
     await this.tx.agendamento.update({
       where: { id, salonId: this.salonId },
       data: {
         ...(change.dataHora !== undefined ? { dataHora: change.dataHora } : {}),
+        ...(change.chegadaEm !== undefined ? { chegadaEm: change.chegadaEm } : {}),
+        ...(change.iniciadoEm !== undefined ? { iniciadoEm: change.iniciadoEm } : {}),
         ...(change.status !== undefined ? { status: change.status } : {}),
         ...(change.observacoes !== undefined ? { observacoes: change.observacoes } : {}),
       },

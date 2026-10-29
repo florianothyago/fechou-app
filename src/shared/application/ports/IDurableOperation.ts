@@ -21,6 +21,8 @@ export type EventType =
   | 'agendamento.alterado'
   | 'agendamento.lembrete'
   | 'atendimento.concluido'
+  | 'atendimento.chegada'
+  | 'atendimento.iniciado'
 
 export interface DomainEventDraft {
   readonly eventType: EventType
