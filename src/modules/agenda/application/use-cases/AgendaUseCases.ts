@@ -160,6 +160,7 @@ function buildChangedEvent(
   reason: 'reagendado' | 'cancelado',
   occurredAt: Date,
   date?: Date,
+  profissionalIdAnterior?: string,
 ): DomainEventDraft {
   return {
     salonId: actor.salonId,
@@ -173,6 +174,7 @@ function buildChangedEvent(
       agendamentoId: a.id,
       clienteId: a.clienteId,
       profissionalId: a.profissionalId,
+      ...(profissionalIdAnterior ? { profissionalIdAnterior } : {}),
       motivo: reason,
       ...(date ? { novaDataHoraIso: date.toISOString() } : {}),
     },
@@ -257,6 +259,7 @@ export class CriarReservaUseCase {
           dataHora: date,
           status: 'agendado',
           publicActorId: actor.role === 'public' ? actor.actorId : null,
+          ...(actor.role !== 'public' ? { origem: actor.role === 'profissional' ? 'profissional' : 'balcao', criadoPorUsuarioId: actor.actorId.replace(/^user:/, '') } : {}),
         })
         for (const extra of extras) {
           await tx.linkExtra(a.id, extra.id, professional.id)
@@ -342,8 +345,15 @@ export class AlterarReservaUseCase {
           const date = parseLocalDateTime(
             input.novaDataHora ?? `${input.novaData}T${input.novaHora}:00`,
           )
+          const novaProfissionalId = input.profissionalId ?? a.profissionalId
+          const trocouProfissional = novaProfissionalId !== a.profissionalId
+          if (trocouProfissional) {
+            if (actor.role !== 'gestor' && actor.role !== 'recepcionista') throw new ForbiddenError('Troca de profissional exclusiva do balcao')
+            const profissional = await tx.activeProfessional(novaProfissionalId)
+            if (!profissional || !await tx.professionalCanDoService?.(novaProfissionalId, a.servicoId)) throw new ValidationError('Profissional nao habilitada para o servico', 'PROFISSIONAL_NAO_HABILITADA')
+          }
           const same =
-            a.dataHora.getTime() === date.getTime() &&
+            !trocouProfissional && a.dataHora.getTime() === date.getTime() &&
             (input.observacoes === undefined || a.observacoes === String(input.observacoes))
           if (same) {
             return {
@@ -353,20 +363,21 @@ export class AlterarReservaUseCase {
           }
           await assertAvailableSlot(
             tx,
-            a.profissionalId,
+            novaProfissionalId,
             date,
             duracaoTotalAgendamento(a),
             a.id,
           )
           await tx.changeBooking(a.id, {
             dataHora: date,
+            ...(trocouProfissional ? { profissionalId:novaProfissionalId } : {}),
             ...(input.observacoes !== undefined
               ? { observacoes: String(input.observacoes) }
               : {}),
           })
           return {
             result: { ok: true, status: a.status, dataHoraIso: date.toISOString() },
-            events: [buildChangedEvent(actor, a, 'reagendado', this.clock.now(), date)],
+            events: [buildChangedEvent(actor, { ...a, profissionalId:novaProfissionalId }, 'reagendado', this.clock.now(), date, trocouProfissional ? a.profissionalId : undefined)],
           }
         }
 
@@ -392,14 +403,15 @@ export class AlterarReservaUseCase {
           }
         }
 
+        const statusAnterior = a.status
         const status = action === 'cancelar' ? 'cancelado' : 'nao_compareceu'
-        await tx.changeBooking(a.id, { status })
+        await tx.changeBooking(a.id, { status, ...(action === 'no-show' ? { noShowMarcadoPor: actor.actorId.replace(/^user:/, '') } : {}) })
         return {
           result: { ok: true, status },
           events:
             action === 'cancelar'
               ? [buildChangedEvent(actor, a, 'cancelado', this.clock.now())]
-              : [],
+              : [{ eventType:'agendamento.nao-compareceu', schemaVersion:1, salonId:actor.salonId, aggregateType:'Agendamento', aggregateId:a.id, occurredAt:this.clock.now(), payload:{salonId:actor.salonId,agendamentoId:a.id,profissionalId:a.profissionalId,acao:'marcado',statusAnterior,usuarioId:actor.actorId.replace(/^user:/,'')} }],
         }
       },
     })
@@ -494,8 +506,12 @@ export class AgendaUseCases {
   }
 
   create(actor: AgendaActor, input: AgendaCreateInput, id: string): Promise<AgendaCreated> {
-    if (actor.role === 'profissional') {
-      throw new ForbiddenError('Reserva administrativa exclusiva da gestora')
+    if (actor.role === 'profissional' && (!actor.profissionalId || input.profissionalId !== actor.profissionalId)) {
+      throw new ForbiddenError('Profissional so pode marcar na propria agenda')
+    }
+    if (input.clienteNovo) {
+      if (!input.clienteNovo.nome?.trim() || !input.clienteNovo.telefone?.trim()) throw new ValidationError('Nome e telefone obrigatorios')
+      input = { ...input, clienteNome: input.clienteNovo.nome, clienteTelefone: input.clienteNovo.telefone }
     }
     if (
       !input.profissionalId ||
@@ -522,7 +538,7 @@ export class AgendaUseCases {
     id: string,
   ): Promise<AgendaChanged> {
     if (!input.agendamentoId) throw new ValidationError('agendamentoId obrigatorio')
-    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && actor.role !== 'gestor' && actor.role !== 'recepcionista')) {
+    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && actor.role === 'public')) {
       throw new ForbiddenError('Operação exclusiva da gestora')
     }
     if (action === 'reagendar' && actor.role === 'profissional') {

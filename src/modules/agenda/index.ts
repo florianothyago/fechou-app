@@ -55,3 +55,27 @@ export const catalog = (ctx: TenantRequestContext | null, query: URLSearchParams
 export const publicBookingSummary = (actor: AgendaActor, bookingId: string): Promise<PublicBookingSummary> =>
   publicBookingSummaryQuery(actor, bookingId, reads)
 export async function resolvePublicSalon(slug:string) { const salon=await reads.salonBySlug(slug); if(!salon) throw new NotFoundError('Salao nao encontrado'); return salon.id }
+
+import { RegistrarBalcaoUseCase } from './application/use-cases/RegistrarBalcaoUseCase'
+import { montarHoje, montarSemana } from './application/queries/balcao'
+import { carregarBalcao } from './infrastructure/PrismaBalcaoRepository'
+import { ForbiddenError } from '@/shared/errors/domain-errors'
+const balcao = new RegistrarBalcaoUseCase(new PrismaAgendaCommandsFactoryImpl())
+export const registrarBalcao = (ctx:TenantRequestContext, id:string, action:'chegada'|'iniciar', operationId:string) => balcao.execute(agendaActor(ctx),id,action,operationId)
+export async function rotinaHoje(ctx:TenantRequestContext, data:string|null) {
+ await identidade.authorizeActiveSession(ctx)
+ const now = new Date(), { dados, inicio } = await carregarBalcao(ctx,data,2,now)
+ return montarHoje(dados,inicio,now)
+}
+export async function ocupacaoSemana(ctx:TenantRequestContext, inicio:string|null) {
+ await identidade.authorizeActiveSession(ctx)
+ if (ctx.role==='profissional') throw new ForbiddenError()
+ if (!inicio) throw new (await import('@/shared/errors/domain-errors')).ValidationError('inicio obrigatorio')
+ const { dados } = await carregarBalcao(ctx,inicio,7,new Date())
+ return montarSemana(dados,inicio)
+}
+import { DesfazerNoShowUseCase } from './application/use-cases/DesfazerNoShowUseCase'
+import { buscarClientesProfissional } from './infrastructure/PrismaProfessionalCustomers'
+const desfazerFalta = new DesfazerNoShowUseCase(new PrismaAgendaCommandsFactoryImpl())
+export const desfazerNoShow = (ctx:TenantRequestContext,id:string,operationId:string) => desfazerFalta.execute(agendaActor(ctx),id,operationId)
+export async function clientesProfissional(ctx:TenantRequestContext,q:string) { await identidade.authorizeActiveSession(ctx); return buscarClientesProfissional(ctx,q) }

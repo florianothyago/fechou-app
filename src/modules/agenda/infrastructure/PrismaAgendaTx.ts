@@ -107,6 +107,8 @@ export class PrismaAgendaTx implements AgendaTx {
       status: a.status,
       observacoes: a.observacoes ?? null,
       publicActorId: a.publicActorId ?? null,
+      chegadaEm: a.chegadaEm ?? null,
+      iniciadoEm: a.iniciadoEm ?? null,
       cliente: {
         id: a.cliente.id,
         salonId: a.cliente.salonId,
@@ -141,6 +143,10 @@ export class PrismaAgendaTx implements AgendaTx {
         },
       })),
     }
+  }
+
+  async professionalCanDoService(profissionalId: string, servicoId: string): Promise<boolean> {
+    return Boolean(await this.tx.agendamento.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,status:'finalizado',profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{id:true} }))
   }
 
   async activeProfessional(id: string): Promise<BookingParty | null> {
@@ -315,6 +321,8 @@ export class PrismaAgendaTx implements AgendaTx {
         dataHora: row.dataHora,
         status: row.status,
         publicActorId: row.publicActorId,
+        ...(row.origem ? { origem: row.origem } : {}),
+        ...(row.criadoPorUsuarioId ? { criadoPorUsuarioId: row.criadoPorUsuarioId } : {}),
         ...(row.duracaoMinutos !== undefined ? { duracaoMinutos: row.duracaoMinutos } : {}),
         ...(row.observacoes !== undefined ? { observacoes: row.observacoes } : {}),
       },
@@ -338,16 +346,28 @@ export class PrismaAgendaTx implements AgendaTx {
 
   async changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void> {
     await this.tx.agendamento.update({
       where: { id, salonId: this.salonId },
       data: {
+        ...(change.profissionalId !== undefined ? { profissionalId: change.profissionalId } : {}),
+        ...(change.noShowMarcadoPor !== undefined ? { noShowMarcadoPor: change.noShowMarcadoPor } : {}),
+        ...(change.noShowDesfeitoEm !== undefined ? { noShowDesfeitoEm: change.noShowDesfeitoEm } : {}),
         ...(change.dataHora !== undefined ? { dataHora: change.dataHora } : {}),
+        ...(change.chegadaEm !== undefined ? { chegadaEm: change.chegadaEm } : {}),
+        ...(change.iniciadoEm !== undefined ? { iniciadoEm: change.iniciadoEm } : {}),
         ...(change.status !== undefined ? { status: change.status } : {}),
         ...(change.observacoes !== undefined ? { observacoes: change.observacoes } : {}),
       },
     })
+  }
+
+  async lastNoShowStatus(id: string): Promise<string | null> {
+    const event = await this.tx.domainEventOutbox.findFirst({ where:{salonId:this.salonId,aggregateId:id,eventType:'agendamento.nao-compareceu'}, orderBy:[{createdAt:'desc'},{eventId:'desc'}], select:{payload:true} })
+    const payload = event?.payload
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null
+    return typeof payload.statusAnterior === 'string' && payload.acao === 'marcado' ? payload.statusAnterior : null
   }
 
   async findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding> {

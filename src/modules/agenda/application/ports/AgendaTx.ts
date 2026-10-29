@@ -44,6 +44,8 @@ export interface StoredBooking extends OccupiedBooking {
   status: string
   observacoes: string | null
   publicActorId: string | null
+  chegadaEm?: Date | null
+  iniciadoEm?: Date | null
   cliente: BookingParty & { telefone: string }
   profissional: BookingParty
   servico: BookingService
@@ -59,6 +61,8 @@ export interface CreateBookingRow {
   publicActorId: string | null
   duracaoMinutos?: number
   observacoes?: string
+  origem?: string
+  criadoPorUsuarioId?: string
 }
 
 export interface ReplayCreateBinding {
@@ -73,6 +77,7 @@ export interface AgendaTx {
   salonExists(): Promise<boolean>
   loadOpeningHours(): Promise<{ horaAbertura: number; horaFechamento: number }>
   loadBooking(id: string): Promise<StoredBooking | null>
+  professionalCanDoService?(profissionalId: string, servicoId: string): Promise<boolean>
   activeProfessional(id: string): Promise<BookingParty | null>
   activeService(id: string): Promise<BookingService | null>
   linkedActiveExtra(servicoId: string, adicionalId: string): Promise<BookingExtra | null>
@@ -93,8 +98,9 @@ export interface AgendaTx {
   linkExtra(agendamentoId: string, adicionalId: string, profissionalId: string): Promise<void>
   changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string },
+    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void>
+  lastNoShowStatus?(id: string): Promise<string | null>
   findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding>
 }
 

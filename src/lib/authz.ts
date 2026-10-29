@@ -37,6 +37,13 @@ const RULES: readonly Rule[] = [
 
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
   { methods: ['GET'], path: /^\/api\/eventos$/, access: 'authenticated' },
+  { methods: ['GET'], path: /^\/api\/agenda\/hoje$/, access: 'authenticated' },
+  { methods: ['POST'], path: /^\/api\/agenda$/, access: 'authenticated' },
+  { methods: ['PUT'], path: /^\/api\/agenda\/no-show$/, access: 'authenticated' },
+  { methods: ['DELETE'], path: /^\/api\/agenda\/no-show$/, access: 'gestor' },
+  { methods: ['GET'], path: /^\/api\/profissional\/clientes$/, access: 'profissional' },
+  { methods: ['GET'], path: /^\/api\/agenda\/semana$/, access: 'gestor' },
+  { methods: ['POST'], path: /^\/api\/agenda\/[^/]+\/(?:chegada|iniciar)$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/recepcionistas\/convite$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/configuracoes\/historico$/, access: 'gestor' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
@@ -81,6 +88,8 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
     const rules: Array<[RegExp, string[]]> = [
       [/^\/api\/auth\/me$/, ['GET']],
       [/^\/api\/eventos$/, ['GET']],
+      [/^\/api\/agenda\/(?:hoje|semana)$/, ['GET']],
+      [/^\/api\/agenda\/[^/]+\/(?:chegada|iniciar)$/, ['POST']],
       [/^\/api\/agenda-grid$/, ['GET']],
       [/^\/api\/agenda$/, ['GET', 'POST']],
       [/^\/api\/agenda\/(?:dia|mes)$/, ['GET']],

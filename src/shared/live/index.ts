@@ -6,6 +6,9 @@ const tipos: Readonly<Record<string, string>> = {
   'agendamento.criado': 'agendamento.criado',
   'agendamento.alterado': 'agendamento.alterado',
   'atendimento.concluido': 'atendimento.concluido',
+  'atendimento.chegada': 'atendimento.chegada',
+  'atendimento.iniciado': 'atendimento.iniciado',
+  'agendamento.nao-compareceu': 'agendamento.nao-compareceu',
 }
 
 type Cursor = { eventId: string; createdAt: Date }
@@ -13,6 +16,12 @@ const pauseMs = 2000
 const heartbeatMs = 25000
 const overlapMs = 5000
 const seenLimit = 500
+
+export function eventoVisivelParaProfissional(aggregateType: string, payload: unknown, profissionalId: string | null): boolean {
+ if (aggregateType !== 'Agendamento' || !payload || typeof payload !== 'object' || Array.isArray(payload) || !profissionalId) return false
+ const data = payload as Record<string, unknown>
+ return data.profissionalId === profissionalId || data.profissionalIdAnterior === profissionalId
+}
 
 export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string | null, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
   const anchor: Cursor | null = lastId
@@ -73,8 +82,7 @@ export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string
               const tipo = tipos[event.eventType]
               if (ctx.role === 'recepcionista' && /^(caixa|despesa|repasse)\./.test(tipo)) continue
               if (ctx.role === 'profissional') {
-                const payload = event.payload
-                if (event.aggregateType !== 'Agendamento' || !payload || typeof payload !== 'object' || Array.isArray(payload) || payload.profissionalId !== ctx.profissionalId) continue
+                if (!eventoVisivelParaProfissional(event.aggregateType, event.payload, ctx.profissionalId)) continue
               }
               remember(event.eventId)
               const data = { id: event.eventId, tipo, recurso: event.aggregateType, recursoId: event.aggregateId, ocorridoEm: event.occurredAt.toISOString() }

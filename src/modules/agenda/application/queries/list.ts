@@ -1,6 +1,7 @@
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { formatDataAgendamento,formatHoraAgendamento,parseLocalDateOnly } from '@/lib/agenda-time'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { instantToCivilDate, toInstant, toIanaTimeZone } from '@/shared/civil-time'
 import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
 
@@ -30,7 +31,10 @@ const searchParams = query
 
   // --- Specific day or default to today ---
   const agora = new Date()
-  const hoje = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate()))
+  const salon = dataParam ? null : await repo.salonById(ctx?.salonId ?? '')
+  if (!dataParam && !salon) return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
+  const hojeCivil = salon?.timeZone ? instantToCivilDate(toInstant(agora), toIanaTimeZone(salon.timeZone)) : agora.toISOString().slice(0, 10)
+  const hoje = parseLocalDateOnly(hojeCivil)
   const amanha = new Date(hoje)
   amanha.setUTCDate(amanha.getUTCDate() + 1)
 
