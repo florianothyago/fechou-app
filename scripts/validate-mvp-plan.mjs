@@ -15,7 +15,7 @@ const executors = new Set(Object.keys(queue.v3Plan?.executors ?? {}))
 const tasks = new Map()
 const decisions = new Map((queue.decisions ?? []).map(item => [item.id, item]))
 ensure(queue.formatVersion === 1, 'Formato da fila desconhecido')
-ensure(Number.isInteger(queue.maxParallelImplementers) && queue.maxParallelImplementers > 0 && queue.maxParallelImplementers <= 3, 'Limite de implementadores inválido')
+ensure(Number.isInteger(queue.maxParallelImplementers) && queue.maxParallelImplementers > 0 && queue.maxParallelImplementers <= 4, 'Limite de implementadores inválido')
 for (const task of queue.tasks ?? []) {
   ensure(typeof task.id === 'string' && /^[A-Z0-9.-]+$/.test(task.id), `ID inválido: ${task.id}`)
   ensure(!tasks.has(task.id), `ID duplicado: ${task.id}`)

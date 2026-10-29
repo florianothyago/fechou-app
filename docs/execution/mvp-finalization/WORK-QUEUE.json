@@ -4,7 +4,7 @@
   "baseline": "ee09ad4",
   "handoffRef": "codex/mvp-stream-batch8-20261028",
   "environmentApproved": false,
-  "maxParallelImplementers": 3,
+  "maxParallelImplementers": 4,
   "integrationPolicy": "um owner por arquivo/grupo; PG/E2E serial por ambiente; bounded tasks são selecionadas por microfatia, não pacote inteiro",
   "decisions": [
     {
@@ -2767,6 +2767,17 @@
       "claude-opus-5.5-orquestrador": "orquestração, cartões, integração e fidelidade (Claude Opus 5.5)",
       "thyago": "decisão/ação humana"
     },
-    "note": "M7.CONECTAR e M3.BE-STORAGE dependem de decisão e ambiente; o restante do marco segue sem eles."
+    "note": "M7.CONECTAR e M3.BE-STORAGE dependem de decisão e ambiente; o restante do marco segue sem eles.",
+    "parallelTracks": {
+      "date": "2026-10-29",
+      "approvedBy": "Thyago",
+      "tracks": {
+        "codex-A": "agenda, catálogo, clientes (M3, clientes do M6) e todas as migrações M3-M7 primeiro",
+        "codex-B": "financeiro e comunicação (M4, M5, M6 mensagens/e-mail, M7)",
+        "sonnet-A": "agenda, profissional e fechamento (M2, M4)",
+        "sonnet-B": "configurações, cadastros, clientes, mensagens e financeiro"
+      },
+      "rule": "contratos de dados fechados pelo orquestrador antes; schema só pelo codex-A; testes focais por tarefa; gate completo só antes da main"
+    }
   }
 }
