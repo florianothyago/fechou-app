@@ -49,3 +49,8 @@ export function createCommunicationService(gateway: MessagingGateway, clock?: ()
   )
 }
 export const comunicacao = createCommunicationService(new HttpWebhookMessagingGateway())
+
+import { listarNotificacoes, marcarNotificacoes } from './infrastructure/PrismaNotificacoes'
+import { processarNotificacoes } from './infrastructure/PrismaNotificacoesConsumer'
+export { processarNotificacoes }
+export const notificacoes = { listar: listarNotificacoes, marcar: marcarNotificacoes }

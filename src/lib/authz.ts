@@ -37,6 +37,7 @@ const RULES: readonly Rule[] = [
 
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
   { methods: ['GET'], path: /^\/api\/eventos$/, access: 'authenticated' },
+  { methods: ['GET', 'POST'], path: /^\/api\/notificacoes$/, access: 'authenticated' },
   { methods: ['GET'], path: /^\/api\/agenda\/hoje$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/agenda$/, access: 'authenticated' },
   { methods: ['PUT'], path: /^\/api\/agenda\/no-show$/, access: 'authenticated' },
@@ -90,6 +91,7 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
       [/^\/api\/atendimentos\/[^/]+\/fechamento$/, ['GET']],
       [/^\/api\/auth\/me$/, ['GET']],
       [/^\/api\/eventos$/, ['GET']],
+      [/^\/api\/notificacoes$/, ['GET', 'POST']],
       [/^\/api\/agenda\/(?:hoje|semana)$/, ['GET']],
       [/^\/api\/agenda\/[^/]+\/(?:chegada|iniciar)$/, ['POST']],
       [/^\/api\/agenda-grid$/, ['GET']],
