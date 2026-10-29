@@ -34,6 +34,7 @@ model Salon {
   horaFechamento Int      @default(1200) @map("hora_fechamento")
   createdAt      DateTime @default(now()) @map("created_at")
 
+  modelosMensagem ModeloMensagem[]
   fechamentoFormas FechamentoCaixaForma[]
   ajustesCaixa AjusteCaixa[]
   despesas Despesa[]
@@ -484,6 +485,11 @@ model MensagemDisparo {
  tipo String
  canal String
  telefoneDestino String @map("telefone_destino")
+ emailDestino String? @map("email_destino")
+ categoriaMeta String? @map("categoria_meta")
+ modelo String?
+ variaveis Json?
+ provedorMensagemId String? @map("provedor_mensagem_id")
  conteudo String
  waMeUrl String @map("wa_me_url")
  leaseOwner String? @map("lease_owner")
@@ -722,4 +728,16 @@ model RegraRepasse {
  profissional Profissional @relation(fields: [profissionalId], references: [id])
  @@index([salonId])
  @@map("regras_repasse")
+}
+
+model ModeloMensagem {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ tipo String
+ texto String
+ variaveisPermitidas Json @map("variaveis_permitidas")
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@unique([salonId, tipo])
+ @@index([salonId])
+ @@map("modelos_mensagem")
 }
