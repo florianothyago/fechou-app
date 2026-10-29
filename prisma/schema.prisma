@@ -34,6 +34,13 @@ model Salon {
   horaFechamento Int      @default(1200) @map("hora_fechamento")
   createdAt      DateTime @default(now()) @map("created_at")
 
+  fotosServico ServicoFoto[]
+  habilitacoes ProfissionalServico[]
+  escalas EscalaProfissional[]
+  cuidados ClienteCuidado[]
+  verificacoesTelefone VerificacaoTelefone[]
+  linksPessoaisCliente LinkPessoalCliente[]
+  listaEspera ListaEspera[]
   profissionais Profissional[]
   clientes      Cliente[]
   servicos      Servico[]
@@ -125,6 +132,9 @@ model Profissional {
   saldoProfissional      SaldoProfissional[]
   ledger                 Ledger[]                 @relation("LedgerProf")
   usuarios               Usuario[]
+  servicosHabilitados ProfissionalServico[]
+  escalas EscalaProfissional[]
+  listaEspera ListaEspera[]
 
   @@index([salonId])
   @@map("profissionais")
@@ -137,6 +147,14 @@ model Cliente {
   nome     String
   telefone String
   ativo    Boolean @default(true)
+  email String?
+  aniversarioDia Int? @map("aniversario_dia")
+  aniversarioMes Int? @map("aniversario_mes")
+  origem String?
+  criadoPor String? @map("criado_por")
+  cuidados ClienteCuidado[]
+  linksPessoais LinkPessoalCliente[]
+  listaEspera ListaEspera[]
   optOutComunicacao Boolean @default(false) @map("opt_out_comunicacao")
   mensagens MensagemDisparo[]
 
@@ -155,6 +173,11 @@ model Servico {
   nome           String
   precoBase      Int     @map("preco_base")
   duracaoMinutos Int     @map("duracao_minutos")
+  categoria String?
+  descricaoVitrine String? @map("descricao_vitrine")
+  fotos ServicoFoto[]
+  profissionaisHabilitados ProfissionalServico[]
+  listaEspera ListaEspera[]
   ativo          Boolean @default(true)
 
   salon        Salon            @relation(fields: [salonId], references: [id])
@@ -256,6 +279,7 @@ model Agendamento {
   cliente      Cliente                @relation(fields: [clienteId], references: [id])
   profissional Profissional           @relation(fields: [profissionalId], references: [id])
   servico      Servico                @relation(fields: [servicoId], references: [id])
+  linksPessoaisOrigem LinkPessoalCliente[]
   adicionais   AgendamentoAdicional[]
   pagamentos   Pagamento[]
   comissoes    Comissao[]
@@ -476,4 +500,107 @@ model OutboxConsumption {
  @@id([salonId,consumerId,eventId])
  @@index([salonId,consumerId,status,leaseUntil])
  @@map("outbox_consumptions")
+}
+
+model ServicoFoto {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ servicoId String @map("servico_id")
+ caminho String
+ ordem Int
+ autorizacaoDeclaradaPor String @map("autorizacao_declarada_por")
+ autorizacaoEm DateTime @map("autorizacao_em")
+ removidaEm DateTime? @map("removida_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ servico Servico @relation(fields: [servicoId], references: [id])
+ @@unique([servicoId, ordem])
+ @@index([salonId])
+ @@map("servico_fotos")
+}
+model ProfissionalServico {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @map("profissional_id")
+ servicoId String @map("servico_id")
+ salon Salon @relation(fields: [salonId], references: [id])
+ profissional Profissional @relation(fields: [profissionalId], references: [id])
+ servico Servico @relation(fields: [servicoId], references: [id])
+ @@unique([salonId, profissionalId, servicoId])
+ @@index([salonId])
+ @@map("profissional_servicos")
+}
+model EscalaProfissional {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @map("profissional_id")
+ diaSemana Int @map("dia_semana")
+ abreMin Int? @map("abre_min")
+ fechaMin Int? @map("fecha_min")
+ salon Salon @relation(fields: [salonId], references: [id])
+ profissional Profissional @relation(fields: [profissionalId], references: [id])
+ @@unique([salonId, profissionalId, diaSemana])
+ @@index([salonId])
+ @@map("escalas_profissional")
+}
+model ClienteCuidado {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ tipo String
+ texto String
+ consentimentoEm DateTime @map("consentimento_em")
+ consentimentoOrigem String @map("consentimento_origem")
+ removidoEm DateTime? @map("removido_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ @@index([salonId])
+ @@map("cliente_cuidados")
+}
+model VerificacaoTelefone {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ telefone String
+ codigoHash String @map("codigo_hash")
+ expiraEm DateTime @map("expira_em")
+ tentativas Int @default(0)
+ consumidoEm DateTime? @map("consumido_em")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ @@index([salonId, telefone, criadoEm])
+ @@map("verificacoes_telefone")
+}
+model LinkPessoalCliente {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ agendamentoOrigemId String? @map("agendamento_origem_id")
+ tokenHash String @unique @map("token_hash")
+ expiraEm DateTime @map("expira_em")
+ revogadoEm DateTime? @map("revogado_em")
+ ultimoUsoEm DateTime? @map("ultimo_uso_em")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ agendamentoOrigem Agendamento? @relation(fields: [agendamentoOrigemId], references: [id])
+ @@index([salonId])
+ @@map("links_pessoais_cliente")
+}
+model ListaEspera {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ clienteId String @map("cliente_id")
+ profissionalId String? @map("profissional_id")
+ servicoId String @map("servico_id")
+ data String
+ periodo String
+ posicao Int
+ avisadaEm DateTime? @map("avisada_em")
+ expiraEm DateTime? @map("expira_em")
+ status String
+ salon Salon @relation(fields: [salonId], references: [id])
+ cliente Cliente @relation(fields: [clienteId], references: [id])
+ profissional Profissional? @relation(fields: [profissionalId], references: [id])
+ servico Servico @relation(fields: [servicoId], references: [id])
+ @@index([salonId])
+ @@map("lista_espera")
 }
