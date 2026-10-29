@@ -46,11 +46,17 @@ export const qk = {
   inicio: {
     todas: todas('inicio'),
     painel: recurso('inicio', 'painel'),
+    /** Rotina do dia (`GET /api/agenda/hoje`). O parâmetro é a data civil pedida, ou `'hoje'` quando o servidor escolhe. */
+    hoje: recurso<'inicio', 'hoje', readonly [data: string]>('inicio', 'hoje'),
+    /** Prontidão do salão (`GET /api/onboarding/status`): decide se o assistente inicial abre sobre o Início. */
+    onboarding: recurso('inicio', 'onboarding'),
   },
   agenda: {
     todas: todas('agenda'),
     dia: recurso<'agenda', 'dia', readonly [data: string]>('agenda', 'dia'),
     semana: recurso<'agenda', 'semana', readonly [semana: string]>('agenda', 'semana'),
+    /** Grade por profissional (`GET /api/agenda-grid`), usada pela agenda da gestora no celular. */
+    grade: recurso<'agenda', 'grade', readonly [data: string]>('agenda', 'grade'),
   },
   clientes: {
     todas: todas('clientes'),
