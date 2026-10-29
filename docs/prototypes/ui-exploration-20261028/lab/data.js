@@ -11,7 +11,7 @@ window.LAB = {
   // minutos desde 00:00 · status: agendado | confirmado | atendimento | finalizado | cancelado | falta | bloqueio
   appts: [
     { id: "a1", pro: "bruna", start: 540, end: 585, client: "Ana Ribeiro", items: [["Corte", 80]], status: "finalizado" },
-    { id: "a2", pro: "bruna", start: 630, end: 720, client: "Carla Mendes", items: [["Coloração", 170], ["Hidratação", 30]], status: "confirmado", note: "Quer o tom um pouco mais claro que da última vez.", care: "Couro cabeludo sensível", visits: 9, since: "mar/2025", assist: true },
+    { id: "a2", pro: "bruna", start: 630, end: 720, client: "Carla Mendes", items: [["Coloração", 170], ["Hidratação", 30]], status: "confirmado", note: "Quer o tom um pouco mais claro que da última vez.", care: "Couro cabeludo sensível", tech: "fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta", visits: 9, since: "mar/2025", assist: true },
     { id: "a3", pro: "bruna", start: 720, end: 780, client: "Almoço", items: [], status: "bloqueio" },
     { id: "a4", pro: "bruna", start: 810, end: 855, client: "Débora Souza", items: [["Escova", 60]], status: "agendado", visits: 15, since: "ago/2024" },
     { id: "a5", pro: "bruna", start: 900, end: 975, client: "Elisa Torres", items: [["Corte", 80], ["Finalização", 20]], status: "confirmado", visits: 2, since: "set/2026" },

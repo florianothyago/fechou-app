@@ -1,5 +1,5 @@
-// Fechou · lab v3 — bloco D no computador: Cadastros (serviços com fotos da vitrine, réguas de comissão, equipe) e
-// Configurações. Regras: BR-CAD-001..006 (serviço, adicional, vínculo, inativar, configuração por salão, fotos),
+// Fechou · lab v3 — bloco D no computador: Cadastros (serviços com fotos da vitrine, réguas de comissão, equipe).
+// Configurações ficam em v3-desk-cfg.js. Regras: BR-CAD-001..006 (serviço, adicional, vínculo, inativar, configuração por salão, fotos),
 // BR-COM-002..010 (réguas A/B/C, produto do salão, mesma beneficiária, modos do adicional, soma 100%), BR-AUT-006/DEC-023
 // (convite de 48h), DEC-022 (link pessoal), BR-AGE-011 (janela), BR-CRM-001/004 (ritmo padrão e trava). Dados fictícios.
 (() => {
@@ -28,12 +28,11 @@
   ];
   const MODE = { herda: ["Herda a régua", "divide como o serviço"], propria: ["Régua própria", "40% · 20% · 40%"], fixo: ["Valor fixo", "R$ 8,00 para quem executa"] };
   const VINC = [["Comissionada", "Recebe a parte C (e B, se fornecer o produto) de cada atendimento"], ["Sublocada", "Recebe direto da cliente e paga aluguel ao salão"], ["Assistente", "Recebe valor por assistência"]];
-  const DAYS = [["Domingo", false], ["Segunda", false], ["Terça", true, "09:00", "19:00"], ["Quarta", true, "09:00", "19:00"], ["Quinta", true, "09:00", "20:00"], ["Sexta", true, "09:00", "20:00"], ["Sábado", true, "08:00", "15:00"]];
   const ph = ([c, i], cls = "") => `<span class="ph3 ${cls}" style="background:linear-gradient(160deg,${c === "unhas" ? "#F6C6C3,#E9A3B4" : "#E8D2B8,#C9A27E"})">${LOCAL ? `<img src="img-ig/${c}-${i}.jpg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
   const abc = ([, a, b, c]) => `<span class="abc3" title="Salão ${a}% · Produto ${b}% · Execução ${c}%"><i style="flex:${a};background:#C9C3EE"></i><i style="flex:${b || .001};background:#E7D2C0"></i><i style="flex:${c};background:var(--purple)"></i></span>`;
   const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} min`;
 
-  const init = () => ({ tab: "svc", panel: null, off: {}, days: DAYS.map(d => [...d]), cfg: { jan: "60", ant: "2h", canc: "24h", enc: "15", ritmo: "60", trava: "15", troco: "100" }, inv: {} });
+  const init = () => ({ tab: "svc", panel: null, off: {}, inv: {} });
   S.cd = init();
   RESETS.push(() => { S.cd = init(); });
 
@@ -59,8 +58,6 @@
   ACTS["cd-pro-v"] = (t, { v }) => { S.cd.panel.v = v; render(); };
   ACTS["cd-inv"] = (t, { v }) => { S.cd.inv[v] = true; render(); toast("Convite criado · vale por 48 horas. Envie o link pelo WhatsApp dela."); };
   ACTS["cd-pro-ok"] = () => { S.cd.panel = null; render(); toast("Profissional salva"); };
-  ACTS["cd-day"] = (t, { v }) => { const d = S.cd.days[+v]; d[1] = !d[1]; if (d[1] && !d[2]) { d[2] = "09:00"; d[3] = "19:00"; } render(); toast(`${d[0]}: ${d[1] ? "aberto" : "fechado"} · salvo`); };
-  ACTS["cd-cfg"] = (t, { k, v }) => { S.cd.cfg[k] = v; render(); toast("Salvo"); };
 
   // ---------- painéis ----------
   const head = (t, s) => `<div class="bar3" style="margin-bottom:12px"><div class="grow" style="text-align:left"><b>${t}</b>${s ? `<span class="s">${s}</span>` : ""}</div><button class="cbtn" data-act="cd-x" aria-label="Fechar">${ic("x", 18)}</button></div>`;
@@ -159,42 +156,4 @@
   SCREENS["desk:cad"] = Cad;
   INFO["desk:cad"] = "<b>Serviços</b>: preço, duração, régua, quem faz, adicionais e fotos da vitrine (com prévia de como a cliente vê). <b>Réguas</b>: divisão A/B/C que sempre soma 100%, com exemplo em reais. <b>Equipe</b>: vínculo, repasse, convite de acesso (48 h) e link pessoal.";
 
-  // ---------- Configurações ----------
-  const sel = (k, opts) => `<div class="segs3 big">${opts.map(([v, l]) => `<button data-act="cd-cfg" data-k="${k}" data-v="${v}" aria-pressed="${S.cd.cfg[k] === v}">${l}</button>`).join("")}</div>`;
-  const row = (t, s, ctl) => `<div class="cfgr3"><div class="grow"><b>${t}</b>${s ? `<span class="s">${s}</span>` : ""}</div>${ctl}</div>`;
-  function Cfg() {
-    const c = S.cd.cfg;
-    return `<div class="desk3">${F3.deskSide("cfg")}
-      <div class="dmain3">
-        <div class="dtop3"><div class="grow"><div class="eyebrow">Studio Exemplo · cada mudança salva sozinha</div><h1>Configurações</h1></div></div>
-        <div class="dscroll3"><div class="cfg3">
-          <div class="tile cfgc3"><h3>${ic("home", 17, 2)}Salão</h3>
-            ${row("Nome", "aparece na vitrine e nas mensagens", `<input class="in3" value="Studio Exemplo">`)}
-            ${row("Endereço", "", `<input class="in3" value="Rua Exemplo, 100 · Blumenau">`)}
-            ${row("WhatsApp do salão", "", `<input class="in3" value="(47) 3333-1200">`)}
-            ${row("Destaques da vitrine", "", `<div class="chips3">${["Estacionamento", "Ar-condicionado", "Wi-Fi", "Café"].map((x, i) => `<span class="chip ${i < 2 ? "on" : ""}">${x}</span>`).join("")}</div>`)}</div>
-          <div class="tile cfgc3"><h3>${ic("clock", 17, 2)}Horário de funcionamento</h3>
-            ${S.cd.days.map(([d, on, a, b], i) => `<div class="hr3 ${on ? "" : "off"}"><button class="toggle3" role="switch" aria-checked="${on}" data-act="cd-day" data-v="${i}" aria-label="${d} aberto"></button><b>${d}</b>${on ? `<input class="in3 sm" value="${a}"><span>às</span><input class="in3 sm" value="${b}">` : `<span class="t-s">fechado</span>`}</div>`).join("")}
-            <button class="linkbtn3" data-act="toast" data-msg="Adicionar dia fechado: feriado, folga coletiva ou evento">+ Adicionar dia fechado ou feriado</button></div>
-          <div class="tile cfgc3"><h3>${ic("cal", 17, 2)}Agenda online</h3>
-            ${row("Link do salão", "fechou.app/studio-exemplo", `<button class="pbtn sm soft" data-act="toast" data-msg="Link copiado">${ic("link", 14, 2)}Copiar</button>`)}
-            ${row("Até quantos dias à frente", "a cliente pode reservar", sel("jan", [["30", "30 dias"], ["60", "60 dias"], ["90", "90 dias"]]))}
-            ${row("Antecedência mínima", "para reservar pelo link", sel("ant", [["0", "Nenhuma"], ["2h", "2 h"], ["1d", "1 dia"]]))}
-            ${row("Cancelar ou remarcar pelo link", "até quanto tempo antes", sel("canc", [["2h", "2 h"], ["24h", "24 h"], ["48h", "48 h"]]))}
-            ${row("Intervalo dos horários", "", sel("enc", [["15", "15 min"], ["30", "30 min"]]))}</div>
-          <div class="tile cfgc3"><h3>${ic("send", 17, 2)}Clientes e mensagens</h3>
-            ${row("Ritmo padrão de volta", "para quem tem menos de 2 visitas", sel("ritmo", [["30", "30 dias"], ["45", "45 dias"], ["60", "60 dias"], ["90", "90 dias"]]))}
-            ${row("Intervalo entre promoções", "a mesma cliente não recebe antes disso", sel("trava", [["7", "7 dias"], ["15", "15 dias"], ["30", "30 dias"]]))}
-            ${row("WhatsApp", "sem integração · envios de 1 clique", `<button class="pbtn sm soft" data-act="toast" data-msg="Conectar: n8n, Evolution API, Z-API ou WhatsApp Cloud API">Conectar</button>`)}
-            ${row("E-mail", "depende do provedor de e-mail", `<span class="tag wait">Em breve</span>`)}</div>
-          <div class="tile cfgc3"><h3>${ic("coins", 17, 2)}Dinheiro</h3>
-            ${row("Troco inicial do caixa", "dinheiro que fica na gaveta", `<input class="in3 sm" value="R$ ${c.troco},00">`)}
-            ${row("Formas de pagamento", "", `<div class="chips3">${["Pix", "Débito", "Crédito", "Dinheiro"].map(x => `<span class="chip on">${x}</span>`).join("")}</div>`)}
-            ${row("Fuso horário", "horário da agenda e das mensagens", `<span class="t-s">São Paulo (UTC−3)</span>`)}</div>
-        </div></div>
-      </div>
-    </div>`;
-  }
-  SCREENS["desk:cfg"] = Cfg;
-  INFO["desk:cfg"] = "Ajustes em cartões, cada mudança salva sozinha. Reúne o que as outras telas usam: horário de funcionamento, janela e regras do link de agendamento, ritmo padrão e trava de promoções, troco do caixa e fuso.";
 })();

@@ -172,7 +172,20 @@ Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3
 - **`BR-FIN-011` complemento - Caixa com comanda aberta:** o caixa pode ser fechado com comanda ainda aberta; ela fica registrada como pendência do dia e, quando fechada depois, entra no caixa do dia do pagamento.
 - **`BR-FIN-012` - Repasse parcial e regra por profissional:** o repasse pode ser parcial (o saldo nunca fica negativo, `BR-FIN-007`). Cada profissional tem sua regra de repasse (ex.: diária às 17h, semanal na sexta), e o Início lembra quando vence.
 - **`BR-FIN-013` - Visão do mês por data do atendimento:** a visão do mês (`BR-FIN-009`) soma faturamento, comissões e resultado pela data do atendimento (competência). O caixa do dia continua pela data do pagamento.
-- **`BR-FIN-014` - Despesas, troco, aluguel e planilha:** despesa tem descrição, valor, origem (dinheiro da gaveta, Pix, cartão) e tipo (fixa ou variável); troco inicial do caixa configurável por salão; aluguel mensal da sublocada entra como receita do salão; a visão do mês exporta planilha para o contador.
+- **`BR-FIN-014` - Despesas, troco, aluguel e planilha:** despesa tem descrição, valor, origem (dinheiro da gaveta, Pix, cartão) e tipo (fixa ou variável); troco inicial do caixa configurável por salão; aluguel mensal da sublocada entra como receita do salão; a visão do mês exporta planilha para o contador. Despesas fixas podem ser cadastradas como **recorrentes** (valor e dia do mês): o sistema lança sozinho todo mês; quando o valor varia (luz, água), só lembra a gestora no dia. Gasto pago com o dinheiro da gaveta é lançado no dia e entra na conferência do caixa. *(Recorrentes: decisão de Thyago em 2026-10-29.)*
+
+### 1.6. Refinamentos por Usuário (Thyago, 2026-10-29)
+
+Escolhidos por Thyago depois do passeio pelas telas do lab no lugar de cada usuário. Ainda **não implementados**.
+
+- **`BR-AGE-015` - Chegada no balcão:** profissional, recepcionista ou gestora marcam "Chegou". A cliente entra em "Na espera" (com o tempo de espera) até alguém começar o atendimento, que passa a "em atendimento" (`BR-AGE-006`). Serve também para medir atraso.
+- **`BR-AGE-016` - Lista de espera:** num dia lotado, a cliente pode entrar na lista de espera do dia (qualquer horário, manhã ou tarde). Quando um horário compatível é liberado, a primeira da lista recebe aviso e tem 30 minutos para garantir; depois, passa para a próxima. Respeita a janela e a antecedência do link (`BR-AGE-011/014`).
+- **`BR-AGE-017` - Segurar o cancelamento:** ao cancelar pelo link, a cliente primeiro vê até 3 horários livres próximos com a mesma profissional; escolher um vira remarcação. Cancelar continua possível, com motivo opcional.
+- **`BR-CLI-009` - Anotação técnica da cliente:** ao fechar a comanda, quem atendeu pode deixar uma anotação para a próxima vez (ex.: fórmula, técnica). Fica visível só para a equipe e aparece no cartão da próxima visita dessa cliente.
+- **`BR-CLI-010` - "Marcar de novo" pelo link:** a mensagem de agradecimento (`BR-MSG-001`) traz um link pessoal que abre a reserva já com o último serviço e a mesma profissional. O link é de uso da própria cliente e serve como verificação (`BR-CLI-008`): não pede os dados de novo.
+- **`BR-MSG-007` - Notificações da equipe:** a profissional recebe aviso de reserva nova, cancelamento e remarcação nos horários dela; a gestora também recebe falha de envio de mensagem e diferença no caixa.
+- **`BR-AUT-008` - Gestora no celular: operação rápida:** no celular a gestora tem Início, Agenda, Clientes com ficha, fila de mensagens de 1 clique e Financeiro só para consulta. Fechar o caixa, repasses, campanhas, mensagens automáticas, Cadastros e Configurações completas ficam no computador.
+- **Faltas na ficha:** a ficha e a busca mostram o número de faltas recentes da cliente (aplicação de `BR-AGE-010`).
 
 ---
 
@@ -180,12 +193,12 @@ Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3
 
 | Subdomínio (`src/modules/*`) | Regras de Negócio Sob Sua Responsabilidade | Camada Principal de Aplicação |
 | :--- | :--- | :--- |
-| **`identidade`** | `BR-TEN-001`, `BR-AUT-001` a `BR-AUT-007`, `BR-ONB-001` | `middleware.ts` + `identidade/domain` + `identidade/application` |
+| **`identidade`** | `BR-TEN-001`, `BR-AUT-001` a `BR-AUT-008`, `BR-ONB-001` | `middleware.ts` + `identidade/domain` + `identidade/application` |
 | **`catalogo`** | `BR-TEN-002` (vínculos de upsell/réguas), `BR-CAD-001` a `BR-CAD-006`, `BR-COM-010` (soma A+B+C = 100%) | `catalogo/domain` + `catalogo/infrastructure` |
-| **`clientes`** | `BR-CLI-001` a `BR-CLI-008`, `BR-CRM-001` a `BR-CRM-004` | `clientes/domain` (`RetentionPolicy`) + `clientes/application` + `clientes/infrastructure` |
-| **`agenda`** | `BR-AGE-001` a `BR-AGE-007`, `BR-AGE-010` a `BR-AGE-014`, `BR-PRO-001` a `BR-PRO-005` | `agenda/domain` (`DisponibilidadeEngine`, `AgendamentoStatus`) + `agenda/infrastructure` (`Serializable`) |
+| **`clientes`** | `BR-CLI-001` a `BR-CLI-010`, `BR-CRM-001` a `BR-CRM-004` | `clientes/domain` (`RetentionPolicy`) + `clientes/application` + `clientes/infrastructure` |
+| **`agenda`** | `BR-AGE-001` a `BR-AGE-007`, `BR-AGE-010` a `BR-AGE-017`, `BR-PRO-001` a `BR-PRO-005` | `agenda/domain` (`DisponibilidadeEngine`, `AgendamentoStatus`) + `agenda/infrastructure` (`Serializable`) |
 | **`financeiro`** | `BR-AGE-008`, `BR-AGE-009`, `BR-COM-001` a `BR-COM-012`, `BR-FIN-001` a `BR-FIN-014` | `financeiro/domain` (`ComissionEngine`) + `financeiro/infrastructure` (`Serializable`) |
-| **`comunicacao`** | `BR-MSG-001` a `BR-MSG-006`, aplicação de `BR-CRM-004` no envio | `comunicacao/domain` (`MessagePolicy`, `TemplateRenderer`) + `comunicacao/application` + `comunicacao/infrastructure` (`WebhookAdapter`) |
+| **`comunicacao`** | `BR-MSG-001` a `BR-MSG-007`, aplicação de `BR-CRM-004` no envio | `comunicacao/domain` (`MessagePolicy`, `TemplateRenderer`) + `comunicacao/application` + `comunicacao/infrastructure` (`WebhookAdapter`) |
 
 ---
 

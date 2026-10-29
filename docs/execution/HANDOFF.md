@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#033` — `2026-10-29` — Lab fechado por usuário, Configurações e Visão geral do Financeiro
+
+- Ainda só documentação/protótipo (nenhuma mudança em src/, schema, package ou .env). Lab: lacunas fechadas (decisões refletidas, cliente remarca/cancela pelo link com oferta de outro horário, "Marcar de novo", lista de espera, como chegar, primeiro acesso da gestora e convite da profissional, estados padrão, gestora no celular com operação rápida), "Chegou"/Na espera, anotação técnica, notificações, faltas, recepcionista (troca pelo avatar no lab).
+- Computador: Configurações em seções com busca, pendências, prévia, escala da equipe, feriados, integrações com teste, acessos e histórico; Financeiro com Visão geral (indicadores, acumulado com previsão e meta, serviços, profissionais, clientes, ocupação, despesas) e aba Despesas com recorrentes. Gráficos seguem o guia de visualização (cores roxo/coral validadas para daltonismo).
+- Regras novas em Business-Rules 1.6 (BR-AGE-015..017, BR-CLI-009/010, BR-MSG-007, BR-AUT-008) e recorrentes em BR-FIN-014. PATTERNS 2.15–2.16.
+- **Next Action Prompt:** desenho das integrações (WhatsApp, e-mail, futuras) e do chatbot com Thyago (caminho arquitetural: perguntas → abordagens → spec), depois specs por bloco em docs/modules/ e WORK-PACKAGES.md na ordem de dependência.
+
 ### Handoff `#032` — `2026-10-29` — Lab de UX v3 completo para direção visual e rodada de decisões
 
 - Entrega só de documentação/protótipo em docs/prototypes/ui-exploration-20261028/: lab v3 (lab/v3.html, servido em http://127.0.0.1:8791/lab/v3.html) com profissional, gestora no celular, gestora no computador (Início como rotina do dia, Agenda do balcão, Clientes, Mensagens, Financeiro, Cadastros, Configurações) e cliente (vitrine e reserva do salão do MVP). Padrões e decisões em PATTERNS.md (seções 2.1 a 2.14). Nenhuma alteração em src/, schema, package ou .env.

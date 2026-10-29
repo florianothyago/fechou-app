@@ -49,7 +49,7 @@
 
   const LV = { many: "muitos horários", few: "poucos horários", full: "lotado", off: "fechado" };
   const chev = r => ic("chevR", 18, 2.2).replace("<svg", `<svg style="transform:rotate(${r}deg)"`);
-  const View = (c, p) => {
+  const View = (c, p, opt = {}) => {
     const month = c.cv === "month", anim = c.anim, t = dOf(0), fim = dOf(JANELA - 1);
     c.anim = null;
     let cells, label, prev, next;
@@ -63,7 +63,7 @@
     }
     const cell = o => { if (o === null) return "<span></span>";
       const out = o < 0 || o >= JANELA, lv = out ? "out" : lvOf(o, c.gone), d = dOf(o);
-      return `<button class="cd3 l-${lv} ${o === 0 ? "today" : ""}" data-act="${p}-day" data-v="${o}" aria-pressed="${c.day === o}" ${out || lv === "off" || lv === "full" ? "disabled" : ""} aria-label="${d.getDate()} de ${MESL[d.getMonth()].toLowerCase()}, ${out ? "fora da agenda aberta" : LV[lv]}"><b>${d.getDate()}</b><i></i></button>`; };
+      return `<button class="cd3 l-${lv} ${o === 0 ? "today" : ""}" data-act="${p}-day" data-v="${o}" aria-pressed="${c.day === o}" ${out || lv === "off" || (lv === "full" && !opt.wait) ? "disabled" : ""} aria-label="${d.getDate()} de ${MESL[d.getMonth()].toLowerCase()}, ${out ? "fora da agenda aberta" : LV[lv]}"><b>${d.getDate()}</b><i></i></button>`; };
     return `<div class="tile calx">
       <div class="calx-h"><button class="calx-m" data-act="${p}-cv" aria-expanded="${month}">${label}${chev(month ? -90 : 90)}</button>
         <div class="calx-nav"><button data-act="${p}-nav" data-v="-1" aria-label="${month ? "Mês anterior" : "Semana anterior"}" ${prev ? "" : "disabled"}>${chev(180)}</button><button data-act="${p}-nav" data-v="1" aria-label="${month ? "Próximo mês" : "Próxima semana"}" ${next ? "" : "disabled"}>${chev(0)}</button></div></div>
@@ -73,17 +73,17 @@
     </div>`;
   };
   // atalho "Próximo horário livre" + calendário + horários do dia, igual em todas as telas que marcam horário
-  const Picker = (c, p, extra = []) => {
+  const Picker = (c, p, extra = [], opt = {}) => {
     const lv = lvOf(c.day, c.gone), nf = nextFree(c.gone), n = freeOf(c.day, c.gone);
     let groups = (slotsOf(c.day) || []).map(([g, l]) => [g, [...l]]);
     // encaixe aberto pela agenda: horário fora da grade de exemplo entra no grupo certo
     for (const h of extra) { const g = +h.slice(0, 2) < 12 ? "Manhã" : "Tarde"; let row = groups.find(([x]) => x === g); if (!row) groups.push(row = [g, []]); if (!row[1].includes(h)) row[1] = [...row[1], h].sort(); }
     groups = groups.sort((a, b) => a[0] === "Manhã" ? -1 : b[0] === "Manhã" ? 1 : 0);
     return `${nf ? `<button class="tile nxt3" data-act="${p}-next-free" aria-pressed="${c.day === nf[0] && c.slot === nf[1]}"><span class="bi">${ic("bolt", 16, 2.2)}</span><span class="grow"><small>Próximo horário livre</small><b>${dayLbl(nf[0])} · ${nf[1]}</b></span>${ic("chevR", 16, 2)}</button>` : ""}
-      ${View(c, p)}
+      ${View(c, p, opt)}
       <div class="sh3d"><b>${dayLbl(c.day)}</b><span>${n ? `${n} horário${n > 1 ? "s" : ""} livre${n > 1 ? "s" : ""}` : ""}</span></div>
       ${groups.length ? groups.map(([g, list]) => `<div class="dayh">${g}</div><div class="slots3">${list.map(h => `<button class="tile ${c.gone.includes(c.day + h) ? "gone" : ""}" data-act="${p}-slot" data-v="${h}" aria-pressed="${c.slot === h}">${h}</button>`).join("")}</div>`).join("")
-        : `<div class="tile empty3" style="margin-top:12px"><b>${lv === "off" ? "Fechado neste dia" : "Dia lotado"}</b><span>Escolha outro dia no calendário.</span></div>`}`;
+        : `<div class="tile empty3" style="margin-top:12px"><b>${lv === "off" ? "Fechado neste dia" : "Dia lotado"}</b><span>Escolha outro dia no calendário.</span>${lv === "full" && opt.wait ? ((c.waits || []).includes(c.day) ? `<span class="tag ok" style="margin-top:8px">${ic("check", 12, 2.2)}Você está na lista de espera deste dia</span>` : `<button class="pbtn sm purple" style="margin-top:10px" data-act="${p}-wait">${ic("bell", 15, 2)}Me avise se abrir vaga</button>`) : ""}</div>`}`;
   };
   F3.cal = { JANELA, dOf, WD, MES, MESL, wdOf, dayLbl, slotsOf, freeOf, lvOf, nextFree, wkOf, st0, acts, View, Picker };
 })();

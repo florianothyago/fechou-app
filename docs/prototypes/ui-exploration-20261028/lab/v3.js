@@ -52,7 +52,7 @@
 
   // ---------- estado ----------
   const fresh = () => ({ pro: { arrived: false, noshow: false, verify: "idle", busy: false }, gm: { filter: "pend", done: {}, recv: 125, closed: 1, pay: null, busy: null } });
-  const S = { view: "pro", tab: { pro: "hoje", gm: "dash", desk: "hoje", cli: "reserva" }, over: {}, sim: { pro: "normal", gm: "pend" }, ...fresh(), sheet: null, ut: null, shown: {}, fresh: true, kit: { over: false, ease: false } };
+  const S = { view: "pro", tab: { pro: "hoje", gm: "dash", desk: "hoje", cli: "reserva", onb: "start" }, over: {}, sim: { pro: "normal", gm: "pend" }, ...fresh(), sheet: null, ut: null, shown: {}, fresh: true, kit: { over: false, ease: false } };
   let utTimer, toastTimer;
 
   // ================= PROFISSIONAL =================
@@ -69,7 +69,7 @@
     const sim = S.sim.pro, off = sim === "offline", uns = sim === "unsure" && S.pro.verify !== "ok";
     const done = 1 + (S.closedIds?.a2 ? 1 : 0), work = 4;
     return `
-      ${Head("Bruna", off, `<button class="cbtn" data-act="toast" data-msg="Notificações">${ic("bell", 19)}<span class="dot"></span></button>`)}
+      ${Head("Bruna", off, `<button class="cbtn" data-act="notif" aria-label="Notificações">${ic("bell", 19)}<span class="dot"></span></button>`)}
       <div class="tile gl hero3">
         <div class="t-h"><span class="lbl">Seus ganhos hoje</span>${off ? `<span class="stalebadge">${ic("cloud", 12, 2.2)}valor de 10:16</span>` : `<button class="ne" data-act="tab" data-v="ganhos" aria-label="Abrir ganhos">${ic("ne", 20)}</button>`}</div>
         <div class="t-v">${CU("pgain", 40 + (S.closedIds?.a2?.me || 0), off ? "stale" : uns ? "unsure" : "")}</div>
@@ -114,19 +114,20 @@
       return `<div class="tile nx"><div class="t-h"><span class="lbl">${ic("clock", 16, 2)}A seguir</span><span class="cd warn"><i></i>15 min de atraso</span></div>${who(carla, "Marcada para 10:30 · 9ª visita")}${svc(carla)}
         <div class="acts3"><button class="cbtn wa" data-act="toast" data-msg="Abriria o WhatsApp: “Oi Carla, tudo bem? Estamos te esperando 😊”" aria-label="Avisar no WhatsApp">${ic("wa", 20)}</button><button class="pbtn soft" data-act="noshow">${ic("userx", 17)}Não veio</button><button class="pbtn coral" data-act="arrive">${ic("check", 18, 2.2)}Chegou</button></div></div>`;
     }
-    if (sim === "over" || (sim === "late" && p.arrived)) {
-      const over = sim === "over";
-      const pct = over ? 100 : 2, left = over ? "+10 min" : "termina ≈ 12:15";
-      const msg = over ? "Passou 10 min do previsto. Seu almoço fica com <b>50 min</b> · Débora 13:30 sem atraso." : "Começou 15 min depois. Seu almoço fica com <b>45 min</b> · Débora 13:30 sem atraso.";
+    if (sim === "over" || p.arrived) {
+      const over = sim === "over", late = sim === "late";
+      const pct = over ? 100 : 2, left = over ? "+10 min" : late ? "termina ≈ 12:15" : "termina ≈ 12:00";
+      const msg = over ? "Passou 10 min do previsto. Seu almoço fica com <b>50 min</b> · Débora 13:30 sem atraso." : late ? "Começou 15 min depois. Seu almoço fica com <b>45 min</b> · Débora 13:30 sem atraso." : "Começou no horário. A gestora e a recepção veem que você está atendendo.";
       return `<div class="tile nx"><div class="t-h"><span class="lbl">${ic("scissors", 16, 2)}Em atendimento</span><span class="cd ${over ? "warn" : "live"}"><i></i>${over ? "+10 min" : "agora"}</span></div>${who(carla, "Coloração + Hidratação")}
-        <div class="run ${over ? "over" : ""}"><div class="bar"><i style="width:${pct}%"></i></div><div class="lg"><span>${over ? "10:30" : "10:45"}</span><span>${left}</span></div></div>
+        <div class="run ${over ? "over" : ""}"><div class="bar"><i style="width:${pct}%"></i></div><div class="lg"><span>${over || !late ? "10:30" : "10:45"}</span><span>${left}</span></div></div>
         <div class="imp2">${ic("clock", 16, 2)}<span>${msg}</span></div>
         <div class="acts3">${close(false)}</div></div>`;
     }
     const off = sim === "offline";
     return `<div class="tile nx"><div class="t-h"><span class="lbl">${ic("clock", 16, 2)}A seguir</span><span class="cd"><i></i>em 10 min</span></div>${who(carla, "10:30 – 12:00 · 9ª visita · desde mar/2025")}${svc(carla)}
       <div class="quote2">${ic("quote", 15, 2)}<span>${carla.note}</span></div>${carla.care ? `<div class="imp2">${ic("alert", 16, 2)}<span><b>Cuidado:</b> ${carla.care}</span></div>` : ""}
-      <div class="acts3">${close(off)}</div>
+      ${carla.tech ? `<div class="imp2 tech">${ic("scissors", 16, 2)}<span><b>Da última vez:</b> ${carla.tech}</span></div>` : ""}
+      <div class="acts3"><button class="cbtn wa" data-act="toast" data-msg="Abriria o WhatsApp da Carla" aria-label="WhatsApp">${ic("wa", 20)}</button><button class="pbtn purple" data-act="arrive" ${off ? "disabled" : ""}>${ic("check", 18, 2.2)}Chegou · começar</button></div>
       ${off ? `<div class="t-s" style="margin-top:10px">Fechar comanda precisa de internet. Nada se perde: o atendimento continua aberto.</div>` : ""}</div>`;
   }
   function Agenda() {
@@ -176,7 +177,7 @@
       ? `<button class="tile gl" data-act="g-filter" data-v="pend"><div class="t-h"><span class="icirc">${ic("bolt", 18)}</span><span class="ne">${ic("ne", 18)}</span></div><div class="t-v" style="font-size:40px">${left.length}</div><div class="t-l">Precisa de você</div><div class="t-s">toque para resolver</div></button>`
       : `<div class="tile"><div class="t-h"><span class="icirc" style="color:var(--green);border-color:rgba(46,158,106,.35)">${ic("check", 18, 2.2)}</span></div><div class="t-v" style="font-size:22px;font-weight:400;letter-spacing:-.02em">Tudo em dia</div><div class="t-l">Nenhuma pendência</div></div>`;
     return `
-      ${Head("Rose", off, `<button class="cbtn" data-act="toast" data-msg="Busca: clientes, atendimentos e pagamentos">${ic("search", 19)}</button><button class="cbtn dark" data-act="toast" data-msg="Nova reserva">${ic("plus", 20, 2.2)}</button>`)}
+      ${Head("Rose", off, `<button class="cbtn" data-act="notif" aria-label="Notificações">${ic("bell", 19)}<span class="dot"></span></button><button class="cbtn" data-act="tab" data-v="cfg" aria-label="Configurações">${ic("gear", 19)}</button>`)}
       <div class="bento">
         ${recvTile}
         <button class="tile" data-act="tab" data-v="agenda"><div class="t-h"><span class="icirc">${ic("cal", 18)}</span><span class="ne">${ic("ne", 18)}</span></div><div class="t-v">${closed}<span style="font-size:.5em;opacity:.5"> de ${total}</span></div><div class="t-l">Atendimentos fechados</div><div class="miniseg">${Array.from({ length: total }, (_, i) => `<i class="${i < closed ? "on" : ""}"></i>`).join("")}</div></button>
@@ -214,6 +215,14 @@
     <div class="tile grp">${Array.from({ length: 3 }, () => `<div class="gr"><div class="sk" style="width:38px;height:38px;border-radius:50%"></div><div class="grow"><div class="sk" style="width:70%;height:12px"></div><div class="sk" style="width:45%;height:10px;margin-top:7px"></div></div></div>`).join("")}</div>`;
 
   // ================= FOLHAS E AVISOS =================
+  // notificações: o que mudou na agenda e no dinheiro sem precisar abrir cada tela
+  const NOTIF = {
+    pro: [["calplus", "Nova reserva pelo seu link", "Sofia Andrade · Corte · amanhã 09:00", "há 5 min", true], ["ban", "Cancelamento", "Fernanda Lima cancelou 17:00 de hoje · horário livre", "há 40 min", true], ["move", "Remarcação", "Juliana Prado passou de qui para sex 14:00", "ontem"], ["wallet", "Repasse registrado", "R$ 410,00 · Pix", "ontem"]],
+    gm: [["calplus", "Nova reserva pelo link", "Sofia Andrade · Corte com Bruna · amanhã 09:00", "há 5 min", true], ["ban", "Cancelamento", "Fernanda Lima · 17:00 com Bruna · 1 na lista de espera", "há 40 min", true], ["alert", "Mensagem não enviada", "Lembrete da Luana Ribeiro falhou · reenviar pelo WhatsApp", "há 1 h"], ["cash", "Caixa de ontem com diferença", "faltaram R$ 20,00 · motivo: troco errado", "ontem"]]
+  };
+  SHEETS.notif = () => `<h3>Notificações</h3><p>${S.view === "pro" ? "O que mudou nos seus horários." : "O que mudou no salão hoje."}</p>
+    <div class="tile grp">${NOTIF[S.view === "pro" ? "pro" : "gm"].map(([i, b, t, w, n]) => `<div class="gr"><span class="bi" style="background:${n ? "var(--purple-50)" : "var(--fill)"};color:${n ? "var(--purple-d)" : "var(--ink-2)"}">${ic(i, 16, 2)}</span><div class="grow"><b>${b}</b><span class="s">${t}</span></div><span class="t-s" style="white-space:nowrap">${w}</span></div>`).join("")}</div>
+    <button class="pbtn soft" style="width:100%;margin-top:12px" data-act="sheet-x">Fechar</button>`;
   function Sheet() {
     const s = S.sheet;
     if (!s) return "";
@@ -237,6 +246,11 @@
     const segs = parts.map(p => { const len = p.v / total * 100; const s = `<path d="${d}" pathLength="100" fill="none" stroke="${p.color}" stroke-width="18" stroke-dasharray="${Math.max(.1, len - 1.2)} 200" stroke-dashoffset="${-(acc + .6)}"/>`; acc += len; return s; }).join("");
     return `<svg class="gauge" width="260" height="146" viewBox="0 0 200 112" aria-hidden="true">${segs}<text x="100" y="86" text-anchor="middle" font-size="9" fill="#8A8D96">Divisão de ${brl(total)}</text><text x="100" y="104" text-anchor="middle" font-size="17" font-weight="300" fill="#1A1C23">${parts.find(p => p.me).lbl || "você"} ${brl(parts.find(p => p.me).v)}</text></svg>`;
   }
+  // seis estados com a mesma cara no app inteiro; erro nunca vira zero
+  const St = (k, o = {}) => k === "loading" ? `<div class="st3 load" aria-busy="true" aria-label="Carregando">${Array.from({ length: o.n || 4 }, () => `<div class="sk3"><i class="c"></i><div><i></i><i class="s"></i></div></div>`).join("")}</div>`
+    : k === "empty" ? `<div class="st3 empty"><span class="icirc">${ic(o.i || "spark", 20, 2)}</span><b>${o.t}</b><span>${o.s || ""}</span>${o.a ? `<button class="pbtn sm purple" data-act="${o.a[1]}" ${o.a[2] ? `data-v="${o.a[2]}"` : ""}>${o.a[0]}</button>` : ""}</div>`
+    : k === "error" ? `<div class="st3 err"><span class="icirc">${ic("wifioff", 20, 2)}</span><b>${o.t || "Não foi possível carregar"}</b><span>${o.s || "Nada foi apagado. Confira a internet e tente de novo."}</span><button class="pbtn sm soft" data-act="${o.retry || "toast"}" data-msg="Tentando de novo…">${ic("refresh", 15, 2)}Tentar de novo</button></div>`
+    : `<div class="ban"><span class="bi">${ic("cloud", 18, 2)}</span><div class="grow"><b>${o.t || "Mostrando dados de 10:16"}</b><span class="s">${o.s || "Sem conexão agora. Os números voltam a atualizar sozinhos."}</span></div></div>`;
   function Kit() {
     const split = [{ k: "Salão", v: 60, color: "#C9C3EE" }, { k: "Fornecedora", v: 40, color: "#E7D2C0" }, { k: "Executora", v: 115, color: "#907AD6", me: true }, { k: "Assistente", v: 15, color: "#F28482" }];
     const sec = (t, sub, p, body, rule) => `<section class="ks"><h2>${t}<small>${sub}</small></h2><p>${p}</p>${body}${rule ? `<div class="rule"><b>Regra:</b> ${rule}</div>` : ""}</section>`;
@@ -264,11 +278,12 @@
       ${sec("Linhas e pendências", "listas", "Lista agrupada num só cartão, com separador fino que começa depois do ícone e a ação na própria linha. Lista vazia vira uma mensagem positiva.", `<div class="spec"><div class="tile grp" style="width:380px">${PEND.slice(0, 3).map(p => `<div class="gr"><span class="bi" style="color:${p.tone};background:color-mix(in srgb, ${p.tone} 13%, transparent)">${ic(p.i, 17, 2)}</span><div class="grow"><b>${p.b}</b><span class="s">${p.s}</span></div><button class="pbtn sm purple">${p.go}</button></div>`).join("")}</div><div style="width:300px"><div class="tile empty3"><span class="icirc">${ic("check", 18, 2.2)}</span><b>Tudo em dia</b><span>Nenhuma pendência no salão.</span></div></div></div>`)}
       ${sec("Etapas", "depois de fechar", "Aparece depois do “Confirmar” no fechamento e no recibo. Mostra onde o dinheiro está.", `<div class="spec"><div class="tile" style="width:330px"><div class="steps">
           <div class="step done"><span class="dt">${ic("check", 14, 2.6)}</span><div><b>Comanda fechada</b><span>28 out · 12:04 · Pix</span></div>${Tag("finalizado")}</div>
-          <div class="step done"><span class="dt">${ic("check", 14, 2.6)}</span><div><b>Divisão gravada</b><span>Você ${brl(115)} · salão ${brl(60)}</span></div></div>
+          <div class="step done"><span class="dt">${ic("check", 14, 2.6)}</span><div><b>Divisão gravada</b><span>Sua parte ${brl(115)}</span></div></div>
           <div class="step cur"><span class="dt"></span><div><b>Repasse previsto</b><span>Hoje às 17:00 · Pix</span></div><span class="tag live2">Hoje</span></div>
           <div class="step"><span class="dt"></span><div><b>Recebido</b><span>Aparece no seu extrato</span></div></div></div></div>
         <div class="tile" style="width:330px"><div class="steps"><div class="step done"><span class="dt">${ic("check", 14, 2.6)}</span><div><b>Comanda enviada</b><span>28 out · 09:45</span></div></div><div class="step unsure"><span class="dt"></span><div><b>Gravação sem confirmação</b><span>A conexão caiu antes da resposta</span></div>${Tag("unsure")}</div><div class="step"><span class="dt"></span><div><b>Divisão</b><span>Aguardando confirmação</span></div></div></div></div></div>`, "etapa incerta usa borda tracejada e texto; nunca só cor.")}
       ${sec("Folha sobre o destaque", "ref 6", "A lista sobe por cima do cartão de destaque. Clique na folha para ver.", `<div class="mini"><div class="tile gl" style="border-radius:0"><span class="lbl" style="font-size:13px">Saldo a receber</span><div class="t-v" style="font-size:42px">${amt(1240.5)}</div><div class="gpills"><span class="gpill">Repasses</span><span class="gpill">Recibos</span><span class="gpill">Semana</span></div></div><div class="over ${S.kit.over ? "up" : ""}" data-act="kit-over" role="button" tabindex="0"><div class="grab3"></div><div class="sh" style="margin:0 0 6px"><h2>Extrato</h2></div>${D.proFeed[1].rows.map(r => `<div class="ar" style="grid-template-columns:38px 1fr auto">${av(r.c, 34)}<div><div class="n">${r.c}</div><div class="s">${r.s}</div></div><b class="num" style="font-weight:500">${brl(r.v)}</b></div>`).join("")}</div></div>`)}
+      ${sec("Estados", "iguais em todas as telas", "Carregando com o formato do conteúdo, vazio que explica e sugere a próxima ação, erro que nunca vira zero e oferece tentar de novo, e dado desatualizado com o horário da última atualização.", `<div class="spec"><div class="tile" style="width:300px">${St("loading", { n: 3 })}</div><div class="tile" style="width:300px">${St("empty", { i: "users", t: "Nenhuma cliente ainda", s: "Elas aparecem aqui depois da primeira reserva.", a: ["Copiar link do salão", "toast"] })}</div><div class="tile" style="width:300px">${St("error")}</div><div style="width:320px">${St("stale")}</div></div>`, "carregando nunca mostra R$ 0,00; erro de leitura nunca vira lista vazia.")}
       ${sec("Gráficos pequenos", "", "Barras com o dia de hoje destacado, anel de progresso e medidor em meia-lua para a divisão (só na visão da gestora; a profissional vê apenas a parte dela).", `<div class="spec"><div class="tile" style="width:330px"><div class="t-l" style="margin:0 0 14px">Sua semana</div><div class="wbars">${D.proWeek.map(([d, v, t]) => { const val = t ? 40 : v; return `<div class="${t ? "today" : ""}"><span>${val ? Math.round(val) : ""}</span><i style="height:${val ? Math.max(8, val / 245 * 80) : 4}px;animation-delay:${Math.random() * 120}ms"></i>${d}</div>`; }).join("")}</div></div>
         <div class="tile" style="width:200px;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="t-l" style="margin:0">Dia em dia</div><span data-act="kit-ring" role="button" tabindex="0" style="cursor:pointer">${ring(S.kit.ring ?? 75, 110)}</span><div class="t-s">3 de 4 pendências resolvidas</div></div>
         <div class="tile" style="width:300px;display:flex;flex-direction:column;align-items:center">${Gauge(split, 230)}<div class="legend" style="width:100%;margin-top:6px">${split.map(s => `<div><i style="background:${s.color}"></i><span class="${s.me ? "me" : ""}">${s.k}</span><b class="num">${brl(s.v)}</b></div>`).join("")}</div></div></div>`)}
@@ -280,7 +295,7 @@
   const ProHero = () => `<div class="tile gl hero3" style="margin:0"><div class="t-h"><span class="lbl">Seus ganhos hoje</span><span class="ne">${ic("ne", 20)}</span></div><div class="t-v">${amt(40)}</div><div class="prog">${[1, 0, 0, 0].map(o => `<i class="${o ? "on" : ""}"></i>`).join("")}</div><div class="gpills"><span class="gpill">1 de 4 atendimentos</span><span class="gpill">Até 18h ≈ R$ 220</span></div></div>`;
 
   // ================= MOLDURA =================
-  const VIEWS = [["kit", "Kit"], ["pro", "Profissional"], ["gm", "Gestora · celular"], ["desk", "Gestora · computador"], ["cli", "Cliente"]];
+  const VIEWS = [["kit", "Kit"], ["pro", "Profissional"], ["gm", "Gestora · celular"], ["desk", "Gestora · computador"], ["cli", "Cliente"], ["onb", "Primeiro acesso"]];
   const Labbar = () => `<div class="labbar"><div class="brand"><i>F</i>Fechou · lab v3</div><div class="seg" role="group" aria-label="Visão">${VIEWS.map(([k, l]) => `<button data-act="view" data-v="${k}" aria-pressed="${S.view === k}">${l}</button>`).join("")}</div><span class="tag">Protótipo · dados fictícios</span></div>`;
   const Status = () => `<div class="statusbar"><span>${hm(NOW())}</span><span class="island"></span><span class="sig">${getSim() === "offline" ? ic("wifioff", 15, 2.2) : ic("wifi", 15, 2.2)}<svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="15" height="8" rx="1.5" fill="currentColor"/></svg></span></div>`;
   const NavBtn = ([k, i, l], cur) => `<button class="press" data-act="tab" data-v="${k}" aria-current="${cur === k ? "page" : "false"}">${ic(i, 23)}${l}</button>`;
@@ -288,7 +303,7 @@
   const Nav = (items, cur, home) => `<nav class="nav" aria-label="Navegação">${items.slice(0, 2).map(it => NavBtn(it, cur)).join("")}<button class="fab home ${cur === home ? "on" : ""}" data-act="tab" data-v="${home}" aria-label="Início" aria-current="${cur === home ? "page" : "false"}">${ic("home", 26, 2.2)}</button>${items.slice(2).map(it => NavBtn(it, cur)).join("")}</nav>`;
   const NAVS = {
     pro: () => Nav([["agenda", "cal", "Agenda"], ["ganhos", "wallet", "Ganhos"], ["hist", "receipt", "Histórico"], ["perfil", "user", "Perfil"]], S.tab.pro, "hoje"),
-    gm: () => Nav([["agenda", "cal", "Agenda"], ["cli", "users", "Clientes"], ["fin", "coins", "Financeiro"], ["cfg", "gear", "Config"]], S.tab.gm, "dash")
+    gm: () => Nav([["agenda", "cal", "Agenda"], ["cli", "users", "Clientes"], ["msg", "send", "Mensagens"], ["fin", "coins", "Financeiro"]], S.tab.gm, "dash")
   };
   const Sim = () => {
     const l = SIMS[key()], cur = simOf(), info = INFO[key()];
@@ -302,7 +317,7 @@
     let body;
     const k = key(), scr = SCREENS[k];
     if (S.view === "kit") body = Kit();
-    else if (S.view === "desk") body = `<div class="stage">${Sim()}${scr ? scr() : ""}</div>`;
+    else if (S.view === "desk" || S.view === "onb") body = `<div class="stage">${Sim()}${scr ? scr() : ""}</div>`;
     else {
       // telas cheias (fluxos) escondem a barra inferior e podem ter rodapé fixo próprio
       const full = !!S.over[S.view] || S.view === "cli";
@@ -350,7 +365,8 @@
         render();
         return setTimeout(() => { S.sim[S.view] = S.view === "pro" ? "normal" : "pend"; Object.assign(S, fresh()); toast("Conectado. Tudo atualizado."); }, 1100);
       case "verify": S.pro.verify = "busy"; render(); return setTimeout(() => { S.pro.verify = "ok"; render(); }, 1200);
-      case "arrive": S.pro.arrived = true; render(); return toast("Atendimento da Carla começou às 10:45");
+      case "notif": S.sheet = "notif"; return render();
+      case "arrive": S.pro.arrived = true; render(); return toast(S.sim.pro === "late" ? "Atendimento da Carla começou às 10:45" : "Carla chegou · a gestora e a recepção veem que você está atendendo");
       case "noshow": S.sheet = "noshow"; return render();
       case "noshow-ok": S.sheet = null; S.pro.noshow = true; showUT("Carla marcada como não compareceu", () => { S.pro.noshow = false; }, "Desfeito. A Carla voltou para Confirmado."); return render();
       case "ut-undo": { const done = S.ut?.done; if (S.ut) S.ut.undo(); S.ut = null; clearTimeout(utTimer); render(); return toast(done || "Desfeito."); }
@@ -377,7 +393,7 @@
   INFO["pro:hoje"] = "A profissional sabe o que vem agora e fecha a comanda sem procurar.";
   INFO["gm:dash"] = "A gestora entende o dia do salão de relance e resolve pendências ali mesmo.";
   // telas das outras jornadas ficam em v3-*.js e se registram aqui
-  window.F3 = { D, S, ic, av, amt, brl, hm, first, sum, A, pro, TAGS, Tag, CU, ring, Segc, segMove, Head, Sug, Gauge, toast, render, showUT, resolve, NOW, key, getSim, fresh, team, pendLeft, Unsure, mine,
+  window.F3 = { NOTIF, St, D, S, ic, av, amt, brl, hm, first, sum, A, pro, TAGS, Tag, CU, ring, Segc, segMove, Head, Sug, Gauge, toast, render, showUT, resolve, NOW, key, getSim, fresh, team, pendLeft, Unsure, mine,
     SIMS, SCREENS, ACTS, SHEETS, INFO, RESETS, KEYS };
   window.addEventListener("DOMContentLoaded", render);
 })();

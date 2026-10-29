@@ -85,6 +85,7 @@
       <div class="qacts">${[["phone", "Ligar"], ["wa", "WhatsApp"], ["calplus", "Agendar"]].map(([i, l]) => `<button data-act="toast" data-msg="${l}: ${first(n)}"><span class="cbtn">${ic(i, 20)}</span>${l}</button>`).join("")}</div>
       <div class="stats3"><div class="tile"><div class="t-v">${c.visits}</div><div class="t-l">visitas</div></div><div class="tile"><div class="t-v">${brl(c.avg).replace(",00", "")}</div><div class="t-l">por visita</div></div><div class="tile"><div class="t-v">${c.last}</div><div class="t-l">última visita</div></div></div>
       ${c.away ? `<div class="ban" style="margin-top:12px"><span class="bi">${ic("clock", 18, 2)}</span><div class="grow"><b>Não vem há ${c.away} dias</b><span class="s">Costuma voltar a cada 5 semanas</span></div><button class="pbtn sm dark" data-act="toast" data-msg="Abriria o WhatsApp com mensagem pronta">Chamar</button></div>` : ""}
+      ${F3.faltasOf?.(n) ? `<div class="ban" style="margin-top:12px"><span class="bi">${ic("userx", 17, 2)}</span><div class="grow"><b>${F3.faltasOf(n)} falta${F3.faltasOf(n) > 1 ? "s" : ""} em 6 meses</b><span class="s">Vale confirmar a presença na véspera.</span></div></div>` : ""}
       <div class="sh"><h2>Perfil</h2><button data-act="toast" data-msg="Editar perfil da cliente">Editar</button></div>
       <div class="tile grp">${[["cal", "Aniversário", c.birth || "Não informado", c.soon], ["send", "E-mail", c.email || "Não informado"], ["spark", "Como conheceu", c.origem || "Não informado"]].map(([i, b, v, tag]) => `<div class="gr"><span class="bi" style="background:var(--fill);color:var(--ink-2)">${ic(i, 16, 2)}</span><div class="grow"><b style="font-weight:500">${b}</b><span class="s">${v}</span></div>${tag ? `<span class="tag live2">${ic("spark", 12, 2.2)}${tag}</span>` : ""}</div>`).join("")}</div>
       <div class="sh"><h2>Cuidados</h2><span style="font-size:12px;color:var(--ink-3)">dado de saúde</span></div>
@@ -102,10 +103,10 @@
   ACTS["fin-per"] = (t, { v }) => segMove(t, () => { S.fin.per = v; render(); });
   ACTS["fin-caixa"] = () => { S.sheet = "caixa"; render(); };
   ACTS["fin-caixa-ok"] = () => { S.fin.caixa = true; S.sheet = null; render(); toast("Caixa conferido · R$ 80,00 em dinheiro"); };
-  SHEETS["caixa"] = () => `<h3>Conferir caixa em dinheiro</h3><p>O sistema espera <b>${brl(80)}</b> em dinheiro hoje (1 comanda). Conte a gaveta e confirme.</p>
-    <label class="field3"><span>Valor contado</span><input inputmode="decimal" value="80,00"></label>
-    <div class="t-s" style="margin:10px 2px 14px">Regra da conferência ainda em aberto (decisão D-02): o que fazer quando não bate.</div>
-    <div class="col"><button class="pbtn purple" data-act="fin-caixa-ok">Confirmar ${brl(80)}</button><button class="pbtn soft" data-act="sheet-x">Agora não</button></div>`;
+  SHEETS["caixa"] = () => { const c = S.fn?.closed;
+    return `<h3>Caixa de hoje</h3><p>${c ? `Fechado às ${c.at} por ${c.by}${c.dif ? `, com diferença de ${brl(Math.abs(c.dif))} (${c.why})` : ", tudo conferido"}.` : "Ainda aberto. O fechamento, com a conferência de cada forma de pagamento, é feito no computador."}</p>
+    <div class="tile grp">${[["Dinheiro esperado na gaveta", 243], ["Pix", 385], ["Débito", 180], ["Crédito", 310]].map(([l, v]) => `<div class="gr"><div class="grow"><b style="font-weight:500">${l}</b></div><span class="val" style="font-size:14px">${brl(v)}</span></div>`).join("")}</div>
+    <button class="pbtn soft" style="width:100%;margin-top:12px" data-act="sheet-x">Entendi</button>`; };
   function Fin() {
     const p = S.fin.per, recv = p === "hoje" ? S.gm.recv : p === "semana" ? 4380 : 18420, prev = p === "hoje" ? 1070 : p === "semana" ? 5200 : 21600;
     const parts = [{ k: "Salão", v: recv * .3, color: "#907AD6", me: true, lbl: "salão" }, { k: "Fornecedora", v: recv * .2, color: "#E7D2C0" }, { k: "Profissionais", v: recv * .46, color: "#C9C3EE" }, { k: "Assistentes", v: recv * .04, color: "#F28482" }];
@@ -130,11 +131,24 @@
   SCREENS["gm:fin"] = Fin;
   INFO["gm:fin"] = "Quanto entrou contra o previsto (destaque), o que precisa sair (repasses) e o dinheiro físico a conferir. Cada linha do extrato tem status.";
 
+  // ---------- Mensagens (celular): fila de 1 clique; automáticas e campanhas ficam no computador ----------
+  function Msg() {
+    const g = F3.crQueue(), sent = S.cr.sent, left = g.reduce((t, [k, , , l]) => t + l.filter(x => !sent[k + x.c.n]).length, 0);
+    return `<div class="ptitle">Mensagens</div><div class="psub">${left ? `${left} para enviar hoje` : "Tudo enviado hoje"} · WhatsApp sem integração</div>
+      ${g.map(([k, t, sub, l]) => `<div class="sh"><h2>${t}</h2><span style="font-size:12px;color:var(--ink-3)">${l.filter(x => !sent[k + x.c.n]).length} de ${l.length}</span></div>
+        <div class="tile grp">${l.map(x => { const done = sent[k + x.c.n];
+          return `<div class="gr ${done ? "off" : ""}">${av(x.c.n, 40)}<div class="grow"><b>${x.c.n}</b><span class="s">${x.s}</span></div>${done ? `<span class="tag conf">Aberta</span>` : `<button class="pbtn sm soft" data-act="cr-one" data-k="${k}" data-n="${x.c.n}">${ic("wa", 15, 2)}Abrir</button>`}</div>`; }).join("")}</div>`).join("")}
+      <div class="ban" style="margin-top:14px"><span class="bi">${ic("layers", 17, 2)}</span><div class="grow"><b>Automáticas e campanhas no computador</b><span class="s">Aqui ficam só os envios de 1 clique de hoje.</span></div></div>`;
+  }
+  SCREENS["gm:msg"] = Msg;
+  INFO["gm:msg"] = "No celular, só a fila de 1 clique: tocar em Abrir leva direto à conversa no WhatsApp com a mensagem pronta. Automáticas e campanhas são configuradas no computador.";
+
   // ---------- Config ----------
   function Cfg() {
     const row = (i, b, s, red) => `<div class="gr" data-act="toast" data-msg="${b}" role="button" tabindex="0" style="cursor:pointer"><span class="bi" style="background:${red ? "rgba(214,69,69,.1)" : "var(--fill)"};color:${red ? "var(--red)" : "var(--ink-2)"}">${ic(i, 17, 2)}</span><div class="grow"><b style="${red ? "color:var(--red)" : ""}">${b}</b>${s ? `<span class="s">${s}</span>` : ""}</div>${red ? "" : `<span class="chev">${ic("chevR", 18)}</span>`}</div>`;
     return `
       <div class="ptitle">Configurações</div><div class="psub">Studio Exemplo</div>
+      <div class="ban" style="margin-top:12px"><span class="bi">${ic("layers", 17, 2)}</span><div class="grow"><b>Ajustes completos no computador</b><span class="s">Serviços, réguas, equipe, horários e mensagens automáticas.</span></div></div>
       <div class="tile gl" style="margin-top:16px;padding:18px"><div class="t-h"><span class="lbl" style="font-size:13px;font-weight:500">Link de reserva do salão</span>${ic("link", 18, 2)}</div><div style="font-size:17px;font-weight:600;margin-top:12px">fechou.app/studio-exemplo</div><div class="t-s" style="margin-top:4px">12 reservas por este link esta semana</div><div class="gpills"><button class="gpill" data-act="toast" data-msg="Link copiado">${ic("link", 13, 2)}Copiar</button><button class="gpill" data-act="view" data-v="cli">${ic("eye", 13, 2)}Ver como cliente</button></div></div>
       <div class="sh"><h2>Salão</h2></div>
       <div class="tile grp">${row("home", "Dados do salão", "Nome, endereço, WhatsApp")}${row("clock", "Horário de funcionamento", "Ter a Sáb · 9h às 19h")}${row("cal", "Agenda aberta para clientes", "Até 60 dias à frente")}${row("users", "Equipe", "3 profissionais · 1 assistente")}${row("scissors", "Serviços e preços", "12 serviços")}</div>

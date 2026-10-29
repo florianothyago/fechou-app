@@ -13,10 +13,10 @@
     { n: "Bianca Rocha", tel: "(47) 99601-3348", vis: 4, last: 56, cyc: 40, svc: "Esmaltação em gel", pro: "Camila", spent: 410, orig: "Indicação", bday: "02/07" },
     { n: "Helena Dias", tel: "(47) 99702-1187", vis: 6, last: 52, cyc: 48, svc: "Escova", pro: "Bruna", spent: 520, orig: "Google", bday: "21/01" },
     { n: "Vitória Nunes", tel: "(47) 98823-0045", vis: 3, last: 31, cyc: 30, svc: "Manicure", pro: "Camila", spent: 160, orig: "Instagram", bday: "09/12" },
-    { n: "Fernanda Lima", tel: "(47) 99188-7713", vis: 1, last: 62, cyc: null, svc: "Corte", pro: "Bruna", spent: 80, orig: "Passei na frente", bday: "" },
-    { n: "Patrícia Lima", tel: "(47) 98911-2290", vis: 9, last: 71, cyc: 45, svc: "Progressiva", pro: "Dani", spent: 2140, orig: "Indicação", bday: "30/05", promo: 6 },
+    { n: "Fernanda Lima", tel: "(47) 99188-7713", vis: 1, last: 62, cyc: null, svc: "Corte", pro: "Bruna", spent: 80, orig: "Passei na frente", bday: "", falta: 1 },
+    { n: "Patrícia Lima", tel: "(47) 98911-2290", vis: 9, last: 71, cyc: 45, svc: "Progressiva", pro: "Dani", spent: 2140, orig: "Indicação", bday: "30/05", promo: 6, falta: 2 },
     { n: "Aline Martins", tel: "(47) 99540-6621", vis: 12, last: 33, cyc: 30, svc: "Corte", pro: "Bruna", spent: 1320, orig: "Instagram", bday: "11/08", opt: true },
-    { n: "Gabi Fontes", tel: "", vis: 8, last: 38, cyc: 36, svc: "Manicure", pro: "Camila", spent: 390, orig: "Indicação", bday: "" },
+    { n: "Gabi Fontes", tel: "", vis: 8, last: 38, cyc: 36, svc: "Manicure", pro: "Camila", spent: 390, orig: "Indicação", bday: "", falta: 1 },
     { n: "Juliana Prado", tel: "(47) 99355-4410", vis: 3, last: 49, cyc: 42, svc: "Hidratação", pro: "Bruna", spent: 270, orig: "Google", bday: "17/04", next: "Sex, 30 out · 14:00" },
     { n: "Carla Mendes", tel: "(47) 99812-4410", vis: 9, last: 28, cyc: 30, svc: "Coloração", pro: "Bruna", spent: 1780, orig: "Instagram", bday: "01/11", next: "Hoje · 10:30", care: "Couro cabeludo sensível" },
     { n: "Kátia Moura", tel: "(47) 99135-6672", vis: 6, last: 105, cyc: 70, svc: "Botox capilar", pro: "Dani", spent: 1080, orig: "Instagram", bday: "25/09", next: "Hoje · 11:00" },
@@ -27,6 +27,9 @@
     { n: "Tatiane Rocha", tel: "(47) 98334-1209", vis: 1, last: 9, cyc: null, svc: "Esmaltação em gel", pro: "Camila", spent: 90, orig: "Instagram", bday: "28/10" }
   ];
   const cycOf = c => c.cyc || PADRAO;
+  F3.faltasOf = n => CL.find(c => c.n === n)?.falta || 0;
+  const Falta = c => c.falta ? `<span class="tag warn">${ic("userx", 12, 2.2)}${c.falta} falta${c.falta > 1 ? "s" : ""} em 6 meses</span>` : "";
+  const rc = () => F3.isRecep?.();
   const HOJE = "28/10", AMANHA = "29/10", SEMANA = ["28/10", "29/10", "30/10", "31/10", "01/11", "02/11", "03/11"];
   // situação de retorno (BR-CRM-001/002) e trava anti-spam (BR-CRM-004)
   const stOf = c => c.next ? "agendada" : c.last >= cycOf(c) ? "sumida" : c.last >= cycOf(c) * .8 ? "breve" : "emdia";
@@ -46,7 +49,7 @@
     conf: "Oi {nome}! Seu horário está confirmado: {servico} com {profissional}, {data} às {hora}. Para remarcar: {link}",
     lem: "Oi {nome}, passando para lembrar do seu horário {data} às {hora} com {profissional}. Até lá!",
     alt: "Oi {nome}, seu horário mudou para {data} às {hora} com {profissional}. Qualquer dúvida é só responder aqui.",
-    pos: "Obrigada pela visita, {nome}! Foi um prazer cuidar de você. Se puder, conta pra gente como ficou.",
+    pos: "Obrigada pela visita, {nome}! Foi um prazer cuidar de você. Quando quiser voltar, é só tocar e marcar de novo: {link}",
     bday: "Feliz aniversário, {nome}! Neste mês você ganha 10% em qualquer serviço. É só agendar: {link}",
     reat: "Oi {nome}, sentimos sua falta! Já faz um tempinho desde sua última {servico} com {profissional}. Que tal marcar? {link}",
     livre: "Oi {nome}, tudo bem? "
@@ -81,6 +84,7 @@
     ["hook", "WhatsApp conectado", 620, "Com a integração ligada, confirmações, lembretes e agradecimentos saem sozinhos. A fila fica só com o que pede decisão: chamar de volta e aniversário."],
     ["fail", "Integração falhando", 620, "A integração caiu: os envios que falharam aparecem no topo com <b>Reenviar pelo WhatsApp</b>, sem perder nenhuma mensagem."]
   ];
+  SIMS["desk:clientes"] = [["ok", "Salão com clientes", 620, "Clientes com situação de retorno, faltas e mensagens."], ["empty", "Salão novo, sem clientes", 620, "Lista vazia que explica de onde as clientes vêm e oferece o link do salão."], ["error", "Não carregou", 620, "Erro de leitura nunca vira lista vazia: avisa e oferece tentar de novo."]];
   INFO["desk:clientes"] = "Tabela larga com busca e filtros por situação de retorno. Clique numa cliente para a ficha no painel: perfil, cuidados (com aceite), ritmo de visitas, histórico e mensagens, com Mandar mensagem e Marcar horário.";
 
   // fila "Para enviar": chamar de volta + aniversário de hoje + (sem integração) lembretes de amanhã + (falha) reenvios
@@ -94,6 +98,7 @@
   };
   const pend = () => queue().reduce((t, [k, , , l]) => t + l.filter(x => !S.cr.sent[k + x.c.n]).length, 0);
   F3.msgCount = pend;
+  F3.crQueue = queue; F3.crFill = fill; F3.crCL = CL;
 
   // ---------- ações ----------
   const keep = () => { const t = document.getElementById("crtxt"); if (t) S.cr.draft = t.value; };
@@ -106,7 +111,7 @@
   ACTS["cr-send"] = () => { keep(); const c = CL[S.cr.panel.c], m = mode();
     S.cr.panel = S.cr.panel.back ? { k: "ficha", c: S.cr.panel.c, sentNow: true } : null; render();
     toast(m === "hook" ? `Mensagem enviada para ${c.n.split(" ")[0]}` : `Abriria o WhatsApp de ${c.n.split(" ")[0]} com a mensagem pronta`); };
-  ACTS["cr-one"] = (t, { k, n }) => { const m = mode(); S.cr.sent[k + n] = true; render(); toast(m === "hook" ? `Enviada para ${n.split(" ")[0]}` : `WhatsApp de ${n.split(" ")[0]} aberto · marcada como enviada`); };
+  ACTS["cr-one"] = (t, { k, n }) => { const m = mode(); S.cr.sent[k + n] = true; render(); toast(m === "hook" ? `Enviada para ${n.split(" ")[0]}` : `WhatsApp de ${n.split(" ")[0]} aberto · registrada como “Aberta no WhatsApp”`); };
   ACTS["cr-undo"] = (t, { k, n }) => { delete S.cr.sent[k + n]; render(); };
   // envio em lote: com integração sai tudo; sem integração abre uma conversa por vez, em sequência guiada
   ACTS["cr-all"] = (t, { k }) => { const g = queue().find(x => x[0] === k), l = g[3].filter(x => !S.cr.sent[k + x.c.n]);
@@ -135,7 +140,7 @@
   // ---------- peças ----------
   const Head = (eyebrow, title, right) => `<div class="dtop3"><div class="grow"><div class="eyebrow">${eyebrow}</div><h1>${title}</h1></div>${right}</div>`;
   const Chan = () => { const m = mode();
-    return `<div class="chan3"><span class="${m === "hook" ? "on" : m === "fail" ? "bad" : ""}">${ic("wa", 15, 2)}WhatsApp · ${m === "hook" ? "conectado" : m === "fail" ? "falhando" : "sem integração"}</span><span class="off">${ic("send", 14, 2)}E-mail · em breve</span></div>`; };
+    return `<div class="chan3"><span class="${m === "hook" ? "on" : m === "fail" ? "bad" : ""}">${ic("wa", 15, 2)}WhatsApp · ${m === "hook" ? "conectado" : m === "fail" ? "falhando" : "sem integração"}</span><span class="on">${ic("send", 14, 2)}E-mail · ativo</span></div>`; };
   const Bubble = (txt, c) => `<div class="wa3"><div class="wa3h">${av(c.n, 28)}<b>${c.n}</b><span>${c.tel || "sem WhatsApp"}</span></div><div class="wa3b"><p id="crprev">${fill(txt, c)}</p><small>14:02 ✓✓</small></div></div>`;
   const Editor = (c, hint = "") => `<div class="vars3">${VARS.map(([v, l]) => `<button type="button" onclick="F3.crIns('${v}')">${l}</button>`).join("")}</div>
     <textarea id="crtxt" class="ta3" rows="4" oninput="F3.crPrev()">${S.cr.draft}</textarea>${hint ? `<div class="t-s" style="margin-top:6px">${hint}</div>` : ""}
@@ -147,8 +152,8 @@
     const visits = [[c.last, c.svc, c.pro, c.spent / c.vis]].concat(c.vis > 1 ? [[c.last + cycOf(c), c.svc, c.pro, c.spent / c.vis], [c.last + cycOf(c) * 2, "Hidratação", c.pro, 30]].slice(0, c.vis - 1) : []);
     const msgs = [S.cr.panel.sentNow ? ["agora", "Mensagem direta", "ok", "Enviada"] : null, c.promo ? [`há ${c.promo} dias`, "Campanha · Semana do cabelo", "ok", "Enviada"] : null, [`há ${c.last} dias`, "Agradecimento depois do atendimento", "ok", "Enviada"], [`há ${c.last + 1} dias`, "Lembrete", "ok", "Enviada"]].filter(Boolean);
     return `${PanelHead("Ficha da cliente", "")}
-      <div style="display:flex;gap:14px;align-items:center">${av(c.n, 56)}<div><h3 style="margin:0;font-size:19px">${c.n}</h3><div class="t-s">${c.tel || "sem WhatsApp"} · ${c.vis} visita${c.vis > 1 ? "s" : ""} · ${brl(c.spent).replace(",00", "")} no total</div>
-        <div style="display:flex;gap:6px;margin-top:6px">${ST[st](c)}${isNew(c) ? `<span class="tag live2">Nova</span>` : ""}${c.opt ? `<span class="tag bad">Não quer mensagens</span>` : ""}</div></div></div>
+      <div style="display:flex;gap:14px;align-items:center">${av(c.n, 56)}<div><h3 style="margin:0;font-size:19px">${c.n}</h3><div class="t-s">${c.tel || "sem WhatsApp"} · ${c.vis} visita${c.vis > 1 ? "s" : ""}${rc() ? "" : ` · ${brl(c.spent).replace(",00", "")} no total`}</div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${ST[st](c)}${Falta(c)}${isNew(c) ? `<span class="tag live2">Nova</span>` : ""}${c.opt ? `<span class="tag bad">Não quer mensagens</span>` : ""}</div></div></div>
       <div class="tile" style="margin-top:14px;padding:14px"><div class="t-h"><span class="t-l" style="margin:0">Ritmo de visitas</span><span class="t-s">${c.cyc ? `média de ${c.cyc} dias` : `padrão do salão (${PADRAO} dias)`}</span></div>
         <div class="rbar3"><i style="width:${pct}%;background:${st === "sumida" ? "var(--amber)" : "var(--purple)"}"></i></div>
         <div class="t-s">Última visita ${fmtLast(c.last)}${st === "sumida" ? ` · ${c.last - cycOf(c)} dias além do ritmo` : st === "agendada" ? ` · próxima: ${c.next}` : ` · deve voltar em ~${Math.max(0, cycOf(c) - c.last)} dias`}</div></div>
@@ -194,7 +199,7 @@
       <div class="t-l" style="margin:16px 2px 8px">Mensagem</div>
       ${Editor(CL[0])}
       <div class="t-l" style="margin:16px 2px 8px">Canal</div>
-      <div class="chips3"><button class="tile" aria-pressed="true">${ic("wa", 14, 2)}WhatsApp</button><button class="tile" disabled title="Depende do provedor de e-mail (Resend), ainda no backlog">${ic("send", 14, 2)}E-mail · em breve</button></div>
+      <div class="chips3"><button class="tile" aria-pressed="true">${ic("wa", 14, 2)}WhatsApp</button><button class="tile" aria-pressed="true">${ic("send", 14, 2)}E-mail · só quem tem e-mail</button></div>
       <div class="t-l" style="margin:16px 2px 8px">Quando</div>
       <div class="chips3">${[["agora", "Agora"], ["agendar", "Sáb, 31 out · 09:00"]].map(([k, lb]) => `<button class="tile" data-act="cr-when" data-v="${k}" aria-pressed="${S.cr.when === k}">${lb}</button>`).join("")}</div>
       ${m !== "hook" && ok > 20 ? `<div class="ban" style="margin-top:14px"><span class="bi">${ic("alert", 18, 2)}</span><div class="grow"><b>${ok} envios de 1 clique</b><span class="s">Sem integração, cada mensagem abre no WhatsApp. Para campanhas grandes, conecte o WhatsApp.</span></div></div>` : ""}
@@ -217,16 +222,16 @@
           <div class="tile"><div class="t-h"><span class="icirc">${ic("refresh", 18)}</span></div><div class="t-v">31</div><div class="t-l">Voltaram este mês · 9 depois de mensagem</div></div>
           <div class="tile"><div class="t-h"><span class="icirc">${ic("user", 18)}</span></div><div class="t-v">${bdays}</div><div class="t-l">Aniversariantes nesta semana</div></div>
         </div>
-        ${Segc(FILTERS.map(([k, l, f]) => [k, l, CL.filter(f).length]), S.cr.f, "cr-f")}
-        <div class="tile dtab3"><table><thead><tr><th>Cliente</th><th>Última visita</th><th>Ritmo</th><th>Situação</th><th class="r">Visitas</th><th class="r">Total gasto</th><th></th></tr></thead><tbody>
+        ${getSim("desk:clientes") === "empty" ? `<div class="tile" style="flex:none">${F3.St("empty", { i: "users", t: "Nenhuma cliente ainda", s: "As clientes aparecem aqui depois da primeira reserva pelo link ou de um horário marcado por você.", a: ["Copiar link do salão", "toast"] })}</div>` : getSim("desk:clientes") === "error" ? `<div class="tile" style="flex:none">${F3.St("error", { t: "A lista de clientes não carregou" })}</div>` : `${Segc(FILTERS.map(([k, l, f]) => [k, l, CL.filter(f).length]), S.cr.f, "cr-f")}
+        <div class="tile dtab3"><table><thead><tr><th>Cliente</th><th>Última visita</th><th>Ritmo</th><th>Situação</th><th class="r">Visitas</th>${rc() ? "" : `<th class="r">Total gasto</th>`}<th></th></tr></thead><tbody>
           ${list.map(([c, i]) => `<tr data-act="cr-ficha" data-v="${i}" data-crrow="${c.n.toLowerCase()} ${c.tel.replace(/\D/g, "")}" tabindex="0">
             <td><div class="who3">${av(c.n, 34)}<div><b>${c.n}</b><span>${c.tel || "sem WhatsApp"}</span></div></div></td>
             <td><b>${fmtLast(c.last)}</b><span>${c.svc} · ${c.pro}</span></td>
             <td>${c.cyc ? `a cada ~${c.cyc} dias` : `<span class="t-s">padrão · ${PADRAO} dias</span>`}</td>
-            <td><div class="tg3">${ST[stOf(c)](c)}${isNew(c) ? `<span class="tag live2">Nova</span>` : ""}${c.bday === HOJE ? `<span class="tag conf">Aniversário hoje</span>` : c.bday === AMANHA ? `<span class="tag wait">Aniversário amanhã</span>` : ""}</div></td>
-            <td class="r">${c.vis}</td><td class="r">${brl(c.spent).replace(",00", "")}</td>
+            <td><div class="tg3">${ST[stOf(c)](c)}${c.falta ? `<span class="tag warn">${c.falta} falta${c.falta > 1 ? "s" : ""}</span>` : ""}${isNew(c) ? `<span class="tag live2">Nova</span>` : ""}${c.bday === HOJE ? `<span class="tag conf">Aniversário hoje</span>` : c.bday === AMANHA ? `<span class="tag wait">Aniversário amanhã</span>` : ""}</div></td>
+            <td class="r">${c.vis}</td>${rc() ? "" : `<td class="r">${brl(c.spent).replace(",00", "")}</td>`}
             <td class="r">${c.opt ? `<span class="t-s" title="Não quer mensagens">${ic("ban", 16, 2)}</span>` : c.tel ? `<button class="cbtn sm3" data-act="cr-compose" data-v="${i}" aria-label="Mandar mensagem para ${c.n}">${ic("wa", 16, 2)}</button>` : ""}</td></tr>`).join("")}
-        </tbody></table></div>
+        </tbody></table></div>`}
       </div>
       ${Panel()}
     </div>`;
@@ -242,7 +247,7 @@
         <div class="tile grp">${l.map(x => { const i = CL.indexOf(x.c), done = S.cr.sent[k + x.c.n];
           return `<div class="gr ${done ? "off" : ""}">${av(x.c.n, 38)}<div class="grow"><b>${x.c.n}</b><span class="s">${x.s}</span></div>
             <span class="qp3">${fill(S.cr.tpl[k], x.c)}</span>
-            ${done ? `<span class="tag ok">${ic("check", 12, 2.2)}Enviada</span><button class="linkbtn3" data-act="cr-undo" data-k="${k}" data-n="${x.c.n}">desfazer</button>`
+            ${done ? `<span class="tag ok">${ic("check", 12, 2.2)}${m === "hook" ? "Enviada" : "Aberta no WhatsApp"}</span><button class="linkbtn3" data-act="cr-undo" data-k="${k}" data-n="${x.c.n}">desfazer</button>`
               : `<button class="cbtn sm3" data-act="cr-compose" data-v="${i}" data-tpl="${k === "fail" ? "conf" : k}" aria-label="Revisar mensagem">${ic("eye", 16, 2)}</button><button class="pbtn sm ${m === "hook" ? "purple" : "soft"}" data-act="cr-one" data-k="${k}" data-n="${x.c.n}">${m === "hook" ? "Enviar" : `${ic("wa", 15, 2)}Abrir`}</button>`}</div>`; }).join("")}</div></div>`; }).join("")}
       <div class="qg3"><div class="qh3"><div><h3>Ficaram de fora hoje <em>${CL.filter(c => stOf(c) === "sumida" || (c.next && c.last >= cycOf(c))).filter(blockOf).length}</em></h3><span>Passaram do ritmo, mas a trava anti-spam não deixa chamar</span></div></div>
         <div class="tile grp">${CL.filter(c => (stOf(c) === "sumida" || (c.next && c.last >= cycOf(c))) && blockOf(c)).map(c => `<div class="gr">${av(c.n, 34)}<div class="grow"><b>${c.n}</b><span class="s">${blockOf(c)}</span></div><span class="tag wait">${ic("shield", 12, 2.2)}Protegida</span></div>`).join("")}</div></div>`;
@@ -254,7 +259,7 @@
         return `<div class="tile auto3 ${on ? "" : "off"}"><div class="t-h"><span class="icirc">${ic(i, 17, 2)}</span><button class="toggle3 ${on ? "on" : ""}" data-act="cr-auto" data-v="${k}" role="switch" aria-checked="${on}" aria-label="${t}" ${lock && !on ? "aria-disabled=\"true\"" : ""}></button></div>
           <b>${t}</b><span class="t-s">${k === "lem" ? `<span class="segs3">${LEM.map(([v, l]) => `<button data-act="cr-lem" data-v="${v}" aria-pressed="${S.cr.lem === v}">${l}</button>`).join("")}</span>` : when}</span>
           <p class="qp3 wrap3">${fill(S.cr.tpl[k])}</p>
-          <div class="auto3f"><span>${lock ? "precisa do WhatsApp conectado" : on ? `${n} enviadas em 30 dias` : "desligada"}${k === "bday" || k === "reat" ? " · respeita a trava" : ""}</span><button class="linkbtn3" data-act="cr-edit" data-v="${k}">Editar mensagem</button></div></div>`; }).join("")}</div>`;
+          <div class="auto3f"><span>${lock ? "precisa do WhatsApp conectado" : on ? `${n} em 30 dias${["conf", "lem", "alt", "pos"].includes(k) ? " · WhatsApp e e-mail" : ""}` : "desligada"}${k === "bday" || k === "reat" ? " · respeita a trava" : ""}</span><button class="linkbtn3" data-act="cr-edit" data-v="${k}">Editar mensagem</button></div></div>`; }).join("")}</div>`;
   }
   function Camps() {
     return `<div class="qh3" style="margin-top:4px"><div><h3>Campanhas</h3><span>Promoções para um grupo. A trava de 15 dias e quem já tem horário marcado ficam de fora sozinhos.</span></div><button class="pbtn sm purple" data-act="cr-camp">${ic("plus", 15, 2.2)}Nova campanha</button></div>
@@ -264,12 +269,12 @@
       <div class="t-s" style="margin-top:8px">* Clientes da campanha que marcaram horário em até 7 dias depois de receber. É aproximado: inclui quem viria de qualquer jeito.</div>`;
   }
   const HIST = [["10:31", "Carla Mendes", "Lembrete", "ok"], ["10:12", "Débora Souza", "Lembrete", "ok"], ["09:58", "Sofia Andrade", "Confirmação", "fail"], ["09:40", "Patrícia Lima", "Chamar de volta", "blk", "recebeu mensagem há 6 dias"], ["09:40", "Aline Martins", "Chamar de volta", "blk", "não quer mensagens"], ["09:00", "Tatiane Rocha", "Aniversário", "pend"], ["ontem 18:22", "Marina Alves", "Agradecimento", "ok"], ["ontem 17:05", "Kátia Moura", "Confirmação", "ok"], ["ontem 15:40", "Luana Ribeiro", "Mensagem direta", "ok"]];
-  const HS = { ok: ["ok", "Enviada"], fail: ["bad", "Falhou"], blk: ["wait", "Bloqueada"], pend: ["conf", "Na fila"] };
+  const HS = { ok: ["ok", "Enviada"], open: ["conf", "Aberta no WhatsApp"], fail: ["bad", "Falhou"], blk: ["wait", "Bloqueada"], pend: ["conf", "Na fila"] };
   function Hist() {
     const m = mode(), rows = HIST.filter(h => S.cr.hist === "todas" || h[3] === S.cr.hist);
-    return `${Segc([["todas", "Todas"], ["ok", "Enviadas"], ["fail", "Falharam"], ["blk", "Bloqueadas"], ["pend", "Na fila"]], S.cr.hist, "cr-hist")}
+    return `${Segc([["todas", "Todas"], ["ok", "Enviadas ou abertas"], ["fail", "Falharam"], ["blk", "Bloqueadas"], ["pend", "Na fila"]], S.cr.hist, "cr-hist")}
       <div class="tile dtab3" style="flex:none;margin-top:12px"><table><thead><tr><th>Quando</th><th>Cliente</th><th>Tipo</th><th>Canal</th><th>Situação</th><th></th></tr></thead><tbody>
-        ${rows.map(([w, n, t, s, why]) => `<tr><td>${w}</td><td><div class="who3">${av(n, 28)}<b>${n}</b></div></td><td>${t}</td><td>${m === "hook" ? "Integração" : "WhatsApp (1 clique)"}</td><td><span class="tag ${HS[s][0]}">${HS[s][1]}</span>${why ? `<span class="t-s" style="margin-left:6px">${why}</span>` : ""}</td>
+        ${rows.map(([w, n, t, s, why]) => `<tr><td>${w}</td><td><div class="who3">${av(n, 28)}<b>${n}</b></div></td><td>${t}</td><td>${t === "Confirmação" && n === "Kátia Moura" ? "E-mail" : m === "hook" ? "WhatsApp · integração" : "WhatsApp · 1 clique"}</td><td><span class="tag ${HS[s === "ok" && m !== "hook" && !(t === "Confirmação" && n === "Kátia Moura") ? "open" : s][0]}">${HS[s === "ok" && m !== "hook" && !(t === "Confirmação" && n === "Kátia Moura") ? "open" : s][1]}</span>${why ? `<span class="t-s" style="margin-left:6px">${why}</span>` : ""}</td>
           <td class="r">${s === "fail" ? `<button class="pbtn sm soft" data-act="toast" data-msg="Abriria o WhatsApp de ${n.split(" ")[0]} com a mesma mensagem">${ic("wa", 15, 2)}Reenviar</button>` : ""}</td></tr>`).join("")}
       </tbody></table></div>
       <div class="t-s" style="margin-top:10px">Cada envio fica registrado uma vez só, com tipo, canal e situação. Bloqueadas mostram o motivo da trava.</div>`;
@@ -279,8 +284,8 @@
     return `<div class="desk3">${F3.deskSide("msg")}
       <div class="dmain3">
         ${Head("Comunicação com as clientes", "Mensagens", Chan())}
-        ${Segc([["fila", "Para enviar", n], ["auto", "Automáticas"], ["camp", "Campanhas"], ["hist", "Histórico"]], tab, "cr-tab")}
-        <div class="dscroll3">${tab === "fila" ? Fila() : tab === "auto" ? Autos() : tab === "camp" ? Camps() : Hist()}</div>
+        ${Segc(rc() ? [["fila", "Para enviar", n], ["hist", "Histórico"]] : [["fila", "Para enviar", n], ["auto", "Automáticas"], ["camp", "Campanhas"], ["hist", "Histórico"]], rc() && ["auto", "camp"].includes(tab) ? "fila" : tab, "cr-tab")}
+        <div class="dscroll3">${tab === "fila" || (rc() && ["auto", "camp"].includes(tab)) ? Fila() : tab === "auto" ? Autos() : tab === "camp" ? Camps() : Hist()}</div>
       </div>
       ${Panel()}
     </div>`;

@@ -3,10 +3,10 @@
 // → Com quem? → Quando? → Seus dados → Confirmada + "Aproveite a ida" (segunda reserva já preenchida).
 // Preços, durações e funções das profissionais são exemplos. Fotos do Instagram só no servidor local (img-ig/, fora do git).
 (() => {
-  const { S, ic, amt, brl, toast, render, SCREENS, ACTS, SHEETS, INFO, SIMS, RESETS } = window.F3;
-  const { dayLbl, wdOf, wkOf, acts, Picker } = F3.cal;
+  const { S, ic, av, first, amt, brl, toast, render, SCREENS, ACTS, SHEETS, INFO, SIMS, RESETS } = window.F3;
+  const { dayLbl, wdOf, wkOf, acts, Picker, slotsOf, freeOf } = F3.cal;
   const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-  const SALON = { name: "Espaço D'elas", initials: "ED", where: "Itoupava Central · Blumenau", ig: "4,6 mil seguidoras no Instagram" };
+  const SALON = { name: "Espaço D'elas", initials: "ED", where: "Itoupava Central · Blumenau", addr: "Rua das Palmeiras, 120 · Itoupava Central", ig: "4,6 mil seguidoras no Instagram" };
   const PROS = { debora: ["Débora", "Unhas e podal"], luciana: ["Luciana", "Manicure"], grazi: ["Grazi", "Cabelo e cachos"], patricia: ["Patricia", "Cílios e sobrancelha"], bruna: ["Bruna", "Massoterapia"] };
   const CATS = [["todos", "Todos"], ["unhas", "Unhas"], ["cabelo", "Cabelo"], ["cilios", "Cílios"], ["sobrancelha", "Sobrancelha"], ["estetica", "Estética"]];
   const CICON = { unhas: "spark", cabelo: "scissors", cilios: "eye", sobrancelha: "eye", estetica: "hand" };
@@ -36,10 +36,17 @@
   const init = () => ({ step: 0, cat: "todos", svc: null, adds: [], pro: null, day: 1, slot: null, cv: "week", wk: -3, cm: 0, name: "", tel: "", origem: null, pf: { dia: "", mes: "", email: "", care: [], txt: "", ok: false, saved: false }, taken: false, busy: false, gone: [], sheet: "info", gi: 0, second: null });
   S.ck = init();
   acts("ck", () => S.ck);
-  RESETS.push(() => { S.ck = init(); });
+  // entradas da cliente no lab: reserva nova, link da reserva (remarcar/cancelar) e "Marcar de novo"
+  const applyMode = () => { const m = F3.getSim("cli:reserva"); S.ck.mode = m;
+    if (m === "link" || m === "link24") S.ck.mr = "view";
+    if (m === "denovo") Object.assign(S.ck, { svc: "corte", pro: "grazi", name: "Carla Mendes", tel: "(47) 99812-4410", step: 2, denovo: true }); };
+  RESETS.push(() => { S.ck = init(); applyMode(); });
   SIMS["cli:reserva"] = [
     ["ok", "Reserva normal", 620, "Cliente nova vinda do Instagram: vê o trabalho, o preço e o próximo horário antes de qualquer cadastro. Os adicionais só aparecem depois de escolher o serviço."],
-    ["taken", "Horário ocupado no caminho", 620, "Outra pessoa reservou o mesmo horário segundos antes. O app avisa, risca o horário e mantém tudo que ela já escolheu e preencheu."]
+    ["taken", "Horário ocupado no caminho", 620, "Outra pessoa reservou o mesmo horário segundos antes. O app avisa, risca o horário e mantém tudo que ela já escolheu e preencheu."],
+    ["link", "Abriu o link da reserva", 620, "Pelo link recebido ela vê a reserva, como chegar, e pode remarcar ou cancelar. Ao cancelar, primeiro recebe outros horários próximos."],
+    ["link24", "Link com menos de 24 h", 620, "Faltando menos de 24 horas, remarcar e cancelar pelo link ficam bloqueados; o botão leva à conversa com o salão (BR-AGE-014)."],
+    ["denovo", "Veio pelo “Marcar de novo”", 620, "A mensagem de agradecimento traz um link que já abre com o último serviço e a mesma profissional. O próprio link identifica a cliente: nada de digitar dados de novo."]
   ];
   INFO["cli:reserva"] = "Conversão: foto + preço + próximo horário no cartão; adicionais com foto só depois de escolher (mesma profissional, mesmo atendimento); barra fixa com o total; e, depois de confirmar, sugestão de outra categoria como segunda reserva. Quando: um calendário só (semana, expande para o mês), ponto de disponibilidade por dia e atalho para o próximo horário livre; agenda aberta por 60 dias.";
   const sv = () => SVC.find(s => s.id === S.ck.svc);
@@ -93,7 +100,50 @@
   };
   // "Aproveite a ida": segunda reserva com nome, WhatsApp e dia já preenchidos
   ACTS["ck-second"] = (t, { v }) => { const keep = { name: S.ck.name, tel: S.ck.tel, day: S.ck.day, wk: wkOf(S.ck.day) }; S.ck = { ...init(), ...keep, svc: v, second: true }; const s = sv(); S.ck.pro = s.pros[0]; go(2); };
-  ACTS["ck-again"] = () => { S.ck = init(); S.fresh = true; render(); };
+  ACTS["ck-again"] = () => { const keep = S.ck.denovo ? { name: S.ck.name, tel: S.ck.tel, denovo: true } : {}; S.ck = { ...init(), ...keep }; S.fresh = true; render(); };
+  // lista de espera: dia lotado (regra nova)
+  ACTS["ck-wait"] = () => { S.sheet = "ck-wait"; render(); };
+  ACTS["ck-wait-ok"] = () => { const c = S.ck; c.waits = [...(c.waits || []), c.day]; S.sheet = null; render(); toast(`Pronto: se abrir vaga em ${dayLbl(c.day).toLowerCase()}, você recebe um aviso no WhatsApp`); };
+  SHEETS["ck-wait"] = () => `<h3>Lista de espera</h3><p>${dayLbl(S.ck.day)} está lotado. Se alguém cancelar, a primeira da lista recebe o aviso no WhatsApp e tem 30 minutos para garantir o horário.</p>
+    <div class="t-l" style="margin:0 2px 8px">Qualquer horário serve?</div>
+    <div class="chips3">${["Qualquer horário", "Só de manhã", "Só à tarde"].map((x, i) => `<button class="tile" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
+    ${S.ck.name ? "" : `<label class="field3"><span>WhatsApp</span><input inputmode="tel" placeholder="(47) 90000-0000"></label>`}
+    <button class="pbtn purple" style="width:100%;margin-top:14px" data-act="ck-wait-ok">${ic("bell", 17, 2)}Entrar na lista</button>`;
+  // minha reserva pelo link: remarcar, cancelar (com oferta de outro horário) e limite de 24 h
+  const BK = () => S.ck.mode === "link24" ? { d: "Hoje, 28 out", h: "16:00", soon: true } : { d: "Sex, 30 out", h: "10:30" };
+  ACTS["ck-mr"] = (t, { v }) => { const c = S.ck; c.mr = v; c.slot = null; S.fresh = true; render(); };
+  ACTS["ck-mr-ok"] = () => { if (!S.ck.slot) return toast("Escolha o novo horário"); S.ck.mr = "moved"; S.fresh = true; render(); };
+  ACTS["ck-mr-pick"] = (t, { d, h }) => { Object.assign(S.ck, { day: +d, slot: h, mr: "moved" }); S.fresh = true; render(); };
+  const near = () => { const out = []; for (let o = 1; o < 20 && out.length < 3; o++) { const g = slotsOf(o); if (!g || !freeOf(o)) continue; const h = g.flatMap(([, l]) => l)[0]; if (h) out.push([o, h]); } return out; };
+  const Chegar = () => `<div class="tile chegar3"><div class="map3" aria-hidden="true"><i></i></div><div class="grow"><b>Como chegar</b><span class="s">${SALON.addr}</span><span class="s">${ic("check", 12, 2.2)} Estacionamento em frente · chegue 5 min antes</span>
+    <div class="gpills" style="margin-top:8px"><button class="gpill dark3" data-act="toast" data-msg="Abriria o Google Maps com o endereço">Abrir no Maps</button><button class="gpill dark3" data-act="toast" data-msg="Abriria o Waze com o endereço">Waze</button></div></div></div>`;
+  function Minha() {
+    const c = S.ck, b = BK(), s = SVC.find(x => x.id === "corte"), bar = (act, t) => `<div class="bar3"><button class="cbtn" data-act="ck-mr" data-v="${act}" aria-label="Voltar">${ic("chevR", 20, 2).replace("<svg", `<svg style="transform:rotate(180deg)"`)}</button><div class="grow"><b>${t}</b></div></div>`;
+    const card = `<div class="tile grp" style="margin-top:14px"><div class="gr">${photo(s.c, s.img[0], "thumb")}<div class="grow"><b>${s.n}</b><span class="s">com Grazi · ${dur(s.m)}</span></div><span class="val">${brl(s.p)}</span></div>
+      <div class="gr"><span class="bi" style="background:var(--fill);color:var(--ink-2)">${ic("cal", 17, 2)}</span><div class="grow"><b>${b.d} · ${b.h}</b><span class="s">horário de Brasília · pago no salão</span></div></div></div>`;
+    if (c.mr === "remarcar") return `${bar("view", "Remarcar")}<div class="psub">${s.n} com Grazi · ${dur(s.m)}</div>${Picker(c, "ck", [], { wait: true })}`;
+    if (c.mr === "cancel") return `${bar("view", "Cancelar reserva")}
+      <div class="ptitle" style="margin-top:6px;font-size:24px">Prefere outro horário?</div><div class="psub">Esses estão livres com a Grazi. Um toque e sua reserva muda.</div>
+      <div class="alts3">${near().map(([o, h]) => `<button class="tile" data-act="ck-mr-pick" data-d="${o}" data-h="${h}"><b>${dayLbl(o)}</b><span>${h}</span></button>`).join("")}</div>
+      <button class="linkbtn3" data-act="ck-mr" data-v="remarcar">Ver todos os horários</button>
+      <div class="t-l" style="margin:22px 2px 8px">Se for cancelar mesmo, conta pra gente o motivo (opcional)</div>
+      <div class="chips3">${["Imprevisto", "Vou remarcar depois", "Achei outro horário", "Outro"].map(x => `<button class="tile">${x}</button>`).join("")}</div>`;
+    if (c.mr === "canceled") return `<div class="done3"><div class="mark3" style="background:var(--ink-3)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div><h2>Reserva cancelada</h2><div class="psub">O horário de ${b.d.toLowerCase()} foi liberado. Esperamos você em outro dia!</div></div>`;
+    if (c.mr === "moved") return `<div class="done3"><div class="mark3"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>Reserva remarcada</h2><div class="psub">${dayLbl(c.day)} · ${c.slot} com a Grazi. A confirmação nova chegou no seu WhatsApp e e-mail.</div></div>${Chegar()}`;
+    return `<div class="brand3c">${SALON.initials}<div><b>${SALON.name}</b><span>${SALON.where}</span></div></div>
+      <div class="ptitle" style="margin-top:14px">Sua reserva</div><div class="psub">Carla Mendes · fechou.app/r/8F3K2</div>
+      ${card}
+      ${b.soon ? `<div class="ban" style="margin-top:12px"><span class="bi">${ic("clock", 18, 2)}</span><div class="grow"><b>Faltam menos de 24 horas</b><span class="s">Para remarcar ou cancelar agora, fale com o salão. Assim a Grazi consegue reorganizar o dia.</span></div></div>` : ""}
+      ${Chegar()}
+      <div class="tile" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span class="icirc">${ic("calplus", 18)}</span><div class="grow" style="flex:1"><b style="font-size:14px">Pôr na sua agenda</b><div class="t-s">Lembrete no celular 1 dia antes</div></div><button class="pbtn sm soft" data-act="toast" data-msg="Arquivo de calendário (.ics) baixado">Adicionar</button></div>`;
+  }
+  const MinhaFoot = () => { const c = S.ck, b = BK();
+    if (c.mr === "remarcar") return `<div class="foot3"><button class="pbtn coral" data-act="ck-mr-ok" ${c.slot ? "" : "disabled"}>${c.slot ? `Remarcar para ${dayLbl(c.day)} · ${c.slot}` : "Escolha o novo horário"}</button></div>`;
+    if (c.mr === "cancel") return `<div class="foot3"><button class="pbtn soft" data-act="ck-mr" data-v="canceled">Cancelar mesmo assim</button></div>`;
+    if (c.mr === "canceled") return `<div class="foot3"><button class="pbtn coral" data-act="ck-again">Marcar outro dia</button></div>`;
+    if (c.mr === "moved") return `<div class="foot3"><button class="pbtn soft" data-act="ck-mr" data-v="view">Ver minha reserva</button></div>`;
+    return b.soon ? `<div class="foot3"><button class="pbtn coral" data-act="toast" data-msg="Abriria o WhatsApp do salão">${ic("wa", 18, 2)}Falar com o salão</button></div>`
+      : `<div class="foot3 two3"><button class="pbtn soft" data-act="ck-mr" data-v="cancel">Cancelar</button><button class="pbtn coral" data-act="ck-mr" data-v="remarcar">Remarcar</button></div>`; };
   ACTS["ck-gal"] = (t, { v }) => { S.ck.gi = +v; const g = document.querySelector(".gal"); if (g) g.scrollTo({ left: g.clientWidth * +v, behavior: "smooth" }); document.querySelectorAll(".gdots i").forEach((d, k) => d.classList.toggle("on", k === +v)); };
 
   // folha do serviço: galeria → escolher → "Combina com"
@@ -121,6 +171,7 @@
 
   function Reserva() {
     const c = S.ck, s = sv();
+    if (c.mr) return Minha();
     if (c.step === 0) {
       const list = SVC.filter(x => c.cat === "todos" || x.c === c.cat);
       return `
@@ -139,13 +190,14 @@
     if (c.step === 2) {
       return `${Top(2, "Quando?")}<div class="psub">${s.n} com ${proName()} · ${dur(mins())}</div>
         ${c.second ? `<div class="ban"><span class="bi" style="background:var(--purple-50);color:var(--purple-d)">${ic("spark", 17, 2)}</span><div class="grow"><b>Segunda reserva no mesmo dia</b><span class="s">Seu nome e WhatsApp já estão preenchidos</span></div></div>` : ""}
+        ${c.denovo ? `<div class="ban"><span class="bi" style="background:var(--purple-50);color:var(--purple-d)">${F3.av(c.name, 36)}</span><div class="grow"><b>Oi, ${first(c.name)}! Marcando de novo</b><span class="s">${s.n} com ${proName()}, como da última vez.</span></div><button class="pbtn sm soft" data-act="ck-again">Trocar</button></div>` : ""}
         ${c.taken ? `<div class="ban"><span class="bi">${ic("alert", 18, 2)}</span><div class="grow"><b>Esse horário acabou de ser reservado</b><span class="s">Alguém confirmou segundos antes. O que você escolheu continua salvo.</span></div></div>` : ""}
-        ${Picker(c, "ck")}`;
+        ${Picker(c, "ck", [], { wait: true })}`;
     }
     if (c.step === 3) return `${Top(3, "Seus dados")}<div class="psub">Sem criar conta</div>
       <div style="margin-top:14px">${Summary()}</div>
-      <label class="field3"><span>Nome</span><input id="ckname" autocomplete="name" placeholder="Como podemos te chamar" value="${c.name}"></label>
-      <label class="field3"><span>WhatsApp</span><input id="cktel" inputmode="tel" autocomplete="tel" placeholder="(47) 90000-0000" value="${c.tel}"><small>Usado só para falar sobre esta reserva.</small></label>
+      ${c.denovo ? `<div class="tile grp" style="margin-top:14px"><div class="gr">${F3.av(c.name, 40)}<div class="grow"><b>${c.name}</b><span class="s">(47) 9••••-4410 · identificada pelo link que você recebeu</span></div></div></div>` : `<label class="field3"><span>Nome</span><input id="ckname" autocomplete="name" placeholder="Como podemos te chamar" value="${c.name}"></label>`}
+      ${c.denovo ? "" : `<label class="field3"><span>WhatsApp</span><input id="cktel" inputmode="tel" autocomplete="tel" placeholder="(47) 90000-0000" value="${c.tel}"><small>Usado só para falar sobre esta reserva.</small></label>`}
       <div class="field3"><span>Como conheceu o salão? <em style="font-style:normal;color:var(--ink-3);font-weight:400">opcional</em></span><div class="chips3">${ORIG.map(o => `<button class="tile" data-act="ck-orig" data-v="${o}" aria-pressed="${c.origem === o}">${o}</button>`).join("")}</div></div>`;
     // confirmada + "Aproveite a ida" (outra categoria, segunda reserva)
     const cross = SVC.filter(x => x.c !== s.c && x.pop).slice(0, 2);
@@ -154,12 +206,14 @@
       <div class="confetti">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${["#907AD6", "#F28482", "#F3C9A0", "#C9B8F2"][i % 4]};animation-delay:${(i % 7) * 60}ms"></i>`).join("")}</div>
       <div style="margin-top:20px">${Summary()}</div>
       <div class="tile gl" style="margin-top:12px;padding:16px"><div class="t-h"><span class="lbl" style="font-size:13px;font-weight:500">Guarde este link</span>${ic("link", 18, 2)}</div><div style="font-size:16px;font-weight:600;margin-top:10px">fechou.app/r/8F3K2</div><div class="t-s" style="margin-top:2px">Para remarcar ou cancelar sem precisar ligar</div><div class="gpills"><button class="gpill" data-act="toast" data-msg="Link copiado">${ic("link", 13, 2)}Copiar</button><button class="gpill" data-act="toast" data-msg="Arquivo de calendário (.ics) baixado">${ic("calplus", 13, 2)}Pôr na agenda</button></div></div>
+      ${Chegar()}
       ${c.pf.saved ? `<div class="ban ok"><span class="bi">${ic("check", 18, 2.2)}</span><div class="grow"><b>Perfil completo</b><span class="s">${[c.pf.dia && c.pf.mes ? `aniversário ${c.pf.dia}/${c.pf.mes}` : "", c.pf.email ? "e-mail" : "", c.pf.care.length ? `${c.pf.care.length} cuidado${c.pf.care.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ") || "salvo"}</span></div></div>`
         : `<div class="tile" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span class="icirc" style="color:var(--purple-d)">${ic("user", 18)}</span><div class="grow" style="flex:1"><b style="font-size:14px">Complete seu perfil</b><div class="t-s">Aniversário, e-mail e cuidados · 30 segundos</div></div><button class="pbtn sm purple" data-act="ck-pf">Completar</button></div>`}
       ${c.second ? "" : `<div class="sh"><h2>Aproveite a ida</h2><span style="font-size:12px;color:var(--ink-3)">no mesmo dia</span></div>
       <div class="vit">${cross.map(x => `<button class="vcard" data-act="ck-second" data-v="${x.id}">${photo(x.c, x.img[0])}<span class="avail">${wdOf(c.day)} depois do seu</span><span class="vinfo"><b>${x.n}</b><span>${brl(x.p).replace(",00", "")} · com ${PROS[x.pros[0]][0]}</span></span></button>`).join("")}</div>`}`;
   }
   Reserva.foot = () => {
+    if (S.ck.mr) return MinhaFoot();
     const c = S.ck, s = sv();
     if (c.step === 0) return s ? `<div class="foot3 cart3"><button class="cx" data-act="ck-clear" aria-label="Remover">${ic("x", 14, 2.4)}</button>${photo(s.c, s.img[0], "thumb")}<div class="tot" style="flex:1;min-width:0"><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.n}${addsOf().length ? ` + ${addsOf().length}` : ""} · ${dur(mins())}</small>${amt(total())}</div><button class="pbtn coral" style="flex:none;padding:0 18px" data-act="ck-start">Escolher horário</button></div>` : "";
     if (c.step === 2) return `<div class="foot3"><button class="pbtn coral" data-act="ck-next" ${c.slot ? "" : "disabled"}>${c.slot ? `Continuar · ${dayLbl(c.day)} · ${c.slot}` : "Escolha um horário"}</button></div>`;

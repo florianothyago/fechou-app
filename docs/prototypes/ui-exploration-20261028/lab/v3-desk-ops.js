@@ -11,12 +11,12 @@
   S.op = init();
   RESETS.push(() => { S.op = init(); D.appts.splice(0, D.appts.length, ...JSON.parse(SNAP)); });
   SIMS["desk:agenda"] = [
-    ["gestora", "Gestora", 620, "Agenda do salão no balcão: arraste um atendimento para remarcar, clique num espaço livre para encaixar, ou use <b>Chegou sem horário</b>."],
-    ["recep", "Recepcionista (proposta)", 620, "Mesma agenda, sem Financeiro, Configurações e sem a divisão do valor no fechamento. O papel de recepcionista ainda precisa de regra (hoje só existem gestora e profissional)."]
+    ["ok", "Dia normal", 620, "Agenda do salão no balcão: arraste um atendimento para remarcar, clique num espaço livre para encaixar, ou use <b>Chegou sem horário</b>. Troque para recepcionista pelo avatar da barra."],
+    ["loading", "Carregando", 620, "Enquanto carrega, a grade mostra o formato das colunas, nunca uma agenda vazia."],
+    ["error", "Não carregou", 620, "Sem conexão: a agenda avisa e oferece tentar de novo. Nada some e nenhum horário aparece como livre por engano."]
   ];
   INFO["desk:agenda"] = "Balcão: ver o salão inteiro, marcar quando a cliente liga ou chama no WhatsApp, encaixar quem chegou, remarcar arrastando e fechar a comanda na saída.";
-  const recep = () => F3.getSim("desk:agenda") === "recep";
-  F3.isRecep = recep;
+  const recep = () => F3.isRecep();
 
   const busy = a => !["cancelado", "falta"].includes(a.status);
   const listOf = p => D.appts.filter(a => a.pro === p && busy(a)).sort((a, b) => a.start - b.start);
@@ -139,6 +139,9 @@
         ${blocks.map(a => { const s = S.closedIds?.[a.id] ? "finalizado" : a.status, h = y(a.end) - y(a.start) - 4, short = h < 44, lock = a.status === "bloqueio", can = !lock && ["agendado", "confirmado"].includes(s);
           return `<div class="blk tile ${lock ? "lock" : ""} ${["cancelado", "falta"].includes(s) ? "dim" : ""} ${short ? "short" : ""} ${a.fresh ? "fresh3" : ""}" ${lock ? "" : `data-act="dk-open" data-id="${a.id}" role="button" tabindex="0"`} ${can ? `draggable="true" ondragstart="F3.opDrag(event,'${a.id}')" ondragend="this.classList.remove('dragging')" title="Arraste para remarcar"` : ""} style="top:${y(a.start) + 2}px;height:${h}px;--c:${COLOR[s]}"><b>${a.client}</b><span class="s">${hm(a.start)}–${hm(a.end)}${a.items.length ? " · " + a.items.map(i => i[0]).join(" + ") : ""}</span>${!short && !lock && h > 76 ? `<div style="margin-top:auto">${Tag(a.late && s !== "finalizado" ? "late" : s)}</div>` : ""}</div>`; }).join("")}
       </div>`; };
+    const st = F3.getSim("desk:agenda");
+    if (st === "loading") return `<div class="tile board3d agd3" style="padding:18px">${F3.St("loading", { n: 7 })}</div>`;
+    if (st === "error") return `<div class="tile board3d agd3" style="justify-content:center">${F3.St("error", { t: "A agenda não carregou", s: "Nenhum horário aparece como livre por engano. Confira a internet e tente de novo." })}</div>`;
     return `<div class="tile board3d agd3">
       <div class="cols"><span></span>${D.pros.map(p => { const k = F3.team().find(t => t.p.id === p.id), cnt = today ? D.appts.filter(a => a.pro === p.id && a.items.length && busy(a)).length : 0;
         return `<div>${av(p.name, 30)}<span>${p.name}<small>${p.role} · ${cnt} atend.${today ? ` · <i style="font-style:normal;color:${k.k === "livre" ? "var(--green)" : "var(--ink-3)"}">${k.k === "livre" ? "livre agora" : k.k === "atendimento" ? "atendendo" : "ocupada"}</i>` : ""}</small></span></div>`; }).join("")}</div>

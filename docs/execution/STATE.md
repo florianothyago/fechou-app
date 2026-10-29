@@ -16,7 +16,8 @@ Branch `codex/refactor-journey-inventory-20261028`. Entrega só de documentaçã
 
 - **Lab v3** em `docs/prototypes/ui-exploration-20261028/lab/v3.html`: profissional, gestora no celular, gestora no computador (blocos A comunicação/clientes, B balcão, C dinheiro, D cadastros/configurações, Início como rotina do dia) e cliente. Padrões em `PATTERNS.md` 2.1–2.14.
 - **Decisões de 2026-10-29** em Business-Rules 1.4/1.5; D-01, D-02 e D-04 encerradas. **Mudança de prioridade:** e-mail no MVP antecipa o Resend (antes no backlog); Supabase Auth continua adiado.
-- **Próxima ação:** fechar lacunas do lab que mudam a spec, congelar e escrever specs por bloco em `docs/modules/` + `WORK-PACKAGES.md`, ordem: fuso por salão → papéis/permissões (incl. recepcionista) → telas. Ver HANDOFF `#032`.
+- **Atualização 2026-10-29 (tarde):** lacunas do lab fechadas, refinamentos por usuário, Configurações e Visão geral do Financeiro (HANDOFF `#033`); regras BR 1.6.
+- **Próxima ação:** desenhar integrações (WhatsApp, e-mail, futuras) e chatbot; depois specs por bloco em `docs/modules/` + `WORK-PACKAGES.md`, ordem: fuso por salão → papéis/permissões (incl. recepcionista) → telas.
 
 ## 0. Cursor anterior — marco 8 publicado; levantamento de jornadas em revisão — 2026-10-28
 

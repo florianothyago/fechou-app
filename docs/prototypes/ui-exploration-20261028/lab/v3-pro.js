@@ -42,12 +42,12 @@
     S.over[S.view] = "fechar"; S.sheet = null; S.fresh = true; render();
   };
   ACTS["cl-back"] = () => { S.over[S.view] = null; S.fresh = true; render(); };
-  ACTS["cl-item"] = (t, { i }) => { S.cl.on[i] = !S.cl.on[i]; render(); };
-  ACTS["cl-tip"] = (t, { v }) => segMove(t, () => { S.cl.tip = +v; render(); });
-  ACTS["cl-method"] = (t, { v }) => { S.cl.method = v; render(); };
+  ACTS["cl-item"] = (t, { i }) => { S.cl.tech = document.getElementById("cltech")?.value || S.cl.tech; S.cl.on[i] = !S.cl.on[i]; render(); };
+  ACTS["cl-tip"] = (t, { v }) => segMove(t, () => { S.cl.tech = document.getElementById("cltech")?.value || S.cl.tech; S.cl.tip = +v; render(); });
+  ACTS["cl-method"] = (t, { v }) => { S.cl.tech = document.getElementById("cltech")?.value || S.cl.tech; S.cl.method = v; render(); };
   ACTS["cl-confirm"] = () => {
     const c = S.cl, sim = F3.getSim("pro:fechar".replace("pro", S.view));
-    c.phase = "busy"; render();
+    c.tech = document.getElementById("cltech")?.value || c.tech; c.phase = "busy"; render();
     setTimeout(() => {
       if (sim === "price" && !c.priced) { c.priced = true; c.items[1] = ["Hidratação", 35, 30]; c.phase = "edit"; render(); return; }
       if (sim === "fail" && !c.failed) { c.failed = true; c.phase = "fail"; render(); return; }
@@ -77,6 +77,9 @@
       ${Segc([[0, "Sem"], [10, "R$ 10"], [20, "R$ 20"], [30, "R$ 30"]], c.tip, "cl-tip")}
       <div class="sh" style="margin-top:14px"><h2>Pagamento</h2><span style="font-size:12px;color:var(--ink-3)">uma forma por comanda</span></div>
       <div class="picks">${[["Pix", "pix", "na hora"], ["Crédito", "card", "maquininha"], ["Débito", "card", "maquininha"], ["Dinheiro", "cash", "entra no caixa"]].map(([m, i, s]) => `<button class="tile pick" data-act="cl-method" data-v="${m}" aria-pressed="${c.method === m}"><span class="icirc">${ic(i, 18)}</span><div><b>${m}</b><div class="s">${s}</div></div>${c.method === m ? `<span class="chk">${ic("check", 13, 3)}</span>` : ""}</button>`).join("")}</div>
+      <div class="sh"><h2>Para a próxima vez</h2><span style="font-size:12px;color:var(--ink-3)">opcional · só a equipe vê</span></div>
+      <textarea id="cltech" class="ta3" rows="2" placeholder="Ex.: fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta">${c.tech || ""}</textarea>
+      <div class="t-s" style="margin:6px 2px 0">Aparece no cartão da próxima visita de ${first(a.client)}, para quem for atender.</div>
       <div class="sh"><h2>${gm ? "Divisão" : "Você recebe"}</h2><span style="font-size:12px;color:var(--ink-3)">prévia do servidor</span></div>
       ${gm ? `<div class="tile"><div class="split3">${sp.map((s, i) => `<i style="flex:${s.v};background:${s.color};animation-delay:${i * 60}ms"></i>`).join("")}</div><div class="leg3">${sp.map(s => `<div class="${s.me ? "me" : ""}"><i style="background:${s.color}"></i><span>${s.k} <small style="color:var(--ink-3);font-weight:400">· ${s.who}</small></span><b>${brl(s.v)}</b></div>`).join("")}</div></div>`
         : `<div class="tile" style="display:flex;align-items:center;gap:14px"><span class="icirc" style="color:var(--purple-d)">${ic("wallet", 18)}</span><div class="grow"><div style="font-size:28px">${amt(me.v)}</div><div class="t-s">inclui a gorjeta de ${brl(c.tip)} · repasse hoje às 17:00</div></div></div>`}`;
