@@ -68,8 +68,8 @@ const mockCreate = vi.fn()
 const mockCreateMany = vi.fn()
 const mockUpsert = vi.fn()
 const mockUsuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => where.id === 'user-prof-1'
-  ? { id: where.id, salonId: where.salonId, profissionalId: PROF_EXEC_ID, profissional: { salonId: where.salonId, ativo: true } }
-  : { id: where.id, salonId: where.salonId, profissionalId: null, profissional: null })
+  ? { id: where.id, salonId: where.salonId, papel: 'profissional', profissionalId: PROF_EXEC_ID, profissional: { salonId: where.salonId, ativo: true } }
+  : { id: where.id, salonId: where.salonId, papel: 'gestor', profissionalId: null, profissional: null })
 
 vi.mock('@/lib/db', () => ({
   db: {

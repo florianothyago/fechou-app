@@ -10,7 +10,7 @@ const mockSaldoFindFirst = vi.fn()
 const mockSaldoUpdate = vi.fn()
 const mockSaldoUpdateMany = vi.fn()
 const mockLedgerCreate = vi.fn()
-const mockUsuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => ({ id: where.id, salonId: where.salonId, profissionalId: null, profissional: null }))
+const mockUsuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => ({ id: where.id, salonId: where.salonId, papel: 'gestor', profissionalId: null, profissional: null }))
 
 vi.mock('@/lib/db', () => ({
   db: {

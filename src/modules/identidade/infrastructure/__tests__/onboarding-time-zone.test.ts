@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PrismaIdentidadeRepository } from '../PrismaIdentidadeRepository'
 
-const mocks = vi.hoisted(() => ({ salon: vi.fn(), professional: vi.fn(), service: vi.fn(), rule: vi.fn() }))
+const mocks = vi.hoisted(() => ({ salon: vi.fn(), professional: vi.fn(), service: vi.fn(), rule: vi.fn(), hours: vi.fn() }))
 vi.mock('@/lib/db', () => ({ db: {
   salon: { findUnique: mocks.salon }, profissional: { count: mocks.professional },
-  servico: { count: mocks.service }, reguaComissao: { count: mocks.rule },
+  servico: { count: mocks.service }, reguaComissao: { count: mocks.rule }, horarioFuncionamento: { count: mocks.hours },
 } }))
 const ctx = { salonId: 's1', userId: 'u1', role: 'gestor' as const, profissionalId: null }
 
@@ -14,6 +14,7 @@ describe('prontidão de fuso do salão', () => {
     mocks.professional.mockResolvedValue(1)
     mocks.service.mockResolvedValue(1)
     mocks.rule.mockResolvedValue(1)
+    mocks.hours.mockResolvedValue(1)
   })
   it.each([null, 'fuso-invalido'])('mantém pendência para fuso %s', async (timeZone) => {
     mocks.salon.mockResolvedValue({ timeZone })
@@ -24,6 +25,11 @@ describe('prontidão de fuso do salão', () => {
   it('aceita fuso confirmado e preserva as demais contagens', async () => {
     mocks.salon.mockResolvedValue({ timeZone: 'America/Manaus' })
     expect(await new PrismaIdentidadeRepository().onboarding(ctx)).toEqual({ completo: true, profissionais: 1, servicos: 1, reguas: 1, pendencias: [] })
+  })
+  it('aponta SCHEDULE quando não há horários explícitos', async () => {
+    mocks.salon.mockResolvedValue({ timeZone: 'America/Manaus' })
+    mocks.hours.mockResolvedValue(0)
+    expect(await new PrismaIdentidadeRepository().onboarding(ctx)).toMatchObject({ completo: false, pendencias: [{code:'SCHEDULE',action:'configuration'}] })
   })
   it('não marca completo quando falta requisito anterior', async () => {
     mocks.salon.mockResolvedValue({ timeZone: 'America/Manaus' })

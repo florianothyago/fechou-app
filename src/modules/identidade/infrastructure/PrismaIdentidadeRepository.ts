@@ -66,7 +66,11 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
       slugTakenByOtherSalon: async (slug) =>
        Boolean(await tx.salon.findFirst({ where: { slug, id: { not: ctx.salonId } } })),
       updateSalon: async (value) => {
+       const current = await tx.salon.findUnique({ where: { id: ctx.salonId } })
+       if (!current) throw new NotFoundError('Salão não encontrado')
        const updated = await tx.salon.update({ where: { id: ctx.salonId }, data: value })
+       const safe = (s: typeof current) => ({nome:s.nome,slug:s.slug,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret})
+       await tx.configuracaoHistorico.create({data:{salonId:ctx.salonId,usuarioId:ctx.userId,secao:'salao',antes:safe(current),depois:safe(updated)}})
        return {
         id: updated.id,
         nome: updated.nome,
@@ -150,11 +154,12 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   })
  }
  async onboarding(ctx:TenantRequestContext){const salonId=ctx.salonId
-  const [profissionais,servicos,reguas,salon]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaComissao.count({where:{servico:{salonId}}}),db.salon.findUnique({where:{id:salonId},select:{timeZone:true}})])
+  const [profissionais,servicos,reguas,salon,horarios]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaComissao.count({where:{servico:{salonId}}}),db.salon.findUnique({where:{id:salonId},select:{timeZone:true}}),db.horarioFuncionamento.count({where:{salonId}})])
   if(!salon)throw new NotFoundError('Salao nao encontrado')
   let fusoValido=false
   try { if(salon.timeZone) { toIanaTimeZone(salon.timeZone); fusoValido=true } } catch { /* Fuso desconhecido ou inválido permanece pendente. */ }
   const pendencias: OnboardingResult['pendencias'] = fusoValido ? [] : [{code:'TIME_ZONE',action:'configuration'}]
-  return {completo:profissionais>0&&servicos>0&&reguas>0&&fusoValido,profissionais,servicos,reguas,pendencias}
+  if(!horarios)pendencias.push({code:'SCHEDULE',action:'configuration'})
+  return {completo:profissionais>0&&servicos>0&&reguas>0&&fusoValido&&horarios>0,profissionais,servicos,reguas,pendencias}
  }
 }

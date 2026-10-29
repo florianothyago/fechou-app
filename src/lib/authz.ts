@@ -29,8 +29,8 @@ const RULES: readonly Rule[] = [
   { methods: ['GET'], path: /^\/api\/agenda\/disponibilidade$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/health$/, access: 'public' },
 
-  { methods: ['GET'], path: /^\/api\/eventos$/, access: 'authenticated' },
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
+  { methods: ['GET'], path: /^\/api\/eventos$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/recepcionistas\/convite$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/configuracoes\/historico$/, access: 'gestor' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
@@ -73,8 +73,8 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
   if (role === 'recepcionista') {
     // M1: fechamento, clientes e CRM aguardam projeção nos marcos M4 e M6.
     const rules: Array<[RegExp, string[]]> = [
-      [/^\/api\/eventos$/, ['GET']],
       [/^\/api\/auth\/me$/, ['GET']],
+      [/^\/api\/eventos$/, ['GET']],
       [/^\/api\/agenda-grid$/, ['GET']],
       [/^\/api\/agenda$/, ['GET', 'POST']],
       [/^\/api\/agenda\/(?:dia|mes)$/, ['GET']],

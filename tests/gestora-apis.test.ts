@@ -33,6 +33,8 @@ vi.mock('@/shared/serializable-retry/with-serializable-tx', () => ({withSerializ
 
 vi.mock('@/lib/db', () => ({
   db: {
+    usuario: { findUnique: async (args: {where:{id:string;salonId:string}}) => ({id:args.where.id,salonId:args.where.salonId,papel:'gestor',profissionalId:null,profissional:null}) },
+    configuracaoHistorico: { create: async () => ({}) },
     cliente: {
       findMany: (...a: unknown[]) => mockClienteFindMany(...a),
       create: (...a: unknown[]) => mockClienteCreate(...a),
@@ -335,11 +337,22 @@ describe('PUT /api/configuracoes', () => {
 
   it('200 — atualiza nome com sucesso', async () => {
     mockSalonFindUnique.mockResolvedValue({ id: 's1', nome: 'Antigo', slug: 's', horaAbertura: 480, horaFechamento: 1200 })
-    mockSalonUpdate.mockResolvedValue({
-      id: 's1', nome: 'Novo Nome', slug: 's', tema: null, horaAbertura: 480, horaFechamento: 1200,
+    mockSalonUpdate.mockImplementation(async () => {
+      const updated = { id: 's1', nome: 'Novo Nome', slug: 's', tema: null, horaAbertura: 480, horaFechamento: 1200 }
+      mockSalonFindUnique.mockResolvedValue(updated)
+      return updated
     })
     const res = await ConfigPut(makeReq('/api/configuracoes', { 'x-salon-id': 's1' }, { nome: 'Novo Nome' }, 'PUT'))
     expect(res.status).toBe(200)
     expect((await res.json()).nome).toBe('Novo Nome')
   })
+})
+
+describe('configurações v3', () => {
+ it('rejeita faixa inválida e papel profissional', async () => {
+  const invalid = await ConfigPut(makeReq('/api/configuracoes', {'x-salon-id':'s1'}, {secao:'agenda-online',dados:{janelaReservaDias:0}}, 'PUT'))
+  expect(invalid.status).toBe(400)
+  const forbidden = await ConfigGet(makeReq('/api/configuracoes?secao=dinheiro', {'x-salon-id':'s1','x-user-role':'profissional','x-profissional-id':'p'}))
+  expect(forbidden.status).toBe(403)
+ })
 })

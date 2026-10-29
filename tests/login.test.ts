@@ -42,6 +42,7 @@ const GESTOR_USER = {
   nome: 'Maria Gestora',
   senha: 'hash-qualquer',
   salonId: 'salon-1',
+  papel: 'gestor',
   profissionalId: null,
 }
 
@@ -51,6 +52,7 @@ const PROF_USER = {
   nome: 'Joana Profissional',
   senha: 'hash-qualquer',
   salonId: 'salon-1',
+  papel: 'profissional',
   profissionalId: 'prof-1',
   profissional:{id:'prof-1',salonId:'salon-1',ativo:true},
 }

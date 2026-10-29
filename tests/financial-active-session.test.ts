@@ -26,13 +26,13 @@ describe('financial active session guard', () => {
   beforeEach(() => { vi.clearAllMocks() })
 
   it('scopes the actor snapshot by tenant and user before exposing balances', async () => {
-    currentUser.mockResolvedValue({ id: 'user-a', salonId: 'salon-a', profissionalId: null, profissional: null })
+    currentUser.mockResolvedValue({ id: 'user-a', salonId: 'salon-a', papel: 'gestor', profissionalId: null, profissional: null })
     balanceLookup.mockResolvedValue([])
 
     await expect(repository.saldos(manager)).resolves.toEqual({ profissionais: [], totalGeral: 0 })
     expect(currentUser).toHaveBeenCalledWith({
       where: { id: 'user-a', salonId: 'salon-a' },
-      select: { id: true, salonId: true, profissionalId: true, profissional: { select: { salonId: true, ativo: true } } },
+      select: { id: true, salonId: true, profissionalId: true, papel: true, profissional: { select: { salonId: true, ativo: true } } },
     })
   })
 
@@ -55,7 +55,7 @@ describe('financial active session guard', () => {
   })
 
   it('returns historical appointment context and an estimate including additions', async () => {
-    currentUser.mockResolvedValue({ id: 'user-a', salonId: 'salon-a', profissionalId: null, profissional: null })
+    currentUser.mockResolvedValue({ id: 'user-a', salonId: 'salon-a', papel: 'gestor', profissionalId: null, profissional: null })
     appointmentLookup.mockResolvedValue({
       id: 'appointment-a', status: 'finalizado', cliente: { nome: 'Ana' },
       servico: { id: 'service-a', nome: 'Corte', precoBase: 80 },
@@ -77,7 +77,7 @@ describe('financial active session guard', () => {
 
   it('restricts professional context reads to that professional and denies other appointments', async () => {
     const context: FinancialContext = { salonId: 'salon-a', userId: 'user-p', role: 'profissional', profissionalId: 'pro-a' }
-    currentUser.mockResolvedValue({ id: 'user-p', salonId: 'salon-a', profissionalId: 'pro-a', profissional: { salonId: 'salon-a', ativo: true } })
+    currentUser.mockResolvedValue({ id: 'user-p', salonId: 'salon-a', papel: 'profissional', profissionalId: 'pro-a', profissional: { salonId: 'salon-a', ativo: true } })
     appointmentLookup.mockResolvedValue(null)
 
     await expect(repository.closingContext(context, 'appointment-b')).rejects.toThrow('Agendamento nao encontrado')
@@ -91,7 +91,7 @@ describe('financial active session guard', () => {
   })
 
   it('returns not found when an appointment or joined entity is outside the tenant context', async () => {
-    currentUser.mockResolvedValue({ id: 'user-a', salonId: 'salon-a', profissionalId: null, profissional: null })
+    currentUser.mockResolvedValue({ id: 'user-a', salonId: 'salon-a', papel: 'gestor', profissionalId: null, profissional: null })
     appointmentLookup.mockResolvedValue(null)
 
     await expect(repository.closingContext(manager, 'foreign-appointment')).rejects.toThrow('Agendamento nao encontrado')
