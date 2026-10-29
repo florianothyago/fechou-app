@@ -20,6 +20,8 @@ const managerCtx: FinancialContext = {
   profissionalId: null,
 }
 
+const receptionCtx: FinancialContext = { salonId: SALON_ID, userId: 'user-reception-1', role: 'recepcionista', profissionalId: null }
+
 const professionalCtx: FinancialContext = {
   salonId: SALON_ID,
   userId: 'user-prof-1',
@@ -38,6 +40,7 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
     if (where.id === 'user-manager-1') {
       return { id: where.id, salonId: SALON_ID, papel: 'gestor', profissionalId: null, profissional: null }
     }
+    if (where.id === 'user-reception-1') return { id: where.id, salonId: SALON_ID, papel: 'recepcionista', profissionalId: null, profissional: null }
     if (where.id === 'user-prof-1') {
       return {
         id: where.id,
@@ -124,6 +127,8 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
   const saldoUpdate = vi.fn(async () => ({ id: 'saldo-1' }))
   const ledgerCreate = vi.fn(async () => ({ id: 'ledger-1' }))
   const outboxCreate = vi.fn(async () => ({}))
+  const annotationCreate = vi.fn(async () => ({}))
+  const ledgerFindMany = vi.fn(async () => [{ valor: -140 }])
 
   const tx = {
     usuario: { findUnique: usuarioFindUnique },
@@ -135,7 +140,8 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
     comissao: { create: comissaoCreate },
     comissaoBeneficiario: { createMany: comissaoBeneficiarioCreateMany },
     saldoProfissional: { findFirst: saldoFindFirst, create: saldoCreate, update: saldoUpdate },
-    ledger: { create: ledgerCreate },
+    ledger: { create: ledgerCreate, findMany: ledgerFindMany },
+    clienteAnotacaoTecnica: { create: annotationCreate },
     domainEventOutbox: { create: outboxCreate },
     idempotentOperation: {
       findUnique: vi.fn(async () => storedReceipt),
@@ -163,6 +169,39 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
     activeProfessionals.add(EXEC_PROF_ID)
     activeProfessionals.add(ASSIST_PROF_ID)
     activeProfessionals.add(FORNECEDOR_PROF_ID)
+  })
+
+  it('M4 fecha para recepcionista, grava anotação para a profissional e projeta o replay', async () => {
+    const input = { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix', anotacaoTecnica: 'fórmula da cor' }
+    const preview = await useCases.previaProjetada(receptionCtx, input)
+    expect(preview).not.toHaveProperty('distribuicao')
+    const first = await useCases.fecharProjetado(receptionCtx, input, 'operation-reception')
+    expect(first).not.toHaveProperty('comissao')
+    expect(first).toHaveProperty('previewVersion', preview.previewVersion)
+    expect(annotationCreate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ salonId: SALON_ID, clienteId: CLIENT_ID, agendamentoId: APPOINTMENT_ID, autorProfissionalId: EXEC_PROF_ID, texto: 'fórmula da cor' }) }))
+    expect(await useCases.fecharProjetado(receptionCtx, input, 'operation-reception')).toEqual(first)
+    expect(annotationCreate).toHaveBeenCalledTimes(1)
+  })
+
+  it('M4 limita o recibo da profissional à sua parcela e impede replay por outra pessoa', async () => {
+    const input = { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix' }
+    const first = await useCases.fecharProjetado(professionalCtx, input, 'operation-professional')
+    expect(first).toMatchObject({ minhaParte: 135, valorTotal: 280 })
+    expect(first).not.toHaveProperty('comissao')
+    expect(await useCases.fecharProjetado(professionalCtx, input, 'operation-professional')).toEqual(first)
+    await expect(useCases.fecharProjetado(receptionCtx, input, 'operation-professional')).rejects.toThrow(ForbiddenError)
+  })
+
+  it('M4 recupera parcela legada do ledger e omite versão não armazenada', async () => {
+    const input = { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix' }
+    await useCases.fecharProjetado(professionalCtx, input, 'operation-legacy')
+    const stored = storedReceipt as unknown as { result: Record<string, unknown> }
+    delete stored.result.creditosProfissionais
+    delete stored.result.previewVersion
+    const replay = await useCases.fecharProjetado(professionalCtx, input, 'operation-legacy')
+    expect(replay).toHaveProperty('minhaParte', 140)
+    expect(replay).not.toHaveProperty('previewVersion')
+    expect(ledgerFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ salonId: SALON_ID, agendamentoId: APPOINTMENT_ID, profissionalId: EXEC_PROF_ID }) }))
   })
 
   it('AC-FIN-B1: calcula prévia server-authoritative com desconto, adicionais, fornecedor, assistente e gorjeta sem gravar no banco', async () => {

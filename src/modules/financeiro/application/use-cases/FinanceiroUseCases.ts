@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { projectClosingPreview, projectClosingReceipt } from './ClosingProjection'
 import { assertActiveIdentity } from '@/modules/identidade'
 import type { Clock, DomainEventDraft, DurableCommand } from '@/shared/application/ports/IDurableOperation'
 import { getDayBoundsUTC } from '@/shared/civil-time/agenda-time'
@@ -260,6 +261,9 @@ export class FecharAtendimentoUseCase {
         if (!marked) throw new ConflictError('Agendamento ja esta finalizado')
 
         const now = this.clock.now()
+        if (input.anotacaoTecnica?.trim()) {
+          await tx.writeTechnicalNote({ clienteId: a.cliente.id, agendamentoId, profissionalId: a.profissional.id, texto: input.anotacaoTecnica.trim() })
+        }
         await tx.writePayment({
           agendamentoId,
           formaPagamento,
@@ -299,6 +303,8 @@ export class FecharAtendimentoUseCase {
 
         const result: CloseResult = {
           agendamentoId,
+          previewVersion,
+          creditosProfissionais: Object.entries(credits).map(([profissionalId, valor]) => ({ profissionalId, valor: roundMoney(valor) })),
           status: 'finalizado',
           valorTotal: roundMoney(calculated.totalFaturamento + gorjeta),
           valorCheio:
@@ -367,7 +373,25 @@ export class FinanceiroUseCases {
     return undefined
   }
 
+  async fecharProjetado(ctx: FinancialContext, input: CloseInput, operationId: string) {
+    const receipt = await this.fechar(ctx, input, operationId)
+    const factory = this.getFactory()
+    const recordedCredit = receipt.creditosProfissionais?.find(item => item.profissionalId === ctx.profissionalId)?.valor
+    const minhaParte = recordedCredit !== undefined ? recordedCredit : ctx.role === 'profissional' && ctx.profissionalId && factory
+      ? await factory.forActor(ctx).run(async tx => {
+          await assertCurrentActor(tx, ctx)
+          assertOwnedClosing(ctx, await tx.loadClosing(input.agendamentoId))
+          return tx.closingProfessionalAmount(input.agendamentoId, ctx.profissionalId!)
+        }) : undefined
+    return projectClosingReceipt(receipt, ctx.role, minhaParte || minhaParte === 0 ? minhaParte : undefined)
+  }
+
+  async previaProjetada(ctx: FinancialContext, input: ClosePreviewInput) {
+    return projectClosingPreview(await this.previaFechamento(ctx, input), ctx.role, ctx.profissionalId ?? null)
+  }
+
   private validateCloseBase(input: ClosePreviewInput) {
+    if (input.anotacaoTecnica !== undefined && (typeof input.anotacaoTecnica !== 'string' || input.anotacaoTecnica.length > 4000)) throw new ValidationError('Anotação técnica inválida')
     if (
       !input.agendamentoId ||
       !['dinheiro', 'pix', 'debito', 'credito_vista', 'credito_parcelado'].includes(

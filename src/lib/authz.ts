@@ -86,6 +86,8 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
   if (role === 'recepcionista') {
     // M1: fechamento, clientes e CRM aguardam projeção nos marcos M4 e M6.
     const rules: Array<[RegExp, string[]]> = [
+      [/^\/api\/atendimentos\/(?:fechar|previa)$/, ['POST']],
+      [/^\/api\/atendimentos\/[^/]+\/fechamento$/, ['GET']],
       [/^\/api\/auth\/me$/, ['GET']],
       [/^\/api\/eventos$/, ['GET']],
       [/^\/api\/agenda\/(?:hoje|semana)$/, ['GET']],

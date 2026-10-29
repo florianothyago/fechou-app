@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   try {
     const ctx = extractTenantContext(request)
     const body = await request.json()
-    const result = await financeiro.previaFechamento(ctx, body)
+    const result = await financeiro.previaProjetada(ctx, body)
     return NextResponse.json(result, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
     return errorToHttpResponse(error)
