@@ -1,3 +1,4 @@
+import { identidade } from '@/modules/identidade'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import type { AgendaQuery, PublicBookingSummary } from './application/ports/IAgendaReadRepository'
@@ -43,10 +44,10 @@ const agendaQuery = (query: URLSearchParams): AgendaQuery => ({
  slug: query.get('slug') ?? undefined, profissional: query.get('profissional') ?? undefined,
  profissionalId: query.get('profissionalId') ?? undefined, duracaoServico: query.get('duracaoServico') ?? undefined,
 })
-export const list = (ctx: TenantRequestContext | null, query: URLSearchParams) => listQuery(ctx,agendaQuery(query),reads)
-export const grid = (ctx: TenantRequestContext | null, query: URLSearchParams) => gridQuery(ctx,agendaQuery(query),reads)
-export const day = (ctx: TenantRequestContext | null, query: URLSearchParams) => dayQuery(ctx,agendaQuery(query),reads)
-export const month = (ctx: TenantRequestContext | null, query: URLSearchParams) => monthQuery(ctx,agendaQuery(query),reads)
+export const list = async (ctx: TenantRequestContext | null, query: URLSearchParams) => { if (ctx) await identidade.authorizeActiveSession(ctx); return listQuery(ctx,agendaQuery(query),reads) }
+export const grid = async (ctx: TenantRequestContext | null, query: URLSearchParams) => { if (ctx) await identidade.authorizeActiveSession(ctx); return gridQuery(ctx,agendaQuery(query),reads) }
+export const day = async (ctx: TenantRequestContext | null, query: URLSearchParams) => { if (ctx) await identidade.authorizeActiveSession(ctx); return dayQuery(ctx,agendaQuery(query),reads) }
+export const month = async (ctx: TenantRequestContext | null, query: URLSearchParams) => { if (ctx) await identidade.authorizeActiveSession(ctx); return monthQuery(ctx,agendaQuery(query),reads) }
 export const availability = (ctx: TenantRequestContext | null, query: URLSearchParams) => availabilityQuery(ctx,agendaQuery(query),reads)
 export const publicCatalog = (ctx: TenantRequestContext | null, query: URLSearchParams) => publicCatalogQuery(ctx,agendaQuery(query),reads)
 export const professionalAgenda = (ctx: TenantRequestContext | null, query: URLSearchParams) => professionalAgendaQuery(ctx,agendaQuery(query),reads)

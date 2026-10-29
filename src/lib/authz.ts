@@ -1,4 +1,4 @@
-export type Role = 'gestor' | 'profissional'
+export type Role = 'gestor' | 'profissional' | 'recepcionista'
 
 export type Access = 'public' | 'authenticated' | Role | 'deny'
 
@@ -30,6 +30,8 @@ const RULES: readonly Rule[] = [
   { methods: ['GET'], path: /^\/api\/health$/, access: 'public' },
 
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
+  { methods: ['POST'], path: /^\/api\/recepcionistas\/convite$/, access: 'gestor' },
+  { methods: ['GET'], path: /^\/api\/configuracoes\/historico$/, access: 'gestor' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'authenticated' },
   { methods: ['POST'], path: /^\/api\/atendimentos\/(?:fechar|previa)$/, access: 'authenticated' },
   { methods: ['GET'], path: /^\/api\/atendimentos\/[^/]+\/fechamento$/, access: 'authenticated' },
@@ -67,5 +69,18 @@ export function requiredAccess(pathname: string, method: string): Access {
 
 export function isAllowed(pathname: string, method: string, role: Role): boolean {
   const access = requiredAccess(pathname, method)
+  if (role === 'recepcionista') {
+    // M1: fechamento, clientes e CRM aguardam projeção nos marcos M4 e M6.
+    const rules: Array<[RegExp, string[]]> = [
+      [/^\/api\/auth\/me$/, ['GET']],
+      [/^\/api\/agenda-grid$/, ['GET']],
+      [/^\/api\/agenda$/, ['GET', 'POST']],
+      [/^\/api\/agenda\/(?:dia|mes)$/, ['GET']],
+      [/^\/api\/agenda\/(?:no-show|reagendar|cancelar)$/, ['PUT']],
+      [/^\/api\/agenda\/[^/]+\/cancelar$/, ['POST']],
+      [/^\/api\/agenda\/bloqueio$/, ['POST', 'DELETE']],
+    ]
+    return rules.some(([path, methods]) => path.test(pathname) && methods.includes(method.toUpperCase()))
+  }
   return access === 'authenticated' || access === role
 }

@@ -1,7 +1,7 @@
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { AgendaTx } from './AgendaTx'
 
-export type AgendaActor = { salonId: string; actorId: string; role: 'gestor' | 'profissional' | 'public'; profissionalId?: string | null; bookingId?: string }
+export type AgendaActor = { salonId: string; actorId: string; role: 'gestor' | 'profissional' | 'recepcionista' | 'public'; profissionalId?: string | null; bookingId?: string }
 export interface AgendaCreateInput { profissionalId: string; servicoId: string; dataHora: string; clienteId?: string; clienteNome?: string; clienteTelefone?: string; upsellIds?: string[] }
 export interface AgendaChangeInput { agendamentoId: string; novaDataHora?: string; novaData?: string; novaHora?: string; observacoes?: string; adicionalId?: string }
 export interface AgendaBlockInput { profissionalId?: string; dataHora?: string; data?: string; horaInicio?: string; duracaoMinutos?: number; motivo?: string }

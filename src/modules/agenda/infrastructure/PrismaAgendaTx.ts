@@ -41,6 +41,7 @@ export class PrismaAgendaTx implements AgendaTx {
       return {
         userId,
         salonId: this.salonId,
+        papel: this.actor.role,
         profissionalId: this.actor.profissionalId ?? null,
         professionalSalonId: this.actor.profissionalId ? this.salonId : null,
         professionalActive: this.actor.profissionalId ? true : null,
@@ -52,6 +53,7 @@ export class PrismaAgendaTx implements AgendaTx {
         id: true,
         salonId: true,
         profissionalId: true,
+        papel: true,
         profissional: { select: { salonId: true, ativo: true } },
       },
     })
@@ -59,6 +61,7 @@ export class PrismaAgendaTx implements AgendaTx {
     return {
       userId: user.id,
       salonId: user.salonId,
+      papel: user.papel,
       profissionalId: user.profissionalId ?? null,
       professionalSalonId: user.profissional?.salonId ?? null,
       professionalActive: user.profissional?.ativo ?? null,

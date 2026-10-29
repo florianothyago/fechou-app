@@ -18,7 +18,8 @@ export interface SessionPayload {
 export interface InviteTokenPayload {
   salonId: string
   email: string
-  profissionalId: string
+  profissionalId?: string
+  role?: 'profissional' | 'recepcionista'
 }
 
 function jwtSecret(): Uint8Array {
@@ -72,7 +73,7 @@ export async function signToken(payload: SessionPayload): Promise<string> {
 }
 
 export async function signInviteToken(payload: InviteTokenPayload): Promise<string> {
-  if (!payload.salonId || !payload.email || !payload.profissionalId) {
+  if (!payload.salonId || !payload.email || (payload.role !== 'recepcionista' && !payload.profissionalId) || (payload.role === 'recepcionista' && payload.profissionalId)) {
     throw new Error('salonId, email e profissionalId sao obrigatorios para token de convite')
   }
   const normalizedEmail = normalizeAuthEmail(payload.email)
@@ -81,8 +82,8 @@ export async function signInviteToken(payload: InviteTokenPayload): Promise<stri
     userId: 'convite',
     salonId: payload.salonId,
     email: normalizedEmail,
-    role: 'profissional',
-    profissionalId: payload.profissionalId,
+    role: payload.role ?? 'profissional',
+    ...(payload.profissionalId ? { profissionalId: payload.profissionalId } : {}),
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -107,9 +108,10 @@ export async function verifyToken(
     const profissionalId = typeof payload.profissionalId === 'string' && payload.profissionalId
       ? payload.profissionalId
       : null
-    const explicitRole = payload.role === 'gestor' || payload.role === 'profissional' ? payload.role : null
-    // Tokens antigos nao tinham role. A inferencia e aceita apenas com claims estruturais validos.
-    const role: Role = explicitRole ?? (profissionalId ? 'profissional' : 'gestor')
+    const explicitRole = payload.role === 'gestor' || payload.role === 'profissional' || payload.role === 'recepcionista' ? payload.role : null
+    // Sessões sem papel explícito exigem novo login.
+    const role: Role | null = explicitRole
+    if (!role) return null
 
     if (!salonId || !email) return null
     if ((role === 'profissional') !== Boolean(profissionalId)) return null
@@ -135,19 +137,19 @@ export async function verifyInviteToken(
     if (!isExplicitInvite && !isLegacyInvite) {
       return null
     }
-    if (payload.userId !== 'convite' || payload.role !== 'profissional') {
+    if (payload.userId !== 'convite' || (payload.role !== 'profissional' && payload.role !== 'recepcionista')) {
       return null
     }
     const salonId = typeof payload.salonId === 'string' ? payload.salonId : ''
     const email = typeof payload.email === 'string' ? payload.email : ''
     const profissionalId = typeof payload.profissionalId === 'string' ? payload.profissionalId : ''
-    if (!salonId || !email || !profissionalId) {
+    if (!salonId || !email || (payload.role === 'profissional' && !profissionalId) || (payload.role === 'recepcionista' && profissionalId)) {
       return null
     }
     return {
       salonId,
       email,
-      profissionalId,
+      ...(payload.role === 'recepcionista' ? { role: 'recepcionista' as const } : { profissionalId }),
     }
   } catch {
     return null
@@ -170,5 +172,5 @@ export function getProfissionalId(request: Request): string {
 
 export function getUserRole(request: Request): Role | null {
   const role = request.headers.get('x-user-role')
-  return role === 'gestor' || role === 'profissional' ? role : null
+  return role === 'gestor' || role === 'profissional' || role === 'recepcionista' ? role : null
 }

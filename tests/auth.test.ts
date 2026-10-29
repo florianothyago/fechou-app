@@ -115,15 +115,13 @@ describe('signToken / verifyToken', () => {
     expect(decoded!.profissionalId).toBeFalsy()
   })
 
-  it('aceita token legado apenas quando o papel pode ser inferido com seguranca', async () => {
+  it('rejeita token legado sem papel explícito', async () => {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fechou-development-only-secret')
     const token = await new SignJWT({
       userId: 'legacy-user', salonId: 'salon-1', email: 'legacy@example.com', profissionalId: 'prof-1',
     }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(secret)
 
-    expect(await verifyToken(token)).toEqual(expect.objectContaining({
-      role: 'profissional', profissionalId: 'prof-1',
-    }))
+    expect(await verifyToken(token)).toBeNull()
   })
 
   it('rejeita role inconsistente e claims obrigatorios ausentes', async () => {

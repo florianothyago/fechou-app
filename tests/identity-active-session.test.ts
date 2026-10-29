@@ -12,10 +12,10 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 const manager: TenantRequestContext = { userId: 'user-a', salonId: 'salon-a', role: 'gestor', profissionalId: null }
 const professional: TenantRequestContext = { userId: 'user-p', salonId: 'salon-a', role: 'profissional', profissionalId: 'pro-a' }
 const managerSnapshot: ActiveIdentitySnapshot = {
- userId: 'user-a', salonId: 'salon-a', profissionalId: null, professionalSalonId: null, professionalActive: null,
+ userId: 'user-a', salonId: 'salon-a', papel: 'gestor', profissionalId: null, professionalSalonId: null, professionalActive: null,
 }
 const professionalSnapshot: ActiveIdentitySnapshot = {
- userId: 'user-p', salonId: 'salon-a', profissionalId: 'pro-a', professionalSalonId: 'salon-a', professionalActive: true,
+ userId: 'user-p', salonId: 'salon-a', papel: 'profissional', profissionalId: 'pro-a', professionalSalonId: 'salon-a', professionalActive: true,
 }
 
 describe('active identity policy and facade', () => {
@@ -41,13 +41,13 @@ describe('active identity policy and facade', () => {
 
  it('resolves the current identity with a user and tenant scoped query before authorizing', async () => {
   usuarioFindUnique.mockResolvedValue({
-   id: 'user-p', salonId: 'salon-a', profissionalId: 'pro-a', profissional: { salonId: 'salon-a', ativo: true },
+   id: 'user-p', salonId: 'salon-a', papel: 'profissional', profissionalId: 'pro-a', profissional: { salonId: 'salon-a', ativo: true },
   })
 
   await expect(identidade.authorizeActiveSession(professional)).resolves.toBeUndefined()
   expect(usuarioFindUnique).toHaveBeenCalledWith({
    where: { id: 'user-p', salonId: 'salon-a' },
-   select: { id: true, salonId: true, profissionalId: true, profissional: { select: { salonId: true, ativo: true } } },
+   select: { id: true, salonId: true, profissionalId: true, papel: true, profissional: { select: { salonId: true, ativo: true } } },
   })
  })
 
@@ -56,7 +56,7 @@ describe('active identity policy and facade', () => {
   await expect(identidade.authorizeActiveSession(manager)).rejects.toBeInstanceOf(ForbiddenError)
 
   usuarioFindUnique.mockResolvedValue({
-   id: 'user-p', salonId: 'salon-a', profissionalId: 'pro-a', profissional: { salonId: 'salon-a', ativo: false },
+   id: 'user-p', salonId: 'salon-a', papel: 'profissional', profissionalId: 'pro-a', profissional: { salonId: 'salon-a', ativo: false },
   })
   await expect(identidade.authorizeActiveSession(professional)).rejects.toBeInstanceOf(ForbiddenError)
  })

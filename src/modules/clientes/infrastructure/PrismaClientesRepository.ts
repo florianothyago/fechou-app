@@ -23,12 +23,13 @@ export class PrismaClientesRepository implements IClientesRepository {
   if (!userDelegate?.findUnique) return
   const user = await userDelegate.findUnique({
    where: { id: ctx.userId, salonId: ctx.salonId },
-   select: { id: true, salonId: true, profissionalId: true, profissional: { select: { salonId: true, ativo: true } } },
+   select: { id: true, salonId: true, profissionalId: true, papel: true, profissional: { select: { salonId: true, ativo: true } } },
   })
   const snapshot: ActiveIdentitySnapshot | null = user
    ? {
       userId: user.id,
       salonId: user.salonId,
+      papel: user.papel,
       profissionalId: user.profissionalId ?? null,
       professionalSalonId: user.profissional?.salonId ?? null,
       professionalActive: user.profissional?.ativo ?? null,
