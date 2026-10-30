@@ -22,6 +22,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [x] FID-01 fidelidade — `7f6fb70` (desvios no HANDOFF `#038`, aguardando OK). Cores do lab mantidas por decisão de Thyago (2026-10-30): cinza `#8A8D96`, botões `#907AD6`/`#F28482`, degradê `#8C73D6 → #A68BE0 → #EC9097`, mesmo abaixo de AA. regra de repasse espera M5.BE-REPASSE.
 - [x] FID-02 — `0c5bc97` (Início, Salão `desk-40` e Escala `desk-42` iguais ao lab; 4 desvios no HANDOFF `#043`, aguardando OK; 2 perguntas em `PERGUNTAS.md`)
 - [x] M6.UI-ONBOARDING — `f588ba9` (onb-01 … onb-08; desvios no HANDOFF `#044`, aguardando OK; aviso de bug do status e 4 perguntas em `PERGUNTAS.md`)
+- [ ] M6.UI-CADASTROS-LAB (depois de M6.BE-CADASTROS-LAB) — "Vence todo dia N" no aluguel (editável), serviços e profissionais inativos esmaecidos com "Reativar" e Desfazer no Inativar, como no lab (`desk-33`, `desk-37/38`).
 - [ ] M6.UI-ONBOARDING-LAB (depois de M6.BE-ONBOARDING-LAB) — convite com "{nome} te convidou", tela de senha com WhatsApp da profissional, pronto com "Hoje você tem N atendimentos. O primeiro é às HH:MM", e Início volta a usar `completo` do servidor (tirar a marca local).
 - [x] M6.UI-CADASTROS — `2f92a4c` (ui/UI-01 § v3; telas `desk-33` … `desk-38`); 11 desvios no HANDOFF `#045`, aguardando OK; 4 perguntas em `PERGUNTAS.md`
 - [x] M4.UI-PRO-GANHOS — `3a69e61` (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`); 6 desvios no HANDOFF `#042`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
