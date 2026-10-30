@@ -128,6 +128,8 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
   const ledgerCreate = vi.fn(async () => ({ id: 'ledger-1' }))
   const outboxCreate = vi.fn(async () => ({}))
   const annotationCreate = vi.fn(async () => ({}))
+  const adicionaisDelete = vi.fn(async () => ({count: 2}))
+  const adicionaisCreate = vi.fn(async () => ({count: 1}))
   const ledgerFindMany = vi.fn(async () => [{ valor: -140 }])
 
   const tx = {
@@ -135,6 +137,10 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
     agendamento: { findFirst: agendamentoFindFirst, updateMany: agendamentoUpdateMany },
     reguaComissao: { findMany: reguaFindMany },
     reguaComissaoAdicional: { findMany: reguaAdicionalFindMany },
+    regraRepasse: { findFirst: vi.fn(async () => null) },
+    salon: { findFirst: vi.fn(async () => ({timeZone:'America/Sao_Paulo'})) },
+    adicional: { findMany: vi.fn(async () => [{id:'adic-3',salonId:SALON_ID,nome:'Novo',preco:20,duracaoMinutos:0,modoComissao:'herda',valorFixo:0,reguas:[]}]) },
+    agendamentoAdicional: { deleteMany: adicionaisDelete, createMany: adicionaisCreate },
     profissional: { findFirst: profissionalFindFirst },
     pagamento: { create: pagamentoCreate },
     comissao: { create: comissaoCreate },
@@ -169,6 +175,39 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
     activeProfessionals.add(EXEC_PROF_ID)
     activeProfessionals.add(ASSIST_PROF_ID)
     activeProfessionals.add(FORNECEDOR_PROF_ID)
+  })
+
+  it('rateia o valor total por item e limita comissão fixa ao valor rateado', async () => {
+    const preview = await useCases.previaFechamento(managerCtx, { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix', valorCobrado: 28 })
+    expect(preview.valorServicos).toBe(28)
+    expect(preview.descontoAplicado).toBe(252)
+    expect(preview.distribuicao).toEqual({ salao: 12.5, profissionais: [{ profissionalId: EXEC_PROF_ID, valor: 15.5 }] })
+  })
+
+  it('não altera silenciosamente valor cobrado maior que o catálogo', async () => {
+    await expect(useCases.previaFechamento(managerCtx, {agendamentoId:APPOINTMENT_ID,formaPagamento:'pix',valorCobrado:281})).rejects.toBeInstanceOf(ValidationError)
+  })
+
+  it('permite retirar adicionais da comanda na prévia', async () => {
+    const preview = await useCases.previaFechamento(managerCtx, { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix', adicionalIds: [] })
+    expect(preview.valorServicos).toBe(200)
+  })
+
+  it('fecha com adicional selecionado e mantém o registro consistente', async () => {
+    const result = await useCases.fechar(managerCtx, {agendamentoId: APPOINTMENT_ID, formaPagamento:'pix', adicionalIds:['adic-3']}, 'selection')
+    expect(result.valorTotal).toBe(220)
+    expect(adicionaisCreate).toHaveBeenCalledWith({data:[{agendamentoId:APPOINTMENT_ID,adicionalId:'adic-3',profissionalId:EXEC_PROF_ID,fornecedorId:null}]})
+  })
+
+  it('rejeita adicional que não pertence ao catálogo vinculado', async () => {
+    await expect(useCases.previaFechamento(managerCtx, {agendamentoId:APPOINTMENT_ID,formaPagamento:'pix',adicionalIds:['de-outro-servico']})).rejects.toBeInstanceOf(ValidationError)
+  })
+
+  it('inclui próximo repasse na prévia mesmo quando não há regra cadastrada', async () => {
+    const preview = await useCases.previaProjetada(professionalCtx, { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix' })
+    expect(preview).toHaveProperty('proximoRepasse', null)
+    const recepcao = await useCases.previaProjetada(receptionCtx, { agendamentoId: APPOINTMENT_ID, formaPagamento: 'pix' })
+    expect(recepcao).not.toHaveProperty('proximoRepasse')
   })
 
   it('M4 fecha para recepcionista, grava anotação para a profissional e projeta o replay', async () => {
@@ -215,25 +254,21 @@ describe('FIN-B — prévia autoritativa de fechamento e expectedPreviewVersion'
       taxaAssistente: 15,
     })
 
-    // Principal: cobrado 180 (desconto 20 sobre 200). 30% A (54), 20% B fornecedor (36), 50% C exec (90)
-    // Adicional 1 (herda 50, s/ fornecedor): A absorve B = 50% (25), C exec = 50% (25)
-    // Adicional 2 (fixo 30, fixo 10): salão 20, exec 10
-    // Salão total: 54 + 25 + 20 = 99
-    // Exec base: 90 + 25 + 10 = 125; menos assistente 15 + gorjeta 30 = 140
-    // Assistente: 15; Fornecedor: 36
+    // 180 é rateado sobre os preços de 200, 30 e 50; comissões usam essas bases.
     expect(preview).toEqual({
       agendamentoId: APPOINTMENT_ID,
       unit: 'BRL',
-      valorServicos: 260,
+      valorServicos: 180,
       valorGorjeta: 30,
-      valorTotal: 290,
-      descontoAplicado: 20,
+      valorTotal: 210,
+      descontoAplicado: 100,
+      proximoRepasse: null,
       distribuicao: {
-        salao: 99,
+        salao: 63.93,
         profissionais: [
           { profissionalId: ASSIST_PROF_ID, valor: 15 },
-          { profissionalId: EXEC_PROF_ID, valor: 140 },
-          { profissionalId: FORNECEDOR_PROF_ID, valor: 36 },
+          { profissionalId: EXEC_PROF_ID, valor: 105.36 },
+          { profissionalId: FORNECEDOR_PROF_ID, valor: 25.71 },
         ],
       },
       previewVersion: expect.stringMatching(/^pv1_[0-9a-f]{64}$/),

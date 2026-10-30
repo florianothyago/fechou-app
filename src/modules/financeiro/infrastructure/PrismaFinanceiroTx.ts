@@ -1,6 +1,7 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { db } from '@/lib/db'
 import { NotFoundError } from '@/shared/errors/domain-errors'
+import { proximoVencimentoRepasse } from '../application/queries/proximo-repasse'
 import { PrismaOperationRunner } from '@/shared/events/transactional-outbox'
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
@@ -32,6 +33,11 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
     if (!salon) throw new NotFoundError('Salão não encontrado')
     if (!salon.timeZone) throw new Error('Fuso do salão não configurado')
     return salon.timeZone
+  }
+
+  async nextPayout(profissionalId: string, now: Date) {
+    const [rule, salon] = await Promise.all([this.tx.regraRepasse.findFirst({where:{salonId:this.ctx.salonId,profissionalId}}), this.tx.salon.findFirst({where:{id:this.ctx.salonId},select:{timeZone:true}})])
+    return rule && salon ? proximoVencimentoRepasse(rule,salon.timeZone,now) : null
   }
 
   async activeIdentity(userId: string): Promise<ActiveIdentitySnapshot | null> {
@@ -145,6 +151,16 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
       if (found) active.push(profId)
     }
     return active
+  }
+
+  async loadAdditionalItems(servicoId: string, ids: string[], profissionalId: string): Promise<ClosingSnapshot['adicionais']> {
+    const rows = await this.tx.adicional.findMany({ where: { id: { in: ids }, salonId: this.ctx.salonId, ativo: true, servicosVinculados: { some: { servicoId, servico: { salonId: this.ctx.salonId } } } }, include: { reguas: { orderBy: { nome: 'asc' } } } })
+    return rows.map(row => ({ profissionalId, fornecedorId: null, adicional: { id: row.id, salonId: row.salonId, nome: row.nome, preco: row.preco, duracaoMinutos: row.duracaoMinutos, modoComissao: row.modoComissao as ModoComissaoAdicional, valorFixo: row.valorFixo, reguas: row.reguas } }))
+  }
+
+  async saveAdditionalItems(agendamentoId: string, items: ClosingSnapshot['adicionais']): Promise<void> {
+    await this.tx.agendamentoAdicional.deleteMany({ where: { agendamentoId, agendamento: { salonId: this.ctx.salonId } } })
+    if (items.length) await this.tx.agendamentoAdicional.createMany({ data: items.map(item => ({ agendamentoId, adicionalId: item.adicional.id, profissionalId: item.profissionalId, fornecedorId: item.fornecedorId })) })
   }
 
   async loadBalance(profissionalId: string): Promise<BalanceSnapshot | null> {

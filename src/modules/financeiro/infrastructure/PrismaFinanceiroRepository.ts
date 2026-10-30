@@ -208,7 +208,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
         status: true,
         cliente: { select: { nome: true } },
         servico: { select: { id: true, nome: true, precoBase: true } },
-        adicionais: { select: { adicional: { select: { nome: true, preco: true } } } },
+        adicionais: { select: { adicional: { select: { id: true, nome: true, preco: true } } } },
       },
     })
     if (!appointment) throw new NotFoundError('Agendamento nao encontrado')
@@ -221,6 +221,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
       serviceId: appointment.servico.id,
       price: Math.round(estimate * 100) / 100,
       additions,
+      itens: [{ id: appointment.servico.id, nome: appointment.servico.nome, tipo: 'servico' as const, valor: appointment.servico.precoBase }, ...appointment.adicionais.map(item => ({ id: item.adicional.id, nome: item.adicional.nome, tipo: 'adicional' as const, valor: item.adicional.preco }))],
       status: appointment.status,
     }
   }

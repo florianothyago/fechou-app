@@ -88,10 +88,19 @@ export async function computeClosingPlanOnTx(
   input: ClosePreviewInput,
 ) {
   const loaded = await tx.loadClosing(input.agendamentoId)
-  const a = assertOwnedClosing(ctx, loaded)
+  let a = assertOwnedClosing(ctx, loaded)
   if (a.status !== 'agendado' && a.status !== 'em_atendimento') {
     throw new ValidationError(`Agendamento ja esta ${a.status}`)
   }
+  if (input.adicionalIds !== undefined) {
+    if (!Array.isArray(input.adicionalIds) || input.adicionalIds.some(id => typeof id !== 'string' || !id) || new Set(input.adicionalIds).size !== input.adicionalIds.length) throw new ValidationError('Adicionais inválidos')
+    const missing = input.adicionalIds.filter(id => !a.adicionais.some(e => e.adicional.id === id))
+    const added = missing.length && tx.loadAdditionalItems ? await tx.loadAdditionalItems(a.servico.id, missing, a.profissional.id) : []
+    if (added.length !== missing.length || missing.some(id => !added.some(e => e.adicional.id === id))) throw new ValidationError('Adicional não está vinculado ao serviço')
+    const all = [...a.adicionais, ...added]
+    a = { ...a, adicionais: input.adicionalIds.map(id => all.find(e => e.adicional.id === id)!) }
+  }
+  a = { ...a, adicionais: [...a.adicionais].sort((x,y) => x.adicional.id.localeCompare(y.adicional.id)) }
 
   const sublet = a.profissional.tipoVinculo === 'sublocada'
   const rules = input.reguaNome
@@ -107,10 +116,17 @@ export async function computeClosingPlanOnTx(
     percentualB: 0,
     percentualC: 0,
   }
-  const principal =
-    input.valorCobrado === undefined
-      ? a.servico.precoBase
-      : Math.min(a.servico.precoBase, nonnegativeMoney(input.valorCobrado))
+  const precos = [a.servico.precoBase, ...a.adicionais.map(e => e.adicional.preco)]
+  const centavos = precos.map(p => Math.round(p * 100))
+  const cheio = centavos.reduce((sum, p) => sum + p, 0)
+  const cobrado = input.valorCobrado === undefined ? cheio : Math.round(nonnegativeMoney(input.valorCobrado) * 100)
+  if (cobrado > cheio) throw new ValidationError('Valor cobrado não pode superar o valor de tabela')
+  const rateados = centavos.map(p => cheio ? Number(BigInt(p) * BigInt(cobrado) / BigInt(cheio)) : 0)
+  let restantes = cobrado - rateados.reduce((sum, p) => sum + p, 0)
+  const ordem = centavos.map((p, i) => ({ i, resto: cheio ? BigInt(p) * BigInt(cobrado) % BigInt(cheio) : BigInt(0) }))
+    .sort((x, y) => x.resto === y.resto ? x.i - y.i : x.resto > y.resto ? -1 : 1)
+  for (const { i } of ordem) { if (restantes-- <= 0) break; rateados[i]++ }
+  const principal = rateados[0] / 100
 
   const items: ItemComanda[] = [
     {
@@ -125,7 +141,7 @@ export async function computeClosingPlanOnTx(
   ]
 
   const extraSnapshots: Array<PreviewDigestSnapshot['adicionais'][number]> = []
-  for (const extra of a.adicionais) {
+  for (const [index, extra] of a.adicionais.entries()) {
     if (extra.adicional.salonId !== ctx.salonId) {
       throw new ForbiddenError('Adicional fora do salão')
     }
@@ -138,6 +154,7 @@ export async function computeClosingPlanOnTx(
       tipo: 'adicional',
       adicional: {
         ...extra.adicional,
+        preco: rateados[index + 1] / 100,
         reguas,
       },
       reguaPrincipal: rule,
@@ -260,6 +277,10 @@ export class FecharAtendimentoUseCase {
         }
         const marked = await tx.markFinalized(agendamentoId, a.status)
         if (!marked) throw new ConflictError('Agendamento ja esta finalizado')
+        if (input.adicionalIds !== undefined) {
+          if (!tx.saveAdditionalItems) throw new Error('Persistência de adicionais indisponível')
+          await tx.saveAdditionalItems(agendamentoId, a.adicionais)
+        }
 
         const now = this.clock.now()
         if (input.anotacaoTecnica?.trim()) {
@@ -304,6 +325,7 @@ export class FecharAtendimentoUseCase {
 
         const result: CloseResult = {
           agendamentoId,
+          proximoRepasse: tx.nextPayout ? await tx.nextPayout(a.profissional.id, now) : null,
           previewVersion,
           creditosProfissionais: Object.entries(credits).map(([profissionalId, valor]) => ({ profissionalId, valor: roundMoney(valor) })),
           status: 'finalizado',
@@ -311,7 +333,7 @@ export class FecharAtendimentoUseCase {
           valorCheio:
             a.servico.precoBase +
             a.adicionais.reduce((sum, e) => sum + e.adicional.preco, 0),
-          descontoAplicado: roundMoney(a.servico.precoBase - principal),
+          descontoAplicado: roundMoney(a.servico.precoBase + a.adicionais.reduce((sum, e) => sum + e.adicional.preco, 0) - calculated.totalFaturamento),
           gorjeta,
           formaPagamento,
           reguaUsada: rule.nome,
@@ -440,11 +462,12 @@ export class FinanceiroUseCases {
           .map(([profissionalId, valor]) => ({ profissionalId, valor: roundMoney(valor) }))
         return {
           agendamentoId: a.id,
+          proximoRepasse: tx.nextPayout ? await tx.nextPayout(a.profissional.id, this.clock.now()) : null,
           unit: 'BRL',
           valorServicos: roundMoney(calculated.totalFaturamento),
           valorGorjeta: roundMoney(gorjeta),
           valorTotal: roundMoney(calculated.totalFaturamento + gorjeta),
-          descontoAplicado: roundMoney(a.servico.precoBase - principal),
+          descontoAplicado: roundMoney(a.servico.precoBase + a.adicionais.reduce((sum, e) => sum + e.adicional.preco, 0) - calculated.totalFaturamento),
           distribuicao: {
             salao: sublet ? 0 : roundMoney(calculated.totalSalao),
             profissionais,
