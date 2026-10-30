@@ -68,6 +68,20 @@ export function useDiaDaProfissional(salaoId: string, data: string | null) {
   return { consulta, estado: toReadState(consulta) }
 }
 
+/** Atendimentos da profissional logada num intervalo de datas civis (`GET /api/profissional/agenda?inicio=&fim=`). */
+export function useIntervaloDaProfissional(salaoId: string, inicio: string, fim: string) {
+  const consulta = useLiveQuery({
+    queryKey: qk.agenda.profissionalIntervalo(salaoId, inicio, fim),
+    queryFn: ({ signal }) =>
+      requestJson(`/api/profissional/agenda?inicio=${encodeURIComponent(inicio)}&fim=${encodeURIComponent(fim)}`, decodificarDiaDaProfissional, {
+        signal,
+        cache: 'no-store',
+      }),
+    staleTime: STALE_TIME_PADRAO_MS,
+  })
+  return { consulta, estado: toReadState(consulta) }
+}
+
 /** Serviços e adicionais do salão (`GET /api/agenda/publica?slug=`), aberto a todos os papéis do balcão. */
 export function useCatalogoParaMarcar(salaoId: string, slug: string | null, habilitado: boolean) {
   const consulta = useQuery({

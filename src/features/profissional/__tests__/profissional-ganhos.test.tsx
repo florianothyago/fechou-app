@@ -1,0 +1,214 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '@/features/inicio/__tests__/apoio'
+import { GanhosProfissionalPage } from '../ganhos-profissional'
+import { HistoricoProfissionalPage } from '../historico-profissional'
+import { PerfilProfissionalPage, horaCurta, linkPessoal, resumoDosServicos } from '../perfil-profissional'
+import { quandoDoRepasse, tituloDoDia, tituloDoPeriodo } from '../ganhos-model'
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/profissional/ganhos' }))
+
+const eu = { ...corpoMe('profissional'), nome: 'Bruna Lima', profissionalId: 'p-bruna' }
+const HOJE = hojeBase().data
+
+const serie = ['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01'].map((data, i) => ({ data, total: [180, 245, 40, 0, 0, 0, 0][i] }))
+const ganhos = (extra: Record<string, unknown> = {}) => ({
+  periodo: { de: '2026-10-26', ate: '2026-11-01' },
+  total: 465,
+  comissoes: 455,
+  gorjetas: 10,
+  atendimentos: 3,
+  serie,
+  recibos: [
+    { agendamentoId: 'ag-ana', data: `${HOJE}T09:40`, cliente: { id: 'c1', nome: 'Ana Ribeiro' }, servico: { id: 's1', nome: 'Corte' }, minhaParte: 40, gorjeta: 0 },
+    { agendamentoId: 'ag-marina', data: '2026-10-27T16:50', cliente: { id: 'c2', nome: 'Marina Alves' }, servico: { id: 's2', nome: 'Coloração' }, minhaParte: 95, gorjeta: 10 },
+    { agendamentoId: 'ag-est', data: '2026-10-26T11:00', cliente: { id: 'c3', nome: 'Rita Farias' }, servico: { id: 's1', nome: 'Corte' }, minhaParte: -30, gorjeta: 0 },
+  ],
+  saldoAPagar: 463.25,
+  proximoRepasse: { quando: `${HOJE}T17:00`, regra: 'quinzenal' },
+  ...extra,
+})
+
+beforeEach(() => {
+  definirTela(false)
+  sessionStorage.clear()
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const base = { 'GET /api/auth/me': { status: 200, body: eu }, 'GET /api/agenda/hoje': { status: 200, body: hojeBase() } }
+
+describe('Ganhos da profissional (pro-09)', () => {
+  it('mostra o saldo do próximo repasse, quando sai, a semana por dia e o extrato, sem divisão nem parte do salão', async () => {
+    const chamadas = instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: ganhos() } })
+    renderizar(<GanhosProfissionalPage />)
+    const destaque = await screen.findByRole('region', { name: 'A receber no próximo repasse' })
+    expect(within(destaque).getByText('R$ 463,25')).toBeTruthy()
+    expect(within(destaque).getByText('Hoje às 17:00')).toBeTruthy()
+    expect(within(destaque).getByText('Pix')).toBeTruthy()
+    expect(screen.getByText('Semana de 26 out a 1 nov')).toBeTruthy()
+    expect(screen.getByText('R$ 465,00')).toBeTruthy()
+    const barras = screen.getByRole('list', { name: 'Ganho por dia' })
+    expect(within(barras).getAllByRole('listitem')).toHaveLength(7)
+    expect(within(barras).getByLabelText('Ter: R$ 245,00')).toBeTruthy()
+    expect(within(barras).getByLabelText('Qui: ainda não chegou')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Extrato' })).toBeTruthy()
+    expect(screen.getByText('+ R$ 40,00')).toBeTruthy()
+    expect(screen.getByText('Estorno')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/sal[aã]o fica|parte do sal[aã]o|divis[aã]o/i)
+    expect(chamadas.some((c) => c.url.includes('/api/financeiro'))).toBe(false)
+  })
+
+  it('Mês pede o período do mês; sem data de repasse mostra só Pix', async () => {
+    const chamadas = instalarRede({
+      ...base,
+      [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: ganhos({ proximoRepasse: null }) },
+      [`GET /api/profissional/ganhos?periodo=mes&ref=${HOJE}`]: {
+        status: 200,
+        body: ganhos({ periodo: { de: '2026-10-01', ate: '2026-10-31' }, serie: [{ data: '2026-10-01', total: 0 }], recibos: [], proximoRepasse: null }),
+      },
+    })
+    renderizar(<GanhosProfissionalPage />)
+    const destaque = await screen.findByRole('region', { name: 'A receber no próximo repasse' })
+    expect(within(destaque).queryByText(/às/)).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Mês' }))
+    await waitFor(() => expect(chamadas.some((c) => c.url === `/api/profissional/ganhos?periodo=mes&ref=${HOJE}`)).toBe(true))
+    expect(await screen.findByText('Outubro de 2026')).toBeTruthy()
+    expect(screen.getByText('Nenhum atendimento fechado neste período.')).toBeTruthy()
+  })
+
+  it('erro de leitura vira erro com Tentar de novo, nunca R$ 0,00', async () => {
+    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 500, body: { erro: 'x' } } })
+    renderizar(<GanhosProfissionalPage />)
+    const alerta = await screen.findByRole('alert')
+    expect(alerta.textContent).toContain('Não foi possível carregar seus ganhos')
+    expect(document.body.textContent).not.toContain('R$ 0,00')
+  })
+
+  it('tocar numa linha do extrato abre o recibo com a parte dela e a gorjeta', async () => {
+    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: ganhos() } })
+    renderizar(<GanhosProfissionalPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Marina Alves/ }))
+    const folha = await screen.findByRole('dialog')
+    expect(within(folha).getByText('sua parte neste atendimento')).toBeTruthy()
+    expect(within(folha).getByText('inclui R$ 10,00 de gorjeta')).toBeTruthy()
+    expect(within(folha).getByText('Hoje às 17:00 · Pix')).toBeTruthy()
+  })
+})
+
+const intervalo = { agendamentos: [
+  { id: 'ag-ana', horario: '09:00', data: '28/10/2026', cliente: 'Ana Ribeiro', servico: 'Corte', servicoId: 's1', status: 'finalizado', adicionais: [] },
+  { id: 'ag-carla', horario: '10:30', data: '28/10/2026', cliente: 'Carla Mendes', servico: 'Coloração', servicoId: 's2', status: 'confirmado', adicionais: [{ id: 'a1', nome: 'Hidratação' }] },
+  { id: 'ag-bloq', horario: '12:00', data: '28/10/2026', cliente: '', servico: 'Bloqueio', servicoId: 's0', status: 'bloqueado', adicionais: [] },
+  { id: 'ag-nina', horario: '09:30', data: '27/10/2026', cliente: 'Nina Duarte', servico: 'Corte', servicoId: 's1', status: 'nao_compareceu', adicionais: [] },
+  { id: 'ag-vera', horario: '09:00', data: '26/10/2026', cliente: 'Vera Lins', servico: 'Corte', servicoId: 's1', status: 'cancelado', adicionais: [] },
+] }
+
+describe('Histórico da profissional (pro-10)', () => {
+  const rotaIntervalo = `GET /api/profissional/agenda?inicio=2026-09-29&fim=${HOJE}`
+
+  it('lista os últimos 30 dias por dia, filtra Fechados/Faltas e busca por cliente ou serviço', async () => {
+    instalarRede({ ...base, [rotaIntervalo]: { status: 200, body: intervalo } })
+    renderizar(<HistoricoProfissionalPage />)
+    const hoje = await screen.findByRole('region', { name: 'Hoje' })
+    expect(within(hoje).getByText('Fechado')).toBeTruthy()
+    expect(within(hoje).getByText('Confirmado')).toBeTruthy()
+    expect(within(hoje).getByText('10:30 · Coloração + Hidratação')).toBeTruthy()
+    expect(within(hoje).queryByText('Bloqueio')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Ontem' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Faltas' }))
+    expect(screen.queryByText('Ana Ribeiro')).toBeNull()
+    expect(screen.getByText('Não veio')).toBeTruthy()
+    expect(screen.getByText('Cancelado')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Todos' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar cliente ou serviço' }), { target: { value: 'hidrata' } })
+    expect(screen.getByText('Carla Mendes')).toBeTruthy()
+    expect(screen.queryByText('Ana Ribeiro')).toBeNull()
+  })
+
+  it('só atendimento fechado abre recibo, buscado nos ganhos do dia', async () => {
+    instalarRede({
+      ...base,
+      [rotaIntervalo]: { status: 200, body: intervalo },
+      [`GET /api/profissional/ganhos?periodo=dia&ref=${HOJE}`]: { status: 200, body: ganhos() },
+    })
+    renderizar(<HistoricoProfissionalPage />)
+    expect(await screen.findByRole('button', { name: 'Abrir recibo de Ana Ribeiro, 09:00' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Carla Mendes/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir recibo de Ana Ribeiro, 09:00' }))
+    const folha = await screen.findByRole('dialog')
+    expect(await within(folha).findByText('sua parte neste atendimento')).toBeTruthy()
+    expect(within(folha).getByText('R$ 40,00')).toBeTruthy()
+  })
+})
+
+const perfil = {
+  profissional: { id: 'p-bruna', nome: 'Bruna Lima', tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0, ativo: true },
+  salao: { nome: 'Studio Exemplo', slug: 'studio-exemplo', horaAbertura: 540, horaFechamento: 1080 },
+  resumo: { agendamentosHoje: 2, totalAtendidos: 10, saldoAPagar: 300, servicosVinculados: ['Corte', 'Escova', 'Coloração', 'Mechas', 'Barba'].map((nome, i) => ({ id: `s${i}`, nome, precoBase: 50, duracaoMinutos: 30 })) },
+}
+
+describe('Perfil da profissional (pro-11)', () => {
+  it('mostra o link pessoal, serviços, horário e abre as notificações marcando as não lidas', async () => {
+    const chamadas = instalarRede({
+      ...base,
+      'GET /api/profissional/me': { status: 200, body: perfil },
+      'GET /api/notificacoes': {
+        status: 200,
+        body: {
+          itens: [{ id: 'n1', tipo: 'reserva.nova', titulo: 'Nova reserva', texto: 'Um novo horário foi reservado para você.', recurso: { tipo: 'agendamento', id: 'ag' }, criadaEm: new Date().toISOString(), lidaEm: null }],
+          naoLidas: 1,
+          nextCursor: null,
+        },
+      },
+      'POST /api/notificacoes': { status: 200, body: { naoLidas: 0 } },
+    })
+    renderizar(<PerfilProfissionalPage />)
+    const link = await screen.findByRole('region', { name: 'Seu link de reserva' })
+    expect(within(link).getByText(/\/studio-exemplo\/agendar\?profissional=p-bruna$/)).toBeTruthy()
+    expect(within(link).getByRole('link', { name: /Ver como cliente/ }).getAttribute('href')).toBe(`${window.location.origin}/studio-exemplo/agendar?profissional=p-bruna`)
+    expect(screen.getByText('Corte, Escova, Coloração e mais 2')).toBeTruthy()
+    expect(screen.getByText('Horário do salão · 9h às 18h')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/R\$/)
+
+    fireEvent.click(screen.getByRole('button', { name: /Notificações/ }))
+    const folha = await screen.findByRole('dialog')
+    expect(await within(folha).findByText('Nova reserva')).toBeTruthy()
+    await waitFor(() => {
+      const post = chamadas.find((c) => c.metodo === 'POST' && c.url === '/api/notificacoes')
+      expect(post?.corpo).toBe(JSON.stringify({ ids: ['n1'] }))
+      expect(post?.cabecalhos.get('Idempotency-Key')).toBeTruthy()
+    })
+  })
+
+  it('Sair da conta pede confirmação antes de sair', async () => {
+    const chamadas = instalarRede({ ...base, 'GET /api/profissional/me': { status: 200, body: perfil } })
+    renderizar(<PerfilProfissionalPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Sair da conta' }))
+    expect(screen.getByText('Sair da conta neste aparelho?')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(chamadas.some((c) => c.url === '/api/auth/logout')).toBe(false)
+  })
+})
+
+describe('textos de apoio', () => {
+  it('formata período, dia, repasse, serviços, hora e link', () => {
+    expect(tituloDoPeriodo({ de: '2026-10-26', ate: '2026-11-01' }, 'semana')).toBe('Semana de 26 out a 1 nov')
+    expect(tituloDoPeriodo({ de: '2026-10-01', ate: '2026-10-31' }, 'mes')).toBe('Outubro de 2026')
+    expect(tituloDoDia('2026-10-28', '2026-10-28')).toBe('Hoje')
+    expect(tituloDoDia('2026-10-27', '2026-10-28')).toBe('Ontem')
+    expect(tituloDoDia('2026-10-26', '2026-10-28')).toBe('Segunda, 26')
+    expect(quandoDoRepasse('2026-10-29T18:00', '2026-10-28')).toBe('Amanhã às 18:00')
+    expect(quandoDoRepasse('2026-10-31T18:00', '2026-10-28')).toBe('Sáb, 31 out às 18:00')
+    expect(resumoDosServicos(['Corte'])).toBe('Corte')
+    expect(resumoDosServicos(['Corte', 'Escova'])).toBe('Corte e Escova')
+    expect(horaCurta(570)).toBe('9h30')
+    expect(linkPessoal('https://fechou.app', 'studio', 'p 1')).toBe('https://fechou.app/studio/agendar?profissional=p%201')
+  })
+})

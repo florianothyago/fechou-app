@@ -44,7 +44,7 @@ describe('navegação por papel', () => {
 
   it('item sem tela real não tem href (vira "em breve", nunca link quebrado)', () => {
     expect(ROTAS.mensagens.href).toBeNull()
-    expect(ROTAS.ganhos.href).toBeNull()
+    expect(ROTAS.ganhos.href).toBe('/profissional/ganhos')
     for (const papel of ['gestor', 'recepcionista', 'profissional'] as const) {
       const b = barraCelular(papel)
       for (const item of [...b.esquerda, b.centro, ...b.direita, ...barraLateral(papel)]) {

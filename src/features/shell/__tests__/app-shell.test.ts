@@ -61,7 +61,7 @@ describe('moldura: navegação por papel', () => {
     expect(within(nav).getByRole('link', { name: /Histórico/ }).getAttribute('href')).toBe('/profissional/agendamentos')
     expect(within(nav).getByRole('link', { name: /Perfil/ }).getAttribute('href')).toBe('/profissional/perfil')
     expect(within(nav).getByRole('link', { name: /Agenda/ }).getAttribute('href')).toBe('/profissional/agenda')
-    expect(within(nav).getByRole('button', { name: 'Ganhos, em breve' })).toBeTruthy()
+    expect(within(nav).getByRole('link', { name: /Ganhos/ }).getAttribute('href')).toBe('/profissional/ganhos')
     for (const proibido of [/Clientes/, /Financeiro/, /Mensagens/]) expect(within(nav).queryByText(proibido)).toBeNull()
     expect(screen.queryByRole('navigation', { name: 'Módulos' })).toBeNull()
   })

@@ -8,6 +8,7 @@ import {
   Bell,
   CalendarClock,
   CalendarPlus,
+  Hourglass,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -16,10 +17,19 @@ import { ReadStateView, Sheet3 } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { formatarHa, useNotificacoes, type Notificacao, type NotificacoesVisao } from './notifications'
+import { formatarHa, useMarcarLidas, useNotificacoes, type Notificacao, type NotificacoesVisao } from './notifications'
 import { useIsDesktop } from './use-is-desktop'
 
 const ICONE_POR_TIPO: Readonly<Record<string, LucideIcon>> = {
+  // Tipos do contrato (API-CONTRACTS § M4).
+  'reserva.nova': CalendarPlus,
+  'reserva.cancelada': Ban,
+  'reserva.remarcada': CalendarClock,
+  'mensagem.falhou': AlertTriangle,
+  'caixa.diferenca': Banknote,
+  'lista-espera.vaga': Hourglass,
+  'repasse.vence': Wallet,
+  // Nomes provisórios anteriores ao contrato.
   reserva: CalendarPlus,
   cancelamento: Ban,
   remarcacao: CalendarClock,
@@ -68,6 +78,31 @@ export function ListaDeNotificacoes({ visao }: { visao: NotificacoesVisao }) {
   )
 }
 
+function FolhaDeNotificacoes({ open, onOpenChange, visao }: { open: boolean; onOpenChange: (aberto: boolean) => void; visao: NotificacoesVisao }) {
+  return (
+    <Sheet3
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Notificações"
+      description="O que mudou por aqui."
+      footer={
+        <button type="button" onClick={() => onOpenChange(false)} className={cn('rounded-full bg-tile-2 text-[15px] font-semibold text-ink', focusRing)}>
+          Fechar
+        </button>
+      }
+    >
+      <ListaDeNotificacoes visao={visao} />
+    </Sheet3>
+  )
+}
+
+/** Folha de notificações aberta por outro ponto da tela (ex.: Perfil › Notificações). Marca as não lidas ao abrir. */
+export function NotificacoesEmFolha({ salaoId, open, onOpenChange }: { salaoId: string; open: boolean; onOpenChange: (aberto: boolean) => void }) {
+  const visao = useNotificacoes(salaoId)
+  useMarcarLidas(salaoId, visao, open)
+  return <FolhaDeNotificacoes open={open} onOpenChange={onOpenChange} visao={visao} />
+}
+
 interface NotificationBellProps {
   salaoId: string
   className?: string
@@ -79,12 +114,13 @@ interface NotificationBellProps {
 
 /**
  * Sino de notificações. Celular: folha de baixo (`Sheet3`). Computador: popover. Esc fecha os dois.
- * A lista vem de `GET /api/notificacoes` (M4); enquanto a rota não existe (404) mostra "ainda sem notificações".
+ * A lista vem de `GET /api/notificacoes` (M4); 404 mostra "ainda sem notificações". Abrir marca as não lidas como lidas.
  */
 export function NotificationBell({ salaoId, className, popoverSide = 'bottom', plano = false }: NotificationBellProps) {
   const [aberto, setAberto] = React.useState(false)
   const computador = useIsDesktop()
   const visao = useNotificacoes(salaoId)
+  useMarcarLidas(salaoId, visao, aberto)
 
   const rotulo = visao.naoLidas > 0 ? `Notificações, ${visao.naoLidas} não lidas` : 'Notificações'
   const botao = (
@@ -112,23 +148,7 @@ export function NotificationBell({ salaoId, className, popoverSide = 'bottom', p
     return (
       <>
         {botao}
-        <Sheet3
-          open={aberto}
-          onOpenChange={setAberto}
-          title="Notificações"
-          description="O que mudou por aqui."
-          footer={
-            <button
-              type="button"
-              onClick={() => setAberto(false)}
-              className={cn('rounded-full bg-tile-2 text-[15px] font-semibold text-ink', focusRing)}
-            >
-              Fechar
-            </button>
-          }
-        >
-          <ListaDeNotificacoes visao={visao} />
-        </Sheet3>
+        <FolhaDeNotificacoes open={aberto} onOpenChange={setAberto} visao={visao} />
       </>
     )
   }

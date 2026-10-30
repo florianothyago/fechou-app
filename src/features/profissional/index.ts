@@ -1,2 +1,5 @@
 export { InicioProfissionalPage } from './inicio-profissional'
 export { AgendaProfissionalPage } from './agenda-profissional'
+export { GanhosProfissionalPage } from './ganhos-profissional'
+export { HistoricoProfissionalPage } from './historico-profissional'
+export { PerfilProfissionalPage } from './perfil-profissional'

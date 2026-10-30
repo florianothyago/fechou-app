@@ -41,7 +41,8 @@ export const ROTAS = {
   inicioProfissional: rota('inicio', 'Início', '/profissional'),
   // Agenda da profissional (M2.UI-PRO-AGENDA): tela própria, nunca aponta para o `/agenda` da gestão.
   agendaProfissional: rota('agenda', 'Agenda', '/profissional/agenda'),
-  ganhos: rota('ganhos', 'Ganhos', null),
+  // Ganhos da profissional (M4.UI-PRO-GANHOS).
+  ganhos: rota('ganhos', 'Ganhos', '/profissional/ganhos'),
   historico: rota('historico', 'Histórico', '/profissional/agendamentos'),
   perfil: rota('perfil', 'Perfil', '/profissional/perfil'),
 } as const

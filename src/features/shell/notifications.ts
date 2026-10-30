@@ -1,15 +1,18 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import * as React from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { HttpError, requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
 import { useLiveEvents } from '@/features/shared/live'
 import type { ReadState } from '@/features/shared/feedback/read-state'
+import { useCommandController } from '@/features/shared/commands/use-command-controller'
+import { useShellMe } from './shell-session'
 
 /**
- * Notificação para a lista do sino. `GET /api/notificacoes` é do M4 e ainda não existe; o formato abaixo é
- * o mínimo que a lista mostra (título, linha de apoio, hora, ícone por `tipo`). Campos extras são ignorados.
+ * Notificação para a lista do sino, vinda de `GET /api/notificacoes` (API-CONTRACTS § M4: `texto`, `criadaEm`,
+ * `lidaEm`). O decodificador também aceita os nomes provisórios (`descricao`, `ocorridoEm`, `lida`). Campos extras são ignorados.
  */
 export interface Notificacao {
   id: string
@@ -23,11 +26,13 @@ export interface Notificacao {
 
 export interface NotificacoesResposta {
   itens: readonly Notificacao[]
+  /** Contagem do servidor (todas as não lidas, não só a página). `null` = servidor não informou: conta na página. */
+  naoLidas: number | null
   /** `false` = a rota ainda não existe (404): vale "ainda sem notificações" e o sino para de consultar com frequência. */
   disponivel: boolean
 }
 
-export const SEM_NOTIFICACOES: NotificacoesResposta = { itens: [], disponivel: false }
+export const SEM_NOTIFICACOES: NotificacoesResposta = { itens: [], naoLidas: 0, disponivel: false }
 
 function texto(valor: unknown): string | null {
   return typeof valor === 'string' && valor.trim() ? valor : null
@@ -38,14 +43,14 @@ function decodificarItem(entrada: unknown, indice: number): Notificacao {
   const v = entrada as Record<string, unknown>
   const titulo = texto(v.titulo)
   if (!titulo) throw new Error('Notificação sem título')
-  const ocorridoEm = texto(v.ocorridoEm)
+  const ocorridoEm = texto(v.criadaEm) ?? texto(v.ocorridoEm)
   return {
     id: texto(v.id) ?? `n-${indice}`,
     tipo: texto(v.tipo) ?? 'geral',
     titulo,
-    descricao: texto(v.descricao) ?? '',
+    descricao: texto(v.texto) ?? texto(v.descricao) ?? '',
     ocorridoEm: ocorridoEm && !Number.isNaN(new Date(ocorridoEm).getTime()) ? ocorridoEm : null,
-    lida: v.lida === true,
+    lida: v.lida === true || texto(v.lidaEm) !== null,
   }
 }
 
@@ -57,7 +62,12 @@ export function decodificarNotificacoes(entrada: unknown): NotificacoesResposta 
       ? (entrada as { itens: unknown[] }).itens
       : null
   if (!lista) throw new Error('Lista de notificações inválida')
-  return { itens: lista.map(decodificarItem), disponivel: true }
+  const naoLidas = Array.isArray(entrada) ? undefined : (entrada as { naoLidas?: unknown }).naoLidas
+  return {
+    itens: lista.map(decodificarItem),
+    naoLidas: typeof naoLidas === 'number' && Number.isInteger(naoLidas) && naoLidas >= 0 ? naoLidas : null,
+    disponivel: true,
+  }
 }
 
 export async function buscarNotificacoes(signal?: AbortSignal): Promise<NotificacoesResposta> {
@@ -92,7 +102,7 @@ export function useNotificacoes(salaoId: string): NotificacoesVisao {
     gcTime: 0,
   })
   const estado = toReadState(consulta)
-  const naoLidas = consulta.data ? consulta.data.itens.filter((n) => !n.lida).length : 0
+  const naoLidas = consulta.data ? (consulta.data.naoLidas ?? consulta.data.itens.filter((n) => !n.lida).length) : 0
   return { estado, naoLidas, refazer: () => void consulta.refetch() }
 }
 
@@ -108,4 +118,49 @@ export function formatarHa(iso: string | null, agora: number = Date.now()): stri
   if (h < 24) return `há ${h} h`
   if (h < 48) return 'ontem'
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(t))
+}
+
+/**
+ * Marca como lidas as notificações não lidas mostradas (`POST /api/notificacoes { ids }`), quando a lista abre.
+ * Pela base de comandos (chave de idempotência e recuperação de resultado incerto); confirmado, recarrega a lista.
+ */
+export function useMarcarLidas(salaoId: string, visao: NotificacoesVisao, aberto: boolean) {
+  const queryClient = useQueryClient()
+  const sessao = useShellMe()
+  const userId = sessao.data?.id
+  const scope = React.useMemo(() => (userId ? { salonId: salaoId, userId } : null), [salaoId, userId])
+  const comando = useCommandController({
+    scope,
+    lane: 'notificacoes:lidas',
+    allowedFields: ['ids'],
+    send: (payload, chave, signal) =>
+      requestJson('/api/notificacoes', (r) => r, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': chave },
+        body: JSON.stringify({ ids: payload.ids }),
+        signal,
+      }),
+    onConfirmed: () => queryClient.invalidateQueries({ queryKey: qk.notificacoes.todas(salaoId) }),
+  })
+  const resposta = visao.estado.status === 'ready' || visao.estado.status === 'stale' ? visao.estado.value : null
+  const ids = resposta ? resposta.itens.filter((n) => !n.lida).map((n) => n.id) : []
+  const assinatura = ids.join(',')
+  // Uma tentativa por abertura: resultado incerto só é refeito na próxima vez que a lista abrir (sem laço de rede).
+  const tentadoRef = React.useRef<string | null>(null)
+  const { hydrated, status, execute, retry } = comando
+  React.useEffect(() => {
+    if (!aberto) {
+      tentadoRef.current = null
+      return
+    }
+    if (!hydrated || status === 'sending' || tentadoRef.current !== null) return
+    if (status === 'uncertain') {
+      tentadoRef.current = 'refeito'
+      void retry()
+      return
+    }
+    if (!assinatura) return
+    tentadoRef.current = assinatura
+    void execute({ ids: assinatura.split(',') })
+  }, [aberto, hydrated, status, assinatura, execute, retry])
 }

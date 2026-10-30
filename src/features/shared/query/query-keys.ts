@@ -61,6 +61,8 @@ export const qk = {
     balcao: recurso<'agenda', 'balcao', readonly [data: string]>('agenda', 'balcao'),
     /** Dia da profissional logada (`GET /api/profissional/agenda?data=`). */
     profissionalDia: recurso<'agenda', 'profissional-dia', readonly [data: string]>('agenda', 'profissional-dia'),
+    /** Intervalo da profissional logada (`GET /api/profissional/agenda?inicio=&fim=`), usado pelo Histórico. */
+    profissionalIntervalo: recurso<'agenda', 'profissional-intervalo', readonly [inicio: string, fim: string]>('agenda', 'profissional-intervalo'),
     /** Horários livres de uma profissional num dia (`GET /api/agenda/disponibilidade`), para "Quando". */
     horarios: recurso<'agenda', 'horarios', readonly [profissionalId: string, data: string, duracaoMin: number]>('agenda', 'horarios'),
     /** Serviços e adicionais para marcar (`GET /api/agenda/publica?slug=`), o mesmo para gestora, recepção e profissional. */
