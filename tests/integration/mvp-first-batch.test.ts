@@ -38,7 +38,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('MVP first batch P
     await financeiro.fechar(other.ctx, { agendamentoId: other.agendamento.id, formaPagamento: 'pix' }, randomUUID())
     const history = await financeiro.historico(f.ctx, new URLSearchParams({ periodo: 'semana' }))
     expect(history.unit).toBe('BRL')
-    expect(history.period).toMatchObject({ fromInclusive: start.toISOString().slice(0, 10), toExclusive: end.toISOString().slice(0, 10), basis: 'appointment-civil', timeZone: null })
+    expect(history.period).toMatchObject({ fromInclusive: start.toISOString().slice(0, 10), toExclusive: end.toISOString().slice(0, 10), basis: 'appointment-civil', timeZone: 'America/Sao_Paulo' })
     expect(history.series).toHaveLength(7)
     expect(history.quantidade).toBe(1)
     expect(history.total).toBe(200)

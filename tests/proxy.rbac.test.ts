@@ -3,6 +3,7 @@ import { SignJWT } from 'jose'
 import { describe, expect, it } from 'vitest'
 import { proxy, config } from '@/proxy'
 import { signInviteToken, signToken } from '@/lib/auth'
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 
 function request(path: string, token?: string, headers: Record<string, string> = {}) {
   const req = new NextRequest(`http://localhost:3000${path}`, { headers })
@@ -11,8 +12,13 @@ function request(path: string, token?: string, headers: Record<string, string> =
 }
 
 describe('proxy authorization responses', () => {
-  it('mantem o matcher existente', () => {
-    expect(config.matcher).toEqual(['/((?!_next/static|_next/image|favicon.ico).*)'])
+  it('aplica o proxy a rotas protegidas mesmo quando terminam em extensão de arquivo', () => {
+    for (const url of ['/api/financeiro/relatorio.json', '/api/clientes/foto.png', '/financeiro/relatorio.svg', '/api/saldos']) {
+      expect(unstable_doesMiddlewareMatch({config,nextConfig:{},url}), url).toBe(true)
+    }
+    for (const url of ['/favicon.ico','/icon-192.png','/manifest.json','/brand/fechou-logo.png','/_next/static/app.js']) {
+      expect(unstable_doesMiddlewareMatch({config,nextConfig:{},url}), url).toBe(false)
+    }
   })
 
   it('retorna 401 para API protegida sem sessao', async () => {

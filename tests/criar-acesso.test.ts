@@ -9,6 +9,7 @@ import { POST } from '@/app/api/profissionais/criar-acesso/route'
 
 const mockUsuarioFindUnique = vi.fn()
 const mockUsuarioFindFirst = vi.fn()
+const mockProfUpdate = vi.fn().mockResolvedValue({})
 const mockProfFindUnique = vi.fn()
 const mockUsuarioCreate = vi.fn()
 
@@ -21,7 +22,7 @@ vi.mock('@/lib/db', () => ({
       findFirst: (...a: unknown[]) => mockUsuarioFindFirst(...a),
       create: (...a: unknown[]) => mockUsuarioCreate(...a),
     },
-    profissional: { findUnique: (...a: unknown[]) => mockProfFindUnique(...a), findFirst: (...a:unknown[])=>mockProfFindUnique(...a) },
+    profissional: { update: (...a: unknown[]) => mockProfUpdate(...a), findUnique: (...a: unknown[]) => mockProfFindUnique(...a), findFirst: (...a:unknown[])=>mockProfFindUnique(...a) },
   },
 }))
 
