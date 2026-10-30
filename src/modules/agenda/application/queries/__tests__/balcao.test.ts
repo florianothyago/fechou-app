@@ -61,12 +61,12 @@ it('exposes counter routes only to the roles in the contract', () => {
  expect(isAllowed('/api/agenda/semana','GET','profissional')).toBe(false)
  expect(isAllowed('/api/agenda/semana','GET','recepcionista')).toBe(true)
 })
-it('amplia a rotina com ocupação, equipe e indicadores de cliente sem inventar confirmação', () => {
+it('amplia a rotina com ocupação, equipe e confirmação pendente', () => {
  const enhanced = { ...dados, faltas: { c: 2 }, primeiraVisita: { c: true }, cuidadosAtivos: { c: true }, agendamentos: [ { ...dados.agendamentos[0], chegadaEm: null, cliente: { id:'c', nome:'C', telefone:'11999999999' } } ] }
  const result = montarHoje(enhanced, '2026-10-29', new Date('2026-10-29T11:00:00Z'))
  expect(result.ocupacaoPct).toBe(25)
  expect(result.equipe).toEqual([{profissional:{id:'p',nome:'Ana'},status:'livre',proximoHorario:'2026-10-29T09:00:00',atendimentosHoje:1}])
- expect(result.proximas[0]).toMatchObject({cliente:{telefone:'11999999999',faltasRecentes:2,primeiraVisita:true,temCuidado:true},confirmacao:null})
+ expect(result.proximas[0]).toMatchObject({cliente:{telefone:'11999999999',faltasRecentes:2,primeiraVisita:true,temCuidado:true},confirmacao:'pendente'})
 })
 it('dinheiro só é consultado e devolvido para gestora', async () => {
  const { adicionarDinheiroHoje } = await import('../balcao')

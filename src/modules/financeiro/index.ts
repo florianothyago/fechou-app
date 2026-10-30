@@ -62,3 +62,5 @@ const repassesApp=new RepassesV3(new PrismaRepassesV3())
 export const repassesV3={salvar:(ctx:TenantRequestContext,id:string,input:unknown)=>repassesApp.salvar(ctx,id,input),listar:(ctx:TenantRequestContext)=>repassesApp.listar(ctx)}
 import { registrarAluguel,estornarAluguel } from './infrastructure/PrismaAluguelV3'
 export const aluguelV3={registrar:(ctx:TenantRequestContext,id:string,input:unknown,key:string)=>registrarAluguel(ctx,id,input,key),estornar:(ctx:TenantRequestContext,id:string,key:string)=>estornarAluguel(ctx,id,key)}
+import { visaoGeral } from './infrastructure/PrismaVisaoGeral'
+export const visaoGeralFinanceira=(ctx:TenantRequestContext,periodo:string,ref:string)=>visaoGeral(ctx,periodo,ref)

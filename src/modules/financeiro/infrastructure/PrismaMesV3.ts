@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import type { Prisma } from '@prisma/client'
 import { assertActiveIdentity } from '@/modules/identidade'
 import { ConflictError,NotFoundError } from '@/shared/errors/domain-errors'
 import { requireRole,type TenantRequestContext } from '@/shared/http/tenant-context'
@@ -11,6 +12,11 @@ export async function consultarMes(ctx:TenantRequestContext,mes:string){
  requireRole(ctx,['gestor']);validarMes(mes)
  return withSerializableTx(db,async tx=>{
   assertActiveIdentity(ctx,await new PrismaFinanceiroTx(tx,ctx).activeIdentity(ctx.userId))
+  return consultarMesNaTransacao(tx,ctx,mes)
+ })
+}
+export async function consultarMesNaTransacao(tx:Prisma.TransactionClient,ctx:TenantRequestContext,mes:string){
+  validarMes(mes)
   const salonId=ctx.salonId,s=await tx.salon.findUnique({where:{id:salonId},select:{timeZone:true}})
   if(!s)throw new NotFoundError('Salão não encontrado')
   const [year,month]=mes.split('-').map(Number),start=new Date(Date.UTC(year,month-1,1)),end=new Date(Date.UTC(year,month,1))
@@ -39,5 +45,4 @@ export async function consultarMes(ctx:TenantRequestContext,mes:string){
   for(const row of ledger.filter(r=>r.tipoMovimento==='estorno'&&r.estornoDe?.tipoMovimento==='receita')){const p=payments.find(x=>x.agendamento.id===row.agendamentoId);if(p&&p.valorTotal)partesProfissionais[p.agendamento.profissional.id]=(partesProfissionais[p.agendamento.profissional.id]??0)-centavos(row.valor*p.valorGorjeta/p.valorTotal)}
   const faturamentoAnterior=previousPayments.reduce((n,p)=>n+centavos(p.valorServicos),0)+previousReversals.reduce((n,r)=>{const p=previousPayments.find(x=>x.agendamentoId===r.agendamentoId);return n+(p&&p.valorTotal?centavos(r.valor*p.valorServicos/p.valorTotal):0)},0)
   return montarMes(mes,{estornosPorDia,faturamentoAnterior:reais(faturamentoAnterior),partesProfissionais:Object.fromEntries(Object.entries(partesProfissionais).map(([id,v])=>[id,reais(v)])),pagamentos:payments.map(p=>({data:p.agendamento.dataHora.toISOString().slice(0,10),servicos:p.valorServicos,gorjeta:p.valorGorjeta,profissional:p.agendamento.profissional})),creditos:reais(-ledger.filter(r=>r.tipoMovimento==='comissao_profissional'||r.estornoDe?.tipoMovimento==='comissao_profissional').reduce((n,r)=>n+centavos(r.valor),0)),estornoReceita:reais(estornoReceita),estornoGorjeta:reais(estornoGorjeta),aluguel:reais(rents.reduce((n,r)=>n+centavos(r.aluguelMensal),0)),despesas:expenses,repasses:reais(-payouts.reduce((n,r)=>n+centavos(r.valor),0)),saldo:reais(balances.reduce((n,r)=>n+centavos(r.saldoAPagar),0))})
- })
 }

@@ -1,4 +1,5 @@
 import { requireRole } from '@/shared/http/tenant-context'
+import { metricasOcupacao } from './application/queries/balcao'
 import { identidade } from '@/modules/identidade'
 import { dinheiroRotinaHoje } from '@/modules/financeiro'
 import { NotFoundError } from '@/shared/errors/domain-errors'
@@ -75,6 +76,13 @@ export async function ocupacaoSemana(ctx:TenantRequestContext, inicio:string|nul
  if (!inicio) throw new (await import('@/shared/errors/domain-errors')).ValidationError('inicio obrigatorio')
  const { dados } = await carregarBalcao(ctx,inicio,7,new Date())
  return montarSemana(dados,inicio)
+}
+export async function ocupacaoFinanceira(ctx:TenantRequestContext,inicio:string,fim:string){
+ requireRole(ctx,['gestor']);await identidade.authorizeActiveSession(ctx)
+ const dias=Math.floor((Date.parse(fim+'T00:00:00Z')-Date.parse(inicio+'T00:00:00Z'))/86400000)+1
+ if(!Number.isInteger(dias)||dias<1||dias>366)throw new (await import('@/shared/errors/domain-errors')).ValidationError('Período inválido')
+ const {dados}=await carregarBalcao(ctx,inicio,dias,new Date())
+ return metricasOcupacao(dados,inicio,fim)
 }
 import { DesfazerNoShowUseCase } from './application/use-cases/DesfazerNoShowUseCase'
 import { buscarClientesProfissional } from './infrastructure/PrismaProfessionalCustomers'
