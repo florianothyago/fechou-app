@@ -6,6 +6,7 @@ import { withSerializableTx } from '@/shared/serializable-retry/with-serializabl
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { proximaOrdem, validarOrdemFotos, validarEnvioFoto } from '../application/fotos'
 import { fotosMemoria } from './ArmazenamentoFotosMemoria'
+import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 import type { Prisma } from '@prisma/client'
 
 async function autorizar(tx:Prisma.TransactionClient,ctx:TenantRequestContext,servicoId:string) {
@@ -14,20 +15,20 @@ async function autorizar(tx:Prisma.TransactionClient,ctx:TenantRequestContext,se
  const servico=await tx.servico.findFirst({where:{id:servicoId,salonId:ctx.salonId,ativo:true},select:{id:true}})
  if(!servico) throw new NotFoundError('Serviço não encontrado')
 }
-export async function adicionarFoto(ctx:TenantRequestContext,servicoId:string,autorizacao:unknown,bytes:Uint8Array) {
+export async function adicionarFoto(ctx:TenantRequestContext,servicoId:string,autorizacao:unknown,bytes:Uint8Array,storage:ArmazenamentoDeFotos=fotosMemoria) {
  validarEnvioFoto(autorizacao,bytes)
  let foto:Buffer
  try { foto=await sharp(bytes,{limitInputPixels:40000000}).rotate().resize(1280,1600,{fit:'cover'}).webp().toBuffer() } catch { throw new ValidationError('Imagem inválida') }
  const caminho=`salons/${ctx.salonId}/servicos/${servicoId}/${randomUUID()}.webp`
- await fotosMemoria.gravar(caminho,foto)
+ await storage.gravar(caminho,foto)
  try {
   const item=await withSerializableTx(db,async tx=>{
    await autorizar(tx,ctx,servicoId)
    const ativas=await tx.servicoFoto.findMany({where:{salonId:ctx.salonId,servicoId,removidaEm:null},select:{ordem:true}})
    return tx.servicoFoto.create({data:{salonId:ctx.salonId,servicoId,caminho,ordem:proximaOrdem(ativas.map(x=>x.ordem)),autorizacaoDeclaradaPor:ctx.userId,autorizacaoEm:new Date()},select:{id:true,ordem:true}})
   })
-  return {...item,url:await fotosMemoria.url(caminho)}
- } catch(e) { await fotosMemoria.remover(caminho); throw e }
+  return {...item,url:await storage.url(caminho)}
+ } catch(e) { await storage.remover(caminho); throw e }
 }
 export async function removerFoto(ctx:TenantRequestContext,servicoId:string,fotoId:string) {
  return withSerializableTx(db,async tx=>{
