@@ -109,7 +109,7 @@ Todos entram no MVP ("ja quero tudo no mvp", Thyago, 2026-10-29). Regras em [Bus
 | :--- | :--- | :--- | :--- | :--- |
 | **`RF-IDN-006`** | Papel `recepcionista` com convite, allowlist e projeção sem dinheiro. | `identidade` | `BR-AUT-007`, `DEC-027` | Rotas financeiras → `403`; respostas sem chaves de dinheiro. |
 | **`RF-IDN-007`** | Fuso IANA por salão e configurações v3 (janela 60 d, antecedência 2 h, cancelamento 24 h, troco inicial, aniversário, regras de repasse). | `identidade` | `BR-AGE-011/013/014`, `BR-FIN-012/014`, `BR-MSG-005` | `PUT /api/configuracoes` valida faixas; histórico de alterações registrado. |
-| **`RF-CAT-005`** | Fotos dos serviços (1 a 3) com autorização de imagem; vitrine só com serviço com foto. | `catalogo` | `BR-CAD-006`, `DEC-029` | 4ª foto recusada; serviço sem foto fora da vitrine pública. |
+| **`RF-CAT-005`** | Fotos dos serviços (1 a 3) com autorização de imagem; foto opcional; todo serviço ativo aparece na vitrine (Thyago, 2026-10-30). | `catalogo` | `BR-CAD-006`, `DEC-029` | 4ª foto recusada; serviço sem foto fora da vitrine pública. |
 | **`RF-CLI-005`** | Cadastro em 3 momentos, cuidados com consentimento LGPD, anotação técnica e faltas na ficha. | `clientes` | `BR-CLI-006/007/009`, `BR-AGE-010` | Cuidado sem aceite não é gravado; aceite com data e origem. |
 | **`RF-CLI-006`** | Verificação de posse do número e link pessoal "marcar de novo". | `clientes` | `BR-CLI-008/010` | Sem verificação, nenhum dado salvo é exibido no fluxo público. |
 | **`RF-AGE-008`** | Profissional marca horário e "não compareceu" na própria agenda. | `agenda` | `BR-AGE-010/012`, `DEC-021` | Agenda de outra profissional → `403`; mesma concorrência da reserva. |

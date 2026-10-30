@@ -51,6 +51,6 @@ Marco **M6**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-0
 - **Telas de referência:** `onb-01` … `onb-08`, `desk-33-cadastros-servicos` … `desk-38-editar-profissional` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
 - **Depende de:** BE-01 (convites, configurações), BE-03 (fotos e habilitações) e UI-00.D.
 
-1. **M6.UI-CADASTROS:** Cadastros no computador — serviços com fotos (até 3, recorte 4:5, declaração de autorização) e prévia da vitrine, réguas A/B/C, equipe com convite e habilitações. AC: 4ª foto recusada pelo servidor com mensagem; serviço sem foto marcado "fora da vitrine"; soma A+B+C validada.
+1. **M6.UI-CADASTROS:** Cadastros no computador — serviços com fotos (até 3, recorte 4:5, declaração de autorização) e prévia da vitrine, réguas A/B/C, equipe com convite e habilitações. AC: 4ª foto recusada pelo servidor com mensagem; serviço sem foto aparece na vitrine (selo "sem foto", sem chave "Mostrar na vitrine"; Thyago, 2026-10-30); soma A+B+C validada.
 2. **M6.UI-ONBOARDING:** primeiro acesso da gestora em 5 passos (salão, horário, serviços com régua, equipe com convite, link e QR) e da profissional/recepcionista (convite, criar senha, convite expirado). AC: retomar no passo certo sem duplicar; convite expirado com ação para pedir outro.
 

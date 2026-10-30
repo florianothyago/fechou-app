@@ -131,7 +131,7 @@ Decididas por Thyago durante o lab de UX ([PATTERNS](../prototypes/ui-exploratio
   - A gestora vê o agendamento na agenda do salão e pode cancelar ou remarcar.
 - **`BR-CAD-006` - Fotos dos serviços:**
   - A gestora pode publicar de 1 a 3 fotos por serviço para a vitrine pública, declarando ter autorização de quem aparece nelas.
-  - Serviço sem foto não aparece na vitrine pública, mas continua disponível na agenda interna.
+  - Foto é opcional: todo serviço ativo aparece na vitrine pública, com ou sem foto; sem foto, a cliente vê a cor da categoria. Não existe chave "mostrar na vitrine" (Thyago, 2026-10-30; substitui a regra anterior de esconder serviço sem foto).
   - Pendente: ADR técnica para antecipar o armazenamento de arquivos (Supabase Storage) sem antecipar o Supabase Auth.
 
 ### 1.5. Decisões da Rodada de 2026-10-29 (Thyago)
