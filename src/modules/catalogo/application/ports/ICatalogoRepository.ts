@@ -3,11 +3,11 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import type { AdicionalDTO,AdicionalInput,CatalogoId,CatalogoSuccess,CatalogoTx,DesvincularUpsellInput,ProfissionalDTO,ProfissionalInput,ReguaDTO,ReguaInput,ReguasDTO,RemoverReguaInput,ServicoDTO,ServicoInput,ServicosProfissionalDTO,UpsellInput } from './CatalogoContracts'
 export interface ICatalogoRepository {
   unitOfWork?(ctx: TenantRequestContext): IUnitOfWork<CatalogoTx>
-  listarProfissionais(ctx: TenantRequestContext): Promise<ProfissionalDTO[]>
+  listarProfissionais(ctx: TenantRequestContext,incluirInativos?:boolean): Promise<ProfissionalDTO[]>
   criarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO>
   atualizarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO>
   removerProfissional(ctx: TenantRequestContext, input: CatalogoId): Promise<CatalogoSuccess>
-  listarServicos(ctx: TenantRequestContext): Promise<ServicoDTO[]>
+  listarServicos(ctx: TenantRequestContext,incluirInativos?:boolean): Promise<ServicoDTO[]>
   criarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO>
   atualizarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO>
   removerServico(ctx: TenantRequestContext, input: CatalogoId): Promise<CatalogoSuccess>

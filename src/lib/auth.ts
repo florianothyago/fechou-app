@@ -16,6 +16,7 @@ export interface SessionPayload {
 }
 
 export interface InviteTokenPayload {
+  convidadoPorId?:string
   salonId: string
   email: string
   profissionalId?: string
@@ -78,6 +79,7 @@ export async function signInviteToken(payload: InviteTokenPayload): Promise<stri
   }
   const normalizedEmail = normalizeAuthEmail(payload.email)
   return new SignJWT({
+    ...(payload.convidadoPorId?{convidadoPorId:payload.convidadoPorId}:{}),
     purpose: 'invite',
     userId: 'convite',
     salonId: payload.salonId,
@@ -149,6 +151,7 @@ export async function verifyInviteToken(
     return {
       salonId,
       email,
+      ...(typeof payload.convidadoPorId==='string'?{convidadoPorId:payload.convidadoPorId}:{}),
       ...(payload.role === 'recepcionista' ? { role: 'recepcionista' as const } : { profissionalId }),
     }
   } catch {

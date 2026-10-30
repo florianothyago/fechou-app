@@ -115,6 +115,12 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
  async registerInvite(salonId:string,profissionalId:string,expiraEm:Date){
   await withSerializableTx(db,async tx=>{await tx.profissional.update({where:{id:profissionalId,salonId,ativo:true},data:{conviteExpiraEm:expiraEm}})})
  }
+ async inviteDetails(salonId:string,profissionalId:string,convidadoPorId?:string){
+  const p=await db.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true},select:{whatsapp:true}})
+  if(!p)throw new NotFoundError('Profissional não encontrada')
+  const autor=convidadoPorId?await db.usuario.findFirst({where:{id:convidadoPorId,salonId},select:{nome:true}}):null
+  return {whatsapp:p.whatsapp,convidadoPor:autor}
+ }
  async inviteTarget(salonId:string,profissionalId:string,email:string){
   const normalizedEmail=normalizeEmail(email)
   const professional=await db.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true},include:{salon:true}})
@@ -157,7 +163,7 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   })
  }
  async onboarding(ctx:TenantRequestContext){const salonId=ctx.salonId
-  const [profissionais,servicos,reguas,salon,horarios]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaComissao.count({where:{servico:{salonId}}}),db.salon.findUnique({where:{id:salonId},select:{timeZone:true}}),db.horarioFuncionamento.count({where:{salonId}})])
+  const [profissionais,servicos,reguas,salon,horarios]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaServico.count({where:{salonId,servico:{salonId,ativo:true},regua:{salonId}}}),db.salon.findUnique({where:{id:salonId},select:{timeZone:true}}),db.horarioFuncionamento.count({where:{salonId}})])
   if(!salon)throw new NotFoundError('Salao nao encontrado')
   let fusoValido=false
   try { if(salon.timeZone) { toIanaTimeZone(salon.timeZone); fusoValido=true } } catch { /* Fuso desconhecido ou inválido permanece pendente. */ }

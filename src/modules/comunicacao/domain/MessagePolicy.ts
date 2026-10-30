@@ -2,14 +2,14 @@ import { civilDateTimeToInstant,toCivilDateTime,toIanaTimeZone } from '@/shared/
 import { communicationCivil } from './CommunicationTime'
 import { z } from 'zod'
 
-export const operationalTypes=['CONFIRMACAO','LEMBRETE','ALTERACAO','POS_ATENDIMENTO'] as const
+export const operationalTypes=['CONFIRMACAO','LEMBRETE','ALTERACAO','POS_ATENDIMENTO','LISTA_ESPERA'] as const
 export function normalizeWhatsApp(phone:string):string|null{
  const d=phone.replace(/\D/g,''),national=d.startsWith('55')&&d.length>=12?d.slice(2):d
  return /^[1-9][0-9][2-9][0-9]{7,8}$/.test(national)?'55'+national:null
 }
 export function whatsAppLink(phone:string,text:string){const n=normalizeWhatsApp(phone);return n?`https://wa.me/${n}?text=${encodeURIComponent(text)}`:''}
-export function messageEligibility(input:{tipo:string;telefone:string;ativo:boolean;optOut:boolean;futuro:boolean;lastPromo:Date|null;now:Date;cooldownDias:number;retentionEligible?:boolean}){
- if(!normalizeWhatsApp(input.telefone))return 'SEM_TELEFONE'
+export function messageEligibility(input:{tipo:string;telefone:string;ativo:boolean;optOut:boolean;futuro:boolean;lastPromo:Date|null;now:Date;cooldownDias:number;retentionEligible?:boolean;canal?:string;email?:string|null}){
+ if(input.canal==='EMAIL'){if(!input.email||!z.string().email().safeParse(input.email).success)return 'SEM_EMAIL'}else if(!normalizeWhatsApp(input.telefone))return 'SEM_TELEFONE'
  if((operationalTypes as readonly string[]).includes(input.tipo))return null
  if(!input.ativo)return 'INATIVA'
  if(input.optOut)return 'OPT_OUT'

@@ -15,6 +15,11 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  {methods:['GET'],path:/^\/api\/crm\/fila$/,access:'gestor'},
+  {methods:['POST'],path:/^\/api\/crm\/mensagens\/(?:[^/]+\/aberta|direta)$/,access:'gestor'},
+  {methods:['GET','PUT'],path:/^\/api\/crm\/modelos$/,access:'gestor'},
+  {methods:['GET'],path:/^\/api\/crm\/historico$/,access:'gestor'},
+  {methods:['POST'],path:/^\/api\/crm\/(?:campanhas\/previa|aniversarios\/processar)$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/clientes$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/clientes\/[^/]+$/,access:'authenticated'},
   {methods:['PUT'],path:/^\/api\/clientes\/[^/]+$/,access:'gestor'},
@@ -119,6 +124,8 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
       [/^\/api\/atendimentos\/[^/]+\/fechamento$/, ['GET']],
       [/^\/api\/agendamentos\/[^/]+\/confirmar$/, ['POST']],
       [/^\/api\/auth\/me$/, ['GET']],
+      [/^\/api\/crm\/fila$/, ['GET']],
+      [/^\/api\/crm\/mensagens\/(?:[^/]+\/aberta|direta)$/, ['POST']],
       [/^\/api\/clientes$/, ['GET']],
       [/^\/api\/clientes\/[^/]+$/, ['GET','PUT']],
       [/^\/api\/clientes\/[^/]+\/cuidados$/, ['POST','DELETE']],

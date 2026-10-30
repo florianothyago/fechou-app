@@ -6,7 +6,7 @@ export const dynamic='force-dynamic'
 
 export async function GET(request:Request){
  try{const ctx=extractTenantContext(request);const input={};const query=new URL(request.url).searchParams
- return NextResponse.json(await catalogo.listarProfissionais(ctx),{status:200})
+ return NextResponse.json(await catalogo.listarProfissionais(ctx,query.get('incluirInativos')==='1'),{status:200})
  }catch(error){return errorToHttpResponse(error)}
 }
 

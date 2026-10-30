@@ -4,7 +4,7 @@ import { PrismaIdentidadeRepository } from '../PrismaIdentidadeRepository'
 const mocks = vi.hoisted(() => ({ salon: vi.fn(), professional: vi.fn(), service: vi.fn(), rule: vi.fn(), hours: vi.fn() }))
 vi.mock('@/lib/db', () => ({ db: {
   salon: { findUnique: mocks.salon }, profissional: { count: mocks.professional },
-  servico: { count: mocks.service }, reguaComissao: { count: mocks.rule }, horarioFuncionamento: { count: mocks.hours },
+  servico: { count: mocks.service }, reguaServico: { count: mocks.rule }, horarioFuncionamento: { count: mocks.hours },
 } }))
 const ctx = { salonId: 's1', userId: 'u1', role: 'gestor' as const, profissionalId: null }
 
@@ -21,6 +21,11 @@ describe('prontidão de fuso do salão', () => {
     const result = await new PrismaIdentidadeRepository().onboarding(ctx)
     expect(result).toEqual({ completo: false, profissionais: 1, servicos: 1, reguas: 1, pendencias: [{ code: 'TIME_ZONE', action: 'configuration' }] })
     expect(mocks.salon).toHaveBeenCalledWith({ where: { id: 's1' }, select: { timeZone: true } })
+  })
+  it('conta somente vínculos de régua e serviço ativos no salão', async () => {
+    mocks.salon.mockResolvedValue({ timeZone:'America/Sao_Paulo' })
+    await new PrismaIdentidadeRepository().onboarding(ctx)
+    expect(mocks.rule).toHaveBeenCalledWith({where:{salonId:'s1',servico:{salonId:'s1',ativo:true},regua:{salonId:'s1'}}})
   })
   it('aceita fuso confirmado e preserva as demais contagens', async () => {
     mocks.salon.mockResolvedValue({ timeZone: 'America/Manaus' })

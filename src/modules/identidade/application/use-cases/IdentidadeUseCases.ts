@@ -50,7 +50,7 @@ export class IdentidadeUseCases{
   if(!input.profissionalId||!input.email)throw new ValidationError('profissionalId e email sao obrigatorios')
   const email=normalizeEmail(input.email)
   await this.repo.inviteTarget(ctx.salonId,input.profissionalId,email)
-  const token=await this.crypto.signInvite({salonId:ctx.salonId,profissionalId:input.profissionalId,email})
+  const token=await this.crypto.signInvite({salonId:ctx.salonId,profissionalId:input.profissionalId,email,convidadoPorId:ctx.userId})
   await this.repo.registerInvite?.(ctx.salonId,input.profissionalId,new Date(Date.now()+48*3600000))
   return {ok:true,token,conviteUrl:`/aceitar-convite?token=${token}`,email,profissionalId:input.profissionalId}
  }
@@ -90,7 +90,8 @@ export class IdentidadeUseCases{
   if(!payload.profissionalId)throw new ValidationError('Convite inválido')
   const target=await this.repo.inviteTarget(payload.salonId,payload.profissionalId,email)
   const salon=target.salon??await this.repo.salon(payload.salonId);if(!salon)throw new NotFoundError('Salao nao encontrado')
-  return {ok:true,email,profissionalId:payload.profissionalId,profissionalNome:target.nome,salonNome:salon.nome}
+  const detalhes=await this.repo.inviteDetails?.(payload.salonId,payload.profissionalId,payload.convidadoPorId)
+  return {ok:true,email,profissionalId:payload.profissionalId,profissionalNome:target.nome,salonNome:salon.nome,whatsapp:detalhes?.whatsapp??null,convidadoPor:detalhes?.convidadoPor??null}
  }
  async acceptInvite(input:IdentityInput){
   if(!input.token||!input.senha)throw new ValidationError('Token e senha sao obrigatorios')

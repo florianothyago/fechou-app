@@ -33,7 +33,8 @@
     "db:e2e:migrate": "node scripts/e2e-postgres.mjs migrate",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "worker:despesas": "bun run scripts/processar-despesas-recorrentes.ts"
+    "worker:despesas": "bun run scripts/processar-despesas-recorrentes.ts",
+    "worker:aniversarios": "bun run scripts/processar-aniversarios.ts"
   },
   "overrides": {
     "js-yaml": "^4.3.2",

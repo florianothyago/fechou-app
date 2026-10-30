@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server'
-import {comunicacao} from '@/modules/comunicacao'
+import {comunicacao,mensagensV3} from '@/modules/comunicacao'
 import {extractTenantContext} from '@/shared/http/tenant-context'
 import {requestOperationId} from '@/shared/http/operation-id'
 import {errorToHttpResponse} from '@/shared/http/error-mapper'
@@ -9,6 +9,6 @@ export async function GET(request:Request){
  catch(error){return errorToHttpResponse(error)}
 }
 export async function POST(request:Request){
- try{const ctx=extractTenantContext(request);return NextResponse.json(await comunicacao.send(ctx,{...await request.json(),tipo:'PROMOCAO'},requestOperationId(request)),{status:201})}
+ try{const ctx=extractTenantContext(request),body=await request.json(),key=requestOperationId(request);return NextResponse.json(body.publico?await mensagensV3.campanha(ctx,body,key):await comunicacao.send(ctx,{...body,tipo:'PROMOCAO'},key),{status:201})}
  catch(error){return errorToHttpResponse(error)}
 }

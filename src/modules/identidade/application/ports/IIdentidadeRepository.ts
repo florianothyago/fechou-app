@@ -1,7 +1,7 @@
 export interface IdentityInput { nome?: string; email?: string; senha?: string; nomeSalao?: string; slug?: string; profissionalId?: string; token?: string }
 export interface SalonConfigInput { nome?: string; slug?: string; horaAbertura?: number; horaFechamento?: number; cicloRetornoPadraoDias?: number; cooldownPromoDias?: number; reativacaoAuto?: boolean; webhookUrl?: string | null; webhookSecret?: string | null }
 export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional' | 'recepcionista'; profissionalId: string | null }
-export interface InviteClaims { salonId: string; profissionalId?: string; email: string; role?: 'profissional' | 'recepcionista' }
+export interface InviteClaims { convidadoPorId?:string; salonId: string; profissionalId?: string; email: string; role?: 'profissional' | 'recepcionista' }
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork';
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
 import type { AcceptResult,ConfigResult,IdentityProfessional,IdentityUser,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,SalonSummary,UserByEmailResult } from './IdentidadeResults';
@@ -30,6 +30,7 @@ export interface IIdentidadeRepository {
  userByEmail(email:string):Promise<UserByEmailResult>
  register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}):Promise<RegisterResult>
  registerInvite?(salonId:string,profissionalId:string,expiraEm:Date):Promise<void>
+ inviteDetails?(salonId:string,profissionalId:string,convidadoPorId?:string):Promise<{whatsapp:string|null;convidadoPor:{nome:string}|null}>
  inviteTarget(salonId:string,profissionalId:string,email:string):Promise<InviteTargetResult>
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<AcceptResult>
  me(ctx:TenantRequestContext):Promise<MeResult>
