@@ -1,0 +1,38 @@
+import { instantToCivilDateTime, toIanaTimeZone, toInstant } from '@/shared/civil-time'
+import { parseCivilDate } from '@/shared/civil-time/agenda-time'
+import { ValidationError } from '@/shared/errors/domain-errors'
+
+const key = (date: Date) => date.toISOString().slice(0, 10)
+const round = (n: number) => Math.round(n * 100) / 100
+export function janelaGanhos(periodo: string, ref: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ref)) throw new ValidationError('Data inválida')
+  const d = parseCivilDate(ref)
+  let start = new Date(d), end = new Date(d)
+  if (periodo === 'semana') { start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7); end = new Date(start); end.setUTCDate(end.getUTCDate() + 6) }
+  else if (periodo === 'mes') { start.setUTCDate(1); end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)) }
+  else if (periodo !== 'dia') throw new ValidationError('Período inválido')
+  return { de: key(start), ate: key(end) }
+}
+
+type Appointment = { id: string; profissionalId: string; cliente: { id: string; nome: string }; servico: { id: string; nome: string }; pagamento: { dataPagamento: Date; valorGorjeta: number } }
+type Entry = { valor: number; tipoMovimento: string; agendamento: Appointment }
+export function montarGanhos(periodo: { de: string; ate: string }, timeZone: string, profissionalId: string, entries: Entry[], saldoAPagar: number) {
+  const zone = toIanaTimeZone(timeZone)
+  const grouped = new Map<string, { agendamento: Appointment; valor: number }>()
+  for (const entry of entries) {
+    const existing = grouped.get(entry.agendamento.id) ?? { agendamento: entry.agendamento, valor: 0 }
+    existing.valor = round(existing.valor - entry.valor)
+    grouped.set(entry.agendamento.id, existing)
+  }
+  const recibos = [...grouped.values()].filter(x => x.valor !== 0).map(({ agendamento: a, valor }) => {
+    const data = instantToCivilDateTime(toInstant(a.pagamento.dataPagamento), zone).slice(0, 16)
+    const gorjeta = a.profissionalId === profissionalId ? Math.min(Math.max(valor, 0), a.pagamento.valorGorjeta) : 0
+    return { agendamentoId: a.id, data, cliente: a.cliente, servico: a.servico, minhaParte: valor, gorjeta }
+  }).sort((a,b) => b.data.localeCompare(a.data) || a.agendamentoId.localeCompare(b.agendamentoId))
+  const series = new Map<string, number>()
+  const last = parseCivilDate(periodo.ate)
+  for (const d = parseCivilDate(periodo.de); d <= last; d.setUTCDate(d.getUTCDate() + 1)) series.set(key(d), 0)
+  for (const receipt of recibos) series.set(receipt.data.slice(0,10), round((series.get(receipt.data.slice(0,10)) ?? 0) + receipt.minhaParte))
+  const total = round(recibos.reduce((sum,r) => sum + r.minhaParte, 0)), gorjetas = round(recibos.reduce((sum,r) => sum + r.gorjeta, 0))
+  return { periodo, total, comissoes: round(total - gorjetas), gorjetas, atendimentos: recibos.length, serie: [...series].map(([data,total]) => ({ data,total })), recibos, saldoAPagar }
+}
