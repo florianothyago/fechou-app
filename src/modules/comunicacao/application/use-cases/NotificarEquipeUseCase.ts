@@ -36,6 +36,7 @@ const descricoes: Record<string, { titulo: string; texto: string; recurso: strin
   'caixa.diferenca': { titulo: 'Diferença no caixa', texto: 'O fechamento de caixa apresentou diferença.', recurso: 'caixa' },
   'lista-espera.vaga': { titulo: 'Vaga disponível', texto: 'Uma vaga está disponível.', recurso: 'lista-espera' },
   'repasse.vence': { titulo: 'Repasse a vencer', texto: 'Um repasse está próximo do vencimento.', recurso: 'repasse' },
+  'robo.pediu_pessoa': { titulo: 'Conversa precisa de atenção', texto: 'Uma cliente pediu atendimento da equipe.', recurso: 'conversa' },
 }
 export function apresentarNotificacao(row: { id: string; tipo: string; recursoId: string; criadoEm: Date; lidaEm: Date | null }) {
   const descricao = descricoes[row.tipo]

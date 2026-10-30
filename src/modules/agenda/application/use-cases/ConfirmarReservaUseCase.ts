@@ -10,7 +10,7 @@ export class ConfirmarReservaUseCase {
  execute(actor:AgendaActor,id:string,operationId:string){
   const authorize=async(tx:import('../ports/AgendaTx').AgendaTx)=>{
    if(actor.role==='public') {const a=await tx.loadBooking(id);if(!a||actor.bookingId!==id||a.publicActorId!==actor.actorId||a.salonId!==actor.salonId) throw new ForbiddenError()}
-   else {if(!['gestor','recepcionista'].includes(actor.role)) throw new ForbiddenError();const userId=actor.actorId.replace(/^user:/,'');assertActiveIdentity({userId,salonId:actor.salonId,role:actor.role,profissionalId:actor.profissionalId??null},await tx.activeIdentity(userId))}
+   else {if(actor.role!=='gestor'&&actor.role!=='recepcionista') throw new ForbiddenError();const userId=actor.actorId.replace(/^user:/,'');assertActiveIdentity({userId,salonId:actor.salonId,role:actor.role,profissionalId:actor.profissionalId??null},await tx.activeIdentity(userId))}
   }
   return this.factory.forActor(actor).execute({salonId:actor.salonId,actorId:actor.actorId,operationScope:`agenda:confirmar:${id}`,operationId,input:{id}},codec,{
    authorize,

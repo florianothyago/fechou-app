@@ -53,6 +53,8 @@ import { listarModelosMeta,salvarModeloMeta } from './infrastructure/PrismaModel
 export const modelosMeta={listar:(ctx:import('@/shared/http/tenant-context').TenantRequestContext)=>listarModelosMeta(ctx),salvar:(ctx:import('@/shared/http/tenant-context').TenantRequestContext,input:unknown)=>salvarModeloMeta(ctx,input)}
 import { receberWhatsapp } from './infrastructure/PrismaWhatsAppCallbacks'
 export const callbacksWhatsapp=(tipo:'status'|'eco'|'entrada',body:string,timestamp:string,signature:string)=>receberWhatsapp(tipo,body,timestamp,signature)
+import { servicosBot,horariosBot,criarReservaBot,lerReservaBot,alterarReservaBot,conversaBot } from './infrastructure/PrismaBotV3'
+export const botV3={servicos:(r:Request)=>servicosBot(r),horarios:(r:Request)=>horariosBot(r),criar:(r:Request)=>criarReservaBot(r),ler:(r:Request,id:string)=>lerReservaBot(r,id),alterar:(r:Request,id:string,action:'reagendar'|'cancelar')=>alterarReservaBot(r,id,action),conversa:(r:Request,tel:string,action:'consultar'|'pausar'|'retomar')=>conversaBot(r,tel,action)}
 
 import { listarNotificacoes, marcarNotificacoes } from './infrastructure/PrismaNotificacoes'
 import { processarNotificacoes } from './infrastructure/PrismaNotificacoesConsumer'

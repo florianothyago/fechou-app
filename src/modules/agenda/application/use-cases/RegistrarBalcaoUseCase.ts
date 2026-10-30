@@ -10,7 +10,7 @@ const codec = { encode:(x:z.infer<typeof schema>)=>schema.parse(x), decode:(x:un
 export class RegistrarBalcaoUseCase {
  constructor(private readonly factory: IAgendaCommandsFactory, private readonly clock:Clock = {now:()=>new Date()}) {}
  async execute(actor:AgendaActor, id:string, action:'chegada'|'iniciar', operationId:string) {
-  if (!id || actor.role === 'public') throw new ForbiddenError()
+  if (!id || actor.role === 'public' || actor.role === 'bot') throw new ForbiddenError()
   const role = actor.role
   const read = async (tx:AgendaTx) => {
    const userId = actor.actorId.startsWith('user:') ? actor.actorId.slice(5) : actor.actorId

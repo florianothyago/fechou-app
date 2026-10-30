@@ -145,6 +145,8 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 Assinatura das entradas WhatsApp: `x-fechou-signature: sha256=<HMAC-SHA256(timestamp + "." + corpo)>`, `x-fechou-timestamp` em segundos Unix (janela de 5 min); `idempotencyKey` e `salonId` ficam no corpo assinado. O segredo é resolvido no servidor por referência `FECHOU_WEBHOOK_SECRET_*`. Ferramentas do robô: `Authorization: Bearer <chave do salão>` (hash no banco, escopo `bot`).
 
+O robô envia `salonId` e `telefoneConversa` no JSON assinado. Em `GET`, que pode não transportar corpo HTTP, o mesmo JSON vai em `x-fechou-payload` e é assinado como corpo. Para consultar horários, o JSON também contém os filtros e eles devem coincidir com a URL; nas operações de reserva, contém `agendamentoId` igual ao da URL. Pausa/retomada assinam `acao` e usam `idempotencyKey`; pausa por pedido de pessoa, reclamação ou assunto fora do escopo dura 12 horas, pode ser retomada e notifica a gestora. Nenhum conteúdo de saúde é aceito nessas ferramentas.
+
 ```ts
 // Saída Fechou -> n8n (evolução do HttpWebhookMessagingGateway)
 interface MensagemParaEntrega {
