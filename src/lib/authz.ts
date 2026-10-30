@@ -15,6 +15,9 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  {methods:['GET'],path:/^\/api\/financeiro\/mes$/,access:'gestor'},
+  {methods:['GET','POST','PUT'],path:/^\/api\/financeiro\/despesas(?:\/recorrentes)?$/,access:'gestor'},
+  {methods:['POST'],path:/^\/api\/financeiro\/despesas\/recorrentes\/processar$/,access:'gestor'},
   {methods:['GET','POST'],path:/^\/api\/financeiro\/fechamento-caixa\/ajustes$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/dia$/,access:'gestor'},
   {methods:['GET','HEAD'],path:/^\/(?!(?:api|profissional|dev|configuracoes|onboarding|login|clientes|agenda|cadastros|financeiro|aceitar-convite|dashboard)\/)[a-z0-9-]+\/[a-z0-9-]{2,30}$/,access:'public'},

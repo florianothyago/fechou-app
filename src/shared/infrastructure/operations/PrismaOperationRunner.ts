@@ -19,6 +19,7 @@ import { withSerializableTx } from '@/shared/serializable-retry/with-serializabl
 
 const common = z.object({ salonId: z.string().min(1), agendamentoId: z.string().min(1) }).passthrough()
 const schemas = {
+  'despesa.lancada':z.object({salonId:z.string().min(1),despesaId:z.string().min(1),competencia:z.string(),valorCentavos:z.number().int()}),
   'caixa.fechado':z.object({salonId:z.string().min(1),fechamentoCaixaId:z.string().min(1),data:z.string(),temDiferenca:z.boolean()}),
   'lista-espera.vaga':z.object({salonId:z.string().min(1),listaEsperaId:z.string().min(1),clienteId:z.string().min(1),profissionalId:z.string().min(1),inicio:z.string().min(16),ofertaToken:z.string().optional(),reservadoAte:z.string().optional(),link:z.string().optional()}),
   'mensagem.status': z.object({ salonId: z.string().min(1), mensagemId: z.string().min(1), status: z.enum(['FALHOU', 'ENVIADO']) }),
@@ -51,7 +52,7 @@ export type EventDraft = {
   eventType: DomainEventDraft['eventType']
   schemaVersion: 1
   salonId: string
-  aggregateType: 'FechamentoCaixa' | 'Agendamento' | 'NotificacaoEquipe' | 'MensagemDisparo' | 'ListaEspera'
+  aggregateType: 'Despesa' | 'FechamentoCaixa' | 'Agendamento' | 'NotificacaoEquipe' | 'MensagemDisparo' | 'ListaEspera'
   aggregateId: string
   occurredAt: Date
   payload: Prisma.InputJsonObject
@@ -115,13 +116,13 @@ export function validateEvent(actor: OperationActor, event: EventDraft | DomainE
   if (
     event.salonId !== actor.salonId ||
     (event.payload as Record<string, unknown>).salonId !== actor.salonId ||
-    (event.payload as Record<string, unknown>)[event.eventType==='caixa.fechado'?'fechamentoCaixaId':event.eventType==='lista-espera.vaga'?'listaEsperaId':event.eventType.startsWith('notificacao.') ? 'notificacaoId' : event.eventType === 'mensagem.status' ? 'mensagemId' : 'agendamentoId'] !== event.aggregateId
+    (event.payload as Record<string, unknown>)[event.eventType==='despesa.lancada'?'despesaId':event.eventType==='caixa.fechado'?'fechamentoCaixaId':event.eventType==='lista-espera.vaga'?'listaEsperaId':event.eventType.startsWith('notificacao.') ? 'notificacaoId' : event.eventType === 'mensagem.status' ? 'mensagemId' : 'agendamentoId'] !== event.aggregateId
   ) {
     throw new ForbiddenError('Evento fora do contexto da operação')
   }
   if (
     event.schemaVersion !== 1 ||
-    event.aggregateType !== (event.eventType==='caixa.fechado'?'FechamentoCaixa':event.eventType==='lista-espera.vaga'?'ListaEspera':event.eventType.startsWith('notificacao.') ? 'NotificacaoEquipe' : event.eventType === 'mensagem.status' ? 'MensagemDisparo' : 'Agendamento') ||
+    event.aggregateType !== (event.eventType==='despesa.lancada'?'Despesa':event.eventType==='caixa.fechado'?'FechamentoCaixa':event.eventType==='lista-espera.vaga'?'ListaEspera':event.eventType.startsWith('notificacao.') ? 'NotificacaoEquipe' : event.eventType === 'mensagem.status' ? 'MensagemDisparo' : 'Agendamento') ||
     !event.aggregateId ||
     !(event.occurredAt instanceof Date) ||
     !Number.isFinite(event.occurredAt.getTime()) ||

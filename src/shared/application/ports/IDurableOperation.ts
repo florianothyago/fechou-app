@@ -17,6 +17,7 @@ export interface DurableCommand extends OperationIdentity {
 }
 
 export type EventType =
+  | 'despesa.lancada'
   | 'caixa.fechado'
   | 'mensagem.status'
   | 'notificacao.nova'
@@ -35,7 +36,7 @@ export interface DomainEventDraft {
   readonly eventType: EventType
   readonly schemaVersion: 1
   readonly salonId: string
-  readonly aggregateType: 'FechamentoCaixa' | 'Agendamento' | 'NotificacaoEquipe' | 'MensagemDisparo' | 'ListaEspera'
+  readonly aggregateType: 'Despesa' | 'FechamentoCaixa' | 'Agendamento' | 'NotificacaoEquipe' | 'MensagemDisparo' | 'ListaEspera'
   readonly aggregateId: string
   /** Technical instant; never a civil wall-clock value relabeled as an instant. */
   readonly occurredAt: Date

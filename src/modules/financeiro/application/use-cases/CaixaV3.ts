@@ -7,8 +7,8 @@ export type FormaCaixa=typeof formasCaixa[number]
 export const centavos=(n:number)=>Math.round(n*100)
 export const reais=(n:number)=>n/100
 export function boundsCaixa(data:string,zone:string|null){const d=validarDataCaixa(data);return zone?civilDayBounds(d,toIanaTimeZone(zone)):{start:new Date(data+'T00:00:00Z'),end:new Date(new Date(data+'T00:00:00Z').getTime()+86400000)}}
-export function diaCaixa(instant:Date,zone:string|null,fechamentos:{data:string;fechadoEm:Date}[]){
- let data=zone?instantToCivilDate(toInstant(instant),toIanaTimeZone(zone)):instant.toISOString().slice(0,10)
+export function diaCaixa(instant:Date,zone:string|null,fechamentos:{data:string;fechadoEm:Date}[],baseDate?:string){
+ let data=baseDate??(zone?instantToCivilDate(toInstant(instant),toIanaTimeZone(zone)):instant.toISOString().slice(0,10))
  for(let i=0;i<=fechamentos.length;i++) {const fechado=fechamentos.find(x=>x.data===data);if(!fechado||instant<fechado.fechadoEm)return data;data=new Date(new Date(data+'T00:00Z').getTime()+86400000).toISOString().slice(0,10)}
  return data
 }

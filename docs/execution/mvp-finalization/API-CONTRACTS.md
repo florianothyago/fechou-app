@@ -341,3 +341,11 @@ Leituras administrativas somente para gestora, preservando campos antigos:
 `GET /api/financeiro/dia?data` e `POST /api/financeiro/fechamento-caixa {data,formas,motivo?}` implementam FinanceiroDia. Todas as cinco formas são obrigatórias na conferência; diferença exige motivo. Repasse é saída PIX e não desconta da gaveta. Snapshot completo do fechamento permanece imutável; pagamento posterior ao corte é identificado no caixa seguinte. Comandas abertas ficam registradas.
 
 `GET/POST /api/financeiro/fechamento-caixa/ajustes` (somente G): consulta por `?data` e gravação `{data,forma,valor,motivo}`. Valor assinado em reais na entrada, registro em centavos com autor/data; ajuste é registro separado, não reescreve o recibo fechado. Fechamento legado sem snapshot retorna `409 CAIXA_LEGADO_SEM_DETALHE`; apresentação histórica registrada em PERGUNTAS. Migração de snapshot criada, não aplicada.
+
+### M5.BE-DESPESAS (2026-10-30)
+
+Rotas de despesas e recorrentes conforme DTO acima; validação monetária em centavos e competência explícita. POST de recorrente cria, PUT com id atualiza. Recorrência do dia 29–31 em mês curto vence no último dia; fixa é lançada uma vez por competência, variável só aparece em lembretes. `POST /api/financeiro/despesas/recorrentes/processar` processa o salão autenticado; `npm run worker:despesas` processa salões pelo dia local, para execução diária pelo operador (agendamento externo não instalado). Rotina não envia nem transfere dinheiro.
+
+`GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]` reconcilia faturamento por data civil do atendimento, comissões líquidas de gorjetas, aluguel mensal configurado de sublocadas e despesas por competência. Repasses pagos seguem data do movimento; saldo pendente é o atual. CSV UTF-8 com BOM, separador `;`. Despesas novas têm `criadaEm` e chave de caixa para preservar fechamento anterior; não duplicam escrita no ledger antigo. Novos eventos `despesa.lancada` na mesma transação.
+
+Histórico sem classificação de despesa: erro explícito `409 DESPESAS_LEGADAS_SEM_TIPO` (pergunta registrada). Migração adiciona criada_em (timestamp da migração nos registros antigos) e caixa_data; não foi aplicada em banco.

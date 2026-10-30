@@ -20,3 +20,5 @@ Formato: data — pacote — pergunta — o que assumiu / parou.
 - 2026-10-30 — FID-02 (telas) — Sem o link do salão na tela Salão, o slug (endereço `/{slug}/agendar`) deixou de ter onde ser editado; Agenda online só mostra e copia o link. Assumido: sem edição por ora. Pôr um campo "Link do salão" editável em Agenda online?
 
 - 2026-10-30 — M5.BE-CAIXA — Fechamentos legados só têm total agregado, sem conferência por forma nem autor. Como apresentar esse histórico na nova tela? Mantido o registro original; leitura sem snapshot detalhado responde `409 CAIXA_LEGADO_SEM_DETALHE`, sem fabricar divisão. Fechamentos novos seguem completos e imutáveis.
+
+- 2026-10-30 — M5.BE-DESPESAS — Despesas antigas no ledger não têm origem/tipo/competência. Como classificá-las na visão mensal nova? Enquanto não classificadas, mês com saldo de despesas legadas responde `409 DESPESAS_LEGADAS_SEM_TIPO`, sem omitir gastos nem inventar categoria. Lançamentos novos usam Despesa em centavos e não são duplicados no ledger legado.

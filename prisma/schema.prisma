@@ -717,6 +717,8 @@ model AjusteCaixa {
  @@map("ajustes_caixa")
 }
 model Despesa {
+ criadaEm DateTime @default(now()) @map("criada_em")
+ caixaData String? @map("caixa_data")
  id String @id @default(cuid())
  salonId String @map("salon_id")
  descricao String
