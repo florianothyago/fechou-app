@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/components/ui/sonner'
 import { definirTela } from '@/features/shell/__tests__/harness'
 import { CadastrosPage } from '../cadastros-page'
-import { agruparPorCategoria, habilitacoesAoEditarServico, lerDuracao, regraEmTexto, vinculosAoTrocarRegua } from '../model'
+import { agruparPorCategoria, apelidoValido, habilitacoesAoEditarServico, lerDuracao, normalizarApelido, regraEmTexto, vinculosAoTrocarRegua } from '../model'
 
 type Chamada = { url: string; method: string; body: unknown }
 type Resposta = { status: number; body?: unknown }
@@ -38,7 +38,7 @@ const PROFISSIONAIS = [
   {
     id: 'p1', nome: 'Bruna', tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0, whatsapp: '47991203344', especialidade: 'Cabelo',
     servicoIds: ['s1'], regraRepasse: { frequencia: 'diaria', diaSemana: null, hora: '17:00', diasMes: [] },
-    linkPessoal: '/studio-exemplo/bruna', acesso: { status: 'usa_app', conviteExpiraEm: null },
+    apelido: 'bruna', linkPessoal: '/studio-exemplo/bruna', acesso: { status: 'usa_app', conviteExpiraEm: null },
   },
   {
     id: 'p2', nome: 'Dani', tipoVinculo: 'sublocada', geraFinanceiro: false, aluguelMensal: 800, whatsapp: null, especialidade: 'Química',
@@ -95,6 +95,15 @@ afterEach(() => {
 })
 
 describe('modelo dos cadastros', () => {
+  it('apelido: só a-z, 0-9 e hífen, 2–30, sem os reservados', () => {
+    expect(normalizarApelido('Bruna Lima')).toBe('bruna-lima')
+    expect(normalizarApelido('Ân@gela')).toBe('angela')
+    expect(apelidoValido('')).toBe(true)
+    expect(apelidoValido('bruna')).toBe(true)
+    expect(apelidoValido('b')).toBe(false)
+    expect(apelidoValido('agendar')).toBe(false)
+  })
+
   it('lê duração como no lab e agrupa por categoria', () => {
     expect(lerDuracao('1h30')).toBe(90)
     expect(lerDuracao('45 min')).toBe(45)
@@ -239,6 +248,28 @@ describe('Cadastros no computador', () => {
     expect(escritas()[0]).toMatchObject({ url: '/api/profissionais', method: 'POST', body: { nome: 'Lia', whatsapp: '47992107788', tipoVinculo: 'comissionada' } })
     expect(escritas()[1]).toMatchObject({ url: '/api/profissionais/p9/servicos', body: { servicoIds: ['s2'] } })
     expect(escritas()[2]).toMatchObject({ url: '/api/profissionais/p9/regra-repasse', body: { frequencia: 'semanal', diaSemana: 5, hora: '18:00' } })
+  })
+
+  it('apelido do link pessoal: normaliza ao digitar, recusa curto demais e grava no PUT', async () => {
+    instalar((c) => (c.method === 'PUT' ? { status: 200, body: {} } : undefined))
+    montar()
+    fireEvent.click(await screen.findByRole('radio', { name: 'Equipe' }))
+    fireEvent.click(await screen.findByRole('row', { name: 'Editar Dani' }))
+    const painel = await screen.findByRole('dialog')
+    const campo = within(painel).getByLabelText('Apelido do link pessoal') as HTMLInputElement
+    expect(campo.value).toBe('')
+    expect(within(painel).getByText('studio-exemplo/apelido · vazio usa o link longo')).toBeTruthy()
+
+    fireEvent.change(campo, { target: { value: 'D' } })
+    fireEvent.click(within(painel).getByRole('button', { name: 'Salvar' }))
+    expect(await within(painel).findByText('De 2 a 30 letras, números ou hífen')).toBeTruthy()
+    expect(escritas()).toHaveLength(0)
+
+    fireEvent.change(campo, { target: { value: 'Dáni Souza!' } })
+    expect(campo.value).toBe('dani-souza')
+    fireEvent.click(within(painel).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(escritas().length).toBeGreaterThan(0))
+    expect(escritas()[0]).toMatchObject({ url: '/api/profissionais', method: 'PUT', body: { id: 'p2', apelido: 'dani-souza' } })
   })
 
   it('celular: só o aviso de que os cadastros ficam no computador', async () => {

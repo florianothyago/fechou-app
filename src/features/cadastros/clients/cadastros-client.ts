@@ -65,6 +65,7 @@ const profissionalSchema = z.object({
   especialidade: z.string().nullable().optional(),
   servicoIds: z.array(z.string()).default([]),
   regraRepasse: regraRepasseSchema.nullable().optional(),
+  apelido: z.string().nullable().optional(),
   linkPessoal: z.string().optional(),
   acesso: z
     .object({ status: z.enum(['usa_app', 'convite_enviado', 'sem_acesso']), conviteExpiraEm: z.string().nullable() })
@@ -191,6 +192,7 @@ export interface DadosProfissional {
   nome: string
   whatsapp: string | null
   especialidade: string | null
+  apelido: string | null
   tipoVinculo: 'comissionada' | 'sublocada'
   aluguelMensal: number
 }

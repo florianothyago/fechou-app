@@ -90,3 +90,23 @@ export function vinculoEmTexto(tipoVinculo: string): string {
 export function plural(n: number, um: string, varios: string): string {
   return `${n} ${n === 1 ? um : varios}`
 }
+
+/** Apelido do link pessoal (`/{slug}/{apelido}`): o servidor aceita 2–30 de a-z, 0-9 e hífen; `agendar`/`reagendar` são reservados. */
+const APELIDO = /^[a-z0-9-]{2,30}$/
+const APELIDOS_RESERVADOS = ['agendar', 'reagendar']
+
+/** Enquanto digita: minúsculas, sem acento, espaço vira hífen e o resto sai. */
+export function normalizarApelido(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .slice(0, 30)
+}
+
+/** Vazio é válido (sem apelido, o link usa `?profissional=id`). */
+export function apelidoValido(apelido: string): boolean {
+  return apelido === '' || (APELIDO.test(apelido) && !APELIDOS_RESERVADOS.includes(apelido))
+}

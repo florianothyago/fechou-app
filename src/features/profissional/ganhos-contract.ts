@@ -23,6 +23,8 @@ const ganhosSchema = z.object({
   gorjetas: valor,
   atendimentos: z.number().int().nonnegative(),
   serie: z.array(z.object({ data: civilDate, total: valor })),
+  /** Só em `periodo=mes`: dias 1–7, 8–14, 15–21, 22–28 e 29–fim, somados no servidor. */
+  serieSemanal: z.array(z.object({ semana: z.number().int().min(1).max(5), inicio: civilDate, fim: civilDate, valor })).optional(),
   recibos: z.array(
     z.object({ agendamentoId: z.string().min(1), data: civilDateTime, cliente: ref, servico: ref, minhaParte: valor, gorjeta: valor }),
   ),

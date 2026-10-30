@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '@/features/inicio/__tests__/apoio'
 import { GanhosProfissionalPage } from '../ganhos-profissional'
 import { HistoricoProfissionalPage } from '../historico-profissional'
-import { PerfilProfissionalPage, horaCurta, linkPessoal, resumoDosServicos } from '../perfil-profissional'
+import { PerfilProfissionalPage, horaCurta, linkPessoal, resumoDaEscala, resumoDosServicos } from '../perfil-profissional'
 import { quandoDoRepasse, tituloDoDia, tituloDoPeriodo } from '../ganhos-model'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/profissional/ganhos' }))
@@ -61,6 +61,35 @@ describe('Ganhos da profissional (pro-09)', () => {
     expect(screen.getByText('Estorno')).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/sal[aã]o fica|parte do sal[aã]o|divis[aã]o/i)
     expect(chamadas.some((c) => c.url.includes('/api/financeiro'))).toBe(false)
+  })
+
+  it('Mês mostra barras por semana (S1–S5) com a soma do servidor; a semana de hoje em destaque', async () => {
+    const serieSemanal = [
+      { semana: 1, inicio: '2026-10-01', fim: '2026-10-07', valor: 820 },
+      { semana: 2, inicio: '2026-10-08', fim: '2026-10-14', valor: 960 },
+      { semana: 3, inicio: '2026-10-15', fim: '2026-10-21', valor: 740 },
+      { semana: 4, inicio: '2026-10-22', fim: '2026-10-28', valor: 465 },
+      { semana: 5, inicio: '2026-10-29', fim: '2026-10-31', valor: 0 },
+    ]
+    instalarRede({
+      ...base,
+      [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: ganhos() },
+      [`GET /api/profissional/ganhos?periodo=mes&ref=${HOJE}`]: {
+        status: 200,
+        body: ganhos({ periodo: { de: '2026-10-01', ate: '2026-10-31' }, total: 2985, serieSemanal }),
+      },
+    })
+    renderizar(<GanhosProfissionalPage />)
+    fireEvent.click(await screen.findByRole('radio', { name: 'Mês' }))
+    const barras = await screen.findByRole('list', { name: 'Ganho por semana' })
+    expect(screen.getByText('Ganho por semana')).toBeTruthy()
+    expect(screen.getByText('R$ 2.985,00')).toBeTruthy()
+    expect(within(barras).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(barras).getByLabelText('Semana 2, 8 out a 14 out: R$ 960,00')).toBeTruthy()
+    expect(within(barras).getByText('S1')).toBeTruthy()
+    const daSemanaDeHoje = within(barras).getAllByRole('listitem').filter((li) => li.dataset.hoje)
+    expect(daSemanaDeHoje).toHaveLength(1)
+    expect(daSemanaDeHoje[0].textContent).toContain('S4')
   })
 
   it('Mês pede o período do mês; sem data de repasse mostra só Pix', async () => {
@@ -151,11 +180,14 @@ describe('Histórico da profissional (pro-10)', () => {
 const perfil = {
   profissional: { id: 'p-bruna', nome: 'Bruna Lima', tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0, ativo: true },
   salao: { nome: 'Studio Exemplo', slug: 'studio-exemplo', horaAbertura: 540, horaFechamento: 1080 },
+  linkPessoal: '/studio-exemplo/bruna',
+  especialidade: 'Cabelo',
+  escala: [0, 1, 2, 3, 4, 5, 6].map((diaSemana) => ({ diaSemana, abreMin: diaSemana >= 2 ? 540 : null, fechaMin: diaSemana >= 2 ? 1080 : null })),
   resumo: { agendamentosHoje: 2, totalAtendidos: 10, saldoAPagar: 300, servicosVinculados: ['Corte', 'Escova', 'Coloração', 'Mechas', 'Barba'].map((nome, i) => ({ id: `s${i}`, nome, precoBase: 50, duracaoMinutos: 30 })) },
 }
 
 describe('Perfil da profissional (pro-11)', () => {
-  it('mostra o link pessoal, serviços, horário e abre as notificações marcando as não lidas', async () => {
+  it('mostra especialidade, link pessoal curto, serviços, escala e abre as notificações marcando as não lidas', async () => {
     const chamadas = instalarRede({
       ...base,
       'GET /api/profissional/me': { status: 200, body: perfil },
@@ -171,10 +203,11 @@ describe('Perfil da profissional (pro-11)', () => {
     })
     renderizar(<PerfilProfissionalPage />)
     const link = await screen.findByRole('region', { name: 'Seu link de reserva' })
-    expect(within(link).getByText(/\/studio-exemplo\/agendar\?profissional=p-bruna$/)).toBeTruthy()
-    expect(within(link).getByRole('link', { name: /Ver como cliente/ }).getAttribute('href')).toBe(`${window.location.origin}/studio-exemplo/agendar?profissional=p-bruna`)
+    expect(within(link).getByText(/\/studio-exemplo\/bruna$/)).toBeTruthy()
+    expect(within(link).getByRole('link', { name: /Ver como cliente/ }).getAttribute('href')).toBe(`${window.location.origin}/studio-exemplo/bruna`)
+    expect(screen.getByText('Cabelo · Studio Exemplo')).toBeTruthy()
     expect(screen.getByText('Corte, Escova, Coloração e mais 2')).toBeTruthy()
-    expect(screen.getByText('Horário do salão · 9h às 18h')).toBeTruthy()
+    expect(screen.getByText('Ter a Sáb · 9h às 18h')).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/R\$/)
 
     fireEvent.click(screen.getByRole('button', { name: /Notificações/ }))
@@ -209,6 +242,11 @@ describe('textos de apoio', () => {
     expect(resumoDosServicos(['Corte'])).toBe('Corte')
     expect(resumoDosServicos(['Corte', 'Escova'])).toBe('Corte e Escova')
     expect(horaCurta(570)).toBe('9h30')
-    expect(linkPessoal('https://fechou.app', 'studio', 'p 1')).toBe('https://fechou.app/studio/agendar?profissional=p%201')
+    expect(linkPessoal('https://fechou.app', '/studio/bruna')).toBe('https://fechou.app/studio/bruna')
+    const dia = (diaSemana: number, abreMin: number | null, fechaMin: number | null) => ({ diaSemana, abreMin, fechaMin })
+    expect(resumoDaEscala([dia(1, 540, 1080), dia(3, 540, 1080), dia(5, 540, 1080)])).toBe('Seg, Qua e Sex · 9h às 18h')
+    expect(resumoDaEscala([dia(2, 540, 1080), dia(3, 540, 1080), dia(4, 540, 1080), dia(5, 540, 1080), dia(6, 540, 840)])).toBe('Ter a Sex · 9h às 18h; Sáb · 9h às 14h')
+    expect(resumoDaEscala([dia(6, 540, 1080), dia(0, 600, 840)])).toBe('Sáb · 9h às 18h; Dom · 10h às 14h')
+    expect(resumoDaEscala([dia(1, null, null)])).toBe('Sem dias de trabalho na escala')
   })
 })

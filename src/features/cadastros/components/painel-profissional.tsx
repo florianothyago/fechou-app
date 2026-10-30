@@ -19,11 +19,11 @@ import {
   type Profissional,
   type Servico,
 } from '../clients/cadastros-client'
-import { DIAS_SEMANA_LONGOS, lerPreco, soDigitos, telefoneEmTexto, whatsappValido } from '../model'
+import { DIAS_SEMANA_LONGOS, apelidoValido, lerPreco, normalizarApelido, soDigitos, telefoneEmTexto, whatsappValido } from '../model'
 import { useComandoCadastro } from '../use-cadastros'
 import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from './pecas'
 
-const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'tipoVinculo', 'aluguelMensal', 'servicoIds', 'regra'] as const
+const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'apelido', 'tipoVinculo', 'aluguelMensal', 'servicoIds', 'regra'] as const
 
 type Vinculo = 'comissionada' | 'sublocada'
 type Frequencia = DadosRegraRepasse['frequencia']
@@ -44,6 +44,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function urlCompleta(caminho: string): string {
   return `${typeof window === 'undefined' ? '' : window.location.origin}${caminho}`
+}
+
+/** `/studio-exemplo/bruna` ou `/studio-exemplo/agendar?profissional=…` → `studio-exemplo`. */
+function slugDoLink(caminho: string | undefined): string | null {
+  return caminho?.split(/[/?]/)[1] || null
 }
 
 async function copiar(texto: string, aviso: string) {
@@ -171,6 +176,7 @@ export function PainelProfissional({
   const [nome, setNome] = useState(p?.nome ?? '')
   const [whatsapp, setWhatsapp] = useState(telefoneEmTexto(p?.whatsapp))
   const [especialidade, setEspecialidade] = useState(p?.especialidade ?? '')
+  const [apelido, setApelido] = useState(p?.apelido ?? '')
   const [vinculo, setVinculo] = useState<Vinculo>(p?.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada')
   const [aluguel, setAluguel] = useState(p && p.aluguelMensal > 0 ? formatBRL(p.aluguelMensal) : '')
   const [frequencia, setFrequencia] = useState<Frequencia>((p?.regraRepasse?.frequencia as Frequencia | undefined) ?? 'semanal')
@@ -186,7 +192,9 @@ export function PainelProfissional({
     nome: nome.trim() ? null : 'Informe o nome',
     whatsapp: whatsappValido(whatsapp) ? null : 'WhatsApp com DDD, ex.: (47) 99999-0000',
     aluguel: vinculo === 'sublocada' && aluguelMensal === null ? 'Informe o aluguel mensal' : null,
+    apelido: apelidoValido(apelido) ? null : 'De 2 a 30 letras, números ou hífen',
   }
+  const slug = slugDoLink(p?.linkPessoal)
 
   const salvar = useComandoCadastro({
     faixa: `profissional:${p?.id ?? 'nova'}`,
@@ -196,6 +204,7 @@ export function PainelProfissional({
         nome: String(c.nome),
         whatsapp: typeof c.whatsapp === 'string' && c.whatsapp ? c.whatsapp : null,
         especialidade: typeof c.especialidade === 'string' && c.especialidade ? c.especialidade : null,
+        apelido: typeof c.apelido === 'string' && c.apelido ? c.apelido : null,
         tipoVinculo: c.tipoVinculo === 'sublocada' ? ('sublocada' as const) : ('comissionada' as const),
         aluguelMensal: Number(c.aluguelMensal) || 0,
       }
@@ -267,12 +276,13 @@ export function PainelProfissional({
             disabled={inativar.ocupado}
             onClick={() => {
               setTentou(true)
-              if (erros.nome || erros.whatsapp || erros.aluguel) return
+              if (erros.nome || erros.whatsapp || erros.aluguel || erros.apelido) return
               salvar.executar({
                 id: p?.id ?? null,
                 nome: nome.trim(),
                 whatsapp: soDigitos(whatsapp),
                 especialidade: especialidade.trim(),
+                apelido,
                 tipoVinculo: vinculo,
                 aluguelMensal: aluguelMensal ?? 0,
                 servicoIds,
@@ -310,6 +320,18 @@ export function PainelProfissional({
           onChange={(e) => setEspecialidade(e.target.value)}
           placeholder="Cabelo"
           maxLength={40}
+          className="col-span-2"
+        />
+        <CampoRotulado
+          rotulo="Apelido do link pessoal"
+          value={apelido}
+          onChange={(e) => setApelido(normalizarApelido(e.target.value))}
+          placeholder={normalizarApelido(nome.trim().split(/\s+/)[0] ?? '') || 'bruna'}
+          maxLength={30}
+          autoComplete="off"
+          spellCheck={false}
+          apoio={slug ? `${slug}/${apelido || 'apelido'} · vazio usa o link longo` : 'Letras minúsculas, números e hífen · vazio usa o link longo'}
+          erro={tentou ? erros.apelido : null}
           className="col-span-2"
         />
       </div>

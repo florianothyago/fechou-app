@@ -17,10 +17,19 @@ import { requestJson } from '@/features/shared/http/request-json'
 import { STALE_TIME_CADASTRO_MS, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 
-/** O que o Perfil usa de `GET /api/profissional/me`. Saldo e vínculo ficam fora da tela (Ganhos mostra o saldo). */
+const minutoDoDia = z.number().int().min(0).max(1440)
+
+/**
+ * O que o Perfil usa de `GET /api/profissional/me` (M4.BE-GANHOS-LAB): link pessoal pronto (`/{slug}/{apelido}` ou,
+ * sem apelido, `/{slug}/agendar?profissional=id`), especialidade e escala efetiva (própria dentro do horário do salão).
+ * Saldo e vínculo ficam fora da tela (Ganhos mostra o saldo).
+ */
 const perfilSchema = z.object({
   profissional: z.object({ id: z.string().min(1), nome: z.string().min(1) }),
-  salao: z.object({ nome: z.string(), slug: z.string().min(1), horaAbertura: z.number().int(), horaFechamento: z.number().int() }),
+  salao: z.object({ nome: z.string() }),
+  linkPessoal: z.string().startsWith('/'),
+  especialidade: z.string().nullable(),
+  escala: z.array(z.object({ diaSemana: z.number().int().min(0).max(6), abreMin: minutoDoDia.nullable(), fechaMin: minutoDoDia.nullable() })),
   resumo: z.object({ servicosVinculados: z.array(z.object({ id: z.string().min(1), nome: z.string() })) }),
 })
 
@@ -56,9 +65,38 @@ export function horaCurta(minutos: number): string {
   return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
 }
 
-/** Link pessoal de reserva: a página pública do salão já abre com ela escolhida (`?profissional=`). */
-export function linkPessoal(origem: string, slug: string, profissionalId: string): string {
-  return `${origem}/${encodeURIComponent(slug)}/agendar?profissional=${encodeURIComponent(profissionalId)}`
+/** Link pessoal de reserva: o caminho vem pronto do servidor; a tela só acrescenta a origem. */
+export function linkPessoal(origem: string, caminho: string): string {
+  return `${origem}${caminho}`
+}
+
+const DIA_CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+/** Semana começa na segunda, como no lab ("Ter a Sáb"). */
+const ORDEM_DA_SEMANA = [1, 2, 3, 4, 5, 6, 0]
+
+function juntar(partes: readonly string[]): string {
+  return partes.length <= 1 ? (partes[0] ?? '') : `${partes.slice(0, -1).join(', ')} e ${partes[partes.length - 1]}`
+}
+
+/** Escala da semana em uma linha: `Ter a Sáb · 9h às 18h`, `Seg, Qua e Sex · 9h às 18h` ou, com horas diferentes, `Ter a Sex · 9h às 18h; Sáb · 9h às 14h`. */
+export function resumoDaEscala(escala: PerfilDaProfissional['escala']): string {
+  const porDia = new Map(escala.map((d) => [d.diaSemana, d]))
+  const trechos: Array<{ dias: number[]; horas: string }> = []
+  let anterior = -2
+  ORDEM_DA_SEMANA.forEach((dia, posicao) => {
+    const d = porDia.get(dia)
+    if (!d || d.abreMin === null || d.fechaMin === null) return
+    const horas = `${horaCurta(d.abreMin)} às ${horaCurta(d.fechaMin)}`
+    const ultimo = trechos[trechos.length - 1]
+    if (ultimo && anterior === posicao - 1 && ultimo.horas === horas) ultimo.dias.push(dia)
+    else trechos.push({ dias: [dia], horas })
+    anterior = posicao
+  })
+  if (trechos.length === 0) return 'Sem dias de trabalho na escala'
+  const dias = (t: { dias: number[] }) =>
+    t.dias.length >= 3 ? `${DIA_CURTO[t.dias[0]]} a ${DIA_CURTO[t.dias[t.dias.length - 1]]}` : juntar(t.dias.map((d) => DIA_CURTO[d]))
+  if (trechos.every((t) => t.horas === trechos[0].horas)) return `${juntar(trechos.map(dias))} · ${trechos[0].horas}`
+  return trechos.map((t) => `${dias(t)} · ${t.horas}`).join('; ')
 }
 
 const pilula = cn(
@@ -243,7 +281,7 @@ function Conteudo({ me, perfil }: { me: ShellMe; perfil: PerfilDaProfissional })
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a origem do link só é conhecida no navegador
     setOrigem(window.location.origin)
   }, [])
-  const { profissional, salao, resumo } = perfil
+  const { profissional, salao, resumo, especialidade } = perfil
   const nomes = resumo.servicosVinculados.map((s) => s.nome)
   return (
     <>
@@ -252,17 +290,13 @@ function Conteudo({ me, perfil }: { me: ShellMe; perfil: PerfilDaProfissional })
           <Avatar nome={profissional.nome} tamanho={84} />
         </span>
         <h1 className="mt-2.5 text-[22px] font-semibold tracking-[-0.02em] text-ink">{profissional.nome}</h1>
-        <p className="text-[13.5px] text-ink-2">{salao.nome}</p>
+        <p className="text-[13.5px] text-ink-2">{especialidade ? `${especialidade} · ${salao.nome}` : salao.nome}</p>
       </header>
-      {origem ? <CartaoDoLink link={linkPessoal(origem, salao.slug, profissional.id)} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
+      {origem ? <CartaoDoLink link={linkPessoal(origem, perfil.linkPessoal)} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
       <h2 className="mx-0.5 mt-6 mb-3 text-[17px] font-medium tracking-[-0.015em] text-ink">Sua conta</h2>
       <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
         <LinhaDaConta icone={<ScissorsIcon />} titulo="Serviços que você faz" apoio={resumoDosServicos(nomes)} href="/profissional/servicos" />
-        <LinhaDaConta
-          icone={<ClockIcon />}
-          titulo="Horários de trabalho"
-          apoio={`Horário do salão · ${horaCurta(salao.horaAbertura)} às ${horaCurta(salao.horaFechamento)}`}
-        />
+        <LinhaDaConta icone={<ClockIcon />} titulo="Horários de trabalho" apoio={resumoDaEscala(perfil.escala)} />
         <LinhaDaConta icone={<BellIcon />} titulo="Notificações" apoio="Nova reserva, cancelamento, remarcação" onClick={() => setNotificacoes(true)} />
       </ul>
       <SairDaConta me={me} />
