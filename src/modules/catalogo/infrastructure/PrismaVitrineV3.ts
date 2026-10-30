@@ -2,8 +2,9 @@ import { db } from '@/lib/db'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import { instantToCivilDate, toIanaTimeZone, toInstant } from '@/shared/civil-time'
 import { fotosMemoria } from './ArmazenamentoFotosMemoria'
+import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 const formatar = (n:number) => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
-export async function carregarVitrine(slug:string,now:Date) {
+export async function carregarVitrine(slug:string,now:Date,storage:ArmazenamentoDeFotos=fotosMemoria) {
  const salao=await db.salon.findUnique({where:{slug}})
  if(!salao) throw new NotFoundError('Salão não encontrado')
  const hoje=salao.timeZone ? instantToCivilDate(toInstant(now),toIanaTimeZone(salao.timeZone)) : now.toISOString().slice(0,10)
@@ -16,7 +17,7 @@ export async function carregarVitrine(slug:string,now:Date) {
  ])
  const jornada=feriado ? feriado.fechado ? null : feriado : horarios.length ? horarios.find(h=>h.diaSemana===diaSemana) ?? null : {abreMin:salao.horaAbertura,fechaMin:salao.horaFechamento}
  const abertoHoje=jornada?.abreMin!=null && jornada.fechaMin!=null ? {abre:formatar(jornada.abreMin),fecha:formatar(jornada.fechaMin)} : null
- const servicosPublicos=await Promise.all(servicos.map(async s=>({id:s.id,nome:s.nome,categoria:s.categoria,preco:s.precoBase,duracaoMin:s.duracaoMinutos,descricao:s.descricaoVitrine,fotos:(await Promise.all(s.fotos.map(f=>fotosMemoria.url(f.caminho)))).filter((url):url is string=>url!==null),adicionais:s.upsells.map(({adicional:a})=>({id:a.id,nome:a.nome,preco:a.preco,duracaoMin:a.duracaoMinutos})),profissionais:s.profissionaisHabilitados.map(x=>x.profissional),totalPedidos:pedidos.find(p=>p.servicoId===s.id)?._count._all??0})))
+ const servicosPublicos=await Promise.all(servicos.map(async s=>({id:s.id,nome:s.nome,categoria:s.categoria,preco:s.precoBase,duracaoMin:s.duracaoMinutos,descricao:s.descricaoVitrine,fotos:(await Promise.all(s.fotos.map(f=>storage.url(f.caminho)))).filter((url):url is string=>url!==null),adicionais:s.upsells.map(({adicional:a})=>({id:a.id,nome:a.nome,preco:a.preco,duracaoMin:a.duracaoMinutos})),profissionais:s.profissionaisHabilitados.map(x=>x.profissional),totalPedidos:pedidos.find(p=>p.servicoId===s.id)?._count._all??0})))
  const comodidades=Array.isArray(salao.comodidades) ? salao.comodidades.filter((v):v is string=>typeof v==='string') : []
  return {salao:{nome:salao.nome,slug:salao.slug,endereco:salao.endereco,comoChegar:salao.comoChegar,comodidades,timeZone:salao.timeZone,abertoHoje},servicos:servicosPublicos,hoje,janelaDias:salao.janelaReservaDias}
 }
