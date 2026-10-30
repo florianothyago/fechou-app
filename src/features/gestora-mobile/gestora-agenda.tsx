@@ -146,7 +146,10 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
         })}
         {agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
           <div data-slot="gm-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: y(agoraMin) }}>
-            <i className="-ml-1 size-2.5 rounded-full bg-coral" />
+            <span className="absolute -left-12 -translate-y-1/2 text-[11.5px] font-semibold tabular-nums text-coral">
+              {hm(agoraMin)}
+            </span>
+            <i className="-ml-1 size-2.5 rounded-full bg-coral ring-2 ring-white" />
             <i className="h-px flex-1 bg-coral" />
           </div>
         ) : null}
@@ -310,16 +313,29 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
           <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] text-ink">Agenda</h1>
           <p className="text-[13.5px] text-ink-2">{dia ? dataExtensa(dia) : ' '}</p>
         </div>
-        {dia ? (
-          <div className="flex gap-2">
-            <button type="button" aria-label="Semana anterior" onClick={() => setEscolhido(somarDias(dia, -7))} className={cn('glass grid size-11 place-items-center rounded-full', focusRing)}>
-              <ChevronLeftIcon className="size-5" aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Próxima semana" onClick={() => setEscolhido(somarDias(dia, 7))} className={cn('glass grid size-11 place-items-center rounded-full', focusRing)}>
-              <ChevronRightIcon className="size-5" aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {dia ? (
+            <div className="flex gap-1.5">
+              <button type="button" aria-label="Semana anterior" onClick={() => setEscolhido(somarDias(dia, -7))} className={cn('glass grid size-10 place-items-center rounded-full', focusRing)}>
+                <ChevronLeftIcon className="size-4" aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Próxima semana" onClick={() => setEscolhido(somarDias(dia, 7))} className={cn('glass grid size-10 place-items-center rounded-full', focusRing)}>
+                <ChevronRightIcon className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+          <button
+            type="button"
+            aria-label="Adicionar"
+            onClick={() => toast('Marcar horário: escolha o dia e a profissional')}
+            className={cn(
+              'grid size-10 place-items-center rounded-full bg-[#17181D] text-white shadow-lift transition-transform active:scale-95',
+              focusRing,
+            )}
+          >
+            <PlusIcon className="size-5" aria-hidden="true" strokeWidth={2.2} />
+          </button>
+        </div>
       </header>
       {dia && hoje ? <DiasDaSemana dia={dia} hoje={hoje.data} onEscolher={setEscolhido} /> : null}
       <ReadStateView
