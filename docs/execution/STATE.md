@@ -20,7 +20,7 @@ project: Fechou
 - **Fidelidade pendente (voltar às telas):** regra de repasse em Configurações (espera M5.BE-REPASSE); cores iguais ao lab (cinza, botões, degradê) por decisão de Thyago, mesmo abaixo de AA.
 - **Decisões abertas:** D-03, D-05 (provedor WhatsApp), PILOT-SALON, PRICE-TERMS.
 - **FID-01 entregue (2026-10-30, `7f6fb70`, HANDOFF `#038`):** Início sem cortes, Configurações com endereço/como chegar/comodidades e Escala, botões AA; Codex A `43aafa2` e Codex B `528c7da` integrados. Desvios aguardando OK no `#038`.
-- **Próxima ação:** HANDOFF `#038`; sessão Opus segue QUEUE-UI (M6.UI-CADASTROS).
+- **Próxima ação:** HANDOFF `#040` — tudo igual ao lab: FID-02.BE no Codex A, depois FID-02 e M6.UI-ONBOARDING nas telas; enquanto isso a sessão de telas pode fazer M6.UI-CADASTROS.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
