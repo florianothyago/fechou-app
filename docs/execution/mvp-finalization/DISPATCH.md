@@ -100,4 +100,5 @@ Medição da sessão de 2026-10-29: o orquestrador numa conversa única e longa 
     - Abrir: `orca terminal create --worktree id:folder:9bcbd462-518d-48b0-beaf-33eb31660823 --command "cd <wt> && agy --dangerously-skip-permissions"`; aceitar "Do you trust" com Enter; mandar o prompt com regras + escopo + porta (3001, 3002…).
     - Modelo: `agy models`. Padrão é Gemini 3.8 Flash medium. Para tela, usar **Flash high** (barato e mais cuidadoso na comparação visual); Gemini 4 Argon para tela complexa, se houver cota. `agy` também oferece Claude Opus/Sonnet pela cota do Google (não gasta o limite do Claude). Trocar com `/model` (abre quando o agente pausa) ou `agy --model <id> --effort <nível>` ao abrir.
     - Referência de qualidade para o Gemini copiar: `src/features/profissional/ganhos-profissional.tsx`.
+    - Leitura obrigatória no prompt de cada Gemini: `AGENTS.md`, `ui/UI-00D-DESIGN-SYSTEM-V3.md`, `ui/UI-STACK-V3.md` (dados só via TanStack Query + query-keys + `requestJson`), a spec § v3 da área (`ui/UI-0X`), as capturas do lab e `node_modules/next/dist/docs/` em dúvida de API. Antes de começar: `git merge codex/v3-stream` + `prisma generate`.
 
