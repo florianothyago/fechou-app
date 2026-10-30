@@ -38,7 +38,7 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M6.BE-CLIENTES — `a622bb0` (backend/BE-06-CLIENTES-E-MENSAGENS.md)
 - [x] CRM-B — `c78e003` (core/CORE-04-AGENDA-E-COMUNICACAO.md)
 - [x] M6.BE-MENSAGENS — `0fd9a66` (BE-06)
-- [x] M6.BE-EMAIL — `303515f` (BE-06) — sem envio real; Resend fica atrás de adaptador
+- [x] M6.BE-EMAIL — `303515f` (BE-06) — sem envio real; Resend fica atrás de adaptador; correção de recibo transacional no commit seguinte
 - [x] M7.BE-SCHEMA — `fcd180c`; revalidado com teste focal, tipos e arquitetura; migração não aplicada nesta sessão.
 - [ ] M7.BE-OUTBOX — janela de 24h e cadastro de modelo aprovado aguardam respostas em PERGUNTAS.
 - [ ] M7.BE-STATUS — assinatura de timestamp/idempotência e resolução do segredo aguardam respostas em PERGUNTAS.

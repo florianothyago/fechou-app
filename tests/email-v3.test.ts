@@ -57,3 +57,9 @@ it('webhook repetido não aplica transição nem emite evento novamente',async()
  vi.doMock('@/lib/db',()=>({db:{}}));vi.doMock('@/shared/serializable-retry/with-serializable-tx',()=>({withSerializableTx:async(_db:unknown,fn:(x:typeof tx)=>unknown)=>fn(tx)}));vi.doMock('@/shared/events/transactional-outbox',()=>({appendEvents:append}))
  try{const {registrarStatusEmail}=await import('@/modules/comunicacao/infrastructure/EmailStatusRepository');const event={eventId:'e',provedorId:'prov',tipo:'email.delivered'};expect(await registrarStatusEmail(event)).toEqual({ok:true,replay:false});expect(await registrarStatusEmail(event)).toEqual({ok:true,replay:true});expect(update).toHaveBeenCalledOnce();expect(append).toHaveBeenCalledOnce()}finally{vi.doUnmock('@/lib/db');vi.doUnmock('@/shared/serializable-retry/with-serializable-tx');vi.doUnmock('@/shared/events/transactional-outbox');vi.resetModules()}
 })
+it('descadastro de marketing não bloqueia recibo transacional',async()=>{
+ const {evaluateEligibility}=await import('@/modules/comunicacao/application/use-cases/ComunicacaoUseCases')
+ const snapshot={customer:{id:'c',salonId:'s',nome:'Ana',telefone:'',email:'ana@example.com',ativo:true,optOutComunicacao:true,optOutEmail:true},salon:{id:'s',nome:'Studio',slug:'s',cicloRetornoPadraoDias:60,cooldownPromoDias:15,webhookUrl:null,webhookSecret:null},appointments:[],lastPromotionSentAt:null}
+ expect(evaluateEligibility(snapshot,'RECIBO',new Date(),'EMAIL')).toBeNull()
+ expect(evaluateEligibility(snapshot,'PROMOCAO',new Date(),'EMAIL')).toBe('OPT_OUT')
+})
