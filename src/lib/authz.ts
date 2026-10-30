@@ -15,6 +15,8 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  {methods:['GET'],path:/^\/api\/financeiro\/repasses$/,access:'gestor'},
+  {methods:['PUT'],path:/^\/api\/profissionais\/[^/]+\/regra-repasse$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/mes$/,access:'gestor'},
   {methods:['GET','POST','PUT'],path:/^\/api\/financeiro\/despesas(?:\/recorrentes)?$/,access:'gestor'},
   {methods:['POST'],path:/^\/api\/financeiro\/despesas\/recorrentes\/processar$/,access:'gestor'},

@@ -52,6 +52,7 @@ export interface PaymentWrite {
 }
 
 export interface LedgerWrite {
+ formaSaida?:string
   agendamentoId: string | null
   profissionalId: string | null
   tipoMovimento: string

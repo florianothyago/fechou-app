@@ -54,3 +54,8 @@ export const processarDespesasRecorrentes=(salonId:string)=>despesasApp.processa
 import { consultarMes } from './infrastructure/PrismaMesV3'
 import { mesCSV } from './application/queries/mes-v3'
 export async function mesFinanceiroV3(ctx:TenantRequestContext,mes:string,csv=false){const result=await consultarMes(ctx,mes);return csv?mesCSV(result):result}
+
+import { RepassesV3 } from './application/use-cases/RepassesV3'
+import { PrismaRepassesV3 } from './infrastructure/PrismaRepassesV3'
+const repassesApp=new RepassesV3(new PrismaRepassesV3())
+export const repassesV3={salvar:(ctx:TenantRequestContext,id:string,input:unknown)=>repassesApp.salvar(ctx,id,input),listar:(ctx:TenantRequestContext)=>repassesApp.listar(ctx)}

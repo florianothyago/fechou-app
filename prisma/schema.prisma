@@ -392,6 +392,7 @@ model ComissaoBeneficiario {
 
 // ===== 13. LEDGER =====
 model Ledger {
+ formaSaida String? @map("forma_saida")
   id             String   @id @default(cuid())
   salonId        String   @map("salon_id")
   agendamentoId  String?  @map("agendamento_id")
@@ -748,6 +749,7 @@ model DespesaRecorrente {
  @@map("despesas_recorrentes")
 }
 model RegraRepasse {
+ diasMes Int[] @default([]) @map("dias_mes")
  id String @id @default(cuid())
  salonId String @map("salon_id")
  profissionalId String @unique @map("profissional_id")

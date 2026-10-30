@@ -274,6 +274,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
         agendamentoId: value.agendamentoId,
         profissionalId: value.profissionalId,
         tipoMovimento: value.tipoMovimento,
+        ...(value.formaSaida?{formaSaida:value.formaSaida}:{}),
         descricao: value.descricao,
         valor: value.valor,
         ...(value.estornoDeId ? { estornoDeId: value.estornoDeId } : {}),

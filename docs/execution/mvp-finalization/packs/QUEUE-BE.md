@@ -26,8 +26,8 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M5.BE-SCHEMA — `e2124ca`; revalidado pelo Codex único (teste focal, tipos e arquitetura; sem aplicar migração)
 - [x] FIN-D — `528c7da`; testes focais/tipos/arquitetura revalidados, prova SQL reservada ao fechamento do marco. Codex B entregou `528c7da` (corte local e competência mensal); confira o que falta da spec antes de refazer — corte competência/caixa (core/CORE-03-FINANCEIRO-E-LEITURAS.md); o fuso por salão do M1 cobre o TMP-B
 - [x] M5.BE-CAIXA — `7107f80` (BE-05). Repasse sai sempre por PIX (Thyago, 2026-10-30): registrar a saída como PIX; não afeta o dinheiro físico da gaveta
-- [x] M5.BE-DESPESAS (implementação neste commit; SHA no próximo pacote) — inclui recorrentes, BR-FIN-014 (BE-05)
-- [ ] M5.BE-REPASSE (BE-05) — vencimento padrão (Thyago, 2026-10-30): quinzenal dias 1 e 16, mensal dia 1, 18h no fuso do salão, editável pelo salão em Configurações › Dinheiro; repasse sempre registrado à mão pela gestora (PIX), o vencimento só alimenta "próximo repasse"/lembrete. Ajustar Ganhos para não devolver erro com regra cadastrada.
+- [x] M5.BE-DESPESAS — `2611355` — inclui recorrentes, BR-FIN-014 (BE-05)
+- [x] M5.BE-REPASSE (implementação neste commit; SHA no próximo pacote) (BE-05) — vencimento padrão (Thyago, 2026-10-30): quinzenal dias 1 e 16, mensal dia 1, 18h no fuso do salão, editável pelo salão em Configurações › Dinheiro; repasse sempre registrado à mão pela gestora (PIX), o vencimento só alimenta "próximo repasse"/lembrete. Ajustar Ganhos para não devolver erro com regra cadastrada.
 - [ ] M5.BE-VISAO-GERAL (BE-05)
 - [ ] M6.BE-CLIENTES (backend/BE-06-CLIENTES-E-MENSAGENS.md)
 - [ ] CRM-B (core/CORE-04-AGENDA-E-COMUNICACAO.md)

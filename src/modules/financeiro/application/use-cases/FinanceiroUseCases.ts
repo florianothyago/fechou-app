@@ -488,10 +488,11 @@ export class FinanceiroUseCases {
         if (!changed) {
           throw new ValidationError('Saldo insuficiente para realizar o repasse')
         }
-        await tx.appendLedger({
+        const entry=await tx.appendLedger({
           agendamentoId: null,
           profissionalId: input.profissionalId,
           tipoMovimento: 'pagamento_profissional',
+          formaSaida:'pix',
           descricao: `Repasse: ${saldo.nome}`,
           valor: -amount,
         })
@@ -501,7 +502,7 @@ export class FinanceiroUseCases {
             valorRepasse: amount,
             saldoRestante: roundMoney(saldo.saldoAPagar - amount),
           },
-          events: [],
+          events: [{eventType:'repasse.registrado',schemaVersion:1,salonId:ctx.salonId,aggregateType:'Ledger',aggregateId:entry.id,occurredAt:this.clock.now(),payload:{salonId:ctx.salonId,repasseId:entry.id,profissionalId:input.profissionalId,valor:amount,forma:'pix'}}],
         }
       },
     })

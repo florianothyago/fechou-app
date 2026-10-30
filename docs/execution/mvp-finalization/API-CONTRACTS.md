@@ -349,3 +349,9 @@ Rotas de despesas e recorrentes conforme DTO acima; validação monetária em ce
 `GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]` reconcilia faturamento por data civil do atendimento, comissões líquidas de gorjetas, aluguel mensal configurado de sublocadas e despesas por competência. Repasses pagos seguem data do movimento; saldo pendente é o atual. CSV UTF-8 com BOM, separador `;`. Despesas novas têm `criadaEm` e chave de caixa para preservar fechamento anterior; não duplicam escrita no ledger antigo. Novos eventos `despesa.lancada` na mesma transação.
 
 Histórico sem classificação de despesa: erro explícito `409 DESPESAS_LEGADAS_SEM_TIPO` (pergunta registrada). Migração adiciona criada_em (timestamp da migração nos registros antigos) e caixa_data; não foi aplicada em banco.
+
+### M5.BE-REPASSE (2026-10-30)
+
+`PUT /api/profissionais/[id]/regra-repasse` acrescenta `diasMes: number[]`: quinzenal exige dois dias diferentes (padrão 1/16); mensal, um (padrão 1). Dias 29–31 são limitados ao último dia de mês curto. Semanal exige `diaSemana`; diária usa todos os dias. Hora padrão 18h, editável. Configuração fica no histórico Dinheiro.
+
+`GET /api/financeiro/repasses` (G) retorna profissional, saldoAPagar, forma PIX, regra e próximo vencimento no fuso. Ganhos usa a mesma regra. Vencimento não paga sozinho. `/api/saldos/pagar` mantém comando idempotente/serializável parcial, passa a persistir `formaSaida: pix` e emitir `repasse.registrado`. Estorno compensatório preservado. Migração de dias_mes/forma_saida criada, não aplicada.

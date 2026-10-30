@@ -1,3 +1,4 @@
+import { proximoVencimentoRepasse } from '../application/queries/proximo-repasse'
 import { escalaEfetiva } from '@/modules/identidade'
 import { AGENDAMENTO_STATUS,STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
 import { db } from '@/lib/db'
@@ -84,7 +85,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   const saldos = await this.client.saldoProfissional.findMany({
     where: { salonId },
     include: {
-      profissional: true,
+      profissional: {include:{regraRepasse:true,salon:{select:{timeZone:true}}}},
     },
     orderBy: {
       saldoAPagar: 'desc',
@@ -92,6 +93,8 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   })
 
   const itens = saldos.map((s) => ({
+    regraRepasse:s.profissional.regraRepasse??null,
+    proximoVencimento:s.profissional.regraRepasse?proximoVencimentoRepasse(s.profissional.regraRepasse,s.profissional.salon?.timeZone??null)?.quando??null:null,
     profissionalId: s.profissional.id,
     nome: s.profissional.nome,
     tipoVinculo: s.profissional.tipoVinculo,
