@@ -49,7 +49,8 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 - Merge `295df4b` de `codex/v3-codex-a` até `06ae48f` (FID-02.BE `6f325ef`, M3.BE-PUBLICO, M3.BE-ESPERA): conflito só em `PERGUNTAS.md` (mantidas as respostas de Thyago + linhas novas do Codex A). Gates: `prisma generate`, tsc PASS, arquitetura 21, 12 focais (fid02-inicio, lista-espera, perfil-publico, reserva-publica) PASS.
 - M6.UI-CADASTROS **não começou**: o backend não tem leitura de fotos, categoria, quem faz, acesso ao app nem repasse por profissional; réguas no banco são por serviço (lab mostra compartilhadas) e lab × aceite divergem sobre vitrine sem foto. Thyago escolheu registrar e parar. Proposta de DTO e 2 perguntas em `PERGUNTAS.md`; pacote `M6.BE-CADASTROS-LEITURA` na QUEUE-BE.
-- **Next Action Prompt (sessão de telas):** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele." FID-02.BE já está integrado (falta só a rota pública da confirmação, pergunta do Codex A), então FID-02 e M6.UI-ONBOARDING estão desbloqueados.
+- Decisões de Thyago (2026-10-30): réguas compartilhadas como no lab (banco muda); `M6.BE-CADASTROS-LEITURA` entra na QUEUE-BE logo depois do M3.BE-ESPERA-EXCL, antes do M5; vitrine sem foto segue em aberto.
+- **Next Action Prompt (sessão de telas):** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o pacote M4.UI-PRO-GANHOS seguindo a rotina dele." (próximo desbloqueado por decisão de Thyago).
 
 ### Handoff `#040` — `2026-10-30` — Tudo igual ao lab (FID-02) e limpeza de terminais
 
