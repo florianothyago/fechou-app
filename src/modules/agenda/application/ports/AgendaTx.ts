@@ -44,6 +44,7 @@ export interface StoredBooking extends OccupiedBooking {
   status: string
   observacoes: string | null
   publicActorId: string | null
+  confirmadoEm?:Date|null
   chegadaEm?: Date | null
   iniciadoEm?: Date | null
   cliente: BookingParty & { telefone: string }
@@ -73,6 +74,8 @@ export interface ReplayCreateBinding {
 }
 
 export interface AgendaTx {
+  slotRules?(profissionalId:string,data:string):Promise<import('../queries/regras-publicas-v3').RegrasReservaV3>
+  publicPolicy?():Promise<{timeZone:string|null;limiteCancelamentoLinkMin:number;contatoSalao:string}>
   activeIdentity(userId: string): Promise<ActiveIdentitySnapshot | null>
   salonExists(): Promise<boolean>
   loadOpeningHours(): Promise<{ horaAbertura: number; horaFechamento: number }>
@@ -98,9 +101,10 @@ export interface AgendaTx {
   linkExtra(agendamentoId: string, adicionalId: string, profissionalId: string): Promise<void>
   changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
+    change: { confirmadoEm?:Date; confirmadoPor?:'cliente'|'salao'; dataHora?: Date; status?: string; observacoes?: string; motivoCancelamento?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void>
   lastNoShowStatus?(id: string): Promise<string | null>
+  garantirEspera?(clienteId:string,servicoId:string,profissionalId:string,dataHora:Date,now:Date):Promise<void>
   findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding>
 }
 

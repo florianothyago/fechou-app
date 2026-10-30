@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { db } from '@/lib/db'
+import { processarListaEspera } from '@/modules/agenda'
 import {
   comunicacao,
   formatSanitizedWorkerLog,
@@ -20,6 +21,7 @@ const workerPorts = {
     ),
   process: (ctx: import('@/shared/http/tenant-context').TenantRequestContext, limit: number) =>
     (async () => {
+      await processarListaEspera(ctx.salonId)
       await processarNotificacoes(ctx.salonId, limit)
       const result = await comunicacao.process(ctx, limit)
       await processarNotificacoes(ctx.salonId, limit)

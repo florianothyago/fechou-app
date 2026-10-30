@@ -1,3 +1,4 @@
+import { validarPrazoLink, validarSlotV3 } from '../queries/regras-publicas-v3'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { assertActiveIdentity } from '@/modules/identidade'
 import type {
@@ -128,14 +129,14 @@ async function assertAvailableSlot(
 ): Promise<void> {
   const { start, end } = getDayBoundsUTC(date.toISOString().slice(0, 10))
   const salon = await tx.loadOpeningHours()
+  if(tx.slotRules) validarSlotV3(date.toISOString(),duration,await tx.slotRules(profissionalId,date.toISOString().slice(0,10)),new Date(),false)
   const begin = minutosDoDia(date)
   const finish = begin + duration
   if (
     !Number.isInteger(duration) ||
     duration < 1 ||
     finish > 1440 ||
-    begin < salon.horaAbertura ||
-    finish > salon.horaFechamento
+    (!tx.slotRules && (begin < salon.horaAbertura || finish > salon.horaFechamento))
   ) {
     throw new ValidationError('Horario fora do expediente')
   }
@@ -194,6 +195,7 @@ export class CriarReservaUseCase {
     operationId: string,
   ): Promise<AgendaCreated> {
     const date = parseLocalDateTime(input.dataHora)
+    if(input.origem!==undefined && !['instagram','indicacao','google','passou_na_frente','outro'].includes(input.origem)) throw new ValidationError('Origem inválida')
     const runner = this.commandsFactory.forActor(actor)
     const command = buildCommand(actor, 'agenda:create', operationId, input)
 
@@ -232,6 +234,8 @@ export class CriarReservaUseCase {
         }
         const duration =
           service.duracaoMinutos + extras.reduce((sum, e) => sum + e.duracaoMinutos, 0)
+        if (actor.role==='public' && tx.professionalCanDoService && !await tx.professionalCanDoService(professional.id,service.id)) throw new ValidationError('Profissional não habilitada','PROFISSIONAL_NAO_HABILITADA')
+        if(tx.slotRules) validarSlotV3(input.dataHora,duration,await tx.slotRules(professional.id,input.dataHora.slice(0,10)),this.clock.now(),actor.role==='public')
         await assertAvailableSlot(tx, professional.id, date, duration)
 
         let customer =
@@ -259,12 +263,14 @@ export class CriarReservaUseCase {
           dataHora: date,
           status: 'agendado',
           publicActorId: actor.role === 'public' ? actor.actorId : null,
+          ...(actor.role === 'public' && input.origem ? {origem:input.origem} : {}),
           ...(actor.role !== 'public' ? { origem: actor.role === 'profissional' ? 'profissional' : 'balcao', criadoPorUsuarioId: actor.actorId.replace(/^user:/, '') } : {}),
         })
         for (const extra of extras) {
           await tx.linkExtra(a.id, extra.id, professional.id)
         }
 
+        await tx.garantirEspera?.(customer.id,service.id,professional.id,date,this.clock.now())
         const priceCentavos = Math.round(
           (service.precoBase + extras.reduce((sum, e) => sum + e.preco, 0)) * 100,
         )
@@ -276,7 +282,7 @@ export class CriarReservaUseCase {
         const result: AgendaCreated = {
           id: a.id,
           horario: formatHoraAgendamento(date),
-          cliente: customer.nome,
+          cliente: actor.role==='public' ? String(input.clienteNome).trim() : customer.nome,
           profissional: professional.nome,
           servico: service.nome,
           upsells: extras.map(e => e.nome),
@@ -340,6 +346,10 @@ export class AlterarReservaUseCase {
       mutate: async tx => {
         const a = await assertOwnedBooking(tx, actor, input.agendamentoId)
         assertMutable(a.status)
+        if(actor.role==='public' && tx.publicPolicy && (action==='cancelar'||action==='reagendar')) {
+          const policy=await tx.publicPolicy()
+          try {validarPrazoLink(a.dataHora.toISOString(),policy,this.clock.now())} catch(error) {if(error instanceof ConflictError) Object.assign(error,{contatoSalao:policy.contatoSalao});throw error}
+        }
 
         if (action === 'reagendar') {
           const date = parseLocalDateTime(
@@ -361,6 +371,7 @@ export class AlterarReservaUseCase {
               events: [],
             }
           }
+          if(tx.slotRules) validarSlotV3(date.toISOString(),duracaoTotalAgendamento(a),await tx.slotRules(novaProfissionalId,date.toISOString().slice(0,10)),this.clock.now(),actor.role==='public')
           await assertAvailableSlot(
             tx,
             novaProfissionalId,
@@ -405,7 +416,7 @@ export class AlterarReservaUseCase {
 
         const statusAnterior = a.status
         const status = action === 'cancelar' ? 'cancelado' : 'nao_compareceu'
-        await tx.changeBooking(a.id, { status, ...(action === 'no-show' ? { noShowMarcadoPor: actor.actorId.replace(/^user:/, '') } : {}) })
+        await tx.changeBooking(a.id, { status, ...(action==='cancelar' && input.motivo!==undefined ? {motivoCancelamento:input.motivo} : {}), ...(action === 'no-show' ? { noShowMarcadoPor: actor.actorId.replace(/^user:/, '') } : {}) })
         return {
           result: { ok: true, status },
           events:

@@ -47,3 +47,7 @@ export class BusinessRuleError extends DomainError {
 }
 
 export { ForbiddenError as ForbiddenTenantError, ConflictError as SlotConflictError }
+
+export class ConviteExpiradoError extends DomainError {
+ constructor(public readonly salao:{nome:string;whatsapp:string|null}){super('Convite expirado','CONVITE_EXPIRADO',410)}
+}

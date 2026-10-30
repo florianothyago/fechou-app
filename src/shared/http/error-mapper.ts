@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server'
-import { DomainError } from '../errors/domain-errors'
+import { ConviteExpiradoError, DomainError } from '../errors/domain-errors'
 
 export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro interno no servidor'): NextResponse {
   if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') return NextResponse.json({erro:'Registro já existe',code:'CONFLICT'},{status:409})
   if (error instanceof SyntaxError) return NextResponse.json({erro:'JSON inválido',code:'VALIDATION_ERROR'},{status:400})
+  if(error instanceof ConviteExpiradoError) return NextResponse.json({codigo:'CONVITE_EXPIRADO',salao:error.salao},{status:410})
   if (error instanceof DomainError) {
     return NextResponse.json(
       {
         erro: error.message,
         code: error.code,
+        ...(error.code==='FORA_DO_PRAZO_LINK' && 'contatoSalao' in error && typeof error.contatoSalao==='string' ? {contatoSalao:error.contatoSalao} : {}),
       },
       { status: error.statusCode },
     )

@@ -1,5 +1,5 @@
 import { projetarPara } from '../projetar-para'
-import { ConflictError,ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
+import { ConviteExpiradoError,ConflictError,ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
 import { assertActiveIdentity, normalizeEmail, normalizeSalonChanges, RateLimitExceededError, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
@@ -78,7 +78,12 @@ export class IdentidadeUseCases{
  }
  async previewInvite(token:string){
   const payload=await this.crypto.verifyInvite(token)
-  if(!payload)throw new ValidationError('Token invalido ou expirado')
+  if(!payload){
+   const expired=await this.crypto.expiredInvite?.(token)
+   const salon=expired?await this.repo.salon(expired.salonId):null
+   if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
+   throw new ValidationError('Token invalido ou expirado')
+  }
   const email=normalizeEmail(payload.email)
   if(payload.role === 'recepcionista') { const salon=await this.repo.salon(payload.salonId); if(!salon)throw new NotFoundError('Salao nao encontrado'); if(await this.repo.userByEmail(email))throw new ConflictError('Email ja cadastrado'); return {ok:true,email,role:'recepcionista',salonNome:salon.nome} }
   if(!payload.profissionalId)throw new ValidationError('Convite inválido')
@@ -89,7 +94,12 @@ export class IdentidadeUseCases{
  async acceptInvite(input:IdentityInput){
   if(!input.token||!input.senha)throw new ValidationError('Token e senha sao obrigatorios')
   validatePassword(input.senha);const payload=await this.crypto.verifyInvite(input.token)
-  if(!payload)throw new ValidationError('Token invalido ou expirado')
+  if(!payload){
+   const expired=await this.crypto.expiredInvite?.(input.token)
+   const salon=expired?await this.repo.salon(expired.salonId):null
+   if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
+   throw new ValidationError('Token invalido ou expirado')
+  }
   const email=normalizeEmail(payload.email)
   const senhaHash=await this.crypto.hash(input.senha)
   if(payload.role === 'recepcionista') {

@@ -37,6 +37,7 @@ export interface IIdentidadeRepository {
  onboarding(ctx:TenantRequestContext):Promise<OnboardingResult>
 }
 export interface IIdentityCrypto {
+ expiredInvite?(token:string):Promise<InviteClaims|null>
  hash(password:string):Promise<string>;verify(password:string,hash:string):Promise<boolean>
  signSession(payload:SessionClaims):Promise<string>;signInvite(payload:InviteClaims):Promise<string>;verifyInvite(token:string):Promise<InviteClaims | null>
 }

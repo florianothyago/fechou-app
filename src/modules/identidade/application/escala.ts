@@ -14,3 +14,10 @@ export function validarEscala(input:unknown):Dia[] {
  }
  return result.sort((a,b)=>a.diaSemana-b.diaSemana)
 }
+export function validarEscalaNoSalao(dias:Dia[],horarios:Dia[],salon:{horaAbertura:number;horaFechamento:number}) {
+ for(const d of dias) {
+  if(d.abreMin===null) continue
+  const h=horarios.length?horarios.find(h=>h.diaSemana===d.diaSemana):{abreMin:salon.horaAbertura,fechaMin:salon.horaFechamento}
+  if(!h||h.abreMin===null||h.fechaMin===null||d.abreMin<h.abreMin||d.fechaMin!>h.fechaMin) throw new ValidationError('Escala fora do horário do salão')
+ }
+}

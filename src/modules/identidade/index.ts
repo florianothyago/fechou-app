@@ -55,3 +55,14 @@ import { validarEscala } from './application/escala'
 import { lerEscala, salvarEscala } from './infrastructure/PrismaEscalaRepository'
 export async function obterEscala(ctx:TenantRequestContext,id:string) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); return lerEscala(ctx,id) }
 export async function atualizarEscala(ctx:TenantRequestContext,id:string,input:unknown) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); return salvarEscala(ctx,id,validarEscala(input)) }
+import { PrismaAusencias } from './infrastructure/PrismaAusencias'
+import { validarAusencia } from './application/ausencias'
+import { toCivilDate } from '@/shared/civil-time'
+const ausenciasRepo=new PrismaAusencias()
+async function autorizarAusencias(ctx:TenantRequestContext){requireRole(ctx,['gestor']);await identidade.authorizeActiveSession(ctx)}
+export const ausencias={
+ async listar(ctx:TenantRequestContext,desde:string){await autorizarAusencias(ctx);try{toCivilDate(desde)}catch{throw new ValidationError('Data inválida')};return ausenciasRepo.listar(ctx.salonId,desde)},
+ async criar(ctx:TenantRequestContext,input:unknown){await autorizarAusencias(ctx);return ausenciasRepo.criar(ctx,validarAusencia(input))},
+ async remover(ctx:TenantRequestContext,id:string){await autorizarAusencias(ctx);return ausenciasRepo.remover(ctx,id)},
+ async avisar(ctx:TenantRequestContext,id:string,agendamentoId:unknown){await autorizarAusencias(ctx);return ausenciasRepo.avisar(ctx,id,agendamentoId)},
+}

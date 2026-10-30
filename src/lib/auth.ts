@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from 'jose'
+import { SignJWT, jwtVerify, decodeJwt } from 'jose'
 import bcrypt from 'bcryptjs'
 import type { Role } from '@/lib/authz'
 
@@ -128,10 +128,10 @@ export async function verifyToken(
 }
 
 export async function verifyInviteToken(
-  token: string
+  token: string, currentDate?:Date
 ): Promise<InviteTokenPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, jwtSecret())
+    const { payload } = await jwtVerify(token, jwtSecret(),{algorithms:['HS256'],...(currentDate?{currentDate}:{})})
     const isExplicitInvite = payload.purpose === 'invite'
     const isLegacyInvite = payload.purpose === undefined && payload.userId === 'convite'
     if (!isExplicitInvite && !isLegacyInvite) {
@@ -154,6 +154,14 @@ export async function verifyInviteToken(
   } catch {
     return null
   }
+}
+
+export async function expiredInviteToken(token:string):Promise<InviteTokenPayload|null>{
+ try {
+  const p=decodeJwt(token)
+  if(typeof p.exp!=='number'||!Number.isFinite(p.exp)||p.exp*1000>Date.now()) return null
+  return verifyInviteToken(token,new Date(p.exp*1000-1))
+ }catch{return null}
 }
 
 // ── Helpers para API routes ───────────────────────────────
