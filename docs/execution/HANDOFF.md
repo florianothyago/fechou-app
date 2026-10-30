@@ -45,6 +45,24 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#053` — `2026-10-30` — Merge `codex/v3-stream`, `prisma generate` e fundo vivo global (Gemini Pro)
+
+- **Ações Realizadas:**
+  - `git merge codex/v3-stream`: integrado o backend mais recente do Codex com novos contratos, rotas financeiras, integração WhatsApp/bot e fundo vivo global.
+  - `npx prisma generate`: executado com sucesso gerando o cliente Prisma atualizado (`v6.19.3`).
+  - Verificada conformidade estrita com `docs/execution/mvp-finalization/ui/UI-STACK-V3.md`: busca de dados via TanStack Query + query-keys (`qk`) + `requestJson`, suporte a eventos ao vivo via canal SSE (`LiveEventsProvider` / `useLiveQuery`), e estados mapeados via `ReadStateView` (sem fetch solto nem useEffect para carga de dados).
+  - Verificada conformidade com specs § v3: `UI-03-AGENDA-GESTORA-E-DASHBOARD.md` e `UI-08-CONFIGURACOES-E-INTEGRACOES.md`.
+  - Fundo vivo global (`src/components/v3/fundo-vivo.tsx`, `.amb`) e respiro da barra inferior (`pb-[calc(70px+max(1rem,env(safe-area-inset-bottom))+1.5rem)]`) integrados a partir da moldura e validados.
+  - Recapturadas todas as 13 telas (`desk-01-inicio`, `desk-04-detalhe-atendimento`, `desk-39` a `desk-48`, `gm-07-configuracoes`) refletindo a nova camada visual do fundo vivo e o espaçamento refinado.
+- **Verificações e Gates de Qualidade:**
+  - `npm run test:arch`: 21/21 PASS.
+  - `npx vitest run src/features/inicio src/features/configuracoes`: 49/49 PASS.
+  - `npx tsc --noEmit`: 0 erros (PASS).
+- **Commits na branch `gemini/ui-gestora-desk`:**
+  - `5ea4d2a` `Merge branch 'codex/v3-stream' into gemini/ui-gestora-desk`
+  - `7fa20a5` `chore(ui): atualizar capturas com fundo vivo global e respiro da barra inferior`
+- **Next Action Prompt:** "Consulte docs/execution/STATE.md e execute a próxima tela ou pacote da fila."
+
 ### Handoff `#052` — `2026-10-30` — Fidelidade Início (desk-01, desk-04) e Configurações (desk-39 a 48, gm-07) (Gemini Pro)
 
 - **Escopo Concluído:**
