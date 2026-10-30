@@ -63,3 +63,5 @@ export async function vitrinePublica(slug:string) {
  }))
  return montarVitrine(d,async id=>ofertas.find(x=>x.id===id)?.proximo??null,ofertas.flatMap(x=>x.hoje))
 }
+import { destinoLinkProfissional as buscarDestinoLinkProfissional } from './infrastructure/PrismaLinkProfissional'
+export const destinoLinkProfissional=(slug:string,apelido:string)=>buscarDestinoLinkProfissional(slug,apelido)

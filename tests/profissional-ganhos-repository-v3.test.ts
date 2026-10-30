@@ -32,12 +32,12 @@ describe('consulta de ganhos', () => {
   database.regraRepasse.findFirst.mockResolvedValue(null)
   await expect(ganhosProfissional(ctx, 'dia', '2026-10-28')).rejects.toThrow('erro de leitura')
  })
- it('recusa inventar vencimento quando há regra ainda não definida', async () => {
+ it('devolve vencimento padrão da regra quinzenal sem erro', async () => {
   database.salon.findFirst.mockResolvedValue({ timeZone: 'America/Sao_Paulo' })
   database.ledger.findMany.mockResolvedValue([])
   database.saldoProfissional.findFirst.mockResolvedValue(null)
   database.regraRepasse.findFirst.mockResolvedValue({ frequencia: 'quinzenal' })
-  await expect(ganhosProfissional(ctx, 'dia', '2026-10-28')).rejects.toThrow('vencimento')
+  expect((await ganhosProfissional(ctx, 'dia', '2026-10-28')).proximoRepasse).toMatchObject({quando:expect.any(String),regra:'quinzenal'})
  })
 
 })

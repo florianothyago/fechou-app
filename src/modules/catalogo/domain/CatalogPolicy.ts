@@ -13,6 +13,7 @@ export function validCatalogInput(input:Record<string,unknown>){
 /** Request-independent validation shared by all catalog commands. */
 export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 'adicionais' | 'reguas' | 'upsell' | 'reguasServico', action: 'create' | 'update' | 'remove' | 'read', command: object): void {
  const input = command as Record<string, unknown>
+ if(input.apelido!==undefined&&input.apelido!==null&&(typeof input.apelido!=='string'||! /^[a-z0-9-]{2,30}$/.test(input.apelido)||['agendar','reagendar'].includes(input.apelido))) throw new ValidationError('Apelido inválido')
  for(const key of ['whatsapp','especialidade','categoria','descricaoVitrine']) if(input[key]!==undefined&&input[key]!==null&&(typeof input[key]!=='string'||String(input[key]).length>2000)) throw new ValidationError('Campo de cadastro inválido')
  if(input.servicoIds!==undefined&&(!Array.isArray(input.servicoIds)||input.servicoIds.some(x=>typeof x!=='string'||!x)||new Set(input.servicoIds).size!==input.servicoIds.length)) throw new ValidationError('Serviços inválidos')
  const required = (...keys: string[]) => {
@@ -52,12 +53,14 @@ export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 
 }
 
 export function prepareProfessionalWrite(input: {
+ apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
  nome?: string
  tipoVinculo?: string
  aluguelMensal?: number
 }): {
+ apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
  nome: string
@@ -67,6 +70,7 @@ export function prepareProfessionalWrite(input: {
 } {
  const tipoVinculo = input.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada'
  return {
+  ...(input.apelido!==undefined?{apelido:input.apelido}:{}),
   ...(input.whatsapp!==undefined?{whatsapp:input.whatsapp}:{}),
   ...(input.especialidade!==undefined?{especialidade:input.especialidade}:{}),
 
@@ -78,12 +82,14 @@ export function prepareProfessionalWrite(input: {
 }
 
 export function prepareProfessionalUpdate(input: {
+ apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
  nome?: string
  tipoVinculo?: string
  aluguelMensal?: number
 }): Partial<{
+ apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
  nome: string
@@ -92,7 +98,8 @@ export function prepareProfessionalUpdate(input: {
  aluguelMensal: number
 }> {
  const data: Partial<{
-  whatsapp?: string|null
+  apelido?:string|null
+ whatsapp?: string|null
  especialidade?: string|null
  nome: string
   tipoVinculo: 'comissionada' | 'sublocada'
@@ -108,6 +115,7 @@ export function prepareProfessionalUpdate(input: {
  if (input.aluguelMensal !== undefined) data.aluguelMensal = input.aluguelMensal
  if(input.whatsapp!==undefined) data.whatsapp=input.whatsapp
  if(input.especialidade!==undefined) data.especialidade=input.especialidade
+ if(input.apelido!==undefined) data.apelido=input.apelido
  return data
 }
 

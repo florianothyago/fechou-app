@@ -327,3 +327,11 @@ Leituras administrativas somente para gestora, preservando campos antigos:
 - `GET /api/profissionais`: acrescenta `whatsapp`, `especialidade`, `servicoIds`, `regraRepasse: {frequencia,diaSemana,hora}|null`, `acesso: {status:'usa_app'|'convite_enviado'|'sem_acesso',conviteExpiraEm:ISO|null}`. `POST/PUT` aceitam contato/especialidade. O prazo é registrado ao emitir convite (48h, igual ao token); usuário existente tem prioridade no estado de acesso.
 - `GET /api/reguas`: envelope `servicos`/`adicionais` preservado; cada régua de serviço acrescenta `servicos: Ref[]`. `POST/PUT` da régua de serviço aceitam `servicoIds` (substituição completa dos vínculos; array vazio deixa régua do salão sem uso). `tipoId` antigo segue aceito.
 - Migração aditiva de propriedade por salão e tabela de vínculos preserva ids e dados das réguas atuais. Vínculos atuais são copiados sem agrupar por percentuais; uma mesma régua pode servir a vários serviços. A relação antiga permanece para compatibilidade e novos vínculos são lidos também no fechamento financeiro. Nenhuma migração foi aplicada nesta sessão.
+
+### M4.BE-GANHOS-LAB (2026-10-30)
+
+- `POST/PUT /api/profissionais` aceita `apelido: string|null` (2–30, a-z/0-9/hífen, único por salão; `agendar`/`reagendar` reservados). `GET /api/profissionais` acrescenta `apelido` e `linkPessoal`. Sem apelido cadastrado, preserva link público com `?profissional=id`.
+- `GET /{slug}/{apelido}` redireciona para a reserva com profissional ativa escolhida; apelido inexistente/inativa retorna 404.
+- `GET /api/profissional/me`: acrescenta `linkPessoal`, `especialidade` e `escala` efetiva, também no objeto `profissional`. Escala própria intersectada com o salão; ausência de escala própria usa o salão.
+- `GET /api/profissional/ganhos?periodo=mes` acrescenta `serieSemanal: {semana,inicio,fim,valor}[]`. Semanas do mês são dias 1–7, 8–14, 15–21, 22–28 e 29–fim (até cinco), somando a série diária no servidor.
+- Ganhos com regra não gera mais erro: próximo vencimento considera padrões aprovados (quinzenal 1/16, mensal 1, 18h no fuso). Regra semanal sem dia cadastrado retorna próximo nulo; não supõe um dia. Vencimento não executa pagamento. Migração de apelidos não aplicada em banco.

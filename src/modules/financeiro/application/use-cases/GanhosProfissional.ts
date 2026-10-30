@@ -36,3 +36,13 @@ export function montarGanhos(periodo: { de: string; ate: string }, timeZone: str
   const total = round(recibos.reduce((sum,r) => sum + r.minhaParte, 0)), gorjetas = round(recibos.reduce((sum,r) => sum + r.gorjeta, 0))
   return { periodo, total, comissoes: round(total - gorjetas), gorjetas, atendimentos: recibos.length, serie: [...series].map(([data,total]) => ({ data,total })), recibos, saldoAPagar }
 }
+
+export function serieSemanal(serie:{data:string;total:number}[],periodo:{de:string;ate:string}){
+ const start=parseCivilDate(periodo.de),end=parseCivilDate(periodo.ate),rows:{semana:number;inicio:string;fim:string;valor:number}[]=[]
+ for(let i=0;i<5;i++){
+  const a=new Date(start.getTime()+i*7*86400000);if(a>end)break
+  const b=new Date(Math.min(end.getTime(),a.getTime()+6*86400000)),inicio=key(a),fim=key(b)
+  rows.push({semana:i+1,inicio,fim,valor:round(serie.filter(x=>x.data>=inicio&&x.data<=fim).reduce((s,x)=>s+x.total,0))})
+ }
+ return rows
+}

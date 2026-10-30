@@ -66,3 +66,4 @@ export const ausencias={
  async remover(ctx:TenantRequestContext,id:string){await autorizarAusencias(ctx);return ausenciasRepo.remover(ctx,id)},
  async avisar(ctx:TenantRequestContext,id:string,agendamentoId:unknown){await autorizarAusencias(ctx);return ausenciasRepo.avisar(ctx,id,agendamentoId)},
 }
+export { escalaEfetiva } from './application/escala'

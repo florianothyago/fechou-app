@@ -134,6 +134,8 @@ model ConfiguracaoHistorico {
 
 // ===== 2. PROFISSIONAIS =====
 model Profissional {
+  apelido String?
+  @@unique([salonId,apelido])
   whatsapp String?
   especialidade String?
   conviteExpiraEm DateTime? @map("convite_expira_em")

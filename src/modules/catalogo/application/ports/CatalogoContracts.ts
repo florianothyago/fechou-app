@@ -1,10 +1,10 @@
-export interface ProfissionalInput { whatsapp?:string|null; especialidade?:string|null; id?: string; nome?: string; tipoVinculo?: string; aluguelMensal?: number }
+export interface ProfissionalInput {apelido?:string|null; whatsapp?:string|null; especialidade?:string|null; id?: string; nome?: string; tipoVinculo?: string; aluguelMensal?: number }
 export interface ServicoInput {categoria?:string|null;descricaoVitrine?:string|null; id?: string; nome?: string; precoBase?: number; duracaoMinutos?: number }
 export interface AdicionalInput { id?: string; nome?: string; preco?: number; duracaoMinutos?: number; modoComissao?: string; valorFixo?: number }
 export interface ReguaInput {servicoIds?:string[]; id?: string; tipo?: string; tipoId?: string; nome?: string; percentualA?: number; percentualB?: number; percentualC?: number }
 export interface UpsellInput extends AdicionalInput { servicoId?: string; adicionalId?: string }
 export interface ReguaDTO {servicos?:{id:string;nome:string}[]; id: string; nome: string; percentualA: number; percentualB: number; percentualC: number; tipo?: string; tipoId?: string; tipoNome?: string }
-export interface ProfissionalDTO {whatsapp?:string|null;especialidade?:string|null;servicoIds?:string[];regraRepasse?:{frequencia:string;diaSemana:number|null;hora:string|null}|null;acesso?:{status:string;conviteExpiraEm:string|null}; id: string; nome: string; tipoVinculo: string; geraFinanceiro: boolean; aluguelMensal: number }
+export interface ProfissionalDTO {apelido?:string|null;linkPessoal?:string;whatsapp?:string|null;especialidade?:string|null;servicoIds?:string[];regraRepasse?:{frequencia:string;diaSemana:number|null;hora:string|null}|null;acesso?:{status:string;conviteExpiraEm:string|null}; id: string; nome: string; tipoVinculo: string; geraFinanceiro: boolean; aluguelMensal: number }
 export interface AdicionalDTO { id: string; nome: string; preco: number; duracaoMinutos: number; modoComissao: string; valorFixo: number; reguas?: ReguaDTO[] }
 export interface ServicoDTO {categoria?:string|null;descricaoVitrine?:string|null;fotos?:{id:string;url:string|null;ordem:number}[];profissionais?:{id:string;nome:string}[]; id: string; nome: string; precoBase: number; duracaoMinutos: number; upsells?: AdicionalDTO[]; reguas?: ReguaDTO[] }
 export interface ReguasDTO { servicos: ReguaDTO[]; adicionais: ReguaDTO[] }
@@ -16,7 +16,7 @@ export interface CatalogoSuccess { ok: boolean }
 export interface CatalogProfessionalRow extends ProfissionalDTO { salonId: string; ativo: boolean }
 export interface CatalogServiceRow extends ServicoDTO { salonId: string; ativo: boolean }
 export interface CatalogExtraRow extends AdicionalDTO { salonId: string; ativo: boolean }
-export interface ProfessionalWrite {whatsapp?:string|null;especialidade?:string|null; nome: string; tipoVinculo: 'comissionada' | 'sublocada'; geraFinanceiro: boolean; aluguelMensal: number }
+export interface ProfessionalWrite {apelido?:string|null;whatsapp?:string|null;especialidade?:string|null; nome: string; tipoVinculo: 'comissionada' | 'sublocada'; geraFinanceiro: boolean; aluguelMensal: number }
 export interface ServiceWrite {categoria?:string|null;descricaoVitrine?:string|null; nome: string; precoBase: number; duracaoMinutos: number }
 export interface ExtraWrite { nome: string; preco: number; duracaoMinutos: number; modoComissao: 'herda' | 'proprio' | 'fixo'; valorFixo: number }
 export interface RuleWrite { nome: string; percentualA: number; percentualB: number; percentualC: number }

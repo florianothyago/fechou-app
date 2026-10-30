@@ -8,10 +8,11 @@ export async function profissionais_GET(ctx:TenantRequestContext,db:Prisma.Trans
   const salonId = ctx.salonId
   const profs = await db.profissional.findMany({
     where: { ativo: true, salonId },
-    include:{servicosHabilitados:{where:{salonId,servico:{salonId,ativo:true}},select:{servicoId:true}},regraRepasse:true,usuarios:{where:{salonId},select:{id:true}}},
+    include:{salon:{select:{slug:true}},servicosHabilitados:{where:{salonId,servico:{salonId,ativo:true}},select:{servicoId:true}},regraRepasse:true,usuarios:{where:{salonId},select:{id:true}}},
     orderBy: { nome: 'asc' },
   })
   return asDTO(profs.map(p => ({
+    apelido:p.apelido??null,linkPessoal:p.apelido?`/${p.salon.slug}/${p.apelido}`:`/${p.salon?.slug??''}/agendar?profissional=${p.id}`,
     whatsapp:p.whatsapp??null,especialidade:p.especialidade??null,servicoIds:(p.servicosHabilitados??[]).map(x=>x.servicoId),
     regraRepasse:p.regraRepasse?{frequencia:p.regraRepasse.frequencia,diaSemana:p.regraRepasse.diaSemana,hora:p.regraRepasse.hora}:null,
     acesso:{status:p.usuarios?.length?'usa_app':p.conviteExpiraEm&&p.conviteExpiraEm>new Date()?'convite_enviado':'sem_acesso',conviteExpiraEm:p.usuarios?.length?null:p.conviteExpiraEm?.toISOString()??null},
