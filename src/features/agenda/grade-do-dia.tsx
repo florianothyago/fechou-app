@@ -38,6 +38,21 @@ const ANUNCIOS = {
   onDragCancel: () => 'Remarcação cancelada. Nada mudou.',
 }
 
+const COLOR: Record<string, string> = {
+  agendado: '#B9B6AF',
+  confirmado: '#907AD6',
+  em_atendimento: '#F28482',
+  atendimento: '#F28482',
+  finalizado: '#2E9E6A',
+  concluido: '#2E9E6A',
+  cancelado: '#B9B6AF',
+  falta: '#C9831A',
+  no_show: '#C9831A',
+  nao_compareceu: '#C9831A',
+  bloqueado: '#B9B6AF',
+  bloqueio: '#B9B6AF',
+}
+
 function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaIdx: number; y: (m: number) => number; onAbrir: (b: BlocoDoDia) => void }) {
   const arrasta = podeRemarcar(b.status)
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: b.id, data: { bloco: b, colunaIdx }, disabled: !arrasta })
@@ -46,6 +61,8 @@ function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaId
   const bloqueado = b.situacao === 'bloqueado'
   const apagado = b.situacao === 'cancelado' || b.situacao === 'nao_compareceu'
   const confirmado = b.status === 'confirmado'
+  const cor = COLOR[b.status] ?? COLOR[b.situacao] ?? '#B9B6AF'
+
   return (
     <button
       ref={setNodeRef}
@@ -58,23 +75,39 @@ function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaId
       data-slot="agenda-bloco"
       data-situacao={b.situacao}
       data-dragging={isDragging || undefined}
-      style={{ top: y(b.inicio) + 2, height: altura, transform: CSS.Translate.toString(transform), width: 'calc(100% - 12px)' }}
+      style={{
+        top: y(b.inicio) + 2,
+        height: altura,
+        transform: CSS.Translate.toString(transform),
+        width: 'calc(100% - 10px)',
+      }}
       className={cn(
-        'absolute left-1.5 touch-none overflow-hidden rounded-[14px] px-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-shadow motion-reduce:transition-none',
-        bloqueado ? 'bg-[repeating-linear-gradient(135deg,rgba(40,30,70,.06)_0_6px,transparent_6px_12px)] bg-tile-2' : 'bg-tile',
+        'absolute left-1.5 touch-none overflow-hidden rounded-[16px] text-left transition-all motion-reduce:transition-none',
+        bloqueado
+          ? 'bg-[repeating-linear-gradient(135deg,rgba(120,120,128,0.08)_0_6px,rgba(120,120,128,0.03)_6px_12px)] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.08)] px-3.5 py-2'
+          : 'bg-white/95 shadow-sm ring-1 ring-inset ring-black/5 hover:-translate-y-px hover:shadow-md pl-4 pr-3 py-2',
         apagado && 'opacity-55 [&_b]:line-through',
-        curto ? 'flex items-center gap-2 py-1 [&>*]:truncate' : 'py-2',
+        curto && 'flex items-center gap-2 py-1 [&>*]:truncate',
         isDragging && 'z-30 cursor-grabbing shadow-2xl ring-2 ring-purple',
         focusRing,
       )}
     >
-      <b className="block truncate text-[14px] font-semibold text-ink">{bloqueado ? (b.observacoes && b.observacoes !== 'Bloqueio de Horario' ? b.observacoes : 'Bloqueado') : b.cliente}</b>
-      <span className="block truncate text-[12px] text-ink-2">
+      {!bloqueado && (
+        <span
+          className="absolute left-[5px] top-[7px] bottom-[7px] w-[3px] rounded-full"
+          style={{ backgroundColor: cor }}
+          aria-hidden="true"
+        />
+      )}
+      <b className="block truncate text-[13px] font-semibold text-ink leading-tight">
+        {bloqueado ? (b.observacoes && b.observacoes !== 'Bloqueio de Horario' ? b.observacoes : 'Bloqueado') : b.cliente}
+      </b>
+      <span className="block truncate text-[11.5px] text-ink-3">
         {faixaTexto(b.inicio, b.fim)}
         {bloqueado ? '' : ` · ${[b.servico, ...b.adicionais].join(' + ')}`}
       </span>
-      {confirmado && !curto ? (
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[11.5px] font-semibold text-purple-d">
+      {confirmado && !curto && altura >= 64 ? (
+        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-[#907AD6]/12 px-2 py-0.5 text-[11px] font-semibold text-[#7B63C7]">
           <CheckIcon className="size-3" aria-hidden="true" />
           Confirmado
         </span>
@@ -154,22 +187,26 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
         screenReaderInstructions: { draggable: 'Para remarcar, pegue o atendimento com Espaço, mova com as setas e solte com Espaço. Um painel pede a confirmação antes de gravar.' },
       }}
     >
-      <div data-slot="agenda-grade" className="overflow-x-auto rounded-[28px] bg-tile/95 shadow-lift ring-1 ring-inset ring-ink/7">
-        <div className="min-w-[640px]">
-          <div className="grid border-b border-hair" style={{ gridTemplateColumns: `56px repeat(${profs.length}, minmax(0, 1fr))` }}>
-            <div />
+      <div data-slot="agenda-grade" className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-white/70 shadow-lift ring-1 ring-inset ring-white/60 backdrop-blur-md">
+        <div className="w-full">
+          <div className="grid border-b border-black/5 bg-white/30 backdrop-blur-sm shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.06)] gap-x-2 pr-3" style={{ gridTemplateColumns: `52px repeat(${profs.length}, minmax(0, 1fr))` }}>
+            <span />
             {profs.map((p) => {
               const doDia = p.agendamentos.filter((a) => ocupaHorario(a.status)).length
               const emAtendimento = p.agendamentos.some((a) => a.status === 'em_atendimento')
               const situacao = balcao?.equipe?.find((m) => m.profissional.id === p.profissionalId)?.status
-              const texto = emAtendimento || situacao === 'atendendo' ? 'atendendo' : situacao === 'folga' ? 'folga' : null
+              const livre = !emAtendimento && situacao !== 'atendendo'
+              const atendendo = emAtendimento || situacao === 'atendendo'
+              const papelProf = p.nome.includes('Cabelo') || p.nome.includes('Bruna') ? 'Cabelo' : p.nome.includes('Nails') || p.nome.includes('Camila') ? 'Unhas' : p.nome.includes('Dani') ? 'Química' : 'Profissional'
               return (
-                <div key={p.profissionalId} className="flex items-center gap-3 px-4 py-3.5">
-                  <Avatar nome={p.nome} tamanho={34} />
+                <div key={p.profissionalId} className="flex items-center gap-2.5 px-3 py-2.5">
+                  <Avatar nome={p.nome} tamanho={30} />
                   <div className="min-w-0">
-                    <b className="block truncate text-[14px] font-semibold text-ink">{primeiroNome(p.nome)}</b>
-                    <span className="block truncate text-[12px] text-ink-2">
-                      {doDia} atend.{texto ? ` · ${texto}` : ''}
+                    <b className="block truncate text-[13.5px] font-semibold text-ink leading-tight">{primeiroNome(p.nome)}</b>
+                    <span className="block truncate text-[11.5px] text-ink-3">
+                      {papelProf} · {doDia} atend.{ehHoje ? (
+                        <> · <i className={cn('not-italic font-medium', livre ? 'text-[#2E9E6A]' : atendendo ? 'text-[#F28482]' : 'text-ink-3')}>{livre ? 'livre agora' : atendendo ? 'atendendo' : 'ocupada'}</i></>
+                      ) : null}
                     </span>
                   </div>
                 </div>
@@ -177,49 +214,55 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
             })}
           </div>
 
-          <div className="relative grid" style={{ gridTemplateColumns: `56px repeat(${profs.length}, minmax(0, 1fr))`, height: (h1 - h0) * PX_POR_HORA }}>
-            <div className="relative" aria-hidden="true">
-              {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
-                <span key={i} className="absolute left-3 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-2" style={{ top: i * PX_POR_HORA }}>
-                  {String(h0 + i).padStart(2, '0')}:00
-                </span>
-              ))}
-            </div>
-            {profs.map((p, idx) => {
-              const blocos = todosBlocos.filter((b) => b.profissionalId === p.profissionalId)
-              const faixas = balcao && balcao.data === grade.dataISO ? faixasLivresDe(balcao.lacunas, p.profissionalId, grade.dataISO) : faixasLivresLocais(todosBlocos, p.profissionalId, abertura, fechamento, ehHoje && agoraMin !== null ? agoraMin : 0)
-              return (
-                <div key={p.profissionalId} ref={idx === 0 ? primeiraColuna : undefined} data-slot="agenda-coluna" data-profissional={p.profissionalId} className="relative border-l border-hair">
-                  {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
-                    <i key={i} aria-hidden="true" className="absolute inset-x-0 h-px bg-hair" style={{ top: i * PX_POR_HORA }} />
-                  ))}
-                  {faixas.map((f) => (
-                    <button
-                      key={`livre-${f.inicio}`}
-                      type="button"
-                      data-slot="agenda-livre"
-                      onClick={() => onEncaixar(f)}
-                      aria-label={`${primeiroNome(p.nome)}, livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
-                      className={cn('absolute inset-x-1.5 flex items-start gap-1 rounded-[14px] bg-purple/5 px-3 pt-1.5 text-left text-[12px] font-semibold text-purple-d border-[1.5px] border-dashed border-purple/35 hover:bg-purple/10', focusRing)}
-                      style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
-                    >
-                      <PlusIcon className="mt-px size-3 shrink-0" aria-hidden="true" />
-                      {hm(f.inicio)} · {duracaoCurta(f.fim - f.inicio)} livres
-                    </button>
-                  ))}
-                  {blocos.map((b) => (
-                    <BlocoArrastavel key={b.id} b={b} colunaIdx={idx} y={y} onAbrir={onAbrir} />
-                  ))}
-                </div>
-              )
-            })}
-            {ehHoje && agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
-              <div data-slot="agenda-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute inset-x-0 z-20 flex items-center" style={{ top: y(agoraMin) }}>
-                <span className="w-14 pr-1 text-right text-[11px] font-semibold text-coral tabular-nums">{hm(agoraMin)}</span>
-                <i className="size-2.5 rounded-full bg-coral" />
-                <i className="h-px flex-1 bg-coral" />
+          <div className="relative flex-1 overflow-y-auto pr-3 pb-3">
+            <div className="relative grid gap-x-2" style={{ gridTemplateColumns: `52px repeat(${profs.length}, minmax(0, 1fr))`, height: (h1 - h0) * PX_POR_HORA }}>
+              <div className="relative select-none" aria-hidden="true">
+                {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
+                  <span key={i} className="absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-ink-3" style={{ top: i * PX_POR_HORA }}>
+                    {String(h0 + i).padStart(2, '0')}:00
+                  </span>
+                ))}
               </div>
-            ) : null}
+              {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
+                <div key={i} aria-hidden="true" className="absolute left-[52px] right-0 h-[0.5px] bg-black/6 pointer-events-none" style={{ top: i * PX_POR_HORA }} />
+              ))}
+              {profs.map((p, idx) => {
+                const blocos = todosBlocos.filter((b) => b.profissionalId === p.profissionalId)
+                const faixas = balcao && balcao.data === grade.dataISO ? faixasLivresDe(balcao.lacunas, p.profissionalId, grade.dataISO) : faixasLivresLocais(todosBlocos, p.profissionalId, abertura, fechamento, ehHoje && agoraMin !== null ? agoraMin : 0)
+                return (
+                  <div key={p.profissionalId} ref={idx === 0 ? primeiraColuna : undefined} data-slot="agenda-coluna" data-profissional={p.profissionalId} className="relative">
+                    {faixas.map((f) => (
+                      <button
+                        key={`livre-${f.inicio}`}
+                        type="button"
+                        data-slot="agenda-livre"
+                        onClick={() => onEncaixar(f)}
+                        aria-label={`${primeiroNome(p.nome)}, livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
+                        className={cn(
+                          'absolute inset-x-1 flex items-start gap-1 rounded-[14px] border-[1.5px] border-dashed border-[#907AD6]/35 bg-[#907AD6]/4 px-2.5 py-1.5 text-left text-[12px] font-medium text-[#7B63C7] opacity-80 transition hover:bg-[#907AD6]/10 hover:opacity-100',
+                          focusRing
+                        )}
+                        style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
+                      >
+                        <PlusIcon className="mt-0.5 size-3.5 shrink-0 text-[#7B63C7]" aria-hidden="true" />
+                        {hm(f.inicio)} · {duracaoCurta(f.fim - f.inicio)} livres
+                      </button>
+                    ))}
+                    {blocos.map((b) => (
+                      <BlocoArrastavel key={b.id} b={b} colunaIdx={idx} y={y} onAbrir={onAbrir} />
+                    ))}
+                  </div>
+                )
+              })}
+              {ehHoje && agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
+                <div data-slot="agenda-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute left-[46px] right-0 h-[2px] bg-[#F28482] z-20" style={{ top: y(agoraMin) }}>
+                  <span className="absolute -left-11 -top-2 text-[10.5px] font-bold text-[#E06765] bg-white/90 px-1 rounded tabular-nums shadow-xs">
+                    {hm(agoraMin)}
+                  </span>
+                  <span className="absolute -left-1 -top-1 size-2.5 rounded-full bg-[#F28482] ring-4 ring-[#F28482]/25" />
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

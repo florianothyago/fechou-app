@@ -12,7 +12,13 @@ export function AgendaPage() {
   const sessao = useShellMe()
   const computador = useIsDesktop()
   return (
-    <ReadStateView state={toReadState(sessao)} onRetry={() => void sessao.refetch()} errorTitle="Não foi possível abrir a agenda" rows={3} className="mx-auto mt-10 max-w-md">
+    <ReadStateView
+      state={toReadState(sessao)}
+      onRetry={() => void sessao.refetch()}
+      errorTitle="Não foi possível abrir a agenda"
+      rows={3}
+      className={computador ? 'w-full min-w-0' : 'mx-auto max-w-md'}
+    >
       {(me) => (computador ? <AgendaDesktop me={me} /> : <GestoraAgenda me={me} />)}
     </ReadStateView>
   )
