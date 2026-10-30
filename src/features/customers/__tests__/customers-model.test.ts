@@ -1,0 +1,98 @@
+import { describe, it, expect } from 'vitest'
+import {
+  filtrarClientes,
+  formatarTelefone,
+  formatarUltimaVisita,
+  isAniversarianteSemana,
+} from '../customers-model'
+import type { ClienteLinha } from '../clients/customers-client'
+
+describe('customers-model (regras do lab v3)', () => {
+  const listaExemplo: ClienteLinha[] = [
+    {
+      id: 'c1',
+      nome: 'Renata Costa',
+      telefone: '47984509921',
+      ultimaVisita: '2026-08-30',
+      visitas: 7,
+      ritmo: 'passou',
+      cicloDias: 35,
+      faltasRecentes: 0,
+      aniversario: { dia: 14, mes: 3 },
+      totalGasto: 1890,
+    },
+    {
+      id: 'c2',
+      nome: 'Bianca Rocha',
+      telefone: '47996013348',
+      ultimaVisita: '2026-09-02',
+      visitas: 4,
+      ritmo: 'passou',
+      cicloDias: 40,
+      faltasRecentes: 0,
+      aniversario: { dia: 2, mes: 7 },
+      totalGasto: 410,
+    },
+    {
+      id: 'c3',
+      nome: 'Helena Dias',
+      telefone: '47997021187',
+      ultimaVisita: '2026-09-06',
+      visitas: 6,
+      ritmo: 'perto',
+      cicloDias: 48,
+      faltasRecentes: 0,
+      aniversario: { dia: 21, mes: 1 },
+      totalGasto: 520,
+    },
+    {
+      id: 'c4',
+      nome: 'Fernanda Lima',
+      telefone: '47991887713',
+      ultimaVisita: '2026-08-26',
+      visitas: 1,
+      ritmo: 'novo',
+      cicloDias: 60,
+      faltasRecentes: 1,
+      aniversario: null,
+      totalGasto: 80,
+    },
+  ]
+
+  it('formata telefones com máscara brasileira ou sem WhatsApp', () => {
+    expect(formatarTelefone('47984509921')).toBe('(47) 98450-9921')
+    expect(formatarTelefone('')).toBe('sem WhatsApp')
+  })
+
+  it('formata última visita de forma humanizada', () => {
+    expect(formatarUltimaVisita(null)).toBe('nunca veio')
+  })
+
+  it('filtra clientes por ritmo "chamar" (passou)', () => {
+    const res = filtrarClientes(listaExemplo, 'chamar', '')
+    expect(res).toHaveLength(2)
+    expect(res.map((c) => c.nome)).toEqual(['Renata Costa', 'Bianca Rocha'])
+  })
+
+  it('filtra clientes por ritmo "breve" (perto)', () => {
+    const res = filtrarClientes(listaExemplo, 'breve', '')
+    expect(res).toHaveLength(1)
+    expect(res[0].nome).toBe('Helena Dias')
+  })
+
+  it('filtra clientes por novas', () => {
+    const res = filtrarClientes(listaExemplo, 'novas', '')
+    expect(res).toHaveLength(1)
+    expect(res[0].nome).toBe('Fernanda Lima')
+  })
+
+  it('filtra por busca textual (nome ou digitos do telefone)', () => {
+    const porNome = filtrarClientes(listaExemplo, 'todas', 'helena')
+    expect(porNome).toHaveLength(1)
+    expect(porNome[0].nome).toBe('Helena Dias')
+
+    const porTel = filtrarClientes(listaExemplo, 'todas', '98450')
+    expect(porTel).toHaveLength(1)
+    expect(porTel[0].nome).toBe('Renata Costa')
+  })
+})

@@ -12,6 +12,8 @@ export interface ShellMe {
   nome: string
   papel: Role
   salaoNome: string
+  /** Slug do link público (`/{slug}/agendar`); vazio quando o servidor não manda. */
+  salaoSlug?: string
 }
 
 const PAPEIS: readonly Role[] = ['gestor', 'profissional', 'recepcionista']
@@ -34,7 +36,7 @@ export function decodificarMe(entrada: unknown): ShellMe {
   const papel = PAPEIS.find((p) => p === v.papel)
   if (!id || !salonId || !nome || !papel) throw new Error('Sessão inválida')
   const salao = v.salao && typeof v.salao === 'object' ? (v.salao as Record<string, unknown>) : null
-  return { id, salonId, nome, papel, salaoNome: texto(salao?.nome) ?? '' }
+  return { id, salonId, nome, papel, salaoNome: texto(salao?.nome) ?? '', salaoSlug: texto(salao?.slug) ?? '' }
 }
 
 /** Chave própria: o `salonId` ainda não é conhecido, então ela não cabe na fábrica `qk` (que começa pelo salão). */
