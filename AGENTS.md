@@ -72,14 +72,16 @@ Ao introduzir um termo técnico, explique seu significado entre parênteses na p
 ## Brain e preservação de trabalho
 
 - Código, contratos técnicos, regras de produto e estado de execução necessários ao desenvolvimento ficam versionados neste repositório. Comece por `docs/INDEX.md` e `docs/execution/STATE.md`.
-- O Brain guarda contexto pessoal, proveniência e decisões humanas; não é dependência para executar testes ou retomar uma wave.
+- O Brain guarda contexto pessoal, proveniência e decisões humanas; não é dependência para executar testes ou retomar uma wave. O hub do projeto é `/Users/thyago/Documents/Brain/wiki/projects/Fechou.md`.
+- Classifique a tarefa antes de ler: técnica usa este repositório como fonte principal; produto ou negócio (objetivo, público, prioridade, decisão comercial) usa o hub; tarefa mista começa pela fonte que decide e consulta a outra só para limites.
+- Em conflito entre fontes, registre a divergência e pergunte ao Thyago; não escolha sozinho.
 - Para consultar ou registrar no Brain, leia `_CLAUDE.md`, `AGENTS.md` e `index.md` do vault ativo `/Users/thyago/Documents/Brain`. Não use os protocolos aposentados de `00-AI-System` ou `99-AI-Memory`.
 - Preserve alterações concorrentes. Registre resultados técnicos no Git e nos documentos aplicáveis; não transforme propostas em decisões aprovadas.
 - Antes de avançar nas waves, respeite a prioridade e os impedimentos registrados em `docs/execution/STATE.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
