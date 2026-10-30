@@ -1,16 +1,16 @@
 'use client'
 
 import * as React from 'react'
-import { Loader2Icon } from 'lucide-react'
+import { CalendarDaysIcon, Loader2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { Pill, PillGroup, ReadStateView, Sheet3, SidePanel } from '@/components/v3'
+import { Pill, PillGroup, ReadStateView, Sheet3, SidePanel, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
-import { primeiroNome } from '@/features/inicio/hoje-model'
+import { dataCurta, primeiroNome } from '@/features/inicio/hoje-model'
 import type { ShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'
-import { duracaoCurta } from './agenda-model'
+import { duracaoCurta, hm, paraMinutos } from './agenda-model'
 import { ClientePicker, clienteCompleto, type ClienteEscolhido } from './cliente-picker'
 import { explicarRecusa, registrarChegada, useComandoCriar } from './comandos-balcao'
 import { QuandoPicker, type EscolhaDeHorario } from './quando-picker'
@@ -59,6 +59,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
   const [servicoId, setServicoId] = React.useState<string | null>(pedido.servicoId ?? null)
   const [extras, setExtras] = React.useState<string[]>([])
   const [quando, setQuando] = React.useState<EscolhaDeHorario>({ data: pedido.data, hora: pedido.hora })
+  const [escolherOutro, setEscolherOutro] = React.useState(false)
 
   const comando = useComandoCriar(scope, async (recibo) => {
     if (pedido.chegouAgora) {
@@ -72,6 +73,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
 
   const servico = catalogo.consulta.data?.servicos.find((s) => s.id === servicoId) ?? null
   const duracao = servico ? servico.duracaoMinutos + (servico.upsells ?? []).filter((u) => extras.includes(u.id)).reduce((t, u) => t + u.duracaoMinutos, 0) : null
+  const totalCentavos = servico ? Math.round((servico.precoBase + (servico.upsells ?? []).filter((u) => extras.includes(u.id)).reduce((t, u) => t + u.preco, 0)) * 100) : null
   const pronto = clienteCompleto(cliente) && !!profId && !!servicoId && !!quando.hora
   const enviando = comando.status === 'sending'
   const recusa = comando.status === 'rejected' ? comando.error : null
@@ -139,7 +141,31 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
       ) : null}
 
       <div className={rotuloSecao}>Quando</div>
-      <QuandoPicker salaoId={me.salonId} slug={slug} profissionalId={profId} duracaoMin={duracao} hoje={hoje} agoraMin={agoraMin} valor={quando} onChange={setQuando} />
+      {!escolherOutro && pedido.hora && quando.hora ? (
+        <div className="flex items-center gap-3 rounded-[18px] bg-white/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+          <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-purple-50 text-purple-d">
+            <CalendarDaysIcon className="size-[18px]" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <b className="block text-[14.5px] font-semibold text-ink">
+              {quando.data === hoje ? 'Hoje' : dataCurta(quando.data)} · {quando.hora}
+              {duracao ? `–${hm(paraMinutos(quando.hora) + duracao)}` : ''}
+            </b>
+            <span className="block text-[12px] text-ink-3">
+              com {profissionais.find((p) => p.id === profId)?.nome ?? 'Profissional'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEscolherOutro(true)}
+            className="text-[13px] font-semibold text-purple-d hover:underline"
+          >
+            Outro dia ou horário
+          </button>
+        </div>
+      ) : (
+        <QuandoPicker salaoId={me.salonId} slug={slug} profissionalId={profId} duracaoMin={duracao} hoje={hoje} agoraMin={agoraMin} valor={quando} onChange={setQuando} />
+      )}
 
       {recusa ? (
         <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-[13px] text-red">
@@ -147,17 +173,22 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
         </p>
       ) : null}
 
-      <div className="sticky bottom-0 mt-6 flex items-center gap-3 rounded-[24px] bg-white/95 p-2 shadow-lift ring-1 ring-inset ring-ink/7 backdrop-blur">
-        <div className="shrink-0 pl-3 text-[12.5px] text-ink-2">
-          Duração
-          <b className="block text-[16px] font-semibold text-ink">{duracao ? duracaoCurta(duracao) : '—'}</b>
+      <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-3 rounded-[24px] bg-white/95 p-3 shadow-lift ring-1 ring-inset ring-ink/7 backdrop-blur">
+        <div className="shrink-0 pl-2">
+          <small className="block text-[11.5px] text-ink-3">{servico ? servico.nome : 'Total'}</small>
+          <span className="text-[20px] font-semibold text-ink tabular-nums">
+            {totalCentavos !== null ? formatBRL(totalCentavos) : '—'}
+          </span>
         </div>
         <button
           type="button"
           disabled={!pronto || enviando}
           aria-busy={enviando}
           onClick={comando.status === 'uncertain' ? () => void comando.retry() : marcar}
-          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn(
+            'inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#907AD6] to-[#7B63C7] px-6 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition',
+            focusRing
+          )}
         >
           {enviando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
           {comando.status === 'uncertain' ? 'Tentar de novo' : quando.hora ? `Marcar · ${quando.hora}` : 'Marcar'}

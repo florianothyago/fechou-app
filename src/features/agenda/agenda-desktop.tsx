@@ -125,7 +125,7 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
         </button>
         <button
           type="button"
-          onClick={() => dia && setMarcar({ profissionalId: null, data: dia, hora: null })}
+          onClick={() => dia && setMarcar({ profissionalId: null, data: dia, hora: null, rotulo: 'cliente ligou ou chamou no WhatsApp' })}
           disabled={!dia || profissionais.length === 0}
           className="inline-flex h-[42px] items-center gap-2 rounded-full bg-gradient-to-r from-[#907AD6] to-[#7B63C7] px-5 text-[13.5px] font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition"
         >
