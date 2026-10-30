@@ -1,6 +1,6 @@
 export interface FinancialQuery { data?: string; ano?: string; mes?: string; periodo?: string }
 export interface FinancialMovementsQuery { cursor?: string; limit?: string; from?: string; to?: string }
-export interface CloseResult { agendamentoId: string; status: string; valorTotal: number; valorCheio: number; descontoAplicado: number; gorjeta: number; formaPagamento: string; reguaUsada: string; comissao: { fatiaA: number; fatiaB: number; fatiaC: number; totalProfissional: number; lucroSalao: number } }
+export interface CloseResult { previewVersion?: string; creditosProfissionais?: { profissionalId: string; valor: number }[]; agendamentoId: string; status: string; valorTotal: number; valorCheio: number; descontoAplicado: number; gorjeta: number; formaPagamento: string; reguaUsada: string; comissao: { fatiaA: number; fatiaB: number; fatiaC: number; totalProfissional: number; lucroSalao: number } }
 export interface PaymentResult { profissional: string; valorRepasse: number; saldoRestante: number }
 export interface EntryResult { id: string; valor: number }
 export interface CashClosingResult { id: string; data: string; totalCentavos: number }
@@ -13,7 +13,7 @@ export type { ClosePreview, FinancialMovementItem, FinancialMovementsResult }
 export type FinancialContext = TenantRequestContext
 export interface CloseInput {
   agendamentoId: string; formaPagamento: string; reguaNome?: string; valorCobrado?: number; valorGorjeta?: number;
-  fornecedorPrincipalId?: string; assistenteId?: string; taxaAssistente?: number; expectedPreviewVersion?: string
+  fornecedorPrincipalId?: string; assistenteId?: string; taxaAssistente?: number; expectedPreviewVersion?: string; anotacaoTecnica?: string
 }
 export type ClosePreviewInput = Omit<CloseInput, 'expectedPreviewVersion'>
 export interface IFinanceiroRepository {

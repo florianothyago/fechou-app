@@ -13,8 +13,14 @@ export async function carregarBalcao(ctx: TenantRequestContext, data: string | n
   db.profissional.findMany({ where:{ salonId:ctx.salonId, ativo:true, ...(profissionalId ? {id:profissionalId} : {}) }, select:{id:true,nome:true}, orderBy:{nome:'asc'} }),
   db.horarioFuncionamento.findMany({where:{salonId:ctx.salonId},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
   db.feriado.findMany({where:{salonId:ctx.salonId,data:{gte:inicio,lt:maisDias(inicio,dias)}},select:{data:true,fechado:true,abreMin:true,fechaMin:true}}),
-  db.agendamento.findMany({where:{salonId:ctx.salonId,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${maisDias(inicio,dias)}T00:00:00Z`)},...(profissionalId ? {profissionalId}: {})},select:{id:true,profissionalId:true,clienteId:true,servicoId:true,dataHora:true,status:true,chegadaEm:true,iniciadoEm:true,duracaoMinutos:true,cliente:{select:{id:true,nome:true}},profissional:{select:{id:true,nome:true}},servico:{select:{id:true,nome:true,duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),
+  db.agendamento.findMany({where:{salonId:ctx.salonId,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${maisDias(inicio,dias)}T00:00:00Z`)},...(profissionalId ? {profissionalId}: {})},select:{id:true,profissionalId:true,clienteId:true,servicoId:true,dataHora:true,status:true,chegadaEm:true,iniciadoEm:true,duracaoMinutos:true,cliente:{select:{id:true,nome:true,telefone:true}},profissional:{select:{id:true,nome:true}},servico:{select:{id:true,nome:true,duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),
   db.agendamento.groupBy({ by:['clienteId'], where:{salonId:ctx.salonId,status:{in:['nao_compareceu','no_show','nao-compareceu']},dataHora:{gte:new Date(`${maisDias(civilAgora(now,salon.timeZone).slice(0,10),-180)}T00:00:00Z`),lt:new Date(`${maisDias(civilAgora(now,salon.timeZone).slice(0,10),1)}T00:00:00Z`)}},_count:{_all:true} }),
  ])
- return { inicio, dados:{ salon, profissionais, horarios, feriados, agendamentos, faltas:Object.fromEntries(faltasRows.map(x=>[x.clienteId,x._count._all])) } }
+ const clienteIds = [...new Set(agendamentos.map(a => a.clienteId))]
+ const [historico, cuidados] = await Promise.all([
+  db.agendamento.findMany({where:{salonId:ctx.salonId,clienteId:{in:clienteIds},status:'finalizado',dataHora:{lt:new Date(`${maisDias(inicio,dias)}T00:00:00Z`)}},select:{clienteId:true,dataHora:true}}),
+  db.clienteCuidado.findMany({where:{salonId:ctx.salonId,clienteId:{in:clienteIds},removidoEm:null},select:{clienteId:true},distinct:['clienteId']}),
+ ])
+ const primeiraVisita = Object.fromEntries(agendamentos.map(a => [a.id,!historico.some(h => h.clienteId === a.clienteId && h.dataHora < a.dataHora)]))
+ return { inicio, dados:{ salon, profissionais, horarios, feriados, agendamentos, primeiraVisita, cuidadosAtivos:Object.fromEntries(cuidados.map(c=>[c.clienteId,true])), faltas:Object.fromEntries(faltasRows.map(x=>[x.clienteId,x._count._all])) } }
 }

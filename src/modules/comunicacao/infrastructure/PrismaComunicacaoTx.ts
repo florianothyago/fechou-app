@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { db } from '@/lib/db'
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
-import { PrismaOperationRunner } from '@/shared/events/transactional-outbox'
+import { appendEvents, PrismaOperationRunner } from '@/shared/events/transactional-outbox'
 import { bookingGrant } from '@/shared/http/public-booking'
 import type {
   CommunicationCustomer,
@@ -295,6 +296,13 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
         nextAttemptAt: value.nextAttemptAt,
       },
     })
+    if (updated.count === 1 && value.status === 'FALHOU') {
+      const actor = { salonId: this.salonId, actorId: 'system:comunicacao' }
+      const scope = 'mensagem-status'
+      const operationId = createHash('sha256').update(JSON.stringify([lease.id, lease.owner])).digest('hex')
+      await this.tx.idempotentOperation.create({ data: { salonId: this.salonId, actorId: actor.actorId, operationScope: scope, operationId, requestFingerprint: operationId, result: { registrado: true } } })
+      await appendEvents(this.tx, actor, scope, operationId, [{ eventType: 'mensagem.status', schemaVersion: 1, salonId: this.salonId, aggregateType: 'MensagemDisparo', aggregateId: lease.id, occurredAt: lease.now, payload: { salonId: this.salonId, mensagemId: lease.id, status: 'FALHOU' } }])
+    }
     return updated.count === 1
   }
 

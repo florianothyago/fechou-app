@@ -17,6 +17,8 @@ export function financialSnapshot<T extends FinancialJSON | undefined>(value: T,
 }
 
 export const closeResultSchema = z.object({
+  previewVersion: z.string().optional(),
+  creditosProfissionais: z.array(z.object({ profissionalId: z.string(), valor: z.number() })).optional(),
   agendamentoId: z.string(),
   status: z.string(),
   valorTotal: z.number(),

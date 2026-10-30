@@ -4,6 +4,7 @@ import {
   comunicacao,
   formatSanitizedWorkerLog,
   processAvailableCommunications,
+  processarNotificacoes,
   runCommunicationWorker,
 } from '@/modules/comunicacao'
 
@@ -18,7 +19,12 @@ const workerPorts = {
       salon => salon.id,
     ),
   process: (ctx: import('@/shared/http/tenant-context').TenantRequestContext, limit: number) =>
-    comunicacao.process(ctx, limit),
+    (async () => {
+      await processarNotificacoes(ctx.salonId, limit)
+      const result = await comunicacao.process(ctx, limit)
+      await processarNotificacoes(ctx.salonId, limit)
+      return result
+    })(),
   diagnose: (ctx: import('@/shared/http/tenant-context').TenantRequestContext) =>
     comunicacao.diagnoseBacklog(ctx),
 }

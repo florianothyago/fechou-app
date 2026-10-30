@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#035` — `2026-10-30` — Implementação v3 em 4 trilhos; nova sessão por economia de tokens
+
+- Estado completo no cursor do [STATE.md](STATE.md). Branch `codex/v3-stream` HEAD `2874160`.
+- **Por que a sessão foi encerrada:** o limite de 5 h do Claude acabou. Medição: orquestrador Opus 801 chamadas com ~400 mil tokens de contexto por chamada (323 M em cache) ≈ 85% do gasto; 9 execuções Sonnet ≈ 54 M. Codex usa cota separada (OpenAI).
+- **Regras de economia (valem a partir de agora; também em DISPATCH § Economia de tokens):** (1) uma sessão de orquestrador por marco ou por lote, iniciada só com STATE/HANDOFF/fila; (2) esperar notificação de término, ler só o handoff final, responder perguntas em lote; (3) prompt do executor em arquivo de pacote (`docs/execution/mvp-finalization/packs/<ID>.md`: DTOs, arquivos, trecho do lab, AC) em vez de mandar explorar; (4) Codex também para telas simples (formulários, listas, cadastros); Sonnet só nas de risco visual (agenda, Início, vitrine, financeiro) e em esforço médio salvo as complexas; (5) contrato fechado antes de despachar; (6) fechar terminal e worktree ao integrar.
+- **Ordem de retomada:** 1) integrar `07d3d14` + `38f7c3e` (Codex A) e `eebc2f8` + `a2524c2` (Codex B) com testes focais; 2) relançar Codex A e Codex B nas mesmas worktrees pedindo para ler `git status`/`git diff` e continuar; 3) retomar Sonnet A (agenda) na worktree existente; 4) Cadastros/primeiro acesso: avaliar mandar ao Codex (telas mais simples); 5) pacote de correções de fidelidade (Início, Configurações).
+- **Next Action Prompt:** "Leia STATE.md (cursor) e HANDOFF #035. Integre os commits pendentes dos Codex A/B na `codex/v3-stream` (focal + tsc + test:arch), relance os trilhos conforme a ordem de retomada, seguindo DISPATCH § Economia de tokens."
+
 ### Handoff `#034` — `2026-10-29` — Documentação v3 (F0–F4) e roteamento por marcos
 
 - Branch `docs/ux-v3-specs`. Só documentação (nenhuma mudança em src/, schema, package ou .env). Commits: F0 `30a24da` (stack, cartões, inventário, 93 capturas sem fotos do salão), F1+F2 `7bd84ff` (ADRs DEC-026..030 propostas, PRD v3, DECISIONS, módulos, API-CONTRACTS v3), F3+F4 neste commit (specs de backend BE-01..06, INT-01 com os fluxos n8n, UI-00.D, UI-08, seções v3 em UI-00..07, fila com marco/executor, DISPATCH § Roteamento v3, TRACEABILITY § v3, validador).

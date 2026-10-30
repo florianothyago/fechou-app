@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   try {
     const ctx=extractTenantContext(request)
     const body=await request.json(); const operationId=requestOperationId(request)
-    const result=await financeiro.fechar(ctx, body, operationId)
-    return NextResponse.json(result, {headers:{'Idempotency-Key':operationId}})
+    const result=await financeiro.fecharProjetado(ctx, body, operationId)
+    return NextResponse.json(result, {headers:{'Idempotency-Key':operationId, 'Cache-Control':'private, no-store'}})
   } catch(error) { return errorToHttpResponse(error) }
 }

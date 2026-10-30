@@ -184,6 +184,15 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
     return updated.count > 0
   }
 
+  async writeTechnicalNote(value: { clienteId: string; agendamentoId: string; profissionalId: string; texto: string }): Promise<void> {
+    await this.tx.clienteAnotacaoTecnica.create({ data: { salonId: this.ctx.salonId, clienteId: value.clienteId, agendamentoId: value.agendamentoId, autorProfissionalId: value.profissionalId, texto: value.texto } })
+  }
+
+  async closingProfessionalAmount(agendamentoId: string, profissionalId: string): Promise<number | undefined> {
+    const rows = await this.tx.ledger.findMany({ where: { salonId: this.ctx.salonId, agendamentoId, profissionalId, tipoMovimento: 'comissao_profissional', estornoDeId: null }, select: { valor: true } })
+    return rows.length ? Math.round(-rows.reduce((sum, row) => sum + row.valor, 0) * 100) / 100 : undefined
+  }
+
   async writePayment(value: PaymentWrite): Promise<void> {
     await this.tx.pagamento.create({
       data: {

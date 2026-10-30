@@ -19,7 +19,7 @@ export const PrismaFinanceiroCommandsFactory = PrismaFinanceiroCommandsFactoryIm
 export { FecharAtendimentoUseCase, FinanceiroUseCases, computeClosingPlanOnTx }
 export type * from './application/ports/FinanceiroTx'
 export const financeiro = {
- fechar: useCases.fechar.bind(useCases), previaFechamento: useCases.previaFechamento.bind(useCases), pagar: useCases.pagar.bind(useCases), estornar: useCases.estornar.bind(useCases), despesa: useCases.despesa.bind(useCases), fecharCaixa: useCases.fecharCaixa.bind(useCases), saldos: useCases.saldos.bind(useCases), profissional: useCases.profissional.bind(useCases),
+ fechar: useCases.fechar.bind(useCases), fecharProjetado: useCases.fecharProjetado.bind(useCases), previaProjetada: useCases.previaProjetada.bind(useCases), previaFechamento: useCases.previaFechamento.bind(useCases), pagar: useCases.pagar.bind(useCases), estornar: useCases.estornar.bind(useCases), despesa: useCases.despesa.bind(useCases), fecharCaixa: useCases.fecharCaixa.bind(useCases), saldos: useCases.saldos.bind(useCases), profissional: useCases.profissional.bind(useCases),
  resumo: (ctx: FinancialContext, query: URLSearchParams) => useCases.resumo(ctx,financialQuery(query)),
  historico: (ctx: FinancialContext, query: URLSearchParams) => useCases.historico(ctx,financialQuery(query)),
  movimentos: (ctx: FinancialContext, query: URLSearchParams) => useCases.movimentos(ctx,movementsQuery(query)),
@@ -27,3 +27,13 @@ export const financeiro = {
 }
 export { calcularItemComissao,fecharAtendimento } from './domain/comissao/ComissionEngine'
 export type * from './domain/comissao/types'
+
+import { identidade } from '@/modules/identidade'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+import { ForbiddenError } from '@/shared/errors/domain-errors'
+import { carregarDinheiroHoje } from './infrastructure/PrismaRotinaFinanceira'
+export async function dinheiroRotinaHoje(ctx: TenantRequestContext, data: string, timeZone: string | null) {
+ await identidade.authorizeActiveSession(ctx)
+ if (ctx.role !== 'gestor') throw new ForbiddenError()
+ return carregarDinheiroHoje(ctx.salonId, data, timeZone)
+}
