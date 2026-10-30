@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#043` — `2026-10-30` — FID-02 (Opus telas)
+
+- Integrado Codex A `d7219ee` (FID-02.BE + rota `confirmar-link`): merge sem conflito, `prisma generate`, tsc, arquitetura 21, focal `fid02-confirmacao-link` 3 PASS. FID-02 `0c5bc97`: tsc, arquitetura 21, eslint e 308 focais de tela (`src/features`, kit v3) PASS.
+- Entregue: Início com "Recebido hoje · de R$ X previstos", "N clientes de hoje sem confirmar" (WhatsApp + "Confirmou"), "N com cuidado (Nome: texto)", amanhã com ocupação/sem confirmar/primeira visita, detalhe com Confirmado/Não confirmou, botão "Confirmou" e texto do cuidado; evento `agendamento.confirmado` no mapa ao vivo. Salão só com Nome, Endereço, WhatsApp, Instagram e Destaques. Escala com hora própria, folga e "não trabalha", "Efeito na agenda online" e Folgas e férias por data (criar, avisar clientes afetadas, remover).
+- Desvios aguardando OK: (1) tocar no dia da escala abre um editor pequeno (Entra/Sai + Folga/Trabalha) em vez de alternar direto, para caber a hora própria; (2) "folga" = dia gravado sem hora, "não trabalha" = dia fora da escala (o modelo não distingue mais que isso); (3) "Editar" de folgas/férias só remove (o contrato não tem edição) e a lista de clientes para avisar só aparece logo depois de criar (o `GET` não traz `afetados`); (4) o item "faltas recentes" do FID-01 continua no "Abrir o dia" (o lab não tem, troco do caixa ainda não existe na tela).
+- Perguntas novas em `PERGUNTAS.md`: telefone da cliente no `/hoje`; onde editar o slug do salão.
+- **Next Action Prompt:** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado (M6.UI-ONBOARDING) seguindo a rotina dele."
+
 ### Handoff `#042` — `2026-10-30` — M4.UI-PRO-GANHOS (Opus telas)
 
 - Merge `2a94924` de `codex/v3-codex-a` até `ce3ff77`: só docs das filas; conflito de status em `QUEUE-BE.md` e `PERGUNTAS.md` resolvido por união (mantidos M3.BE-ESPERA-EXCL, M6.BE-CADASTROS-LEITURA e a resposta de Thyago sobre exclusividade; marcados M3.BE-ESPERA, M5.BE-SCHEMA, FIN-D). Sem código novo; tsc e arquitetura PASS.

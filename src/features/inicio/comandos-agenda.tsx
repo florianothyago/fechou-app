@@ -19,8 +19,9 @@ import { decodificarReciboAgenda, decodificarReciboBalcao } from './hoje-contrac
  * - `chegada` / `iniciar`: `POST /api/agenda/[id]/chegada|iniciar` (recibo `{ id, status, chegadaEm, iniciadoEm }`).
  * - `no-show`: `PUT /api/agenda/no-show` `{ agendamentoId }`.
  * - `cancelar`: `PUT /api/agenda/cancelar` `{ agendamentoId }`.
+ * - `confirmar`: `POST /api/agendamentos/[id]/confirmar` (gestora/recepção registram que a cliente confirmou; FID-02).
  */
-export type AcaoDeAgenda = 'chegada' | 'iniciar' | 'no-show' | 'cancelar'
+export type AcaoDeAgenda = 'chegada' | 'iniciar' | 'no-show' | 'cancelar' | 'confirmar'
 
 const CAMPOS = ['agendamentoId'] as const
 
@@ -28,6 +29,13 @@ function enviar(acao: AcaoDeAgenda, agendamentoId: string, chave: string, signal
   const cabecalhos = { 'Idempotency-Key': chave }
   if (acao === 'chegada' || acao === 'iniciar') {
     return requestJson(`/api/agenda/${encodeURIComponent(agendamentoId)}/${acao}`, decodificarReciboBalcao, {
+      method: 'POST',
+      headers: cabecalhos,
+      signal,
+    })
+  }
+  if (acao === 'confirmar') {
+    return requestJson(`/api/agendamentos/${encodeURIComponent(agendamentoId)}/confirmar`, decodificarReciboAgenda, {
       method: 'POST',
       headers: cabecalhos,
       signal,

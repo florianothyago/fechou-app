@@ -21,6 +21,7 @@ const ME = {
 const SALAO = {
   id: 'salao-1', nome: 'Studio Exemplo', slug: 'studio-exemplo', tema: 'day', timeZone: 'America/Sao_Paulo',
   endereco: 'Rua Exemplo, 100 · Blumenau', comoChegar: null, comodidades: ['Estacionamento'],
+  whatsapp: '4733331200', instagram: '@studioexemplo',
   horaAbertura: 540, horaFechamento: 1140, cicloRetornoPadraoDias: 60, cooldownPromoDias: 15, reativacaoAuto: false,
   webhookUrl: null, webhookConfigurado: false,
 }
@@ -62,6 +63,12 @@ const GETS: Record<string, unknown> = {
   ],
 }
 
+// Datas inclusivas; a lista vem do servidor com as contagens prontas.
+const AUSENCIAS = [
+  { id: 'a1', profissional: { id: 'p2', nome: 'Dani Rocha' }, tipo: 'ferias', inicio: '2026-12-15', fim: '2026-12-22', clientesAfetadas: 9, avisadas: 9 },
+  { id: 'a2', profissional: { id: 'p1', nome: 'Bruna Alves' }, tipo: 'folga', inicio: '2026-11-07', fim: '2026-11-07', clientesAfetadas: 0, avisadas: 0 },
+]
+
 let chamadas: Chamada[]
 function instalar(rotas: Rota = () => undefined) {
   chamadas = []
@@ -71,7 +78,10 @@ function instalar(rotas: Rota = () => undefined) {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     const chamada = { url, method, body }
     chamadas.push(chamada)
-    const resposta = (await rotas(chamada)) ?? (method === 'GET' && url in GETS ? { status: 200, body: GETS[url] } : undefined)
+    const resposta =
+      (await rotas(chamada)) ??
+      (method === 'GET' && url in GETS ? { status: 200, body: GETS[url] } : undefined) ??
+      (method === 'GET' && url.startsWith('/api/configuracoes/ausencias?desde=') ? { status: 200, body: AUSENCIAS } : undefined)
     if (!resposta) throw new Error(`fetch inesperado: ${method} ${url}`)
     return new Response(resposta.body === undefined ? null : JSON.stringify(resposta.body), {
       status: resposta.status,
@@ -286,17 +296,24 @@ describe('Configurações no computador', () => {
     expect(chamadas.find((c) => c.method === 'POST')?.body).toEqual({ profissionalId: 'p1', email: 'bruna@salao.test' })
   })
 
-  it('Salão: endereço, como chegar e destaques da vitrine vão no PUT só com o que mudou', async () => {
+  it('Salão como no lab: nome, endereço, WhatsApp, Instagram e destaques; PUT só com o que mudou', async () => {
     instalar(({ method, body }) =>
       method === 'PUT' ? { status: 200, body: { ...SALAO, ...((body as { dados: object }).dados) } } : undefined,
     )
     montar()
     await abrirSecao('Salão')
     expect(((await screen.findByLabelText('Endereço do salão')) as HTMLInputElement).value).toBe('Rua Exemplo, 100 · Blumenau')
+    expect((screen.getByLabelText('WhatsApp do salão') as HTMLInputElement).value).toBe('(47) 3333-1200')
+    expect((screen.getByLabelText('Instagram do salão') as HTMLInputElement).value).toBe('@studioexemplo')
+    // Fuso, link e "como chegar" saem da tela Salão (Thyago, 2026-10-30).
+    expect(screen.queryByLabelText('Fuso horário do salão')).toBeNull()
+    expect(screen.queryByLabelText('Como chegar ao salão')).toBeNull()
+    expect(screen.queryByLabelText('Link do salão (slug)')).toBeNull()
     const destaques = screen.getByRole('group', { name: 'Destaques da vitrine' })
     expect(within(destaques).getByRole('button', { name: 'Estacionamento' }).getAttribute('aria-pressed')).toBe('true')
 
-    fireEvent.change(screen.getByLabelText('Como chegar ao salão'), { target: { value: 'Estacionamento em frente' } })
+    fireEvent.change(screen.getByLabelText('WhatsApp do salão'), { target: { value: '(47) 99999-0000' } })
+    fireEvent.change(screen.getByLabelText('Instagram do salão'), { target: { value: 'Studio.Novo' } })
     fireEvent.click(within(destaques).getByRole('button', { name: 'Wi-Fi' }))
     fireEvent.change(screen.getByLabelText('Endereço do salão'), { target: { value: '   ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
@@ -304,25 +321,36 @@ describe('Configurações no computador', () => {
     await waitFor(() => expect(puts()).toHaveLength(1))
     expect(puts()[0].body).toEqual({
       secao: 'salao',
-      dados: { comoChegar: 'Estacionamento em frente', comodidades: ['Estacionamento', 'Wi-Fi'], endereco: null },
+      dados: { whatsapp: '47999990000', instagram: '@studio.novo', comodidades: ['Estacionamento', 'Wi-Fi'], endereco: null },
     })
   })
 
-  it('Escala: mostra os dias em que o salão abre e tocar num dia troca trabalho e folga', async () => {
+  it('Salão: WhatsApp incompleto não deixa salvar', async () => {
+    instalar()
+    montar()
+    await abrirSecao('Salão')
+    fireEvent.change(await screen.findByLabelText('WhatsApp do salão'), { target: { value: '4733' } })
+    expect(screen.getByText('Use DDD e número (10 ou 11 dígitos)')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Salvar' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('Escala: hora própria, folga e "não trabalha" por dia; tocar abre o editor do dia', async () => {
     instalar(({ method, url, body }) =>
-      method === 'PUT' && url === '/api/profissionais/p1/escala' ? { status: 200, body } : undefined,
+      method === 'PUT' && url.startsWith('/api/profissionais/') ? { status: 200, body } : undefined,
     )
     montar()
     await abrirSecao('Escala da equipe')
     const tabela = await screen.findByRole('table', { name: 'Escala da equipe' })
     expect(within(tabela).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Profissional', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'])
     expect(await within(tabela).findByRole('button', { name: /Dani Rocha na quarta: trabalha 12–20/ })).toBeTruthy()
-    expect(within(tabela).getByRole('button', { name: /Dani Rocha na terça: folga/ })).toBeTruthy()
+    expect(within(tabela).getByRole('button', { name: /Dani Rocha na terça: não trabalha/ })).toBeTruthy()
     expect(within(tabela).getByText('segue o salão')).toBeTruthy()
 
     // Bruna segue o salão: a primeira folga grava a semana inteira, só com o sábado de folga.
     fireEvent.click(await within(tabela).findByRole('button', { name: /Bruna Alves no sábado: trabalha 09–19/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Folga' }))
     await waitFor(() => expect(puts()).toHaveLength(1))
+    expect(puts()[0]).toMatchObject({ url: '/api/profissionais/p1/escala' })
     expect(puts()[0].body).toEqual({
       dias: [
         { diaSemana: 2, abreMin: 540, fechaMin: 1140 },
@@ -334,16 +362,69 @@ describe('Configurações no computador', () => {
     })
     expect(await within(tabela).findByRole('button', { name: /Bruna Alves no sábado: folga/ })).toBeTruthy()
     expect(await screen.findByText('Escala da Bruna salva')).toBeTruthy()
+
+    // Hora própria da Dani na quarta, dentro do horário do salão.
+    fireEvent.click(within(tabela).getByRole('button', { name: /Dani Rocha na quarta/ }))
+    fireEvent.change(await screen.findByLabelText('Entrada de Dani na quarta'), { target: { value: '600' } })
+    fireEvent.change(screen.getByLabelText('Saída de Dani na quarta'), { target: { value: '1080' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Trabalha' }))
+    await waitFor(() => expect(puts()).toHaveLength(2))
+    expect(puts()[1]).toMatchObject({ url: '/api/profissionais/p2/escala' })
+    expect((puts()[1].body as { dias: unknown[] }).dias).toContainEqual({ diaSemana: 3, abreMin: 600, fechaMin: 1080 })
+    expect(await within(tabela).findByRole('button', { name: /Dani Rocha na quarta: trabalha 10–18/ })).toBeTruthy()
+  })
+
+  it('Escala: "Efeito na agenda online" ao lado diz quem a cliente não vê', async () => {
+    instalar()
+    montar()
+    await abrirSecao('Escala da equipe')
+    const efeito = await screen.findByRole('complementary', { name: 'Efeito na agenda online' })
+    expect(await within(efeito).findByText('Terça com a Dani')).toBeTruthy()
+    expect(within(efeito).getByText('Sem horário: ela não trabalha às terças. A cliente vê os horários da Bruna.')).toBeTruthy()
+  })
+
+  it('Folgas e férias: lista com clientes avisadas; nova férias mostra quem avisar e registra o aviso', async () => {
+    const afetado = { agendamentoId: 'ag-9', clienteNome: 'Ana Lima', telefone: '47999990000', dataHora: '2027-01-12T14:00' }
+    const criada = { id: 'a3', profissional: { id: 'p1', nome: 'Bruna Alves' }, tipo: 'ferias', inicio: '2027-01-10', fim: '2027-01-20', clientesAfetadas: 1, avisadas: 0 }
+    instalar(({ method, url }) => {
+      if (method === 'POST' && url === '/api/configuracoes/ausencias') return { status: 201, body: { ...criada, afetados: [afetado] } }
+      if (method === 'POST' && url === '/api/configuracoes/ausencias/a3/avisos') return { status: 200, body: { ...criada, avisadas: 1 } }
+      return undefined
+    })
+    montar()
+    await abrirSecao('Escala da equipe')
+    expect(await screen.findByText('Dani · Férias')).toBeTruthy()
+    expect(screen.getByText('15 a 22 de dezembro · 9 clientes avisadas para remarcar')).toBeTruthy()
+    expect(screen.getByText('sáb, 7 de novembro · nenhuma cliente marcada')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar folga ou férias' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Férias' }))
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2027-01-10' } })
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2027-01-20' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    const avisar = await screen.findByRole('link', { name: 'Avisar Ana Lima no WhatsApp' })
+    const post = chamadas.find((c) => c.method === 'POST' && c.url === '/api/configuracoes/ausencias')
+    expect(post?.body).toEqual({ profissionalId: 'p1', tipo: 'ferias', inicio: '2027-01-10', fim: '2027-01-20' })
+    expect(avisar.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5547999990000\?text=/)
+    fireEvent.click(avisar)
+    expect(await screen.findByText('Avisada')).toBeTruthy()
+    expect(chamadas.find((c) => c.url === '/api/configuracoes/ausencias/a3/avisos')?.body).toEqual({ agendamentoId: 'ag-9' })
+  })
+
+  it('Folgas e férias: Editar permite remover', async () => {
+    instalar(({ method, url }) => (method === 'DELETE' && url === '/api/configuracoes/ausencias/a2' ? { status: 200, body: { ok: true } } : undefined))
+    montar()
+    await abrirSecao('Escala da equipe')
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar folga de Bruna Alves' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Remover folga' }))
+    await waitFor(() => expect(chamadas.some((c) => c.method === 'DELETE' && c.url === '/api/configuracoes/ausencias/a2')).toBe(true))
+    expect(await screen.findByText('Folga da Bruna removida')).toBeTruthy()
   })
 
   it('seções sem backend aparecem como "Em breve", sem campo para editar', async () => {
     instalar()
     montar()
-    await abrirSecao('Escala da equipe')
-    expect(await screen.findByText('Folgas e férias por data')).toBeTruthy()
-    expect(screen.getAllByText('Em breve').length).toBeGreaterThan(0)
-    expect(screen.queryByRole('textbox')).toBeNull()
-
     await abrirSecao('Integrações')
     expect(await screen.findByText('Envio de 1 clique')).toBeTruthy()
     expect(screen.getByText('Ativo')).toBeTruthy()

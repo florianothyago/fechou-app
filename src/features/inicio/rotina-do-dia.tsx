@@ -1,11 +1,14 @@
 import * as React from 'react'
 import Link from 'next/link'
-import { AlertTriangleIcon, CalendarDaysIcon, CheckIcon, ClockIcon, ScissorsIcon, SparklesIcon, UserXIcon, UsersIcon } from 'lucide-react'
+import { AlertTriangleIcon, CalendarDaysIcon, CheckIcon, ClockIcon, MessageCircleIcon, ScissorsIcon, SparklesIcon, UserXIcon, UsersIcon } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
-import type { IconeRotina, ItemRotina, Rotina, SecaoRotina } from './hoje-model'
+import { BotaoComando } from './comandos-agenda'
+import { primeiroNome, type IconeRotina, type ItemRotina, type Rotina, type SecaoRotina } from './hoje-model'
 
 const ICONES: Record<IconeRotina, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>> = {
   users: UsersIcon,
@@ -16,12 +19,13 @@ const ICONES: Record<IconeRotina, React.ComponentType<{ className?: string; 'ari
   spark: SparklesIcon,
   check: CheckIcon,
   cal: CalendarDaysIcon,
+  wa: MessageCircleIcon,
 }
 
 const botaoAcao =
   'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[13px] font-semibold transition-[transform,background-color] duration-200 ease-standard active:scale-[.97] motion-reduce:transition-none md:min-h-9'
 
-function Item({ item, onAbrir }: { item: ItemRotina; onAbrir: (agendamentoId: string) => void }) {
+function Item({ item, onAbrir, scope }: { item: ItemRotina; onAbrir: (agendamentoId: string) => void; scope: CommandScope | null }) {
   const Icone = ICONES[item.icone]
   const feito = item.estado === 'feito'
   return (
@@ -42,7 +46,31 @@ function Item({ item, onAbrir }: { item: ItemRotina; onAbrir: (agendamentoId: st
         <b className={cn('block text-[14.5px] leading-snug font-semibold text-ink', feito && 'font-medium text-ink-2')}>{item.titulo}</b>
         {item.sub ? <span className="block truncate text-[12.5px] text-ink-2">{item.sub}</span> : null}
       </div>
-      {item.acao?.tipo === 'abrir' ? (
+      {item.acao?.tipo === 'confirmar' ? (
+        <span className="flex shrink-0 items-start gap-2">
+          {item.acao.whatsapp ? (
+            <a
+              href={item.acao.whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Pedir confirmação a ${item.acao.clienteNome} no WhatsApp`}
+              className={cn(botaoAcao, 'gap-1.5 bg-tile-2 text-ink hover:bg-ink/10', focusRing)}
+            >
+              <MessageCircleIcon className="size-3.5" aria-hidden="true" />
+              {primeiroNome(item.acao.clienteNome)}
+            </a>
+          ) : null}
+          <BotaoComando
+            acao="confirmar"
+            agendamentoId={item.acao.agendamentoId}
+            scope={scope}
+            rotulo="Confirmou"
+            rotuloAcessivel={`${item.acao.clienteNome} confirmou`}
+            className="bg-action text-white hover:bg-action-h"
+            aoConfirmar={() => toast(`${primeiroNome((item.acao as { clienteNome: string }).clienteNome)} confirmou`)}
+          />
+        </span>
+      ) : item.acao?.tipo === 'abrir' ? (
         <button
           type="button"
           onClick={() => onAbrir((item.acao as { agendamentoId: string }).agendamentoId)}
@@ -62,7 +90,7 @@ function Item({ item, onAbrir }: { item: ItemRotina; onAbrir: (agendamentoId: st
   )
 }
 
-function Secao({ secao, onAbrir }: { secao: SecaoRotina; onAbrir: (agendamentoId: string) => void }) {
+function Secao({ secao, onAbrir, scope }: { secao: SecaoRotina; onAbrir: (agendamentoId: string) => void; scope: CommandScope | null }) {
   const id = `rotina-${secao.id}`
   return (
     <Tile
@@ -82,7 +110,7 @@ function Secao({ secao, onAbrir }: { secao: SecaoRotina; onAbrir: (agendamentoId
       </header>
       <ul>
         {secao.itens.map((item) => (
-          <Item key={item.id} item={item} onAbrir={onAbrir} />
+          <Item key={item.id} item={item} onAbrir={onAbrir} scope={scope} />
         ))}
       </ul>
     </Tile>
@@ -90,11 +118,11 @@ function Secao({ secao, onAbrir }: { secao: SecaoRotina; onAbrir: (agendamentoId
 }
 
 /** Rotina do dia: abrir, durante e fechar (lab `v3-desk.js` `Rotina`). O momento atual ganha o contorno roxo. */
-export function RotinaDoDia({ rotina, onAbrir }: { rotina: Rotina; onAbrir: (agendamentoId: string) => void }) {
+export function RotinaDoDia({ rotina, onAbrir, scope }: { rotina: Rotina; onAbrir: (agendamentoId: string) => void; scope: CommandScope | null }) {
   return (
     <div data-slot="inicio-rotina" className="flex flex-col gap-3.5">
       {rotina.secoes.map((secao) => (
-        <Secao key={secao.id} secao={secao} onAbrir={onAbrir} />
+        <Secao key={secao.id} secao={secao} onAbrir={onAbrir} scope={scope} />
       ))}
     </div>
   )

@@ -100,6 +100,8 @@ export const qk = {
     pendencias: recurso('configuracoes', 'pendencias'),
     equipe: recurso('configuracoes', 'equipe'),
     escala: recurso<'configuracoes', 'escala', readonly [profissionalId: string]>('configuracoes', 'escala'),
+    /** Folgas e férias por data a partir de `desde` (FID-02). */
+    ausencias: recurso<'configuracoes', 'ausencias', readonly [desde: string]>('configuracoes', 'ausencias'),
   },
   notificacoes: {
     todas: todas('notificacoes'),

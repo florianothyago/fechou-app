@@ -15,7 +15,7 @@ export type SituacaoDoAtendimento = 'espera' | 'atendimento' | 'proxima'
 
 export interface AtendimentoDoDia {
   id: string
-  cliente: { id: string; nome: string; faltasRecentes: number }
+  cliente: { id: string; nome: string; faltasRecentes: number; cuidado?: string | null }
   profissional: { id: string; nome: string }
   servico: { id: string; nome: string }
   situacao: SituacaoDoAtendimento
@@ -24,6 +24,8 @@ export interface AtendimentoDoDia {
   fim: string | null
   esperaMin?: number
   status?: string
+  /** Só para quem ainda não chegou (FID-02). */
+  confirmacao?: 'pendente' | 'confirmada'
 }
 
 /** Junta as três listas do dia num só atendimento. Quem está na espera ou em atendimento vale mais que "próxima". */
@@ -64,6 +66,7 @@ export function localizarAtendimento(hoje: Hoje, id: string): AtendimentoDoDia |
       inicio: horaDe(proxima.horario),
       fim: horaDe(somarMinutos(proxima.horario, proxima.duracaoMin)),
       status: proxima.status,
+      confirmacao: proxima.confirmacao,
     }
   }
   return null
@@ -107,11 +110,27 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               <PillTag tone="info" icon={<ClockIcon aria-hidden="true" />}>Na espera</PillTag>
             ) : item.situacao === 'atendimento' ? (
               <PillTag tone="info">Em atendimento</PillTag>
+            ) : item.confirmacao === 'confirmada' ? (
+              <PillTag tone="info" icon={<CheckIcon aria-hidden="true" />}>Confirmado</PillTag>
+            ) : item.confirmacao === 'pendente' ? (
+              <PillTag>Não confirmou</PillTag>
             ) : null}
           </div>
 
           {item.situacao === 'proxima' ? (
-            <div className="flex">
+            <div className="flex flex-col gap-2">
+              {item.confirmacao === 'pendente' && papel !== 'profissional' ? (
+                <BotaoComando
+                  acao="confirmar"
+                  agendamentoId={item.id}
+                  scope={scope}
+                  rotulo="Confirmou"
+                  rotuloAcessivel={`${item.cliente.nome} confirmou`}
+                  icone={<CheckIcon className="size-4" aria-hidden="true" />}
+                  className="w-full bg-tile-2 text-ink hover:bg-ink/10"
+                  aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} confirmou`)}
+                />
+              ) : null}
               <BotaoComando
                 acao="chegada"
                 agendamentoId={item.id}
@@ -187,6 +206,17 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 </span>
               </div>
             </div>
+            {item.cliente.cuidado ? (
+              <div className="mt-2.5 flex items-center gap-3 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-50 text-amber">
+                  <AlertTriangleIcon className="size-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <b className="block text-[14px] font-semibold text-ink">Cuidado</b>
+                  <span className="text-[12.5px] text-ink-2">{item.cliente.cuidado}</span>
+                </div>
+              </div>
+            ) : null}
           </section>
         </div>
       )}

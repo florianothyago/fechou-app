@@ -35,11 +35,10 @@ function Numero({ children, className }: { children: React.ReactNode; className?
   return <div className={cn('mt-6 text-[44px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink', className)}>{children}</div>
 }
 
-/** Ladrilho em destaque da gestora (lab `.tile.gl`): recebido hoje e o que ainda falta receber, ambos do servidor. */
+/** Ladrilho em destaque da gestora (lab `.tile.gl`): recebido hoje e o previsto do dia inteiro, ambos do servidor. */
 function DinheiroDoDia({ dinheiro }: { dinheiro: NonNullable<Hoje['dinheiro']> }) {
-  const total = dinheiro.recebido + dinheiro.previsto
   // Só a largura da barra; nenhum valor em dinheiro é calculado ou mostrado a partir desta conta.
-  const fracao = total > 0 ? Math.min(1, dinheiro.recebido / total) : 0
+  const fracao = dinheiro.previstoDia > 0 ? Math.min(1, dinheiro.recebido / dinheiro.previstoDia) : 0
   return (
     <Link
       href="/financeiro"
@@ -54,7 +53,7 @@ function DinheiroDoDia({ dinheiro }: { dinheiro: NonNullable<Hoje['dinheiro']> }
       <Numero className="text-white">
         <Money value={dinheiro.recebido} />
       </Numero>
-      <div className="mt-2 text-[13px]">Recebido hoje · {formatBRL(dinheiro.previsto)} ainda previstos</div>
+      <div className="mt-2 text-[13px]">Recebido hoje · de {formatBRL(dinheiro.previstoDia).replace(/,00$/, '')} previstos</div>
       <div aria-hidden="true" className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/25">
         <i className="block h-full rounded-full bg-white" style={{ width: `${Math.round(fracao * 100)}%` }} />
       </div>
@@ -199,7 +198,7 @@ function ConteudoDoDia({ hoje, me, onAbrir }: { hoje: Hoje; me: ShellMe; onAbrir
       <Indicadores hoje={hoje} abertas={rotina.abertas} onAbrirRotina={() => rotinaRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })} />
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
         <div ref={rotinaRef} className="scroll-mt-4">
-          <RotinaDoDia rotina={rotina} onAbrir={onAbrir} />
+          <RotinaDoDia rotina={rotina} onAbrir={onAbrir} scope={scope} />
         </div>
         <div className="flex flex-col gap-5">
           <NaEspera hoje={hoje} scope={scope} onAbrir={onAbrir} />

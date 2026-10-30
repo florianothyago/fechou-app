@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { Avatar } from './avatar'
 import { BotaoComando } from './comandos-agenda'
 import type { Hoje } from './hoje-contract'
-import { diaDaSemanaENumero, duracaoTexto, equipeDoDia, horaDe, plural, primeiroNome, profissionalLivre, somarDias } from './hoje-model'
+import { amanhaDetalhe, diaDaSemanaENumero, duracaoTexto, equipeDoDia, horaDe, plural, primeiroNome, profissionalLivre, somarDias } from './hoje-model'
 
 const titulo = 'mb-2.5 flex items-baseline justify-between gap-3 px-0.5 text-[15px] font-semibold tracking-[-0.01em] text-ink'
 const linkPequeno = 'inline-flex min-h-11 items-center text-[12.5px] font-semibold text-purple-d md:min-h-0'
@@ -214,12 +214,6 @@ export function Oportunidades({ hoje }: { hoje: Hoje }) {
 
 export function Amanha({ hoje }: { hoje: Hoje }) {
   const { amanha } = hoje
-  const detalhe = [
-    amanha.primeiro ? `primeiro às ${horaDe(amanha.primeiro)}` : null,
-    ...amanha.porProfissional.map((p) => `${primeiroNome(p.profissional.nome)} ${p.total}`),
-  ]
-    .filter(Boolean)
-    .join(' · ')
   return (
     <Link
       href="/agenda"
@@ -228,9 +222,9 @@ export function Amanha({ hoje }: { hoje: Hoje }) {
     >
       <span className="block text-[12.5px] text-ink-2">Amanhã · {diaDaSemanaENumero(somarDias(hoje.data, 1))}</span>
       <b className="mt-0.5 block text-[16px] font-semibold text-ink">
-        {amanha.total} {plural(amanha.total, 'atendimento', 'atendimentos')}
+        {amanha.total} {plural(amanha.total, 'atendimento', 'atendimentos')} · {amanha.ocupacaoPct}% ocupado
       </b>
-      {detalhe ? <span className="mt-0.5 block text-[12.5px] text-ink-2">{detalhe}</span> : null}
+      {amanha.total ? <span className="mt-0.5 block text-[12.5px] text-ink-2">{amanhaDetalhe(amanha)}</span> : null}
     </Link>
   )
 }

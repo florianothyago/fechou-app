@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { decodificarHoje } from '../hoje-contract'
-import { agoraCivil, chegadas, dataExtensa, diasDaSemana, duracaoTexto, equipeDoDia, montarRotina, saudacao, somarDias, somarMinutos } from '../hoje-model'
+import { agoraCivil, chegadas, dataExtensa, diasDaSemana, duracaoTexto, equipeDoDia, linkWhatsApp, montarRotina, saudacao, somarDias, somarMinutos } from '../hoje-model'
 import { hojeBase } from './apoio'
 
 describe('datas civis do Início', () => {
@@ -43,15 +43,16 @@ describe('rotina do dia', () => {
   it('marca o momento atual pela hora do salão e conta só o que espera a equipe', () => {
     const rotina = montarRotina(hojeBase())
     expect(rotina.secoes.map((s) => [s.id, s.atual])).toEqual([['abrir', false], ['durante', true], ['fechar', false]])
-    // faltas recentes (1) + na espera (1) + horários livres (1); o fim do dia ainda não pesa às 10:20.
-    expect(rotina.abertas).toBe(3)
+    // sem confirmar (1) + faltas recentes (1) + na espera (1) + horários livres (1); o fim do dia ainda não pesa às 10:20.
+    expect(rotina.abertas).toBe(4)
   })
 
   it('dia sem pendência mostra tudo em dia', () => {
     const hoje = hojeBase()
     hoje.naEspera = []
     hoje.lacunas = []
-    hoje.proximas = hoje.proximas.map((p) => ({ ...p, cliente: { ...p.cliente, faltasRecentes: 0 } }))
+    hoje.proximas = hoje.proximas.map((p) => ({ ...p, confirmacao: 'confirmada' as const, cliente: { ...p.cliente, faltasRecentes: 0 } }))
+    hoje.resumoHoje.semConfirmar = 0
     expect(montarRotina(hoje).abertas).toBe(0)
   })
 
@@ -66,8 +67,25 @@ describe('rotina do dia', () => {
     ])
   })
 
-  it('"Quem vem hoje" cita primeira visita e cuidado, sem o texto do cuidado', () => {
+  it('"Quem vem hoje" cita primeira visita e o texto do cuidado (gestora e recepção)', () => {
     const quemVem = montarRotina(hojeBase()).secoes[0].itens[0]
-    expect(quemVem.sub).toBe('1 primeira visita (Íris) · 1 com cuidado (Carla)')
+    expect(quemVem.sub).toBe('2 primeira visita (Íris) · 1 com cuidado (Carla: couro cabeludo sensível)')
+  })
+
+  it('sem o texto do cuidado no servidor, cita só o nome', () => {
+    const hoje = hojeBase()
+    delete hoje.resumoHoje.comCuidado
+    expect(montarRotina(hoje).secoes[0].itens[0].sub).toBe('2 primeira visita (Íris) · 1 com cuidado (Carla)')
+  })
+
+  it('"sem confirmar" usa a contagem do servidor e os nomes de quem ainda vem; WhatsApp só com telefone', () => {
+    const item = montarRotina(hojeBase()).secoes[0].itens[1]
+    expect(item.titulo).toBe('3 clientes de hoje sem confirmar')
+    expect(item.acao).toMatchObject({ tipo: 'confirmar', agendamentoId: 'ag-3', clienteNome: 'Débora Souza' })
+    const semTelefone = hojeBase()
+    semTelefone.proximas[2].cliente.telefone = null
+    expect(montarRotina(semTelefone).secoes[0].itens[1].acao).toMatchObject({ whatsapp: null })
+    expect(linkWhatsApp('(47) 99999-0000', 'oi')).toBe('https://wa.me/5547999990000?text=oi')
+    expect(linkWhatsApp('123', 'oi')).toBeNull()
   })
 })

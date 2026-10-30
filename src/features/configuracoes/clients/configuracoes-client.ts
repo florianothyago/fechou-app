@@ -16,6 +16,9 @@ export const salaoSchema = z.object({
   /** Endereço (até 200) e "como chegar" (até 500) vão para a vitrine e a confirmação da reserva. */
   endereco: z.string().nullable(),
   comoChegar: z.string().nullable(),
+  /** WhatsApp do salão (só dígitos, 10–13) e Instagram (`@nome`), FID-02. */
+  whatsapp: z.string().nullable(),
+  instagram: z.string().nullable(),
   /** Destaques da vitrine: até 10, cada um com até 40 letras. */
   comodidades: z.array(z.string()),
   timeZone: z.string().nullable(),
@@ -98,7 +101,7 @@ export type ConfigDados = Record<string, unknown>
 
 async function enviarJson<T>(
   caminho: string,
-  metodo: 'PUT' | 'POST',
+  metodo: 'PUT' | 'POST' | 'DELETE',
   corpo: unknown,
   decodificar: (v: unknown) => T,
   signal?: AbortSignal,
@@ -108,7 +111,7 @@ async function enviarJson<T>(
     resposta = await fetch(caminho, {
       method: metodo,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(corpo),
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
       signal,
       cache: 'no-store',
     })
@@ -212,6 +215,59 @@ export function carregarEscala(profissionalId: string, signal?: AbortSignal): Pr
 
 export function salvarEscala(profissionalId: string, dias: ConfigEscalaDia[], signal?: AbortSignal): Promise<ConfigEscala> {
   return enviarJson(`/api/profissionais/${encodeURIComponent(profissionalId)}/escala`, 'PUT', { dias }, (v) => escalaSchema.parse(v), signal)
+}
+
+// ---------- folgas e férias por data (`/api/configuracoes/ausencias`, FID-02) ----------
+
+const dataCivil = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const ausenciaSchema = z.object({
+  id: z.string().min(1),
+  profissional: z.object({ id: z.string().min(1), nome: z.string() }),
+  tipo: z.enum(['folga', 'ferias']),
+  /** Datas civis inclusivas. */
+  inicio: dataCivil,
+  fim: dataCivil,
+  clientesAfetadas: inteiro.nonnegative(),
+  avisadas: inteiro.nonnegative(),
+})
+/** Quem tem horário marcado no período: a gestora avisa por WhatsApp de 1 clique (sem envio automático até M7). */
+const afetadoSchema = z.object({
+  agendamentoId: z.string().min(1),
+  clienteNome: z.string(),
+  telefone: z.string().nullable(),
+  /** Data/hora civil `YYYY-MM-DDTHH:mm`. */
+  dataHora: z.string(),
+})
+const ausenciaCriadaSchema = ausenciaSchema.extend({ afetados: z.array(afetadoSchema) })
+
+export type ConfigAusencia = z.infer<typeof ausenciaSchema>
+export type ConfigAusenciaAfetado = z.infer<typeof afetadoSchema>
+export type ConfigAusenciaCriada = z.infer<typeof ausenciaCriadaSchema>
+export interface NovaAusencia {
+  profissionalId: string
+  tipo: ConfigAusencia['tipo']
+  inicio: string
+  fim: string
+}
+
+export function carregarAusencias(desde: string, signal?: AbortSignal): Promise<ConfigAusencia[]> {
+  return requestJson(`/api/configuracoes/ausencias?desde=${encodeURIComponent(desde)}`, (v) => z.array(ausenciaSchema).parse(v), {
+    signal,
+    cache: 'no-store',
+  })
+}
+
+export function criarAusencia(dados: NovaAusencia, signal?: AbortSignal): Promise<ConfigAusenciaCriada> {
+  return enviarJson('/api/configuracoes/ausencias', 'POST', dados, (v) => ausenciaCriadaSchema.parse(v), signal)
+}
+
+export function removerAusencia(id: string, signal?: AbortSignal): Promise<{ ok: true }> {
+  return enviarJson(`/api/configuracoes/ausencias/${encodeURIComponent(id)}`, 'DELETE', undefined, (v) => z.object({ ok: z.literal(true) }).parse(v), signal)
+}
+
+/** Registra que a gestora avisou a cliente; devolve a ausência com `avisadas` atualizado. */
+export function avisarAusencia(id: string, agendamentoId: string, signal?: AbortSignal): Promise<ConfigAusencia> {
+  return enviarJson(`/api/configuracoes/ausencias/${encodeURIComponent(id)}/avisos`, 'POST', { agendamentoId }, (v) => ausenciaSchema.parse(v), signal)
 }
 
 // ---------- equipe e convites ----------
