@@ -51,3 +51,7 @@ export const configuracoes = {
  async put(ctx:TenantRequestContext, secao:string, data:unknown) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); if (!isConfigSecao(secao)) throw new ValidationError('Seção inválida'); return configuracoesRepo.update(ctx,secao,validarSecao(secao,data)) },
  async historico(ctx:TenantRequestContext) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); return configuracoesRepo.historico(ctx) },
 }
+import { validarEscala } from './application/escala'
+import { lerEscala, salvarEscala } from './infrastructure/PrismaEscalaRepository'
+export async function obterEscala(ctx:TenantRequestContext,id:string) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); return lerEscala(ctx,id) }
+export async function atualizarEscala(ctx:TenantRequestContext,id:string,input:unknown) { requireRole(ctx,['gestor']); await identidade.authorizeActiveSession(ctx); return salvarEscala(ctx,id,validarEscala(input)) }
