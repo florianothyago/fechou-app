@@ -46,6 +46,7 @@ model Salon {
   conversasRobo ConversaRobo[]
   modelosMensagem ModeloMensagem[]
   modelosMeta ModeloMeta[]
+  eventosWhatsapp EventoWhatsapp[]
   fechamentoFormas FechamentoCaixaForma[]
   ajustesCaixa AjusteCaixa[]
   despesas Despesa[]
@@ -526,6 +527,7 @@ model CampanhaComunicacao {
  @@map("campanhas_comunicacao")
 }
 model MensagemDisparo {
+ usoContabilizadoEm DateTime? @map("uso_contabilizado_em")
  abertaEm DateTime? @map("aberta_em")
  id String @id @default(cuid())
  salonId String @map("salon_id")
@@ -873,6 +875,16 @@ model ModeloMeta {
  salon Salon @relation(fields:[salonId],references:[id])
  @@unique([salonId,tipoMensagem])
  @@map("modelos_meta")
+}
+model EventoWhatsapp {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ chaveIdempotencia String @map("chave_idempotencia")
+ hashCorpo String @map("hash_corpo")
+ recebidoEm DateTime @default(now()) @map("recebido_em")
+ salon Salon @relation(fields:[salonId],references:[id])
+ @@unique([salonId,chaveIdempotencia])
+ @@map("eventos_whatsapp")
 }
 
 model AusenciaProfissional {

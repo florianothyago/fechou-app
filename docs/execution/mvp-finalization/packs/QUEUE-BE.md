@@ -40,7 +40,7 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M6.BE-MENSAGENS — `0fd9a66` (BE-06)
 - [x] M6.BE-EMAIL — `303515f` (BE-06) — sem envio real; Resend fica atrás de adaptador; correção de recibo transacional no commit seguinte
 - [x] M7.BE-SCHEMA — `fcd180c`; revalidado com teste focal, tipos e arquitetura; migração não aplicada nesta sessão.
-- [x] M7.BE-OUTBOX — implementação neste commit; janela de 24 h, modelos Meta e adaptador em memória; SHA registrado na atualização seguinte. Envio real bloqueado por D-05.
-- [ ] M7.BE-STATUS — assinatura de timestamp/idempotência e resolução do segredo aguardam respostas em PERGUNTAS.
+- [x] M7.BE-OUTBOX — `8524e42`; janela de 24 h, modelos Meta e adaptador em memória. Envio real bloqueado por D-05.
+- [x] M7.BE-STATUS — implementação neste commit; HMAC, repetição, entrada e eco; SHA registrado na atualização seguinte.
 - [ ] M7.BE-BOT — transporte e comprovação do telefone da conversa aguardam respostas em PERGUNTAS.
 - [ ] **Parar antes de M7.N8N e M7.CONECTAR:** dependem de D-05 (provedor WhatsApp) aberta.

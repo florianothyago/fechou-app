@@ -329,7 +329,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     })
     if(updated.count===1&&value.status==='ENVIADO'){
       const message=await this.tx.mensagemDisparo.findFirstOrThrow({where:{id:lease.id,salonId:this.salonId},select:{categoriaMeta:true}})
-      if(message.categoriaMeta){const salon=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId},select:{timeZone:true}});const mes=communicationCivil(lease.now,salon.timeZone).toISOString().slice(0,7);await this.tx.usoMensagemMensal.upsert({where:{salonId_mes_categoria:{salonId:this.salonId,mes,categoria:message.categoriaMeta}},create:{salonId:this.salonId,mes,categoria:message.categoriaMeta,quantidade:1},update:{quantidade:{increment:1}}})}
+      if(message.categoriaMeta){const marked=await this.tx.mensagemDisparo.updateMany({where:{id:lease.id,salonId:this.salonId,usoContabilizadoEm:null},data:{usoContabilizadoEm:lease.now}});if(marked.count===1){const salon=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId},select:{timeZone:true}});const mes=communicationCivil(lease.now,salon.timeZone).toISOString().slice(0,7);await this.tx.usoMensagemMensal.upsert({where:{salonId_mes_categoria:{salonId:this.salonId,mes,categoria:message.categoriaMeta}},create:{salonId:this.salonId,mes,categoria:message.categoriaMeta,quantidade:1},update:{quantidade:{increment:1}}})}}
     }
     if (updated.count === 1 && value.status === 'FALHOU') {
       const actor = { salonId: this.salonId, actorId: 'system:comunicacao' }

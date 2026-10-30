@@ -143,7 +143,7 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 ### Integração n8n e Resend (BE-INT-V3) — `I`
 
-Assinatura: `x-fechou-signature: sha256=<HMAC(corpo)>`, `x-fechou-timestamp` (janela 5 min), `idempotency-key`. Ferramentas do robô: `Authorization: Bearer <chave do salão>` (hash no banco, escopo `bot`).
+Assinatura das entradas WhatsApp: `x-fechou-signature: sha256=<HMAC-SHA256(timestamp + "." + corpo)>`, `x-fechou-timestamp` em segundos Unix (janela de 5 min); `idempotencyKey` e `salonId` ficam no corpo assinado. O segredo é resolvido no servidor por referência `FECHOU_WEBHOOK_SECRET_*`. Ferramentas do robô: `Authorization: Bearer <chave do salão>` (hash no banco, escopo `bot`).
 
 ```ts
 // Saída Fechou -> n8n (evolução do HttpWebhookMessagingGateway)
@@ -164,6 +164,8 @@ interface StatusEntrega { mensagemId: string; status: 'ENVIADO' | 'ENTREGUE' | '
 | --- | --- | --- |
 | `/api/integracoes/whatsapp/status` | `POST` | `StatusEntrega`; replay sem efeito; status não regride (`LIDO` não volta a `ENVIADO`) |
 | `/api/integracoes/whatsapp/eco` | `POST` | Eco de mensagem da gestora pelo app (`smb_message_echoes`) → pausa o robô na conversa |
+| `/api/integracoes/whatsapp/entrada` | `POST` | Entrada autenticada da cliente atualiza o instante da conversa para a janela de 24 h |
+| `/api/integracoes/whatsapp/modelos` | `GET`, `PUT` | Cadastro por salão de modelo Meta (nome, idioma, variáveis e aprovação declarada) |
 | `/api/integracoes/email/status` | `POST` | Webhook do Resend (assinatura do Resend) → `ENTREGUE` / `FALHOU` |
 | `/api/integracoes/bot/servicos` | `GET` | Serviços ativos com preço e duração |
 | `/api/integracoes/bot/horarios` | `GET` | `?servicoId&profissionalId?&data` → mesmos slots da reserva pública |

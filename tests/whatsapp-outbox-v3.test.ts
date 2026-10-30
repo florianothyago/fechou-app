@@ -39,7 +39,7 @@ it('worker anexa o contrato renderizado e bloqueia modelo ausente fora da janela
 })
 it('uso é contado uma vez por conclusão real e nunca por simulação',async()=>{
  const {PrismaComunicacaoTx}=await import('@/modules/comunicacao/infrastructure/PrismaComunicacaoTx')
- const {vi}=await import('vitest'),now=new Date('2026-11-01T01:00Z'),upsert=vi.fn(),updateMany=vi.fn().mockResolvedValueOnce({count:1}).mockResolvedValueOnce({count:0}).mockResolvedValueOnce({count:1})
+ const {vi}=await import('vitest'),now=new Date('2026-11-01T01:00Z'),upsert=vi.fn(),updateMany=vi.fn().mockResolvedValueOnce({count:1}).mockResolvedValueOnce({count:1}).mockResolvedValueOnce({count:0}).mockResolvedValueOnce({count:1})
  const tx={mensagemDisparo:{updateMany,findFirstOrThrow:async()=>({categoriaMeta:'utility'})},salon:{findUniqueOrThrow:async()=>({timeZone:'America/Sao_Paulo'})},usoMensagemMensal:{upsert}} as never
  const repo=new PrismaComunicacaoTx(tx,'s'),lease={id:'m',owner:'w',now}
  await repo.finishMessage(lease,{status:'ENVIADO',erroDetalhe:null,resultadoIncerto:false,enviadoEm:now,nextAttemptAt:null})
