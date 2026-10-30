@@ -1,6 +1,7 @@
 import { AGENDAMENTO_STATUS,STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
 import { db } from '@/lib/db'
 import { getDayBoundsUTC,getMonthBoundsUTC,parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
+import { civilDayBounds, instantToCivilDate, toCivilDate, toIanaTimeZone, toInstant } from '@/shared/civil-time'
 import { ForbiddenError,NotFoundError } from '@/shared/errors/domain-errors'
 import { PrismaOperationRunner } from '@/shared/events/transactional-outbox'
 import { Prisma,type PrismaClient } from '@prisma/client'
@@ -19,6 +20,13 @@ import { PrismaFinanceiroTx } from './PrismaFinanceiroTx'
 
 export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   constructor(private readonly client: PrismaClient = db) {}
+
+  private async salonTimeZone(salonId: string) {
+    const salon = await this.client.salon.findFirst({ where: { id: salonId }, select: { timeZone: true } })
+    if (!salon) throw new NotFoundError('Salão não encontrado')
+    if (!salon.timeZone) throw new Error('Fuso do salão não configurado')
+    return toIanaTimeZone(salon.timeZone)
+  }
 
   forActor(ctx: FinancialContext): IDurableOperation<FinanceiroTx> & IUnitOfWork<FinanceiroTx> {
     return new PrismaOperationRunner(this.client, tx => new PrismaFinanceiroTx(tx, ctx))
@@ -212,7 +220,8 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   async historico(ctx: FinancialContext, query: FinancialQuery) {
   await this.assertCurrentActor(this.client,ctx)
   const salonId = ctx.salonId
-  const { start: inicio, end: fim, period } = getFinancialHistoryWindow(query, new Date())
+  const zone = await this.salonTimeZone(salonId)
+  const { start: inicio, end: fim, period } = getFinancialHistoryWindow(query, new Date(), zone)
 
   const agendamentos = await this.client.agendamento.findMany({
     where: {
@@ -298,7 +307,13 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   async resumo(ctx: FinancialContext, query: FinancialQuery) {
   await this.assertCurrentActor(this.client,ctx)
   const salonId = ctx.salonId
-  const now = new Date(); const day=getDayBoundsUTC(query.data ?? now.toISOString().slice(0,10)); const month=getMonthBoundsUTC(Number(query.ano ?? now.getUTCFullYear()), Number(query.mes ?? now.getUTCMonth()+1)); const hoje=day.start, amanha=day.end
+  const zone = await this.salonTimeZone(salonId)
+  const today = instantToCivilDate(toInstant(new Date()), zone)
+  const date = query.data ?? today
+  getDayBoundsUTC(date) // Validate civil input using the existing HTTP error contract.
+  const day = civilDayBounds(toCivilDate(date), zone)
+  const month = getMonthBoundsUTC(Number(query.ano ?? today.slice(0, 4)), Number(query.mes ?? today.slice(5, 7)))
+  const hoje = day.start, amanha = day.end
 
   // Busca pagamentos de atendimentos finalizados hoje
   // com profissionais que geram financeiro (exclui sublocadas)
@@ -382,9 +397,11 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   const aluguelMensalTotal = Math.round(profAluguel.reduce((sum, p) => sum + p.aluguelMensal, 0) * 100) / 100
   const aluguelDiario = profAluguel.length > 0 ? Math.round((aluguelMensalTotal / 30) * 100) / 100 : 0
 
-  const monthly = await this.client.pagamento.findMany({where:{dataPagamento:{gte:month.start,lt:month.end},agendamento:{salonId,status:'finalizado',profissional:{geraFinanceiro:true}}}})
+  const monthly = await this.client.pagamento.findMany({where:{agendamento:{salonId,status:'finalizado',dataHora:{gte:month.start,lt:month.end},profissional:{geraFinanceiro:true}}}})
   return ({
-    mes: { faturamentoBruto: roundMoney(monthly.reduce((sum,p)=>sum+p.valorServicos,0)), quantidadeAtendimentos:monthly.length },
+    period: { fromInclusive: hoje.toISOString(), toExclusive: amanha.toISOString(), basis: 'settlement-instant' as const, timeZone: zone },
+    mes: { faturamentoBruto: roundMoney(monthly.reduce((sum,p)=>sum+p.valorServicos,0)), quantidadeAtendimentos:monthly.length,
+      period: { fromInclusive: month.start.toISOString().slice(0,10), toExclusive: month.end.toISOString().slice(0,10), basis: 'appointment-civil' as const, timeZone: zone } },
     faturamentoBruto: Math.round(faturamentoBruto * 100) / 100,
     totalComissaoProfissional: Math.round(totalComissaoProfissional * 100) / 100,
     lucroSalao: Math.round(lucroSalao * 100) / 100,
