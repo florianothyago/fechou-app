@@ -5,12 +5,14 @@ export type ClosingAppointment = {
   serviceId: string
   price: number
   additions: string[]
+  /** Executora do atendimento, quando a tela já sabe (computador): destaca a parte dela na divisão. */
+  professional?: { id: string; nome: string }
 }
 
 export type ClosingRecoveryAppointment = ClosingAppointment & { status: string }
 
 export type ClosingActor = {
-  role: 'gestor' | 'profissional'
+  role: 'gestor' | 'profissional' | 'recepcionista'
   profissionalId?: string | null
 }
 
@@ -24,95 +26,117 @@ export type ClosingPreviewInput = {
   fornecedorPrincipalId?: string
   assistenteId?: string
   taxaAssistente?: number
+  /** BR-CLI-009: "Para a próxima vez", gravada em nome da profissional do atendimento. */
+  anotacaoTecnica?: string
 }
 export type ClosingInput = ClosingPreviewInput & {
   expectedPreviewVersion?: string
 }
 
+export type ClosingDistribution = {
+  salao: number
+  profissionais: Array<{ profissionalId: string; valor: number }>
+}
+
+/**
+ * Prévia projetada por papel (API-CONTRACTS § M4): a gestora recebe `valorServicos` e `distribuicao`;
+ * a profissional só `minhaParte`; a recepcionista só os totais. Campo ausente fica `null`, nunca 0.
+ */
 export type ClosingPreview = {
   agendamentoId: string
   unit: 'BRL'
-  valorServicos: number
-  valorGorjeta: number
   valorTotal: number
   descontoAplicado: number
-  distribuicao: {
-    salao: number
-    profissionais: Array<{ profissionalId: string; valor: number }>
-  }
+  valorGorjeta: number
   previewVersion: string
+  valorServicos: number | null
+  distribuicao: ClosingDistribution | null
+  minhaParte: number | null
 }
 
+export type ClosingCommission = { fatiaA: number; fatiaB: number; fatiaC: number; totalProfissional: number; lucroSalao: number }
+
+/**
+ * Recibo projetado por papel. Gestora: CloseResult completo (`gorjeta`, `comissao`, régua, forma).
+ * Profissional/recepcionista: `valorGorjeta`, e `minhaParte` só para a profissional. O objeto do servidor
+ * é mantido como veio; leia a gorjeta com `receiptTip`.
+ */
 export type ClosingReceipt = {
   agendamentoId: string
-  status: string
   valorTotal: number
-  valorCheio: number
   descontoAplicado: number
-  gorjeta: number
-  formaPagamento: string
-  reguaUsada: string
-  comissao: { fatiaA: number; fatiaB: number; fatiaC: number; totalProfissional: number; lucroSalao: number }
+  gorjeta?: number
+  valorGorjeta?: number
+  minhaParte?: number
+  status?: string
+  valorCheio?: number
+  formaPagamento?: string
+  reguaUsada?: string
+  comissao?: ClosingCommission
+  previewVersion?: string
+}
+
+const isMoney = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+const optionalMoney = (value: unknown) => value === undefined || isMoney(value)
+const optionalText = (value: unknown) => value === undefined || typeof value === 'string'
+
+export function receiptTip(receipt: ClosingReceipt): number | null {
+  return receipt.gorjeta ?? receipt.valorGorjeta ?? null
 }
 
 export function decodeClosingReceipt(input: unknown): ClosingReceipt {
   if (!input || typeof input !== 'object') throw new Error('invalid receipt')
   const value = input as Record<string, unknown>
-  const money = ['valorTotal', 'valorCheio', 'descontoAplicado', 'gorjeta']
-  if (typeof value.agendamentoId !== 'string' || typeof value.status !== 'string' ||
-      typeof value.formaPagamento !== 'string' || typeof value.reguaUsada !== 'string' ||
-      money.some(key => typeof value[key] !== 'number' || !Number.isFinite(value[key]))) throw new Error('invalid receipt')
-  if (!value.comissao || typeof value.comissao !== 'object') throw new Error('invalid receipt')
-  const commission = value.comissao as Record<string, unknown>
-  if (['fatiaA', 'fatiaB', 'fatiaC', 'totalProfissional', 'lucroSalao'].some(key => typeof commission[key] !== 'number' || !Number.isFinite(commission[key]))) throw new Error('invalid receipt')
+  if (typeof value.agendamentoId !== 'string' || !isMoney(value.valorTotal) || !isMoney(value.descontoAplicado)) throw new Error('invalid receipt')
+  if (!isMoney(value.gorjeta) && !isMoney(value.valorGorjeta)) throw new Error('invalid receipt')
+  if (!['gorjeta', 'valorGorjeta', 'minhaParte', 'valorCheio'].every(key => optionalMoney(value[key]))) throw new Error('invalid receipt')
+  if (!['status', 'formaPagamento', 'reguaUsada', 'previewVersion'].every(key => optionalText(value[key]))) throw new Error('invalid receipt')
+  if (value.comissao !== undefined) {
+    if (!value.comissao || typeof value.comissao !== 'object') throw new Error('invalid receipt')
+    const commission = value.comissao as Record<string, unknown>
+    if (['fatiaA', 'fatiaB', 'fatiaC', 'totalProfissional', 'lucroSalao'].some(key => !isMoney(commission[key]))) throw new Error('invalid receipt')
+  }
   return value as unknown as ClosingReceipt
+}
+
+function decodeDistribution(input: unknown): ClosingDistribution | null {
+  if (input === undefined) return null
+  if (!input || typeof input !== 'object') throw new Error('invalid preview')
+  const dist = input as Record<string, unknown>
+  if (!isMoney(dist.salao) || !Array.isArray(dist.profissionais)) throw new Error('invalid preview')
+  const profissionais = dist.profissionais.map(item => {
+    if (!item || typeof item !== 'object') throw new Error('invalid preview')
+    const { profissionalId, valor } = item as { profissionalId?: unknown; valor?: unknown }
+    if (typeof profissionalId !== 'string' || !isMoney(valor)) throw new Error('invalid preview')
+    return { profissionalId, valor }
+  })
+  return { salao: dist.salao, profissionais }
 }
 
 export function decodeClosingPreview(input: unknown): ClosingPreview {
   if (!input || typeof input !== 'object') throw new Error('invalid preview')
   const value = input as Record<string, unknown>
-  const money = ['valorServicos', 'valorGorjeta', 'valorTotal', 'descontoAplicado']
   if (
     typeof value.agendamentoId !== 'string' ||
     value.unit !== 'BRL' ||
     typeof value.previewVersion !== 'string' ||
     !value.previewVersion.trim() ||
-    money.some(key => typeof value[key] !== 'number' || !Number.isFinite(value[key]))
+    !['valorGorjeta', 'valorTotal', 'descontoAplicado'].every(key => isMoney(value[key])) ||
+    !optionalMoney(value.valorServicos) ||
+    !optionalMoney(value.minhaParte)
   ) {
     throw new Error('invalid preview')
   }
-  if (!value.distribuicao || typeof value.distribuicao !== 'object') throw new Error('invalid preview')
-  const dist = value.distribuicao as Record<string, unknown>
-  if (typeof dist.salao !== 'number' || !Number.isFinite(dist.salao) || !Array.isArray(dist.profissionais)) {
-    throw new Error('invalid preview')
-  }
-  const profissionais = dist.profissionais.map(item => {
-    if (
-      !item ||
-      typeof item !== 'object' ||
-      typeof (item as { profissionalId?: unknown }).profissionalId !== 'string' ||
-      typeof (item as { valor?: unknown }).valor !== 'number' ||
-      !Number.isFinite((item as { valor: number }).valor)
-    ) {
-      throw new Error('invalid preview')
-    }
-    return {
-      profissionalId: (item as { profissionalId: string }).profissionalId,
-      valor: (item as { valor: number }).valor,
-    }
-  })
   return {
     agendamentoId: value.agendamentoId,
     unit: 'BRL',
-    valorServicos: value.valorServicos as number,
-    valorGorjeta: value.valorGorjeta as number,
     valorTotal: value.valorTotal as number,
     descontoAplicado: value.descontoAplicado as number,
-    distribuicao: {
-      salao: dist.salao,
-      profissionais,
-    },
+    valorGorjeta: value.valorGorjeta as number,
     previewVersion: value.previewVersion,
+    valorServicos: (value.valorServicos as number | undefined) ?? null,
+    distribuicao: decodeDistribution(value.distribuicao),
+    minhaParte: (value.minhaParte as number | undefined) ?? null,
   }
 }
 

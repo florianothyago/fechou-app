@@ -1,11 +1,15 @@
 'use client'
 
 import * as React from 'react'
-import { AlertTriangleIcon, CheckIcon, ClockIcon, UserXIcon } from 'lucide-react'
+import { AlertTriangleIcon, CheckIcon, ClockIcon, Loader2Icon, ReceiptTextIcon, UserXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PillTag, SidePanel, toastUndo } from '@/components/v3'
+import { focusRing } from '@/components/v3/focus'
+import { getClosingRecoveryAppointment } from '@/features/closing/closing-client'
+import type { ClosingAppointment } from '@/features/closing/closing-contract'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
+import { cn } from '@/lib/utils'
 import { BotaoComando, useDesfazerNaoVeio } from './comandos-agenda'
 import { Avatar } from './avatar'
 import type { Hoje } from './hoje-contract'
@@ -82,10 +86,48 @@ export interface DetalheAtendimentoProps {
   onFechar: () => void
   scope: CommandScope | null
   papel: 'gestor' | 'recepcionista' | 'profissional'
+  /** Abre o fechamento (lab `desk-05`) com a comanda lida do servidor. */
+  onFecharComanda?: (comanda: ClosingAppointment) => void
+}
+
+/** Busca a comanda (itens e valor de tabela) no servidor antes de abrir o fechamento. */
+function BotaoFecharComanda({ item, onAbrir }: { item: AtendimentoDoDia; onAbrir: (comanda: ClosingAppointment) => void }) {
+  const [carregando, setCarregando] = React.useState(false)
+  const [erro, setErro] = React.useState<string | null>(null)
+  const abrir = async () => {
+    setCarregando(true)
+    setErro(null)
+    try {
+      const comanda = await getClosingRecoveryAppointment(item.id)
+      onAbrir({
+        id: comanda.id, client: comanda.client, service: comanda.service, serviceId: comanda.serviceId,
+        price: comanda.price, additions: comanda.additions, professional: item.profissional,
+      })
+    } catch {
+      setErro('Não foi possível abrir a comanda. Tente de novo.')
+    } finally {
+      setCarregando(false)
+    }
+  }
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => void abrir()}
+        disabled={carregando}
+        aria-busy={carregando}
+        className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white hover:bg-action-coral-h disabled:opacity-60', focusRing)}
+      >
+        {carregando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ReceiptTextIcon className="size-4" aria-hidden="true" />}
+        Fechar comanda
+      </button>
+      {erro ? <p role="alert" className="mt-2 text-[12.5px] text-red">{erro}</p> : null}
+    </div>
+  )
 }
 
 /** Painel lateral do atendimento (lab `desk-04`): Chegou, Começar, Não veio e faltas recentes. */
-export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel }: DetalheAtendimentoProps) {
+export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel, onFecharComanda }: DetalheAtendimentoProps) {
   const item = atendimentoId ? localizarAtendimento(hoje, atendimentoId) : null
   const desfazer = useDesfazerNaoVeio(scope)
 
@@ -95,7 +137,13 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
     : undefined
 
   return (
-    <SidePanel open={atendimentoId !== null} onOpenChange={(aberto) => !aberto && onFechar()} title={titulo} description={descricao}>
+    <SidePanel
+      open={atendimentoId !== null}
+      onOpenChange={(aberto) => !aberto && onFechar()}
+      title={titulo}
+      description={descricao}
+      footer={item && onFecharComanda && papel !== 'profissional' ? <BotaoFecharComanda item={item} onAbrir={onFecharComanda} /> : undefined}
+    >
       {!item ? (
         <p className="text-[13.5px] text-ink-2">Este atendimento não está mais na lista de hoje. Ele pode ter sido concluído, cancelado ou remarcado.</p>
       ) : (
