@@ -105,11 +105,11 @@
   --coral: #F28482;
   --coral-d: #E5605E;
   --coral-50: #FEF1F0;
-  /* Fundo de botão com texto branco (WCAG AA, 4,5:1): o roxo e o coral do lab ficam só em superfície sem texto. */
-  --action: #7A62C7; /* 4,77:1 */
-  --action-h: #6A52BA; /* 5,95:1 */
-  --action-coral: #C84442; /* 4,81:1 */
-  --action-coral-h: #B33B39;
+  /* Fundo de botão com texto branco: cores do lab (.pbtn.purple/.coral), decisão de Thyago em 2026-10-30 de manter o lab mesmo abaixo de AA (roxo 3,5:1, coral 2,5:1). */
+  --action: #907AD6;
+  --action-h: #7A62C7;
+  --action-coral: #F28482;
+  --action-coral-h: #E5605E;
   --green: #2E9E6A;
   --green-50: #EAF7F0;
   --amber: #C9831A;
@@ -153,8 +153,8 @@
   --secondary: #B5838D;
   --secondary-foreground: #FFFFFF;
   --muted: var(--tile-2);
-  /* lab pede #8A8D96 (--ink-3), mas dá 3,15:1; este tom mantém AA (4,5:1) em fundo, cartão e muted */
-  --muted-foreground: #6B6E78;
+  /* --ink-3 do lab; decisão de Thyago em 2026-10-30 de manter o lab mesmo abaixo de AA (3,15:1 no fundo) */
+  --muted-foreground: #8A8D96;
   --accent: var(--coral);
   --accent-foreground: #FFFFFF;
   --destructive: var(--red);
@@ -278,16 +278,16 @@
 }
 
 /* Destaque colorido (.tile.gl do lab): o ladrilho principal da tela, com texto branco.
-   Degradê escurecido em relação ao lab (#8C73D6 → #ECA097) para o texto branco passar AA (≥ 4,3:1 em todo o degradê). */
+   Degradê igual ao lab (v3.css .gl), decisão de Thyago em 2026-10-30, mesmo com a ponta coral abaixo de AA para texto branco. */
 @utility glass-accent {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   color: #fff;
   background:
-    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
-    linear-gradient(150deg, #7A62C7 0%, #8A68C8 46%, #B35A78 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 20px 40px -14px rgba(122, 98, 199, 0.55);
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.34), transparent 55%),
+    linear-gradient(150deg, #8C73D6 0%, #A68BE0 46%, #EC9097 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -22px 44px rgba(105, 76, 186, 0.28), 0 20px 40px -14px rgba(144, 122, 214, 0.6);
   &::before {
     content: "";
     position: absolute;

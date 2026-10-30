@@ -45,6 +45,12 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#039` — `2026-10-30` — Cores iguais ao lab (decisão de Thyago)
+
+- Thyago comparou lab × app (página local de comparação) e decidiu **manter as cores do lab**, mesmo abaixo de AA: `--muted-foreground` `#8A8D96` (3,15:1), botões `--action` `#907AD6` e `--action-coral` `#F28482` (hover `purple-d`/`coral-d`), `glass-accent` com o degradê do `.gl` do lab (`#8C73D6 → #A68BE0 → #EC9097`), botão central da barra volta a `bg-coral`. Isso desfaz os itens de cor dos desvios (1) e (2) do `#038`; o texto "R$ X ainda previstos" e os itens (3)–(5) seguem aguardando OK.
+- `tokens.test.ts` agora fixa as cores do lab no lugar do mínimo AA. Gates: tsc PASS, arquitetura 21, 118 focais (tokens, kit v3, Início, Configurações, agenda, profissional) PASS. Spec UI-00D com a exceção registrada.
+- **Next Action Prompt:** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado (M6.UI-CADASTROS) seguindo a rotina dele."
+
 ### Handoff `#038` — `2026-10-30` — FID-01 (Opus telas)
 
 - Integrados: Codex A `43aafa2` (M3.BE-STORAGE) e Codex B `528c7da` (corte do financeiro); tsc, arquitetura 21, 8 focais PASS. Codex B sem M5.BE-SCHEMA e Codex C sem commit: worktrees mantidas. FID-01 `7f6fb70`: tsc, arquitetura 21, 297 focais de tela PASS. Desvios aguardando OK: (1) ladrilho do dinheiro diz "R$ X ainda previstos" (o `previsto` do servidor é só o que falta fechar) e o degradê roxo/coral ficou mais escuro para o texto branco passar AA; (2) botões roxos usam `#7A62C7` e coral com texto `#C84442` (tokens `action`), botão central ativo `coral-d`; (3) sem "N clientes sem confirmar" e "Não confirmou" até o M6 (`confirmacao` null), sem texto do cuidado (contrato só traz indicador); (4) Salão sem WhatsApp do salão e Instagram (sem campo no contrato), com "Como chegar" a mais; (5) Escala só troca trabalho/folga com o horário do salão (sem hora própria nem "Efeito na agenda online"); "Folgas e férias" por data segue Em breve (sem contrato).

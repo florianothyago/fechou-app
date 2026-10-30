@@ -102,12 +102,18 @@ describe("tokens v3 em globals.css", () => {
     }
   });
 
-  it("texto secundário (muted-foreground) mantém contraste AA no fundo, cartão e muted", () => {
+  // Decisão de Thyago em 2026-10-30: cores iguais ao lab, mesmo abaixo de AA (texto secundário 3,15:1).
+  it("texto secundário (muted-foreground) usa o --ink-3 do lab e segue legível (≥ 2,9:1) no fundo, cartão e muted", () => {
     const fg = decl(root, "--muted-foreground") as string;
-    expect(fg).toMatch(/^#[0-9A-F]{6}$/i);
+    expect(fg).toBe("#8A8D96");
     for (const bg of ["#FAF9F6", "#FFFFFF", decl(root, "--tile-2") as string]) {
-      expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(fg, bg)).toBeGreaterThanOrEqual(2.9);
     }
+  });
+
+  it("botões e destaque usam as cores do lab", () => {
+    expect(decl(root, "--action")).toBe("#907AD6");
+    expect(decl(root, "--action-coral")).toBe("#F28482");
   });
 });
 
