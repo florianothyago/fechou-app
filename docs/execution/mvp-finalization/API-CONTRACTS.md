@@ -355,3 +355,9 @@ Histórico sem classificação de despesa: erro explícito `409 DESPESAS_LEGADAS
 `PUT /api/profissionais/[id]/regra-repasse` acrescenta `diasMes: number[]`: quinzenal exige dois dias diferentes (padrão 1/16); mensal, um (padrão 1). Dias 29–31 são limitados ao último dia de mês curto. Semanal exige `diaSemana`; diária usa todos os dias. Hora padrão 18h, editável. Configuração fica no histórico Dinheiro.
 
 `GET /api/financeiro/repasses` (G) retorna profissional, saldoAPagar, forma PIX, regra e próximo vencimento no fuso. Ganhos usa a mesma regra. Vencimento não paga sozinho. `/api/saldos/pagar` mantém comando idempotente/serializável parcial, passa a persistir `formaSaida: pix` e emitir `repasse.registrado`. Estorno compensatório preservado. Migração de dias_mes/forma_saida criada, não aplicada.
+
+### M6.BE-CLIENTES (2026-10-30)
+
+Lista retorna envelope `{itens,nextCursor}`, pesquisa nome/telefone e filtra ritmo antes de paginar (50 por página, ordem estável de id). Ritmo usa ciclo exato de RetentionPolicy: `novo` sem visita, `passou` ao atingir o ciclo, `perto` nos sete dias anteriores; `faltasRecentes` nos últimos 180 dias civis. Ficha e cuidados conforme DTO v3. Gestora recebe dinheiro; recepcionista/profissional não recebem as chaves financeiras, e os pagamentos nem são selecionados na consulta desses papéis. Profissional só lê ficha de cliente já atendida por ela.
+
+Consentimento obrigatório com origem e instante do servidor; DELETE de cuidados registra remoção lógica e deixa de expor o texto. Escritas revalidam identidade dentro da transação. Clientes técnicos de bloqueio de horário continuam fora do cadastro.

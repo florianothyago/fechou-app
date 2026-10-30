@@ -15,6 +15,10 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  {methods:['GET'],path:/^\/api\/clientes$/,access:'gestor'},
+  {methods:['GET'],path:/^\/api\/clientes\/[^/]+$/,access:'authenticated'},
+  {methods:['PUT'],path:/^\/api\/clientes\/[^/]+$/,access:'gestor'},
+  {methods:['POST','DELETE'],path:/^\/api\/clientes\/[^/]+\/cuidados$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/repasses$/,access:'gestor'},
   {methods:['PUT'],path:/^\/api\/profissionais\/[^/]+\/regra-repasse$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/mes$/,access:'gestor'},
@@ -115,6 +119,9 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
       [/^\/api\/atendimentos\/[^/]+\/fechamento$/, ['GET']],
       [/^\/api\/agendamentos\/[^/]+\/confirmar$/, ['POST']],
       [/^\/api\/auth\/me$/, ['GET']],
+      [/^\/api\/clientes$/, ['GET']],
+      [/^\/api\/clientes\/[^/]+$/, ['GET','PUT']],
+      [/^\/api\/clientes\/[^/]+\/cuidados$/, ['POST','DELETE']],
       [/^\/api\/eventos$/, ['GET']],
       [/^\/api\/notificacoes$/, ['GET', 'POST']],
       [/^\/api\/agenda\/lista-espera$/, ['GET']],

@@ -22,3 +22,5 @@ Formato: data — pacote — pergunta — o que assumiu / parou.
 - 2026-10-30 — M5.BE-CAIXA — Fechamentos legados só têm total agregado, sem conferência por forma nem autor. Como apresentar esse histórico na nova tela? Mantido o registro original; leitura sem snapshot detalhado responde `409 CAIXA_LEGADO_SEM_DETALHE`, sem fabricar divisão. Fechamentos novos seguem completos e imutáveis.
 
 - 2026-10-30 — M5.BE-DESPESAS — Despesas antigas no ledger não têm origem/tipo/competência. Como classificá-las na visão mensal nova? Enquanto não classificadas, mês com saldo de despesas legadas responde `409 DESPESAS_LEGADAS_SEM_TIPO`, sem omitir gastos nem inventar categoria. Lançamentos novos usam Despesa em centavos e não são duplicados no ledger legado.
+
+- 2026-10-30 — M5.BE-VISAO-GERAL — Como apropriar aluguel mensal de sublocadas e despesas por competência mensal no resultado/indicadores de uma semana (especialmente semana que cruza meses)? Sem regra de rateio aprovada, pacote aguardando; mês/CSV já implementados. Previsão seguirá a regra explícita BE-05 (média por dia útil restante), não a proposta antiga de agenda + encaixes.
