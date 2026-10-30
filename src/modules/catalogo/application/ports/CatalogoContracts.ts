@@ -1,5 +1,5 @@
-export interface ProfissionalInput {apelido?:string|null; whatsapp?:string|null; especialidade?:string|null; id?: string; nome?: string; tipoVinculo?: string; aluguelMensal?: number }
-export interface ServicoInput {categoria?:string|null;descricaoVitrine?:string|null; id?: string; nome?: string; precoBase?: number; duracaoMinutos?: number }
+export interface ProfissionalInput {ativo?:boolean;aluguelVencimentoDia?:number;apelido?:string|null; whatsapp?:string|null; especialidade?:string|null; id?: string; nome?: string; tipoVinculo?: string; aluguelMensal?: number }
+export interface ServicoInput {ativo?:boolean;categoria?:string|null;descricaoVitrine?:string|null; id?: string; nome?: string; precoBase?: number; duracaoMinutos?: number }
 export interface AdicionalInput { id?: string; nome?: string; preco?: number; duracaoMinutos?: number; modoComissao?: string; valorFixo?: number }
 export interface ReguaInput {servicoIds?:string[]; id?: string; tipo?: string; tipoId?: string; nome?: string; percentualA?: number; percentualB?: number; percentualC?: number }
 export interface UpsellInput extends AdicionalInput { servicoId?: string; adicionalId?: string }
@@ -16,8 +16,8 @@ export interface CatalogoSuccess { ok: boolean }
 export interface CatalogProfessionalRow extends ProfissionalDTO { salonId: string; ativo: boolean }
 export interface CatalogServiceRow extends ServicoDTO { salonId: string; ativo: boolean }
 export interface CatalogExtraRow extends AdicionalDTO { salonId: string; ativo: boolean }
-export interface ProfessionalWrite {apelido?:string|null;whatsapp?:string|null;especialidade?:string|null; nome: string; tipoVinculo: 'comissionada' | 'sublocada'; geraFinanceiro: boolean; aluguelMensal: number }
-export interface ServiceWrite {categoria?:string|null;descricaoVitrine?:string|null; nome: string; precoBase: number; duracaoMinutos: number }
+export interface ProfessionalWrite {ativo?:boolean;aluguelVencimentoDia?:number;apelido?:string|null;whatsapp?:string|null;especialidade?:string|null; nome: string; tipoVinculo: 'comissionada' | 'sublocada'; geraFinanceiro: boolean; aluguelMensal: number }
+export interface ServiceWrite {ativo?:boolean;categoria?:string|null;descricaoVitrine?:string|null; nome: string; precoBase: number; duracaoMinutos: number }
 export interface ExtraWrite { nome: string; preco: number; duracaoMinutos: number; modoComissao: 'herda' | 'proprio' | 'fixo'; valorFixo: number }
 export interface RuleWrite { nome: string; percentualA: number; percentualB: number; percentualC: number }
 export type RuleTarget = { tipo: 'servico'; id: string } | { tipo: 'adicional'; id: string }

@@ -134,6 +134,7 @@ model ConfiguracaoHistorico {
 
 // ===== 2. PROFISSIONAIS =====
 model Profissional {
+ aluguelVencimentoDia Int @default(5) @map("aluguel_vencimento_dia")
   apelido String?
   @@unique([salonId,apelido])
   whatsapp String?

@@ -129,7 +129,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
                   tipoVinculo: value.tipoVinculo,
                   geraFinanceiro: value.geraFinanceiro,
                   aluguelMensal: value.aluguelMensal,
-                  ativo: true,
+                  ativo: value.ativo??true,
                 },
               })
               return {
@@ -161,7 +161,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
                   nome: value.nome,
                   precoBase: value.precoBase,
                   duracaoMinutos: value.duracaoMinutos,
-                  ativo: true,
+                  ativo: value.ativo??true,
                 },
               })
               return {
@@ -313,10 +313,10 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
     }
   }
 
-  async listarProfissionais(ctx: TenantRequestContext): Promise<ProfissionalDTO[]> {
+  async listarProfissionais(ctx: TenantRequestContext,incluirInativos=false): Promise<ProfissionalDTO[]> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
     await this.assertCurrentActor(this.client, ctx)
-    return profissionais_GET(ctx, this.client)
+    return profissionais_GET(ctx, this.client,incluirInativos)
   }
   async criarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
@@ -330,10 +330,10 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
     return withSerializableTx(db, tx => profissionais_DELETE(ctx, input, tx))
   }
-  async listarServicos(ctx: TenantRequestContext): Promise<ServicoDTO[]> {
+  async listarServicos(ctx: TenantRequestContext,incluirInativos=false): Promise<ServicoDTO[]> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
     await this.assertCurrentActor(this.client,ctx)
-    return servicos_GET(ctx, this.client)
+    return servicos_GET(ctx, this.client,incluirInativos)
   }
   async criarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')

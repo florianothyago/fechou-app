@@ -5,10 +5,10 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
-export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.TransactionClient){
+export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.TransactionClient,incluirInativos=false){
   const salonId = ctx.salonId
   const servicos = await db.servico.findMany({
-    where: { ativo: true, salonId },
+    where: { ...(incluirInativos?{}:{ativo:true}), salonId },
     include: {
       fotos:{where:{salonId,removidaEm:null},orderBy:{ordem:'asc'}},
       profissionaisHabilitados:{where:{salonId,profissional:{salonId,ativo:true}},include:{profissional:{select:{id:true,nome:true}}}},
@@ -23,6 +23,7 @@ export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.Transactio
     orderBy: { nome: 'asc' },
   })
   return asDTO(await Promise.all(servicos.map(async s => ({
+    ativo:s.ativo,
     id: s.id,
     nome: s.nome,
     categoria:s.categoria,descricaoVitrine:s.descricaoVitrine,

@@ -16,9 +16,9 @@ import type { AdicionalDTO,AdicionalInput,CatalogoId,CatalogoSuccess,Desvincular
 import type { ICatalogoRepository } from '../ports/ICatalogoRepository'
 export class CatalogoUseCases {
   constructor(private readonly repo: ICatalogoRepository) {}
-  listarProfissionais(ctx: TenantRequestContext): Promise<ProfissionalDTO[]> {
+  listarProfissionais(ctx: TenantRequestContext,incluirInativos=false): Promise<ProfissionalDTO[]> {
     requireRole(ctx, ['gestor'])
-    return this.repo.listarProfissionais(ctx)
+    return this.repo.listarProfissionais(ctx,incluirInativos)
   }
   criarProfissional(ctx: TenantRequestContext, input: ProfissionalInput): Promise<ProfissionalDTO> {
     requireRole(ctx, ['gestor'])
@@ -59,9 +59,9 @@ export class CatalogoUseCases {
     }
     return this.repo.removerProfissional(ctx, input)
   }
-  listarServicos(ctx: TenantRequestContext): Promise<ServicoDTO[]> {
+  listarServicos(ctx: TenantRequestContext,incluirInativos=false): Promise<ServicoDTO[]> {
     requireRole(ctx, ['gestor'])
-    return this.repo.listarServicos(ctx)
+    return this.repo.listarServicos(ctx,incluirInativos)
   }
   criarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO> {
     requireRole(ctx, ['gestor'])
