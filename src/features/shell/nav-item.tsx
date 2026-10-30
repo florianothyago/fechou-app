@@ -62,7 +62,7 @@ export function BotaoCentral({ item, ativo }: ItemProps) {
   const classe = cn(
     '-mt-8 grid size-[60px] shrink-0 place-items-center rounded-full transition-[background-color,color,box-shadow,transform] duration-200 ease-standard active:scale-[.92] motion-reduce:transition-none',
     ativo
-      ? 'bg-coral-d text-white shadow-[0_0_0_4px_rgba(242,132,130,.25),0_10px_24px_rgba(242,132,130,.5)]'
+      ? 'bg-coral text-white shadow-[0_0_0_4px_rgba(242,132,130,.25),0_10px_24px_rgba(242,132,130,.5)]'
       : 'bg-white/90 text-coral-d shadow-[inset_0_0_0_.5px_var(--hair),0_8px_20px_-8px_rgba(26,28,35,.25)]',
     focusRing,
   )
