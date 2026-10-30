@@ -38,6 +38,9 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M6.BE-CLIENTES — `a622bb0` (backend/BE-06-CLIENTES-E-MENSAGENS.md)
 - [x] CRM-B — `c78e003` (core/CORE-04-AGENDA-E-COMUNICACAO.md)
 - [x] M6.BE-MENSAGENS — `0fd9a66` (BE-06)
-- [x] M6.BE-EMAIL (SHA no próximo pacote) (BE-06) — sem envio real; Resend fica atrás de adaptador
-- [ ] M7.BE-SCHEMA, M7.BE-OUTBOX, M7.BE-STATUS, M7.BE-BOT (integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md)
+- [x] M6.BE-EMAIL — `303515f` (BE-06) — sem envio real; Resend fica atrás de adaptador
+- [x] M7.BE-SCHEMA — `fcd180c`; revalidado com teste focal, tipos e arquitetura; migração não aplicada nesta sessão.
+- [ ] M7.BE-OUTBOX — janela de 24h e cadastro de modelo aprovado aguardam respostas em PERGUNTAS.
+- [ ] M7.BE-STATUS — assinatura de timestamp/idempotência e resolução do segredo aguardam respostas em PERGUNTAS.
+- [ ] M7.BE-BOT — transporte e comprovação do telefone da conversa aguardam respostas em PERGUNTAS.
 - [ ] **Parar antes de M7.N8N e M7.CONECTAR:** dependem de D-05 (provedor WhatsApp) aberta.
