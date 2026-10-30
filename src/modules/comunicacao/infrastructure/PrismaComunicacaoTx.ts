@@ -1,3 +1,4 @@
+import { communicationCivil } from '../domain/CommunicationTime'
 import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { db } from '@/lib/db'
@@ -86,6 +87,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
       profissional: { salonId: a.profissional.salonId },
       servico: { salonId: a.servico.salonId, nome: a.servico.nome },
       salon: {
+        timeZone:a.salon.timeZone,
         id: a.salon.id,
         nome: a.salon.nome,
         slug: a.salon.slug,
@@ -137,15 +139,14 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
         where: { salonId: this.salonId, clienteId },
         select: { dataHora: true, status: true },
       }),
-      this.tx.mensagemDisparo.findFirst({
+      this.tx.mensagemDisparo.findMany({
         where: {
           salonId: this.salonId,
           clienteId,
-          tipo: { in: ['PROMOCAO', 'REATIVACAO'] },
-          status: 'ENVIADO',
-          enviadoEm: { not: null },
+          tipo: { in: ['PROMOCAO', 'REATIVACAO','ANIVERSARIO'] },
+          OR:[{status:'ENVIADO',enviadoEm:{not:null}},{status:'ABERTA_WHATSAPP',abertaEm:{not:null}}],
         },
-        orderBy: { enviadoEm: 'desc' },
+        select:{enviadoEm:true,abertaEm:true},
       }),
     ])
     if (!customer || !salon) return null
@@ -159,6 +160,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
         optOutComunicacao: customer.optOutComunicacao ?? false,
       },
       salon: {
+        timeZone:salon.timeZone,
         id: salon.id,
         nome: salon.nome,
         slug: salon.slug,
@@ -168,7 +170,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
         webhookSecret: salon.webhookSecret ?? null,
       },
       appointments,
-      lastPromotionSentAt: last?.enviadoEm ?? null,
+      lastPromotionSentAt: last.flatMap(x=>[x.enviadoEm,x.abertaEm]).filter((d):d is Date=>d!==null).sort((a,b)=>b.getTime()-a.getTime())[0]??null,
     }
   }
 
@@ -312,6 +314,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     })
     if (!s) return null
     return {
+      timeZone:s.timeZone,
       id: s.id,
       nome: s.nome,
       slug: s.slug,
@@ -372,11 +375,12 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     startExclusive: Date,
     endInclusive: Date,
   ): Promise<ReminderCandidate[]> {
+    const salon=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId},select:{timeZone:true}})
     const appointments = await this.tx.agendamento.findMany({
       where: {
         salonId: this.salonId,
         status: { in: ['agendado', 'confirmado', 'em_andamento', 'em_atendimento'] },
-        dataHora: { gt: startExclusive, lte: endInclusive },
+        dataHora: { gt: communicationCivil(startExclusive,salon.timeZone), lte: communicationCivil(endInclusive,salon.timeZone) },
       },
     })
     const candidates: ReminderCandidate[] = []

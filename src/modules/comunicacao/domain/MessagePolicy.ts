@@ -1,3 +1,5 @@
+import { civilDateTimeToInstant,toCivilDateTime,toIanaTimeZone } from '@/shared/civil-time'
+import { communicationCivil } from './CommunicationTime'
 import { z } from 'zod'
 
 export const operationalTypes=['CONFIRMACAO','LEMBRETE','ALTERACAO','POS_ATENDIMENTO'] as const
@@ -11,21 +13,23 @@ export function messageEligibility(input:{tipo:string;telefone:string;ativo:bool
  if((operationalTypes as readonly string[]).includes(input.tipo))return null
  if(!input.ativo)return 'INATIVA'
  if(input.optOut)return 'OPT_OUT'
- if(['PROMOCAO','REATIVACAO'].includes(input.tipo)){
-  if(input.futuro)return 'AGENDAMENTO_FUTURO_ATIVO'
+ if(['PROMOCAO','REATIVACAO','ANIVERSARIO'].includes(input.tipo)){
+  if(['PROMOCAO','REATIVACAO'].includes(input.tipo)&&input.futuro)return 'AGENDAMENTO_FUTURO_ATIVO'
   if(input.lastPromo&&Math.floor((Date.UTC(input.now.getUTCFullYear(),input.now.getUTCMonth(),input.now.getUTCDate())-Date.UTC(input.lastPromo.getUTCFullYear(),input.lastPromo.getUTCMonth(),input.lastPromo.getUTCDate()))/86400000)<input.cooldownDias)return 'COOLDOWN_RECENTE'
   if(input.tipo==='REATIVACAO'&&input.retentionEligible===false)return 'DENTRO_DO_CICLO'
  }
  return null
 }
-export function hookValidity(type:string,payload:Record<string,unknown>,appointment:{status:string;dataHora:Date},occurredAt:Date,now:Date):string|null{
+export function hookValidity(type:string,payload:Record<string,unknown>,appointment:{status:string;dataHora:Date},occurredAt:Date,now:Date,timeZone?:string|null):string|null{
+ let appointmentInstant=appointment.dataHora
+ try{if(timeZone)appointmentInstant=civilDateTimeToInstant(toCivilDateTime(appointment.dataHora.toISOString().slice(0,19)),toIanaTimeZone(timeZone))}catch{return 'DATA_CIVIL_INVALIDA'}
  const active=['agendado','confirmado','em_andamento','em_atendimento'].includes(appointment.status)
- if(type==='atendimento.concluido')return appointment.status==='finalizado'&&occurredAt.toISOString().slice(0,10)===now.toISOString().slice(0,10)?null:'POS_ATENDIMENTO_HISTORICO'
- if(type==='agendamento.alterado'&&payload.motivo==='cancelado')return appointment.status==='cancelado'&&appointment.dataHora>now?null:'CANCELAMENTO_HISTORICO_OU_SUPERADO'
- if(!active||appointment.dataHora<=now)return 'AGENDAMENTO_HISTORICO_OU_INATIVO'
+ if(type==='atendimento.concluido')return appointment.status==='finalizado'&&communicationCivil(occurredAt,timeZone).toISOString().slice(0,10)===communicationCivil(now,timeZone).toISOString().slice(0,10)?null:'POS_ATENDIMENTO_HISTORICO'
+ if(type==='agendamento.alterado'&&payload.motivo==='cancelado')return appointment.status==='cancelado'&&appointmentInstant>now?null:'CANCELAMENTO_HISTORICO_OU_SUPERADO'
+ if(!active||appointmentInstant<=now)return 'AGENDAMENTO_HISTORICO_OU_INATIVO'
  const snapshot=payload.novaDataHoraIso??payload.dataHoraIso
  if(snapshot&&snapshot!==appointment.dataHora.toISOString())return 'EVENTO_SUPERADO'
- if(type==='agendamento.lembrete'&&appointment.dataHora.getTime()-now.getTime()>86400000)return 'FORA_DA_JANELA_LEMBRETE'
+ if(type==='agendamento.lembrete'&&appointmentInstant.getTime()-now.getTime()>86400000)return 'FORA_DA_JANELA_LEMBRETE'
  return null
 }
 export function renderHook(tipo:string,input:{cliente:string;servico:string;data:Date;salon:string;link?:string}){

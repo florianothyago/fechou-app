@@ -1,3 +1,4 @@
+import { instantToCivilDateTime,toInstant,toIanaTimeZone } from '@/shared/civil-time'
 import { db } from '@/lib/db'
 import { assertActiveIdentity } from '@/modules/identidade'
 import type { ActiveIdentitySnapshot } from '@/modules/identidade'
@@ -94,8 +95,10 @@ export class PrismaClientesRepository implements IClientesRepository {
  async retentionCandidates(ctx:TenantRequestContext,now:Date):Promise<RetentionCandidate[]>{
   await this.assertCurrentActor(this.client, ctx)
   const salon=await this.client.salon.findUniqueOrThrow({where:{id:ctx.salonId}})
-  const customers=await this.client.cliente.findMany({where:{salonId:ctx.salonId,ativo:true,nome:{not:'Bloqueio de Horario'}},include:{agendamentos:{where:{salonId:ctx.salonId,OR:[{status:'finalizado'},{status:{in:['agendado','confirmado','em_andamento','em_atendimento']},dataHora:{gte:now}}]},orderBy:{dataHora:'asc'}},mensagens:{where:{salonId:ctx.salonId,tipo:{in:['REATIVACAO','PROMOCAO']},status:'ENVIADO',enviadoEm:{not:null}},orderBy:{enviadoEm:'desc'},take:1}}})
-  return customers.map(c=>({id:c.id,nome:c.nome,telefone:c.telefone,retention:{ativo:c.ativo,optOutComunicacao:c.optOutComunicacao,telefone:c.telefone,datasVisitasFinalizadasUTC:c.agendamentos.filter(a=>a.status==='finalizado').map(a=>a.dataHora),temAgendamentoFuturoAtivo:c.agendamentos.some(a=>a.status!=='finalizado'),dataUltimoDisparoPromoOuReativacaoUTC:c.mensagens[0]?.enviadoEm??null,hojeUTC:now,cicloDefaultSalaoDias:salon.cicloRetornoPadraoDias,cooldownDias:salon.cooldownPromoDias}}))
+  const local=(d:Date)=>salon.timeZone?new Date(instantToCivilDateTime(toInstant(d),toIanaTimeZone(salon.timeZone)).slice(0,19)+'Z'):d
+  const localNow=local(now)
+  const customers=await this.client.cliente.findMany({where:{salonId:ctx.salonId,ativo:true,nome:{not:'Bloqueio de Horario'}},include:{agendamentos:{where:{salonId:ctx.salonId,OR:[{status:'finalizado'},{status:{in:['agendado','confirmado','em_andamento','em_atendimento']},dataHora:{gte:localNow}}]},orderBy:{dataHora:'asc'}},mensagens:{where:{salonId:ctx.salonId,tipo:{in:['REATIVACAO','PROMOCAO','ANIVERSARIO']},OR:[{status:'ENVIADO',enviadoEm:{not:null}},{status:'ABERTA_WHATSAPP',abertaEm:{not:null}}]},select:{enviadoEm:true,abertaEm:true}}}})
+  return customers.map(c=>({id:c.id,nome:c.nome,telefone:c.telefone,retention:{ativo:c.ativo,optOutComunicacao:c.optOutComunicacao,telefone:c.telefone,datasVisitasFinalizadasUTC:c.agendamentos.filter(a=>a.status==='finalizado').map(a=>a.dataHora),temAgendamentoFuturoAtivo:c.agendamentos.some(a=>a.status!=='finalizado'),dataUltimoDisparoPromoOuReativacaoUTC:(()=>{const last=c.mensagens.flatMap(m=>[m.enviadoEm,m.abertaEm]).filter((d):d is Date=>d!==null).sort((a,b)=>b.getTime()-a.getTime())[0];return last?local(last):null})(),hojeUTC:localNow,cicloDefaultSalaoDias:salon.cicloRetornoPadraoDias,cooldownDias:salon.cooldownPromoDias}}))
  }
 
  async historyData(ctx: TenantRequestContext, id: string): Promise<CustomerHistorySnapshot | null> {

@@ -499,6 +499,7 @@ model CampanhaComunicacao {
  @@map("campanhas_comunicacao")
 }
 model MensagemDisparo {
+ abertaEm DateTime? @map("aberta_em")
  id String @id @default(cuid())
  salonId String @map("salon_id")
  clienteId String @map("cliente_id")

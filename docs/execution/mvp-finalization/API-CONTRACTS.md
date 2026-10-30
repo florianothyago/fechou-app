@@ -361,3 +361,7 @@ Histórico sem classificação de despesa: erro explícito `409 DESPESAS_LEGADAS
 Lista retorna envelope `{itens,nextCursor}`, pesquisa nome/telefone e filtra ritmo antes de paginar (50 por página, ordem estável de id). Ritmo usa ciclo exato de RetentionPolicy: `novo` sem visita, `passou` ao atingir o ciclo, `perto` nos sete dias anteriores; `faltasRecentes` nos últimos 180 dias civis. Ficha e cuidados conforme DTO v3. Gestora recebe dinheiro; recepcionista/profissional não recebem as chaves financeiras, e os pagamentos nem são selecionados na consulta desses papéis. Profissional só lê ficha de cliente já atendida por ela.
 
 Consentimento obrigatório com origem e instante do servidor; DELETE de cuidados registra remoção lógica e deixa de expor o texto. Escritas revalidam identidade dentro da transação. Clientes técnicos de bloqueio de horário continuam fora do cadastro.
+
+### CRM-B (2026-10-30)
+
+Retenção, agendamento futuro e trava de contato passam a usar dias/horários civis do salão. Lease e timeout continuam por instante real; lembrete converte horário civil em instante antes de verificar janela. Fuso nulo mantém UTC legado. A decisão v3 de `ABERTA_WHATSAPP` contar na trava prevalece sobre o texto antigo CORE-04 que dizia apenas ENVIADO: abertaEm é timestamp separado, não simula envio/entrega. Aniversário compartilha a trava e o opt-out, sem suprimir parabéns apenas por agendamento futuro. Gateway externo permanece desabilitado por padrão.
