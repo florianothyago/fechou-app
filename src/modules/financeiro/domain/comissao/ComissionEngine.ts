@@ -93,7 +93,7 @@ function calcularAdicional(
 
   if (adicional.modoComissao === 'fixo') {
     // Valor fixo em R$ pra profissional, resto 100% pro salão
-    const valorFixo = adicional.valorFixo;
+    const valorFixo = Math.min(adicional.valorFixo, valorItem);
     const resto = round2(valorItem - valorFixo);
 
     beneficiarios.push({ tipo: 'salao', profissionalId: null, valor: resto });

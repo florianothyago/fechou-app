@@ -98,6 +98,8 @@ vi.mock('@/lib/db', () => ({
         profissional: { findFirst: vi.fn().mockResolvedValue({id:PROF_EXEC_ID, salonId:SALON_ID}) },
         reguaComissao: { findMany: (...args:unknown[])=>mockFindMany(...args) },
         reguaComissaoAdicional: { findMany: (...args:unknown[])=>mockFindMany(...args) },
+        regraRepasse: { findFirst: vi.fn().mockResolvedValue(null) },
+        salon: { findFirst: vi.fn().mockResolvedValue({timeZone:'America/Sao_Paulo'}) },
         agendamento: {
           findFirst: (...args:unknown[])=>mockFindFirst(...args),
           update: (...args: unknown[]) => mockUpdate(...args),

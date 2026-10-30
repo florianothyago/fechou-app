@@ -25,6 +25,7 @@ const RULES: readonly Rule[] = [
   {methods:['POST'],path:/^\/api\/crm\/(?:campanhas\/previa|aniversarios\/processar)$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/clientes$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/clientes\/[^/]+$/,access:'authenticated'},
+  {methods:['GET'],path:/^\/api\/clientes\/[^/]+\/sugestao-retorno$/,access:'authenticated'},
   {methods:['PUT'],path:/^\/api\/clientes\/[^/]+$/,access:'gestor'},
   {methods:['POST','DELETE'],path:/^\/api\/clientes\/[^/]+\/cuidados$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/repasses$/,access:'gestor'},

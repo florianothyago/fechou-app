@@ -63,8 +63,11 @@ export interface LedgerWrite {
 
 export interface FinanceiroTx {
   salonTimeZone(): Promise<string>
+  nextPayout?(profissionalId: string, now: Date): Promise<{quando:string;regra:string}|null>
   activeIdentity(userId: string): Promise<ActiveIdentitySnapshot | null>
   loadClosing(agendamentoId: string): Promise<ClosingSnapshot | null>
+  loadAdditionalItems?(servicoId: string, ids: string[], profissionalId: string): Promise<ClosingSnapshot['adicionais']>
+  saveAdditionalItems?(agendamentoId: string, items: ClosingSnapshot['adicionais']): Promise<void>
   activeProfessionalIds(ids: readonly string[]): Promise<readonly string[]>
   loadBalance(profissionalId: string): Promise<BalanceSnapshot | null>
   loadLedger(id: string): Promise<LedgerSnapshot | null>
