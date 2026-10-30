@@ -300,7 +300,7 @@ Thyago decidiu (2026-10-30) que os desvios do FID-01 voltam a ser iguais ao lab.
    - `amanha` ganha `ocupacaoPct: number`, `semConfirmar: number`, `primeiraVisita: number`.
 2. **Confirmação** — `Agendamento.confirmadoEm DateTime?` + `confirmadoPor 'cliente' | 'salao'`.
    - `POST /api/agendamentos/[id]/confirmar` (`G`, `Rc`): marca "Confirmou" (gestora recebeu resposta no WhatsApp). Idempotente.
-   - Link pessoal da reserva (M3.BE-PUBLICO): ação `confirmar` pela cliente, mesma regra de token.
+   - `POST /api/agenda/[id]/confirmar-link`: confirmação pela cliente com Bearer do agendamento (mesma regra de token da reserva pública). Idempotente, aceita `Idempotency-Key`, devolve `{ ok: true, confirmadoEm: string }`, sem cache. Rota aprovada pelo orquestrador em 2026-10-30.
    - Evento ao vivo no canal SSE para atualizar Início/agenda.
 3. **Salão** — `Salon.whatsapp String?` (só dígitos, 10–13) e `Salon.instagram String?` (`@` + 1–30 de `[a-z0-9._]`). `GET/PUT /api/configuracoes` seção `salao` ganha `whatsapp` e `instagram`, com histórico. A tela Salão segue o lab (Nome, Endereço, WhatsApp, Instagram, Destaques); link vai para Agenda online; fuso e `comoChegar` saem da tela (Thyago, 2026-10-30): fuso só no primeiro acesso, e o "como chegar" da cliente usa o endereço com link de mapa. `comoChegar` fica no servidor sem uso de tela.
 4. **Escala** — `PUT /api/profissionais/[id]/escala` já aceita `abreMin/fechaMin` por dia; a tela passa a editar hora própria (lab: "09–18", "folga", "não trabalha"). Sem mudança de backend além de validar faixa dentro do horário do salão (`400` fora).
