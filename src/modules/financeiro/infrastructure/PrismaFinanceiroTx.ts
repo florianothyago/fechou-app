@@ -1,5 +1,6 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { db } from '@/lib/db'
+import { NotFoundError } from '@/shared/errors/domain-errors'
 import { PrismaOperationRunner } from '@/shared/events/transactional-outbox'
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
@@ -25,6 +26,13 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
     private readonly tx: Prisma.TransactionClient,
     private readonly ctx: FinancialContext,
   ) {}
+
+  async salonTimeZone(): Promise<string> {
+    const salon = await this.tx.salon.findFirst({ where: { id: this.ctx.salonId }, select: { timeZone: true } })
+    if (!salon) throw new NotFoundError('Salão não encontrado')
+    if (!salon.timeZone) throw new Error('Fuso do salão não configurado')
+    return salon.timeZone
+  }
 
   async activeIdentity(userId: string): Promise<ActiveIdentitySnapshot | null> {
     const userDelegate = (this.tx as unknown as { usuario?: Prisma.TransactionClient['usuario'] }).usuario

@@ -139,6 +139,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-002 real financi
     }
     let balance = 100
     const fakeTx: FinanceiroTx = {
+      salonTimeZone: async () => 'America/Sao_Paulo',
       activeIdentity: async userId => ({ userId, salonId: 'salon-fake-1', papel: 'gestor', profissionalId: null, professionalSalonId: null, professionalActive: null }),
       loadClosing: async () => closingSnapshot,
       writeTechnicalNote: async () => {},

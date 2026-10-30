@@ -3,6 +3,7 @@ import { projectClosingPreview, projectClosingReceipt } from './ClosingProjectio
 import { assertActiveIdentity } from '@/modules/identidade'
 import type { Clock, DomainEventDraft, DurableCommand } from '@/shared/application/ports/IDurableOperation'
 import { getDayBoundsUTC } from '@/shared/civil-time/agenda-time'
+import { civilDayBounds, toCivilDate, toIanaTimeZone } from '@/shared/civil-time'
 import {
   ConflictError,
   ForbiddenError,
@@ -590,7 +591,7 @@ export class FinanceiroUseCases {
     const factory = this.getFactory()
     if (!factory) return this.repo.fecharCaixa(ctx, date, op)
 
-    const { start, end } = getDayBoundsUTC(date)
+    const civilKey = getDayBoundsUTC(date).start
     const runner = factory.forActor(ctx)
     const command = buildCommand(ctx, `caixa:${date}`, op, { date })
     return runner.execute(command, cashClosingReceiptCodec, {
@@ -598,9 +599,11 @@ export class FinanceiroUseCases {
         await assertCurrentActor(tx, ctx)
       },
       mutate: async tx => {
+        const zone = toIanaTimeZone(await tx.salonTimeZone())
+        const { start, end } = civilDayBounds(toCivilDate(date), zone)
         const rows = await tx.listLedgerForClosing(start, end)
         const total = Math.round(rows.reduce((sum, row) => sum + row.valor, 0) * 100)
-        const caixa = await tx.createCashClosing(start, total)
+        const caixa = await tx.createCashClosing(civilKey, total)
         return {
           result: { id: caixa.id, data: date, totalCentavos: total },
           events: [],

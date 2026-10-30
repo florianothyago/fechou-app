@@ -1,5 +1,6 @@
 import { ValidationError } from '@/shared/errors/domain-errors'
 import { getDayBoundsUTC } from '@/shared/civil-time/agenda-time'
+import { instantToCivilDate, toIanaTimeZone, toInstant } from '@/shared/civil-time'
 
 type FinancialHistoryFilter = { data?: string; periodo?: string }
 
@@ -14,8 +15,8 @@ export type FinancialSeriesPoint = { date: string; total: number }
 
 const toDateKey = (date: Date) => date.toISOString().slice(0, 10)
 
-/** Resolve the existing history filters using UTC civil-date boundaries. */
-export function getFinancialHistoryWindow(query: FinancialHistoryFilter, now: Date): {
+/** Bounds address wall-clock storage; the zone only determines today's civil date. */
+export function getFinancialHistoryWindow(query: FinancialHistoryFilter, now: Date, timeZone?: string): {
   start: Date
   end: Date
   period: FinancialSeriesPeriod
@@ -28,7 +29,8 @@ export function getFinancialHistoryWindow(query: FinancialHistoryFilter, now: Da
     start = bounds.start
     end = bounds.end
   } else {
-    const todayBounds = getDayBoundsUTC(toDateKey(now))
+    const today = timeZone ? instantToCivilDate(toInstant(now), toIanaTimeZone(timeZone)) : toDateKey(now)
+    const todayBounds = getDayBoundsUTC(today)
     end = todayBounds.end
     start = new Date(end)
 
@@ -55,7 +57,7 @@ export function getFinancialHistoryWindow(query: FinancialHistoryFilter, now: Da
       fromInclusive: toDateKey(start),
       toExclusive: toDateKey(end),
       basis: 'appointment-civil',
-      timeZone: null,
+      timeZone: timeZone ?? null,
     },
   }
 }
