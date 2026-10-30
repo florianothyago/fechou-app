@@ -57,7 +57,7 @@ export function useComandoCriar(scope: CommandScope | null, aoConfirmar?: (recib
   return useCommandController({
     scope,
     lane: 'agenda:criar',
-    allowedFields: ['profissionalId', 'servicoId', 'dataHora', 'clienteId', 'clienteNovo'],
+    allowedFields: ['profissionalId', 'servicoId', 'dataHora', 'clienteId', 'clienteNovo', 'upsellIds'],
     send: (payload, chave, signal) =>
       requestJson('/api/agenda', decodificarReciboCriar, { method: 'POST', headers: json(chave), body: JSON.stringify(payload), signal }),
     onConfirmed: async (recibo) => {

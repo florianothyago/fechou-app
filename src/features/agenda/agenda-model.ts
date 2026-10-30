@@ -158,3 +158,27 @@ export const faixaTexto = (inicio: number, fim: number) => `${hm(inicio)}–${hm
 export function tituloDoDia(data: string, hoje: string | null, curta: (d: string) => string): string {
   return data === hoje ? `Hoje, ${curta(data).split(', ').pop() ?? curta(data)}` : curta(data)
 }
+
+/**
+ * Faixas livres calculadas aqui, só quando o balcão do dia não chegou (erro ou ainda carregando). Mesma régua do
+ * servidor: 30 min no mínimo, começo na grade de 15 min, nada antes de `apartirDe`.
+ */
+export function faixasLivresLocais(blocos: readonly BlocoDoDia[], profissionalId: string, abertura: number, fechamento: number, apartirDe: number): FaixaLivre[] {
+  const ocupados = blocos.filter((b) => b.profissionalId === profissionalId && ocupaHorario(b.status)).sort((a, b) => a.inicio - b.inicio)
+  const faixas: FaixaLivre[] = []
+  let cur = Math.max(abertura, arredondarParaCima(apartirDe))
+  for (const b of ocupados) {
+    if (b.inicio - cur >= LACUNA_MIN) faixas.push({ profissionalId, inicio: cur, fim: b.inicio })
+    cur = Math.max(cur, arredondarParaCima(b.fim))
+  }
+  if (fechamento - cur >= LACUNA_MIN) faixas.push({ profissionalId, inicio: cur, fim: fechamento })
+  return faixas
+}
+
+/** "45 min", "3h", "1h15": duração de uma faixa. */
+export function duracaoCurta(min: number): string {
+  if (min < 60) return `${min} min`
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
+}
