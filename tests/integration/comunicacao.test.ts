@@ -21,9 +21,9 @@ import { createHmac,randomUUID } from 'node:crypto'
 import { createServer,type Server } from 'node:http'
 import { afterAll,beforeAll,describe,expect,it } from 'vitest'
 import { cleanupSalon,financialFixture } from '../helpers/postgres-fixtures'
-const salons:string[]=[],now=new Date('2026-10-19T12:00:00Z')
+const salons:string[]=[],now=new Date('2026-10-19T15:00:00Z')
 let server:Server,url='',requests:Array<{key:string;body:string;signature:string}>=[],mode:'ok'|'500'|'timeout'='ok'
-async function fixture(){const f=await financialFixture();salons.push(f.salon.id);await db.cliente.update({where:{id:f.cliente.id},data:{telefone:'11988887777'}});await db.salon.update({where:{id:f.salon.id},data:{webhookUrl:url,webhookSecret:'local-provider-test-secret'}});await db.agendamento.update({where:{id:f.agendamento.id},data:{dataHora:new Date('2026-10-20T10:00Z')}});return f}
+async function fixture(){const f=await financialFixture();salons.push(f.salon.id);await db.cliente.update({where:{id:f.cliente.id},data:{telefone:'11988887777'}});await db.salon.update({where:{id:f.salon.id},data:{webhookUrl:url,webhookSecret:'local-provider-test-secret'}});await db.integracaoSalao.create({data:{salonId:f.salon.id,tipo:'WHATSAPP',status:'ATIVA'}});await db.conversaRobo.create({data:{salonId:f.salon.id,telefone:'5511988887777',ultimaEntradaClienteEm:now}});await db.agendamento.update({where:{id:f.agendamento.id},data:{dataHora:new Date('2026-10-20T10:00Z')}});return f}
 async function emit(f:Awaited<ReturnType<typeof fixture>>,time='14:00'){
  return agenda.create(agendaActor(f.ctx),{profissionalId:f.profissional.id,servicoId:f.servico.id,clienteId:f.cliente.id,dataHora:`2026-10-20T${time}:00`},randomUUID())
 }

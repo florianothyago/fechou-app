@@ -105,8 +105,10 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   const get=await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params),cookie=get.headers.get('set-cookie')!.split(';')[0]
   const extra=await db.adicional.create({data:{salonId:f.salon.id,nome:'Extra',preco:12.34,duracaoMinutos:30}})
   await db.servicoAdicional.create({data:{servicoId:f.servico.id,adicionalId:extra.id}})
-  const body={profissionalId:f.profissional.id,servicoId:f.servico.id,dataHora:'2026-10-20T14:00',clienteNome:'Public client',clienteTelefone:'(11) 98888-7777',upsellIds:[extra.id]},headers={cookie,'idempotency-key':randomUUID()}
-  const response=await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params);expect(response.status).toBe(201)
+  await db.profissionalServico.create({data:{salonId:f.salon.id,profissionalId:f.profissional.id,servicoId:f.servico.id}})
+  const publicDate=new Date(Date.now()+2*86400000).toISOString().slice(0,10)
+  const body={profissionalId:f.profissional.id,servicoId:f.servico.id,dataHora:`${publicDate}T14:00`,clienteNome:'Public client',clienteTelefone:'(11) 98888-7777',upsellIds:[extra.id]},headers={cookie,'idempotency-key':randomUUID()}
+  const response=await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params);expect(response.status, JSON.stringify(await response.clone().json())).toBe(201)
   const original=await response.json()
   expect(original.duracaoTotal).toBe(90);expect(original.preco).toBe(212.34)
   const replay=await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params);expect(await replay.json()).toEqual(original)
@@ -114,7 +116,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   const newGet=await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params),otherCookie=newGet.headers.get('set-cookie')!.split(';')[0]
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,{...headers,cookie:otherCookie}),params)).status).toBe(403)
   const event=await db.domainEventOutbox.findFirstOrThrow({where:{aggregateId:original.id}});expect(event.payload).toMatchObject({valorEstimado:21234})
-  const edit={accessToken:original.accessToken,agendamentoId:original.id,novaData:'2026-10-20',novaHora:'16:00'}
+  const edit={accessToken:original.accessToken,agendamentoId:original.id,novaData:publicDate,novaHora:'16:00'}
   const editKey=randomUUID(),first=await publicReschedule(req('agenda/reagendar-publico',edit,undefined,{'idempotency-key':editKey}));expect(first.status).toBe(200)
   await db.agendamento.update({where:{id:original.id},data:{publicActorId:null}})
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params)).status).toBe(403)
