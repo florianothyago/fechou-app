@@ -375,3 +375,9 @@ Onboarding LAB: estado conta vínculos ativos de régua por salão; prévia de c
 Cadastros LAB: `GET /api/servicos` e `GET /api/profissionais` aceitam `incluirInativos=1`, mantêm isolamento do salão e retornam `ativo`; PUT aceita `ativo` para reativação. Profissional aceita e retorna `aluguelVencimentoDia` (1–31, padrão 5). Migração criada, não aplicada.
 
 Caixa LAB: `FinanceiroDia` acrescenta pagamentos com referências e gorjeta, totais de recebimento, gorjetas, despesas do dia e serviço/horário nas comandas abertas. `POST /api/financeiro/fechamento-caixa/previa` aceita `{data,formas}` e devolve esperado, informado e diferença em reais; não grava fechamento. Os fechamentos novos preservam esses dados no snapshot imutável.
+
+### M6.BE-EMAIL (2026-10-30)
+
+Intenções EMAIL são criadas para confirmação, recibo e campanhas elegíveis. `criarFilaEmail` recebe porta de envio; adaptador de memória permite teste e adaptador Resend fica desabilitado por padrão, sem envio real. Processamento usa lease e conclusão condicionada ao mesmo dono; resultado incerto não é reenviado automaticamente. E-mails promocionais exigem link de descadastro assinado e opt-out próprio por e-mail, sem alterar a preferência de WhatsApp. GET do link mostra confirmação e POST efetua descadastro.
+
+`POST /api/integracoes/email/status` verifica assinatura Svix no corpo bruto, identifica mensagem pelo id do provedor, registra evento para evitar replay e não regride estado terminal. Configuração exige `RESEND_WEBHOOK_SECRET`; ausência devolve 503. Nenhum segredo real foi utilizado. Migração adiciona preferências e recibos de webhook; não aplicada. Testes com fakes não comprovam concorrência ou entrega externa.
