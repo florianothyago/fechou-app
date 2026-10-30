@@ -1,0 +1,33 @@
+# Fila do backend — Codex único (desde 2026-10-30)
+
+Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Opus 5.5 só telas**, sem orquestrador acompanhando. Ver [QUEUE-UI](QUEUE-UI.md) e DISPATCH § Economia de tokens.
+
+## Regras do executor
+
+- Worktree `worktrees/v3-codex-a`, branch `codex/v3-codex-a`. Antes de cada pacote: `git merge codex/v3-stream` (pega telas e integrações).
+- Um commit por pacote. Gates: testes focais + `npx tsc --noEmit` + `npm run test:arch`. Sem suíte completa, E2E ou build.
+- Fonte: spec indicada + `API-CONTRACTS.md` § v3 ("DTOs fechados de M3 a M7"). Detalhe menor: decida e registre no commit.
+- Pergunta de produto: escreva em `packs/PERGUNTAS.md` (data, pacote, pergunta, o que assumiu ou se parou) e siga para o próximo pacote que não dependa dela.
+- Não faça merge na `codex/v3-stream` nem na `main`, não faça push, não edite STATE.md/HANDOFF.md. Marque `[x]` e o SHA abaixo ao concluir cada item.
+- Abrir sem pedir aprovação a cada commit: `codex --add-dir /Users/thyago/Documents/Projects/Fechou/app/.git "<prompt>"`.
+
+## Fila (em ordem)
+
+- [x] M3.BE-SCHEMA / M3.BE-SCHEMA-B — `07d3d14`, `38f7c3e`
+- [x] M3.BE-VITRINE — `5e51a52`
+- [x] M4.BE-FECHAMENTO — `eebc2f8`; M4.BE-NOTIF — `a2524c2`; M4.BE-GANHOS — `15861a5` (Codex B)
+- [ ] M3.BE-STORAGE — adaptador em memória; Supabase Storage aguarda D-06 (backend/BE-03-RESERVA-PUBLICA.md)
+- [ ] M3.BE-PUBLICO (BE-03)
+- [ ] M3.BE-ESPERA (BE-03)
+- [ ] M5.BE-SCHEMA — Codex B pode ter entregue; confira `git log codex/v3-codex-b` (BE-05-DINHEIRO.md)
+- [ ] FIN-D — corte competência/caixa (core/CORE-03-FINANCEIRO-E-LEITURAS.md); o fuso por salão do M1 cobre o TMP-B
+- [ ] M5.BE-CAIXA (BE-05). Pergunta aberta do Codex B: repasse não guarda a forma de saída (dinheiro/PIX) — não classificar por suposição
+- [ ] M5.BE-DESPESAS — inclui recorrentes, BR-FIN-014 (BE-05)
+- [ ] M5.BE-REPASSE (BE-05)
+- [ ] M5.BE-VISAO-GERAL (BE-05)
+- [ ] M6.BE-CLIENTES (backend/BE-06-CLIENTES-E-MENSAGENS.md)
+- [ ] CRM-B (core/CORE-04-AGENDA-E-COMUNICACAO.md)
+- [ ] M6.BE-MENSAGENS (BE-06)
+- [ ] M6.BE-EMAIL (BE-06) — sem envio real; Resend fica atrás de adaptador
+- [ ] M7.BE-SCHEMA, M7.BE-OUTBOX, M7.BE-STATUS, M7.BE-BOT (integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md)
+- [ ] **Parar antes de M7.N8N e M7.CONECTAR:** dependem de D-05 (provedor WhatsApp) aberta.
