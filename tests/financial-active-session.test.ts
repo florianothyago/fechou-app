@@ -59,12 +59,13 @@ describe('financial active session guard', () => {
     appointmentLookup.mockResolvedValue({
       id: 'appointment-a', status: 'finalizado', cliente: { nome: 'Ana' },
       servico: { id: 'service-a', nome: 'Corte', precoBase: 80 },
-      adicionais: [{ adicional: { nome: 'Hidratacao', preco: 15 } }],
+      adicionais: [{ adicional: { id: 'extra-a', nome: 'Hidratacao', preco: 15 } }],
     })
 
     await expect(repository.closingContext(manager, 'appointment-a')).resolves.toEqual({
       id: 'appointment-a', client: 'Ana', service: 'Corte', serviceId: 'service-a',
       price: 95, additions: ['Hidratacao'], status: 'finalizado',
+      itens: [{ id: 'service-a', nome: 'Corte', tipo: 'servico', valor: 80 }, { id: 'extra-a', nome: 'Hidratacao', tipo: 'adicional', valor: 15 }],
     })
     expect(appointmentLookup).toHaveBeenCalledWith(expect.objectContaining({
       where: {

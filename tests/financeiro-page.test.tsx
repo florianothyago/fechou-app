@@ -3,7 +3,7 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
-import FinanceiroPage from '@/app/financeiro/page'
+import { FinanceWorkspace } from '@/features/finance/components/finance-workspace'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
 
 const mockToggleTema = vi.fn()
@@ -61,7 +61,7 @@ describe('FinanceiroPage', () => {
 
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<FinanceiroPage />)
+    render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
 
     const input = await screen.findByLabelText(/valor do repasse/i)
     fireEvent.change(input, { target: { value: '999' } })
@@ -87,12 +87,12 @@ describe('FinanceiroPage', () => {
     let attempts = 0
     const fetchMock = financialFetch(() => ++attempts === 1 ? Promise.reject(new TypeError('connection lost')) : json({ profissional: 'Joana', valorRepasse: 20, saldoRestante: 40 }))
     vi.stubGlobal('fetch', fetchMock)
-    const first = render(<FinanceiroPage />)
+    const first = render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     fireEvent.change(await screen.findByLabelText('Valor do repasse'), { target: { value: '20' } })
     fireEvent.click(screen.getByRole('button', { name: 'Pagar' }))
     await screen.findByRole('button', { name: 'Retomar repasse' })
     first.unmount()
-    render(<FinanceiroPage />)
+    render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Retomar repasse' }))
     await screen.findByText(/Repasse confirmado:/)
     const calls = fetchMock.mock.calls.filter(call => String(call[0]) === '/api/saldos/pagar')
@@ -106,7 +106,7 @@ describe('FinanceiroPage', () => {
   it('keeps a confirmed payment when balance refresh fails and offers no payment retry', async () => {
     const fetchMock = financialFetch(() => json({ profissional: 'Joana', valorRepasse: 20, saldoRestante: 40 }), true)
     vi.stubGlobal('fetch', fetchMock)
-    render(<FinanceiroPage />)
+    render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     fireEvent.change(await screen.findByLabelText('Valor do repasse'), { target: { value: '20' } })
     fireEvent.click(screen.getByRole('button', { name: 'Pagar' }))
     await screen.findByText(/Repasse confirmado:/)
@@ -118,7 +118,7 @@ describe('FinanceiroPage', () => {
 
   it('does not display an empty balance as success after an invalid first response', async () => {
     vi.stubGlobal('fetch', financialFetch(() => json({})).mockImplementation(() => json({}, 500)))
-    render(<FinanceiroPage />)
+    render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     await screen.findByText(/Saldos indisponíveis/)
     expect(screen.queryByText('Nenhum saldo pendente')).not.toBeInTheDocument()
     expect(screen.queryByText('Nenhum atendimento finalizado')).not.toBeInTheDocument()
@@ -129,7 +129,7 @@ describe('FinanceiroPage', () => {
     mockUseSession.mockReturnValue({ userName: '', scope: null, error: null })
     const fetchMock = financialFetch(() => json({}))
     vi.stubGlobal('fetch', fetchMock)
-    render(<FinanceiroPage />)
+    render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     await screen.findByRole('alert')
     expect(screen.queryByRole('button', { name: 'Pagar' })).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.filter(call => String(call[0]) === '/api/saldos/pagar')).toHaveLength(0)

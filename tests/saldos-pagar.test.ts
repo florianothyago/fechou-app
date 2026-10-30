@@ -27,6 +27,7 @@ vi.mock('@/lib/db', () => ({
       const tx = {
         usuario: { findUnique: (...args: unknown[]) => mockUsuarioFindUnique(...args as [{ where: { id: string; salonId: string } }]) },
         idempotentOperation: {findUnique:vi.fn().mockResolvedValue(null),create:vi.fn(),update:vi.fn()},
+        domainEventOutbox: {create: vi.fn().mockResolvedValue({})},
         profissional:{findFirst:vi.fn().mockResolvedValue({id:'prof-1',salonId:'salon-1'})},
         saldoProfissional: {
           update: (...args: unknown[]) => mockSaldoUpdate(...args),
