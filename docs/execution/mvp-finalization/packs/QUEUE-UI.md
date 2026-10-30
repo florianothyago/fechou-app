@@ -12,7 +12,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 
 ## Para integrar
 
-- `codex/v3-codex-a` — integrado até `aa7ba1c` (M3.BE-ESPERA-EXCL, M6.BE-CADASTROS-LEITURA, M4.BE-GANHOS-LAB, M5.BE-CAIXA/DESPESAS/REPASSE) em 2026-10-30, merge `df51925`.
+- `codex/v3-codex-a` — integrado até `b3f2790` (M6.BE-CLIENTES, CRM-B fuso civil) em 2026-10-30, merge `ec3201b`; antes, até `aa7ba1c` (merge `df51925`).
 - `codex/v3-codex-b` — integrado até `528c7da` (corte do financeiro) em 2026-10-30; M5.BE-SCHEMA ainda sem commit, worktree `worktrees/v3-codex-b` mantida (limpa).
 - `worktree-agent-a52717c9994379495` — M6.UI-ONBOARDING do Codex C: sem commit novo em 2026-10-30 (branch já contida na stream); worktree mantida até haver entrega.
 
@@ -23,7 +23,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [x] FID-02 — `0c5bc97` (Início, Salão `desk-40` e Escala `desk-42` iguais ao lab; 4 desvios no HANDOFF `#043`, aguardando OK; 2 perguntas em `PERGUNTAS.md`)
 - [x] M6.UI-ONBOARDING — `f588ba9` (onb-01 … onb-08; desvios no HANDOFF `#044`, aguardando OK; aviso de bug do status e 4 perguntas em `PERGUNTAS.md`)
 - [ ] M6.UI-ONBOARDING-LAB (depois de M6.BE-ONBOARDING-LAB) — convite com "{nome} te convidou", tela de senha com WhatsApp da profissional, pronto com "Hoje você tem N atendimentos. O primeiro é às HH:MM", e Início volta a usar `completo` do servidor (tirar a marca local).
-- [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`) — **desbloqueado (2026-10-30):** `M6.BE-CADASTROS-LEITURA` (`0ae6d2a`) integrado; vitrine sem foto e réguas compartilhadas decididas como no lab (`PERGUNTAS.md`).
+- [x] M6.UI-CADASTROS — `2f92a4c` (ui/UI-01 § v3; telas `desk-33` … `desk-38`); 11 desvios no HANDOFF `#045`, aguardando OK; 4 perguntas em `PERGUNTAS.md`
 - [x] M4.UI-PRO-GANHOS — `3a69e61` (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`); 6 desvios no HANDOFF `#042`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
 - [ ] **M4.UI-PRO-GANHOS-LAB (desbloqueado: M4.BE-GANHOS-LAB `d6ff021` integrado)** — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
 - [ ] M4.UI-FECHAMENTO (ui/UI-05 § v3; inclui o restante de UI-05.FINAL)
