@@ -127,6 +127,14 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     }
   }
 
+  async ofertaEspera(id:string,now:Date){
+   const o=await this.tx.listaEspera.findFirst({where:{id,salonId:this.salonId,status:'avisada',reservadoAte:{gt:now},cliente:{salonId:this.salonId,ativo:true}},include:{cliente:{select:{nome:true,telefone:true}},salon:{select:{nome:true,slug:true}}}})
+   if(!o?.ofertaToken||!o.inicioOferta)return null
+   return {clienteId:o.clienteId,telefone:o.cliente.telefone,nome:o.cliente.nome,inicio:o.inicioOferta,link:`/${o.salon.slug}/agendar?ofertaToken=${o.ofertaToken}`,salonNome:o.salon.nome}
+  }
+
+  async modelo(tipo:string,canal:string){return this.tx.modeloMensagem.findUnique({where:{salonId_tipo_canal:{salonId:this.salonId,tipo,canal}},select:{texto:true,ativo:true}})}
+
   async eligibility(clienteId: string): Promise<EligibilitySnapshot | null> {
     const [customer, salon, appointments, last] = await Promise.all([
       this.tx.cliente.findFirst({
@@ -154,6 +162,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
       customer: {
         id: customer.id,
         salonId: customer.salonId,
+        email:customer.email,
         nome: customer.nome,
         telefone: customer.telefone ?? '',
         ativo: customer.ativo ?? true,

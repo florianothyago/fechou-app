@@ -30,8 +30,8 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M5.BE-REPASSE — `aa7ba1c` (BE-05) — vencimento padrão (Thyago, 2026-10-30): quinzenal dias 1 e 16, mensal dia 1, 18h no fuso do salão, editável pelo salão em Configurações › Dinheiro; repasse sempre registrado à mão pela gestora (PIX), o vencimento só alimenta "próximo repasse"/lembrete. Ajustar Ganhos para não devolver erro com regra cadastrada.
 - [ ] M5.BE-VISAO-GERAL (BE-05) — aguardando regra de apropriação semanal de despesas/aluguel mensais, registrada em PERGUNTAS; próximo não bloqueado M6.BE-CLIENTES
 - [x] M6.BE-CLIENTES — `a622bb0` (backend/BE-06-CLIENTES-E-MENSAGENS.md)
-- [x] CRM-B (implementação neste commit; SHA no próximo pacote) (core/CORE-04-AGENDA-E-COMUNICACAO.md)
-- [ ] M6.BE-MENSAGENS (BE-06)
+- [x] CRM-B — `c78e003` (core/CORE-04-AGENDA-E-COMUNICACAO.md)
+- [x] M6.BE-MENSAGENS (SHA no próximo pacote) (BE-06)
 - [ ] M6.BE-EMAIL (BE-06) — sem envio real; Resend fica atrás de adaptador
 - [ ] M7.BE-SCHEMA, M7.BE-OUTBOX, M7.BE-STATUS, M7.BE-BOT (integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md)
 - [ ] **Parar antes de M7.N8N e M7.CONECTAR:** dependem de D-05 (provedor WhatsApp) aberta.

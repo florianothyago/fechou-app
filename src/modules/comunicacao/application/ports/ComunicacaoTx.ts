@@ -15,6 +15,7 @@ export interface CommunicationSalon {
 }
 
 export interface CommunicationCustomer {
+ email?:string|null
   id: string
   salonId: string
   nome: string
@@ -95,6 +96,8 @@ export interface DeliveryAppointmentSnapshot {
 }
 
 export interface ComunicacaoTx {
+ ofertaEspera?(id:string,now:Date):Promise<{clienteId:string;telefone:string;nome:string;inicio:string;link:string;salonNome:string}|null>
+ modelo?(tipo:string,canal:string):Promise<{texto:string;ativo:boolean}|null>
   activeIdentity?(userId: string): Promise<ActiveIdentitySnapshot | null>
   heldEvent(claim: EventClaim, now: Date): Promise<boolean>
   bookingForHook(id: string): Promise<HookBooking | null>

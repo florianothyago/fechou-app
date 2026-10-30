@@ -1,3 +1,4 @@
+import { renderModelo } from '../../domain/MessageTemplates'
 import { communicationCivil } from '../../domain/CommunicationTime'
 import { randomUUID } from 'node:crypto'
 import { retention } from '@/modules/clientes'
@@ -65,6 +66,7 @@ export function evaluateEligibility(
   snapshot: EligibilitySnapshot,
   tipo: string,
   now: Date,
+  canal?:string,
 ): string | null {
   const { customer, salon, appointments, lastPromotionSentAt } = snapshot
   const localNow=communicationCivil(now,salon.timeZone),localLast=lastPromotionSentAt?communicationCivil(lastPromotionSentAt,salon.timeZone):null
@@ -95,7 +97,7 @@ export function evaluateEligibility(
     lastPromo: localLast,
     now:localNow,
     cooldownDias: salon.cooldownPromoDias,
-    retentionEligible: retentionResult.elegivel,
+    retentionEligible: retentionResult.atrasadaParaRetorno,canal,email:customer.email,
   })
 }
 
@@ -108,6 +110,15 @@ export async function planHookOnTx(
 ): Promise<{ skipped: boolean; reason: string | null }> {
   if (!(await tx.heldEvent(claim, now))) {
     return { skipped: true, reason: 'LEASE_PERDIDO' }
+  }
+  if(claim.eventType==='lista-espera.vaga'){
+   const o=await tx.ofertaEspera?.(claim.aggregateId,now)
+   if(!o){await tx.completeEvent(claim,'OFERTA_EXPIRADA_OU_REMOVIDA',now);return {skipped:true,reason:'OFERTA_EXPIRADA_OU_REMOVIDA'}}
+   const modelo=await tx.modelo?.('LISTA_ESPERA','WHATSAPP')
+   const conteudo=renderModelo(modelo?.texto??'{{cliente}}, abriu uma vaga em {{data}} no {{salao}}. Reserve em até 30 minutos: {{link}}',{cliente:o.nome,salao:o.salonNome,data:o.inicio,link:o.link,servico:''})
+   const reason=modelo&&!modelo.ativo?'MODELO_DESATIVADO':!normalizeWhatsApp(o.telefone)?'SEM_TELEFONE':null
+   await tx.upsertHook({clienteId:o.clienteId,agendamentoId:null,campanhaId:null,tipo:'LISTA_ESPERA',canal:'WHATSAPP_LINK',telefoneDestino:normalizeWhatsApp(o.telefone)??'',conteudo,waMeUrl:whatsAppLink(o.telefone,conteudo),nextAttemptAt:now,status:reason?'BLOQUEADO_REGRA':'PENDENTE',motivoStatus:reason,chaveIdempotencia:`hook:${CONSUMER_ID}:${claim.eventId}`})
+   await tx.completeEvent(claim,reason,now);return {skipped:!!reason,reason}
   }
   const a = await tx.bookingForHook(claim.aggregateId)
   let reason: string | null = !a ? 'AGENDAMENTO_REMOVIDO' : null
@@ -140,7 +151,8 @@ export async function planHookOnTx(
         } as Record<string, string>
       )[claim.eventType]
       const eligSnap = await tx.eligibility(a.clienteId)
-      const blocked = eligSnap ? evaluateEligibility(eligSnap, tipo, now) : 'CLIENTE_NAO_ENCONTRADO'
+      const modelo=await tx.modelo?.(tipo,'WHATSAPP')
+      const blocked = modelo&&!modelo.ativo?'MODELO_DESATIVADO':eligSnap ? evaluateEligibility(eligSnap, tipo, now) : 'CLIENTE_NAO_ENCONTRADO'
       const link =
         a.publicActorId && linkBuilder
           ? await linkBuilder.build({
@@ -150,7 +162,7 @@ export async function planHookOnTx(
               slug: a.salon.slug,
             })
           : ''
-      const content =
+      const content = modelo?renderModelo(modelo.texto,{cliente:a.cliente.nome,servico:a.servico.nome,salao:a.salon.nome,data:a.dataHora.toLocaleString('pt-BR',{timeZone:'UTC'}),link}):
         payload.motivo === 'cancelado'
           ? `Agendamento cancelado: ${a.cliente.nome}, ${a.servico.nome}, ${a.salon.nome}.`
           : renderHook(tipo, {

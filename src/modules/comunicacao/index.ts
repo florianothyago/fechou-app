@@ -54,3 +54,9 @@ import { listarNotificacoes, marcarNotificacoes } from './infrastructure/PrismaN
 import { processarNotificacoes } from './infrastructure/PrismaNotificacoesConsumer'
 export { processarNotificacoes }
 export const notificacoes = { listar: listarNotificacoes, marcar: marcarNotificacoes }
+import { MensagensV3 } from './application/use-cases/MensagensV3'
+import { PrismaMensagensV3 } from './infrastructure/PrismaMensagensV3'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+const mensagensApp=new MensagensV3(new PrismaMensagensV3())
+export const mensagensV3={fila:(ctx:TenantRequestContext,data?:string)=>mensagensApp.fila(ctx,data),aberta:(ctx:TenantRequestContext,id:string)=>mensagensApp.aberta(ctx,id),modelos:(ctx:TenantRequestContext)=>mensagensApp.modelos(ctx),salvarModelos:(ctx:TenantRequestContext,input:unknown)=>mensagensApp.salvarModelos(ctx,input),previa:(ctx:TenantRequestContext,input:unknown)=>mensagensApp.previa(ctx,input),campanha:(ctx:TenantRequestContext,input:unknown,key:string)=>mensagensApp.campanha(ctx,input,key),historico:(ctx:TenantRequestContext,q:URLSearchParams)=>mensagensApp.historico(ctx,q),direta:(ctx:TenantRequestContext,input:unknown,key:string)=>mensagensApp.direta(ctx,input,key),aniversarios:(ctx:TenantRequestContext)=>mensagensApp.aniversarios(ctx.salonId,ctx)}
+export const processarAniversarios=(salonId:string)=>mensagensApp.aniversarios(salonId)

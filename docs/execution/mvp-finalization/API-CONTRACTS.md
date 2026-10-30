@@ -365,3 +365,7 @@ Consentimento obrigatório com origem e instante do servidor; DELETE de cuidados
 ### CRM-B (2026-10-30)
 
 Retenção, agendamento futuro e trava de contato passam a usar dias/horários civis do salão. Lease e timeout continuam por instante real; lembrete converte horário civil em instante antes de verificar janela. Fuso nulo mantém UTC legado. A decisão v3 de `ABERTA_WHATSAPP` contar na trava prevalece sobre o texto antigo CORE-04 que dizia apenas ENVIADO: abertaEm é timestamp separado, não simula envio/entrega. Aniversário compartilha a trava e o opt-out, sem suprimir parabéns apenas por agendamento futuro. Gateway externo permanece desabilitado por padrão.
+
+### M6.BE-MENSAGENS (2026-10-30)
+
+Fila manual, confirmação de abertura, mensagem direta, modelos e prévia/campanhas seguem os contratos acima. Abertura revalida elegibilidade, destino, estado da reserva e oferta de espera; registra `ABERTA_WHATSAPP` sem afirmar envio. Modelos aceitam variáveis `{{cliente}}`, `{{servico}}`, `{{data}}`, `{{salao}}`, `{{link}}`. Campanhas e aniversários criam intenções locais, sem envio externo; `npm run worker:aniversarios` prepara aniversários a partir das 9h no fuso de cada salão. Chaves evitam duplicação de campanha e aniversário. Migração criada, não aplicada; testes com fakes não comprovam concorrência PostgreSQL.
