@@ -82,6 +82,8 @@ export const qk = {
     dia: recurso<'financeiro', 'dia', readonly [data: string]>('financeiro', 'dia'),
     despesas: recurso<'financeiro', 'despesas', readonly [periodo: ParametroDeChave]>('financeiro', 'despesas'),
     repasses: recurso<'financeiro', 'repasses', readonly [periodo: ParametroDeChave]>('financeiro', 'repasses'),
+    /** Resultado do mês (`GET /api/financeiro/mes?mes=`), por competência. */
+    mes: recurso<'financeiro', 'mes', readonly [mes: string]>('financeiro', 'mes'),
   },
   /** Ganhos da profissional logada (a profissional vem da sessão, não da chave). */
   ganhos: {

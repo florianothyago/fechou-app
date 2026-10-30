@@ -66,10 +66,10 @@ describe('LiveEventsProvider', () => {
     act(() => FakeEventSource.last.open())
 
     act(() => FakeEventSource.last.message(evento('repasse.registrado')))
-    await waitFor(() => expect(invalidar).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(invalidar).toHaveBeenCalledTimes(3))
 
     const chaves = invalidar.mock.calls.map(([filtro]) => filtro?.queryKey)
-    expect(chaves).toEqual([qk.financeiro.repasses.prefixo(S), qk.ganhos.todas(S)])
+    expect(chaves).toEqual([qk.financeiro.repasses.prefixo(S), qk.financeiro.mes.prefixo(S), qk.ganhos.todas(S)])
   })
 
   it('rajada de eventos vira uma invalidação por chave (sem repetir)', async () => {
@@ -85,7 +85,7 @@ describe('LiveEventsProvider', () => {
     await waitFor(() => expect(invalidar).toHaveBeenCalled())
     const chaves = invalidar.mock.calls.map(([filtro]) => JSON.stringify(filtro?.queryKey))
     expect(new Set(chaves).size).toBe(chaves.length)
-    expect(chaves).toHaveLength(3) // dia, despesas, painel
+    expect(chaves).toHaveLength(4) // dia, despesas, painel, mês
   })
 
   it('refaz de verdade a consulta ao vivo da chave atingida e não toca nas outras', async () => {

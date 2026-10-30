@@ -10,8 +10,11 @@ import { useAtualizadoHa } from '@/features/shared/live'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'
 import { FinanceWorkspace } from './components/finance-workspace'
+import { AbaDespesas } from './despesas/aba-despesas'
 import { FinanceiroCelular } from './dia/financeiro-celular'
 import { FinanceiroDiaAba } from './dia/financeiro-dia'
+import { AbaMes } from './mes/aba-mes'
+import { AbaRepasses } from './repasses/aba-repasses'
 
 type Aba = 'painel' | 'dia' | 'repasses' | 'despesas' | 'mes'
 
@@ -26,8 +29,8 @@ const ABAS = [
 const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1)
 
 /**
- * Financeiro no computador (UI-06 § v3, lab `desk-21` … `desk-32`). Nesta fatia (M5.UI-DIA-CAIXA) só a aba Dia
- * é v3; as demais seguem com a tela anterior até M5.UI-VISAO-GERAL e M5.UI-REPASSES-DESPESAS.
+ * Financeiro no computador (UI-06 § v3, lab `desk-21` … `desk-32`). Dia, Repasses, Despesas e Mês já são v3;
+ * a Visão geral segue com a tela anterior até M5.UI-VISAO-GERAL.
  */
 function FinanceiroComputador({ me, hoje }: { me: ShellMe; hoje: Hoje }) {
   const [aba, setAba] = React.useState<Aba>('dia')
@@ -60,6 +63,12 @@ function FinanceiroComputador({ me, hoje }: { me: ShellMe; hoje: Hoje }) {
             dataExtensa={minuscula(dataExtensa(hoje.data))}
             scope={scope}
           />
+        ) : aba === 'repasses' ? (
+          <AbaRepasses salaoId={me.salonId} timeZone={hoje.timeZone} scope={scope} />
+        ) : aba === 'despesas' ? (
+          <AbaDespesas salaoId={me.salonId} hoje={hoje.data} scope={scope} />
+        ) : aba === 'mes' ? (
+          <AbaMes salaoId={me.salonId} hoje={hoje.data} />
         ) : (
           <FinanceWorkspace scope={scope} userName={me.nome} tema="claro" toggleTema={() => undefined} isDay onOpenConfig={() => undefined} />
         )}
