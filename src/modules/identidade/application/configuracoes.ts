@@ -5,7 +5,7 @@ import { validateHours } from '../domain/IdentityPolicy'
 export type ConfigSecao = 'salao' | 'horarios' | 'agenda-online' | 'mensagens' | 'dinheiro'
 export type ConfigDados = Record<string, unknown>
 const campos: Record<ConfigSecao, readonly string[]> = {
- salao: ['nome','slug','timeZone','horaAbertura','horaFechamento','cicloRetornoPadraoDias','cooldownPromoDias','reativacaoAuto','webhookUrl','webhookSecret'],
+ salao: ['endereco','comoChegar','comodidades','nome','slug','timeZone','horaAbertura','horaFechamento','cicloRetornoPadraoDias','cooldownPromoDias','reativacaoAuto','webhookUrl','webhookSecret'],
  horarios: ['horarios','feriados'],
  'agenda-online': ['janelaReservaDias','antecedenciaReservaMin','limiteCancelamentoLinkMin','listaEsperaAtiva','listaEsperaPrazoMin'],
  mensagens: ['aniversarioAtivo','aniversarioTexto'], dinheiro: ['trocoInicialCentavos'],
@@ -20,6 +20,8 @@ export function validarSecao(secao: string, input: unknown): ConfigDados {
    if (!Number.isInteger(v) || (v as number) < (k === 'janelaReservaDias' ? 1 : 0) || (v as number) > 2147483647) throw new ValidationError('Valor fora da faixa')
   }
   if (['listaEsperaAtiva','aniversarioAtivo','reativacaoAuto'].includes(k) && typeof v !== 'boolean') throw new ValidationError('Valor booleano inválido')
+  if ((k === 'endereco' || k === 'comoChegar') && v !== null && (typeof v !== 'string' || v.length > (k === 'endereco' ? 200 : 500))) throw new ValidationError('Texto inválido')
+  if (k === 'comodidades' && v !== null && (!Array.isArray(v) || v.length > 10 || v.some(item => typeof item !== 'string' || item.length > 40))) throw new ValidationError('Comodidades inválidas')
   if (k === 'aniversarioTexto' && v !== null && typeof v !== 'string') throw new ValidationError('Texto inválido')
   if (k === 'timeZone') { try { if (typeof v !== 'string') throw new Error(); toIanaTimeZone(v) } catch { throw new ValidationError('Fuso inválido') } }
  }

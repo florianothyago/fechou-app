@@ -13,6 +13,9 @@ model Salon {
   id             String   @id @default(cuid())
   nome           String
   slug           String   @unique
+  endereco       String?
+  comoChegar     String? @map("como_chegar")
+  comodidades    Json?
   timeZone       String?  @default("America/Sao_Paulo") @map("time_zone")
   janelaReservaDias Int @default(60) @map("janela_reserva_dias")
   antecedenciaReservaMin Int @default(120) @map("antecedencia_reserva_min")
@@ -541,7 +544,8 @@ model ServicoFoto {
  removidaEm DateTime? @map("removida_em")
  salon Salon @relation(fields: [salonId], references: [id])
  servico Servico @relation(fields: [servicoId], references: [id])
- @@unique([servicoId, ordem])
+ // A ordem é única somente entre fotos ativas: índice parcial na migração 20261029001000.
+ // Fotos removidas mantêm a ordem histórica e não bloqueiam o reuso da posição.
  @@index([salonId])
  @@map("servico_fotos")
 }
