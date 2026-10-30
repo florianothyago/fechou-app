@@ -203,7 +203,8 @@ describe('FIN-E: Movimentações financeiras paginadas e elegibilidade de estorn
       profissionalId: null,
     }
 
-    const page1 = await repo.movimentos(ctx, { limit: '2' })
+    const page1 = await repo.movimentos(ctx, { limit: '2', profissionalId:'prof-1' })
+    expect(client.ledger.findMany).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({salonId:'salon-1',profissionalId:'prof-1'})}))
     expect(page1.unit).toBe('BRL')
     expect(page1.items).toHaveLength(2)
     expect(page1.items[0]).toMatchObject({

@@ -2,10 +2,15 @@ import { z } from 'zod'
 import { requireRole,type TenantRequestContext } from '@/shared/http/tenant-context'
 import { centavos,reais,validarDataCaixa } from './CaixaV3'
 import { ValidationError } from '@/shared/errors/domain-errors'
+import { instantToCivilDate,toInstant,toIanaTimeZone } from '@/shared/civil-time'
+export function despesaLegada(row:{id:string;descricao:string;valor:number;createdAt:Date},zone:string|null){
+ const data=zone?instantToCivilDate(toInstant(row.createdAt),toIanaTimeZone(zone)):row.createdAt.toISOString().slice(0,10)
+ return {id:`legado:${row.id}`,descricao:row.descricao,valorCentavos:-centavos(row.valor),origem:'desconhecida',tipo:'variavel',categoria:'Outras (antigas)',competencia:data.slice(0,7),pagaEm:new Date(data+'T00:00:00Z'),recorrenteId:null,criadaEm:row.createdAt}
+}
 const money=z.number().finite().nonnegative().refine(n=>Math.abs(n*100-centavos(n))<0.00001)
 const mesSchema=z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 export function validarMes(mes:string){if(!mesSchema.safeParse(mes).success)throw new ValidationError('Mês inválido');return mes}
-const base={descricao:z.string().trim().min(1).max(500),origem:z.enum(['gaveta','pix','cartao'])}
+const base={descricao:z.string().trim().min(1).max(500),origem:z.enum(['gaveta','pix','cartao']),categoria:z.string().trim().min(1).max(80).default('Outros')}
 export function validarDespesa(input:unknown){
  const parsed=z.object({...base,valor:money.positive(),tipo:z.enum(['fixa','variavel']),competencia:mesSchema,pagaEm:z.string()}).strict().safeParse(input)
  if(!parsed.success)throw new ValidationError('Despesa inválida')
@@ -19,9 +24,9 @@ export function validarRecorrente(input:unknown){
 }
 export function vencimentoRecorrente(mes:string,dia:number){validarMes(mes);const [y,m]=mes.split('-').map(Number);return `${mes}-${String(Math.min(dia,new Date(Date.UTC(y,m,0)).getUTCDate())).padStart(2,'0')}`}
 export type DespesaWrite=ReturnType<typeof validarDespesa>&{recorrenteId?:string}
-export type DespesaRegistro={id:string;descricao:string;valorCentavos:number;origem:string;tipo:string;competencia:string;pagaEm:Date|null;recorrenteId:string|null;criadaEm:Date}
-export type RecorrenteRegistro={id:string;descricao:string;valorCentavos:number|null;diaDoMes:number;origem:string;ativa:boolean}
-export const despesaDTO=(d:DespesaRegistro)=>({id:d.id,descricao:d.descricao,valor:reais(d.valorCentavos),origem:d.origem,tipo:d.tipo,competencia:d.competencia,pagaEm:d.pagaEm?.toISOString().slice(0,10)??null,recorrenteId:d.recorrenteId,criadaEm:d.criadaEm.toISOString()})
+export type DespesaRegistro={id:string;descricao:string;valorCentavos:number;origem:string;tipo:string;categoria?:string;competencia:string;pagaEm:Date|null;recorrenteId:string|null;criadaEm:Date}
+export type RecorrenteRegistro={id:string;descricao:string;valorCentavos:number|null;diaDoMes:number;origem:string;ativa:boolean;categoria?:string}
+export const despesaDTO=(d:DespesaRegistro)=>({id:d.id,descricao:d.descricao,valor:reais(d.valorCentavos),origem:d.origem,tipo:d.tipo,...(d.categoria?{categoria:d.categoria}:{}),competencia:d.competencia,pagaEm:d.pagaEm?.toISOString().slice(0,10)??null,recorrenteId:d.recorrenteId,criadaEm:d.criadaEm.toISOString()})
 export interface DespesasTx {
  hoje(now:Date):Promise<string>
  criar(input:DespesaWrite,now:Date):Promise<DespesaRegistro>
@@ -46,7 +51,7 @@ export class DespesasV3 {
   for(const r of (await tx.recorrentes()).filter(x=>x.ativa&&x.valorCentavos!==null)){
    const pagaEm=vencimentoRecorrente(mes,r.diaDoMes)
    if(pagaEm>hoje||await tx.jaLancada(r.id,mes))continue
-   await tx.criar({descricao:r.descricao,origem:r.origem as 'gaveta'|'pix'|'cartao',tipo:'fixa',competencia:mes,pagaEm,valorCentavos:r.valorCentavos!,recorrenteId:r.id},now);criadas++
+   await tx.criar({descricao:r.descricao,origem:r.origem as 'gaveta'|'pix'|'cartao',categoria:r.categoria??'Outros',tipo:'fixa',competencia:mes,pagaEm,valorCentavos:r.valorCentavos!,recorrenteId:r.id},now);criadas++
   }
   return {criadas,competencia:mes}
  })}

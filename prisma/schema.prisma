@@ -24,6 +24,7 @@ model Salon {
   antecedenciaReservaMin Int @default(120) @map("antecedencia_reserva_min")
   limiteCancelamentoLinkMin Int @default(1440) @map("limite_cancelamento_link_min")
   trocoInicialCentavos Int @default(0) @map("troco_inicial_centavos")
+  categoriasDespesa String[] @default(["Aluguel", "Produtos", "Luz e água", "Internet e sistema", "Contador", "Limpeza e café", "Outros"]) @map("categorias_despesa")
   aniversarioAtivo Boolean @default(false) @map("aniversario_ativo")
   aniversarioTexto String? @map("aniversario_texto")
   listaEsperaAtiva Boolean @default(true) @map("lista_espera_ativa")
@@ -48,6 +49,7 @@ model Salon {
   ajustesCaixa AjusteCaixa[]
   despesas Despesa[]
   despesasRecorrentes DespesaRecorrente[]
+  recebimentosAluguel RecebimentoAluguel[]
   regrasRepasse RegraRepasse[]
   anotacoesTecnicas ClienteAnotacaoTecnica[]
   notificacoesEquipe NotificacaoEquipe[]
@@ -135,6 +137,7 @@ model ConfiguracaoHistorico {
 
 // ===== 2. PROFISSIONAIS =====
 model Profissional {
+ chavePix String? @map("chave_pix")
  aluguelVencimentoDia Int @default(5) @map("aluguel_vencimento_dia")
   apelido String?
   @@unique([salonId,apelido])
@@ -160,6 +163,7 @@ model Profissional {
   regraRepasse RegraRepasse?
   anotacoesTecnicas ClienteAnotacaoTecnica[]
   servicosHabilitados ProfissionalServico[]
+  recebimentosAluguel RecebimentoAluguel[]
   ausencias AusenciaProfissional[]
   escalas EscalaProfissional[]
   listaEspera ListaEspera[]
@@ -741,6 +745,7 @@ model AjusteCaixa {
  @@map("ajustes_caixa")
 }
 model Despesa {
+ categoria String @default("Outros")
  criadaEm DateTime @default(now()) @map("criada_em")
  caixaData String? @map("caixa_data")
  id String @id @default(cuid())
@@ -758,7 +763,27 @@ model Despesa {
  @@index([salonId])
  @@map("despesas")
 }
+model RecebimentoAluguel {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @map("profissional_id")
+ mes String
+ valorCentavos Int @map("valor_centavos")
+ forma String
+ registradoPor String @map("registrado_por")
+ em DateTime @default(now())
+ chaveIdempotencia String @map("chave_idempotencia")
+ estornoDeId String? @unique @map("estorno_de_id")
+ estornoDe RecebimentoAluguel? @relation("EstornoAluguel",fields:[estornoDeId],references:[id])
+ estorno RecebimentoAluguel? @relation("EstornoAluguel")
+ salon Salon @relation(fields:[salonId],references:[id])
+ profissional Profissional @relation(fields:[profissionalId],references:[id])
+ @@unique([salonId,chaveIdempotencia])
+ @@index([salonId,profissionalId,mes])
+ @@map("recebimentos_aluguel")
+}
 model DespesaRecorrente {
+ categoria String @default("Outros")
  id String @id @default(cuid())
  salonId String @map("salon_id")
  descricao String

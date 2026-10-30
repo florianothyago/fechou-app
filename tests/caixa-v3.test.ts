@@ -41,3 +41,13 @@ it('prévia confere todas as formas sem gravar caixa e calcula a diferença no s
  expect(result.formas.find(x=>x.forma==='pix')).toMatchObject({esperado:20,informado:17,diferenca:-3})
  expect(grava).not.toHaveBeenCalled()
 })
+it('mostra fechamento antigo pelo total sem inventar conferência por forma',async()=>{
+ const {CaixaV3}=await import('@/modules/financeiro/application/use-cases/CaixaV3')
+ const tx={carregar:async()=>({snapshot:null,fechado:true,legadoTotal:125.50,dados:{trocoInicial:0,entradas:[],despesasGaveta:0,repasses:0,comandasAbertas:[],tardios:[]},timeZone:null})} as unknown as import('@/modules/financeiro/application/use-cases/CaixaV3').CaixaTx
+ const app=new CaixaV3({run:async(_ctx,fn)=>fn(tx)})
+ expect(await app.ler({salonId:'s',userId:'u',role:'gestor',profissionalId:null},'2026-10-30')).toEqual({data:'2026-10-30',fechado:true,legado:true,total:125.50,descricao:'Fechamento antigo, sem detalhe'})
+})
+it('recebimento de aluguel compõe caixa sem contar como comanda',()=>{
+ const dia=montarCaixaDia('2026-10-30',{trocoInicial:0,entradas:[{id:'p',forma:'pix',valor:100,ocorridoEm:new Date()},{id:'a',forma:'pix',valor:50,ocorridoEm:new Date(),tipo:'aluguel'}],despesasGaveta:0,repasses:0,comandasAbertas:[],tardios:[]})
+ expect(dia.recebido).toEqual({valor:150,quantidade:1})
+})

@@ -28,3 +28,24 @@ it('mês reconcilia despesas, aluguel, gorjetas e estorno por competência e exp
  expect(out.porDia.reduce((s,x)=>s+x.faturamento,0)).toBe(out.faturamento)
  expect(mesCSV(out)).toContain('"2026-10";"80";"20";"10"')
 })
+it('despesa antiga e estorno entram como variáveis na competência do lançamento',async()=>{
+ const {despesaLegada}=await import('@/modules/financeiro/application/use-cases/DespesasV3')
+ expect(despesaLegada({id:'l',descricao:'Compra',valor:-42.5,createdAt:new Date('2026-11-01T01:00:00Z')},'America/Sao_Paulo')).toMatchObject({id:'legado:l',categoria:'Outras (antigas)',tipo:'variavel',competencia:'2026-10',valorCentavos:4250})
+ expect(despesaLegada({id:'e',descricao:'Estorno',valor:42.5,createdAt:new Date('2026-11-01T04:00:00Z')},'America/Sao_Paulo')).toMatchObject({competencia:'2026-11',valorCentavos:-4250})
+})
+it('preserva categoria em despesa e recorrência e usa Outros como padrão',async()=>{
+ const {validarRecorrente}=await import('@/modules/financeiro/application/use-cases/DespesasV3')
+ expect(validarDespesa({descricao:'Luz',valor:20,origem:'pix',tipo:'variavel',competencia:'2026-10',pagaEm:'2026-10-30',categoria:'Luz e água'})).toHaveProperty('categoria','Luz e água')
+ expect(validarDespesa({descricao:'Luz',valor:20,origem:'pix',tipo:'variavel',competencia:'2026-10',pagaEm:'2026-10-30'})).toHaveProperty('categoria','Outros')
+ expect(validarRecorrente({descricao:'Internet',valor:20,origem:'pix',diaDoMes:1,ativa:true,categoria:'Internet e sistema'})).toHaveProperty('categoria','Internet e sistema')
+})
+it('mês calcula desempenho por profissional e variação sobre faturamento anterior',async()=>{
+ const {montarMes}=await import('@/modules/financeiro/application/queries/mes-v3')
+ const out=montarMes('2026-10',{pagamentos:[{data:'2026-10-10',servicos:100,gorjeta:10,profissional:{id:'p',nome:'Ana'}}],creditos:30,estornoReceita:0,estornoGorjeta:0,aluguel:0,despesas:[],repasses:0,saldo:30,faturamentoAnterior:80,partesProfissionais:{p:20}})
+ expect(out).toMatchObject({ficouComSalao:80,atendimentos:1,variacaoPct:25,porProfissional:[{profissional:{id:'p',nome:'Ana'},atendimentos:1,faturou:100,ticketMedio:100,parteDela:20}]})
+})
+it('configura lista de categorias sem perder Outros',async()=>{
+ const {validarSecao}=await import('@/modules/identidade/application/configuracoes')
+ expect(validarSecao('dinheiro',{categoriasDespesa:['Produtos','Outros']})).toEqual({categoriasDespesa:['Produtos','Outros']})
+ expect(()=>validarSecao('dinheiro',{categoriasDespesa:['Produtos']})).toThrow()
+})

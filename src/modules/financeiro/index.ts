@@ -12,6 +12,7 @@ const movementsQuery = (query: URLSearchParams): FinancialMovementsQuery => ({
  limit: query.get('limit') ?? undefined,
  from: query.get('from') ?? undefined,
  to: query.get('to') ?? undefined,
+ profissionalId: query.get('profissionalId') ?? undefined,
 })
 const repo = new PrismaFinanceiroRepository()
 const useCases = new FinanceiroUseCases(repo, new PrismaFinanceiroCommandsFactoryImpl())
@@ -59,3 +60,5 @@ import { RepassesV3 } from './application/use-cases/RepassesV3'
 import { PrismaRepassesV3 } from './infrastructure/PrismaRepassesV3'
 const repassesApp=new RepassesV3(new PrismaRepassesV3())
 export const repassesV3={salvar:(ctx:TenantRequestContext,id:string,input:unknown)=>repassesApp.salvar(ctx,id,input),listar:(ctx:TenantRequestContext)=>repassesApp.listar(ctx)}
+import { registrarAluguel,estornarAluguel } from './infrastructure/PrismaAluguelV3'
+export const aluguelV3={registrar:(ctx:TenantRequestContext,id:string,input:unknown,key:string)=>registrarAluguel(ctx,id,input,key),estornar:(ctx:TenantRequestContext,id:string,key:string)=>estornarAluguel(ctx,id,key)}
