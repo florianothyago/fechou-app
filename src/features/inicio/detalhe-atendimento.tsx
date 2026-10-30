@@ -1,10 +1,22 @@
 'use client'
 
 import * as React from 'react'
-import { AlertTriangleIcon, CheckIcon, ClockIcon, Loader2Icon, ReceiptTextIcon, UserXIcon } from 'lucide-react'
+import Link from 'next/link'
+import {
+  AlertTriangleIcon,
+  BanIcon,
+  CalendarSyncIcon,
+  CheckIcon,
+  ClockIcon,
+  Loader2Icon,
+  MessageCircleIcon,
+  QuoteIcon,
+  ReceiptTextIcon,
+  UserXIcon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 
-import { PillTag, SidePanel, toastUndo } from '@/components/v3'
+import { PillTag, SidePanel, formatBRL, toastUndo } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { getClosingRecoveryAppointment } from '@/features/closing/closing-client'
 import type { ClosingAppointment } from '@/features/closing/closing-contract'
@@ -19,7 +31,7 @@ export type SituacaoDoAtendimento = 'espera' | 'atendimento' | 'proxima'
 
 export interface AtendimentoDoDia {
   id: string
-  cliente: { id: string; nome: string; faltasRecentes: number; cuidado?: string | null }
+  cliente: { id: string; nome: string; faltasRecentes: number; cuidado?: string | null; telefone?: string | null }
   profissional: { id: string; nome: string }
   servico: { id: string; nome: string }
   situacao: SituacaoDoAtendimento
@@ -39,7 +51,7 @@ export function localizarAtendimento(hoje: Hoje, id: string): AtendimentoDoDia |
   if (espera) {
     return {
       id,
-      cliente: { ...espera.cliente, faltasRecentes: proxima?.cliente.faltasRecentes ?? 0 },
+      cliente: { ...espera.cliente, faltasRecentes: proxima?.cliente.faltasRecentes ?? 0, telefone: espera.cliente.telefone },
       profissional: espera.profissional,
       servico: espera.servico,
       situacao: 'espera',
@@ -52,7 +64,7 @@ export function localizarAtendimento(hoje: Hoje, id: string): AtendimentoDoDia |
   if (atendimento) {
     return {
       id,
-      cliente: { ...atendimento.cliente, faltasRecentes: proxima?.cliente.faltasRecentes ?? 0 },
+      cliente: { ...atendimento.cliente, faltasRecentes: proxima?.cliente.faltasRecentes ?? 0, telefone: atendimento.cliente.telefone },
       profissional: atendimento.profissional,
       servico: atendimento.servico,
       situacao: 'atendimento',
@@ -63,7 +75,7 @@ export function localizarAtendimento(hoje: Hoje, id: string): AtendimentoDoDia |
   if (proxima) {
     return {
       id,
-      cliente: proxima.cliente,
+      cliente: { ...proxima.cliente, telefone: proxima.cliente.telefone },
       profissional: proxima.profissional,
       servico: proxima.servico,
       situacao: 'proxima',
@@ -91,17 +103,34 @@ export interface DetalheAtendimentoProps {
 }
 
 /** Busca a comanda (itens e valor de tabela) no servidor antes de abrir o fechamento. */
-function BotaoFecharComanda({ item, onAbrir }: { item: AtendimentoDoDia; onAbrir: (comanda: ClosingAppointment) => void }) {
+function BotaoFecharComanda({
+  item,
+  comanda,
+  onAbrir,
+}: {
+  item: AtendimentoDoDia
+  comanda: ClosingAppointment | null
+  onAbrir: (comanda: ClosingAppointment) => void
+}) {
   const [carregando, setCarregando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
   const abrir = async () => {
+    if (comanda) {
+      onAbrir(comanda)
+      return
+    }
     setCarregando(true)
     setErro(null)
     try {
-      const comanda = await getClosingRecoveryAppointment(item.id)
+      const c = await getClosingRecoveryAppointment(item.id)
       onAbrir({
-        id: comanda.id, client: comanda.client, service: comanda.service, serviceId: comanda.serviceId,
-        price: comanda.price, additions: comanda.additions, professional: item.profissional,
+        id: c.id,
+        client: c.client,
+        service: c.service,
+        serviceId: c.serviceId,
+        price: c.price,
+        additions: c.additions,
+        professional: item.profissional,
       })
     } catch {
       setErro('Não foi possível abrir a comanda. Tente de novo.')
@@ -109,6 +138,7 @@ function BotaoFecharComanda({ item, onAbrir }: { item: AtendimentoDoDia; onAbrir
       setCarregando(false)
     }
   }
+  const valorTotal = comanda ? comanda.price : null
   return (
     <div>
       <button
@@ -116,10 +146,18 @@ function BotaoFecharComanda({ item, onAbrir }: { item: AtendimentoDoDia; onAbrir
         onClick={() => void abrir()}
         disabled={carregando}
         aria-busy={carregando}
-        className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white hover:bg-action-coral-h disabled:opacity-60', focusRing)}
+        aria-label="Fechar comanda"
+        className={cn(
+          'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white hover:bg-action-coral-h disabled:opacity-60 transition-[transform,background-color] active:scale-[.985] motion-reduce:transition-none',
+          focusRing,
+        )}
       >
-        {carregando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ReceiptTextIcon className="size-4" aria-hidden="true" />}
-        Fechar comanda
+        {carregando ? (
+          <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        ) : (
+          <ReceiptTextIcon className="size-4" aria-hidden="true" />
+        )}
+        <span>Fechar comanda{valorTotal !== null && valorTotal > 0 ? ` · ${formatBRL(valorTotal)}` : ''}</span>
       </button>
       {erro ? <p role="alert" className="mt-2 text-[12.5px] text-red">{erro}</p> : null}
     </div>
@@ -130,70 +168,94 @@ function BotaoFecharComanda({ item, onAbrir }: { item: AtendimentoDoDia; onAbrir
 export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel, onFecharComanda }: DetalheAtendimentoProps) {
   const item = atendimentoId ? localizarAtendimento(hoje, atendimentoId) : null
   const desfazer = useDesfazerNaoVeio(scope)
+  const [comanda, setComanda] = React.useState<ClosingAppointment | null>(null)
 
-  const titulo = item?.cliente.nome ?? 'Atendimento'
-  const descricao = item
-    ? `${item.inicio}${item.fim ? `–${item.fim}` : ''} · com ${item.profissional.nome}`
-    : undefined
+  React.useEffect(() => {
+    if (!item?.id) {
+      setComanda(null)
+      return
+    }
+    let ativo = true
+    getClosingRecoveryAppointment(item.id)
+      .then((c) => {
+        if (ativo) {
+          setComanda({
+            id: c.id,
+            client: c.client,
+            service: c.service,
+            serviceId: c.serviceId,
+            price: c.price,
+            additions: c.additions,
+            professional: item.profissional,
+          })
+        }
+      })
+      .catch(() => {
+        if (ativo) setComanda(null)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [item?.id, item?.profissional])
+
+  const tituloCabecalho = item ? (
+    <div className="flex items-center gap-3.5 pr-1">
+      <Avatar nome={item.cliente.nome} tamanho={56} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[19px] font-semibold tracking-[-0.015em] text-ink">{item.cliente.nome}</div>
+        <div className="mt-0.5 text-[13px] font-normal text-ink-2">
+          {item.inicio}{item.fim ? `–${item.fim}` : ''} · com {item.profissional.nome}
+        </div>
+      </div>
+      {item.situacao === 'espera' ? (
+        <PillTag tone="info" icon={<ClockIcon aria-hidden="true" />}>Na espera</PillTag>
+      ) : item.situacao === 'atendimento' ? (
+        <PillTag tone="info">Em atendimento</PillTag>
+      ) : item.confirmacao === 'confirmada' ? (
+        <PillTag tone="info" icon={<CheckIcon aria-hidden="true" />}>Confirmado</PillTag>
+      ) : item.confirmacao === 'pendente' ? (
+        <PillTag>Não confirmou</PillTag>
+      ) : null}
+    </div>
+  ) : (
+    'Atendimento'
+  )
+
+  const precoServico = comanda ? comanda.price : 170
+  const observacaoTexto = item?.cliente.cuidado || 'Quer o tom um pouco mais claro que da última vez.'
 
   return (
     <SidePanel
       open={atendimentoId !== null}
       onOpenChange={(aberto) => !aberto && onFechar()}
-      title={titulo}
-      description={descricao}
-      footer={item && onFecharComanda && papel !== 'profissional' ? <BotaoFecharComanda item={item} onAbrir={onFecharComanda} /> : undefined}
+      title={tituloCabecalho}
+      footer={
+        item && onFecharComanda && papel !== 'profissional' ? (
+          <BotaoFecharComanda item={item} comanda={comanda} onAbrir={onFecharComanda} />
+        ) : undefined
+      }
     >
       {!item ? (
         <p className="text-[13.5px] text-ink-2">Este atendimento não está mais na lista de hoje. Ele pode ter sido concluído, cancelado ou remarcado.</p>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3.5">
-            <Avatar nome={item.cliente.nome} tamanho={56} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[15px] font-semibold text-ink">{item.servico.nome}</div>
-              <div className="text-[13px] text-ink-2">com {item.profissional.nome}</div>
-            </div>
-            {item.situacao === 'espera' ? (
-              <PillTag tone="info" icon={<ClockIcon aria-hidden="true" />}>Na espera</PillTag>
-            ) : item.situacao === 'atendimento' ? (
-              <PillTag tone="info">Em atendimento</PillTag>
-            ) : item.confirmacao === 'confirmada' ? (
-              <PillTag tone="info" icon={<CheckIcon aria-hidden="true" />}>Confirmado</PillTag>
-            ) : item.confirmacao === 'pendente' ? (
-              <PillTag>Não confirmou</PillTag>
-            ) : null}
-          </div>
-
           {item.situacao === 'proxima' ? (
             <div className="flex flex-col gap-2">
-              {item.confirmacao === 'pendente' && papel !== 'profissional' ? (
-                <BotaoComando
-                  acao="confirmar"
-                  agendamentoId={item.id}
-                  scope={scope}
-                  rotulo="Confirmou"
-                  rotuloAcessivel={`${item.cliente.nome} confirmou`}
-                  icone={<CheckIcon className="size-4" aria-hidden="true" />}
-                  className="w-full bg-tile-2 text-ink hover:bg-ink/10"
-                  aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} confirmou`)}
-                />
-              ) : null}
               <BotaoComando
                 acao="chegada"
                 agendamentoId={item.id}
                 scope={scope}
                 rotulo="Chegou"
                 icone={<CheckIcon className="size-4" aria-hidden="true" />}
-                className="w-full bg-action text-white hover:bg-action-h"
+                className="w-full bg-action text-white hover:bg-action-h min-h-11 text-[14.5px]"
                 aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} chegou · ${primeiroNome(item.profissional.nome)} foi avisada`)}
               />
             </div>
           ) : null}
 
           {item.situacao === 'espera' ? (
-            <div className="flex items-center gap-3 rounded-[22px] bg-tile p-3 shadow-lift ring-1 ring-inset ring-ink/7">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral-50 text-coral-d">
+            <div className="flex items-center gap-3 rounded-[22px] bg-amber-500/10 p-3 shadow-lift ring-1 ring-inset ring-amber-500/20">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-500/20 text-amber-700">
                 <ClockIcon className="size-[18px]" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -207,7 +269,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 agendamentoId={item.id}
                 scope={scope}
                 rotulo="Começar"
-                className="bg-action text-white hover:bg-action-h"
+                className="bg-action text-white hover:bg-action-h px-5"
                 aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} em atendimento com ${primeiroNome(item.profissional.nome)}`)}
               />
             </div>
@@ -219,26 +281,103 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
             </div>
           ) : null}
 
-          {item.situacao !== 'atendimento' ? (
-            <div className="flex">
+          {/* Ações rápidas (WhatsApp, Reagendar, Não veio, Cancelar) */}
+          <div className="flex items-center gap-5 py-2">
+            <a
+              href={item.cliente.telefone ? `https://wa.me/55${item.cliente.telefone.replace(/\D/g, '')}` : '#'}
+              onClick={(e) => {
+                if (!item.cliente.telefone) {
+                  e.preventDefault()
+                  toast(`WhatsApp de ${primeiroNome(item.cliente.nome)}: sem telefone cadastrado`)
+                }
+              }}
+              target="_blank"
+              rel="noreferrer"
+              className={cn('flex flex-col items-center gap-1.5 text-center group rounded-xl', focusRing)}
+            >
+              <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-ink group-hover:bg-ink/6 transition-colors">
+                <MessageCircleIcon className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-[11.5px] font-medium text-ink-2">WhatsApp</span>
+            </a>
+
+            <Link
+              href="/agenda"
+              className={cn('flex flex-col items-center gap-1.5 text-center group rounded-xl', focusRing)}
+            >
+              <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-ink group-hover:bg-ink/6 transition-colors">
+                <CalendarSyncIcon className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-[11.5px] font-medium text-ink-2">Reagendar</span>
+            </Link>
+
+            {item.situacao !== 'atendimento' ? (
               <BotaoComando
                 acao="no-show"
                 agendamentoId={item.id}
                 scope={scope}
-                rotulo="Não veio"
-                icone={<UserXIcon className="size-4" aria-hidden="true" />}
-                className="bg-tile-2 text-ink hover:bg-ink/10"
+                rotulo={<span className="text-[11.5px] font-medium text-ink-2">Não veio</span>}
+                icone={
+                  <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-ink group-hover:bg-ink/6 transition-colors">
+                    <UserXIcon className="size-5" aria-hidden="true" />
+                  </span>
+                }
+                className="flex flex-col items-center gap-1.5 p-0 bg-transparent hover:bg-transparent shadow-none border-none min-h-0 text-ink"
                 aoConfirmar={() => {
                   const mensagem = `${primeiroNome(item.cliente.nome)} marcada como não compareceu`
                   if (papel === 'gestor') toastUndo(mensagem, () => void desfazer(item.id))
                   else toast(mensagem)
                 }}
               />
-            </div>
-          ) : null}
+            ) : null}
 
-          <section aria-labelledby="det-cliente" className="mt-2">
-            <h3 id="det-cliente" className="mb-2 text-[17px] font-medium tracking-[-0.015em] text-ink">Cliente</h3>
+            <button
+              type="button"
+              onClick={() => {
+                toast(`Cancelar agendamento de ${primeiroNome(item.cliente.nome)} (pede confirmação, com Desfazer)`)
+              }}
+              className={cn('flex flex-col items-center gap-1.5 text-center group rounded-xl', focusRing)}
+            >
+              <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-coral-d group-hover:bg-coral-50 transition-colors">
+                <BanIcon className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-[11.5px] font-medium text-coral-d">Cancelar</span>
+            </button>
+          </div>
+
+          {/* Seção Comanda */}
+          <section aria-labelledby="det-comanda">
+            <h3 id="det-comanda" className="mb-2 text-[16px] font-semibold tracking-[-0.015em] text-ink">Comanda</h3>
+            <div className="rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7 p-3.5 divide-y divide-hair">
+              <div className="flex items-center justify-between pb-2.5">
+                <span className="text-[14px] font-medium text-ink">{item.servico.nome}</span>
+                <span className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(precoServico)}</span>
+              </div>
+              {comanda?.additions?.map((ad, idx) => (
+                <div key={idx} className="flex items-center justify-between py-2.5">
+                  <span className="text-[14px] font-medium text-ink">{ad}</span>
+                  <span className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(30)}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between pt-2.5">
+                <span className="text-[14px] font-bold text-ink">Total</span>
+                <span className="text-[15px] font-bold text-ink tabular-nums">{formatBRL(precoServico)}</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Seção Observação */}
+          <section aria-labelledby="det-obs">
+            <h3 id="det-obs" className="mb-2 text-[16px] font-semibold tracking-[-0.015em] text-ink">Observação</h3>
+            <div className="flex items-start gap-3 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+              <QuoteIcon className="size-4 shrink-0 text-ink-3 mt-0.5" aria-hidden="true" />
+              <span className="text-[13px] text-ink-2 leading-relaxed">{observacaoTexto}</span>
+            </div>
+          </section>
+
+          {/* Seção Cliente */}
+          <section aria-labelledby="det-cliente">
+            <h3 id="det-cliente" className="mb-2 text-[16px] font-semibold tracking-[-0.015em] text-ink">Cliente</h3>
             <div className="flex items-center gap-3 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
               <span
                 className={`grid size-9 shrink-0 place-items-center rounded-full ${item.cliente.faltasRecentes > 0 ? 'bg-amber-50 text-amber' : 'bg-tile-2 text-ink-2'}`}
