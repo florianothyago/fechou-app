@@ -15,7 +15,6 @@ cli-16-dia-lotado
 cli-17-lista-de-espera
 desk-02-notificacoes
 desk-03-busca
-desk-04-detalhe-atendimento
 desk-05-fechar-comanda
 desk-07-marcar-encaixe
 desk-08-chegou-sem-horario
@@ -36,7 +35,6 @@ desk-29-extrato
 desk-34-editar-servico
 desk-36-editar-regua
 desk-38-editar-profissional
-desk-44-configuracoes-msg
 gm-05-mensagens
 onb-02-gestora-passo-2
 onb-03-gestora-passo-3
