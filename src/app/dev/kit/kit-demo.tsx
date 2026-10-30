@@ -110,13 +110,7 @@ export function KitDemo() {
   ]
 
   return (
-    <main className="relative min-h-dvh overflow-x-clip bg-background pb-32 text-ink">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[460px] overflow-hidden">
-        <i className="absolute top-2.5 -left-16 size-[260px] rounded-full bg-purple/40 blur-[46px]" />
-        <i className="absolute top-24 -right-14 size-[230px] rounded-full bg-coral/40 blur-[46px]" />
-        <i className="absolute top-48 left-28 size-[180px] rounded-full bg-amber/25 blur-[46px]" />
-      </div>
-
+    <main className="relative min-h-dvh overflow-x-clip pb-32 text-ink">
       <div className="relative mx-auto max-w-[1040px] px-4 pt-6 md:px-8">
         <p className="text-[12.5px] text-ink-2">Fechou · kit v3 · só em desenvolvimento</p>
         <h1 className="text-[40px] leading-none font-light tracking-[-0.035em]">

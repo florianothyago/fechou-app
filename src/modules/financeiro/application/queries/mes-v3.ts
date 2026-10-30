@@ -1,13 +1,16 @@
 import { centavos,reais } from '../use-cases/CaixaV3'
 import { validarMes } from '../use-cases/DespesasV3'
-export type MesDados={pagamentos:{data:string;servicos:number;gorjeta:number}[];creditos:number;estornoReceita:number;estornoGorjeta:number;aluguel:number;despesas:{tipo:string;valorCentavos:number}[];repasses:number;saldo:number;estornosPorDia?:{data:string;valor:number}[]}
+export type MesDados={pagamentos:{data:string;servicos:number;gorjeta:number;profissional?:{id:string;nome:string}}[];creditos:number;estornoReceita:number;estornoGorjeta:number;aluguel:number;despesas:{tipo:string;valorCentavos:number}[];repasses:number;saldo:number;estornosPorDia?:{data:string;valor:number;profissionalId?:string}[];faturamentoAnterior?:number;partesProfissionais?:Record<string,number>}
 export function montarMes(mes:string,d:MesDados){
  validarMes(mes)
  const total=(key:'servicos'|'gorjeta')=>d.pagamentos.reduce((s,p)=>s+centavos(p[key]),0)
  const faturamento=total('servicos')+centavos(d.estornoReceita),gorjetas=total('gorjeta')+centavos(d.estornoGorjeta),comissoes=centavos(d.creditos)-gorjetas
  const fixa=d.despesas.filter(x=>x.tipo==='fixa').reduce((s,x)=>s+x.valorCentavos,0),variavel=d.despesas.filter(x=>x.tipo==='variavel').reduce((s,x)=>s+x.valorCentavos,0)
  const [y,m]=mes.split('-').map(Number),dias=new Date(Date.UTC(y,m,0)).getUTCDate()
- return {mes,basis:'appointment-civil' as const,faturamento:reais(faturamento),comissoes:reais(comissoes),gorjetas:reais(gorjetas),aluguelSublocadas:d.aluguel,despesas:{fixa:reais(fixa),variavel:reais(variavel)},resultado:reais(faturamento-comissoes+centavos(d.aluguel)-fixa-variavel),repassesPagos:d.repasses,saldoPendente:d.saldo,porDia:Array.from({length:dias},(_,i)=>{const data=`${mes}-${String(i+1).padStart(2,'0')}`;return {data,faturamento:reais(d.pagamentos.filter(p=>p.data===data).reduce((s,p)=>s+centavos(p.servicos),0)+(d.estornosPorDia??[]).filter(x=>x.data===data).reduce((s,x)=>s+centavos(x.valor),0))}})}
+ const profissionais=[...new Map(d.pagamentos.filter(p=>p.profissional).map(p=>[p.profissional!.id,p.profissional!])).values()]
+ const porProfissional=profissionais.map(profissional=>{const ps=d.pagamentos.filter(p=>p.profissional?.id===profissional.id),f=ps.reduce((s,p)=>s+centavos(p.servicos),0)+(d.estornosPorDia??[]).filter(e=>e.profissionalId===profissional.id).reduce((s,e)=>s+centavos(e.valor),0);return {profissional,atendimentos:ps.length,faturou:reais(f),ticketMedio:ps.length?reais(Math.round(f/ps.length)):0,parteDela:d.partesProfissionais?.[profissional.id]??0}})
+ const anterior=d.faturamentoAnterior===undefined?null:centavos(d.faturamentoAnterior)
+ return {mes,basis:'appointment-civil' as const,faturamento:reais(faturamento),ficouComSalao:reais(faturamento-comissoes),atendimentos:d.pagamentos.length,variacaoPct:anterior?Math.round((faturamento-anterior)*10000/anterior)/100:null,porProfissional,comissoes:reais(comissoes),gorjetas:reais(gorjetas),aluguelSublocadas:d.aluguel,despesas:{fixa:reais(fixa),variavel:reais(variavel)},resultado:reais(faturamento-comissoes+centavos(d.aluguel)-fixa-variavel),repassesPagos:d.repasses,saldoPendente:d.saldo,porDia:Array.from({length:dias},(_,i)=>{const data=`${mes}-${String(i+1).padStart(2,'0')}`;return {data,faturamento:reais(d.pagamentos.filter(p=>p.data===data).reduce((s,p)=>s+centavos(p.servicos),0)+(d.estornosPorDia??[]).filter(x=>x.data===data).reduce((s,x)=>s+centavos(x.valor),0))}})}
 }
 export function mesCSV(d:ReturnType<typeof montarMes>){
  const cell=(v:unknown)=>'"'+String(v).replace(/"/g,'""')+'"'

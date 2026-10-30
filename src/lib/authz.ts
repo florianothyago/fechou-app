@@ -15,8 +15,12 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  {methods:['POST'],path:/^\/api\/integracoes\/whatsapp\/(?:status|eco|entrada)$/,access:'public'},
+  {methods:['GET','POST','PUT','DELETE'],path:/^\/api\/integracoes\/bot\/(?:servicos|horarios|agendamentos(?:\/[^/]+)?|conversas\/[^/]+(?:\/pausa)?)$/,access:'public'},
+  {methods:['GET','HEAD'],path:/^\/r\/[A-Za-z0-9_-]{24}$/,access:'public'},
   {methods:['POST'],path:/^\/api\/integracoes\/email\/status$/,access:'public'},
   {methods:['GET','POST'],path:/^\/api\/email\/descadastrar$/,access:'public'},
+  {methods:['GET','PUT'],path:/^\/api\/integracoes\/whatsapp\/modelos$/,access:'gestor'},
   {methods:['POST'],path:/^\/api\/financeiro\/fechamento-caixa\/previa$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/crm\/fila$/,access:'gestor'},
   {methods:['POST'],path:/^\/api\/crm\/mensagens\/(?:[^/]+\/aberta|direta)$/,access:'gestor'},
@@ -29,6 +33,9 @@ const RULES: readonly Rule[] = [
   {methods:['PUT'],path:/^\/api\/clientes\/[^/]+$/,access:'gestor'},
   {methods:['POST','DELETE'],path:/^\/api\/clientes\/[^/]+\/cuidados$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/repasses$/,access:'gestor'},
+  {methods:['GET'],path:/^\/api\/financeiro\/movimentos$/,access:'gestor'},
+  {methods:['GET'],path:/^\/api\/financeiro\/visao-geral$/,access:'gestor'},
+  {methods:['POST'],path:/^\/api\/financeiro\/aluguel\/(?:[^/]+|[^/]+\/estornar)$/,access:'gestor'},
   {methods:['PUT'],path:/^\/api\/profissionais\/[^/]+\/regra-repasse$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/mes$/,access:'gestor'},
   {methods:['GET','POST','PUT'],path:/^\/api\/financeiro\/despesas(?:\/recorrentes)?$/,access:'gestor'},

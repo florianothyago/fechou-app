@@ -16,7 +16,7 @@ export class PrismaConfiguracoesRepository {
    case 'salao': return {whatsapp:s.whatsapp,instagram:s.instagram,id:s.id,nome:s.nome,slug:s.slug,endereco:s.endereco,comoChegar:s.comoChegar,comodidades:s.comodidades ?? [],tema:s.tema,timeZone:s.timeZone,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret}
    case 'agenda-online': return {janelaReservaDias:s.janelaReservaDias,antecedenciaReservaMin:s.antecedenciaReservaMin,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,listaEsperaAtiva:s.listaEsperaAtiva,listaEsperaPrazoMin:s.listaEsperaPrazoMin}
    case 'mensagens': return {aniversarioAtivo:s.aniversarioAtivo,aniversarioTexto:s.aniversarioTexto}
-   case 'dinheiro': return {trocoInicialCentavos:s.trocoInicialCentavos}
+   case 'dinheiro': return {trocoInicialCentavos:s.trocoInicialCentavos,categoriasDespesa:s.categoriasDespesa}
    case 'horarios': {
     const [horarios,feriados] = await Promise.all([tx.horarioFuncionamento.findMany({where:{salonId},orderBy:{diaSemana:'asc'},select:{diaSemana:true,abreMin:true,fechaMin:true}}),tx.feriado.findMany({where:{salonId},orderBy:{data:'asc'},select:{data:true,nome:true,fechado:true,abreMin:true,fechaMin:true}})])
     return {horarios:horarios.length ? horarios : Array.from({length:7},(_,diaSemana)=>({diaSemana,abreMin:s.horaAbertura,fechaMin:s.horaFechamento})), feriados, legado:horarios.length===0}

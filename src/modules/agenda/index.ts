@@ -1,4 +1,5 @@
 import { requireRole } from '@/shared/http/tenant-context'
+import { metricasOcupacao } from './application/queries/balcao'
 import { identidade } from '@/modules/identidade'
 import { dinheiroRotinaHoje } from '@/modules/financeiro'
 import { NotFoundError } from '@/shared/errors/domain-errors'
@@ -76,6 +77,13 @@ export async function ocupacaoSemana(ctx:TenantRequestContext, inicio:string|nul
  const { dados } = await carregarBalcao(ctx,inicio,7,new Date())
  return montarSemana(dados,inicio)
 }
+export async function ocupacaoFinanceira(ctx:TenantRequestContext,inicio:string,fim:string){
+ requireRole(ctx,['gestor']);await identidade.authorizeActiveSession(ctx)
+ const dias=Math.floor((Date.parse(fim+'T00:00:00Z')-Date.parse(inicio+'T00:00:00Z'))/86400000)+1
+ if(!Number.isInteger(dias)||dias<1||dias>366)throw new (await import('@/shared/errors/domain-errors')).ValidationError('Período inválido')
+ const {dados}=await carregarBalcao(ctx,inicio,dias,new Date())
+ return metricasOcupacao(dados,inicio,fim)
+}
 import { DesfazerNoShowUseCase } from './application/use-cases/DesfazerNoShowUseCase'
 import { buscarClientesProfissional } from './infrastructure/PrismaProfessionalCustomers'
 const desfazerFalta = new DesfazerNoShowUseCase(new PrismaAgendaCommandsFactoryImpl())
@@ -83,6 +91,10 @@ export const desfazerNoShow = (ctx:TenantRequestContext,id:string,operationId:st
 export async function clientesProfissional(ctx:TenantRequestContext,q:string) { await identidade.authorizeActiveSession(ctx); return buscarClientesProfissional(ctx,q) }
 
 import { disponibilidadeV3 } from './infrastructure/PrismaDisponibilidadeV3'
+import { resumoBot } from './infrastructure/PrismaBotResumo'
+export const resumoReservaBot=(actor:AgendaActor,id:string)=>resumoBot(actor,id)
+import { resolverLinkReservaCurta } from './infrastructure/PrismaLinkReservaCurta'
+export const destinoReservaCurta=(codigo:string)=>resolverLinkReservaCurta(codigo)
 import { sugestaoRetorno } from './infrastructure/PrismaSugestaoRetorno'
 export const sugestaoRetornoCliente = (ctx:TenantRequestContext,clienteId:string,profissionalId:string) => sugestaoRetorno(ctx,clienteId,profissionalId)
 export const disponibilidadePublicaV3 = (query:URLSearchParams) => disponibilidadeV3({slug:query.get('slug') ?? '',servicoId:query.get('servicoId') ?? '',adicionais:query.get('adicionais')?.split(',').filter(Boolean) ?? [],profissionalId:query.get('profissionalId') ?? undefined,data:query.get('data') ?? undefined,mes:query.get('mes') ?? undefined,ofertaToken:query.get('ofertaToken')??undefined})

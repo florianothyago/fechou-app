@@ -14,6 +14,7 @@ export function validCatalogInput(input:Record<string,unknown>){
 export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 'adicionais' | 'reguas' | 'upsell' | 'reguasServico', action: 'create' | 'update' | 'remove' | 'read', command: object): void {
  const input = command as Record<string, unknown>
  if(input.ativo!==undefined&&typeof input.ativo!=='boolean')throw new ValidationError('Situação inválida')
+ if(input.chavePix!==undefined&&input.chavePix!==null&&(typeof input.chavePix!=='string'||!input.chavePix.trim()||input.chavePix.length>200))throw new ValidationError('Chave Pix inválida')
  if(input.aluguelVencimentoDia!==undefined&&(!Number.isInteger(input.aluguelVencimentoDia)||Number(input.aluguelVencimentoDia)<1||Number(input.aluguelVencimentoDia)>31))throw new ValidationError('Dia de vencimento inválido')
  if(input.apelido!==undefined&&input.apelido!==null&&(typeof input.apelido!=='string'||! /^[a-z0-9-]{2,30}$/.test(input.apelido)||['agendar','reagendar'].includes(input.apelido))) throw new ValidationError('Apelido inválido')
  for(const key of ['whatsapp','especialidade','categoria','descricaoVitrine']) if(input[key]!==undefined&&input[key]!==null&&(typeof input[key]!=='string'||String(input[key]).length>2000)) throw new ValidationError('Campo de cadastro inválido')
@@ -55,6 +56,7 @@ export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 
 }
 
 export function prepareProfessionalWrite(input: {
+ chavePix?:string|null
  apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
@@ -64,6 +66,7 @@ export function prepareProfessionalWrite(input: {
  tipoVinculo?: string
  aluguelMensal?: number
 }): {
+ chavePix?:string|null
  apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
@@ -76,6 +79,7 @@ export function prepareProfessionalWrite(input: {
 } {
  const tipoVinculo = input.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada'
  return {
+  ...(input.chavePix!==undefined?{chavePix:input.chavePix}:{}),
   ...(input.ativo!==undefined?{ativo:input.ativo}:{}),
   ...(input.aluguelVencimentoDia!==undefined?{aluguelVencimentoDia:input.aluguelVencimentoDia}:{}),
 
@@ -91,6 +95,7 @@ export function prepareProfessionalWrite(input: {
 }
 
 export function prepareProfessionalUpdate(input: {
+ chavePix?:string|null
  apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
@@ -100,6 +105,7 @@ export function prepareProfessionalUpdate(input: {
  tipoVinculo?: string
  aluguelMensal?: number
 }): Partial<{
+ chavePix?:string|null
  apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
@@ -111,6 +117,7 @@ export function prepareProfessionalUpdate(input: {
  aluguelMensal: number
 }> {
  const data: Partial<{
+  chavePix?:string|null
   apelido?:string|null
  whatsapp?: string|null
  especialidade?: string|null
@@ -122,6 +129,7 @@ export function prepareProfessionalUpdate(input: {
   aluguelMensal: number
  }> = {}
  if (input.nome !== undefined) data.nome = input.nome
+ if(input.chavePix!==undefined)data.chavePix=input.chavePix
  if (input.tipoVinculo !== undefined) {
   const tipoVinculo = input.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada'
   data.tipoVinculo = tipoVinculo

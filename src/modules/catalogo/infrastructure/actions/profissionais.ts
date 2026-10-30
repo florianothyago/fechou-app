@@ -13,7 +13,7 @@ export async function profissionais_GET(ctx:TenantRequestContext,db:Prisma.Trans
   })
   return asDTO(profs.map(p => ({
     apelido:p.apelido??null,linkPessoal:p.apelido?`/${p.salon.slug}/${p.apelido}`:`/${p.salon?.slug??''}/agendar?profissional=${p.id}`,
-    whatsapp:p.whatsapp??null,especialidade:p.especialidade??null,servicoIds:(p.servicosHabilitados??[]).map(x=>x.servicoId),
+    whatsapp:p.whatsapp??null,especialidade:p.especialidade??null,chavePix:p.chavePix??null,servicoIds:(p.servicosHabilitados??[]).map(x=>x.servicoId),
     regraRepasse:p.regraRepasse?{frequencia:p.regraRepasse.frequencia,diaSemana:p.regraRepasse.diaSemana,hora:p.regraRepasse.hora,diasMes:p.regraRepasse.diasMes??[]}:null,
     acesso:{status:p.usuarios?.length?'usa_app':p.conviteExpiraEm&&p.conviteExpiraEm>new Date()?'convite_enviado':'sem_acesso',conviteExpiraEm:p.usuarios?.length?null:p.conviteExpiraEm?.toISOString()??null},
     ativo:p.ativo,

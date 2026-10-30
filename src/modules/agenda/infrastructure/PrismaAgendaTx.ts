@@ -1,4 +1,5 @@
 import { ConflictError } from '@/shared/errors/domain-errors'
+import { brazilPhone } from '@/modules/clientes'
 import { validarOfertaEspera } from '../application/queries/oferta-espera'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
@@ -148,13 +149,18 @@ export class PrismaAgendaTx implements AgendaTx {
     }
   }
 
+  async saveShortLink(agendamentoId:string,actorId:string,codigoHash:string,expiraEm:Date) {
+    await this.tx.linkReservaCurta.create({data:{salonId:this.salonId,agendamentoId,actorId,codigoHash,expiraEm}})
+  }
+
   async professionalCanDoService(profissionalId: string, servicoId: string): Promise<boolean> {
     return Boolean(await this.tx.profissionalServico.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{servicoId:true} }))
   }
 
   async publicPolicy() {
     const s=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId}})
-    return {timeZone:s.timeZone,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,contatoSalao:`/${s.slug}/agendar`}
+    const d=s.whatsapp?.replace(/\D/g,'')??''
+    return {timeZone:s.timeZone,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,contatoSalao:d?`https://wa.me/${d.startsWith('55')&&d.length>=12?d:'55'+d}`:''}
   }
   async slotRules(profissionalId:string,data:string) {
     const [s,horarios,feriado,escala,ausencia]=await Promise.all([
@@ -253,6 +259,17 @@ export class PrismaAgendaTx implements AgendaTx {
       telefone: c.telefone ?? '',
       ativo: c.ativo ?? true,
     }
+  }
+
+  async activeCustomerByE164(phone:string):Promise<(BookingParty & {telefone:string})|null>{
+    const rows=(await this.tx.cliente.findMany({where:{salonId:this.salonId,ativo:true},select:{id:true,salonId:true,nome:true,telefone:true,ativo:true}})).filter(c=>brazilPhone(c.telefone)===phone)
+    if(rows.length>1)throw new ConflictError('Telefone associado a mais de uma cliente','TELEFONE_AMBIGUO')
+    const c=rows[0];return c?{id:c.id,salonId:c.salonId,nome:c.nome,telefone:c.telefone,ativo:c.ativo}:null
+  }
+
+  async botAuthorized(keyHash:string,telefone:string,now:Date){
+    const [integracao,conversa]=await Promise.all([this.tx.integracaoSalao.findFirst({where:{salonId:this.salonId,tipo:'WHATSAPP',status:'ATIVA',chaveRoboHash:keyHash},select:{id:true}}),this.tx.conversaRobo.findUnique({where:{salonId_telefone:{salonId:this.salonId,telefone}},select:{pausadaAte:true}})])
+    return !!integracao&&(!conversa?.pausadaAte||conversa.pausadaAte<=now)
   }
 
   async createCustomer(nome: string, telefone: string): Promise<BookingParty & { telefone: string }> {

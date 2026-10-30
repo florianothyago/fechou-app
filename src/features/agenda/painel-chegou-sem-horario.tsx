@@ -57,12 +57,12 @@ export function PainelChegouSemHorario({ open, onClose, salaoId, profissionais, 
             const cabem = faixa ? servicos.filter((s) => s.duracaoMinutos <= faixa.fim - faixa.inicio) : []
             const espera = faixa && !livreAgora ? faixa.inicio - agora : 0
             return (
-              <section key={p.id} className="rounded-tile bg-tile p-4 shadow-lift ring-1 ring-inset ring-ink/7" aria-label={p.nome}>
+              <section key={p.id} className="rounded-tile bg-white/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7" aria-label={p.nome}>
                 <div className="flex items-center gap-3">
-                  <Avatar nome={p.nome} tamanho={44} />
+                  <Avatar nome={p.nome} tamanho={40} />
                   <div className="min-w-0 flex-1">
-                    <b className="block text-[15px] font-semibold text-ink">{primeiroNome(p.nome)}</b>
-                    <span className="block text-[12.5px] text-ink-2">
+                    <b className="block text-[14.5px] font-semibold text-ink">{primeiroNome(p.nome)}</b>
+                    <span className="block text-[12px] text-ink-3">
                       {!faixa
                         ? 'sem horário livre hoje'
                         : livreAgora
@@ -73,7 +73,7 @@ export function PainelChegouSemHorario({ open, onClose, salaoId, profissionais, 
                 </div>
                 {faixa ? (
                   cabem.length === 0 ? (
-                    <p className="mt-3 text-[12.5px] text-ink-2">nenhum serviço cabe nesse tempo</p>
+                    <span className="mt-2.5 block text-[12px] text-ink-3">nenhum serviço cabe nesse tempo</span>
                   ) : (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {cabem.map((s) => (
@@ -81,7 +81,7 @@ export function PainelChegouSemHorario({ open, onClose, salaoId, profissionais, 
                           key={s.id}
                           type="button"
                           onClick={() => onEscolher({ profissionalId: p.id, data: balcao.data, hora: hm(faixa.inicio), servicoId: s.id, faixaMin: faixa.fim - faixa.inicio, chegouAgora: true, rotulo: `chegou sem horário · ${primeiroNome(p.nome)} às ${hm(faixa.inicio)}` })}
-                          className={cn('min-h-10 rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink hover:bg-purple-50', focusRing)}
+                          className={cn('rounded-[12px] bg-white px-3 py-1.5 text-[12.5px] font-medium text-ink shadow-sm ring-1 ring-inset ring-ink/7 hover:bg-purple-50 transition', focusRing)}
                         >
                           {s.nome} · {duracaoCurta(s.duracaoMinutos)}
                         </button>
@@ -93,7 +93,9 @@ export function PainelChegouSemHorario({ open, onClose, salaoId, profissionais, 
             )
           })
         )}
-        <p className="px-1 text-[12.5px] text-ink-2">Só aparecem serviços que cabem antes do próximo atendimento da profissional.</p>
+        <div className="px-1 text-[12px] text-ink-3 leading-relaxed">
+          Quem fica livre em até 45 minutos. Só aparecem serviços que cabem antes do próximo atendimento da profissional.
+        </div>
       </div>
     </SidePanel>
   )

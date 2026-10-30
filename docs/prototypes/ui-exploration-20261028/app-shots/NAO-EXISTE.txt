@@ -16,9 +16,6 @@ cli-17-lista-de-espera
 desk-02-notificacoes
 desk-03-busca
 desk-05-fechar-comanda
-desk-07-marcar-encaixe
-desk-08-chegou-sem-horario
-desk-09-remarcar
 desk-14-mensagens-para-enviar
 desk-15-envio-em-sequencia
 desk-16-automaticas

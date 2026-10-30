@@ -44,7 +44,7 @@ export async function vitrinePublica(slug:string) {
  const servicos=d.servicos
  const ofertas=await Promise.all(servicos.map(async s=>{
   const first=new Date(`${d.hoje}T00:00:00Z`), datas=Array.from({length:d.janelaDias+1},(_,i)=>new Date(first.getTime()+i*86400000).toISOString().slice(0,10))
-  const meses=[...new Set(datas.map(x=>x.slice(0,7)))]; let proximo:string|null=null; let hoje:string[]=[]
+  const meses=[...new Set(datas.map(x=>x.slice(0,7)))]; let proximo:string|null=null; let hoje:string[]=[]; const porProfissional:Record<string,string>={}
   for(const mes of meses) {
    const query=new URLSearchParams({slug,servicoId:s.id,mes})
    const response=await disponibilidadePublicaV3(query)
@@ -55,13 +55,14 @@ export async function vitrinePublica(slug:string) {
     if(!result.horarios) continue
     if(dia.data===d.hoje) hoje=result.horarios.map(x=>x.inicio)
     if(!proximo && result.horarios.length) proximo=result.horarios[0].inicio
-    if(proximo) break
+    for(const h of result.horarios) if(!porProfissional[h.profissionalId]) porProfissional[h.profissionalId]=h.inicio
+    if(proximo && s.profissionais.every(p=>porProfissional[p.id])) break
    }
-   if(proximo) break
+   if(proximo && s.profissionais.every(p=>porProfissional[p.id])) break
   }
-  return {id:s.id,proximo,hoje}
+  return {id:s.id,proximo,hoje,porProfissional}
  }))
- return montarVitrine(d,async id=>ofertas.find(x=>x.id===id)?.proximo??null,ofertas.flatMap(x=>x.hoje))
+ return montarVitrine({...d,servicos:d.servicos.map(s=>({...s,profissionais:s.profissionais.map(p=>({...p,proximoHorario:ofertas.find(o=>o.id===s.id)?.porProfissional[p.id]??null}))}))},async id=>ofertas.find(x=>x.id===id)?.proximo??null,ofertas.flatMap(x=>x.hoje))
 }
 import { destinoLinkProfissional as buscarDestinoLinkProfissional } from './infrastructure/PrismaLinkProfissional'
 export const destinoLinkProfissional=(slug:string,apelido:string)=>buscarDestinoLinkProfissional(slug,apelido)

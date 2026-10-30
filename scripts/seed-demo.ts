@@ -103,11 +103,11 @@ async function main() {
     })
   }
 
-  const proBruna = await upsertPro('Bruna Hair', 'bruna', '47999990002', 'Cabelo e Coloração', 'COMISSIONADO')
-  const proCamila = await upsertPro('Camila Nails', 'camila', '47999990003', 'Manicure e Alongamento', 'COMISSIONADO')
-  const proDani = await upsertPro('Dani Mechas', 'dani', '47999990004', 'Loiras e Mechas', 'SUBLOCADO', 120000)
+  const proBruna = await upsertPro('Bruna Hair', 'bruna', '47999990002', 'Cabelo e Coloração', 'comissionada')
+  const proCamila = await upsertPro('Camila Nails', 'camila', '47999990003', 'Manicure e Alongamento', 'comissionada')
+  const proDani = await upsertPro('Dani Mechas', 'dani', '47999990004', 'Loiras e Mechas', 'sublocada', 120000)
 
-  // 4b. Usuário Profissional (Bruna)
+  // 4b. Usuários Profissionais (Bruna, Camila, Dani)
   await prisma.usuario.upsert({
     where: { email: 'bruna@fechou.local' },
     update: {
@@ -125,6 +125,60 @@ async function main() {
       salonId,
       profissionalId: proBruna.id,
     },
+  })
+
+  await prisma.usuario.upsert({
+    where: { email: 'camila@fechou.local' },
+    update: {
+      nome: 'Camila Nails',
+      senha: senhaHash,
+      papel: 'profissional',
+      salonId,
+      profissionalId: proCamila.id,
+    },
+    create: {
+      email: 'camila@fechou.local',
+      nome: 'Camila Nails',
+      senha: senhaHash,
+      papel: 'profissional',
+      salonId,
+      profissionalId: proCamila.id,
+    },
+  })
+
+  await prisma.usuario.upsert({
+    where: { email: 'dani@fechou.local' },
+    update: {
+      nome: 'Dani Mechas',
+      senha: senhaHash,
+      papel: 'profissional',
+      salonId,
+      profissionalId: proDani.id,
+    },
+    create: {
+      email: 'dani@fechou.local',
+      nome: 'Dani Mechas',
+      senha: senhaHash,
+      papel: 'profissional',
+      salonId,
+      profissionalId: proDani.id,
+    },
+  })
+
+  await prisma.saldoProfissional.upsert({
+    where: { profissionalId: proBruna.id },
+    update: { saldoAPagar: 34500, salonId },
+    create: { profissionalId: proBruna.id, salonId, saldoAPagar: 34500 },
+  })
+  await prisma.saldoProfissional.upsert({
+    where: { profissionalId: proCamila.id },
+    update: { saldoAPagar: 21000, salonId },
+    create: { profissionalId: proCamila.id, salonId, saldoAPagar: 21000 },
+  })
+  await prisma.saldoProfissional.upsert({
+    where: { profissionalId: proDani.id },
+    update: { saldoAPagar: 48000, salonId },
+    create: { profissionalId: proDani.id, salonId, saldoAPagar: 48000 },
   })
 
   // 5. Régua de comissão padrão do salão
@@ -235,12 +289,49 @@ async function main() {
     },
   })
 
+  const adcTratamento = await prisma.adicional.upsert({
+    where: { id: `adc-tratamento-${salonId}` },
+    update: { nome: 'Tratamento Reconstrutor', preco: 5000, duracaoMinutos: 15, ativo: true },
+    create: { id: `adc-tratamento-${salonId}`, salonId, nome: 'Tratamento Reconstrutor', preco: 5000, duracaoMinutos: 15, ativo: true },
+  })
+  await prisma.servicoAdicional.upsert({
+    where: { servicoId_adicionalId: { servicoId: svcColoracao.id, adicionalId: adcTratamento.id } },
+    update: {},
+    create: { servicoId: svcColoracao.id, adicionalId: adcTratamento.id },
+  })
+
   // Vínculos de régua com serviço
   for (const s of [svcColoracao, svcCorte, svcManicure, svcProgressiva]) {
     await prisma.reguaServico.upsert({
       where: { reguaId_servicoId: { reguaId: reguaPadrao.id, servicoId: s.id } },
       update: {},
       create: { salonId, reguaId: reguaPadrao.id, servicoId: s.id },
+    })
+  }
+
+  // Habilitações (quem faz cada serviço)
+  const habilitacoes = [
+    { pro: proBruna, svc: svcColoracao },
+    { pro: proDani, svc: svcColoracao },
+    { pro: proBruna, svc: svcCorte },
+    { pro: proCamila, svc: svcManicure },
+    { pro: proDani, svc: svcProgressiva },
+  ]
+  for (const h of habilitacoes) {
+    await prisma.profissionalServico.upsert({
+      where: {
+        salonId_profissionalId_servicoId: {
+          salonId,
+          profissionalId: h.pro.id,
+          servicoId: h.svc.id,
+        },
+      },
+      update: {},
+      create: {
+        salonId,
+        profissionalId: h.pro.id,
+        servicoId: h.svc.id,
+      },
     })
   }
 
@@ -415,37 +506,245 @@ async function main() {
     }
   }
 
-  // 10. Agendamentos futuros para quem tem horário agendado (Carla Mendes, Juliana Prado, Kátia Moura, Débora Souza)
-  const renataRow = await prisma.cliente.findFirst({ where: { salonId, nome: 'Carla Mendes' } })
-  if (renataRow) {
+  // 10. Comandas FECHADAS de hoje (vários horários, formas de pagamento e gorjetas)
+  const hojeStr = agora.toISOString().slice(0, 10)
+  const competenciaAtual = hojeStr.slice(0, 7)
+
+  const comandasHoje = [
+    {
+      id: `apt-hoje-fechada-1-${salonId}`,
+      clienteNome: 'Renata Costa',
+      pro: proBruna,
+      svc: svcColoracao,
+      horaOffsetHoras: -6,
+      forma: 'pix',
+      valorServico: 18000,
+      gorjeta: 2000,
+    },
+    {
+      id: `apt-hoje-fechada-2-${salonId}`,
+      clienteNome: 'Bianca Rocha',
+      pro: proCamila,
+      svc: svcManicure,
+      horaOffsetHoras: -4.5,
+      forma: 'credito_vista',
+      valorServico: 8000,
+      gorjeta: 1500,
+    },
+    {
+      id: `apt-hoje-fechada-3-${salonId}`,
+      clienteNome: 'Helena Dias',
+      pro: proBruna,
+      svc: svcCorte,
+      horaOffsetHoras: -3,
+      forma: 'dinheiro',
+      valorServico: 9000,
+      gorjeta: 1000,
+    },
+    {
+      id: `apt-hoje-fechada-4-${salonId}`,
+      clienteNome: 'Patrícia Lima',
+      pro: proDani,
+      svc: svcProgressiva,
+      horaOffsetHoras: -1.5,
+      forma: 'debito',
+      valorServico: 24000,
+      gorjeta: 2500,
+    },
+    {
+      id: `apt-hoje-fechada-5-${salonId}`,
+      clienteNome: 'Débora Souza',
+      pro: proBruna,
+      svc: svcCorte,
+      horaOffsetHoras: -0.5,
+      forma: 'pix',
+      valorServico: 9000,
+      gorjeta: 0,
+    },
+  ]
+
+  for (const c of comandasHoje) {
+    const cliRow = await prisma.cliente.findFirst({ where: { salonId, nome: c.clienteNome } })
+    if (cliRow) {
+      const dataHoraApt = new Date(agora.getTime() + c.horaOffsetHoras * 3600000)
+      const apt = await prisma.agendamento.upsert({
+        where: { id: c.id },
+        update: {
+          dataHora: dataHoraApt,
+          status: 'finalizado',
+          profissionalId: c.pro.id,
+          servicoId: c.svc.id,
+        },
+        create: {
+          id: c.id,
+          salonId,
+          clienteId: cliRow.id,
+          profissionalId: c.pro.id,
+          servicoId: c.svc.id,
+          dataHora: dataHoraApt,
+          duracaoMinutos: c.svc.duracaoMinutos,
+          status: 'finalizado',
+          origem: 'balcao',
+        },
+      })
+
+      await prisma.pagamento.upsert({
+        where: { id: `pag-${apt.id}` },
+        update: {
+          formaPagamento: c.forma,
+          valorServicos: c.valorServico,
+          valorGorjeta: c.gorjeta,
+          valorTotal: c.valorServico + c.gorjeta,
+          dataPagamento: dataHoraApt,
+        },
+        create: {
+          id: `pag-${apt.id}`,
+          agendamentoId: apt.id,
+          formaPagamento: c.forma,
+          valorServicos: c.valorServico,
+          valorGorjeta: c.gorjeta,
+          valorTotal: c.valorServico + c.gorjeta,
+          dataPagamento: dataHoraApt,
+        },
+      })
+    }
+  }
+
+  // 11. Agendamentos ativos para Hoje (em atendimento, na espera, próximos)
+  const carlaRow = await prisma.cliente.findFirst({ where: { salonId, nome: 'Carla Mendes' } })
+  if (carlaRow) {
     await prisma.agendamento.upsert({
-      where: { id: `apt-futuro-carla-${salonId}` },
-      update: {},
+      where: { id: `apt-hoje-atendimento-${salonId}` },
+      update: {
+        status: 'em_atendimento',
+        dataHora: new Date(agora.getTime() - 20 * 60000), // começou há 20 min
+        iniciadoEm: new Date(agora.getTime() - 20 * 60000),
+      },
       create: {
-        id: `apt-futuro-carla-${salonId}`,
+        id: `apt-hoje-atendimento-${salonId}`,
         salonId,
-        clienteId: renataRow.id,
+        clienteId: carlaRow.id,
         profissionalId: proBruna.id,
         servicoId: svcColoracao.id,
-        dataHora: new Date(agora.getTime() + 4 * 3600000), // hoje mais tarde
+        dataHora: new Date(agora.getTime() - 20 * 60000),
+        iniciadoEm: new Date(agora.getTime() - 20 * 60000),
         duracaoMinutos: 120,
-        status: 'confirmado',
+        status: 'em_atendimento',
         origem: 'link',
       },
     })
   }
 
-  // 11. Despesas do mês
+  const julianaRow = await prisma.cliente.findFirst({ where: { salonId, nome: 'Juliana Prado' } })
+  if (julianaRow) {
+    await prisma.agendamento.upsert({
+      where: { id: `apt-hoje-confirmado-${salonId}` },
+      update: {
+        status: 'agendado',
+        dataHora: new Date(agora.getTime() + 10 * 60000),
+        chegadaEm: new Date(agora.getTime() - 5 * 60000),
+      },
+      create: {
+        id: `apt-hoje-confirmado-${salonId}`,
+        salonId,
+        clienteId: julianaRow.id,
+        profissionalId: proBruna.id,
+        servicoId: svcCorte.id,
+        dataHora: new Date(agora.getTime() + 10 * 60000),
+        chegadaEm: new Date(agora.getTime() - 5 * 60000),
+        duracaoMinutos: 45,
+        status: 'agendado',
+        origem: 'link',
+      },
+    })
+  }
+
+  const katiaRow = await prisma.cliente.findFirst({ where: { salonId, nome: 'Kátia Moura' } })
+  if (katiaRow) {
+    await prisma.agendamento.upsert({
+      where: { id: `apt-hoje-agendado-${salonId}` },
+      update: {
+        status: 'agendado',
+        dataHora: new Date(agora.getTime() + 60 * 60000), // daqui a 1h
+        chegadaEm: null,
+      },
+      create: {
+        id: `apt-hoje-agendado-${salonId}`,
+        salonId,
+        clienteId: katiaRow.id,
+        profissionalId: proDani.id,
+        servicoId: svcProgressiva.id,
+        dataHora: new Date(agora.getTime() + 60 * 60000),
+        duracaoMinutos: 150,
+        status: 'agendado',
+        origem: 'link',
+      },
+    })
+  }
+
+  // 12. Despesas de HOJE e do mês
+  const despesasHoje = [
+    {
+      id: `desp-copa-hoje-${salonId}`,
+      descricao: 'Café, açúcar e cápsulas da recepção',
+      valorCentavos: 6800, // R$ 68,00
+      origem: 'CAIXA_FISICO',
+      tipo: 'variavel',
+    },
+    {
+      id: `desp-toalhas-hoje-${salonId}`,
+      descricao: 'Reposição de toalhas e descartáveis',
+      valorCentavos: 12500, // R$ 125,00
+      origem: 'CONTA_BANCARIA',
+      tipo: 'variavel',
+    },
+    {
+      id: `desp-agua-hoje-${salonId}`,
+      descricao: 'Água mineral galão 20L',
+      valorCentavos: 2400, // R$ 24,00
+      origem: 'CAIXA_FISICO',
+      tipo: 'fixa',
+    },
+  ]
+
+  for (const d of despesasHoje) {
+    await prisma.despesa.upsert({
+      where: { id: d.id },
+      update: {
+        valorCentavos: d.valorCentavos,
+        origem: d.origem,
+        tipo: d.tipo,
+        caixaData: hojeStr,
+        pagaEm: agora,
+      },
+      create: {
+        id: d.id,
+        salonId,
+        descricao: d.descricao,
+        valorCentavos: d.valorCentavos,
+        origem: d.origem,
+        tipo: d.tipo,
+        competencia: competenciaAtual,
+        caixaData: hojeStr,
+        pagaEm: agora,
+      },
+    })
+  }
+
+  // Despesa fixa mensal
   await prisma.despesa.upsert({
     where: { id: `desp-luz-${salonId}` },
-    update: {},
+    update: {
+      valorCentavos: 45000,
+      pagaEm: new Date(agora.getTime() - 5 * 86400000),
+    },
     create: {
       id: `desp-luz-${salonId}`,
       salonId,
       descricao: 'Energia Elétrica (Celesc)',
       origem: 'CONTA_BANCARIA',
       tipo: 'fixa',
-      competencia: '2026-10',
+      competencia: competenciaAtual,
       valorCentavos: 45000,
       pagaEm: new Date(agora.getTime() - 5 * 86400000),
     },

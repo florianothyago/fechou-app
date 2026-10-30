@@ -89,7 +89,7 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 | Rota | Método | Papéis | Contrato |
 | --- | --- | --- | --- |
-| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), todos os serviços ativos por categoria (foto opcional), adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
+| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, WhatsApp, horário de hoje, comodidades), serviços ativos, adicionais e próximo horário por serviço e profissional; dados em cache no servidor por 60 s, resposta privada sem cache e com cookie de visitante |
 | `/api/agenda/disponibilidade` | `GET` | `P` | + `?mes=YYYY-MM` → `{dias:Array<{data,nivel:'livre'|'pouco'|'lotado'|'fechado'}>}`; janela/antecedência/fuso aplicados no servidor |
 | `/api/agendar/[slug]` | `POST` | `P` | + `origem?` (como conheceu), `listaEspera?:{data,periodo}` |
 | `/api/agendar/[slug]/verificacao` | `POST` | `P` | `{telefone}` → envia código (rate limit); `PUT {telefone,codigo}` → grant de leitura do próprio cadastro (`BR-CLI-008`) |
@@ -143,7 +143,9 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 ### Integração n8n e Resend (BE-INT-V3) — `I`
 
-Assinatura: `x-fechou-signature: sha256=<HMAC(corpo)>`, `x-fechou-timestamp` (janela 5 min), `idempotency-key`. Ferramentas do robô: `Authorization: Bearer <chave do salão>` (hash no banco, escopo `bot`).
+Assinatura das entradas WhatsApp: `x-fechou-signature: sha256=<HMAC-SHA256(timestamp + "." + corpo)>`, `x-fechou-timestamp` em segundos Unix (janela de 5 min); `idempotencyKey` e `salonId` ficam no corpo assinado. O segredo é resolvido no servidor por referência `FECHOU_WEBHOOK_SECRET_*`. Ferramentas do robô: `Authorization: Bearer <chave do salão>` (hash no banco, escopo `bot`).
+
+O robô envia `salonId` e `telefoneConversa` no JSON assinado. Em `GET`, que pode não transportar corpo HTTP, o mesmo JSON vai em `x-fechou-payload` e é assinado como corpo. Para consultar horários, o JSON também contém os filtros e eles devem coincidir com a URL; nas operações de reserva, contém `agendamentoId` igual ao da URL. Pausa/retomada assinam `acao` e usam `idempotencyKey`; pausa por pedido de pessoa, reclamação ou assunto fora do escopo dura 12 horas, pode ser retomada e notifica a gestora. Nenhum conteúdo de saúde é aceito nessas ferramentas.
 
 ```ts
 // Saída Fechou -> n8n (evolução do HttpWebhookMessagingGateway)
@@ -164,6 +166,8 @@ interface StatusEntrega { mensagemId: string; status: 'ENVIADO' | 'ENTREGUE' | '
 | --- | --- | --- |
 | `/api/integracoes/whatsapp/status` | `POST` | `StatusEntrega`; replay sem efeito; status não regride (`LIDO` não volta a `ENVIADO`) |
 | `/api/integracoes/whatsapp/eco` | `POST` | Eco de mensagem da gestora pelo app (`smb_message_echoes`) → pausa o robô na conversa |
+| `/api/integracoes/whatsapp/entrada` | `POST` | Entrada autenticada da cliente atualiza o instante da conversa para a janela de 24 h |
+| `/api/integracoes/whatsapp/modelos` | `GET`, `PUT` | Cadastro por salão de modelo Meta (nome, idioma, variáveis e aprovação declarada) |
 | `/api/integracoes/email/status` | `POST` | Webhook do Resend (assinatura do Resend) → `ENTREGUE` / `FALHOU` |
 | `/api/integracoes/bot/servicos` | `GET` | Serviços ativos com preço e duração |
 | `/api/integracoes/bot/horarios` | `GET` | `?servicoId&profissionalId?&data` → mesmos slots da reserva pública |
@@ -188,7 +192,7 @@ Fechados para que backend e telas andem em paralelo (4 trilhos). Mesmas regras: 
 ### M3 — vitrine, reserva pública, minha reserva, lista de espera
 
 ```ts
-// GET /api/vitrine/[slug]  (P, cache público 60 s)
+// GET /api/vitrine/[slug] (P; cache dos dados no servidor por 60 s; resposta private, no-store com cookie de visitante)
 interface Vitrine {
   salao: { nome: string; slug: string; endereco: string | null; comoChegar: string | null; comodidades: string[]; abertoHoje: { abre: string; fecha: string } | null; timeZone: string | null }
   hojeAindaTem: CivilDateTime[] // até 4 horários livres de hoje
@@ -205,7 +209,9 @@ interface DisponibilidadeDia { data: CivilDate; horarios: Array<{ inicio: CivilD
 // PUT  /api/agendar/[slug]/perfil  Authorization: Bearer <grant>
 interface PerfilPublicoInput { aniversario?: { dia: number; mes: number } | null; email?: string | null; cuidados?: Array<{ tipo: 'alergia'|'gestacao'|'quimica'|'sensibilidade'|'livre'; texto: string }>; consentimentoCuidados?: true }
 // cuidados sem consentimentoCuidados:true -> 400 CONSENTIMENTO_OBRIGATORIO
-// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number }
+// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number; salao: { whatsapp: string | null }; adicionais: Ref[] }
+// Reserva devolve `grantPerfil` somente para cliente criada na operação; `reserva.linkMinhaReserva` pode ser /r/{codigo}.
+// GET /r/{codigo} valida código, validade e titular atual; redireciona para a reserva sem cache compartilhado.
 // POST /api/agenda/[id]/ofertas-cancelamento -> { ofertas: Array<{ inicio: CivilDateTime; profissional: Ref }> } (0..3)
 // POST /api/agenda/[id]/cancelar-link {motivo?: string} -> { status: 'cancelado' }  | 409 FORA_DO_PRAZO_LINK {contatoSalao: string}
 // GET  /api/marcar-de-novo/[token] -> { salaoSlug: string; servicoId: string; adicionais: string[]; profissionalId: string | null; cliente: { nome: string }; grant: string }  | 410 LINK_EXPIRADO
@@ -243,6 +249,11 @@ interface Despesa { id; descricao; valor: number; origem; tipo; competencia: str
 // GET /api/financeiro/despesas?mes=YYYY-MM -> { itens: Despesa[]; total: number; porTipo: { fixa: number; variavel: number }; lembretes: Array<{ recorrenteId; descricao; dia: number }> }
 // GET/POST/PUT /api/financeiro/despesas/recorrentes  { id?; descricao; valor: number | null /* null = só lembrar */; diaDoMes: 1..31; origem; ativa: boolean }
 // GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]
+// Repasses: `chavePix`, `ultimoRepasse`, `origemSaldo` (créditos abatidos por ordem de atendimento) e, para sublocadas, `aluguel: { valor; pagoNoMes }`.
+// POST /api/financeiro/aluguel/[profissionalId] { mes: 'YYYY-MM'; valor; forma: Forma } registra recebimento com Idempotency-Key.
+// POST /api/financeiro/aluguel/[recebimentoId]/estornar registra lançamento inverso com Idempotency-Key. Somente gestora.
+// Despesas e recorrências aceitam `categoria`, configurável na seção dinheiro; omitir usa "Outros". Despesas antigas são classificadas na leitura como "Outras (antigas)" e variável.
+// GET /api/financeiro/movimentos aceita `profissionalId` além dos filtros FIN-MOVEMENTS.
 interface FinanceiroMes { mes: string; basis: 'appointment-civil'; faturamento: number; comissoes: number; gorjetas: number; aluguelSublocadas: number; despesas: { fixa: number; variavel: number }; resultado: number; repassesPagos: number; saldoPendente: number; porDia: Array<{ data: CivilDate; faturamento: number }> }
 // GET /api/financeiro/visao-geral?periodo=semana|mes|ano&ref=YYYY-MM-DD
 interface VisaoGeral { periodo: { de: CivilDate; ate: CivilDate; basis: 'appointment-civil'; timeZone: string | null }; indicadores: { faturamento: number; ticketMedio: number; atendimentos: number; ocupacaoPct: number; resultado: number; variacaoPct: { faturamento: number | null; ticketMedio: number | null; atendimentos: number | null; ocupacaoPct: number | null } }; acumulado: Array<{ data: CivilDate; realizado: number | null; previsto: number | null }>; meta: number | null; servicos: Array<{ servico: Ref; faturamento: number; atendimentos: number }>; profissionais: Array<{ profissional: Ref; faturamento: number; atendimentos: number; ocupacaoPct: number }>; clientes: { novas: number; retorno: number; sumidas: number }; ocupacaoPorHora: Array<{ diaSemana: 0..6; hora: number; pct: number }>; despesasPorTipo: { fixa: number; variavel: number } }

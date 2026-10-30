@@ -2,6 +2,7 @@ import { validarOfertaEspera } from '../queries/oferta-espera'
 import { validarPrazoLink, validarSlotV3 } from '../queries/regras-publicas-v3'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { assertActiveIdentity } from '@/modules/identidade'
+import { brazilPhone } from '@/modules/clientes'
 import type {
   Clock,
   DomainEventDraft,
@@ -20,7 +21,7 @@ import {
   NotFoundError,
   ValidationError,
 } from '@/shared/errors/domain-errors'
-import { bookingGrant } from '@/shared/http/public-booking'
+import { bookingGrant, customerGrant, novoCodigoCurto, hashCodigoCurto } from '@/shared/http/public-booking'
 import {
   agendaBlockedReceiptCodec,
   agendaChangedReceiptCodec,
@@ -53,6 +54,7 @@ const systemClock: Clock = {
 
 const defaultAccessTokens: IBookingAccessTokens = {
   create: (actorId, salonId, bookingId) => bookingGrant(actorId, salonId, bookingId),
+  createCustomerGrant: customerGrant,
 }
 
 function sanitizeJsonInput(input: Record<string, unknown>): Record<string, JsonValue> {
@@ -85,6 +87,10 @@ function buildCommand(
 
 async function assertCurrentActor(tx: AgendaTx, actor: AgendaActor): Promise<void> {
   if (actor.role === 'public') return
+  if (actor.role === 'bot') {
+    if (!actor.botKeyHash || !actor.telefoneConversa || !tx.botAuthorized || !await tx.botAuthorized(actor.botKeyHash,actor.telefoneConversa,new Date())) throw new ForbiddenError('Integração ou conversa indisponível')
+    return
+  }
   const userId = actor.actorId.startsWith('user:') ? actor.actorId.slice(5) : actor.actorId
   const snapshot = await tx.activeIdentity(userId)
   assertActiveIdentity(
@@ -106,6 +112,7 @@ async function assertOwnedBooking(
   await assertCurrentActor(tx, actor)
   const a = await tx.loadBooking(id)
   if (!a) throw new NotFoundError('Agendamento nao encontrado')
+  if(actor.role==='bot' && (!actor.telefoneConversa || brazilPhone(a.cliente.telefone)!==actor.telefoneConversa)) throw new NotFoundError('Agendamento nao encontrado')
   if (actor.role === 'profissional' && a.profissionalId !== actor.profissionalId) {
     throw new ForbiddenError('Acesso negado: profissional so pode operar agendamento proprio')
   }
@@ -199,7 +206,8 @@ export class CriarReservaUseCase {
     operationId: string,
   ): Promise<AgendaCreated> {
     const date = parseLocalDateTime(input.dataHora)
-    if(input.origem!==undefined && !['instagram','indicacao','google','passou_na_frente','outro'].includes(input.origem)) throw new ValidationError('Origem inválida')
+    if(actor.role==='bot' && (!actor.telefoneConversa || brazilPhone(input.clienteTelefone)!==actor.telefoneConversa || input.clienteId)) throw new ForbiddenError('Telefone da conversa inválido')
+    if(input.origem!==undefined && !['instagram','indicacao','google','passou_na_frente','outro',...(actor.role==='bot'?['robo']:[])].includes(input.origem)) throw new ValidationError('Origem inválida')
     const runner = this.commandsFactory.forActor(actor)
     const command = buildCommand(actor, 'agenda:create', operationId, input)
 
@@ -207,7 +215,7 @@ export class CriarReservaUseCase {
       authorize: async tx => {
         await assertCurrentActor(tx, actor)
         if (!(await tx.salonExists())) throw new NotFoundError('Salao nao encontrado')
-        if (actor.role === 'public') {
+        if (actor.role === 'public' || actor.role === 'bot') {
           const replay = await tx.findCreateReplayBinding(operationId)
           if (replay.receiptExists) {
             if (
@@ -238,15 +246,16 @@ export class CriarReservaUseCase {
         }
         const duration =
           service.duracaoMinutos + extras.reduce((sum, e) => sum + e.duracaoMinutos, 0)
-        if (actor.role==='public' && tx.professionalCanDoService && !await tx.professionalCanDoService(professional.id,service.id)) throw new ValidationError('Profissional não habilitada','PROFISSIONAL_NAO_HABILITADA')
-        if(tx.slotRules) validarSlotV3(input.dataHora,duration,await tx.slotRules(professional.id,input.dataHora.slice(0,10)),this.clock.now(),actor.role==='public')
+        if ((actor.role==='public'||actor.role==='bot') && tx.professionalCanDoService && !await tx.professionalCanDoService(professional.id,service.id)) throw new ValidationError('Profissional não habilitada','PROFISSIONAL_NAO_HABILITADA')
+        if(tx.slotRules) validarSlotV3(input.dataHora,duration,await tx.slotRules(professional.id,input.dataHora.slice(0,10)),this.clock.now(),actor.role==='public'||actor.role==='bot')
         await assertAvailableSlot(tx, professional.id, date, duration,undefined,{servicoId:service.id,ofertaToken:input.ofertaToken},this.clock.now())
 
+        let customerCreated = false
         let customer =
-          actor.role !== 'public' && input.clienteId
+          actor.role !== 'public' && actor.role !== 'bot' && input.clienteId
             ? await tx.activeCustomer(input.clienteId)
             : null
-        if (actor.role !== 'public' && input.clienteId && !customer) {
+        if (actor.role !== 'public' && actor.role !== 'bot' && input.clienteId && !customer) {
           throw new NotFoundError('Cliente nao encontrado')
         }
         if (!customer) {
@@ -254,9 +263,13 @@ export class CriarReservaUseCase {
             throw new ValidationError('clienteNome obrigatorio')
           }
           const phone = String(input.clienteTelefone ?? '').replace(/\D/g, '')
-          if (phone) customer = await tx.activeCustomerByPhone(phone)
+          if (phone) {
+            if(actor.role==='bot'&&!tx.activeCustomerByE164)throw new ForbiddenError('Validação de telefone indisponível')
+            customer = actor.role==='bot' ? await tx.activeCustomerByE164!(actor.telefoneConversa!) : await tx.activeCustomerByPhone(phone)
+          }
           if (!customer) {
             customer = await tx.createCustomer(String(input.clienteNome).trim(), phone)
+            customerCreated = true
           }
         }
 
@@ -266,9 +279,9 @@ export class CriarReservaUseCase {
           servicoId: service.id,
           dataHora: date,
           status: 'agendado',
-          publicActorId: actor.role === 'public' ? actor.actorId : null,
-          ...(actor.role === 'public' && input.origem ? {origem:input.origem} : {}),
-          ...(actor.role !== 'public' ? { origem: actor.role === 'profissional' ? 'profissional' : 'balcao', criadoPorUsuarioId: actor.actorId.replace(/^user:/, '') } : {}),
+          publicActorId: actor.role === 'public' || actor.role==='bot' ? actor.actorId : null,
+          ...(actor.role === 'bot' ? {origem:'robo'} : actor.role === 'public' && input.origem ? {origem:input.origem} : {}),
+          ...(actor.role !== 'public' && actor.role !== 'bot' ? { origem: actor.role === 'profissional' ? 'profissional' : 'balcao', criadoPorUsuarioId: actor.actorId.replace(/^user:/, '') } : {}),
         })
         for (const extra of extras) {
           await tx.linkExtra(a.id, extra.id, professional.id)
@@ -282,6 +295,8 @@ export class CriarReservaUseCase {
           actor.role === 'public'
             ? await this.tokens.create(actor.actorId, actor.salonId, a.id)
             : undefined
+        const codigoCurto=actor.role==='public' && tx.saveShortLink ? novoCodigoCurto() : undefined
+        if(codigoCurto) await tx.saveShortLink!(a.id,actor.actorId,hashCodigoCurto(codigoCurto),new Date(this.clock.now().getTime()+7*86400000))
 
         const result: AgendaCreated = {
           id: a.id,
@@ -295,6 +310,8 @@ export class CriarReservaUseCase {
           preco: priceCentavos / 100,
           duracaoTotal: duration,
           ...(accessToken !== undefined ? { accessToken } : {}),
+          ...(codigoCurto !== undefined ? {codigoCurto} : {}),
+          ...(actor.role === 'public' && customerCreated && this.tokens.createCustomerGrant ? {grantPerfil:await this.tokens.createCustomerGrant(actor.salonId,customer.id)} : {}),
         }
 
         const events: readonly DomainEventDraft[] = [
@@ -350,7 +367,7 @@ export class AlterarReservaUseCase {
       mutate: async tx => {
         const a = await assertOwnedBooking(tx, actor, input.agendamentoId)
         assertMutable(a.status)
-        if(actor.role==='public' && tx.publicPolicy && (action==='cancelar'||action==='reagendar')) {
+        if((actor.role==='public'||actor.role==='bot') && tx.publicPolicy && (action==='cancelar'||action==='reagendar')) {
           const policy=await tx.publicPolicy()
           try {validarPrazoLink(a.dataHora.toISOString(),policy,this.clock.now())} catch(error) {if(error instanceof ConflictError) Object.assign(error,{contatoSalao:policy.contatoSalao});throw error}
         }
@@ -375,7 +392,7 @@ export class AlterarReservaUseCase {
               events: [],
             }
           }
-          if(tx.slotRules) validarSlotV3(date.toISOString(),duracaoTotalAgendamento(a),await tx.slotRules(novaProfissionalId,date.toISOString().slice(0,10)),this.clock.now(),actor.role==='public')
+          if(tx.slotRules) validarSlotV3(date.toISOString(),duracaoTotalAgendamento(a),await tx.slotRules(novaProfissionalId,date.toISOString().slice(0,10)),this.clock.now(),actor.role==='public'||actor.role==='bot')
           await assertAvailableSlot(
             tx,
             novaProfissionalId,
@@ -553,7 +570,7 @@ export class AgendaUseCases {
     id: string,
   ): Promise<AgendaChanged> {
     if (!input.agendamentoId) throw new ValidationError('agendamentoId obrigatorio')
-    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && actor.role === 'public')) {
+    if ((action === 'adicional' && actor.role !== 'gestor') || (action === 'no-show' && (actor.role === 'public'||actor.role==='bot'))) {
       throw new ForbiddenError('Operação exclusiva da gestora')
     }
     if (action === 'reagendar' && actor.role === 'profissional') {
@@ -570,7 +587,7 @@ export class AgendaUseCases {
   }
 
   block(actor: AgendaActor, input: AgendaBlockInput, id: string): Promise<AgendaBlocked> {
-    if (actor.role === 'public') throw new ForbiddenError('Operação privada')
+    if (actor.role === 'public'||actor.role==='bot') throw new ForbiddenError('Operação privada')
     const professional =
       actor.role === 'profissional' ? actor.profissionalId : input.profissionalId
     if (!professional) throw new ValidationError('profissionalId obrigatorio')
@@ -591,7 +608,7 @@ export class AgendaUseCases {
   }
 
   unblock(actor: AgendaActor, id: string, op: string): Promise<{ ok: boolean }> {
-    if (actor.role === 'public') throw new ForbiddenError('Operação privada')
+    if (actor.role === 'public'||actor.role==='bot') throw new ForbiddenError('Operação privada')
     const factory = this.getFactory()
     if (factory) {
       return new BloquearHorarioUseCase(factory).unblock(actor, id, op)

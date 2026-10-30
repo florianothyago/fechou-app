@@ -74,6 +74,7 @@ export interface ReplayCreateBinding {
 }
 
 export interface AgendaTx {
+  botAuthorized?(keyHash:string,telefone:string,now:Date):Promise<boolean>
   slotRules?(profissionalId:string,data:string):Promise<import('../queries/regras-publicas-v3').RegrasReservaV3>
   publicPolicy?():Promise<{timeZone:string|null;limiteCancelamentoLinkMin:number;contatoSalao:string}>
   activeIdentity(userId: string): Promise<ActiveIdentitySnapshot | null>
@@ -86,7 +87,9 @@ export interface AgendaTx {
   linkedActiveExtra(servicoId: string, adicionalId: string): Promise<BookingExtra | null>
   activeCustomer(id: string): Promise<(BookingParty & { telefone: string }) | null>
   activeCustomerByPhone(phone: string): Promise<(BookingParty & { telefone: string }) | null>
+  activeCustomerByE164?(phone:string):Promise<(BookingParty & { telefone:string })|null>
   createCustomer(nome: string, telefone: string): Promise<BookingParty & { telefone: string }>
+  saveShortLink?(agendamentoId:string,actorId:string,codigoHash:string,expiraEm:Date):Promise<void>
   blockCustomer(): Promise<BookingParty | null>
   firstActiveService(): Promise<BookingService | null>
   occupied(
@@ -111,6 +114,7 @@ export interface AgendaTx {
 
 export interface IBookingAccessTokens {
   create(actorId: string, salonId: string, bookingId: string): Promise<string>
+  createCustomerGrant?(salonId:string,clienteId:string):Promise<string>
 }
 
 export interface IAgendaCommandsFactory {

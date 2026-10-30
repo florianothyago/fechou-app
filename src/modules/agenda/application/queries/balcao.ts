@@ -84,3 +84,23 @@ export function montarSemana(d:BalcaoDados,inicio:string){
 export async function adicionarDinheiroHoje<T extends object>(resultado: T, papel: string, consultar: () => Promise<{ recebido: number; previsto: number }>): Promise<T & { dinheiro?: { recebido: number; previsto: number } }> {
  return papel === 'gestor' ? { ...resultado, dinheiro: await consultar() } : resultado
 }
+
+/** Capacidades e minutos ocupados, respeitando escala, feriados e sobreposições. */
+export function metricasOcupacao(d:BalcaoDados,inicio:string,fim:string){
+ validarData(inicio);validarData(fim)
+ const profissionais=d.profissionais.map(p=>({id:p.id,nome:p.nome,minutos:0,ocupados:0})),porHora=new Map<string,{diaSemana:number;hora:number;minutos:number;ocupados:number}>(),diasUteis:string[]=[]
+ for(let dia=inicio;dia<=fim;dia=maisDias(dia,1)){
+  let aberto=false
+  for(const p of profissionais){
+   const turno=expedienteProfissional(d,dia,p.id);if(!turno)continue
+   aberto=true;const [inicioMin,fimMin]=turno,intervalos=ocupados(d.agendamentos,p.id,dia,inicioMin,fimMin)
+   p.minutos+=fimMin-inicioMin;p.ocupados+=intervalos.reduce((s,[a,b])=>s+b-a,0)
+   for(let hora=Math.floor(inicioMin/60);hora*60<fimMin;hora++){
+    const a=Math.max(inicioMin,hora*60),b=Math.min(fimMin,(hora+1)*60),diaSemana=new Date(dia+'T00:00:00Z').getUTCDay(),key=`${diaSemana}:${hora}`
+    const x=porHora.get(key)??{diaSemana,hora,minutos:0,ocupados:0};x.minutos+=b-a;x.ocupados+=intervalos.reduce((s,[i,f])=>s+Math.max(0,Math.min(b,f)-Math.max(a,i)),0);porHora.set(key,x)
+   }
+  }
+  if(aberto)diasUteis.push(dia)
+ }
+ return {minutos:profissionais.reduce((s,p)=>s+p.minutos,0),ocupados:profissionais.reduce((s,p)=>s+p.ocupados,0),profissionais,porHora:[...porHora.values()].sort((a,b)=>a.diaSemana-b.diaSemana||a.hora-b.hora),diasUteis}
+}

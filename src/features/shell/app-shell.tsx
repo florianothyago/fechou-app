@@ -47,7 +47,7 @@ function Moldura({ me, pathname, children }: { me: ShellMe; pathname: string; ch
         </>
       )}
       {me.papel === 'profissional' ? <style>{ESCONDE_BARRA_ANTIGA}</style> : null}
-      <div id="conteudo" className={cn(lateral && 'pl-[84px]')}>
+      <div id="conteudo" className={cn(lateral ? 'pl-[84px]' : 'pb-[calc(70px+max(1rem,env(safe-area-inset-bottom))+1.5rem)]')}>
         {permitido ? children : <SemAcesso papel={me.papel} />}
       </div>
     </LiveEventsProvider>

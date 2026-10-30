@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { ArrowRightIcon, CalendarCheckIcon, Loader2Icon } from 'lucide-react'
+import { ArrowRightIcon, CalendarCheckIcon, Loader2Icon, MessageSquareIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Pill, PillGroup, SidePanel } from '@/components/v3'
@@ -98,6 +98,20 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
       <div className="mt-5 mb-2 px-0.5 text-[13px] font-medium text-ink-2">Quando</div>
       <QuandoPicker salaoId={me.salonId} slug={sessao.data?.slug ?? null} profissionalId={profId} duracaoMin={duracao} hoje={hoje} agoraMin={agoraMin} valor={quando} onChange={setQuando} />
 
+      <div className="mt-4 flex items-center gap-3 rounded-[18px] bg-white/90 p-3.5 shadow-sm ring-1 ring-ink/7">
+        <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-purple-50 text-purple-d">
+          <MessageSquareIcon className="size-[18px]" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <b className="block text-[13.5px] font-semibold text-ink">
+            {primeiroNome(bloco.cliente)} recebe o aviso da mudança
+          </b>
+          <span className="block text-[11.5px] text-ink-3">
+            Mensagem de remarcação com o novo dia, hora e profissional.
+          </span>
+        </div>
+      </div>
+
       {recusa ? (
         <p role="alert" data-slot="remarcar-recusa" className="mt-4 rounded-tile bg-red-50 p-3 text-[13px] text-red">
           {explicarRecusa(recusa, 'remarcar')}
@@ -105,7 +119,11 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
       ) : null}
 
       <div className="sticky bottom-0 mt-6 flex gap-2.5 bg-gradient-to-t from-white via-white/95 to-transparent pt-3 pb-1">
-        <button type="button" onClick={onClose} className={cn('min-h-12 rounded-full bg-tile-2 px-5 text-[14px] font-semibold text-ink', focusRing)}>
+        <button
+          type="button"
+          onClick={onClose}
+          className={cn('min-h-12 rounded-full bg-white/90 px-5 text-[14px] font-semibold text-ink shadow-sm ring-1 ring-ink/7 hover:bg-white transition', focusRing)}
+        >
           Manter como está
         </button>
         <button
@@ -113,7 +131,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
           disabled={!mudou || enviando}
           aria-busy={enviando}
           onClick={comando.status === 'uncertain' ? () => void comando.retry() : confirmar}
-          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#907AD6] to-[#7B63C7] px-5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition', focusRing)}
         >
           {enviando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <CalendarCheckIcon className="size-4" aria-hidden="true" />}
           {comando.status === 'uncertain' ? 'Tentar de novo' : 'Remarcar'}

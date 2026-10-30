@@ -1,6 +1,6 @@
 type Ref = {id:string;nome:string}
 type Servico = {id:string;nome:string;categoria:string|null;preco:number;duracaoMin:number;descricao:string|null;fotos:string[];adicionais:{id:string;nome:string;preco:number;duracaoMin:number}[];profissionais:Ref[];totalPedidos:number}
-type Salao = {nome:string;slug:string;endereco:string|null;comoChegar:string|null;comodidades:string[];timeZone:string|null;abertoHoje:{abre:string;fecha:string}|null}
+type Salao = {nome:string;slug:string;endereco:string|null;comoChegar:string|null;whatsapp?:string|null;comodidades:string[];timeZone:string|null;abertoHoje:{abre:string;fecha:string}|null}
 export async function montarVitrine(dados:{salao:Salao;servicos:Servico[]}, proximo:(id:string)=>Promise<string|null>, hojeAindaTem:string[] = []) {
  const visiveis=dados.servicos
  const max=Math.max(0,...visiveis.map(s=>s.totalPedidos))

@@ -44,5 +44,5 @@ export async function disponibilidadeV3(input:Input, now=new Date(),client:Prism
   return {data,...r,esperaPossivel}
  })
  if(input.data) return {data:inicio,horarios:result[0].horarios,proximoLivre:result[0].horarios[0]?.inicio ?? null}
- return {mes:input.mes!,timeZone:salon.timeZone,dias:result.map(d=>({data:d.data,nivel:d.nivel,listaEspera:salon.listaEsperaAtiva && d.esperaPossivel && d.nivel==='lotado' && d.data>=hoje && d.data<=maisDias(hoje,salon.janelaReservaDias)}))}
+ return {mes:input.mes!,timeZone:salon.timeZone,ultimoDiaAberto:maisDias(hoje,salon.janelaReservaDias),dias:result.map(d=>({data:d.data,nivel:d.nivel,listaEspera:salon.listaEsperaAtiva && d.esperaPossivel && d.nivel==='lotado' && d.data>=hoje && d.data<=maisDias(hoje,salon.janelaReservaDias)}))}
 }

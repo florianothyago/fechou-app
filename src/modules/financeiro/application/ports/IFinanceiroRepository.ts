@@ -1,5 +1,5 @@
 export interface FinancialQuery { data?: string; ano?: string; mes?: string; periodo?: string }
-export interface FinancialMovementsQuery { cursor?: string; limit?: string; from?: string; to?: string }
+export interface FinancialMovementsQuery { cursor?: string; limit?: string; from?: string; to?: string; profissionalId?:string }
 export interface CloseResult { proximoRepasse?: {quando:string;regra:string}|null; previewVersion?: string; creditosProfissionais?: { profissionalId: string; valor: number }[]; agendamentoId: string; status: string; valorTotal: number; valorCheio: number; descontoAplicado: number; gorjeta: number; formaPagamento: string; reguaUsada: string; comissao: { fatiaA: number; fatiaB: number; fatiaC: number; totalProfissional: number; lucroSalao: number } }
 export interface PaymentResult { profissional: string; valorRepasse: number; saldoRestante: number }
 export interface EntryResult { id: string; valor: number }

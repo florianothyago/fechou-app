@@ -5,7 +5,7 @@ import { db } from '@/lib/db'
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import { appendEvents, PrismaOperationRunner } from '@/shared/events/transactional-outbox'
-import { bookingGrant } from '@/shared/http/public-booking'
+import { bookingGrant, personalLinkToken } from '@/shared/http/public-booking'
 import type {
   CommunicationCustomer,
   CommunicationSalon,
@@ -42,6 +42,12 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     private readonly tx: Prisma.TransactionClient,
     private readonly salonId: string,
   ) {}
+
+  async criarLinkRetorno(clienteId:string,agendamentoId:string,slug:string,now:Date) {
+    const token=await personalLinkToken(this.salonId,clienteId)
+    await this.tx.linkPessoalCliente.create({data:{salonId:this.salonId,clienteId,agendamentoOrigemId:agendamentoId,tokenHash:createHash('sha256').update(token).digest('hex'),expiraEm:new Date(now.getTime()+30*86400000)}})
+    return `${process.env.APP_URL ?? 'http://localhost:3000'}/${slug}/agendar?de-novo=${encodeURIComponent(token)}`
+  }
 
   async heldEvent(claim: EventClaim, now: Date): Promise<boolean> {
     const row = await this.tx.outboxConsumption.findFirst({
@@ -200,6 +206,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
         canal: value.canal,
         telefoneDestino: value.telefoneDestino,
         emailDestino:value.emailDestino??null,
+        ...(value.variaveis?{variaveis:value.variaveis}:{}),
         conteudo: value.conteudo,
         waMeUrl: value.waMeUrl,
         nextAttemptAt: value.nextAttemptAt,
@@ -277,6 +284,18 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     })
   }
 
+  async contextoWhatsApp(tipo:string,telefone:string){
+    const [integracao,conversa,modelo]=await Promise.all([
+      this.tx.integracaoSalao.findFirst({where:{salonId:this.salonId,tipo:'WHATSAPP',status:'ATIVA'},select:{id:true}}),
+      this.tx.conversaRobo.findUnique({where:{salonId_telefone:{salonId:this.salonId,telefone}},select:{ultimaEntradaClienteEm:true}}),
+      this.tx.modeloMeta.findUnique({where:{salonId_tipoMensagem:{salonId:this.salonId,tipoMensagem:tipo}},select:{nome:true,idioma:true,variaveis:true,aprovado:true}}),
+    ])
+    return {ativa:!!integracao,ultimaEntrada:conversa?.ultimaEntradaClienteEm??null,modelo}
+  }
+  async gravarMetadadosWhatsApp(id:string,valor:{categoria:string;modelo:{nome:string;idioma:string;variaveis:string[]}|null}){
+    await this.tx.mensagemDisparo.update({where:{id,salonId:this.salonId},data:{categoriaMeta:valor.categoria,modelo:valor.modelo?.nome??null}})
+  }
+
   async acquireMessage(id: string, owner: string, until: Date): Promise<MessageRecord> {
     return this.tx.mensagemDisparo.update({
       where: { id, salonId: this.salonId },
@@ -308,6 +327,10 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
         nextAttemptAt: value.nextAttemptAt,
       },
     })
+    if(updated.count===1&&value.status==='ENVIADO'){
+      const message=await this.tx.mensagemDisparo.findFirstOrThrow({where:{id:lease.id,salonId:this.salonId},select:{categoriaMeta:true}})
+      if(message.categoriaMeta){const marked=await this.tx.mensagemDisparo.updateMany({where:{id:lease.id,salonId:this.salonId,usoContabilizadoEm:null},data:{usoContabilizadoEm:lease.now}});if(marked.count===1){const salon=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId},select:{timeZone:true}});const mes=communicationCivil(lease.now,salon.timeZone).toISOString().slice(0,7);await this.tx.usoMensagemMensal.upsert({where:{salonId_mes_categoria:{salonId:this.salonId,mes,categoria:message.categoriaMeta}},create:{salonId:this.salonId,mes,categoria:message.categoriaMeta,quantidade:1},update:{quantidade:{increment:1}}})}}
+    }
     if (updated.count === 1 && value.status === 'FALHOU') {
       const actor = { salonId: this.salonId, actorId: 'system:comunicacao' }
       const scope = 'mensagem-status'

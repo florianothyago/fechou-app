@@ -31,3 +31,9 @@ it('escritas preservam campos opcionais e validam vínculos compartilhados',asyn
  expect(()=>validateCatalogCommand('reguas','update',{id:'r',tipo:'servico',servicoIds:['a','a']})).toThrow()
  expect(()=>validateCatalogCommand('reguas','create',{tipo:'servico',nome:'Padrão',percentualA:30,percentualB:20,percentualC:50,servicoIds:['a','b']})).not.toThrow()
 })
+it('cadastro prepara e valida chave Pix para persistência',async()=>{
+ const {prepareProfessionalWrite,prepareProfessionalUpdate,validateCatalogCommand}=await import('@/modules/catalogo/domain/CatalogPolicy')
+ expect(prepareProfessionalWrite({nome:'Ana',tipoVinculo:'comissionada',chavePix:'ana@example.com'})).toHaveProperty('chavePix','ana@example.com')
+ expect(prepareProfessionalUpdate({chavePix:null})).toHaveProperty('chavePix',null)
+ expect(()=>validateCatalogCommand('profissionais','update',{id:'p',chavePix:'x'.repeat(300)})).toThrow()
+})

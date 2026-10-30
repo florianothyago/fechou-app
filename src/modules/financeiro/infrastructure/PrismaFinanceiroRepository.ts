@@ -428,6 +428,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     const normalized = parseMovementsQuery(query)
     const where: Prisma.LedgerWhereInput = {
       salonId: ctx.salonId,
+      ...(query.profissionalId ? {profissionalId:query.profissionalId} : {}),
       ...((normalized.from || normalized.to)
         ? {
             createdAt: {
