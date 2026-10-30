@@ -12,13 +12,13 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 
 ## Para integrar
 
-- `codex/v3-codex-b` — último pacote do Codex B (M5.BE-SCHEMA, se commitado); depois remover a worktree `worktrees/v3-codex-b`.
-- `worktree-agent-a52717c9994379495` — M6.UI-ONBOARDING do Codex C; depois remover a worktree `app/.claude/worktrees/agent-a52717c9994379495`.
+- `codex/v3-codex-b` — integrado até `528c7da` (corte do financeiro) em 2026-10-30; M5.BE-SCHEMA ainda sem commit, worktree `worktrees/v3-codex-b` mantida (limpa).
+- `worktree-agent-a52717c9994379495` — M6.UI-ONBOARDING do Codex C: sem commit novo em 2026-10-30 (branch já contida na stream); worktree mantida até haver entrega.
 
 ## Fila (em ordem)
 
 - [x] M2.UI-DESK-AGENDA — `9a87a23`; M2.UI-PRO-AGENDA — `b0dadbf` (6 desvios do HANDOFF `#036` **aprovados por Thyago em 2026-10-30**; desfazer bloqueio = sim, barra inferior segue o lab)
-- [ ] FID-01 fidelidade — Início do computador sem cortes depois do `/hoje` ampliado (`src/features/inicio`, tela `desk-01-inicio`); Configurações com endereço/como chegar/comodidades e Escala (`src/features/configuracoes`, telas `desk-39` … `desk-48`; rotas `/api/configuracoes`, `/api/profissionais/[id]/escala`); contraste dos botões roxo/coral (WCAG AA). Cinza `#6B6E78` segue aguardando OK; regra de repasse espera M5.BE-REPASSE.
+- [x] FID-01 fidelidade — `7f6fb70` (desvios no HANDOFF `#038`, aguardando OK). Cinza `#6B6E78` segue aguardando OK; regra de repasse espera M5.BE-REPASSE.
 - [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`)
 - [ ] M4.UI-PRO-GANHOS (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`)
 - [ ] M4.UI-FECHAMENTO (ui/UI-05 § v3; inclui o restante de UI-05.FINAL)

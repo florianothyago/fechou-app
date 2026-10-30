@@ -45,6 +45,11 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#038` — `2026-10-30` — FID-01 (Opus telas)
+
+- Integrados: Codex A `43aafa2` (M3.BE-STORAGE) e Codex B `528c7da` (corte do financeiro); tsc, arquitetura 21, 8 focais PASS. Codex B sem M5.BE-SCHEMA e Codex C sem commit: worktrees mantidas. FID-01 `7f6fb70`: tsc, arquitetura 21, 297 focais de tela PASS. Desvios aguardando OK: (1) ladrilho do dinheiro diz "R$ X ainda previstos" (o `previsto` do servidor é só o que falta fechar) e o degradê roxo/coral ficou mais escuro para o texto branco passar AA; (2) botões roxos usam `#7A62C7` e coral com texto `#C84442` (tokens `action`), botão central ativo `coral-d`; (3) sem "N clientes sem confirmar" e "Não confirmou" até o M6 (`confirmacao` null), sem texto do cuidado (contrato só traz indicador); (4) Salão sem WhatsApp do salão e Instagram (sem campo no contrato), com "Como chegar" a mais; (5) Escala só troca trabalho/folga com o horário do salão (sem hora própria nem "Efeito na agenda online"); "Folgas e férias" por data segue Em breve (sem contrato).
+- **Next Action Prompt:** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado (M6.UI-CADASTROS) seguindo a rotina dele."
+
 ### Handoff `#037` — `2026-10-30` — 1 Codex no backend + 1 Opus nas telas
 
 - Thyago aprovou: um Codex só para backend e um Claude Opus 5.5 só para telas; o orquestrador sai do caminho. Filas: `mvp-finalization/packs/QUEUE-BE.md` e `QUEUE-UI.md`; perguntas em `packs/PERGUNTAS.md`.

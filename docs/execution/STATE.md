@@ -17,9 +17,10 @@ project: Fechou
 - **Integrado na stream:** M1 inteiro (deps React 19.3/Recharts 3/TanStack 5.105/@date-fns/tz, `middleware`→`proxy`, fuso por salão, `Usuario.papel` + recepcionista com allowlist progressiva, configurações por seção + histórico, canal SSE `/api/eventos`, tokens v3, kit `src/components/v3`, dados ao vivo `src/features/shared/{query,live}`, molduras `src/features/shell`); backend M2 (balcão, `/hoje` ampliado, semana, profissional marca/no-show, remarcar com troca); schema M3–M7; UI: Início do computador, celular da gestora, Configurações.
 - **Modelo de trabalho desde 2026-10-30 (Thyago):** 1 Codex só backend ([QUEUE-BE](mvp-finalization/packs/QUEUE-BE.md), worktree `worktrees/v3-codex-a`) + 1 Claude Opus 5.5 só telas ([QUEUE-UI](mvp-finalization/packs/QUEUE-UI.md), direto na `codex/v3-stream`, uma sessão por pacote, integra o backend antes de cada tela). Sem orquestrador acompanhando; perguntas em [PERGUNTAS](mvp-finalization/packs/PERGUNTAS.md). Codex B (fecha M5.BE-SCHEMA) e Codex C (fecha M6.UI-ONBOARDING) param e são integrados pela sessão de telas. Integrados até agora: M3.BE-VITRINE `5e51a52`, M4.BE-GANHOS `15861a5`, agenda do balcão/profissional `9a87a23`/`b0dadbf`.
 - **Contratos:** `API-CONTRACTS.md` § v3, "DTOs fechados de M3 a M7" e "Ampliação de /hoje". Respostas já dadas: anotação técnica em nome da profissional do atendimento; recibo antigo omite campo não derivável; replay só para quem fechou; escala por profissional (`EscalaProfissional`).
-- **Fidelidade pendente (voltar às telas):** Início sem cortes depois do `/hoje` ampliado; Configurações com endereço/como chegar/comodidades, Escala, regra de repasse; contraste dos botões roxo/coral; cinza `#6B6E78` (desvio declarado, aguardando OK).
+- **Fidelidade pendente (voltar às telas):** regra de repasse em Configurações (espera M5.BE-REPASSE); cinza `#6B6E78` (desvio declarado, aguardando OK).
 - **Decisões abertas:** D-03, D-05 (provedor WhatsApp), PILOT-SALON, PRICE-TERMS.
-- **Próxima ação:** HANDOFF `#037`; sessão Opus segue QUEUE-UI (FID-01, depois M6.UI-CADASTROS).
+- **FID-01 entregue (2026-10-30, `7f6fb70`, HANDOFF `#038`):** Início sem cortes, Configurações com endereço/como chegar/comodidades e Escala, botões AA; Codex A `43aafa2` e Codex B `528c7da` integrados. Desvios aguardando OK no `#038`.
+- **Próxima ação:** HANDOFF `#038`; sessão Opus segue QUEUE-UI (M6.UI-CADASTROS).
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
