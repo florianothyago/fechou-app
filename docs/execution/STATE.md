@@ -12,18 +12,19 @@ project: Fechou
 
 ## 0. Cursor atual — implementação v3 em 4 trilhos (M1 fechado, M2 quase, M3–M5 em curso) — 2026-10-30
 
-**Branch contínua:** `codex/v3-stream` (HEAD `2874160`), sem merge na `main` e sem push. Regra do Thyago: testes focais por tarefa; suíte completa, PostgreSQL, E2E, build, capturas e docs só ao unir marcos para a `main` (memória `testes-so-no-merge-para-main`). Última suíte completa com PostgreSQL local 55435: **777 PASS** (fim do M1, antes do M2).
+**Branch contínua:** `codex/v3-stream` (HEAD `2843668`; Codex A `07d3d14`+`38f7c3e` e Codex B `eebc2f8`+`a2524c2` integrados em 2026-10-30 com tsc, arquitetura 21 e 42 focais PASS; 11 de PostgreSQL pulados, banco 55435 desligado), sem merge na `main` e sem push. Regra do Thyago: testes focais por tarefa; suíte completa, PostgreSQL, E2E, build, capturas e docs só ao unir marcos para a `main` (memória `testes-so-no-merge-para-main`). Última suíte completa com PostgreSQL local 55435: **777 PASS** (fim do M1, antes do M2).
 
 - **Integrado na stream:** M1 inteiro (deps React 19.3/Recharts 3/TanStack 5.105/@date-fns/tz, `middleware`→`proxy`, fuso por salão, `Usuario.papel` + recepcionista com allowlist progressiva, configurações por seção + histórico, canal SSE `/api/eventos`, tokens v3, kit `src/components/v3`, dados ao vivo `src/features/shared/{query,live}`, molduras `src/features/shell`); backend M2 (balcão, `/hoje` ampliado, semana, profissional marca/no-show, remarcar com troca); schema M3–M7; UI: Início do computador, celular da gestora, Configurações.
-- **Em curso, com trabalho SEM commit nas worktrees (sessões encerradas; retomar lendo `git status`/`git diff` de cada uma):**
-  - Codex A `worktrees/v3-codex-a` (branch `codex/v3-codex-a`): commits `07d3d14` (endereço/como chegar/comodidades do salão) e `38f7c3e` (índice parcial de fotos) ainda não integrados; 21 arquivos pendentes = M3 backend em andamento (vitrine, fotos, habilitações, escala, disponibilidade; depois BE-PUBLICO e BE-ESPERA). Critério "pouco" = 1–3 horários livres.
-  - Codex B `worktrees/v3-codex-b` (branch `codex/v3-codex-b`): commits `eebc2f8` (fechamento projetado por papel) e `a2524c2` (notificações da equipe) não integrados; 8 arquivos pendentes = M4.BE-GANHOS (calcular só com ComissaoBeneficiario/Ledger do financeiro, sem mexer na fachada da agenda); depois M5 inteiro.
-  - Sonnet A `app/.claude/worktrees/agent-a10bff31b9f348a5d`: agenda do balcão + profissional (M2.UI-DESK-AGENDA, M2.UI-PRO-AGENDA), 7 arquivos sem commit; morreu no limite.
-  - Sonnet B `app/.claude/worktrees/agent-a52717c9994379495`: Cadastros + primeiro acesso (M6.UI-CADASTROS/ONBOARDING), não começou.
+- **Trilhos relançados em 2026-10-30 (HANDOFF `#036`):**
+  - Codex A `worktrees/v3-codex-a` (terminal Orca "Codex A — v3"): termina M3.BE-VITRINE/STORAGE (adaptador em memória; D-06 aberta), escala e disponibilidade v3; depois M3.BE-PUBLICO e M3.BE-ESPERA.
+  - Codex B `worktrees/v3-codex-b` (terminal "Codex B — v3"): termina M4.BE-GANHOS; depois M5.BE-SCHEMA, FIN-D, M5.BE-CAIXA, DESPESAS, REPASSE, VISAO-GERAL.
+  - Codex C `app/.claude/worktrees/agent-a52717c9994379495` (terminal "Codex C — onboarding"): M6.UI-ONBOARDING. M6.UI-CADASTROS fica para depois da integração das fotos/habilitações do Codex A (BE-03).
+  - Sonnet A `app/.claude/worktrees/agent-a10bff31b9f348a5d` (subagente em segundo plano): commit WIP, merge da stream, M2.UI-DESK-AGENDA e M2.UI-PRO-AGENDA.
+  - Terminais Codex abertos com o modelo padrão do Orca (GPT-6.1-Sol medium), não o Terra 6.1 alto previsto na fila.
 - **Contratos:** `API-CONTRACTS.md` § v3, "DTOs fechados de M3 a M7" e "Ampliação de /hoje". Respostas já dadas: anotação técnica em nome da profissional do atendimento; recibo antigo omite campo não derivável; replay só para quem fechou; escala por profissional (`EscalaProfissional`).
 - **Fidelidade pendente (voltar às telas):** Início sem cortes depois do `/hoje` ampliado; Configurações com endereço/como chegar/comodidades, Escala, regra de repasse; contraste dos botões roxo/coral; cinza `#6B6E78` (desvio declarado, aguardando OK).
 - **Decisões abertas:** D-03, D-05 (provedor WhatsApp), PILOT-SALON, PRICE-TERMS.
-- **Próxima ação:** ver HANDOFF `#035` (economia de tokens + ordem de retomada).
+- **Próxima ação:** ver HANDOFF `#036`: integrar cada trilho ao terminar; depois M6.UI-CADASTROS e o pacote de fidelidade (Início, Configurações).
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 

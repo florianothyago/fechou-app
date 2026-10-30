@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#036` — `2026-10-30` — Codex A/B integrados; 4 trilhos relançados
+
+- `codex/v3-stream` HEAD `2843668`: merges de Codex A (`07d3d14` endereço/como chegar/comodidades, `38f7c3e` índice parcial de fotos) e Codex B (`eebc2f8` fechamento projetado por papel, `a2524c2` notificações da equipe). Gates: `prisma generate`, `tsc` PASS, `test:arch` 21 PASS, 42 focais PASS; 11 testes de PostgreSQL pulados (banco 55435 desligado; ficam para o gate do merge na main).
+- Relançados (estado no cursor do STATE): Codex A (M3 backend), Codex B (M4.BE-GANHOS e M5 backend, com FIN-D antes do caixa), Codex C (M6.UI-ONBOARDING, decisão do item 4 do `#035`: telas de formulário vão ao Codex), Sonnet A (agenda do balcão e da profissional). Prompts pedem commit por pacote, focais + tsc + test:arch, sem merge/push e handoff curto no fim.
+- Orca: a pasta do Fechou não é worktree registrada; terminais criados com `orca terminal create --worktree id:folder:9bcbd462-518d-48b0-beaf-33eb31660823 --command "cd <worktree> && codex ..."`.
+- Pendente: M6.UI-CADASTROS depois das fotos/habilitações do Codex A (BE-03); pacote de fidelidade (Início sem cortes, Configurações com endereço/escala/repasse, contraste roxo/coral, cinza `#6B6E78`). Fila (`WORK-QUEUE.json`) só será atualizada no merge para a main.
+- **Next Action Prompt:** "Leia STATE.md (cursor) e HANDOFF #036. Para cada trilho que terminou (handoff no terminal Orca ou notificação do Sonnet), integre na `codex/v3-stream` com focal + tsc + test:arch e feche terminal/worktree; depois despache M6.UI-CADASTROS e o pacote de fidelidade, seguindo DISPATCH § Economia de tokens."
+
 ### Handoff `#035` — `2026-10-30` — Implementação v3 em 4 trilhos; nova sessão por economia de tokens
 
 - Estado completo no cursor do [STATE.md](STATE.md). Branch `codex/v3-stream` HEAD `2874160`.
