@@ -25,7 +25,8 @@ project: Fechou
 - **M6.UI-ONBOARDING entregue (2026-10-30, `f588ba9`, HANDOFF `#044`):** primeiro acesso da gestora em 5 passos e convite da profissional/recepcionista (senha, expirado) iguais ao lab. Codex A integrado até `aa7ba1c` (merge `df51925`: espera exclusiva, leitura de cadastros, ganhos do lab, caixa, despesas, repasse). 7 desvios aguardando OK; bug do status de onboarding com régua compartilhada em `PERGUNTAS.md`.
 - **M6.UI-CADASTROS entregue (2026-10-30, `2f92a4c`, HANDOFF `#045`):** Cadastros no computador — serviços com fotos da vitrine, réguas compartilhadas com soma 100% e equipe com convite, iguais ao lab. Codex A integrado até `b3f2790` (merge `ec3201b`: M6.BE-CLIENTES, CRM-B). 11 desvios aguardando OK; 4 perguntas em `PERGUNTAS.md`.
 - **M4.UI-PRO-GANHOS-LAB entregue (2026-10-30, `eab606e`, HANDOFF `#046`):** Ganhos › Mês por semana, Perfil com especialidade, link curto e escala própria; apelido editável em Cadastros › Equipe. 4 desvios aguardando OK.
-- **Próxima ação:** HANDOFF `#046` — M4.UI-FECHAMENTO; M6.UI-CADASTROS-LAB e M6.UI-ONBOARDING-LAB esperam o backend.
+- **M4.UI-FECHAMENTO entregue (2026-10-30, `2cc5712`, HANDOFF `#047`):** fechar comanda v3 por papel (folha da profissional, painel da gestora/recepcionista) com prévia automática do servidor e resultado em etapas; corrigida a leitura do recibo projetado da profissional. 9 desvios aguardando OK; 3 perguntas em `PERGUNTAS.md`.
+- **Próxima ação:** HANDOFF `#047` — M3.UI-RESERVA; M6.UI-CADASTROS-LAB e M6.UI-ONBOARDING-LAB esperam o backend.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
