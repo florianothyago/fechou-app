@@ -369,3 +369,5 @@ Retenção, agendamento futuro e trava de contato passam a usar dias/horários c
 ### M6.BE-MENSAGENS (2026-10-30)
 
 Fila manual, confirmação de abertura, mensagem direta, modelos e prévia/campanhas seguem os contratos acima. Abertura revalida elegibilidade, destino, estado da reserva e oferta de espera; registra `ABERTA_WHATSAPP` sem afirmar envio. Modelos aceitam variáveis `{{cliente}}`, `{{servico}}`, `{{data}}`, `{{salao}}`, `{{link}}`. Campanhas e aniversários criam intenções locais, sem envio externo; `npm run worker:aniversarios` prepara aniversários a partir das 9h no fuso de cada salão. Chaves evitam duplicação de campanha e aniversário. Migração criada, não aplicada; testes com fakes não comprovam concorrência PostgreSQL.
+
+Onboarding LAB: estado conta vínculos ativos de régua por salão; prévia de convite da profissional acrescenta `whatsapp` e `convidadoPor: {nome}|null`. Convites novos carregam a identidade da autora no token assinado; convites antigos retornam autor nulo.
