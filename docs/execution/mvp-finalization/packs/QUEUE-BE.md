@@ -28,6 +28,7 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M5.BE-CAIXA — `7107f80` (BE-05). Repasse sai sempre por PIX (Thyago, 2026-10-30): registrar a saída como PIX; não afeta o dinheiro físico da gaveta
 - [x] M5.BE-DESPESAS — `2611355` — inclui recorrentes, BR-FIN-014 (BE-05)
 - [x] M5.BE-REPASSE (implementação neste commit; SHA no próximo pacote) (BE-05) — vencimento padrão (Thyago, 2026-10-30): quinzenal dias 1 e 16, mensal dia 1, 18h no fuso do salão, editável pelo salão em Configurações › Dinheiro; repasse sempre registrado à mão pela gestora (PIX), o vencimento só alimenta "próximo repasse"/lembrete. Ajustar Ganhos para não devolver erro com regra cadastrada.
+- [ ] **M6.BE-ONBOARDING-LAB (próximo, pequeno)** — `GET /api/onboarding/status` conta réguas por `ReguaServico` (régua do salão compartilhada), para `completo` virar `true`; `GET /api/auth/aceitar-convite` passa a trazer `convidadoPor: { nome }` e `whatsapp` da profissional convidada (PERGUNTAS 2026-10-30, M6.UI-ONBOARDING).
 - [ ] M5.BE-VISAO-GERAL (BE-05)
 - [ ] M6.BE-CLIENTES (backend/BE-06-CLIENTES-E-MENSAGENS.md)
 - [ ] CRM-B (core/CORE-04-AGENDA-E-COMUNICACAO.md)
