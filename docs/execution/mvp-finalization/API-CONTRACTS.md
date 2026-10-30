@@ -89,7 +89,7 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 | Rota | Método | Papéis | Contrato |
 | --- | --- | --- | --- |
-| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), serviços com foto por categoria, adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
+| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), todos os serviços ativos por categoria (foto opcional), adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
 | `/api/agenda/disponibilidade` | `GET` | `P` | + `?mes=YYYY-MM` → `{dias:Array<{data,nivel:'livre'|'pouco'|'lotado'|'fechado'}>}`; janela/antecedência/fuso aplicados no servidor |
 | `/api/agendar/[slug]` | `POST` | `P` | + `origem?` (como conheceu), `listaEspera?:{data,periodo}` |
 | `/api/agendar/[slug]/verificacao` | `POST` | `P` | `{telefone}` → envia código (rate limit); `PUT {telefone,codigo}` → grant de leitura do próprio cadastro (`BR-CLI-008`) |
@@ -310,3 +310,48 @@ Thyago decidiu (2026-10-30) que os desvios do FID-01 voltam a ser iguais ao lab.
    - `POST /api/configuracoes/ausencias/[id]/avisos` `{ agendamentoId }` registra que a gestora avisou (WhatsApp de 1 clique, sem envio automático até M7); incrementa `avisadas`.
    - Disponibilidade v3 e reserva pública não oferecem horário da profissional no período; histórico de configurações registra criação/remoção.
 6. **Convite expirado** — `POST /api/auth/aceitar-convite` com token expirado responde `410 { codigo: 'CONVITE_EXPIRADO', salao: { nome: string; whatsapp: string | null } }` para o botão "Pedir novo convite" abrir o WhatsApp do salão (lab `onb`). Token inválido continua `400` sem dados do salão.
+
+### M3.BE-ESPERA-EXCL — oferta exclusiva (2026-10-30)
+
+- Oferta reserva a profissional/intervalo por 30 minutos, com `reservadoAte` e `ofertaToken` opaco no link do aviso. `GET /api/agenda/disponibilidade` aceita `ofertaToken`; outros acessos não veem o intervalo reservado.
+- `POST /api/agendar/[slug]` aceita `ofertaToken`. Só permite horário/serviço/profissional da oferta e a cliente avisada (telefone da reserva); consome na mesma transação Serializable. Oferta inválida/expirada/consumida: `409 OFERTA_ESPERA_INVALIDA`; intervalo reservado a outra cliente: `409 RESERVADO_LISTA_ESPERA`.
+- `POST /api/agendar/[slug]/lista-espera/recusar`, corpo `{ofertaToken}`, libera e processa a próxima; `POST /api/agenda/lista-espera/[id]/liberar` permite liberação manual a G/Rc. Rotina periódica expira e passa à próxima.
+- `/api/agenda/hoje` e `/api/agenda/semana` incluem `reservasEspera` (id, início, profissionalId, duração, prazo e rótulo), sem token; o intervalo não aparece nas lacunas de hoje.
+- Migração aditiva criada, sem aplicação em banco. Avisos antigos sem horário reservado voltam a aguardando para receber oferta concreta. Testes focais com adaptadores simulados não provam concorrência SQL.
+
+### M6.BE-CADASTROS-LEITURA (2026-10-30)
+
+Leituras administrativas somente para gestora, preservando campos antigos:
+- `GET /api/servicos`: acrescenta `categoria`, `descricaoVitrine`, `fotos: {id,url,ordem}[]` e `profissionais: Ref[]`. Foto opcional; todo serviço ativo aparece na vitrine.
+- `POST/PUT /api/servicos`: aceitam `categoria` e `descricaoVitrine`.
+- `GET /api/profissionais`: acrescenta `whatsapp`, `especialidade`, `servicoIds`, `regraRepasse: {frequencia,diaSemana,hora}|null`, `acesso: {status:'usa_app'|'convite_enviado'|'sem_acesso',conviteExpiraEm:ISO|null}`. `POST/PUT` aceitam contato/especialidade. O prazo é registrado ao emitir convite (48h, igual ao token); usuário existente tem prioridade no estado de acesso.
+- `GET /api/reguas`: envelope `servicos`/`adicionais` preservado; cada régua de serviço acrescenta `servicos: Ref[]`. `POST/PUT` da régua de serviço aceitam `servicoIds` (substituição completa dos vínculos; array vazio deixa régua do salão sem uso). `tipoId` antigo segue aceito.
+- Migração aditiva de propriedade por salão e tabela de vínculos preserva ids e dados das réguas atuais. Vínculos atuais são copiados sem agrupar por percentuais; uma mesma régua pode servir a vários serviços. A relação antiga permanece para compatibilidade e novos vínculos são lidos também no fechamento financeiro. Nenhuma migração foi aplicada nesta sessão.
+
+### M4.BE-GANHOS-LAB (2026-10-30)
+
+- `POST/PUT /api/profissionais` aceita `apelido: string|null` (2–30, a-z/0-9/hífen, único por salão; `agendar`/`reagendar` reservados). `GET /api/profissionais` acrescenta `apelido` e `linkPessoal`. Sem apelido cadastrado, preserva link público com `?profissional=id`.
+- `GET /{slug}/{apelido}` redireciona para a reserva com profissional ativa escolhida; apelido inexistente/inativa retorna 404.
+- `GET /api/profissional/me`: acrescenta `linkPessoal`, `especialidade` e `escala` efetiva, também no objeto `profissional`. Escala própria intersectada com o salão; ausência de escala própria usa o salão.
+- `GET /api/profissional/ganhos?periodo=mes` acrescenta `serieSemanal: {semana,inicio,fim,valor}[]`. Semanas do mês são dias 1–7, 8–14, 15–21, 22–28 e 29–fim (até cinco), somando a série diária no servidor.
+- Ganhos com regra não gera mais erro: próximo vencimento considera padrões aprovados (quinzenal 1/16, mensal 1, 18h no fuso). Regra semanal sem dia cadastrado retorna próximo nulo; não supõe um dia. Vencimento não executa pagamento. Migração de apelidos não aplicada em banco.
+
+### M5.BE-CAIXA (2026-10-30)
+
+`GET /api/financeiro/dia?data` e `POST /api/financeiro/fechamento-caixa {data,formas,motivo?}` implementam FinanceiroDia. Todas as cinco formas são obrigatórias na conferência; diferença exige motivo. Repasse é saída PIX e não desconta da gaveta. Snapshot completo do fechamento permanece imutável; pagamento posterior ao corte é identificado no caixa seguinte. Comandas abertas ficam registradas.
+
+`GET/POST /api/financeiro/fechamento-caixa/ajustes` (somente G): consulta por `?data` e gravação `{data,forma,valor,motivo}`. Valor assinado em reais na entrada, registro em centavos com autor/data; ajuste é registro separado, não reescreve o recibo fechado. Fechamento legado sem snapshot retorna `409 CAIXA_LEGADO_SEM_DETALHE`; apresentação histórica registrada em PERGUNTAS. Migração de snapshot criada, não aplicada.
+
+### M5.BE-DESPESAS (2026-10-30)
+
+Rotas de despesas e recorrentes conforme DTO acima; validação monetária em centavos e competência explícita. POST de recorrente cria, PUT com id atualiza. Recorrência do dia 29–31 em mês curto vence no último dia; fixa é lançada uma vez por competência, variável só aparece em lembretes. `POST /api/financeiro/despesas/recorrentes/processar` processa o salão autenticado; `npm run worker:despesas` processa salões pelo dia local, para execução diária pelo operador (agendamento externo não instalado). Rotina não envia nem transfere dinheiro.
+
+`GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]` reconcilia faturamento por data civil do atendimento, comissões líquidas de gorjetas, aluguel mensal configurado de sublocadas e despesas por competência. Repasses pagos seguem data do movimento; saldo pendente é o atual. CSV UTF-8 com BOM, separador `;`. Despesas novas têm `criadaEm` e chave de caixa para preservar fechamento anterior; não duplicam escrita no ledger antigo. Novos eventos `despesa.lancada` na mesma transação.
+
+Histórico sem classificação de despesa: erro explícito `409 DESPESAS_LEGADAS_SEM_TIPO` (pergunta registrada). Migração adiciona criada_em (timestamp da migração nos registros antigos) e caixa_data; não foi aplicada em banco.
+
+### M5.BE-REPASSE (2026-10-30)
+
+`PUT /api/profissionais/[id]/regra-repasse` acrescenta `diasMes: number[]`: quinzenal exige dois dias diferentes (padrão 1/16); mensal, um (padrão 1). Dias 29–31 são limitados ao último dia de mês curto. Semanal exige `diaSemana`; diária usa todos os dias. Hora padrão 18h, editável. Configuração fica no histórico Dinheiro.
+
+`GET /api/financeiro/repasses` (G) retorna profissional, saldoAPagar, forma PIX, regra e próximo vencimento no fuso. Ganhos usa a mesma regra. Vencimento não paga sozinho. `/api/saldos/pagar` mantém comando idempotente/serializável parcial, passa a persistir `formaSaida: pix` e emitir `repasse.registrado`. Estorno compensatório preservado. Migração de dias_mes/forma_saida criada, não aplicada.

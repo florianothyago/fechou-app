@@ -1,10 +1,11 @@
+import { proximoVencimentoRepasse } from '../application/queries/proximo-repasse'
 import { db } from '@/shared/db/client'
 import { identidade } from '@/modules/identidade'
 import { civilDayBounds, toCivilDate, toIanaTimeZone } from '@/shared/civil-time'
 import { parseCivilDate } from '@/shared/civil-time/agenda-time'
 import { ForbiddenError, NotFoundError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import { janelaGanhos, montarGanhos } from '../application/use-cases/GanhosProfissional'
+import { janelaGanhos, montarGanhos, serieSemanal } from '../application/use-cases/GanhosProfissional'
 
 export async function ganhosProfissional(ctx: TenantRequestContext, periodo: string, ref: string) {
   if (ctx.role !== 'profissional' || !ctx.profissionalId) throw new ForbiddenError('Acesso restrito à profissional')
@@ -33,6 +34,6 @@ export async function ganhosProfissional(ctx: TenantRequestContext, periodo: str
     if (!a || a.pagamentos.length !== 1) throw new Error('Pagamento do atendimento não pode ser determinado')
     return { valor: row.valor, tipoMovimento: row.tipoMovimento, agendamento: { ...a, pagamento: a.pagamentos[0] } }
   })
-  if (regra) throw new Error('Regra de vencimento do repasse não definida')
-  return { ...montarGanhos(window, salon.timeZone, ctx.profissionalId, entries, saldo?.saldoAPagar ?? 0), proximoRepasse: null }
+  const result=montarGanhos(window,salon.timeZone,ctx.profissionalId,entries,saldo?.saldoAPagar??0)
+  return {...result,...(periodo==='mes'?{serieSemanal:serieSemanal(result.serie,window)}:{}),proximoRepasse:regra?proximoVencimentoRepasse(regra,salon.timeZone):null}
 }

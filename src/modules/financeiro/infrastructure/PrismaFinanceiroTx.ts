@@ -80,7 +80,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
     if (!a) return null
 
     const rules = await this.tx.reguaComissao.findMany({
-      where: { servicoId: a.servicoId, servico: { salonId: this.ctx.salonId } },
+      where: { OR:[{servicoId:a.servicoId,servico:{salonId:this.ctx.salonId}},{salonId:this.ctx.salonId,servicos:{some:{salonId:this.ctx.salonId,servicoId:a.servicoId}}}] },
       orderBy: { nome: 'asc' },
     })
 
@@ -274,6 +274,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
         agendamentoId: value.agendamentoId,
         profissionalId: value.profissionalId,
         tipoMovimento: value.tipoMovimento,
+        ...(value.formaSaida?{formaSaida:value.formaSaida}:{}),
         descricao: value.descricao,
         valor: value.valor,
         ...(value.estornoDeId ? { estornoDeId: value.estornoDeId } : {}),

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { financeiro } from '@/modules/financeiro'
+import { caixaV3 } from '@/modules/financeiro'
 import { extractTenantContext } from '@/shared/http/tenant-context'
 import { errorToHttpResponse } from '@/shared/http/error-mapper'
 import { requestOperationId } from '@/shared/http/operation-id'
@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   try {
     const ctx=extractTenantContext(request)
     const body=await request.json(); const operationId=requestOperationId(request)
-    const result=await financeiro.fecharCaixa(ctx, body.data, operationId)
+    const result=await caixaV3.fechar(ctx, body)
     return NextResponse.json(result, {headers:{'Idempotency-Key':operationId}})
   } catch(error) { return errorToHttpResponse(error) }
 }

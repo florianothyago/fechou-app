@@ -28,9 +28,18 @@ export class ProcessarVagaListaEsperaUseCase {
    const horarios=await tx.horarios(salonId,item,now)
    const h=horarios.find(h=>{const min=Number(h.inicio.slice(11,13))*60+Number(h.inicio.slice(14,16));return item.periodo==='qualquer'||(item.periodo==='manha'?min<720:min>=720)})
    if(!h) continue
-   await tx.atualizar(item.id,{status:'avisada',avisadaEm:now,expiraEm:new Date(now.getTime()+rules.prazoMin*60000)})
+   const change={status:'avisada',avisadaEm:now,expiraEm:new Date(now.getTime()+30*60000),reservadoAte:new Date(now.getTime()+30*60000),ofertaToken:crypto.randomUUID(),inicioOferta:h.inicio,profissionalOfertaId:h.profissionalId,duracaoOfertaMin:h.duracaoMin??30}
+   await tx.atualizar(item.id,change);Object.assign(item,change)
    await tx.avisar(item,h,now);active.add(key(item));total++
   }
   return total
  })}
+}
+
+export class LiberarOfertaEsperaUseCase {
+ constructor(private readonly repo:EsperaRepository,private readonly clock=()=>new Date()){}
+ execute(salonId:string,id?:string,token?:string){
+  if(!id&&!token) throw new ValidationError('Informe ofertaToken')
+  return this.repo.run(tx=>tx.liberar(salonId,id,token,this.clock()))
+ }
 }

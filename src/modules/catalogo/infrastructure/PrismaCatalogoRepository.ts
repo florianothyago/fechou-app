@@ -46,6 +46,13 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
           await this.assertCurrentActor(tx, ctx)
           const salonId = ctx.salonId
           const port: CatalogoTx = {
+            setRuleServices:async(id,ids)=>{
+             const rows=await tx.servico.findMany({where:{salonId,ativo:true,id:{in:ids}},select:{id:true}})
+             if(rows.length!==ids.length) throw new NotFoundError('Serviço fora do salão ou inativo')
+             await tx.reguaServico.deleteMany({where:{salonId,reguaId:id}})
+             if(ids.length) await tx.reguaServico.createMany({data:ids.map(servicoId=>({salonId,reguaId:id,servicoId}))})
+             await tx.reguaComissao.update({where:{id},data:{salonId,servicoId:null}})
+            },
             professional: async (id: string) => {
               const p = await tx.profissional.findFirst({ where: { id, salonId } })
               if (!p) return null
@@ -87,7 +94,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
             },
             rule: async (target: RuleTarget, id: string) => {
               if (target.tipo === 'servico') {
-                const r = await tx.reguaComissao.findFirst({ where: { id, servico: { salonId } } })
+                const r = await tx.reguaComissao.findFirst({ where: { id, OR:[{salonId},{servico:{salonId}}] } })
                 if (!r) return null
                 return {
                   id: r.id,
@@ -117,6 +124,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
               const p = await tx.profissional.create({
                 data: {
                   salonId,
+                  ...value,
                   nome: value.nome,
                   tipoVinculo: value.tipoVinculo,
                   geraFinanceiro: value.geraFinanceiro,
@@ -149,6 +157,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
               const s = await tx.servico.create({
                 data: {
                   salonId,
+                  ...value,
                   nome: value.nome,
                   precoBase: value.precoBase,
                   duracaoMinutos: value.duracaoMinutos,
@@ -178,6 +187,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
               const a = await tx.adicional.create({
                 data: {
                   salonId,
+                  ...value,
                   nome: value.nome,
                   preco: value.preco,
                   duracaoMinutos: value.duracaoMinutos,
@@ -214,8 +224,10 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
               if (target.tipo === 'servico') {
                 const r = await tx.reguaComissao.create({
                   data: {
-                    servicoId: target.id,
-                    nome: value.nome,
+                    salonId,servicoId: target.id||null,
+                    ...(target.id?{servicos:{create:{salonId,servicoId:target.id}}}:{}),
+                    ...value,
+                  nome: value.nome,
                     percentualA: value.percentualA,
                     percentualB: value.percentualB,
                     percentualC: value.percentualC,
@@ -233,6 +245,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
               const r = await tx.reguaComissaoAdicional.create({
                 data: {
                   adicionalId: target.id,
+                  ...value,
                   nome: value.nome,
                   percentualA: value.percentualA,
                   percentualB: value.percentualB,
@@ -319,7 +332,8 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
   }
   async listarServicos(ctx: TenantRequestContext): Promise<ServicoDTO[]> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
-    return servicos_GET(ctx, db)
+    await this.assertCurrentActor(this.client,ctx)
+    return servicos_GET(ctx, this.client)
   }
   async criarServico(ctx: TenantRequestContext, input: ServicoInput): Promise<ServicoDTO> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
@@ -351,7 +365,8 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
   }
   async listarReguas(ctx: TenantRequestContext): Promise<ReguasDTO> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
-    return reguas_GET(ctx, db)
+    await this.assertCurrentActor(this.client,ctx)
+    return reguas_GET(ctx, this.client)
   }
   async criarRegua(ctx: TenantRequestContext, input: ReguaInput): Promise<ReguaDTO> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')

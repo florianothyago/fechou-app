@@ -1,3 +1,5 @@
+import { proximoVencimentoRepasse } from '../application/queries/proximo-repasse'
+import { escalaEfetiva } from '@/modules/identidade'
 import { AGENDAMENTO_STATUS,STATUS_NAO_COMPARECEU_COMPATIVEIS } from '@/lib/agendamento-status'
 import { db } from '@/lib/db'
 import { getDayBoundsUTC,getMonthBoundsUTC,parseLocalDateOnly } from '@/shared/civil-time/agenda-time'
@@ -83,7 +85,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   const saldos = await this.client.saldoProfissional.findMany({
     where: { salonId },
     include: {
-      profissional: true,
+      profissional: {include:{regraRepasse:true,salon:{select:{timeZone:true}}}},
     },
     orderBy: {
       saldoAPagar: 'desc',
@@ -91,6 +93,8 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   })
 
   const itens = saldos.map((s) => ({
+    regraRepasse:s.profissional.regraRepasse??null,
+    proximoVencimento:s.profissional.regraRepasse?proximoVencimentoRepasse(s.profissional.regraRepasse,s.profissional.salon?.timeZone??null)?.quando??null:null,
     profissionalId: s.profissional.id,
     nome: s.profissional.nome,
     tipoVinculo: s.profissional.tipoVinculo,
@@ -120,6 +124,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   const profissional = await this.client.profissional.findFirst({
     where: { id: profissionalId, salonId, ativo: true },
     select: {
+      apelido:true,especialidade:true,escalas:{where:{salonId},select:{diaSemana:true,abreMin:true,fechaMin:true}},
       id: true,
       nome: true,
       tipoVinculo: true,
@@ -139,7 +144,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
 
   const salao = await this.client.salon.findUnique({
     where: { id: salonId },
-    select: { nome: true, slug: true, horaAbertura: true, horaFechamento: true },
+    select: { nome: true, slug: true, horaAbertura: true, horaFechamento: true,horariosFuncionamento:{where:{salonId},select:{diaSemana:true,abreMin:true,fechaMin:true}} },
   })
   if (!salao) {
     throw new NotFoundError('Salao nao encontrado')
@@ -170,8 +175,11 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     select: { servico: { select: { id: true, nome: true, precoBase: true, duracaoMinutos: true } } },
   })
 
+  const linkPessoal=profissional.apelido?`/${salao.slug}/${profissional.apelido}`:`/${salao.slug}/agendar?profissional=${profissional.id}`
+  const escala=escalaEfetiva(profissional.escalas??[],salao.horariosFuncionamento??[],salao)
   return ({
-    profissional,
+    linkPessoal,especialidade:profissional.especialidade??null,escala,
+    profissional:{...profissional,linkPessoal,especialidade:profissional.especialidade??null,escala},
     salao,
     resumo: {
       agendamentosHoje,

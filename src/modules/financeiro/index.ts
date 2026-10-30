@@ -39,3 +39,23 @@ export async function dinheiroRotinaHoje(ctx: TenantRequestContext, data: string
  if (ctx.role !== 'gestor') throw new ForbiddenError()
  return carregarDinheiroHoje(ctx.salonId, data, timeZone)
 }
+
+import { CaixaV3 } from './application/use-cases/CaixaV3'
+import { PrismaCaixaV3 } from './infrastructure/PrismaCaixaV3'
+const caixaApp=new CaixaV3(new PrismaCaixaV3())
+export const caixaV3={ajustes:(ctx:TenantRequestContext,data:string)=>caixaApp.ajustes(ctx,data),ajustar:(ctx:TenantRequestContext,input:unknown)=>caixaApp.ajustar(ctx,input),dia:(ctx:TenantRequestContext,data:string)=>caixaApp.ler(ctx,data),fechar:(ctx:TenantRequestContext,input:unknown)=>caixaApp.fechar(ctx,input)}
+
+import { DespesasV3 } from './application/use-cases/DespesasV3'
+import { PrismaDespesasV3 } from './infrastructure/PrismaDespesasV3'
+const despesasApp=new DespesasV3(new PrismaDespesasV3())
+export const despesasV3={criar:(ctx:TenantRequestContext,input:unknown)=>despesasApp.criar(ctx,input),listar:(ctx:TenantRequestContext,mes:string)=>despesasApp.listar(ctx,mes),recorrentes:(ctx:TenantRequestContext)=>despesasApp.recorrentes(ctx),salvarRecorrente:(ctx:TenantRequestContext,input:unknown)=>despesasApp.salvarRecorrente(ctx,input),processar:(ctx:TenantRequestContext)=>despesasApp.processar(ctx.salonId,ctx)}
+export const processarDespesasRecorrentes=(salonId:string)=>despesasApp.processar(salonId)
+
+import { consultarMes } from './infrastructure/PrismaMesV3'
+import { mesCSV } from './application/queries/mes-v3'
+export async function mesFinanceiroV3(ctx:TenantRequestContext,mes:string,csv=false){const result=await consultarMes(ctx,mes);return csv?mesCSV(result):result}
+
+import { RepassesV3 } from './application/use-cases/RepassesV3'
+import { PrismaRepassesV3 } from './infrastructure/PrismaRepassesV3'
+const repassesApp=new RepassesV3(new PrismaRepassesV3())
+export const repassesV3={salvar:(ctx:TenantRequestContext,id:string,input:unknown)=>repassesApp.salvar(ctx,id,input),listar:(ctx:TenantRequestContext)=>repassesApp.listar(ctx)}

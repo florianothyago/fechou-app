@@ -104,7 +104,8 @@ export interface AgendaTx {
     change: { confirmadoEm?:Date; confirmadoPor?:'cliente'|'salao'; dataHora?: Date; status?: string; observacoes?: string; motivoCancelamento?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void>
   lastNoShowStatus?(id: string): Promise<string | null>
-  garantirEspera?(clienteId:string,servicoId:string,profissionalId:string,dataHora:Date,now:Date):Promise<void>
+  reservasEspera?(data:string,now:Date):Promise<import('../queries/oferta-espera').OfertaEspera[]>
+  garantirEspera?(clienteId:string,servicoId:string,profissionalId:string,dataHora:Date,now:Date,ofertaToken?:string):Promise<void>
   findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding>
 }
 

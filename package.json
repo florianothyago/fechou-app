@@ -32,7 +32,8 @@
     "db:e2e:verify": "node scripts/e2e-postgres.mjs verify",
     "db:e2e:migrate": "node scripts/e2e-postgres.mjs migrate",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "worker:despesas": "bun run scripts/processar-despesas-recorrentes.ts"
   },
   "overrides": {
     "js-yaml": "^4.3.2",

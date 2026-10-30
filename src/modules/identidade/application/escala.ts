@@ -21,3 +21,13 @@ export function validarEscalaNoSalao(dias:Dia[],horarios:Dia[],salon:{horaAbertu
   if(!h||h.abreMin===null||h.fechaMin===null||d.abreMin<h.abreMin||d.fechaMin!>h.fechaMin) throw new ValidationError('Escala fora do horário do salão')
  }
 }
+
+export function escalaEfetiva(propria:Dia[],horarios:Dia[],salon:{horaAbertura:number;horaFechamento:number}){
+ return Array.from({length:7},(_,diaSemana)=>{
+  const h=horarios.length?horarios.find(x=>x.diaSemana===diaSemana):{abreMin:salon.horaAbertura,fechaMin:salon.horaFechamento}
+  const p=propria.length?propria.find(x=>x.diaSemana===diaSemana):h
+  if(h?.abreMin==null||h.fechaMin==null||p?.abreMin==null||p.fechaMin==null) return {diaSemana,abreMin:null,fechaMin:null}
+  const abreMin=Math.max(h.abreMin,p.abreMin),fechaMin=Math.min(h.fechaMin,p.fechaMin)
+  return abreMin<fechaMin?{diaSemana,abreMin,fechaMin}:{diaSemana,abreMin:null,fechaMin:null}
+ })
+}

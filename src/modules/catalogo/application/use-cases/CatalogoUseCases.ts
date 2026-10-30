@@ -151,14 +151,15 @@ export class CatalogoUseCases {
     if (typeof this.repo.unitOfWork === 'function') {
       const target: RuleTarget = {
         tipo: input.tipo === 'adicional' ? 'adicional' : 'servico',
-        id: input.tipoId!,
+        id: input.tipoId??'',
       }
       const write = prepareRuleWrite(input)
       return this.repo.unitOfWork(ctx).run(async tx => {
         if (target.tipo === 'servico') {
-          const parent = await tx.service(target.id)
+          const parent = target.id?await tx.service(target.id):{nome:''}
           if (!parent) throw new NotFoundError('Servico nao encontrado')
           const created = await tx.insertRule(target, write)
+          if(input.servicoIds!==undefined) await tx.setRuleServices?.(created.id,input.servicoIds)
           return { ...created, tipo: 'servico', tipoNome: parent.nome }
         }
         const parent = await tx.extra(target.id)
@@ -181,6 +182,7 @@ export class CatalogoUseCases {
       return this.repo.unitOfWork(ctx).run(async tx => {
         const existing = await tx.rule(target, input.id!)
         if (!existing) throw new NotFoundError('Regua nao encontrada')
+        if(target.tipo==='servico'&&input.servicoIds!==undefined) await tx.setRuleServices?.(input.id!,input.servicoIds)
         return tx.updateRule(target, input.id!, write)
       })
     }

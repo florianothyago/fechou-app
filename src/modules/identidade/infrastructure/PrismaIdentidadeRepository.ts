@@ -112,6 +112,9 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
    return {salao,usuario}
   })
  }
+ async registerInvite(salonId:string,profissionalId:string,expiraEm:Date){
+  await withSerializableTx(db,async tx=>{await tx.profissional.update({where:{id:profissionalId,salonId,ativo:true},data:{conviteExpiraEm:expiraEm}})})
+ }
  async inviteTarget(salonId:string,profissionalId:string,email:string){
   const normalizedEmail=normalizeEmail(email)
   const professional=await db.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true},include:{salon:true}})
