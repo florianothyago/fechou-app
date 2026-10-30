@@ -467,6 +467,7 @@ model DomainEventOutbox {
 }
 
 model FechamentoCaixa {
+  snapshot Json?
   id String @id @default(cuid())
   salonId String @map("salon_id")
   data DateTime @db.Date

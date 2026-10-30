@@ -335,3 +335,9 @@ Leituras administrativas somente para gestora, preservando campos antigos:
 - `GET /api/profissional/me`: acrescenta `linkPessoal`, `especialidade` e `escala` efetiva, também no objeto `profissional`. Escala própria intersectada com o salão; ausência de escala própria usa o salão.
 - `GET /api/profissional/ganhos?periodo=mes` acrescenta `serieSemanal: {semana,inicio,fim,valor}[]`. Semanas do mês são dias 1–7, 8–14, 15–21, 22–28 e 29–fim (até cinco), somando a série diária no servidor.
 - Ganhos com regra não gera mais erro: próximo vencimento considera padrões aprovados (quinzenal 1/16, mensal 1, 18h no fuso). Regra semanal sem dia cadastrado retorna próximo nulo; não supõe um dia. Vencimento não executa pagamento. Migração de apelidos não aplicada em banco.
+
+### M5.BE-CAIXA (2026-10-30)
+
+`GET /api/financeiro/dia?data` e `POST /api/financeiro/fechamento-caixa {data,formas,motivo?}` implementam FinanceiroDia. Todas as cinco formas são obrigatórias na conferência; diferença exige motivo. Repasse é saída PIX e não desconta da gaveta. Snapshot completo do fechamento permanece imutável; pagamento posterior ao corte é identificado no caixa seguinte. Comandas abertas ficam registradas.
+
+`GET/POST /api/financeiro/fechamento-caixa/ajustes` (somente G): consulta por `?data` e gravação `{data,forma,valor,motivo}`. Valor assinado em reais na entrada, registro em centavos com autor/data; ajuste é registro separado, não reescreve o recibo fechado. Fechamento legado sem snapshot retorna `409 CAIXA_LEGADO_SEM_DETALHE`; apresentação histórica registrada em PERGUNTAS. Migração de snapshot criada, não aplicada.

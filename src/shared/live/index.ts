@@ -5,6 +5,7 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 const tipos: Readonly<Record<string, string>> = {
   'notificacao.nova': 'notificacao.nova',
   'mensagem.status': 'mensagem.status',
+  'caixa.fechado':'caixa.fechado',
   'lista-espera.vaga':'lista-espera.vaga',
   'agendamento.confirmado':'agendamento.confirmado',
   'agendamento.criado': 'agendamento.criado',

@@ -39,3 +39,8 @@ export async function dinheiroRotinaHoje(ctx: TenantRequestContext, data: string
  if (ctx.role !== 'gestor') throw new ForbiddenError()
  return carregarDinheiroHoje(ctx.salonId, data, timeZone)
 }
+
+import { CaixaV3 } from './application/use-cases/CaixaV3'
+import { PrismaCaixaV3 } from './infrastructure/PrismaCaixaV3'
+const caixaApp=new CaixaV3(new PrismaCaixaV3())
+export const caixaV3={ajustes:(ctx:TenantRequestContext,data:string)=>caixaApp.ajustes(ctx,data),ajustar:(ctx:TenantRequestContext,input:unknown)=>caixaApp.ajustar(ctx,input),dia:(ctx:TenantRequestContext,data:string)=>caixaApp.ler(ctx,data),fechar:(ctx:TenantRequestContext,input:unknown)=>caixaApp.fechar(ctx,input)}
