@@ -31,3 +31,13 @@ it('exige motivo da diferença, salva conferência imutável e impede segundo fe
  expect(publicar).toHaveBeenCalledOnce()
  expect(()=>app.ler({...ctx,role:'recepcionista'},'2026-10-30')).toThrowError(expect.objectContaining({statusCode:403}))
 })
+it('prévia confere todas as formas sem gravar caixa e calcula a diferença no servidor',async()=>{
+ const {CaixaV3}=await import('@/modules/financeiro/application/use-cases/CaixaV3')
+ const {vi}=await import('vitest')
+ const grava=vi.fn(),dados={trocoInicial:50,entradas:[{id:'p',forma:'pix',valor:20,ocorridoEm:new Date()}],despesasGaveta:5,repasses:0,comandasAbertas:[],tardios:[]}
+ const tx={carregar:async()=>({snapshot:null,fechado:false,dados,timeZone:null}),gravar:grava} as unknown as import('@/modules/financeiro/application/use-cases/CaixaV3').CaixaTx
+ const app=new CaixaV3({run:async(_ctx,fn)=>fn(tx)})
+ const result=await app.previa({salonId:'s',userId:'u',role:'gestor',profissionalId:null},{data:'2026-10-30',formas:formasCaixa.map(forma=>({forma,informado:forma==='pix'?17:0}))})
+ expect(result.formas.find(x=>x.forma==='pix')).toMatchObject({esperado:20,informado:17,diferenca:-3})
+ expect(grava).not.toHaveBeenCalled()
+})

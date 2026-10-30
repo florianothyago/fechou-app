@@ -373,3 +373,5 @@ Fila manual, confirmação de abertura, mensagem direta, modelos e prévia/campa
 Onboarding LAB: estado conta vínculos ativos de régua por salão; prévia de convite da profissional acrescenta `whatsapp` e `convidadoPor: {nome}|null`. Convites novos carregam a identidade da autora no token assinado; convites antigos retornam autor nulo.
 
 Cadastros LAB: `GET /api/servicos` e `GET /api/profissionais` aceitam `incluirInativos=1`, mantêm isolamento do salão e retornam `ativo`; PUT aceita `ativo` para reativação. Profissional aceita e retorna `aluguelVencimentoDia` (1–31, padrão 5). Migração criada, não aplicada.
+
+Caixa LAB: `FinanceiroDia` acrescenta pagamentos com referências e gorjeta, totais de recebimento, gorjetas, despesas do dia e serviço/horário nas comandas abertas. `POST /api/financeiro/fechamento-caixa/previa` aceita `{data,formas}` e devolve esperado, informado e diferença em reais; não grava fechamento. Os fechamentos novos preservam esses dados no snapshot imutável.
