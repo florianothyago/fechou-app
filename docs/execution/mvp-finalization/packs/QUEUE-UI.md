@@ -24,6 +24,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [ ] M6.UI-ONBOARDING — Codex C parou sem commit por falta de contrato; agora em API-CONTRACTS § "FID-02" item 6 + WhatsApp do salão (item 3). Fazer depois de FID-02.BE.
 - [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`) — **bloqueado (2026-10-30):** faltam as leituras (fotos, categoria, quem faz, acesso ao app, repasse por profissional) e a resposta de Thyago sobre vitrine sem foto (réguas compartilhadas: decidido como no lab). Proposta em `PERGUNTAS.md`; espera `M6.BE-CADASTROS-LEITURA` na QUEUE-BE.
 - [x] M4.UI-PRO-GANHOS — `3a69e61` (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`); 6 desvios no HANDOFF `#042`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
+- [ ] **M4.UI-PRO-GANHOS-LAB (depois de M4.BE-GANHOS-LAB)** — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
 - [ ] M4.UI-FECHAMENTO (ui/UI-05 § v3; inclui o restante de UI-05.FINAL)
 - [ ] M3.UI-RESERVA — depois de M3.BE-PUBLICO (ui/UI-02 § v3)
 - [ ] M3.UI-MINHA-RESERVA — depois de M3.BE-ESPERA
