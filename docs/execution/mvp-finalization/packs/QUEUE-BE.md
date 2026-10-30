@@ -16,11 +16,11 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M3.BE-SCHEMA / M3.BE-SCHEMA-B — `07d3d14`, `38f7c3e`
 - [x] M3.BE-VITRINE — `5e51a52`
 - [x] M4.BE-FECHAMENTO — `eebc2f8`; M4.BE-NOTIF — `a2524c2`; M4.BE-GANHOS — `15861a5` (Codex B)
-- [ ] M3.BE-STORAGE — adaptador em memória; Supabase Storage aguarda D-06 (backend/BE-03-RESERVA-PUBLICA.md)
+- [x] M3.BE-STORAGE — `43aafa2`; adaptador em memória; Supabase Storage aguarda D-06 (backend/BE-03-RESERVA-PUBLICA.md)
 - [ ] M3.BE-PUBLICO (BE-03)
 - [ ] M3.BE-ESPERA (BE-03)
 - [ ] M5.BE-SCHEMA — Codex B pode ter entregue; confira `git log codex/v3-codex-b` (BE-05-DINHEIRO.md)
-- [ ] FIN-D — corte competência/caixa (core/CORE-03-FINANCEIRO-E-LEITURAS.md); o fuso por salão do M1 cobre o TMP-B
+- [ ] FIN-D — Codex B entregou `528c7da` (corte local e competência mensal); confira o que falta da spec antes de refazer — corte competência/caixa (core/CORE-03-FINANCEIRO-E-LEITURAS.md); o fuso por salão do M1 cobre o TMP-B
 - [ ] M5.BE-CAIXA (BE-05). Pergunta aberta do Codex B: repasse não guarda a forma de saída (dinheiro/PIX) — não classificar por suposição
 - [ ] M5.BE-DESPESAS — inclui recorrentes, BR-FIN-014 (BE-05)
 - [ ] M5.BE-REPASSE (BE-05)

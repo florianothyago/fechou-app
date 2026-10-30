@@ -17,7 +17,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 
 ## Fila (em ordem)
 
-- [x] M2.UI-DESK-AGENDA — `9a87a23`; M2.UI-PRO-AGENDA — `b0dadbf` (desvios no HANDOFF `#036`, aguardando OK)
+- [x] M2.UI-DESK-AGENDA — `9a87a23`; M2.UI-PRO-AGENDA — `b0dadbf` (6 desvios do HANDOFF `#036` **aprovados por Thyago em 2026-10-30**; perguntas do desfazer bloqueio e da barra inferior seguem abertas)
 - [ ] FID-01 fidelidade — Início do computador sem cortes depois do `/hoje` ampliado (`src/features/inicio`, tela `desk-01-inicio`); Configurações com endereço/como chegar/comodidades e Escala (`src/features/configuracoes`, telas `desk-39` … `desk-48`; rotas `/api/configuracoes`, `/api/profissionais/[id]/escala`); contraste dos botões roxo/coral (WCAG AA). Cinza `#6B6E78` segue aguardando OK; regra de repasse espera M5.BE-REPASSE.
 - [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`)
 - [ ] M4.UI-PRO-GANHOS (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`)
