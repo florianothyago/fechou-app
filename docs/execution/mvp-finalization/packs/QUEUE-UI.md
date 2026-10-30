@@ -12,7 +12,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 
 ## Para integrar
 
-- `codex/v3-codex-a` — integrado até `d7219ee` (FID-02.BE completo, com a rota pública `confirmar-link`) em 2026-10-30.
+- `codex/v3-codex-a` — integrado até `aa7ba1c` (M3.BE-ESPERA-EXCL, M6.BE-CADASTROS-LEITURA, M4.BE-GANHOS-LAB, M5.BE-CAIXA/DESPESAS/REPASSE) em 2026-10-30, merge `df51925`.
 - `codex/v3-codex-b` — integrado até `528c7da` (corte do financeiro) em 2026-10-30; M5.BE-SCHEMA ainda sem commit, worktree `worktrees/v3-codex-b` mantida (limpa).
 - `worktree-agent-a52717c9994379495` — M6.UI-ONBOARDING do Codex C: sem commit novo em 2026-10-30 (branch já contida na stream); worktree mantida até haver entrega.
 
@@ -21,10 +21,10 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [x] M2.UI-DESK-AGENDA — `9a87a23`; M2.UI-PRO-AGENDA — `b0dadbf` (6 desvios do HANDOFF `#036` **aprovados por Thyago em 2026-10-30**; desfazer bloqueio = sim, barra inferior segue o lab)
 - [x] FID-01 fidelidade — `7f6fb70` (desvios no HANDOFF `#038`, aguardando OK). Cores do lab mantidas por decisão de Thyago (2026-10-30): cinza `#8A8D96`, botões `#907AD6`/`#F28482`, degradê `#8C73D6 → #A68BE0 → #EC9097`, mesmo abaixo de AA. regra de repasse espera M5.BE-REPASSE.
 - [x] FID-02 — `0c5bc97` (Início, Salão `desk-40` e Escala `desk-42` iguais ao lab; 4 desvios no HANDOFF `#043`, aguardando OK; 2 perguntas em `PERGUNTAS.md`)
-- [ ] M6.UI-ONBOARDING — Codex C parou sem commit por falta de contrato; agora em API-CONTRACTS § "FID-02" item 6 + WhatsApp do salão (item 3). Fazer depois de FID-02.BE.
-- [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`) — **bloqueado (2026-10-30):** faltam as leituras (fotos, categoria, quem faz, acesso ao app, repasse por profissional) e a resposta de Thyago sobre vitrine sem foto (réguas compartilhadas: decidido como no lab). Proposta em `PERGUNTAS.md`; espera `M6.BE-CADASTROS-LEITURA` na QUEUE-BE.
+- [x] M6.UI-ONBOARDING — `f588ba9` (onb-01 … onb-08; desvios no HANDOFF `#044`, aguardando OK; aviso de bug do status e 4 perguntas em `PERGUNTAS.md`)
+- [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`) — **desbloqueado (2026-10-30):** `M6.BE-CADASTROS-LEITURA` (`0ae6d2a`) integrado; vitrine sem foto e réguas compartilhadas decididas como no lab (`PERGUNTAS.md`).
 - [x] M4.UI-PRO-GANHOS — `3a69e61` (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`); 6 desvios no HANDOFF `#042`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
-- [ ] **M4.UI-PRO-GANHOS-LAB (depois de M4.BE-GANHOS-LAB)** — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
+- [ ] **M4.UI-PRO-GANHOS-LAB (desbloqueado: M4.BE-GANHOS-LAB `d6ff021` integrado)** — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
 - [ ] M4.UI-FECHAMENTO (ui/UI-05 § v3; inclui o restante de UI-05.FINAL)
 - [ ] M3.UI-RESERVA — depois de M3.BE-PUBLICO (ui/UI-02 § v3)
 - [ ] M3.UI-MINHA-RESERVA — depois de M3.BE-ESPERA

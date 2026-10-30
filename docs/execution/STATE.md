@@ -22,7 +22,8 @@ project: Fechou
 - **FID-01 entregue (2026-10-30, `7f6fb70`, HANDOFF `#038`):** Início sem cortes, Configurações com endereço/como chegar/comodidades e Escala, botões AA; Codex A `43aafa2` e Codex B `528c7da` integrados. Desvios aguardando OK no `#038`.
 - **M4.UI-PRO-GANHOS entregue (2026-10-30, `3a69e61`, HANDOFF `#042`):** Ganhos, Histórico, Perfil e notificações da profissional; 6 desvios aguardando OK e 3 perguntas em `PERGUNTAS.md`. Codex A integrado até `ce3ff77` (merge `2a94924`, só docs).
 - **FID-02 entregue (2026-10-30, `0c5bc97`, HANDOFF `#043`):** Início, Salão e Escala iguais ao lab (confirmação, cuidado com texto, previsto do dia, WhatsApp/Instagram, hora própria, folgas e férias por data). Codex A integrado até `d7219ee`. 4 desvios aguardando OK; 2 perguntas em `PERGUNTAS.md`.
-- **Próxima ação:** HANDOFF `#043` — M6.UI-ONBOARDING (contrato em API-CONTRACTS § "FID-02" item 6 + WhatsApp do salão). M6.UI-CADASTROS segue parado até `M6.BE-CADASTROS-LEITURA`.
+- **M6.UI-ONBOARDING entregue (2026-10-30, `f588ba9`, HANDOFF `#044`):** primeiro acesso da gestora em 5 passos e convite da profissional/recepcionista (senha, expirado) iguais ao lab. Codex A integrado até `aa7ba1c` (merge `df51925`: espera exclusiva, leitura de cadastros, ganhos do lab, caixa, despesas, repasse). 7 desvios aguardando OK; bug do status de onboarding com régua compartilhada em `PERGUNTAS.md`.
+- **Próxima ação:** HANDOFF `#044` — M6.UI-CADASTROS (desbloqueado); depois M4.UI-PRO-GANHOS-LAB.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
