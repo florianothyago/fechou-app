@@ -2,10 +2,23 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { AlertTriangleIcon, CalendarDaysIcon, CheckIcon, ChevronRightIcon, ClockIcon, SparklesIcon, UsersIcon, ZapIcon } from 'lucide-react'
+import {
+  AlertTriangleIcon,
+  ArrowUpRightIcon,
+  BellIcon,
+  CalendarDaysIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  SettingsIcon,
+  SparklesIcon,
+  UsersIcon,
+  WalletIcon,
+  ZapIcon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 
-import { PillTag, ReadStateView, Segmented, SectionHeader, Tile } from '@/components/v3'
+import { PillTag, ReadStateView, Segmented, SectionHeader, Tile, formatBRL, splitMoney } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
 import { BotaoComando } from '@/features/inicio/comandos-agenda'
@@ -69,7 +82,7 @@ function pendenciasDe(hoje: Hoje): Pendencia[] {
 }
 
 const caixaTile =
-  'relative flex min-h-[150px] flex-col overflow-hidden rounded-tile p-4 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none'
+  'relative flex min-h-[158px] flex-col overflow-hidden rounded-tile p-4 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none'
 
 function Circulo({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -90,11 +103,14 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
   const temPendencia = pendencias.length > 0
 
   return (
-    <div data-slot="gm-indicadores" className="grid grid-cols-2 gap-3">
+    <div data-slot="gm-indicadores" className="grid grid-cols-2 gap-2.5">
       <button type="button" onClick={() => onFiltro('pend')} className={cn(caixaTile, 'bg-tile/90', focusRing)}>
-        <Circulo>
-          <ClockIcon aria-hidden="true" />
-        </Circulo>
+        <div className="flex w-full items-start justify-between">
+          <Circulo>
+            <ClockIcon aria-hidden="true" />
+          </Circulo>
+          <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
+        </div>
         <div className="mt-auto text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">{hoje.naEspera.length}</div>
         <div className="mt-1.5 text-[14px] font-medium text-ink">Na espera</div>
         <div className="text-[12px] text-ink-2">
@@ -103,15 +119,18 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
       </button>
 
       <Link href="/agenda" className={cn(caixaTile, 'bg-tile/90', focusRing)}>
-        <Circulo>
-          <CalendarDaysIcon aria-hidden="true" />
-        </Circulo>
-        <div className="mt-auto text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">
+        <div className="flex w-full items-start justify-between">
+          <Circulo>
+            <CalendarDaysIcon aria-hidden="true" />
+          </Circulo>
+          <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
+        </div>
+        <div className="mt-auto text-[34px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">
           {concluidos}
-          <span className="text-[.5em] opacity-50"> de {esperadas}</span>
+          <span className="text-[16px] font-normal text-ink/50"> de {esperadas}</span>
         </div>
         <div className="mt-1.5 text-[14px] font-medium text-ink">Atendimentos fechados</div>
-        <div aria-hidden="true" className="mt-2 flex gap-[3px]">
+        <div aria-hidden="true" className="mt-2.5 flex gap-[3px]">
           {Array.from({ length: segmentos }, (_, i) => (
             <i key={i} className={cn('h-1 flex-1 rounded-full', i < preenchidos ? 'bg-purple' : 'bg-ink/10')} />
           ))}
@@ -119,9 +138,12 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
       </Link>
 
       <button type="button" onClick={() => onFiltro('team')} className={cn(caixaTile, 'bg-tile/90', focusRing)}>
-        <Circulo>
-          <UsersIcon aria-hidden="true" />
-        </Circulo>
+        <div className="flex w-full items-start justify-between">
+          <Circulo>
+            <UsersIcon aria-hidden="true" />
+          </Circulo>
+          <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
+        </div>
         <div className="mt-auto flex -space-x-2" aria-hidden="true">
           {equipe.slice(0, 4).map((m) => (
             <span key={m.id} className="relative rounded-full ring-2 ring-tile">
@@ -137,19 +159,24 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
       </button>
 
       {temPendencia ? (
-        <button type="button" onClick={() => onFiltro('pend')} className={cn(caixaTile, 'glass', focusRing)}>
-          <Circulo>
-            <ZapIcon aria-hidden="true" />
-          </Circulo>
-          <div className="mt-auto text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">{pendencias.length}</div>
-          <div className="mt-1.5 text-[14px] font-medium text-ink">Precisa de você</div>
-          <div className="text-[12px] text-ink-2">toque para resolver</div>
+        <button type="button" onClick={() => onFiltro('pend')} className={cn(caixaTile, 'glass-accent text-white shadow-lift ring-1 ring-white/20', focusRing)}>
+          <div className="flex w-full items-start justify-between">
+            <span className="grid size-10 place-items-center rounded-full border border-white/40 bg-white/20 text-white [&_svg]:size-[18px]">
+              <ZapIcon aria-hidden="true" />
+            </span>
+            <ArrowUpRightIcon className="size-[18px] text-white/80" aria-hidden="true" />
+          </div>
+          <div className="mt-auto text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-white">{pendencias.length}</div>
+          <div className="mt-1.5 text-[14px] font-medium text-white">Precisa de você</div>
+          <div className="text-[12px] text-white/80">toque para resolver</div>
         </button>
       ) : (
         <div className={cn(caixaTile, 'bg-tile/90')}>
-          <Circulo className="border-green/35 text-green">
-            <CheckIcon aria-hidden="true" strokeWidth={2.2} />
-          </Circulo>
+          <div className="flex w-full items-start justify-between">
+            <Circulo className="border-green/35 text-green">
+              <CheckIcon aria-hidden="true" strokeWidth={2.2} />
+            </Circulo>
+          </div>
           <div className="mt-auto text-[22px] leading-none font-normal tracking-[-0.02em] text-ink">Tudo em dia</div>
           <div className="mt-1.5 text-[12px] text-ink-2">Nenhuma pendência</div>
         </div>
@@ -158,7 +185,7 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
   )
 }
 
-const linha = 'flex items-center gap-3 border-t border-hair px-4 py-3 first:border-t-0'
+const linha = 'flex items-center gap-3 border-t border-hair px-4 py-3.5 first:border-t-0'
 
 function ListaPendencias({ pendencias, scope }: { pendencias: Pendencia[]; scope: { salonId: string; userId: string } }) {
   if (pendencias.length === 0) {
@@ -178,9 +205,12 @@ function ListaPendencias({ pendencias, scope }: { pendencias: Pendencia[]; scope
         {pendencias.map((p) => (
           <li key={p.id} className={linha}>
             <span
-              className={cn('grid size-10 shrink-0 place-items-center rounded-full', p.tipo === 'espera' ? 'bg-coral-50 text-coral-d' : 'bg-amber-50 text-amber')}
+              className={cn(
+                'grid size-10 shrink-0 place-items-center rounded-[14px]',
+                p.tipo === 'espera' ? 'bg-coral-50 text-coral-d' : 'bg-amber-50 text-amber'
+              )}
             >
-              {p.tipo === 'espera' ? <ClockIcon className="size-[17px]" aria-hidden="true" /> : <AlertTriangleIcon className="size-[17px]" aria-hidden="true" />}
+              {p.tipo === 'espera' ? <ClockIcon className="size-[18px]" aria-hidden="true" /> : <AlertTriangleIcon className="size-[18px]" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
               <b className="block text-[14px] leading-snug font-semibold text-ink">{p.titulo}</b>
@@ -193,7 +223,7 @@ function ListaPendencias({ pendencias, scope }: { pendencias: Pendencia[]; scope
                 scope={scope}
                 rotulo="Começar"
                 rotuloAcessivel={`Começar atendimento de ${p.cliente}`}
-                className="bg-action text-white hover:bg-action-h"
+                className="rounded-full bg-purple px-4 py-1.5 text-[13px] font-medium text-white shadow-xs hover:bg-purple-d"
                 aoConfirmar={() => toast(`${primeiroNome(p.cliente)} em atendimento com ${primeiroNome(p.profissional)}`)}
               />
             ) : null}
@@ -272,9 +302,9 @@ function Sugestao({ hoje }: { hoje: Hoje }) {
   const agora = minutosAgora(hoje)
   const agoraLivre = minutosDoDia(proxima.inicio) <= agora
   return (
-    <>
+    <div className="mt-4">
       <SectionHeader title="Sugestões" hint="calculadas da agenda" />
-      <Tile as="article" aria-label="Horário livre" className="bg-purple-50 shadow-none ring-0">
+      <Tile as="article" aria-label="Horário livre" className="mt-1 bg-purple-50 shadow-none ring-0">
         <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-purple-d">
           <SparklesIcon className="size-[14px]" aria-hidden="true" />
           {agoraLivre ? 'Horário livre agora' : 'Próximo horário livre'}
@@ -284,7 +314,7 @@ function Sugestao({ hoje }: { hoje: Hoje }) {
         </b>
         <span className="mt-0.5 block text-[12.5px] text-ink-2">{duracaoTexto(proxima.minutos)} livres</span>
       </Tile>
-    </>
+    </div>
   )
 }
 
@@ -327,8 +357,8 @@ function Conteudo({ hoje, me }: { hoje: Hoje; me: ShellMe }) {
 }
 
 /**
- * Início da gestora no celular (lab `gm-01`). Mesma leitura do Início do computador (`GET /api/agenda/hoje`),
- * sem nenhum valor em dinheiro. Ações que só existem no computador aparecem como aviso, nunca como botão.
+ * Início da gestora no celular (lab `gm-01`). Mesma leitura do Início do computador (`GET /api/agenda/hoje`).
+ * Ações que só existem no computador aparecem como aviso, nunca como botão.
  */
 export function GestoraInicio({ me }: { me: ShellMe }) {
   const { consulta, estado } = useHoje(me.salonId)
@@ -336,17 +366,37 @@ export function GestoraInicio({ me }: { me: ShellMe }) {
   const hoje = 'value' in estado ? estado.value : null
   return (
     <main data-slot="gestora-inicio" data-papel={me.papel} className="mx-auto flex w-full max-w-md flex-col px-4 pt-2 pb-32">
-      <header className="mb-4 flex items-center gap-3">
-        <Avatar nome={me.nome} tamanho={46} />
-        <div className="min-w-0 flex-1">
-          <div className="text-[12.5px] text-ink-2">
-            {hoje ? dataCurta(hoje.data) : null}
-            {hoje && atualizado ? ' · ' : null}
-            {atualizado}
+      <header className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar nome={me.nome} tamanho={46} />
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] text-ink-2">
+              {hoje ? dataCurta(hoje.data) : null}
+              {hoje && atualizado ? ' · ' : null}
+              {atualizado}
+            </div>
+            <h1 className="truncate text-[24px] leading-tight font-semibold tracking-[-0.025em] text-ink">
+              {hoje ? saudacao(hoje) : 'Olá'}, {primeiroNome(me.nome)}
+            </h1>
           </div>
-          <h1 className="truncate text-[24px] leading-tight font-semibold tracking-[-0.025em] text-ink">
-            {hoje ? saudacao(hoje) : 'Olá'}, {primeiroNome(me.nome)}
-          </h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toast('Avisos')}
+            aria-label="Avisos"
+            className="relative grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink-2 shadow-xs transition-transform active:scale-95"
+          >
+            <BellIcon className="size-[19px]" aria-hidden="true" />
+            <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-coral ring-2 ring-white" />
+          </button>
+          <Link
+            href="/configuracoes"
+            aria-label="Configurações"
+            className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink-2 shadow-xs transition-transform active:scale-95"
+          >
+            <SettingsIcon className="size-[19px]" aria-hidden="true" />
+          </Link>
         </div>
       </header>
       <ReadStateView
@@ -361,3 +411,4 @@ export function GestoraInicio({ me }: { me: ShellMe }) {
     </main>
   )
 }
+
