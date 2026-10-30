@@ -3,6 +3,8 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 
 // Only event types currently produced by the transactional outbox and present in the live contract.
 const tipos: Readonly<Record<string, string>> = {
+  'notificacao.nova': 'notificacao.nova',
+  'mensagem.status': 'mensagem.status',
   'agendamento.criado': 'agendamento.criado',
   'agendamento.alterado': 'agendamento.alterado',
   'atendimento.concluido': 'atendimento.concluido',
@@ -21,6 +23,13 @@ export function eventoVisivelParaProfissional(aggregateType: string, payload: un
  if (aggregateType !== 'Agendamento' || !payload || typeof payload !== 'object' || Array.isArray(payload) || !profissionalId) return false
  const data = payload as Record<string, unknown>
  return data.profissionalId === profissionalId || data.profissionalIdAnterior === profissionalId
+}
+
+export function eventoVisivelParaUsuario(tipo: string, aggregateType: string, payload: unknown, ctx: TenantRequestContext): boolean {
+ if (tipo === 'notificacao.nova') return aggregateType === 'NotificacaoEquipe' && !!payload && typeof payload === 'object' && !Array.isArray(payload) && (payload as Record<string, unknown>).destinatarioUsuarioId === ctx.userId
+ if (ctx.role === 'recepcionista' && /^(caixa|despesa|repasse)\./.test(tipo)) return false
+ if (ctx.role === 'profissional') return eventoVisivelParaProfissional(aggregateType, payload, ctx.profissionalId)
+ return true
 }
 
 export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string | null, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
@@ -80,10 +89,7 @@ export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string
               if (seen.has(event.eventId)) continue
               if (!Object.hasOwn(tipos, event.eventType)) continue
               const tipo = tipos[event.eventType]
-              if (ctx.role === 'recepcionista' && /^(caixa|despesa|repasse)\./.test(tipo)) continue
-              if (ctx.role === 'profissional') {
-                if (!eventoVisivelParaProfissional(event.aggregateType, event.payload, ctx.profissionalId)) continue
-              }
+              if (!eventoVisivelParaUsuario(tipo, event.aggregateType, event.payload, ctx)) continue
               remember(event.eventId)
               const data = { id: event.eventId, tipo, recurso: event.aggregateType, recursoId: event.aggregateId, ocorridoEm: event.occurredAt.toISOString() }
               output += `id: ${event.eventId}\ndata: ${JSON.stringify(data)}\n\n`

@@ -69,6 +69,8 @@ export interface FinanceiroTx {
   findReversal(originalId: string): Promise<{ id: string } | null>
   markFinalized(id: string, expectedStatus: string): Promise<boolean>
   writePayment(value: PaymentWrite): Promise<void>
+  writeTechnicalNote(value: { clienteId: string; agendamentoId: string; profissionalId: string; texto: string }): Promise<void>
+  closingProfessionalAmount(agendamentoId: string, profissionalId: string): Promise<number | undefined>
   writeCommissions(agendamentoId: string, values: readonly ResultadoComissaoItem[]): Promise<void>
   creditBalance(profissionalId: string, amount: number): Promise<void>
   changeBalance(profissionalId: string, delta: number, minimumBefore: number | null): Promise<boolean>

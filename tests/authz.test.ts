@@ -18,6 +18,10 @@ describe('authorization boundaries', () => {
     expect(isAllowed('/api/atendimentos/previa', 'POST', 'profissional')).toBe(true)
     expect(isAllowed('/api/atendimentos/previa', 'POST', 'gestor')).toBe(true)
     expect(requiredAccess('/api/atendimentos/previa', 'GET')).toBe('deny')
+    expect(isAllowed('/api/atendimentos/previa', 'POST', 'recepcionista')).toBe(true)
+    expect(isAllowed('/api/atendimentos/fechar', 'POST', 'recepcionista')).toBe(true)
+    expect(isAllowed('/api/atendimentos/a1/fechamento', 'GET', 'recepcionista')).toBe(true)
+    expect(isAllowed('/api/atendimentos/inventada', 'POST', 'recepcionista')).toBe(false)
   })
 
   it('profissional fica restrito ao namespace profissional e auth compartilhada', () => {

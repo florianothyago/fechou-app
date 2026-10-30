@@ -19,6 +19,9 @@ import { withSerializableTx } from '@/shared/serializable-retry/with-serializabl
 
 const common = z.object({ salonId: z.string().min(1), agendamentoId: z.string().min(1) }).passthrough()
 const schemas = {
+  'mensagem.status': z.object({ salonId: z.string().min(1), mensagemId: z.string().min(1), status: z.enum(['FALHOU', 'ENVIADO']) }),
+  'notificacao.lida': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
+  'notificacao.nova': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
   'agendamento.criado': common.extend({
     clienteId: z.string().min(1),
     profissionalId: z.string().min(1),
@@ -42,10 +45,10 @@ const schemas = {
 
 export type OperationActor = Readonly<{ salonId: string; actorId: string }>
 export type EventDraft = {
-  eventType: 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.lembrete' | 'atendimento.concluido' | 'atendimento.chegada' | 'atendimento.iniciado' | 'agendamento.nao-compareceu'
+  eventType: 'mensagem.status' | 'notificacao.nova' | 'notificacao.lida' | 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.lembrete' | 'atendimento.concluido' | 'atendimento.chegada' | 'atendimento.iniciado' | 'agendamento.nao-compareceu'
   schemaVersion: 1
   salonId: string
-  aggregateType: 'Agendamento'
+  aggregateType: 'Agendamento' | 'NotificacaoEquipe' | 'MensagemDisparo'
   aggregateId: string
   occurredAt: Date
   payload: Prisma.InputJsonObject
@@ -109,13 +112,13 @@ export function validateEvent(actor: OperationActor, event: EventDraft | DomainE
   if (
     event.salonId !== actor.salonId ||
     (event.payload as Record<string, unknown>).salonId !== actor.salonId ||
-    (event.payload as Record<string, unknown>).agendamentoId !== event.aggregateId
+    (event.payload as Record<string, unknown>)[event.eventType.startsWith('notificacao.') ? 'notificacaoId' : event.eventType === 'mensagem.status' ? 'mensagemId' : 'agendamentoId'] !== event.aggregateId
   ) {
     throw new ForbiddenError('Evento fora do contexto da operação')
   }
   if (
     event.schemaVersion !== 1 ||
-    event.aggregateType !== 'Agendamento' ||
+    event.aggregateType !== (event.eventType.startsWith('notificacao.') ? 'NotificacaoEquipe' : event.eventType === 'mensagem.status' ? 'MensagemDisparo' : 'Agendamento') ||
     !event.aggregateId ||
     !(event.occurredAt instanceof Date) ||
     !Number.isFinite(event.occurredAt.getTime()) ||
