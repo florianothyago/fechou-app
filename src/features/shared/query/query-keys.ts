@@ -57,6 +57,16 @@ export const qk = {
     semana: recurso<'agenda', 'semana', readonly [semana: string]>('agenda', 'semana'),
     /** Grade por profissional (`GET /api/agenda-grid`), usada pela agenda da gestora no celular. */
     grade: recurso<'agenda', 'grade', readonly [data: string]>('agenda', 'grade'),
+    /** Balcão do dia ampliado (`GET /api/agenda/hoje?data=`): lacunas, equipe e espera da Agenda e do Início da profissional. */
+    balcao: recurso<'agenda', 'balcao', readonly [data: string]>('agenda', 'balcao'),
+    /** Dia da profissional logada (`GET /api/profissional/agenda?data=`). */
+    profissionalDia: recurso<'agenda', 'profissional-dia', readonly [data: string]>('agenda', 'profissional-dia'),
+    /** Horários livres de uma profissional num dia (`GET /api/agenda/disponibilidade`), para "Quando". */
+    horarios: recurso<'agenda', 'horarios', readonly [profissionalId: string, data: string, duracaoMin: number]>('agenda', 'horarios'),
+    /** Serviços e adicionais para marcar (`GET /api/agenda/publica?slug=`), o mesmo para gestora, recepção e profissional. */
+    catalogo: recurso('agenda', 'catalogo'),
+    /** Clientes para marcar horário: gestora lê `/api/clientes`; profissional busca em `/api/profissional/clientes?q=`. */
+    clientesParaMarcar: recurso<'agenda', 'clientes-para-marcar', readonly [filtro: string]>('agenda', 'clientes-para-marcar'),
   },
   clientes: {
     todas: todas('clientes'),
