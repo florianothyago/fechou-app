@@ -4,6 +4,7 @@ import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import type { EventClaim, JsonValue, MessageRecord } from './IComunicacaoRepository'
 
 export interface CommunicationSalon {
+ timeZone?:string|null
   id: string
   nome: string
   slug: string

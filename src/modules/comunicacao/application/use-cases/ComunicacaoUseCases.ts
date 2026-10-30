@@ -1,3 +1,4 @@
+import { communicationCivil } from '../../domain/CommunicationTime'
 import { randomUUID } from 'node:crypto'
 import { retention } from '@/modules/clientes'
 import type {
@@ -45,7 +46,7 @@ import type {
 
 const CONSUMER_ID = 'comunicacao-v1'
 const leaseUntilFrom = (now: Date) => new Date(now.getTime() + 30000)
-const isPromotionalType = (type: string) => ['PROMOCAO', 'REATIVACAO'].includes(type)
+const isPromotionalType = (type: string) => ['PROMOCAO', 'REATIVACAO','ANIVERSARIO'].includes(type)
 
 function sanitizeJsonInput(input: Record<string, unknown>): Record<string, DurableJsonValue> {
   const out: Record<string, DurableJsonValue> = {}
@@ -66,10 +67,11 @@ export function evaluateEligibility(
   now: Date,
 ): string | null {
   const { customer, salon, appointments, lastPromotionSentAt } = snapshot
+  const localNow=communicationCivil(now,salon.timeZone),localLast=lastPromotionSentAt?communicationCivil(lastPromotionSentAt,salon.timeZone):null
   const future = appointments.some(
     a =>
       ['agendado', 'confirmado', 'em_andamento', 'em_atendimento'].includes(a.status) &&
-      a.dataHora > now,
+      a.dataHora > localNow,
   )
   const retentionResult = retention({
     ativo: customer.ativo,
@@ -79,8 +81,8 @@ export function evaluateEligibility(
       .filter(a => a.status === 'finalizado')
       .map(a => a.dataHora),
     temAgendamentoFuturoAtivo: future,
-    dataUltimoDisparoPromoOuReativacaoUTC: lastPromotionSentAt,
-    hojeUTC: now,
+    dataUltimoDisparoPromoOuReativacaoUTC: localLast,
+    hojeUTC: localNow,
     cicloDefaultSalaoDias: salon.cicloRetornoPadraoDias,
     cooldownDias: salon.cooldownPromoDias,
   })
@@ -90,8 +92,8 @@ export function evaluateEligibility(
     ativo: customer.ativo,
     optOut: customer.optOutComunicacao,
     futuro: future,
-    lastPromo: lastPromotionSentAt,
-    now,
+    lastPromo: localLast,
+    now:localNow,
     cooldownDias: salon.cooldownPromoDias,
     retentionEligible: retentionResult.elegivel,
   })
@@ -123,7 +125,7 @@ export async function planHookOnTx(
       payload,
       a,
       new Date(claim.occurredAt),
-      now,
+      now,a.salon.timeZone,
     )
     if (payload.clienteId && payload.clienteId !== a.clienteId) {
       reason = 'RELACIONAMENTO_ALTERADO'
@@ -216,7 +218,7 @@ export async function claimMessageOnTx(
         (appointment.sourceEvent.payload ?? {}) as Record<string, unknown>,
         appointment,
         new Date(appointment.sourceEvent.occurredAt),
-        now,
+        now,eligSnap.salon.timeZone,
       )
     } else {
       const syntheticType =
@@ -228,7 +230,7 @@ export async function claimMessageOnTx(
             POS_ATENDIMENTO: 'atendimento.concluido',
           } as Record<string, string>
         )[message.tipo] ?? message.tipo
-      blocked = hookValidity(syntheticType, {}, appointment, message.createdAt, now)
+      blocked = hookValidity(syntheticType, {}, appointment, message.createdAt, now,eligSnap.salon.timeZone)
     }
   }
   if (

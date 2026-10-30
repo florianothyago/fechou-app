@@ -19,3 +19,7 @@ export const confirmarVerificacao=(salonId:string,telefone:unknown,codigo:unknow
 export const completarPerfil=(salonId:string,token:string,input:unknown)=>perfilPublico.completar(salonId,token,input)
 export const criarLinkPessoal=(salonId:string,clienteId:string,agendamentoId:string)=>perfilPublico.criarLink(salonId,clienteId,agendamentoId)
 export const resolverLinkPessoal=(token:string)=>perfilPublico.resolverLink(token)
+import { PrismaFichaV3 } from './infrastructure/PrismaFichaV3'
+import type { TenantRequestContext } from '@/shared/http/tenant-context'
+const fichaRepo=new PrismaFichaV3()
+export const clientesV3={listar:(ctx:TenantRequestContext,q:URLSearchParams)=>fichaRepo.listar(ctx,q),ficha:(ctx:TenantRequestContext,id:string)=>fichaRepo.ficha(ctx,id),atualizar:(ctx:TenantRequestContext,id:string,input:unknown)=>fichaRepo.atualizar(ctx,id,input),cuidado:(ctx:TenantRequestContext,id:string,input:unknown)=>fichaRepo.cuidado(ctx,id,input),removerCuidados:(ctx:TenantRequestContext,id:string)=>fichaRepo.cuidado(ctx,id,null,true)}
