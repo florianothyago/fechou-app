@@ -73,6 +73,8 @@ export interface ReplayCreateBinding {
 }
 
 export interface AgendaTx {
+  slotRules?(profissionalId:string,data:string):Promise<import('../queries/regras-publicas-v3').RegrasReservaV3>
+  publicPolicy?():Promise<{timeZone:string|null;limiteCancelamentoLinkMin:number;contatoSalao:string}>
   activeIdentity(userId: string): Promise<ActiveIdentitySnapshot | null>
   salonExists(): Promise<boolean>
   loadOpeningHours(): Promise<{ horaAbertura: number; horaFechamento: number }>
@@ -98,7 +100,7 @@ export interface AgendaTx {
   linkExtra(agendamentoId: string, adicionalId: string, profissionalId: string): Promise<void>
   changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
+    change: { dataHora?: Date; status?: string; observacoes?: string; motivoCancelamento?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void>
   lastNoShowStatus?(id: string): Promise<string | null>
   findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding>

@@ -83,3 +83,16 @@ export async function clientesProfissional(ctx:TenantRequestContext,q:string) { 
 
 import { disponibilidadeV3 } from './infrastructure/PrismaDisponibilidadeV3'
 export const disponibilidadePublicaV3 = (query:URLSearchParams) => disponibilidadeV3({slug:query.get('slug') ?? '',servicoId:query.get('servicoId') ?? '',adicionais:query.get('adicionais')?.split(',').filter(Boolean) ?? [],profissionalId:query.get('profissionalId') ?? undefined,data:query.get('data') ?? undefined,mes:query.get('mes') ?? undefined})
+import { carregarDetalheReserva } from './infrastructure/PrismaMinhaReserva'
+import { ampliarResumo, detalheAutorizado, ofertarHorarios } from './application/queries/minha-reserva-v3'
+const detalheReserva = (actor:AgendaActor,id:string) => detalheAutorizado(actor,id,()=>carregarDetalheReserva(actor.salonId,id))
+export async function resumoMinhaReserva(actor:AgendaActor,id:string) { const [summary,detalhe]=await Promise.all([publicBookingSummary(actor,id),detalheReserva(actor,id)]);return ampliarResumo(summary,detalhe) }
+export async function ofertasCancelamento(actor:AgendaActor,id:string) {
+ const a=await detalheReserva(actor,id)
+ return ofertarHorarios(a,data=>disponibilidadeV3({slug:a.salon.slug,servicoId:a.servicoId,profissionalId:a.profissionalId,adicionais:a.adicionais.map(x=>x.adicional.id),data}),new Date())
+}
+export async function cancelarPeloLink(actor:AgendaActor,id:string,motivo:unknown,operationId:string) {
+ if(motivo!==undefined && (typeof motivo!=='string'||motivo.length>1000)) throw new (await import('@/shared/errors/domain-errors')).ValidationError('Motivo inválido')
+ const result=await agenda.change(actor,'cancelar',{agendamentoId:id,...(typeof motivo==='string'?{motivo}: {})},operationId)
+ return {status:result.status}
+}

@@ -146,7 +146,22 @@ export class PrismaAgendaTx implements AgendaTx {
   }
 
   async professionalCanDoService(profissionalId: string, servicoId: string): Promise<boolean> {
-    return Boolean(await this.tx.agendamento.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,status:'finalizado',profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{id:true} }))
+    return Boolean(await this.tx.profissionalServico.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{servicoId:true} }))
+  }
+
+  async publicPolicy() {
+    const s=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId}})
+    return {timeZone:s.timeZone,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,contatoSalao:`/${s.slug}/agendar`}
+  }
+  async slotRules(profissionalId:string,data:string) {
+    const [s,horarios,feriado,escala]=await Promise.all([
+      this.tx.salon.findUniqueOrThrow({where:{id:this.salonId}}),
+      this.tx.horarioFuncionamento.findMany({where:{salonId:this.salonId}}),
+      this.tx.feriado.findFirst({where:{salonId:this.salonId,data}}),
+      this.tx.escalaProfissional.findMany({where:{salonId:this.salonId,profissionalId}}),
+    ])
+    const dia=new Date(`${data}T00:00:00Z`).getUTCDay()
+    return {timeZone:s.timeZone,janelaReservaDias:s.janelaReservaDias,antecedenciaReservaMin:s.antecedenciaReservaMin,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,funcionamento:horarios.length?horarios.find(h=>h.diaSemana===dia)??null:{abreMin:s.horaAbertura,fechaMin:s.horaFechamento},feriado,escala}
   }
 
   async activeProfessional(id: string): Promise<BookingParty | null> {
@@ -346,7 +361,7 @@ export class PrismaAgendaTx implements AgendaTx {
 
   async changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
+    change: { dataHora?: Date; status?: string; observacoes?: string; motivoCancelamento?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void> {
     await this.tx.agendamento.update({
       where: { id, salonId: this.salonId },
@@ -357,6 +372,7 @@ export class PrismaAgendaTx implements AgendaTx {
         ...(change.dataHora !== undefined ? { dataHora: change.dataHora } : {}),
         ...(change.chegadaEm !== undefined ? { chegadaEm: change.chegadaEm } : {}),
         ...(change.iniciadoEm !== undefined ? { iniciadoEm: change.iniciadoEm } : {}),
+        ...(change.motivoCancelamento !== undefined ? {motivoCancelamento:change.motivoCancelamento} : {}),
         ...(change.status !== undefined ? { status: change.status } : {}),
         ...(change.observacoes !== undefined ? { observacoes: change.observacoes } : {}),
       },

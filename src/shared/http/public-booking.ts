@@ -4,7 +4,7 @@ import { ForbiddenError, UnauthorizedError } from '../errors/domain-errors'
 const cookieName='fechou-public-actor'
 function secret(){const s=process.env.JWT_SECRET;if(!s||s.length<32)throw new Error('JWT_SECRET deve conter ao menos 32 caracteres');return new TextEncoder().encode(s)}
 const issuer='fechou-public-booking'
-async function sign(payload:Record<string,unknown>,expires='7d') {return new SignJWT(payload).setProtectedHeader({alg:'HS256'}).setIssuer(issuer).setAudience('public-booking').setIssuedAt().setExpirationTime(expires).sign(secret())}
+async function sign(payload:Record<string,unknown>,expires='7d') {return new SignJWT(payload).setProtectedHeader({alg:'HS256'}).setIssuer(issuer).setAudience('public-booking').setJti(randomUUID()).setIssuedAt().setExpirationTime(expires).sign(secret())}
 async function verify(token:string,purpose:string){
   try{const {payload}=await jwtVerify(token,secret(),{algorithms:['HS256'],issuer,audience:'public-booking'});if(payload.purpose!==purpose||typeof payload.actorId!=='string')throw new Error('Wrong purpose');return payload}catch{throw new UnauthorizedError('Autorização pública ausente ou expirada')}
 }
@@ -24,4 +24,17 @@ export async function bookingActor(token:string,bookingId:string){
   const p=await verify(token,'booking-access')
   if(p.bookingId!==bookingId||typeof p.salonId!=='string')throw new ForbiddenError('Autorização não pertence a este agendamento')
   return {salonId:p.salonId,actorId:p.actorId as string,role:'public' as const,bookingId}
+}
+export async function customerGrant(salonId:string,clienteId:string){return sign({purpose:'customer-profile',actorId:`cliente:${clienteId}`,salonId,clienteId},'30m')}
+export async function customerIdentity(token:string) {
+ const p=await verify(token,'customer-profile')
+ if(typeof p.salonId!=='string'||typeof p.clienteId!=='string') throw new UnauthorizedError()
+ return {salonId:p.salonId,clienteId:p.clienteId}
+}
+export function bearerToken(request:Request) {return request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1]??''}
+export async function personalLinkToken(salonId:string,clienteId:string){return sign({purpose:'personal-link',actorId:`cliente:${clienteId}`,salonId,clienteId},'30d')}
+export async function personalLinkIdentity(token:string) {
+ const p=await verify(token,'personal-link')
+ if(typeof p.salonId!=='string'||typeof p.clienteId!=='string') throw new UnauthorizedError()
+ return {salonId:p.salonId,clienteId:p.clienteId}
 }

@@ -9,6 +9,7 @@ export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro inte
       {
         erro: error.message,
         code: error.code,
+        ...(error.code==='FORA_DO_PRAZO_LINK' && 'contatoSalao' in error && typeof error.contatoSalao==='string' ? {contatoSalao:error.contatoSalao} : {}),
       },
       { status: error.statusCode },
     )
