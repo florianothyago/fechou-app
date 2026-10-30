@@ -624,6 +624,12 @@ model LinkPessoalCliente {
  @@map("links_pessoais_cliente")
 }
 model ListaEspera {
+ @@index([salonId, reservadoAte], map: "lista_espera_salon_reservado_idx")
+ reservadoAte DateTime? @map("reservado_ate")
+ ofertaToken String? @unique @map("oferta_token")
+ inicioOferta String? @map("inicio_oferta")
+ profissionalOfertaId String? @map("profissional_oferta_id")
+ duracaoOfertaMin Int? @map("duracao_oferta_min")
  id String @id @default(cuid())
  salonId String @map("salon_id")
  clienteId String @map("cliente_id")

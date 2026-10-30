@@ -12,13 +12,18 @@ export class PrismaListaEspera implements EsperaRepository {
  }
  port(tx:Prisma.TransactionClient):EsperaTx {
   return {
+   liberar:async(salonId,id,token,now)=>{
+    const row=await tx.listaEspera.findFirst({where:{salonId,...(id?{id}:{ofertaToken:token??''}),status:'avisada',reservadoAte:{gt:now}}})
+    if(!row) throw new NotFoundError('Oferta não encontrada ou expirada')
+    await tx.listaEspera.update({where:{id:row.id,salonId},data:{status:'recusou',reservadoAte:now}})
+   },
    listarPendentes:salonId=>tx.listaEspera.findMany({where:{salonId,status:{in:['aguardando','avisada']},cliente:{salonId,ativo:true},servico:{salonId,ativo:true}},orderBy:[{posicao:'asc'},{id:'asc'}]}),
    regras:async salonId=>{const s=await tx.salon.findUniqueOrThrow({where:{id:salonId}});return {ativa:s.listaEsperaAtiva,prazoMin:s.listaEsperaPrazoMin}},
-   horarios:async(salonId,item,now)=>{const s=await tx.salon.findUniqueOrThrow({where:{id:salonId}});try {return (await disponibilidadeV3({slug:s.slug,servicoId:item.servicoId,profissionalId:item.profissionalId??undefined,adicionais:[],data:item.data},now,tx)).horarios??[]}catch(e){if(e instanceof NotFoundError)return [];throw e}},
+   horarios:async(salonId,item,now)=>{const s=await tx.salon.findUniqueOrThrow({where:{id:salonId}});try {const servico=await tx.servico.findFirstOrThrow({where:{id:item.servicoId,salonId,ativo:true},select:{duracaoMinutos:true}});return ((await disponibilidadeV3({slug:s.slug,servicoId:item.servicoId,profissionalId:item.profissionalId??undefined,adicionais:[],data:item.data},now,tx)).horarios??[]).map(h=>({...h,duracaoMin:servico.duracaoMinutos}))}catch(e){if(e instanceof NotFoundError)return [];throw e}},
    atualizar:async(id,change)=>{await tx.listaEspera.update({where:{id},data:change})},
    avisar:async(item,h,now)=>{
     const actor={salonId:item.salonId,actorId:'system:lista-espera'}
-    await appendEvents(tx,actor,'lista-espera:avisar',item.id,[{eventType:'lista-espera.vaga',schemaVersion:1,salonId:item.salonId,aggregateType:'ListaEspera',aggregateId:item.id,occurredAt:now,payload:{salonId:item.salonId,listaEsperaId:item.id,clienteId:item.clienteId,profissionalId:h.profissionalId,inicio:h.inicio}}])
+    await appendEvents(tx,actor,'lista-espera:avisar',item.id,[{eventType:'lista-espera.vaga',schemaVersion:1,salonId:item.salonId,aggregateType:'ListaEspera',aggregateId:item.id,occurredAt:now,payload:{salonId:item.salonId,listaEsperaId:item.id,clienteId:item.clienteId,profissionalId:h.profissionalId,inicio:h.inicio,ofertaToken:item.ofertaToken,reservadoAte:item.reservadoAte?.toISOString(),link:`/${(await tx.salon.findUniqueOrThrow({where:{id:item.salonId},select:{slug:true}})).slug}/agendar?ofertaToken=${item.ofertaToken}`}}])
    },
    entrar:async(salonId,input,now)=>{
     const s=await tx.salon.findUniqueOrThrow({where:{id:salonId}})
@@ -33,5 +38,5 @@ export class PrismaListaEspera implements EsperaRepository {
    },
   }
  }
- async listar(salonId:string,data:string){return this.client.listaEspera.findMany({where:{salonId,data,cliente:{salonId,ativo:true},servico:{salonId}},select:{id:true,cliente:{select:{id:true,nome:true}},servico:{select:{id:true,nome:true}},profissional:{select:{id:true,nome:true}},periodo:true,posicao:true,status:true,avisadaEm:true,expiraEm:true},orderBy:[{posicao:'asc'},{id:'asc'}]})}
+ async listar(salonId:string,data:string){return this.client.listaEspera.findMany({where:{salonId,data,cliente:{salonId,ativo:true},servico:{salonId}},select:{id:true,cliente:{select:{id:true,nome:true}},servico:{select:{id:true,nome:true}},profissional:{select:{id:true,nome:true}},periodo:true,posicao:true,status:true,avisadaEm:true,expiraEm:true,reservadoAte:true,inicioOferta:true,profissionalOfertaId:true,duracaoOfertaMin:true},orderBy:[{posicao:'asc'},{id:'asc'}]})}
 }

@@ -1,3 +1,4 @@
+import { requireRole } from '@/shared/http/tenant-context'
 import { identidade } from '@/modules/identidade'
 import { dinheiroRotinaHoje } from '@/modules/financeiro'
 import { NotFoundError } from '@/shared/errors/domain-errors'
@@ -60,7 +61,7 @@ export async function resolvePublicSalon(slug:string) { const salon=await reads.
 import { RegistrarBalcaoUseCase } from './application/use-cases/RegistrarBalcaoUseCase'
 import { montarHoje, montarSemana, adicionarDinheiroHoje, validarData } from './application/queries/balcao'
 import { carregarBalcao } from './infrastructure/PrismaBalcaoRepository'
-import { ForbiddenError } from '@/shared/errors/domain-errors'
+import { ForbiddenError, ValidationError } from '@/shared/errors/domain-errors'
 const balcao = new RegistrarBalcaoUseCase(new PrismaAgendaCommandsFactoryImpl())
 export const registrarBalcao = (ctx:TenantRequestContext, id:string, action:'chegada'|'iniciar', operationId:string) => balcao.execute(agendaActor(ctx),id,action,operationId)
 export async function rotinaHoje(ctx:TenantRequestContext, data:string|null) {
@@ -82,7 +83,7 @@ export const desfazerNoShow = (ctx:TenantRequestContext,id:string,operationId:st
 export async function clientesProfissional(ctx:TenantRequestContext,q:string) { await identidade.authorizeActiveSession(ctx); return buscarClientesProfissional(ctx,q) }
 
 import { disponibilidadeV3 } from './infrastructure/PrismaDisponibilidadeV3'
-export const disponibilidadePublicaV3 = (query:URLSearchParams) => disponibilidadeV3({slug:query.get('slug') ?? '',servicoId:query.get('servicoId') ?? '',adicionais:query.get('adicionais')?.split(',').filter(Boolean) ?? [],profissionalId:query.get('profissionalId') ?? undefined,data:query.get('data') ?? undefined,mes:query.get('mes') ?? undefined})
+export const disponibilidadePublicaV3 = (query:URLSearchParams) => disponibilidadeV3({slug:query.get('slug') ?? '',servicoId:query.get('servicoId') ?? '',adicionais:query.get('adicionais')?.split(',').filter(Boolean) ?? [],profissionalId:query.get('profissionalId') ?? undefined,data:query.get('data') ?? undefined,mes:query.get('mes') ?? undefined,ofertaToken:query.get('ofertaToken')??undefined})
 import { carregarDetalheReserva } from './infrastructure/PrismaMinhaReserva'
 import { ampliarResumo, detalheAutorizado, ofertarHorarios } from './application/queries/minha-reserva-v3'
 const detalheReserva = (actor:AgendaActor,id:string) => detalheAutorizado(actor,id,()=>carregarDetalheReserva(actor.salonId,id))
@@ -101,9 +102,23 @@ import { ConfirmarReservaUseCase } from './application/use-cases/ConfirmarReserv
 const confirmarReservaUC=new ConfirmarReservaUseCase(new PrismaAgendaCommandsFactoryImpl())
 export const confirmarReserva=(actor:AgendaActor,id:string,operationId:string)=>confirmarReservaUC.execute(actor,id,operationId)
 
-import { EntrarListaEsperaUseCase, ProcessarVagaListaEsperaUseCase } from './application/use-cases/ListaEsperaUseCases'
+import { EntrarListaEsperaUseCase, ProcessarVagaListaEsperaUseCase, LiberarOfertaEsperaUseCase } from './application/use-cases/ListaEsperaUseCases'
 import { PrismaListaEspera } from './infrastructure/PrismaListaEspera'
 const esperaRepo=new PrismaListaEspera(),entrarEspera=new EntrarListaEsperaUseCase(esperaRepo),processarEspera=new ProcessarVagaListaEsperaUseCase(esperaRepo)
 export const entrarListaEspera=(salonId:string,input:unknown)=>entrarEspera.execute(salonId,input)
 export const processarListaEspera=(salonId:string)=>processarEspera.execute(salonId)
 export async function listarListaEspera(ctx:TenantRequestContext,data:string){await identidade.authorizeActiveSession(ctx);if(ctx.role==='profissional') throw new ForbiddenError();validarData(data);return esperaRepo.listar(ctx.salonId,data)}
+
+export async function recusarOfertaEspera(slug:string,token:unknown){
+ if(typeof token!=='string'||!token) throw new ValidationError('Informe ofertaToken')
+ const salonId=await resolvePublicSalon(slug)
+ await new LiberarOfertaEsperaUseCase(esperaRepo).execute(salonId,undefined,token)
+ await processarEspera.execute(salonId)
+ return {ok:true}
+}
+export async function liberarOfertaEspera(ctx:TenantRequestContext,id:string){
+ requireRole(ctx,['gestor','recepcionista']);await identidade.authorizeActiveSession(ctx)
+ await new LiberarOfertaEsperaUseCase(esperaRepo).execute(ctx.salonId,id)
+ await processarEspera.execute(ctx.salonId)
+ return {ok:true}
+}

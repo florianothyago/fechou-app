@@ -15,6 +15,8 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  {methods:['POST'],path:/^\/api\/agendar\/[a-z0-9-]+\/lista-espera\/recusar$/,access:'public'},
+  {methods:['POST'],path:/^\/api\/agenda\/lista-espera\/[^/]+\/liberar$/,access:'authenticated'},
  {methods:['GET','HEAD'],path:/^\/[a-z0-9-]+\/reagendar\/[^/]+$/,access:'public'},
  {methods:['GET','POST'],path:/^\/api\/crm\/(?:mensagens|campanhas)$/,access:'gestor'},
  {methods:['POST'],path:/^\/api\/crm\/(?:reativacao\/disparar|lembretes\/processar|outbox\/processar)$/,access:'gestor'},
@@ -108,6 +110,7 @@ export function isAllowed(pathname: string, method: string, role: Role): boolean
       [/^\/api\/eventos$/, ['GET']],
       [/^\/api\/notificacoes$/, ['GET', 'POST']],
       [/^\/api\/agenda\/lista-espera$/, ['GET']],
+      [/^\/api\/agenda\/lista-espera\/[^/]+\/liberar$/, ['POST']],
       [/^\/api\/agenda\/(?:hoje|semana)$/, ['GET']],
       [/^\/api\/agenda\/[^/]+\/(?:chegada|iniciar)$/, ['POST']],
       [/^\/api\/agenda-grid$/, ['GET']],

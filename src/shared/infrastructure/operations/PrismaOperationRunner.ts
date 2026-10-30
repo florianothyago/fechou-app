@@ -19,7 +19,7 @@ import { withSerializableTx } from '@/shared/serializable-retry/with-serializabl
 
 const common = z.object({ salonId: z.string().min(1), agendamentoId: z.string().min(1) }).passthrough()
 const schemas = {
-  'lista-espera.vaga':z.object({salonId:z.string().min(1),listaEsperaId:z.string().min(1),clienteId:z.string().min(1),profissionalId:z.string().min(1),inicio:z.string().min(16)}),
+  'lista-espera.vaga':z.object({salonId:z.string().min(1),listaEsperaId:z.string().min(1),clienteId:z.string().min(1),profissionalId:z.string().min(1),inicio:z.string().min(16),ofertaToken:z.string().optional(),reservadoAte:z.string().optional(),link:z.string().optional()}),
   'mensagem.status': z.object({ salonId: z.string().min(1), mensagemId: z.string().min(1), status: z.enum(['FALHOU', 'ENVIADO']) }),
   'notificacao.lida': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
   'notificacao.nova': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),

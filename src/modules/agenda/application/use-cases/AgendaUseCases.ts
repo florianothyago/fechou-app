@@ -1,3 +1,4 @@
+import { validarOfertaEspera } from '../queries/oferta-espera'
 import { validarPrazoLink, validarSlotV3 } from '../queries/regras-publicas-v3'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 import { assertActiveIdentity } from '@/modules/identidade'
@@ -126,6 +127,8 @@ async function assertAvailableSlot(
   date: Date,
   duration: number,
   ignoreId?: string,
+  oferta?:{servicoId:string;ofertaToken?:string},
+  now=new Date(),
 ): Promise<void> {
   const { start, end } = getDayBoundsUTC(date.toISOString().slice(0, 10))
   const salon = await tx.loadOpeningHours()
@@ -140,6 +143,7 @@ async function assertAvailableSlot(
   ) {
     throw new ValidationError('Horario fora do expediente')
   }
+  if(tx.reservasEspera) validarOfertaEspera(await tx.reservasEspera(date.toISOString().slice(0,10),now),{profissionalId,inicio:date.toISOString().slice(0,16),duracaoMin:duration,...oferta},now)
   const rows = await tx.occupied(profissionalId, start, end, ignoreId)
   if (
     rows.some(a =>
@@ -236,7 +240,7 @@ export class CriarReservaUseCase {
           service.duracaoMinutos + extras.reduce((sum, e) => sum + e.duracaoMinutos, 0)
         if (actor.role==='public' && tx.professionalCanDoService && !await tx.professionalCanDoService(professional.id,service.id)) throw new ValidationError('Profissional não habilitada','PROFISSIONAL_NAO_HABILITADA')
         if(tx.slotRules) validarSlotV3(input.dataHora,duration,await tx.slotRules(professional.id,input.dataHora.slice(0,10)),this.clock.now(),actor.role==='public')
-        await assertAvailableSlot(tx, professional.id, date, duration)
+        await assertAvailableSlot(tx, professional.id, date, duration,undefined,{servicoId:service.id,ofertaToken:input.ofertaToken},this.clock.now())
 
         let customer =
           actor.role !== 'public' && input.clienteId
@@ -270,7 +274,7 @@ export class CriarReservaUseCase {
           await tx.linkExtra(a.id, extra.id, professional.id)
         }
 
-        await tx.garantirEspera?.(customer.id,service.id,professional.id,date,this.clock.now())
+        await tx.garantirEspera?.(customer.id,service.id,professional.id,date,this.clock.now(),input.ofertaToken)
         const priceCentavos = Math.round(
           (service.precoBase + extras.reduce((sum, e) => sum + e.preco, 0)) * 100,
         )

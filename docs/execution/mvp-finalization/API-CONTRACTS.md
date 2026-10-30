@@ -310,3 +310,11 @@ Thyago decidiu (2026-10-30) que os desvios do FID-01 voltam a ser iguais ao lab.
    - `POST /api/configuracoes/ausencias/[id]/avisos` `{ agendamentoId }` registra que a gestora avisou (WhatsApp de 1 clique, sem envio automático até M7); incrementa `avisadas`.
    - Disponibilidade v3 e reserva pública não oferecem horário da profissional no período; histórico de configurações registra criação/remoção.
 6. **Convite expirado** — `POST /api/auth/aceitar-convite` com token expirado responde `410 { codigo: 'CONVITE_EXPIRADO', salao: { nome: string; whatsapp: string | null } }` para o botão "Pedir novo convite" abrir o WhatsApp do salão (lab `onb`). Token inválido continua `400` sem dados do salão.
+
+### M3.BE-ESPERA-EXCL — oferta exclusiva (2026-10-30)
+
+- Oferta reserva a profissional/intervalo por 30 minutos, com `reservadoAte` e `ofertaToken` opaco no link do aviso. `GET /api/agenda/disponibilidade` aceita `ofertaToken`; outros acessos não veem o intervalo reservado.
+- `POST /api/agendar/[slug]` aceita `ofertaToken`. Só permite horário/serviço/profissional da oferta e a cliente avisada (telefone da reserva); consome na mesma transação Serializable. Oferta inválida/expirada/consumida: `409 OFERTA_ESPERA_INVALIDA`; intervalo reservado a outra cliente: `409 RESERVADO_LISTA_ESPERA`.
+- `POST /api/agendar/[slug]/lista-espera/recusar`, corpo `{ofertaToken}`, libera e processa a próxima; `POST /api/agenda/lista-espera/[id]/liberar` permite liberação manual a G/Rc. Rotina periódica expira e passa à próxima.
+- `/api/agenda/hoje` e `/api/agenda/semana` incluem `reservasEspera` (id, início, profissionalId, duração, prazo e rótulo), sem token; o intervalo não aparece nas lacunas de hoje.
+- Migração aditiva criada, sem aplicação em banco. Avisos antigos sem horário reservado voltam a aguardando para receber oferta concreta. Testes focais com adaptadores simulados não provam concorrência SQL.

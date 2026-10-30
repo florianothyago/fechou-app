@@ -1,3 +1,5 @@
+import { ConflictError } from '@/shared/errors/domain-errors'
+import { validarOfertaEspera } from '../application/queries/oferta-espera'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { db } from '@/lib/db'
@@ -389,10 +391,16 @@ export class PrismaAgendaTx implements AgendaTx {
     return typeof payload.statusAnterior === 'string' && payload.acao === 'marcado' ? payload.statusAnterior : null
   }
 
-  async garantirEspera(clienteId:string,servicoId:string,profissionalId:string,dataHora:Date,now:Date){
-    const periodo=dataHora.getUTCHours()<12?'manha':'tarde'
-    const row=await this.tx.listaEspera.findFirst({where:{salonId:this.salonId,clienteId,servicoId,data:dataHora.toISOString().slice(0,10),status:'avisada',expiraEm:{gt:now},periodo:{in:['qualquer',periodo]},OR:[{profissionalId:null},{profissionalId}]},orderBy:{posicao:'asc'},select:{id:true}})
-    if(row) await this.tx.listaEspera.update({where:{id:row.id,salonId:this.salonId},data:{status:'garantiu'}})
+  async reservasEspera(data:string,now:Date){
+    return this.tx.listaEspera.findMany({where:{salonId:this.salonId,data,status:'avisada',reservadoAte:{gt:now}}})
+  }
+  async garantirEspera(clienteId:string,servicoId:string,profissionalId:string,dataHora:Date,now:Date,ofertaToken?:string){
+    if(!ofertaToken) return
+    const rows=await this.reservasEspera(dataHora.toISOString().slice(0,10),now)
+    const o=validarOfertaEspera(rows,{profissionalId,servicoId,inicio:dataHora.toISOString().slice(0,16),duracaoMin:1,ofertaToken},now)
+    if(!o||o.clienteId!==clienteId) throw new ConflictError('Oferta pertence a outra cliente','OFERTA_ESPERA_INVALIDA')
+    const result=await this.tx.listaEspera.updateMany({where:{id:o.id,salonId:this.salonId,status:'avisada',reservadoAte:{gt:now},ofertaToken},data:{status:'garantiu'}})
+    if(result.count!==1) throw new ConflictError('Oferta já utilizada','OFERTA_ESPERA_INVALIDA')
   }
 
   async findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding> {

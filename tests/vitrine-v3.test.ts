@@ -103,7 +103,7 @@ it('disponibilidade consulta serviço e profissional por salão, inclui adiciona
  const {vi}=await import('vitest')
  const professional=vi.fn(async(_query:{where:unknown})=>[{id:'p',escalas:[{diaSemana:4,abreMin:600,fechaMin:720}]}])
  const service=vi.fn(async(_query:{where:unknown})=>({id:'serv',duracaoMinutos:30,upsells:[{adicional:{id:'ad',duracaoMinutos:30}}]}))
- const db={salon:{findUnique:async()=>({id:'s',timeZone:'America/Sao_Paulo',janelaReservaDias:60,antecedenciaReservaMin:120,listaEsperaAtiva:true,horaAbertura:480,horaFechamento:720})},servico:{findFirst:service},profissional:{findMany:professional},horarioFuncionamento:{findMany:async()=>[]},feriado:{findMany:async()=>[]},agendamento:{findMany:async()=>[]}}
+ const db={salon:{findUnique:async()=>({id:'s',timeZone:'America/Sao_Paulo',janelaReservaDias:60,antecedenciaReservaMin:120,listaEsperaAtiva:true,horaAbertura:480,horaFechamento:720})},servico:{findFirst:service},profissional:{findMany:professional},horarioFuncionamento:{findMany:async()=>[]},feriado:{findMany:async()=>[]},listaEspera:{findMany:async()=>[]},agendamento:{findMany:async()=>[]}}
  vi.doMock('@/lib/db',()=>({db}))
  const {disponibilidadeV3}=await import('@/modules/agenda/infrastructure/PrismaDisponibilidadeV3')
  const result=await disponibilidadeV3({slug:'salon',servicoId:'serv',adicionais:['ad'],profissionalId:'p',data:'2026-10-29'},new Date('2026-10-29T11:00:00Z'))
