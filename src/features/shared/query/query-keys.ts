@@ -82,6 +82,8 @@ export const qk = {
     dia: recurso<'financeiro', 'dia', readonly [data: string]>('financeiro', 'dia'),
     despesas: recurso<'financeiro', 'despesas', readonly [periodo: ParametroDeChave]>('financeiro', 'despesas'),
     repasses: recurso<'financeiro', 'repasses', readonly [periodo: ParametroDeChave]>('financeiro', 'repasses'),
+    /** Resultado do mês (`GET /api/financeiro/mes?mes=`), por competência. */
+    mes: recurso<'financeiro', 'mes', readonly [mes: string]>('financeiro', 'mes'),
   },
   /** Ganhos da profissional logada (a profissional vem da sessão, não da chave). */
   ganhos: {
@@ -102,6 +104,13 @@ export const qk = {
     escala: recurso<'configuracoes', 'escala', readonly [profissionalId: string]>('configuracoes', 'escala'),
     /** Folgas e férias por data a partir de `desde` (FID-02). */
     ausencias: recurso<'configuracoes', 'ausencias', readonly [desde: string]>('configuracoes', 'ausencias'),
+  },
+  /** Cadastros da gestora (UI-01): serviços, réguas compartilhadas e equipe. */
+  cadastros: {
+    todas: todas('cadastros'),
+    servicos: recurso('cadastros', 'servicos'),
+    reguas: recurso('cadastros', 'reguas'),
+    profissionais: recurso('cadastros', 'profissionais'),
   },
   notificacoes: {
     todas: todas('notificacoes'),

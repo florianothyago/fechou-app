@@ -1,4 +1,6 @@
-import { dataCurta, diaDaSemanaENumero, horaDe, somarDias } from '@/features/inicio/hoje-model'
+import { formatBRL } from '@/components/v3/money'
+import { dataCurta, diaDaSemanaENumero, horaDe, semanaCurta, somarDias } from '@/features/inicio/hoje-model'
+import type { Ganhos } from './ganhos-contract'
 
 /**
  * Textos de Ganhos e Histórico da profissional. Só formatação: nenhum valor de dinheiro é somado ou dividido aqui
@@ -66,4 +68,45 @@ export function agruparPorDia<T>(itens: readonly T[], dataDe: (item: T) => strin
 export function dataCivilDeBr(data: string): string {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(data)
   return m ? `${m[3]}-${m[2]}-${m[1]}` : data
+}
+
+export interface BarraDeGanhos {
+  chave: string
+  rotulo: string
+  descricao: string
+  valor: number
+  hoje: boolean
+  futuro: boolean
+}
+
+/**
+ * Barras do gráfico (lab `.wbars`): semana por dia; mês por semana (`S1`…`S5`, `serieSemanal` do servidor).
+ * Mês sem `serieSemanal` cai para um traço por dia, sem valor nem rótulo em cada barra.
+ */
+export function barrasDoPeriodo(ganhos: Ganhos, periodo: 'semana' | 'mes', hoje: string): { barras: BarraDeGanhos[]; porSemana: boolean } {
+  if (periodo === 'mes' && ganhos.serieSemanal) {
+    return {
+      porSemana: true,
+      barras: ganhos.serieSemanal.map((s) => {
+        const futuro = s.inicio > hoje
+        const intervalo = `${diaMes(s.inicio)} a ${diaMes(s.fim)}`
+        return {
+          chave: `S${s.semana}`,
+          rotulo: `S${s.semana}`,
+          descricao: `Semana ${s.semana}, ${intervalo}: ${futuro ? 'ainda não chegou' : formatBRL(s.valor)}`,
+          valor: s.valor,
+          hoje: s.inicio <= hoje && hoje <= s.fim,
+          futuro,
+        }
+      }),
+    }
+  }
+  return {
+    porSemana: false,
+    barras: ganhos.serie.map((d) => {
+      const futuro = d.data > hoje
+      const rotulo = periodo === 'mes' ? String(Number(d.data.slice(8, 10))) : semanaCurta(d.data)
+      return { chave: d.data, rotulo, descricao: `${rotulo}: ${futuro ? 'ainda não chegou' : formatBRL(d.total)}`, valor: d.total, hoje: d.data === hoje, futuro }
+    }),
+  }
 }

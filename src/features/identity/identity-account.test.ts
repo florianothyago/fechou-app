@@ -237,6 +237,7 @@ describe('UI-01.A — conta, login e cadastro autenticado', () => {
       profissionais: 1,
       servicos: 0,
       reguas: 0,
+      pendencias: [],
     })
     await expect(loadCatalogProfessionals()).resolves.toHaveLength(1)
     await expect(loadCatalogServices()).resolves.toHaveLength(1)

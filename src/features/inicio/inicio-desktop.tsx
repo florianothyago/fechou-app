@@ -3,11 +3,16 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRightIcon, CalendarDaysIcon, CalendarPlusIcon, CheckIcon, ClockIcon, SearchIcon, UserRoundIcon, WalletIcon, ZapIcon } from 'lucide-react'
 
 import { CommandSearch, Money, ReadStateView, Tile, formatBRL, type CommandSearchGroup } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { ClosingFlow } from '@/features/closing/closing-flow'
+import type { ClosingAppointment } from '@/features/closing/closing-contract'
+import { ClosingRecoveryPanel } from '@/features/closing/closing-recovery-panel'
 import type { ShellMe } from '@/features/shell/shell-session'
+import { qk } from '@/features/shared/query'
 import { useAtualizadoHa } from '@/features/shared/live'
 import { cn } from '@/lib/utils'
 import { DetalheAtendimento } from './detalhe-atendimento'
@@ -224,6 +229,16 @@ export function InicioDesktop({ me }: { me: ShellMe }) {
   const [selecionado, setSelecionado] = React.useState<string | null>(null)
   const [buscando, setBuscando] = React.useState(false)
   const scope = React.useMemo(() => ({ salonId: me.salonId, userId: me.id }), [me.salonId, me.id])
+  const queryClient = useQueryClient()
+  const [fechando, setFechando] = React.useState<ClosingAppointment | null>(null)
+  const [fechamentoAberto, setFechamentoAberto] = React.useState(false)
+  const [revisao, setRevisao] = React.useState(0)
+  const abrirFechamento = (comanda: ClosingAppointment) => {
+    setSelecionado(null)
+    setFechando(comanda)
+    setFechamentoAberto(true)
+  }
+  const papelFechamento = me.papel === 'recepcionista' ? 'recepcionista' : 'gestor'
 
   const grupos = React.useMemo(
     () => gruposDeBusca(hoje, setSelecionado, () => router.push('/agenda')),
@@ -243,7 +258,27 @@ export function InicioDesktop({ me }: { me: ShellMe }) {
         {(valor) => <ConteudoDoDia hoje={valor} me={me} onAbrir={setSelecionado} />}
       </ReadStateView>
       {hoje ? (
-        <DetalheAtendimento hoje={hoje} atendimentoId={selecionado} onFechar={() => setSelecionado(null)} scope={scope} papel={me.papel} />
+        <DetalheAtendimento hoje={hoje} atendimentoId={selecionado} onFechar={() => setSelecionado(null)} scope={scope} papel={me.papel} onFecharComanda={abrirFechamento} />
+      ) : null}
+      <ClosingRecoveryPanel scope={scope} revision={revisao} onResume={abrirFechamento} />
+      {fechando ? (
+        <ClosingFlow
+          key={`${scope.salonId}:${scope.userId}:${fechando.id}`}
+          layout="panel"
+          appointment={fechando}
+          actor={{ role: papelFechamento }}
+          scope={scope}
+          open={fechamentoAberto}
+          onOpenChange={setFechamentoAberto}
+          loadAssignmentOptions={papelFechamento === 'gestor'}
+          onConfirmed={async () => {
+            setRevisao((r) => r + 1)
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: qk.inicio.todas(me.salonId) }),
+              queryClient.invalidateQueries({ queryKey: qk.agenda.todas(me.salonId) }),
+            ])
+          }}
+        />
       ) : null}
       <CommandSearch groups={grupos} open={buscando} onOpenChange={setBuscando} placeholder="Buscar cliente ou atendimento de hoje" />
     </main>

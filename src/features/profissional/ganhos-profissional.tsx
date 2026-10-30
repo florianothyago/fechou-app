@@ -7,12 +7,12 @@ import { Money, PillTag, ReadStateView, Segmented, Tile, formatBRL } from '@/com
 import { focusRing } from '@/components/v3/focus'
 import { useBalcao } from '@/features/agenda/use-agenda-dados'
 import { Avatar } from '@/features/inicio/avatar'
-import { horaDe, semanaCurta } from '@/features/inicio/hoje-model'
+import { horaDe } from '@/features/inicio/hoje-model'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import { useGanhos, type Ganhos, type ReciboDeGanhos } from './ganhos-contract'
-import { agruparPorDia, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo } from './ganhos-model'
+import { agruparPorDia, barrasDoPeriodo, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo, type BarraDeGanhos } from './ganhos-model'
 import { CorpoDoRecibo, ReciboFolha } from './recibo-folha'
 
 type Periodo = 'semana' | 'mes'
@@ -59,45 +59,46 @@ function Destaque({ ganhos, hoje }: { ganhos: Ganhos; hoje: string }) {
   )
 }
 
-/** Barras por dia (lab `.wbars`). Altura proporcional ao maior dia; o valor exibido é o do servidor. */
-function Barras({ ganhos, hoje, mes }: { ganhos: Ganhos; hoje: string; mes: boolean }) {
-  const maior = Math.max(0, ...ganhos.serie.map((d) => d.total))
+/** Barras do período (lab `.wbars`). Altura proporcional à maior barra; o valor exibido é o do servidor. */
+function Barras({ barras, porSemana, compacto }: { barras: BarraDeGanhos[]; porSemana: boolean; compacto: boolean }) {
+  const maior = Math.max(0, ...barras.map((b) => b.valor))
   return (
-    <>
-      <ul aria-label="Ganho por dia" className={cn('flex h-[132px] items-end', mes ? 'gap-[3px]' : 'gap-2')}>
-        {ganhos.serie.map((d) => {
-          const futuro = d.data > hoje
-          const ehHoje = d.data === hoje
-          const altura = d.total > 0 && maior > 0 ? Math.max(8, (d.total / maior) * 80) : 4
-          const rotulo = mes ? String(Number(d.data.slice(8, 10))) : semanaCurta(d.data)
-          return (
-            <li
-              key={d.data}
-              aria-label={`${rotulo}: ${futuro ? 'ainda não chegou' : formatBRL(d.total)}`}
-              data-hoje={ehHoje || undefined}
-              className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
-            >
-              {mes ? null : (
-                <span aria-hidden="true" className={cn('text-[11.5px] tabular-nums', ehHoje ? 'font-semibold text-ink' : 'text-ink-2')}>
-                  {futuro ? '' : rotuloDaBarra(d.total)}
-                </span>
-              )}
-              <i
-                aria-hidden="true"
-                style={{ height: futuro ? 4 : altura }}
-                className={cn('block w-full rounded-full', ehHoje ? 'bg-purple' : futuro ? 'bg-ink/8' : 'bg-ink/10')}
-              />
-              <span
-                aria-hidden="true"
-                className={cn('text-[11.5px]', ehHoje ? 'font-semibold text-ink' : 'text-ink-2', mes && Number(d.data.slice(8, 10)) % 7 !== 1 && 'invisible')}
-              >
-                {rotulo}
+    <ul aria-label={porSemana ? 'Ganho por semana' : 'Ganho por dia'} className={cn('flex h-[132px] items-end', compacto ? 'gap-[3px]' : 'gap-2')}>
+      {barras.map((b, i) => {
+        const altura = b.valor > 0 && maior > 0 ? Math.max(8, (b.valor / maior) * 80) : 4
+        return (
+          <li key={b.chave} aria-label={b.descricao} data-hoje={b.hoje || undefined} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+            {compacto ? null : (
+              <span aria-hidden="true" className={cn('text-[11.5px] tabular-nums', b.hoje ? 'font-semibold text-ink' : 'text-ink-2')}>
+                {b.futuro ? '' : rotuloDaBarra(b.valor)}
               </span>
-            </li>
-          )
-        })}
-      </ul>
-    </>
+            )}
+            <i
+              aria-hidden="true"
+              style={{ height: b.futuro ? 4 : altura }}
+              className={cn('block w-full rounded-full', b.hoje ? 'bg-purple' : b.futuro ? 'bg-ink/8' : 'bg-ink/10')}
+            />
+            <span aria-hidden="true" className={cn('text-[11.5px]', b.hoje ? 'font-semibold text-ink' : 'text-ink-2', compacto && i % 7 !== 0 && 'invisible')}>
+              {b.rotulo}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function GanhoNoPeriodo({ ganhos, periodo, hoje, onPeriodo }: { ganhos: Ganhos; periodo: Periodo; hoje: string; onPeriodo: (p: Periodo) => void }) {
+  const { barras, porSemana } = barrasDoPeriodo(ganhos, periodo, hoje)
+  return (
+    <Tile as="section" aria-label="Ganho no período" className="relative z-10 -mt-5 p-4">
+      <Segmented options={PERIODOS} value={periodo} onChange={onPeriodo} label="Período" />
+      <div className="mx-0.5 mt-4 mb-3.5 flex items-baseline justify-between">
+        <span className="text-[13.5px] text-ink-2">{porSemana ? 'Ganho por semana' : 'Ganho por dia'}</span>
+        <b className="text-[15px] font-semibold text-ink tabular-nums">{formatBRL(ganhos.total)}</b>
+      </div>
+      <Barras barras={barras} porSemana={porSemana} compacto={periodo === 'mes' && !porSemana} />
+    </Tile>
   )
 }
 
@@ -176,14 +177,7 @@ function GanhosDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
         {(g) => (
           <>
             <Destaque ganhos={g} hoje={hoje} />
-            <Tile as="section" aria-label="Ganho no período" className="relative z-10 -mt-5 p-4">
-              <Segmented options={PERIODOS} value={periodo} onChange={setPeriodo} label="Período" />
-              <div className="mx-0.5 mt-4 mb-3.5 flex items-baseline justify-between">
-                <span className="text-[13.5px] text-ink-2">Ganho por dia</span>
-                <b className="text-[15px] font-semibold text-ink tabular-nums">{formatBRL(g.total)}</b>
-              </div>
-              <Barras ganhos={g} hoje={hoje} mes={periodo === 'mes'} />
-            </Tile>
+            <GanhoNoPeriodo ganhos={g} periodo={periodo} hoje={hoje} onPeriodo={setPeriodo} />
             <Extrato
               ganhos={g}
               hoje={hoje}
@@ -223,7 +217,7 @@ export function TelaDaProfissional({ slot, children }: { slot: string; children:
   )
 }
 
-/** Ganhos da profissional (lab `pro-09`): a receber no próximo repasse, semana/mês por dia e extrato com recibos. */
+/** Ganhos da profissional (lab `pro-09`): a receber no próximo repasse, semana por dia, mês por semana e extrato com recibos. */
 export function GanhosProfissionalPage() {
   return <TelaDaProfissional slot="pro-ganhos">{(me, hoje) => <GanhosDaProfissional me={me} hoje={hoje} />}</TelaDaProfissional>
 }

@@ -273,6 +273,51 @@ describe('Detalhe do atendimento (painel lateral)', () => {
   })
 })
 
+describe('Fechar comanda no computador (desk-05)', () => {
+  const comanda = { id: 'ag-1', client: 'Carla Mendes', service: 'Coloração', serviceId: 's-col', price: 60, additions: [], status: 'agendado' }
+
+  it('gestora abre a comanda pelo detalhe e vê a divisão completa com a executora em destaque', async () => {
+    const chamadas = instalarRede({
+      [HOJE]: { status: 200, body: hojeBase() },
+      'GET /api/atendimentos/ag-1/fechamento': { status: 200, body: comanda },
+      'GET /api/servicos/s-col/reguas': { status: 200, body: [{ id: 'r', nome: 'Padrão' }] },
+      'GET /api/profissionais': { status: 200, body: [{ id: 'p-bruna', nome: 'Bruna Lima' }] },
+      'POST /api/atendimentos/previa': {
+        status: 200,
+        body: { agendamentoId: 'ag-1', unit: 'BRL', valorServicos: 60, valorGorjeta: 0, valorTotal: 60, descontoAplicado: 0, distribuicao: { salao: 18, profissionais: [{ profissionalId: 'p-bruna', valor: 42 }] }, previewVersion: 'v' },
+      },
+    })
+    renderizar(<InicioDesktop me={meDe()} />)
+    fireEvent.click(within((await screen.findByRole('heading', { name: 'Na espera' })).closest('section')!).getByText('Carla Mendes'))
+    const detalhe = await screen.findByRole('dialog')
+    fireEvent.click(within(detalhe).getByRole('button', { name: 'Fechar comanda' }))
+
+    const painel = await screen.findByRole('dialog', { name: 'Fechar comanda' })
+    expect(within(painel).getByText('Carla Mendes · Bruna Lima')).toBeTruthy()
+    const resumo = await within(painel).findByLabelText('Resumo da prévia')
+    expect(resumo.textContent).toContain('Salão')
+    expect(resumo.textContent).toContain('R$ 18,00')
+    expect(within(resumo).getByText('Bruna Lima').closest('div')!.className).toContain('text-purple-d')
+    expect(chamadas.some((c) => c.url === '/api/atendimentos/fechar')).toBe(false)
+  })
+
+  it('recepcionista fecha sem ver divisão nem ler réguas e equipe', async () => {
+    const chamadas = instalarRede({
+      [HOJE]: { status: 200, body: { ...hojeBase(), dinheiro: undefined } },
+      'GET /api/atendimentos/ag-1/fechamento': { status: 200, body: comanda },
+      'POST /api/atendimentos/previa': { status: 200, body: { agendamentoId: 'ag-1', unit: 'BRL', valorGorjeta: 0, valorTotal: 60, descontoAplicado: 0, previewVersion: 'v' } },
+    })
+    renderizar(<InicioDesktop me={meDe('recepcionista', 'Rose Almeida')} />)
+    fireEvent.click(within((await screen.findByRole('heading', { name: 'Na espera' })).closest('section')!).getByText('Carla Mendes'))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Fechar comanda' }))
+    const painel = await screen.findByRole('dialog', { name: 'Fechar comanda' })
+    fireEvent.click(within(painel).getByRole('radio', { name: /Pix/ }))
+    await waitFor(() => expect(within(painel).getByRole('button', { name: 'Confirmar R$ 60,00' })).toBeTruthy())
+    expect(within(painel).queryByText('Divisão')).toBeNull()
+    expect(chamadas.some((c) => c.url.includes('/reguas') || c.url === '/api/profissionais')).toBe(false)
+  })
+})
+
 describe('InicioPage', () => {
   it('abre o Início da recepcionista a partir da sessão, sem consultar o assistente inicial', async () => {
     const chamadas = instalarRede({
