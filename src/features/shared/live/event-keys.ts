@@ -4,6 +4,7 @@ import { qk } from '../query/query-keys'
 export const EVENTO_TIPOS = [
   'agendamento.criado',
   'agendamento.alterado',
+  'agendamento.confirmado',
   'agendamento.nao-compareceu',
   'atendimento.chegada',
   'atendimento.iniciado',
@@ -39,6 +40,7 @@ export type ChavePrefixo = readonly [salaoId: string, ...resto: readonly string[
 export const EVENTO_PARA_CHAVES: Readonly<Record<EventoTipo, (salaoId: string) => readonly ChavePrefixo[]>> = {
   'agendamento.criado': (s) => [qk.inicio.todas(s), qk.agenda.todas(s), qk.clientes.todas(s)],
   'agendamento.alterado': (s) => [qk.inicio.todas(s), qk.agenda.todas(s), qk.clientes.todas(s)],
+  'agendamento.confirmado': (s) => [qk.inicio.todas(s), qk.agenda.todas(s)],
   'agendamento.nao-compareceu': (s) => [qk.inicio.todas(s), qk.agenda.todas(s), qk.clientes.todas(s)],
   'atendimento.chegada': (s) => [qk.inicio.todas(s), qk.agenda.todas(s)],
   'atendimento.iniciado': (s) => [qk.inicio.todas(s), qk.agenda.todas(s)],

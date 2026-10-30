@@ -14,8 +14,18 @@ const dataHoraCivil = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(
 const instante = z.iso.datetime({ offset: true })
 const minutos = z.number().int().nonnegative()
 const ref = z.object({ id: z.string().min(1), nome: z.string() })
-/** Cliente do dia com os indicadores da ampliação de `/hoje` (`temCuidado` é só indicador, sem o texto do cuidado). */
-const clienteDoDia = ref.extend({ faltasRecentes: minutos, primeiraVisita: z.boolean(), temCuidado: z.boolean() })
+/**
+ * Cliente do dia com os indicadores da ampliação de `/hoje`. `cuidado` (texto do cuidado ativo) só vem para gestora e
+ * recepcionista (FID-02); a profissional recebe só `temCuidado`. `telefone` chega junto com a cliente e alimenta o
+ * WhatsApp de 1 clique da confirmação; sem ele o botão não aparece.
+ */
+const clienteDoDia = ref.extend({
+  faltasRecentes: minutos,
+  primeiraVisita: z.boolean(),
+  temCuidado: z.boolean(),
+  cuidado: z.string().nullable().optional(),
+  telefone: z.string().nullable().optional(),
+})
 
 const naEspera = z.object({
   agendamentoId: z.string().min(1),
@@ -44,8 +54,8 @@ const proxima = z.object({
   horario: dataHoraCivil,
   duracaoMin: minutos,
   status: z.string().min(1),
-  /** `null` até a confirmação por mensagem existir (M6): a tela não inventa "não confirmou". */
-  confirmacao: z.enum(['pendente', 'confirmada']).nullable(),
+  /** Lido de `Agendamento.confirmadoEm` (FID-02): "Confirmou" ou "Não confirmou". */
+  confirmacao: z.enum(['pendente', 'confirmada']),
 })
 
 const lacuna = z.object({
@@ -67,8 +77,19 @@ export const hojeSchema = z.object({
   timeZone: z.string().min(1).nullable(),
   agora: instante,
   ocupacaoPct: z.number().min(0).max(100),
-  /** Só a gestora recebe (BR-AUT-007); valores em reais, calculados no servidor. Ausente = não mostrar dinheiro. */
-  dinheiro: z.object({ recebido: z.number().nonnegative(), previsto: z.number().nonnegative() }).optional(),
+  /**
+   * Só a gestora recebe (BR-AUT-007); valores em reais, calculados no servidor. Ausente = não mostrar dinheiro.
+   * `previstoDia` = tudo o que o dia vale (fechados + abertos); `previsto` = o que ainda falta fechar.
+   */
+  dinheiro: z
+    .object({ recebido: z.number().nonnegative(), previsto: z.number().nonnegative(), previstoDia: z.number().nonnegative() })
+    .optional(),
+  /** Resumo do dia inteiro (FID-02). `comCuidado` só para gestora e recepcionista. */
+  resumoHoje: z.object({
+    semConfirmar: minutos,
+    primeiraVisita: minutos,
+    comCuidado: z.array(z.object({ clienteNome: z.string(), texto: z.string() })).optional(),
+  }),
   equipe: z.array(membroEquipe),
   resumo: z.object({ total: minutos, concluidos: minutos, cancelados: minutos, naoCompareceu: minutos }),
   naEspera: z.array(naEspera),
@@ -77,6 +98,9 @@ export const hojeSchema = z.object({
   lacunas: z.array(lacuna),
   amanha: z.object({
     total: minutos,
+    ocupacaoPct: z.number().min(0).max(100),
+    semConfirmar: minutos,
+    primeiraVisita: minutos,
     primeiro: dataHoraCivil.nullable(),
     porProfissional: z.array(z.object({ profissional: ref, total: minutos })),
   }),

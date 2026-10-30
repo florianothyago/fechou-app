@@ -8,6 +8,7 @@ import { chavesDoEvento, EVENTO_PARA_CHAVES, EVENTO_TIPOS, lerEventoAoVivo } fro
 const TIPOS_DO_CONTRATO = [
   'agendamento.criado',
   'agendamento.alterado',
+  'agendamento.confirmado',
   'agendamento.nao-compareceu',
   'atendimento.chegada',
   'atendimento.iniciado',
@@ -70,6 +71,7 @@ describe('mapa evento → chaves', () => {
   it.each([
     ['agendamento.criado', ['inicio', 'agenda', 'agendaSemana', 'clientes', 'ficha']],
     ['agendamento.alterado', ['inicio', 'agenda', 'agendaSemana', 'clientes', 'ficha']],
+    ['agendamento.confirmado', ['inicio', 'agenda', 'agendaSemana']],
     ['atendimento.chegada', ['inicio', 'agenda', 'agendaSemana']],
     ['atendimento.concluido', ['inicio', 'agenda', 'agendaSemana', 'financeiroDia', 'financeiroVisao', 'ganhos']],
     ['caixa.fechado', ['financeiroDia', 'financeiroVisao', 'despesas']],

@@ -126,11 +126,13 @@ export function esperaTexto(minutos: number): string {
 
 export type SecaoRotinaId = 'abrir' | 'durante' | 'fechar'
 export type EstadoItem = 'feito' | 'aberto' | 'info'
-export type IconeRotina = 'users' | 'alert' | 'clock' | 'scissors' | 'userx' | 'spark' | 'check' | 'cal'
+export type IconeRotina = 'users' | 'alert' | 'clock' | 'scissors' | 'userx' | 'spark' | 'check' | 'cal' | 'wa'
 
 export type AcaoRotina =
   | { tipo: 'abrir'; agendamentoId: string; rotulo: string }
   | { tipo: 'agenda'; rotulo: string }
+  /** WhatsApp de 1 clique pedindo a confirmação (sem telefone, só o botão "Confirmou") e o registro "Confirmou". */
+  | { tipo: 'confirmar'; agendamentoId: string; clienteNome: string; whatsapp: string | null }
 
 export interface ItemRotina {
   id: string
@@ -177,17 +179,68 @@ function clientesDoDia(hoje: Hoje): Array<{ agendamentoId: string; cliente: Hoje
   return [...vistos].map(([agendamentoId, cliente]) => ({ agendamentoId, cliente }))
 }
 
-/** `1 primeira visita (Íris) · 1 com cuidado (Carla)`; `null` quando não há nenhum dos dois. */
+function minusculaInicial(texto: string): string {
+  return texto.charAt(0).toLowerCase() + texto.slice(1)
+}
+
+/**
+ * `2 primeira visita (Íris, Lia) · 1 com cuidado (Carla: couro cabeludo sensível)` (lab `desk-01`); `null` quando não há
+ * nenhum dos dois. As contagens são do dia inteiro (`resumoHoje`); os nomes de primeira visita saem de quem ainda passa
+ * pelo balcão. Sem `comCuidado` (profissional), o cuidado aparece só pelo indicador, sem o texto.
+ */
 export function quemVemDetalhe(hoje: Hoje): string | null {
   const clientes = clientesDoDia(hoje)
-  const nomes = (lista: typeof clientes) => lista.map((c) => primeiroNome(c.cliente.nome)).join(', ')
-  const primeira = clientes.filter((c) => c.cliente.primeiraVisita)
-  const cuidado = clientes.filter((c) => c.cliente.temCuidado)
+  const primeira = clientes.filter((c) => c.cliente.primeiraVisita).map((c) => primeiroNome(c.cliente.nome))
+  const totalPrimeira = Math.max(hoje.resumoHoje.primeiraVisita, primeira.length)
+  const cuidados = hoje.resumoHoje.comCuidado
+    ? hoje.resumoHoje.comCuidado.map((c) => `${primeiroNome(c.clienteNome)}: ${minusculaInicial(c.texto)}`)
+    : clientes.filter((c) => c.cliente.temCuidado).map((c) => primeiroNome(c.cliente.nome))
   const partes = [
-    primeira.length ? `${primeira.length} primeira visita (${nomes(primeira)})` : null,
-    cuidado.length ? `${cuidado.length} com cuidado (${nomes(cuidado)})` : null,
+    totalPrimeira ? `${totalPrimeira} primeira visita${primeira.length ? ` (${primeira.join(', ')})` : ''}` : null,
+    cuidados.length ? `${cuidados.length} com cuidado (${cuidados.join('; ')})` : null,
   ].filter(Boolean)
   return partes.length ? partes.join(' · ') : null
+}
+
+/** Link `wa.me` com o texto já escrito; `null` sem telefone válido (10 a 13 dígitos; sem DDI vira +55). */
+export function linkWhatsApp(telefone: string | null | undefined, texto: string): string | null {
+  const digitos = (telefone ?? '').replace(/\D/g, '')
+  if (digitos.length < 10 || digitos.length > 13) return null
+  const numero = digitos.length <= 11 ? `55${digitos}` : digitos
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+}
+
+/** Próximas chegadas que ainda não confirmaram, na ordem do horário. */
+export function semConfirmarHoje(hoje: Hoje): HojeProxima[] {
+  const chegaram = new Set(hoje.naEspera.map((e) => e.agendamentoId))
+  return hoje.proximas
+    .filter((p) => p.confirmacao === 'pendente' && !chegaram.has(p.agendamentoId))
+    .sort((a, b) => a.horario.localeCompare(b.horario))
+}
+
+function itemSemConfirmar(hoje: Hoje): ItemRotina {
+  const pendentes = semConfirmarHoje(hoje)
+  const total = Math.max(hoje.resumoHoje.semConfirmar, pendentes.length)
+  if (total === 0 || pendentes.length === 0) {
+    return { id: 'sem-confirmar', icone: 'wa', titulo: 'Todas as clientes de hoje confirmaram', estado: 'feito' }
+  }
+  const primeira = pendentes[0]
+  return {
+    id: 'sem-confirmar',
+    icone: 'wa',
+    titulo: `${total} ${plural(total, 'cliente de hoje sem confirmar', 'clientes de hoje sem confirmar')}`,
+    sub: lista(pendentes.map((p) => `${primeiroNome(p.cliente.nome)} ${horaDe(p.horario)}`)),
+    estado: 'aberto',
+    acao: {
+      tipo: 'confirmar',
+      agendamentoId: primeira.agendamentoId,
+      clienteNome: primeira.cliente.nome,
+      whatsapp: linkWhatsApp(
+        primeira.cliente.telefone,
+        `Oi, ${primeiroNome(primeira.cliente.nome)}! Confirmando seu horário hoje às ${horaDe(primeira.horario)} com ${primeiroNome(primeira.profissional.nome)}. Podemos contar com você?`,
+      ),
+    },
+  }
 }
 
 export function montarRotina(hoje: Hoje): Rotina {
@@ -206,6 +259,7 @@ export function montarRotina(hoje: Hoje): Rotina {
       sub: quemVemDetalhe(hoje) ?? `${restantes} ainda por vir · ${resumo.concluidos} ${plural(resumo.concluidos, 'concluído', 'concluídos')}`,
       estado: 'feito',
     },
+    itemSemConfirmar(hoje),
     comFalta.length
       ? {
           id: 'faltas',
@@ -215,8 +269,8 @@ export function montarRotina(hoje: Hoje): Rotina {
           estado: 'aberto',
           acao: { tipo: 'abrir', agendamentoId: comFalta[0].agendamentoId, rotulo: 'Ver' },
         }
-      : { id: 'faltas', icone: 'alert', titulo: 'Nenhuma cliente com faltas recentes', estado: 'feito' },
-  ]
+      : null,
+  ].filter((item): item is ItemRotina => item !== null)
 
   const durante: ItemRotina[] = [
     naEspera.length
@@ -276,8 +330,8 @@ export function montarRotina(hoje: Hoje): Rotina {
     {
       id: 'amanha',
       icone: 'cal',
-      titulo: `Amanhã: ${amanha.total} ${plural(amanha.total, 'atendimento', 'atendimentos')}`,
-      sub: amanha.primeiro ? `primeiro às ${horaDe(amanha.primeiro)}` : 'nada marcado ainda',
+      titulo: `Amanhã: ${amanha.total} ${plural(amanha.total, 'atendimento', 'atendimentos')} · ${amanha.ocupacaoPct}% ocupado`,
+      sub: amanha.total ? amanhaDetalhe(amanha) : 'nada marcado ainda',
       estado: 'info',
       acao: { tipo: 'agenda', rotulo: 'Ver agenda' },
     },
@@ -301,6 +355,17 @@ export function montarRotina(hoje: Hoje): Rotina {
     .filter((i) => i.estado === 'aberto').length
 
   return { secoes, abertas }
+}
+
+/** `6 clientes ainda sem confirmar · 2 primeira visita` (lab `desk-01`, prévia de amanhã). */
+export function amanhaDetalhe(amanha: Hoje['amanha']): string {
+  const partes = [
+    amanha.semConfirmar
+      ? `${amanha.semConfirmar} ${plural(amanha.semConfirmar, 'cliente ainda sem confirmar', 'clientes ainda sem confirmar')}`
+      : 'todas confirmaram',
+    amanha.primeiraVisita ? `${amanha.primeiraVisita} primeira visita` : null,
+  ]
+  return partes.filter(Boolean).join(' · ')
 }
 
 export function livresTotalMin(hoje: Hoje): number {

@@ -33,12 +33,18 @@ export function corpoMe(papel: ShellMe['papel'] = 'gestor') {
 
 const ref = (id: string, nome: string) => ({ id, nome })
 /** Cliente do dia no formato ampliado de `/hoje` (indicadores desligados por padrão). */
-export const cliente = (id: string, nome: string, extra: { faltasRecentes?: number; primeiraVisita?: boolean; temCuidado?: boolean } = {}) => ({
+export const cliente = (
+  id: string,
+  nome: string,
+  extra: { faltasRecentes?: number; primeiraVisita?: boolean; temCuidado?: boolean; cuidado?: string | null; telefone?: string | null } = {},
+) => ({
   id,
   nome,
   faltasRecentes: extra.faltasRecentes ?? 0,
   primeiraVisita: extra.primeiraVisita ?? false,
   temCuidado: extra.temCuidado ?? false,
+  cuidado: extra.cuidado ?? null,
+  telefone: extra.telefone ?? null,
 })
 
 /** Dia 28/10/2026, 10:20 em São Paulo (13:20 UTC), no formato de `GET /api/agenda/hoje`. */
@@ -51,7 +57,8 @@ export function hojeBase(): Hoje {
     timeZone: 'America/Sao_Paulo',
     agora: '2026-10-28T13:20:00.000Z',
     ocupacaoPct: 36,
-    dinheiro: { recebido: 124.57, previsto: 945.43 },
+    dinheiro: { recebido: 124.57, previsto: 945.43, previstoDia: 1070 },
+    resumoHoje: { semConfirmar: 3, primeiraVisita: 2, comCuidado: [{ clienteNome: 'Carla Mendes', texto: 'Couro cabeludo sensível' }] },
     equipe: [
       { profissional: bruna, status: 'livre', proximoHorario: '2026-10-28T10:30', atendimentosHoje: 4 },
       { profissional: camila, status: 'atendendo', proximoHorario: '2026-10-28T14:00', atendimentosHoje: 3 },
@@ -62,7 +69,7 @@ export function hojeBase(): Hoje {
     naEspera: [
       {
         agendamentoId: 'ag-1',
-        cliente: cliente('c-carla', 'Carla Mendes', { temCuidado: true }),
+        cliente: cliente('c-carla', 'Carla Mendes', { temCuidado: true, cuidado: 'Couro cabeludo sensível' }),
         profissional: bruna,
         servico: ref('s-col', 'Coloração'),
         horario: '2026-10-28T10:30',
@@ -81,16 +88,16 @@ export function hojeBase(): Hoje {
       },
     ],
     proximas: [
-      { agendamentoId: 'ag-1', cliente: cliente('c-carla', 'Carla Mendes', { temCuidado: true }), profissional: bruna, servico: ref('s-col', 'Coloração'), horario: '2026-10-28T10:30', duracaoMin: 90, status: 'agendado', confirmacao: null },
-      { agendamentoId: 'ag-2', cliente: cliente('c-katia', 'Kátia Moura'), profissional: dani, servico: ref('s-prog', 'Progressiva'), horario: '2026-10-28T11:00', duracaoMin: 120, status: 'agendado', confirmacao: null },
-      { agendamentoId: 'ag-3', cliente: cliente('c-debora', 'Débora Souza', { faltasRecentes: 2 }), profissional: bruna, servico: ref('s-esc', 'Escova'), horario: '2026-10-28T13:30', duracaoMin: 45, status: 'agendado', confirmacao: null },
-      { agendamentoId: 'ag-4', cliente: cliente('c-iris', 'Íris Campos', { primeiraVisita: true }), profissional: camila, servico: ref('s-mani', 'Manicure'), horario: '2026-10-28T14:00', duracaoMin: 45, status: 'agendado', confirmacao: null },
+      { agendamentoId: 'ag-1', cliente: cliente('c-carla', 'Carla Mendes', { temCuidado: true, cuidado: 'Couro cabeludo sensível' }), profissional: bruna, servico: ref('s-col', 'Coloração'), horario: '2026-10-28T10:30', duracaoMin: 90, status: 'agendado', confirmacao: 'confirmada' },
+      { agendamentoId: 'ag-2', cliente: cliente('c-katia', 'Kátia Moura'), profissional: dani, servico: ref('s-prog', 'Progressiva'), horario: '2026-10-28T11:00', duracaoMin: 120, status: 'agendado', confirmacao: 'confirmada' },
+      { agendamentoId: 'ag-3', cliente: cliente('c-debora', 'Débora Souza', { faltasRecentes: 2, telefone: '5547999990000' }), profissional: bruna, servico: ref('s-esc', 'Escova'), horario: '2026-10-28T13:30', duracaoMin: 45, status: 'agendado', confirmacao: 'pendente' },
+      { agendamentoId: 'ag-4', cliente: cliente('c-iris', 'Íris Campos', { primeiraVisita: true }), profissional: camila, servico: ref('s-mani', 'Manicure'), horario: '2026-10-28T14:00', duracaoMin: 45, status: 'agendado', confirmacao: 'pendente' },
     ],
     lacunas: [
       { profissional: dani, inicio: '2026-10-28T10:30', fim: '2026-10-28T11:00', minutos: 30 },
       { profissional: camila, inicio: '2026-10-28T11:00', fim: '2026-10-28T14:00', minutos: 180 },
     ],
-    amanha: { total: 34, primeiro: '2026-10-29T09:00', porProfissional: [{ profissional: bruna, total: 5 }, { profissional: camila, total: 3 }] },
+    amanha: { total: 34, ocupacaoPct: 78, semConfirmar: 6, primeiraVisita: 2, primeiro: '2026-10-29T09:00', porProfissional: [{ profissional: bruna, total: 5 }, { profissional: camila, total: 3 }] },
   }
 }
 

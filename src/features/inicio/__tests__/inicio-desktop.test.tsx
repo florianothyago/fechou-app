@@ -57,8 +57,8 @@ describe('Início do computador: rotina do dia', () => {
     expect(within(oportunidades).getByText('3h livres')).toBeTruthy()
     const amanha = document.querySelector('[data-slot="inicio-amanha"]')!
     expect(amanha.textContent).toContain('Amanhã · quinta, 29')
-    expect(amanha.textContent).toContain('34 atendimentos')
-    expect(amanha.textContent).toContain('primeiro às 09:00')
+    expect(amanha.textContent).toContain('34 atendimentos · 78% ocupado')
+    expect(amanha.textContent).toContain('6 clientes ainda sem confirmar · 2 primeira visita')
   })
 
   it('gestora vê recebido e previsto do servidor; ocupação e livres no segundo indicador', async () => {
@@ -67,7 +67,7 @@ describe('Início do computador: rotina do dia', () => {
     await screen.findByRole('heading', { name: 'Bom dia, Rose' })
     const dinheiro = screen.getByRole('link', { name: /Recebido hoje/ })
     expect(dinheiro.getAttribute('href')).toBe('/financeiro')
-    expect(dinheiro.textContent).toContain('R$ 945,43 ainda previstos')
+    expect(dinheiro.textContent).toMatch(/Recebido hoje · de R\$\s1\.070 previstos/)
     expect(within(dinheiro).getByText('R$ 124,57')).toBeTruthy()
     const ocupacao = screen.getByRole('link', { name: /Agenda ocupada hoje/ })
     expect(ocupacao.textContent).toContain('36%')
@@ -84,24 +84,65 @@ describe('Início do computador: rotina do dia', () => {
     expect(document.body.textContent).not.toMatch(/R\$|reais|previstos|recebido/i)
   })
 
-  it('mostra primeira visita, cuidado e equipe hoje vindos do servidor; confirmação só quando existe', async () => {
-    const dia = hojeBase()
-    dia.proximas[1].confirmacao = 'confirmada'
-    instalarRede({ [HOJE]: { status: 200, body: dia } })
+  it('mostra primeira visita, cuidado com o texto, confirmação e equipe hoje vindos do servidor', async () => {
+    instalarRede({ [HOJE]: { status: 200, body: hojeBase() } })
     renderizar(<InicioDesktop me={meDe()} />)
     await screen.findByRole('heading', { name: 'Bom dia, Rose' })
 
-    expect(screen.getByText('1 primeira visita (Íris) · 1 com cuidado (Carla)')).toBeTruthy()
+    expect(screen.getByText('2 primeira visita (Íris) · 1 com cuidado (Carla: couro cabeludo sensível)')).toBeTruthy()
     const proximas = screen.getByRole('heading', { name: /Próximas chegadas/ }).closest('section')!
     expect(within(proximas).getByText('Primeira vez')).toBeTruthy()
     expect(within(proximas).getByText('Cuidado')).toBeTruthy()
     expect(within(proximas).getByText('Confirmou')).toBeTruthy()
-    expect(within(proximas).queryByText('Não confirmou')).toBeNull()
+    expect(within(proximas).getAllByText('Não confirmou')).toHaveLength(2)
 
     const equipe = screen.getByRole('heading', { name: 'Equipe hoje' }).closest('section')!
     expect(within(equipe).getByText('Atendendo Gabi · até 11:00')).toBeTruthy()
     expect(within(equipe).getByText('Livre · Carla às 10:30')).toBeTruthy()
     expect(within(equipe).getByText('Folga hoje')).toBeTruthy()
+  })
+
+  it('"N clientes de hoje sem confirmar": WhatsApp de 1 clique e "Confirmou" pelo comando', async () => {
+    let confirmou = false
+    const depois = hojeBase()
+    depois.proximas[2].confirmacao = 'confirmada'
+    depois.resumoHoje.semConfirmar = 2
+    const chamadas = instalarRede({
+      [HOJE]: () => ({ status: 200, body: confirmou ? depois : hojeBase() }),
+      'POST /api/agendamentos/ag-3/confirmar': () => {
+        confirmou = true
+        return { status: 200, body: { ok: true, confirmadoEm: '2026-10-28T13:22:00.000Z' } }
+      },
+    })
+    renderizar(<InicioDesktop me={meDe()} />)
+    const abrir = (await screen.findByRole('heading', { name: 'Abrir o dia' })).closest('section')!
+    expect(within(abrir).getByText('3 clientes de hoje sem confirmar')).toBeTruthy()
+    expect(within(abrir).getByText('Débora 13:30 · Íris 14:00')).toBeTruthy()
+    const whats = within(abrir).getByRole('link', { name: 'Pedir confirmação a Débora Souza no WhatsApp' })
+    expect(whats.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5547999990000\?text=/)
+
+    fireEvent.click(within(abrir).getByRole('button', { name: 'Débora Souza confirmou' }))
+    await waitFor(() => expect(within(abrir).getByText('2 clientes de hoje sem confirmar')).toBeTruthy())
+    const envio = chamadas.find((c) => c.metodo === 'POST')!
+    expect(envio.url).toBe('/api/agendamentos/ag-3/confirmar')
+    expect(envio.cabecalhos.get('Idempotency-Key')).toBeTruthy()
+  })
+
+  it('confirmação em outro aparelho aparece sem recarregar (evento agendamento.confirmado)', async () => {
+    const depois = hojeBase()
+    depois.proximas.forEach((p) => (p.confirmacao = 'confirmada'))
+    depois.resumoHoje.semConfirmar = 0
+    FakeEventSource.reset()
+    let confirmou = false
+    instalarRede({ [HOJE]: () => ({ status: 200, body: confirmou ? depois : hojeBase() }) })
+    renderizar(<InicioDesktop me={meDe()} />, { aoVivo: FakeEventSource.factory })
+    await screen.findByText('3 clientes de hoje sem confirmar')
+    confirmou = true
+    act(() => {
+      FakeEventSource.last.open()
+      FakeEventSource.last.message(evento('agendamento.confirmado'))
+    })
+    expect(await screen.findByText('Todas as clientes de hoje confirmaram')).toBeTruthy()
   })
 
   it('"Chegou" envia o comando com chave de idempotência e a cliente passa para Na espera sem recarregar', async () => {
