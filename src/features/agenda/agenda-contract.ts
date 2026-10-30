@@ -164,9 +164,14 @@ const clienteDeLista = z.object({ id: z.string().min(1), nome: z.string(), telef
 
 /** `GET /api/clientes` (gestora): lista completa; o filtro por nome e telefone é feito na tela. */
 export function decodificarClientesDaGestora(entrada: unknown): ClienteParaMarcar[] {
+  const lista = Array.isArray(entrada)
+    ? entrada
+    : entrada && typeof entrada === 'object' && 'itens' in entrada && Array.isArray((entrada as any).itens)
+      ? (entrada as any).itens
+      : []
   return z
     .array(clienteDeLista)
-    .parse(entrada)
+    .parse(lista)
     .filter((c) => c.nome !== 'Bloqueio de Horario')
     .map((c) => ({ ...c, visitas: null }))
 }

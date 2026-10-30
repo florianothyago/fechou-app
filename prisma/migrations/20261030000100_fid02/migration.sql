@@ -1,8 +1,8 @@
-ALTER TABLE "salons" ADD COLUMN "whatsapp" TEXT, ADD COLUMN "instagram" TEXT;
+ALTER TABLE "Salon" ADD COLUMN "whatsapp" TEXT, ADD COLUMN "instagram" TEXT;
 ALTER TABLE "agendamentos" ADD COLUMN "confirmado_em" TIMESTAMP(3), ADD COLUMN "confirmado_por" TEXT;
 CREATE TABLE "ausencias_profissional" (
  "id" TEXT NOT NULL PRIMARY KEY,
- "salon_id" TEXT NOT NULL REFERENCES "salons"("id"),
+ "salon_id" TEXT NOT NULL REFERENCES "Salon"("id"),
  "profissional_id" TEXT NOT NULL REFERENCES "profissionais"("id"),
  "tipo" TEXT NOT NULL CHECK (tipo IN ('folga','ferias')),
  "inicio" TEXT NOT NULL,
