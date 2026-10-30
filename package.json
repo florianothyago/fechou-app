@@ -34,7 +34,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "worker:despesas": "bun run scripts/processar-despesas-recorrentes.ts",
-    "worker:aniversarios": "bun run scripts/processar-aniversarios.ts"
+    "worker:aniversarios": "bun run scripts/processar-aniversarios.ts",
+    "db:seed:demo": "node --env-file=.env.development.local scripts/seed-demo.cjs"
   },
   "overrides": {
     "js-yaml": "^4.3.2",
