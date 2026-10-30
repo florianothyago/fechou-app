@@ -5,7 +5,7 @@ import { validateHours } from '../domain/IdentityPolicy'
 export type ConfigSecao = 'salao' | 'horarios' | 'agenda-online' | 'mensagens' | 'dinheiro'
 export type ConfigDados = Record<string, unknown>
 const campos: Record<ConfigSecao, readonly string[]> = {
- salao: ['endereco','comoChegar','comodidades','nome','slug','timeZone','horaAbertura','horaFechamento','cicloRetornoPadraoDias','cooldownPromoDias','reativacaoAuto','webhookUrl','webhookSecret'],
+ salao: ['whatsapp','instagram','endereco','comoChegar','comodidades','nome','slug','timeZone','horaAbertura','horaFechamento','cicloRetornoPadraoDias','cooldownPromoDias','reativacaoAuto','webhookUrl','webhookSecret'],
  horarios: ['horarios','feriados'],
  'agenda-online': ['janelaReservaDias','antecedenciaReservaMin','limiteCancelamentoLinkMin','listaEsperaAtiva','listaEsperaPrazoMin'],
  mensagens: ['aniversarioAtivo','aniversarioTexto'], dinheiro: ['trocoInicialCentavos'],
@@ -23,6 +23,8 @@ export function validarSecao(secao: string, input: unknown): ConfigDados {
   if ((k === 'endereco' || k === 'comoChegar') && v !== null && (typeof v !== 'string' || v.length > (k === 'endereco' ? 200 : 500))) throw new ValidationError('Texto inválido')
   if (k === 'comodidades' && v !== null && (!Array.isArray(v) || v.length > 10 || v.some(item => typeof item !== 'string' || item.length > 40))) throw new ValidationError('Comodidades inválidas')
   if (k === 'aniversarioTexto' && v !== null && typeof v !== 'string') throw new ValidationError('Texto inválido')
+  if(k==='whatsapp' && v!==null && (typeof v!=='string'||!/^\d{10,13}$/.test(v))) throw new ValidationError('WhatsApp inválido')
+  if(k==='instagram' && v!==null && (typeof v!=='string'||!/^@[a-z0-9._]{1,30}$/.test(v))) throw new ValidationError('Instagram inválido')
   if (k === 'timeZone') { try { if (typeof v !== 'string') throw new Error(); toIanaTimeZone(v) } catch { throw new ValidationError('Fuso inválido') } }
  }
  if (secao === 'horarios') {

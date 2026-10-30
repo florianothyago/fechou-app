@@ -66,7 +66,7 @@ export const registrarBalcao = (ctx:TenantRequestContext, id:string, action:'che
 export async function rotinaHoje(ctx:TenantRequestContext, data:string|null) {
  await identidade.authorizeActiveSession(ctx)
  const now = new Date(), { dados, inicio } = await carregarBalcao(ctx,data,2,now)
- return adicionarDinheiroHoje(montarHoje(dados,inicio,now),ctx.role,() => dinheiroRotinaHoje(ctx,inicio,dados.salon.timeZone))
+ return adicionarDinheiroHoje(montarHoje(dados,inicio,now,ctx.role),ctx.role,() => dinheiroRotinaHoje(ctx,inicio,dados.salon.timeZone))
 }
 export async function ocupacaoSemana(ctx:TenantRequestContext, inicio:string|null) {
  await identidade.authorizeActiveSession(ctx)
@@ -96,3 +96,7 @@ export async function cancelarPeloLink(actor:AgendaActor,id:string,motivo:unknow
  const result=await agenda.change(actor,'cancelar',{agendamentoId:id,...(typeof motivo==='string'?{motivo}: {})},operationId)
  return {status:result.status}
 }
+
+import { ConfirmarReservaUseCase } from './application/use-cases/ConfirmarReservaUseCase'
+const confirmarReservaUC=new ConfirmarReservaUseCase(new PrismaAgendaCommandsFactoryImpl())
+export const confirmarReserva=(actor:AgendaActor,id:string,operationId:string)=>confirmarReservaUC.execute(actor,id,operationId)

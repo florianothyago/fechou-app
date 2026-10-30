@@ -22,6 +22,7 @@ const schemas = {
   'mensagem.status': z.object({ salonId: z.string().min(1), mensagemId: z.string().min(1), status: z.enum(['FALHOU', 'ENVIADO']) }),
   'notificacao.lida': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
   'notificacao.nova': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
+  'agendamento.confirmado':common.extend({profissionalId:z.string().min(1)}),
   'agendamento.criado': common.extend({
     clienteId: z.string().min(1),
     profissionalId: z.string().min(1),
@@ -45,7 +46,7 @@ const schemas = {
 
 export type OperationActor = Readonly<{ salonId: string; actorId: string }>
 export type EventDraft = {
-  eventType: 'mensagem.status' | 'notificacao.nova' | 'notificacao.lida' | 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.lembrete' | 'atendimento.concluido' | 'atendimento.chegada' | 'atendimento.iniciado' | 'agendamento.nao-compareceu'
+  eventType: DomainEventDraft['eventType']
   schemaVersion: 1
   salonId: string
   aggregateType: 'Agendamento' | 'NotificacaoEquipe' | 'MensagemDisparo'

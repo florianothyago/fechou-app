@@ -13,7 +13,7 @@ export class PrismaConfiguracoesRepository {
   const s = await tx.salon.findUnique({where:{id:salonId}})
   if (!s) throw new NotFoundError('Salão não encontrado')
   switch(secao) {
-   case 'salao': return {id:s.id,nome:s.nome,slug:s.slug,endereco:s.endereco,comoChegar:s.comoChegar,comodidades:s.comodidades ?? [],tema:s.tema,timeZone:s.timeZone,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret}
+   case 'salao': return {whatsapp:s.whatsapp,instagram:s.instagram,id:s.id,nome:s.nome,slug:s.slug,endereco:s.endereco,comoChegar:s.comoChegar,comodidades:s.comodidades ?? [],tema:s.tema,timeZone:s.timeZone,horaAbertura:s.horaAbertura,horaFechamento:s.horaFechamento,cicloRetornoPadraoDias:s.cicloRetornoPadraoDias,cooldownPromoDias:s.cooldownPromoDias,reativacaoAuto:s.reativacaoAuto,webhookUrl:s.webhookUrl,webhookConfigurado:!!s.webhookSecret}
    case 'agenda-online': return {janelaReservaDias:s.janelaReservaDias,antecedenciaReservaMin:s.antecedenciaReservaMin,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,listaEsperaAtiva:s.listaEsperaAtiva,listaEsperaPrazoMin:s.listaEsperaPrazoMin}
    case 'mensagens': return {aniversarioAtivo:s.aniversarioAtivo,aniversarioTexto:s.aniversarioTexto}
    case 'dinheiro': return {trocoInicialCentavos:s.trocoInicialCentavos}
@@ -47,8 +47,8 @@ export class PrismaConfiguracoesRepository {
     if(secao==='salao') {
      const current=await tx.salon.findUnique({where:{id:ctx.salonId}})
      if(!current)throw new NotFoundError('Salão não encontrado')
-     const {timeZone,endereco,comoChegar,comodidades,...rest}=dados
-     update={...normalizeSalonChanges(current,rest), ...(timeZone !== undefined ? {timeZone:timeZone as string} : {}), ...(endereco !== undefined ? {endereco:endereco as string | null} : {}), ...(comoChegar !== undefined ? {comoChegar:comoChegar as string | null} : {}), ...(comodidades !== undefined ? {comodidades:comodidades === null ? Prisma.DbNull : comodidades as string[]} : {})}
+     const {whatsapp,instagram,timeZone,endereco,comoChegar,comodidades,...rest}=dados
+     update={...normalizeSalonChanges(current,rest), ...(whatsapp!==undefined?{whatsapp:whatsapp as string|null}:{}),...(instagram!==undefined?{instagram:instagram as string|null}:{}), ...(timeZone !== undefined ? {timeZone:timeZone as string} : {}), ...(endereco !== undefined ? {endereco:endereco as string | null} : {}), ...(comoChegar !== undefined ? {comoChegar:comoChegar as string | null} : {}), ...(comodidades !== undefined ? {comodidades:comodidades === null ? Prisma.DbNull : comodidades as string[]} : {})}
      if(update.slug && await tx.salon.findFirst({where:{slug:update.slug as string,id:{not:ctx.salonId}}})) throw new ConflictError('Slug já em uso')
     }
     await tx.salon.update({where:{id:ctx.salonId},data:update})

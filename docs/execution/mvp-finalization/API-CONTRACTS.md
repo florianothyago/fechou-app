@@ -176,7 +176,7 @@ interface StatusEntrega { mensagemId: string; status: 'ENVIADO' | 'ENTREGUE' | '
 `GET /api/eventos` — `text/event-stream`; cabeçalhos `Cache-Control: no-cache, no-transform`, `X-Accel-Buffering: no`; `Last-Event-ID` opcional; batimento `: ping` a cada 25 s.
 
 ```ts
-interface EventoAoVivo { id: string; tipo: 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.nao-compareceu' | 'atendimento.chegada' | 'atendimento.iniciado' | 'atendimento.concluido' | 'caixa.fechado' | 'despesa.lancada' | 'repasse.registrado' | 'mensagem.status' | 'lista-espera.vaga' | 'notificacao.nova'; recurso: string; recursoId: string; ocorridoEm: string }
+interface EventoAoVivo { id: string; tipo: 'agendamento.confirmado' | 'agendamento.criado' | 'agendamento.alterado' | 'agendamento.nao-compareceu' | 'atendimento.chegada' | 'atendimento.iniciado' | 'atendimento.concluido' | 'caixa.fechado' | 'despesa.lancada' | 'repasse.registrado' | 'mensagem.status' | 'lista-espera.vaga' | 'notificacao.nova'; recurso: string; recursoId: string; ocorridoEm: string }
 ```
 
 Filtro por papel: `C` não recebe `caixa.*`, `despesa.*`, `repasse.*`; `R` só eventos dos próprios atendimentos e notificações dela.

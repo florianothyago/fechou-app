@@ -20,6 +20,7 @@ export type EventType =
   | 'mensagem.status'
   | 'notificacao.nova'
   | 'notificacao.lida'
+  | 'agendamento.confirmado'
   | 'agendamento.criado'
   | 'agendamento.alterado'
   | 'agendamento.lembrete'

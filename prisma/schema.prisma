@@ -14,6 +14,9 @@ model Salon {
   nome           String
   slug           String   @unique
   endereco       String?
+  whatsapp       String?
+  instagram      String?
+  ausencias      AusenciaProfissional[]
   comoChegar     String? @map("como_chegar")
   comodidades    Json?
   timeZone       String?  @default("America/Sao_Paulo") @map("time_zone")
@@ -150,6 +153,7 @@ model Profissional {
   regraRepasse RegraRepasse?
   anotacoesTecnicas ClienteAnotacaoTecnica[]
   servicosHabilitados ProfissionalServico[]
+  ausencias AusenciaProfissional[]
   escalas EscalaProfissional[]
   listaEspera ListaEspera[]
 
@@ -281,6 +285,8 @@ model Agendamento {
   servicoId      String   @map("servico_id")
   dataHora       DateTime @map("data_hora")
   publicActorId String? @map("public_actor_id")
+  confirmadoEm DateTime? @map("confirmado_em")
+  confirmadoPor String? @map("confirmado_por")
   status         String   @default("agendado")
   duracaoMinutos Int?     @map("duracao_minutos")
   observacoes    String?
@@ -784,4 +790,20 @@ model ConversaRobo {
  @@unique([salonId, telefone])
  @@index([salonId])
  @@map("conversas_robo")
+}
+
+model AusenciaProfissional {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ profissionalId String @map("profissional_id")
+ tipo String
+ inicio String
+ fim String
+ criadoPor String @map("criado_por")
+ criadoEm DateTime @default(now()) @map("criado_em")
+ avisados Json @default("[]")
+ salon Salon @relation(fields:[salonId], references:[id])
+ profissional Profissional @relation(fields:[profissionalId], references:[id])
+ @@index([salonId, profissionalId, inicio, fim])
+ @@map("ausencias_profissional")
 }

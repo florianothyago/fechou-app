@@ -16,7 +16,7 @@ export interface IdentityProfessional {
  geraFinanceiro: boolean
  aluguelMensal: number
 }
-export interface SalonSummary { id: string; nome: string; slug: string }
+export interface SalonSummary { whatsapp?:string|null; id: string; nome: string; slug: string }
 export type SalonResult = SalonSummary | null
 export type UserByEmailResult = (IdentityUser & { profissional: IdentityProfessional | null }) | null
 export interface RegisterResult { salao: SalonSummary; usuario: IdentityUser }

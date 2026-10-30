@@ -24,7 +24,7 @@ export async function disponibilidadeV3(input:Input, now=new Date()) {
  try { maisDias(inicio,0) } catch { throw new ValidationError('Data inválida') }
  const fim=maisDias(inicio,dias)
  const [profs,horarios,feriados,appointments]=await Promise.all([
-  db.profissional.findMany({where:{salonId:salon.id,ativo:true,...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
+  db.profissional.findMany({where:{salonId:salon.id,ativo:true,...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
   db.horarioFuncionamento.findMany({where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
   db.feriado.findMany({where:{salonId:salon.id,data:{gte:inicio,lt:fim}},select:{data:true,fechado:true,abreMin:true,fechaMin:true}}),
   db.agendamento.findMany({where:{salonId:salon.id,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${fim}T00:00:00Z`)},status:{in:OCCUPIED_APPOINTMENT_STATUSES}},select:{profissionalId:true,dataHora:true,duracaoMinutos:true,servico:{select:{duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),
@@ -35,7 +35,7 @@ export async function disponibilidadeV3(input:Input, now=new Date()) {
   const data=maisDias(inicio,index), diaSemana=new Date(`${data}T00:00:00Z`).getUTCDay()
   const funcionamento=horarios.length ? horarios.find(h=>h.diaSemana===diaSemana) ?? null : {abreMin:salon.horaAbertura,fechaMin:salon.horaFechamento}
   const agendamentos=appointments.filter(a=>a.dataHora.toISOString().slice(0,10)===data).map(a=>({profissionalId:a.profissionalId,inicioMin:a.dataHora.getUTCHours()*60+a.dataHora.getUTCMinutes(),duracaoMin:duracaoTotalAgendamento(a)}))
-  const r=calcularDiaDisponivel({data,hoje,agora,timeZone:salon.timeZone,agoraInstant:now,janelaDias:salon.janelaReservaDias,antecedenciaMin:salon.antecedenciaReservaMin,funcionamento,feriado:feriados.find(f=>f.data===data)??null,duracaoMin,profissionais:profs.map(p=>({id:p.id,escala:p.escalas})),agendamentos})
+  const r=calcularDiaDisponivel({data,hoje,agora,timeZone:salon.timeZone,agoraInstant:now,janelaDias:salon.janelaReservaDias,antecedenciaMin:salon.antecedenciaReservaMin,funcionamento,feriado:feriados.find(f=>f.data===data)??null,duracaoMin,profissionais:profs.filter(p=>!p.ausencias?.some(a=>a.inicio<=data&&a.fim>=data)).map(p=>({id:p.id,escala:p.escalas})),agendamentos})
   return {data,...r}
  })
  if(input.data) return {data:inicio,horarios:result[0].horarios,proximoLivre:result[0].horarios[0]?.inicio ?? null}

@@ -107,6 +107,7 @@ export class PrismaAgendaTx implements AgendaTx {
       status: a.status,
       observacoes: a.observacoes ?? null,
       publicActorId: a.publicActorId ?? null,
+      confirmadoEm:a.confirmadoEm,
       chegadaEm: a.chegadaEm ?? null,
       iniciadoEm: a.iniciadoEm ?? null,
       cliente: {
@@ -154,14 +155,15 @@ export class PrismaAgendaTx implements AgendaTx {
     return {timeZone:s.timeZone,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,contatoSalao:`/${s.slug}/agendar`}
   }
   async slotRules(profissionalId:string,data:string) {
-    const [s,horarios,feriado,escala]=await Promise.all([
+    const [s,horarios,feriado,escala,ausencia]=await Promise.all([
       this.tx.salon.findUniqueOrThrow({where:{id:this.salonId}}),
       this.tx.horarioFuncionamento.findMany({where:{salonId:this.salonId}}),
       this.tx.feriado.findFirst({where:{salonId:this.salonId,data}}),
       this.tx.escalaProfissional.findMany({where:{salonId:this.salonId,profissionalId}}),
+      this.tx.ausenciaProfissional.findFirst({where:{salonId:this.salonId,profissionalId,inicio:{lte:data},fim:{gte:data}},select:{id:true}}),
     ])
     const dia=new Date(`${data}T00:00:00Z`).getUTCDay()
-    return {timeZone:s.timeZone,janelaReservaDias:s.janelaReservaDias,antecedenciaReservaMin:s.antecedenciaReservaMin,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,funcionamento:horarios.length?horarios.find(h=>h.diaSemana===dia)??null:{abreMin:s.horaAbertura,fechaMin:s.horaFechamento},feriado,escala}
+    return {ausente:!!ausencia,timeZone:s.timeZone,janelaReservaDias:s.janelaReservaDias,antecedenciaReservaMin:s.antecedenciaReservaMin,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,funcionamento:horarios.length?horarios.find(h=>h.diaSemana===dia)??null:{abreMin:s.horaAbertura,fechaMin:s.horaFechamento},feriado,escala}
   }
 
   async activeProfessional(id: string): Promise<BookingParty | null> {
@@ -361,11 +363,12 @@ export class PrismaAgendaTx implements AgendaTx {
 
   async changeBooking(
     id: string,
-    change: { dataHora?: Date; status?: string; observacoes?: string; motivoCancelamento?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
+    change: { confirmadoEm?:Date; confirmadoPor?:'cliente'|'salao'; dataHora?: Date; status?: string; observacoes?: string; motivoCancelamento?: string; chegadaEm?: Date; iniciadoEm?: Date; profissionalId?: string; noShowMarcadoPor?: string; noShowDesfeitoEm?: Date },
   ): Promise<void> {
     await this.tx.agendamento.update({
       where: { id, salonId: this.salonId },
       data: {
+        ...(change.confirmadoEm ? {confirmadoEm:change.confirmadoEm,confirmadoPor:change.confirmadoPor} : {}),
         ...(change.profissionalId !== undefined ? { profissionalId: change.profissionalId } : {}),
         ...(change.noShowMarcadoPor !== undefined ? { noShowMarcadoPor: change.noShowMarcadoPor } : {}),
         ...(change.noShowDesfeitoEm !== undefined ? { noShowDesfeitoEm: change.noShowDesfeitoEm } : {}),
