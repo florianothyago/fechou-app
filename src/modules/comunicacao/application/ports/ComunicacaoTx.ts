@@ -15,6 +15,7 @@ export interface CommunicationSalon {
 }
 
 export interface CommunicationCustomer {
+ optOutEmail?:boolean
  email?:string|null
   id: string
   salonId: string
@@ -50,7 +51,8 @@ export interface PlannedMessage {
   agendamentoId: string | null
   campanhaId: string | null
   tipo: string
-  canal: 'WEBHOOK' | 'WHATSAPP_LINK'
+  canal: 'WEBHOOK' | 'WHATSAPP_LINK' | 'EMAIL'
+  emailDestino?:string|null
   telefoneDestino: string
   conteudo: string
   waMeUrl: string

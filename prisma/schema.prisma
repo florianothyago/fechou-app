@@ -169,6 +169,7 @@ model Profissional {
 
 // ===== 3. CLIENTES =====
 model Cliente {
+  optOutEmail Boolean @default(false) @map("opt_out_email")
   id       String  @id @default(cuid())
   salonId  String  @map("salon_id")
   nome     String
@@ -845,4 +846,14 @@ model ReguaServico {
  @@id([reguaId,servicoId])
  @@index([salonId,servicoId])
  @@map("reguas_servicos")
+}
+
+model WebhookEmailEvento {
+ id String @id
+ salonId String @map("salon_id")
+ mensagemId String @map("mensagem_id")
+ tipo String
+ recebidoEm DateTime @default(now()) @map("recebido_em")
+ @@index([salonId])
+ @@map("webhook_email_eventos")
 }

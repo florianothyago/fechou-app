@@ -60,3 +60,15 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 const mensagensApp=new MensagensV3(new PrismaMensagensV3())
 export const mensagensV3={fila:(ctx:TenantRequestContext,data?:string)=>mensagensApp.fila(ctx,data),aberta:(ctx:TenantRequestContext,id:string)=>mensagensApp.aberta(ctx,id),modelos:(ctx:TenantRequestContext)=>mensagensApp.modelos(ctx),salvarModelos:(ctx:TenantRequestContext,input:unknown)=>mensagensApp.salvarModelos(ctx,input),previa:(ctx:TenantRequestContext,input:unknown)=>mensagensApp.previa(ctx,input),campanha:(ctx:TenantRequestContext,input:unknown,key:string)=>mensagensApp.campanha(ctx,input,key),historico:(ctx:TenantRequestContext,q:URLSearchParams)=>mensagensApp.historico(ctx,q),direta:(ctx:TenantRequestContext,input:unknown,key:string)=>mensagensApp.direta(ctx,input,key),aniversarios:(ctx:TenantRequestContext)=>mensagensApp.aniversarios(ctx.salonId,ctx)}
 export const processarAniversarios=(salonId:string)=>mensagensApp.aniversarios(salonId)
+import { verificarWebhookEmail } from './infrastructure/ResendWebhook'
+import { registrarStatusEmail } from './infrastructure/EmailStatusRepository'
+import { descadastrarEmail } from './infrastructure/EmailDescadastro'
+import { DomainError } from '@/shared/errors/domain-errors'
+export async function receberStatusEmail(raw:string,headers:Record<string,string>){const secret=process.env.RESEND_WEBHOOK_SECRET;if(!secret)throw new DomainError('Webhook de e-mail não configurado','EMAIL_NAO_CONFIGURADO',503);return registrarStatusEmail(verificarWebhookEmail(raw,headers,secret))}
+export const solicitarDescadastroEmail=(token:string)=>descadastrarEmail(token)
+
+import { emailOutbox } from './infrastructure/PrismaEmailOutbox'
+import type { EmailGateway } from './application/use-cases/EmailV3'
+export const criarFilaEmail=(gateway:EmailGateway,publicBaseUrl:string|null)=>emailOutbox(gateway,publicBaseUrl)
+import { ResendEmailGateway } from './infrastructure/ResendEmailGateway'
+export const criarAdaptadorResend=(config:{apiKey:string;from:string;enabled?:boolean;fetcher?:typeof fetch})=>new ResendEmailGateway(config)

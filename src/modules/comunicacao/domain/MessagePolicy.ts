@@ -2,7 +2,7 @@ import { civilDateTimeToInstant,toCivilDateTime,toIanaTimeZone } from '@/shared/
 import { communicationCivil } from './CommunicationTime'
 import { z } from 'zod'
 
-export const operationalTypes=['CONFIRMACAO','LEMBRETE','ALTERACAO','POS_ATENDIMENTO','LISTA_ESPERA'] as const
+export const operationalTypes=['CONFIRMACAO','LEMBRETE','ALTERACAO','POS_ATENDIMENTO','LISTA_ESPERA','RECIBO'] as const
 export function normalizeWhatsApp(phone:string):string|null{
  const d=phone.replace(/\D/g,''),national=d.startsWith('55')&&d.length>=12?d.slice(2):d
  return /^[1-9][0-9][2-9][0-9]{7,8}$/.test(national)?'55'+national:null

@@ -23,7 +23,7 @@ const schemas = {
   'despesa.lancada':z.object({salonId:z.string().min(1),despesaId:z.string().min(1),competencia:z.string(),valorCentavos:z.number().int()}),
   'caixa.fechado':z.object({salonId:z.string().min(1),fechamentoCaixaId:z.string().min(1),data:z.string(),temDiferenca:z.boolean()}),
   'lista-espera.vaga':z.object({salonId:z.string().min(1),listaEsperaId:z.string().min(1),clienteId:z.string().min(1),profissionalId:z.string().min(1),inicio:z.string().min(16),ofertaToken:z.string().optional(),reservadoAte:z.string().optional(),link:z.string().optional()}),
-  'mensagem.status': z.object({ salonId: z.string().min(1), mensagemId: z.string().min(1), status: z.enum(['FALHOU', 'ENVIADO']) }),
+  'mensagem.status': z.object({ salonId: z.string().min(1), mensagemId: z.string().min(1), status: z.enum(['FALHOU', 'ENVIADO', 'ENTREGUE']) }),
   'notificacao.lida': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
   'notificacao.nova': z.object({ salonId: z.string().min(1), notificacaoId: z.string().min(1), destinatarioUsuarioId: z.string().min(1) }),
   'agendamento.confirmado':common.extend({profissionalId:z.string().min(1)}),

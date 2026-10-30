@@ -92,7 +92,7 @@ export function evaluateEligibility(
     tipo,
     telefone: customer.telefone,
     ativo: customer.ativo,
-    optOut: customer.optOutComunicacao,
+    optOut: customer.optOutComunicacao || (canal==='EMAIL' && customer.optOutEmail===true),
     futuro: future,
     lastPromo: localLast,
     now:localNow,
@@ -188,6 +188,13 @@ export async function planHookOnTx(
         chaveIdempotencia: key,
       }
       await tx.upsertHook(planned)
+      if(a.cliente.email&&['agendamento.criado','atendimento.concluido'].includes(claim.eventType)){
+       const emailTipo=claim.eventType==='atendimento.concluido'?'RECIBO':'CONFIRMACAO',emailModelo=await tx.modelo?.(emailTipo,'EMAIL')
+       const emailReason=emailModelo&&!emailModelo.ativo?'MODELO_DESATIVADO':eligSnap?evaluateEligibility(eligSnap,emailTipo,now,'EMAIL'):'CLIENTE_NAO_ENCONTRADO'
+       const recibo=typeof payload.valorTotal==='number'?`Recibo: ${a.servico.nome}, total R$ ${(payload.valorTotal/100).toFixed(2)}, ${a.salon.nome}.`:content
+       const emailContent=emailModelo?renderModelo(emailModelo.texto,{cliente:a.cliente.nome,servico:a.servico.nome,salao:a.salon.nome,data:a.dataHora.toISOString().slice(0,16),link}):emailTipo==='RECIBO'?recibo:content
+       await tx.upsertHook({...planned,tipo:emailTipo,canal:'EMAIL',emailDestino:a.cliente.email,conteudo:emailContent,waMeUrl:'',status:emailReason?'BLOQUEADO_REGRA':'PENDENTE',motivoStatus:emailReason,chaveIdempotencia:`${key}:email`})
+      }
       reason = blocked
     }
   }
