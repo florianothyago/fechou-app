@@ -52,7 +52,7 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 - Recados enviados: Codex A segue QUEUE-BE após M3.BE-STORAGE; Codex B fecha M5.BE-SCHEMA e para (pergunta: repasse não guarda forma de saída para o caixa); Codex C fecha M6.UI-ONBOARDING e para. A sessão de telas integra B e C e remove as worktrees.
 - Sessão Opus aberta no terminal Orca "Opus — telas v3" (checkout `app`, esforço médio) com FID-01.
 - Custo estimado desta sessão de orquestrador: ~70 chamadas, contexto 60–80 mil (≈ 5 M em cache), contra 323 M em 29/10. Aprovações de commit dos Codex custam rodadas: abrir Codex com `--add-dir <app/.git>`.
-- **Desvios da agenda aprovados** por Thyago (2026-10-30): os 6 do HANDOFF `#036` valem como desvios aceitos (DEC-028). Seguem abertas: profissional desfaz bloqueio (assumido sim) e barra inferior da profissional (lab x spec).
+- **Desvios da agenda aprovados** por Thyago (2026-10-30): os 6 do HANDOFF `#036` valem como desvios aceitos (DEC-028). Respondidas por Thyago: a profissional pode desfazer o próprio bloqueio (`DELETE /api/agenda/bloqueio`); a barra inferior da profissional segue o lab (Agenda · Ganhos · Início · Histórico · Perfil), spec UI-00D ajustada. Nenhuma mudança de código: a implementação já fazia assim.
 - **Next Action Prompt (sessão de telas):** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele."
 
 ### Handoff `#036` — `2026-10-30` — Codex A/B integrados; 4 trilhos relançados
