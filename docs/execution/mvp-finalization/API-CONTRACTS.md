@@ -287,3 +287,26 @@ Acrescentar à resposta (sem remover nada):
 - `equipe: Array<{ profissional: Ref; status: 'livre' | 'atendendo' | 'folga'; proximoHorario: CivilDateTime | null; atendimentosHoje: number }>` — todas as profissionais ativas do salão (R recebe só a si mesma).
 - Em `naEspera[]`, `emAtendimento[]` e `proximas[]`: `cliente` passa a `{ id, nome, telefone, faltasRecentes, primeiraVisita: boolean, temCuidado: boolean }` (`temCuidado` = existe `ClienteCuidado` ativo; só indicador, sem texto).
 - Em `proximas[]`: `confirmacao: 'pendente' | 'confirmada' | null` — `null` até o M6 (confirmação por mensagem); não inventar.
+
+### FID-02 — dados para Início, Salão, Escala e convite iguais ao lab (orquestrador, 2026-10-30)
+
+Thyago decidiu (2026-10-30) que os desvios do FID-01 voltam a ser iguais ao lab. Isso exige os acréscimos abaixo (sem remover campos existentes). `G` = gestora, `Rc` = recepcionista, `R` = profissional.
+
+1. **`GET /api/agenda/hoje`**
+   - `dinheiro` (só `G`) ganha `previstoDia: number` = soma dos preços de todos os atendimentos de hoje que não foram cancelados nem marcados "não veio" (fechados + abertos). Lab: "Recebido hoje · de R$ {previstoDia} previstos". `previsto` continua igual.
+   - `proximas[].confirmacao` passa a `'pendente' | 'confirmada'` (sem `null`), lido de `Agendamento.confirmadoEm`.
+   - `resumoHoje: { semConfirmar: number; primeiraVisita: number; comCuidado: Array<{ clienteNome: string; texto: string }> }` — `comCuidado` só para `G` e `Rc` (BR de 2026-10-29: recepcionista vê cuidados); `R` não recebe o texto.
+   - Em `naEspera[]`, `emAtendimento[]` e `proximas[]`, para `G`/`Rc`: `cliente.cuidado: string | null` (texto do `ClienteCuidado` ativo). `temCuidado` continua.
+   - `amanha` ganha `ocupacaoPct: number`, `semConfirmar: number`, `primeiraVisita: number`.
+2. **Confirmação** — `Agendamento.confirmadoEm DateTime?` + `confirmadoPor 'cliente' | 'salao'`.
+   - `POST /api/agendamentos/[id]/confirmar` (`G`, `Rc`): marca "Confirmou" (gestora recebeu resposta no WhatsApp). Idempotente.
+   - Link pessoal da reserva (M3.BE-PUBLICO): ação `confirmar` pela cliente, mesma regra de token.
+   - Evento ao vivo no canal SSE para atualizar Início/agenda.
+3. **Salão** — `Salon.whatsapp String?` (só dígitos, 10–13) e `Salon.instagram String?` (`@` + 1–30 de `[a-z0-9._]`). `GET/PUT /api/configuracoes` seção `salao` ganha `whatsapp` e `instagram`, com histórico. `comoChegar` continua no servidor, mas a tela Salão segue o lab (Nome, Endereço, WhatsApp, Instagram, Destaques); link vai para Agenda online.
+4. **Escala** — `PUT /api/profissionais/[id]/escala` já aceita `abreMin/fechaMin` por dia; a tela passa a editar hora própria (lab: "09–18", "folga", "não trabalha"). Sem mudança de backend além de validar faixa dentro do horário do salão (`400` fora).
+5. **Folgas e férias por data** — modelo `AusenciaProfissional { id, salonId, profissionalId, tipo 'folga'|'ferias', inicio CivilDate, fim CivilDate, criadoPor, criadoEm }`.
+   - `GET /api/configuracoes/ausencias?desde=` (`G`): `Array<{ id; profissional: Ref; tipo; inicio; fim; clientesAfetadas: number; avisadas: number }>`.
+   - `POST /api/configuracoes/ausencias` (`G`) `{ profissionalId, tipo, inicio, fim }` → item acima + `afetados: Array<{ agendamentoId; clienteNome; telefone; dataHora }>`; `DELETE /api/configuracoes/ausencias/[id]`.
+   - `POST /api/configuracoes/ausencias/[id]/avisos` `{ agendamentoId }` registra que a gestora avisou (WhatsApp de 1 clique, sem envio automático até M7); incrementa `avisadas`.
+   - Disponibilidade v3 e reserva pública não oferecem horário da profissional no período; histórico de configurações registra criação/remoção.
+6. **Convite expirado** — `POST /api/auth/aceitar-convite` com token expirado responde `410 { codigo: 'CONVITE_EXPIRADO', salao: { nome: string; whatsapp: string | null } }` para o botão "Pedir novo convite" abrir o WhatsApp do salão (lab `onb`). Token inválido continua `400` sem dados do salão.

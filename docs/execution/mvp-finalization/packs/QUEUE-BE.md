@@ -17,7 +17,8 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M3.BE-VITRINE — `5e51a52`
 - [x] M4.BE-FECHAMENTO — `eebc2f8`; M4.BE-NOTIF — `a2524c2`; M4.BE-GANHOS — `15861a5` (Codex B)
 - [x] M3.BE-STORAGE — `43aafa2`; adaptador em memória; Supabase Storage aguarda D-06 (backend/BE-03-RESERVA-PUBLICA.md)
-- [ ] M3.BE-PUBLICO (BE-03)
+- [x] M3.BE-PUBLICO — `ab00105` (BE-03)
+- [ ] **FID-02.BE (prioridade: telas esperando)** — API-CONTRACTS § "FID-02" itens 1–6: `previstoDia`, confirmação (`confirmadoEm` + rotas), cuidado para G/Rc, `amanha` ampliado, WhatsApp/Instagram do salão, validação da escala, `AusenciaProfissional` + rotas + bloqueio na disponibilidade, convite expirado com contato do salão. Pode dividir em 2–3 commits.
 - [ ] M3.BE-ESPERA (BE-03)
 - [ ] M5.BE-SCHEMA — Codex B pode ter entregue; confira `git log codex/v3-codex-b` (BE-05-DINHEIRO.md)
 - [ ] FIN-D — Codex B entregou `528c7da` (corte local e competência mensal); confira o que falta da spec antes de refazer — corte competência/caixa (core/CORE-03-FINANCEIRO-E-LEITURAS.md); o fuso por salão do M1 cobre o TMP-B
