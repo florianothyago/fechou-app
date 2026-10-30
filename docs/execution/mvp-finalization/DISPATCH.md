@@ -86,4 +86,6 @@ Medição da sessão de 2026-10-29: o orquestrador numa conversa única e longa 
 4. **Distribuição:** backend e telas simples (formulários, listas, cadastros) com Codex (cota separada); Sonnet só nas telas de risco visual, em esforço médio salvo agenda/arrastar e painéis com gráfico.
 5. **Contrato fechado antes de despachar**; detalhe menor o executor decide e lista no handoff.
 6. **Higiene:** fechar terminal e remover worktree ao integrar; não repetir `npm ci` desnecessário.
+7. **`/clear` no mesmo terminal entre pacotes (Thyago, 2026-10-30):** a sessão de telas reaproveita o terminal; digitar `/clear` e mandar o próximo pedido. O custo vem do contexto reenviado, não do terminal. O orquestrador usa `/compact` antes de um lote novo e grava decisões em STATE/HANDOFF/filas/PERGUNTAS.
+8. **Codex sem interrupção:** `codex -a never -s danger-full-access` na worktree dele (o modo `workspace-write` deixa o `.git` só leitura mesmo com `--add-dir`).
 
