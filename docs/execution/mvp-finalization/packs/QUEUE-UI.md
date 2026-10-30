@@ -20,6 +20,8 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 
 
 > **2026-10-30 — novo fluxo (DISPATCH regra 10):** fase B (base) com Gemini, fase C (acabamento) com Opus só depois do backend da tela pronto; toda entrega com captura do app rodando ao lado da captura do lab. Opus pausado até o Postgres local com dados de exemplo existir. M6.UI-CLIENTES: base com o Gemini (Thyago acompanhando).
+
+> **2026-10-30 (Thyago): primeiro fechar o app funcional do MVP; Mensagens, Campanhas, automáticas e integração WhatsApp (desk-14…20, gm-05, desk-44, M7) ficam para depois, com atenção dele.**
 - [x] M2.UI-DESK-AGENDA — `9a87a23`; M2.UI-PRO-AGENDA — `b0dadbf` (6 desvios do HANDOFF `#036` **aprovados por Thyago em 2026-10-30**; desfazer bloqueio = sim, barra inferior segue o lab)
 - [x] FID-01 fidelidade — `7f6fb70` (desvios no HANDOFF `#038`, aguardando OK). Cores do lab mantidas por decisão de Thyago (2026-10-30): cinza `#8A8D96`, botões `#907AD6`/`#F28482`, degradê `#8C73D6 → #A68BE0 → #EC9097`, mesmo abaixo de AA. regra de repasse espera M5.BE-REPASSE.
 - [x] FID-02 — `0c5bc97` (Início, Salão `desk-40` e Escala `desk-42` iguais ao lab; 4 desvios no HANDOFF `#043`, aguardando OK; 2 perguntas em `PERGUNTAS.md`)
