@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#046` — `2026-10-30` — M4.UI-PRO-GANHOS-LAB (Opus telas)
+
+- Sem backend novo para integrar (Codex A sem commits além de `b3f2790`; M4.BE-GANHOS-LAB `d6ff021` já na stream).
+- Entrega `eab606e`: Ganhos › Mês com barras por semana S1–S5 (`serieSemanal`, soma do servidor), rótulo "Ganho por semana" e a semana de hoje em destaque. Perfil com "Especialidade · Salão", link pessoal pronto do servidor (`/{slug}/{apelido}`) e "Horários de trabalho" pela escala efetiva (ex.: "Ter a Sáb · 9h às 18h"; horas diferentes viram trechos separados por ";"). Cadastros › Equipe ganha o campo "Apelido do link pessoal" (normaliza ao digitar; 2–30, a-z/0-9/hífen; vazio mantém o link longo). Gates: 32 focais (profissional, cadastros) + 109 vizinhos (shell, início, onboarding, kit v3), tsc, arquitetura 21, eslint PASS. Sem captura nem navegador (modo econômico).
+- **Desvios declarados (aguardando OK de Thyago):** (1) campo de apelido em Cadastros › Equipe (o lab não tem onde definir; sem ele o link curto nunca aparece); (2) mês com 29+ dias mostra S5 (o lab só desenha S1–S4); (3) mês sem `serieSemanal` cai para barras por dia; (4) "Horários de trabalho" segue sem destino (a escala é editada pela gestora) e "Ajuda" continua fora.
+- Aviso: a migração do apelido (`20261030130000_apelido_profissional`) ainda não foi aplicada em banco.
+- **Next Action Prompt:** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele." (M6.UI-CADASTROS-LAB e M6.UI-ONBOARDING-LAB esperam o backend; candidato: M4.UI-FECHAMENTO).
+
 ### Handoff `#045` — `2026-10-30` — M6.UI-CADASTROS (Opus telas)
 
 - Integrado Codex A até `b3f2790` (merge `ec3201b`: M6.BE-CLIENTES, CRM-B fuso civil): conflitos só de docs em `QUEUE-BE.md` e `PERGUNTAS.md`, resolvidos por união (M6.BE-ONBOARDING-LAB continua aberto na fila do backend). `prisma generate`, tsc, arquitetura 21 e 5 focais do backend novo PASS.

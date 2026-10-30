@@ -26,7 +26,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [ ] M6.UI-ONBOARDING-LAB (depois de M6.BE-ONBOARDING-LAB) — convite com "{nome} te convidou", tela de senha com WhatsApp da profissional, pronto com "Hoje você tem N atendimentos. O primeiro é às HH:MM", e Início volta a usar `completo` do servidor (tirar a marca local).
 - [x] M6.UI-CADASTROS — `2f92a4c` (ui/UI-01 § v3; telas `desk-33` … `desk-38`); 11 desvios no HANDOFF `#045`, aguardando OK; 4 perguntas em `PERGUNTAS.md`
 - [x] M4.UI-PRO-GANHOS — `3a69e61` (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`); 6 desvios no HANDOFF `#042`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
-- [ ] **M4.UI-PRO-GANHOS-LAB (desbloqueado: M4.BE-GANHOS-LAB `d6ff021` integrado)** — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
+- [x] M4.UI-PRO-GANHOS-LAB — `eab606e` (desvios no HANDOFF `#046`, aguardando OK) — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
 - [ ] M4.UI-FECHAMENTO (ui/UI-05 § v3; inclui o restante de UI-05.FINAL)
 - [ ] M3.UI-RESERVA — depois de M3.BE-PUBLICO (ui/UI-02 § v3)
 - [ ] M3.UI-MINHA-RESERVA — depois de M3.BE-ESPERA

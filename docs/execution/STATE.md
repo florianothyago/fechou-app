@@ -24,7 +24,8 @@ project: Fechou
 - **FID-02 entregue (2026-10-30, `0c5bc97`, HANDOFF `#043`):** Início, Salão e Escala iguais ao lab (confirmação, cuidado com texto, previsto do dia, WhatsApp/Instagram, hora própria, folgas e férias por data). Codex A integrado até `d7219ee`. 4 desvios aguardando OK; 2 perguntas em `PERGUNTAS.md`.
 - **M6.UI-ONBOARDING entregue (2026-10-30, `f588ba9`, HANDOFF `#044`):** primeiro acesso da gestora em 5 passos e convite da profissional/recepcionista (senha, expirado) iguais ao lab. Codex A integrado até `aa7ba1c` (merge `df51925`: espera exclusiva, leitura de cadastros, ganhos do lab, caixa, despesas, repasse). 7 desvios aguardando OK; bug do status de onboarding com régua compartilhada em `PERGUNTAS.md`.
 - **M6.UI-CADASTROS entregue (2026-10-30, `2f92a4c`, HANDOFF `#045`):** Cadastros no computador — serviços com fotos da vitrine, réguas compartilhadas com soma 100% e equipe com convite, iguais ao lab. Codex A integrado até `b3f2790` (merge `ec3201b`: M6.BE-CLIENTES, CRM-B). 11 desvios aguardando OK; 4 perguntas em `PERGUNTAS.md`.
-- **Próxima ação:** HANDOFF `#045` — M4.UI-PRO-GANHOS-LAB (desbloqueado); M6.UI-ONBOARDING-LAB espera M6.BE-ONBOARDING-LAB.
+- **M4.UI-PRO-GANHOS-LAB entregue (2026-10-30, `eab606e`, HANDOFF `#046`):** Ganhos › Mês por semana, Perfil com especialidade, link curto e escala própria; apelido editável em Cadastros › Equipe. 4 desvios aguardando OK.
+- **Próxima ação:** HANDOFF `#046` — M4.UI-FECHAMENTO; M6.UI-CADASTROS-LAB e M6.UI-ONBOARDING-LAB esperam o backend.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
