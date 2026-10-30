@@ -54,7 +54,7 @@ const RULES: readonly Rule[] = [
   { methods: ['POST'], path: /^\/api\/agenda\/bloqueio$/, access: 'authenticated' },
 
   { methods: ['GET', 'HEAD'], path: /^\/(?:profissional)(?:\/.*)?$/, access: 'profissional' },
-  { methods: ['GET'], path: /^\/api\/profissional\/(?:agenda|me|servicos)$/, access: 'profissional' },
+  { methods: ['GET'], path: /^\/api\/profissional\/(?:agenda|me|servicos|ganhos)$/, access: 'profissional' },
   { methods: ['POST'], path: /^\/api\/profissional\/bloqueio$/, access: 'profissional' },
 
   { methods: ['GET', 'HEAD'], path: /^\/$/, access: 'gestor' },
