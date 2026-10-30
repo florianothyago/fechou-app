@@ -22,7 +22,7 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [ ] M3.BE-ESPERA (BE-03)
 - [ ] M5.BE-SCHEMA — Codex B pode ter entregue; confira `git log codex/v3-codex-b` (BE-05-DINHEIRO.md)
 - [ ] FIN-D — Codex B entregou `528c7da` (corte local e competência mensal); confira o que falta da spec antes de refazer — corte competência/caixa (core/CORE-03-FINANCEIRO-E-LEITURAS.md); o fuso por salão do M1 cobre o TMP-B
-- [ ] M5.BE-CAIXA (BE-05). Pergunta aberta do Codex B: repasse não guarda a forma de saída (dinheiro/PIX) — não classificar por suposição
+- [ ] M5.BE-CAIXA (BE-05). Repasse sai sempre por PIX (Thyago, 2026-10-30): registrar a saída como PIX; não afeta o dinheiro físico da gaveta
 - [ ] M5.BE-DESPESAS — inclui recorrentes, BR-FIN-014 (BE-05)
 - [ ] M5.BE-REPASSE (BE-05)
 - [ ] M5.BE-VISAO-GERAL (BE-05)
