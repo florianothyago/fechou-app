@@ -20,7 +20,8 @@ project: Fechou
 - **Fidelidade pendente (voltar às telas):** regra de repasse em Configurações (espera M5.BE-REPASSE); cores iguais ao lab (cinza, botões, degradê) por decisão de Thyago, mesmo abaixo de AA.
 - **Decisões abertas:** D-03, D-05 (provedor WhatsApp), PILOT-SALON, PRICE-TERMS.
 - **FID-01 entregue (2026-10-30, `7f6fb70`, HANDOFF `#038`):** Início sem cortes, Configurações com endereço/como chegar/comodidades e Escala, botões AA; Codex A `43aafa2` e Codex B `528c7da` integrados. Desvios aguardando OK no `#038`.
-- **Próxima ação:** HANDOFF `#041` — Codex A integrado até `06ae48f` (merge `295df4b`). Telas: próximo pacote M4.UI-PRO-GANHOS (Thyago). M6.UI-CADASTROS parado até `M6.BE-CADASTROS-LEITURA` (QUEUE-BE, depois do M3.BE-ESPERA-EXCL e antes do M5; réguas compartilhadas como no lab, banco muda) e a resposta sobre vitrine sem foto.
+- **M4.UI-PRO-GANHOS entregue (2026-10-30, `3a69e61`, HANDOFF `#042`):** Ganhos, Histórico, Perfil e notificações da profissional; 6 desvios aguardando OK e 3 perguntas em `PERGUNTAS.md`. Codex A integrado até `ce3ff77` (merge `2a94924`, só docs).
+- **Próxima ação:** HANDOFF `#042` — próximo pacote de telas desbloqueado na QUEUE-UI (candidato M4.UI-FECHAMENTO; FID-02/M6.UI-ONBOARDING esperam FID-02.BE). M6.UI-CADASTROS parado até `M6.BE-CADASTROS-LEITURA` e a resposta sobre vitrine sem foto.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 

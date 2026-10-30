@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#042` — `2026-10-30` — M4.UI-PRO-GANHOS (Opus telas)
+
+- Merge `2a94924` de `codex/v3-codex-a` até `ce3ff77`: só docs das filas; conflito de status em `QUEUE-BE.md` e `PERGUNTAS.md` resolvido por união (mantidos M3.BE-ESPERA-EXCL, M6.BE-CADASTROS-LEITURA e a resposta de Thyago sobre exclusividade; marcados M3.BE-ESPERA, M5.BE-SCHEMA, FIN-D). Sem código novo; tsc e arquitetura PASS.
+- Entrega `3a69e61`: Ganhos `/profissional/ganhos` (pro-09), Histórico `/profissional/agendamentos` (pro-10), Perfil `/profissional/perfil` (pro-11), sino com o contrato real e "marcar lidas" ao abrir (pro-02). Barra: Ganhos agora é link. Nenhuma tela mostra divisão ou parte do salão (BR-FIN-010). Gates: 209 focais (profissional, shell, shared, agenda, kit v3), tsc, arquitetura 21 PASS.
+- **Desvios declarados (aguardando OK de Thyago):** (1) Mês mostra barras por dia, não por semana (tela não soma dinheiro; pergunta b). (2) Link pessoal é `/{slug}/agendar?profissional={id}`, não `/{slug}/{apelido}` (pergunta a). (3) Perfil sem especialidade e com horário do salão em vez da escala própria; sem "Ajuda" (pergunta c). (4) Sem cartão "fechamento sem confirmação" em Ganhos: a recuperação de fechamento incerto continua no Início (`ClosingRecoveryPanel`). (5) Sem botão "Filtrar" no extrato e sem "Compartilhar recibo" (no lab são "depois do MVP"); "Compartilhar" do link só aparece quando o aparelho oferece. (6) "?" do destaque abre a explicação na própria tela (lab usa aviso passageiro).
+- Backend: Ganhos dá 500 para quem tem `RegraRepasse` até M5.BE-REPASSE (registrado em `PERGUNTAS.md`).
+- **Next Action Prompt (sessão de telas):** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele." (FID-02 e M6.UI-ONBOARDING esperam FID-02.BE fechar; candidato: M4.UI-FECHAMENTO).
+
 ### Handoff `#041` — `2026-10-30` — Codex A integrado; M6.UI-CADASTROS parado por contrato
 
 - Merge `295df4b` de `codex/v3-codex-a` até `06ae48f` (FID-02.BE `6f325ef`, M3.BE-PUBLICO, M3.BE-ESPERA): conflito só em `PERGUNTAS.md` (mantidas as respostas de Thyago + linhas novas do Codex A). Gates: `prisma generate`, tsc PASS, arquitetura 21, 12 focais (fid02-inicio, lista-espera, perfil-publico, reserva-publica) PASS.

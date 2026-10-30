@@ -12,7 +12,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 
 ## Para integrar
 
-- `codex/v3-codex-a` — integrado até `06ae48f` (FID-02.BE `6f325ef`, M3.BE-PUBLICO, M3.BE-ESPERA) em 2026-10-30; merge `295df4b`.
+- `codex/v3-codex-a` — integrado até `ce3ff77` (só docs das filas: M3.BE-ESPERA, M5.BE-SCHEMA e FIN-D marcados) em 2026-10-30; merge `2a94924`.
 - `codex/v3-codex-b` — integrado até `528c7da` (corte do financeiro) em 2026-10-30; M5.BE-SCHEMA ainda sem commit, worktree `worktrees/v3-codex-b` mantida (limpa).
 - `worktree-agent-a52717c9994379495` — M6.UI-ONBOARDING do Codex C: sem commit novo em 2026-10-30 (branch já contida na stream); worktree mantida até haver entrega.
 
@@ -23,7 +23,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [ ] **FID-02 (depois de FID-02.BE)** — Thyago quer tudo igual ao lab (2026-10-30): ladrilho "Recebido hoje · de R$ X previstos"; "Confirmou"/"Não confirmou", "N clientes de hoje sem confirmar", "1 com cuidado (Nome: texto)" e amanhã com ocupação/sem confirmar/primeira visita (`desk-01`, `desk-04`); botão "Confirmou" no detalhe; Salão só com Nome, Endereço, WhatsApp, Instagram e Destaques (`desk-40`); Escala com hora própria, "Efeito na agenda online" ao lado e Folgas e férias por data com clientes afetadas/avisadas (`desk-42`). Contrato: API-CONTRACTS § "FID-02". Fuso horário e o texto "Como chegar" saem da tela Salão (Thyago, 2026-10-30): fuso só no primeiro acesso; "como chegar" para a cliente = endereço com link de mapa.
 - [ ] M6.UI-ONBOARDING — Codex C parou sem commit por falta de contrato; agora em API-CONTRACTS § "FID-02" item 6 + WhatsApp do salão (item 3). Fazer depois de FID-02.BE.
 - [ ] M6.UI-CADASTROS (ui/UI-01 § v3; telas `desk-33` … `desk-38`; rotas `/api/servicos/[id]/fotos`, `/api/profissionais/[id]/servicos`, `/api/reguas`) — **bloqueado (2026-10-30):** faltam as leituras (fotos, categoria, quem faz, acesso ao app, repasse por profissional) e a resposta de Thyago sobre vitrine sem foto (réguas compartilhadas: decidido como no lab). Proposta em `PERGUNTAS.md`; espera `M6.BE-CADASTROS-LEITURA` na QUEUE-BE.
-- [ ] **M4.UI-PRO-GANHOS (próximo desbloqueado, Thyago 2026-10-30)** (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`)
+- [x] M4.UI-PRO-GANHOS — `3a69e61` (ui/UI-04 § v3; `/api/profissional/ganhos`, `/api/notificacoes`); 6 desvios no HANDOFF `#042`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
 - [ ] M4.UI-FECHAMENTO (ui/UI-05 § v3; inclui o restante de UI-05.FINAL)
 - [ ] M3.UI-RESERVA — depois de M3.BE-PUBLICO (ui/UI-02 § v3)
 - [ ] M3.UI-MINHA-RESERVA — depois de M3.BE-ESPERA
