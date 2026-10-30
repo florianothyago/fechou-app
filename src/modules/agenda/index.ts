@@ -58,7 +58,7 @@ export const publicBookingSummary = (actor: AgendaActor, bookingId: string): Pro
 export async function resolvePublicSalon(slug:string) { const salon=await reads.salonBySlug(slug); if(!salon) throw new NotFoundError('Salao nao encontrado'); return salon.id }
 
 import { RegistrarBalcaoUseCase } from './application/use-cases/RegistrarBalcaoUseCase'
-import { montarHoje, montarSemana, adicionarDinheiroHoje } from './application/queries/balcao'
+import { montarHoje, montarSemana, adicionarDinheiroHoje, validarData } from './application/queries/balcao'
 import { carregarBalcao } from './infrastructure/PrismaBalcaoRepository'
 import { ForbiddenError } from '@/shared/errors/domain-errors'
 const balcao = new RegistrarBalcaoUseCase(new PrismaAgendaCommandsFactoryImpl())
@@ -100,3 +100,10 @@ export async function cancelarPeloLink(actor:AgendaActor,id:string,motivo:unknow
 import { ConfirmarReservaUseCase } from './application/use-cases/ConfirmarReservaUseCase'
 const confirmarReservaUC=new ConfirmarReservaUseCase(new PrismaAgendaCommandsFactoryImpl())
 export const confirmarReserva=(actor:AgendaActor,id:string,operationId:string)=>confirmarReservaUC.execute(actor,id,operationId)
+
+import { EntrarListaEsperaUseCase, ProcessarVagaListaEsperaUseCase } from './application/use-cases/ListaEsperaUseCases'
+import { PrismaListaEspera } from './infrastructure/PrismaListaEspera'
+const esperaRepo=new PrismaListaEspera(),entrarEspera=new EntrarListaEsperaUseCase(esperaRepo),processarEspera=new ProcessarVagaListaEsperaUseCase(esperaRepo)
+export const entrarListaEspera=(salonId:string,input:unknown)=>entrarEspera.execute(salonId,input)
+export const processarListaEspera=(salonId:string)=>processarEspera.execute(salonId)
+export async function listarListaEspera(ctx:TenantRequestContext,data:string){await identidade.authorizeActiveSession(ctx);if(ctx.role==='profissional') throw new ForbiddenError();validarData(data);return esperaRepo.listar(ctx.salonId,data)}

@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
@@ -6,11 +7,11 @@ import { civilAgora, maisDias } from '../application/queries/balcao'
 import { calcularDiaDisponivel } from '../application/queries/disponibilidade-v3'
 
 type Input = {slug:string;servicoId:string;adicionais:string[];profissionalId?:string;data?:string;mes?:string}
-export async function disponibilidadeV3(input:Input, now=new Date()) {
+export async function disponibilidadeV3(input:Input, now=new Date(),client:Prisma.TransactionClient=db) {
  if (!input.slug || !input.servicoId || (!!input.data === !!input.mes)) throw new ValidationError('Informe serviço e data ou mês')
- const salon=await db.salon.findUnique({where:{slug:input.slug}})
+ const salon=await client.salon.findUnique({where:{slug:input.slug}})
  if(!salon) throw new NotFoundError('Salão não encontrado')
- const service=await db.servico.findFirst({where:{id:input.servicoId,salonId:salon.id,ativo:true},include:{upsells:{where:{adicional:{salonId:salon.id,ativo:true}},include:{adicional:true}}}})
+ const service=await client.servico.findFirst({where:{id:input.servicoId,salonId:salon.id,ativo:true},include:{upsells:{where:{adicional:{salonId:salon.id,ativo:true}},include:{adicional:true}}}})
  if(!service) throw new NotFoundError('Serviço não encontrado')
  const extras=[...new Set(input.adicionais)]
  if(extras.length!==input.adicionais.length || extras.some(id=>!service.upsells.some(u=>u.adicional.id===id))) throw new ValidationError('Adicional inválido')
@@ -24,10 +25,10 @@ export async function disponibilidadeV3(input:Input, now=new Date()) {
  try { maisDias(inicio,0) } catch { throw new ValidationError('Data inválida') }
  const fim=maisDias(inicio,dias)
  const [profs,horarios,feriados,appointments]=await Promise.all([
-  db.profissional.findMany({where:{salonId:salon.id,ativo:true,...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
-  db.horarioFuncionamento.findMany({where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
-  db.feriado.findMany({where:{salonId:salon.id,data:{gte:inicio,lt:fim}},select:{data:true,fechado:true,abreMin:true,fechaMin:true}}),
-  db.agendamento.findMany({where:{salonId:salon.id,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${fim}T00:00:00Z`)},status:{in:OCCUPIED_APPOINTMENT_STATUSES}},select:{profissionalId:true,dataHora:true,duracaoMinutos:true,servico:{select:{duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),
+  client.profissional.findMany({where:{salonId:salon.id,ativo:true,...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
+  client.horarioFuncionamento.findMany({where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
+  client.feriado.findMany({where:{salonId:salon.id,data:{gte:inicio,lt:fim}},select:{data:true,fechado:true,abreMin:true,fechaMin:true}}),
+  client.agendamento.findMany({where:{salonId:salon.id,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${fim}T00:00:00Z`)},status:{in:OCCUPIED_APPOINTMENT_STATUSES}},select:{profissionalId:true,dataHora:true,duracaoMinutos:true,servico:{select:{duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),
  ])
  if(input.profissionalId && !profs.length) throw new NotFoundError('Profissional não habilitada')
  const agora=civilAgora(now,salon.timeZone), hoje=agora.slice(0,10)
@@ -35,9 +36,10 @@ export async function disponibilidadeV3(input:Input, now=new Date()) {
   const data=maisDias(inicio,index), diaSemana=new Date(`${data}T00:00:00Z`).getUTCDay()
   const funcionamento=horarios.length ? horarios.find(h=>h.diaSemana===diaSemana) ?? null : {abreMin:salon.horaAbertura,fechaMin:salon.horaFechamento}
   const agendamentos=appointments.filter(a=>a.dataHora.toISOString().slice(0,10)===data).map(a=>({profissionalId:a.profissionalId,inicioMin:a.dataHora.getUTCHours()*60+a.dataHora.getUTCMinutes(),duracaoMin:duracaoTotalAgendamento(a)}))
-  const r=calcularDiaDisponivel({data,hoje,agora,timeZone:salon.timeZone,agoraInstant:now,janelaDias:salon.janelaReservaDias,antecedenciaMin:salon.antecedenciaReservaMin,funcionamento,feriado:feriados.find(f=>f.data===data)??null,duracaoMin,profissionais:profs.filter(p=>!p.ausencias?.some(a=>a.inicio<=data&&a.fim>=data)).map(p=>({id:p.id,escala:p.escalas})),agendamentos})
-  return {data,...r}
+  const regras={data,hoje,agora,timeZone:salon.timeZone,agoraInstant:now,janelaDias:salon.janelaReservaDias,antecedenciaMin:salon.antecedenciaReservaMin,funcionamento,feriado:feriados.find(f=>f.data===data)??null,duracaoMin,profissionais:profs.filter(p=>!p.ausencias?.some(a=>a.inicio<=data&&a.fim>=data)).map(p=>({id:p.id,escala:p.escalas})),agendamentos}
+  const r=calcularDiaDisponivel(regras),esperaPossivel=calcularDiaDisponivel({...regras,agendamentos:[]}).horarios.length>0
+  return {data,...r,esperaPossivel}
  })
  if(input.data) return {data:inicio,horarios:result[0].horarios,proximoLivre:result[0].horarios[0]?.inicio ?? null}
- return {mes:input.mes!,timeZone:salon.timeZone,dias:result.map(d=>({data:d.data,nivel:d.nivel,listaEspera:salon.listaEsperaAtiva && d.nivel==='lotado' && d.data>=hoje && d.data<=maisDias(hoje,salon.janelaReservaDias)}))}
+ return {mes:input.mes!,timeZone:salon.timeZone,dias:result.map(d=>({data:d.data,nivel:d.nivel,listaEspera:salon.listaEsperaAtiva && d.esperaPossivel && d.nivel==='lotado' && d.data>=hoje && d.data<=maisDias(hoje,salon.janelaReservaDias)}))}
 }

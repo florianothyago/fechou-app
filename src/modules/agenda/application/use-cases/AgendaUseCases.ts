@@ -270,6 +270,7 @@ export class CriarReservaUseCase {
           await tx.linkExtra(a.id, extra.id, professional.id)
         }
 
+        await tx.garantirEspera?.(customer.id,service.id,professional.id,date,this.clock.now())
         const priceCentavos = Math.round(
           (service.precoBase + extras.reduce((sum, e) => sum + e.preco, 0)) * 100,
         )

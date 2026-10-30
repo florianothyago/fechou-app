@@ -389,6 +389,12 @@ export class PrismaAgendaTx implements AgendaTx {
     return typeof payload.statusAnterior === 'string' && payload.acao === 'marcado' ? payload.statusAnterior : null
   }
 
+  async garantirEspera(clienteId:string,servicoId:string,profissionalId:string,dataHora:Date,now:Date){
+    const periodo=dataHora.getUTCHours()<12?'manha':'tarde'
+    const row=await this.tx.listaEspera.findFirst({where:{salonId:this.salonId,clienteId,servicoId,data:dataHora.toISOString().slice(0,10),status:'avisada',expiraEm:{gt:now},periodo:{in:['qualquer',periodo]},OR:[{profissionalId:null},{profissionalId}]},orderBy:{posicao:'asc'},select:{id:true}})
+    if(row) await this.tx.listaEspera.update({where:{id:row.id,salonId:this.salonId},data:{status:'garantiu'}})
+  }
+
   async findCreateReplayBinding(operationId: string): Promise<ReplayCreateBinding> {
     const previous = await this.tx.idempotentOperation.findUnique({
       where: {
