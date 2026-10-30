@@ -36,7 +36,7 @@ const RULES: readonly Rule[] = [
   { methods: ['GET'], path: /^\/api\/vitrine\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['POST','PUT'], path: /^\/api\/agendar\/[a-z0-9-]+\/verificacao$/, access:'public' },
   { methods: ['PUT'], path: /^\/api\/agendar\/[a-z0-9-]+\/perfil$/, access:'public' },
-  { methods: ['POST'], path: /^\/api\/agenda\/[^/]+\/(?:resumo-publico|ofertas-cancelamento|cancelar-link)$/, access:'public' },
+  { methods: ['POST'], path: /^\/api\/agenda\/[^/]+\/(?:resumo-publico|ofertas-cancelamento|cancelar-link|confirmar-link)$/, access:'public' },
   { methods: ['GET'], path: /^\/api\/marcar-de-novo\/[^/]+$/, access:'public' },
   { methods: ['GET'], path: /^\/api\/health$/, access: 'public' },
 
