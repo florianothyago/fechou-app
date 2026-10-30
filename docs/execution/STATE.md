@@ -29,7 +29,8 @@ project: Fechou
 - **M3.UI-RESERVA entregue (2026-10-30, `7cf36ab`, HANDOFF `#048`):** reserva pública v3 em `/{slug}/agendar` — vitrine com fotos, folha do serviço, adicionais, com quem, calendário semana ↔ mês com lista de espera no dia lotado, seus dados, confirmada com link, como chegar, perfil com aceite e segunda reserva. 10 desvios aguardando OK; 5 perguntas em `PERGUNTAS.md`.
 - **M3.UI-MINHA-RESERVA entregue (2026-10-30, `642175f`, HANDOFF `#049`):** "Sua reserva" pelo link (cancelar com 3 horários, remarcar, aviso de 24 h, link inválido sem dados) e "Marcar de novo" iguais ao lab `cli-11` … `cli-15`. 7 desvios aguardando OK; 3 perguntas em `PERGUNTAS.md`.
 - **M5.UI-DIA-CAIXA entregue (2026-10-30, `c630bed`, HANDOFF `#050`):** Financeiro › Dia e "Fechar o caixa" por forma (esperado, informado, diferença, motivo; dia fechado só leitura) e consulta no celular. 8 desvios aguardando OK; 3 perguntas em `PERGUNTAS.md`.
-- **Próxima ação:** HANDOFF `#050` — próximo pacote desbloqueado da fila de telas (M5.UI-REPASSES-DESPESAS ou M6.UI-CLIENTES); itens `-LAB` esperam o backend.
+- **M5.UI-REPASSES-DESPESAS entregue (2026-10-30, `7fa7c62`, HANDOFF `#051`):** Financeiro › Repasses (pagar parcial, extrato com estorno confirmado), Despesas (recorrentes e lançamento) e Mês (resultado, barras por dia, planilha). Extrato espera a rota `GET /api/financeiro/movimentos`, que não existe no backend. 11 desvios aguardando OK; 5 perguntas em `PERGUNTAS.md`.
+- **Próxima ação:** HANDOFF `#051` — próximo pacote desbloqueado da fila de telas (M6.UI-CLIENTES); itens `-LAB`, M5.UI-VISAO-GERAL e M6.UI-MENSAGENS esperam o backend.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 

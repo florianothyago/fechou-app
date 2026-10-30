@@ -34,6 +34,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [x] M3.UI-RESERVA — `7cf36ab` (ui/UI-02 § v3; telas `cli-01` … `cli-10`, `cli-16/17`); 10 desvios no HANDOFF `#048`, aguardando OK; 5 perguntas em `PERGUNTAS.md`
 - [x] M3.UI-MINHA-RESERVA — `642175f` (ui/UI-02 § v3; telas `cli-11` … `cli-15`); 7 desvios no HANDOFF `#049`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
 - [x] M5.UI-DIA-CAIXA — `c630bed` (ui/UI-06 § v3; telas `desk-25`, `desk-26`, `gm-06`); 8 desvios no HANDOFF `#050`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
-- [ ] M5.UI-VISAO-GERAL (depois de M5.BE-VISAO-GERAL), M5.UI-REPASSES-DESPESAS — ui/UI-06 § v3
+- [x] M5.UI-REPASSES-DESPESAS — `7fa7c62` (ui/UI-06 § v3; telas `desk-27` … `desk-32`); 11 desvios no HANDOFF `#051`, aguardando OK; 5 perguntas em `PERGUNTAS.md` (extrato espera a rota `GET /api/financeiro/movimentos`)
+- [ ] M5.UI-VISAO-GERAL (depois de M5.BE-VISAO-GERAL) — ui/UI-06 § v3
 - [ ] M6.UI-CLIENTES, M6.UI-MENSAGENS — depois do M6 backend (ui/UI-07 § v3)
 - [ ] M7.UI-INTEGRACOES — depois de M7.BE-STATUS (ui/UI-08 § v3)
