@@ -89,4 +89,10 @@ Medição da sessão de 2026-10-29: o orquestrador numa conversa única e longa 
 7. **`/clear` no mesmo terminal entre pacotes (Thyago, 2026-10-30):** a sessão de telas reaproveita o terminal; digitar `/clear` e mandar o próximo pedido. O custo vem do contexto reenviado, não do terminal. O orquestrador usa `/compact` antes de um lote novo e grava decisões em STATE/HANDOFF/filas/PERGUNTAS.
 8. **Codex sem interrupção:** `codex -a never -s danger-full-access` na worktree dele (o modo `workspace-write` deixa o `.git` só leitura mesmo com `--add-dir`).
 9. **Vigia por script (Thyago, 2026-10-30):** o orquestrador não lê terminais por conta própria. Um script em segundo plano (Monitor) lê a tela dos agentes a cada 45 s com `orca terminal read` e só acorda o orquestrador quando um agente fica parado (3 leituras seguidas), pede aprovação ou bate o limite. Ao acordar: pacote do Opus pronto → `/clear` + próximo pacote; pergunta resolvida pelo lab ou por `PERGUNTAS.md` → responder e registrar; decisão de produto nova → avisar Thyago. Orquestrador faz `/compact` entre pacotes para baratear cada acordada.
+10. **Fases por tela, com captura (Thyago, 2026-10-30):** teste verde não prova tela igual ao lab. Cada tela passa por:
+    - **A. Servidor ligado (Codex):** todas as rotas da tela existem e respondem; lista de rotas prontas por tela.
+    - **B. Base da tela (Gemini, mais barato):** tela ligada às rotas reais, com dados reais e desenho do kit v3. Entrega com **captura da tela rodando** (Postgres local + dados de exemplo) ao lado da captura do lab.
+    - **C. Acabamento (Opus):** só depois que A estiver completo para a tela; detalhes finos iguais ao lab, de novo com captura lado a lado.
+    - **D. OK do Thyago:** página de comparação lab × app por tela.
+    Pré-requisito único: Postgres local (`npm run db:integration:up`, Docker) com migrações e um script de dados de exemplo; o servidor de desenvolvimento usa esse banco, **nunca** o Supabase do `.env`. Uma tela só é marcada pronta com a captura.
 
