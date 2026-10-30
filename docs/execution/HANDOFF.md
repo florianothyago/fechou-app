@@ -45,6 +45,34 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#052` — `2026-10-30` — Fidelidade Início (desk-01, desk-04) e Configurações (desk-39 a 48, gm-07) (Gemini Pro)
+
+- **Escopo Concluído:**
+  - `desk-01-inicio`: Corrigida restrição `max-w-md` indevida em `ReadStateView` desktop de `src/features/inicio/inicio-page.tsx`, destravando o layout completo de 1280x800 em duas colunas (Rotina do dia + Trilho da agenda).
+  - `desk-04-detalhe-atendimento`: Implementada em `src/features/inicio/detalhe-atendimento.tsx` com cabeçalho compacto unificado (avatar 56px, horário e status), banner de chegada com "Começar", barra de 4 ações rápidas (WhatsApp, Reagendar, Não veio, Cancelar), card de comanda com itens e valor total em `formatBRL`, observação com citação e botão fixo de fechamento.
+  - `desk-39-configuracoes-pend` a `desk-48-configuracoes-hist`: 10 telas desktop verificadas e capturadas em `docs/prototypes/ui-exploration-20261028/app-shots/` (1280x800, PNG e JPG).
+  - `gm-07-configuracoes`: Telas mobile (390x844) verificadas e capturadas; card "Link de reserva do salão" em `resumo-celular.tsx` atualizado para `glass-accent` com texto branco e botões no estilo `.gpill` translúcido, fiel ao protótipo do lab (`tile gl`).
+  - Removidos de `docs/prototypes/ui-exploration-20261028/app-shots/NAO-EXISTE.txt`: `desk-04-detalhe-atendimento` e `desk-44-configuracoes-msg`.
+- **Verificações e Gates de Qualidade:**
+  - `npm run test:arch`: 21/21 PASS.
+  - `npx vitest run src/features/inicio src/features/configuracoes`: 49/49 PASS.
+  - `npx tsc --noEmit`: 0 erros (PASS).
+- **Commits atômicos por tela na branch `gemini/ui-gestora-desk`:**
+  - `8a1d93e` `feat(ui): fidelidade desk-01-inicio da gestora no computador`
+  - `7c89a65` `feat(ui): fidelidade desk-04-detalhe-atendimento no computador`
+  - `221a518` `feat(ui): captura desk-39-configuracoes-pend`
+  - `756cbcc` `feat(ui): fidelidade desk-40-configuracoes-salao`
+  - `7e4abb0` `feat(ui): captura desk-41-configuracoes-horas`
+  - `e1d4de7` `feat(ui): captura desk-42-configuracoes-escala`
+  - `08ab8aa` `feat(ui): captura desk-43-configuracoes-agenda`
+  - `a8c3bee` `feat(ui): captura desk-44-configuracoes-msg e atualizacao de NAO-EXISTE`
+  - `e6035ba` `feat(ui): captura desk-45-configuracoes-din`
+  - `7835469` `feat(ui): captura desk-46-configuracoes-acc`
+  - `89fa3af` `feat(ui): captura desk-47-configuracoes-int`
+  - `e4fae01` `feat(ui): captura desk-48-configuracoes-hist`
+  - `e4e60f9` `feat(ui): fidelidade gm-07-configuracoes no celular com card de destaque`
+- **Next Action Prompt:** "Consulte docs/execution/STATE.md e execute a próxima prioridade de telas ou integração conforme a fila."
+
 ### Handoff `#051` — `2026-10-30` — M5.UI-REPASSES-DESPESAS (Opus telas)
 
 - Sem backend novo para integrar (Codex A, Codex B e worktree do Codex C sem commits além do já contido na stream). Os itens `-LAB` continuam esperando o backend; escolhido M5.UI-REPASSES-DESPESAS (M5.BE-REPASSE `aa7ba1c` e M5.BE-DESPESAS `2611355` na stream).
