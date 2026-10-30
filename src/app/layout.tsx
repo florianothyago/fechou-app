@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { FundoVivo } from "@/components/v3";
 import { AppProviders, AppShell } from "@/features/shell";
 
 const poppins = Poppins({
@@ -33,9 +34,10 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body
-        className={`${poppins.variable} font-sans antialiased`}
+        className={`${poppins.variable} font-sans antialiased relative min-h-dvh bg-background text-ink`}
         style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}
       >
+        <FundoVivo />
         <AppProviders>
           <AppShell>{children}</AppShell>
         </AppProviders>

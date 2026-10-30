@@ -315,3 +315,57 @@
     font-size: 16px !important;
   }
 }
+
+/* ---------- fundo vivo (.amb do lab v3) ---------- */
+.amb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 460px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.amb i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.55;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.amb i:nth-child(1) {
+  width: 260px;
+  height: 260px;
+  left: -70px;
+  top: 10px;
+  background: #C9B8F2;
+}
+.amb i:nth-child(2) {
+  width: 230px;
+  height: 230px;
+  right: -60px;
+  top: 90px;
+  background: #F7B9B3;
+  animation-delay: -6s;
+}
+.amb i:nth-child(3) {
+  width: 180px;
+  height: 180px;
+  left: 120px;
+  top: 190px;
+  background: #F6D9B8;
+  opacity: 0.45;
+  animation-delay: -11s;
+}
+@keyframes drift {
+  to {
+    transform: translate(24px, 18px) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amb i {
+    animation: none;
+  }
+}
+

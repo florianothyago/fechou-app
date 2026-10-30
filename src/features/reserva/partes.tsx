@@ -53,7 +53,7 @@ export const campo =
 /** Moldura do celular do lab: conteúdo rolável e rodapé de vidro fixo embaixo (`.foot3`). */
 export function Tela({ children, rodape }: { children: React.ReactNode; rodape?: React.ReactNode }) {
   return (
-    <div data-slot="reserva" className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background">
+    <div data-slot="reserva" className="relative z-1 mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
       <main className="flex-1 px-[18px] pt-5 pb-8">{children}</main>
       {rodape ? (
         <div className="sticky bottom-0 z-40 px-2.5 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">

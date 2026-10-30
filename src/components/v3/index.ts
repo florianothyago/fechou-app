@@ -20,3 +20,5 @@ export {
 } from './command-search'
 export { SectionHeader, type SectionHeaderProps } from './section-header'
 export { Money, formatBRL, splitMoney, type MoneyProps, type MoneyState } from './money'
+export { FundoVivo } from './fundo-vivo'
+
