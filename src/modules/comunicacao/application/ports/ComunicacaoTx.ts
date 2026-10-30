@@ -47,6 +47,7 @@ export interface HookBooking {
 }
 
 export interface PlannedMessage {
+  variaveis?:Record<string,string>
   clienteId: string
   agendamentoId: string | null
   campanhaId: string | null
@@ -69,7 +70,7 @@ export interface MessageLease {
 }
 
 export interface MessageCompletion {
-  status: 'ENVIADO' | 'FALHOU'
+  status: 'ENVIADO' | 'FALHOU' | 'PREPARADA_TESTE'
   erroDetalhe: string | null
   resultadoIncerto: boolean
   enviadoEm: Date | null
@@ -98,6 +99,8 @@ export interface DeliveryAppointmentSnapshot {
 }
 
 export interface ComunicacaoTx {
+ contextoWhatsApp?(tipo:string,telefone:string):Promise<{ativa:boolean;ultimaEntrada:Date|null;modelo:{nome:string;idioma:string;variaveis:string[];aprovado:boolean}|null}>
+ gravarMetadadosWhatsApp?(id:string,valor:{categoria:string;modelo:{nome:string;idioma:string;variaveis:string[]}|null}):Promise<void>
  criarLinkRetorno?(clienteId:string,agendamentoId:string,slug:string,now:Date):Promise<string>
  ofertaEspera?(id:string,now:Date):Promise<{clienteId:string;telefone:string;nome:string;inicio:string;link:string;salonNome:string}|null>
  modelo?(tipo:string,canal:string):Promise<{texto:string;ativo:boolean}|null>

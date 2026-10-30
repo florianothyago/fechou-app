@@ -34,13 +34,13 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] **M3.BE-RESERVA-LAB** — `70d65d7` — `GET /api/vitrine/[slug]` grava o cookie de visitante exigido por `POST /api/agendar/[slug]`; resposta da reserva traz a autorização do perfil (grant) para cliente nova; vitrine com `especialidade` e `proximoHorario` por profissional; calendário do mês com `ultimoDiaAberto`; link curto público `/r/{codigo}` para a reserva (PERGUNTAS 2026-10-30, M3.UI-RESERVA). Também: vitrine e `resumo-publico` com `salao.whatsapp`; `409 FORA_DO_PRAZO_LINK` com `contatoSalao` em `wa.me`; `resumo-publico` com `adicionais: Ref[]`; mensagem de agradecimento usa `/{slug}/agendar?de-novo={token}` (M3.UI-MINHA-RESERVA).
 - [x] **M5.BE-CAIXA-LAB** — `0fad8b5` — `FinanceiroDia` com `pagamentos: Array<{ pagamentoId; ocorridoEm; cliente: Ref; servico: Ref; profissional: Ref; forma; valor; gorjeta }>`, `recebido: { valor; quantidade }`, `gorjetas`, `despesasDia` (todas as formas); `comandasAbertas` com `servico: Ref` e `horario`; rota de prévia da conferência que devolve esperado × contado e a diferença por forma (a tela não calcula dinheiro) (PERGUNTAS 2026-10-30, M5.UI-DIA-CAIXA).
 - [x] **M5.BE-FIN-LAB** — `5eee8de` — repasses com `ultimoRepasse: { em; valor } | null`, `origemSaldo`, sublocada com `aluguel: { valor; pagoNoMes }`; `Profissional.chavePix` (cadastro + repasse); rota `GET /api/financeiro/movimentos` (contrato FIN-MOVEMENTS) com `?profissionalId=`; `categoria` em `Despesa`/`DespesaRecorrente` com lista do salão (padrão: Aluguel, Produtos, Luz e água, Internet e sistema, Contador, Limpeza e café, Outros); `FinanceiroMes` com `ficouComSalao`, `atendimentos`, `variacaoPct`, `porProfissional` (PERGUNTAS 2026-10-30, M5.UI-REPASSES-DESPESAS).
-- [x] M5.BE-VISAO-GERAL (BE-05) — implementação neste commit; apropriação por dia do mês e previsão pela média por dia útil transcorrido; SHA registrado na atualização seguinte
+- [x] M5.BE-VISAO-GERAL (BE-05) — `ca3663f`; apropriação por dia do mês e previsão pela média por dia útil transcorrido
 - [x] M6.BE-CLIENTES — `a622bb0` (backend/BE-06-CLIENTES-E-MENSAGENS.md)
 - [x] CRM-B — `c78e003` (core/CORE-04-AGENDA-E-COMUNICACAO.md)
 - [x] M6.BE-MENSAGENS — `0fd9a66` (BE-06)
 - [x] M6.BE-EMAIL — `303515f` (BE-06) — sem envio real; Resend fica atrás de adaptador; correção de recibo transacional no commit seguinte
 - [x] M7.BE-SCHEMA — `fcd180c`; revalidado com teste focal, tipos e arquitetura; migração não aplicada nesta sessão.
-- [ ] M7.BE-OUTBOX — janela de 24h e cadastro de modelo aprovado aguardam respostas em PERGUNTAS.
+- [x] M7.BE-OUTBOX — implementação neste commit; janela de 24 h, modelos Meta e adaptador em memória; SHA registrado na atualização seguinte. Envio real bloqueado por D-05.
 - [ ] M7.BE-STATUS — assinatura de timestamp/idempotência e resolução do segredo aguardam respostas em PERGUNTAS.
 - [ ] M7.BE-BOT — transporte e comprovação do telefone da conversa aguardam respostas em PERGUNTAS.
 - [ ] **Parar antes de M7.N8N e M7.CONECTAR:** dependem de D-05 (provedor WhatsApp) aberta.

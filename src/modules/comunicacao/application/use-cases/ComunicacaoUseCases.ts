@@ -1,4 +1,5 @@
 import { renderModelo } from '../../domain/MessageTemplates'
+import { prepararEntregaWhatsApp } from './WhatsAppOutboxV3'
 import { communicationCivil } from '../../domain/CommunicationTime'
 import { randomUUID } from 'node:crypto'
 import { retention } from '@/modules/clientes'
@@ -177,6 +178,7 @@ export async function planHookOnTx(
       const content=tipo==='POS_ATENDIMENTO' && link && !rendered.includes(link) ? `${rendered} ${link}` : rendered
       const key = `hook:${CONSUMER_ID}:${claim.eventId}`
       const planned: PlannedMessage = {
+        variaveis:{cliente:a.cliente.nome,servico:a.servico.nome,salao:a.salon.nome,data:a.dataHora.toLocaleString('pt-BR',{timeZone:'UTC'}),link},
         clienteId: a.clienteId,
         agendamentoId: a.id,
         campanhaId: null,
@@ -269,11 +271,23 @@ export async function claimMessageOnTx(
     await tx.useWhatsAppLink(message.id)
     return { skip: true }
   }
+  let entrega:Record<string,unknown>|undefined
+  if(tx.contextoWhatsApp){
+    const context=await tx.contextoWhatsApp(message.tipo,message.telefoneDestino)
+    if(!context.ativa){await tx.useWhatsAppLink(message.id);return {skip:true}}
+    const stored=message.variaveis&&typeof message.variaveis==='object'&&!Array.isArray(message.variaveis)?message.variaveis as Record<string,string>:{}
+    try {
+      const plan=prepararEntregaWhatsApp({mensagemId:message.id,salonId:message.salonId,tipo:message.tipo,telefone:message.telefoneDestino,texto:message.conteudo,ultimaEntrada:context.ultimaEntrada,modelo:context.modelo,variaveis:{cliente:customer.nome,salao:salon.nome,...stored},now})
+      await tx.gravarMetadadosWhatsApp?.(message.id,plan)
+      entrega=plan
+    }catch(error){await tx.blockMessage(message.id,error&&typeof error==='object'&&'code'in error&&typeof error.code==='string'?error.code:'MODELO_META_INVALIDO');return {skip:true}}
+  }
   const updated = await tx.acquireMessage(message.id, owner, leaseUntilFrom(now))
   return {
     ...updated,
     webhookUrl: salon.webhookUrl,
     webhookSecret: salon.webhookSecret,
+    ...(entrega?{entrega}:{}),
   }
 }
 
@@ -283,10 +297,10 @@ export function buildMessageCompletion(
   now: Date,
 ): MessageCompletion {
   return {
-    status: result.ok ? 'ENVIADO' : 'FALHOU',
+    status: result.simulated ? 'PREPARADA_TESTE' : result.ok ? 'ENVIADO' : 'FALHOU',
     erroDetalhe: result.error ?? null,
     resultadoIncerto: result.uncertain ?? false,
-    enviadoEm: result.ok ? now : null,
+    enviadoEm: result.ok && !result.simulated ? now : null,
     nextAttemptAt:
       !result.ok && !result.uncertain && message.attempts < 5
         ? new Date(now.getTime() + 60000 * message.attempts)
@@ -522,7 +536,7 @@ export class ComunicacaoUseCases {
           url: message.webhookUrl,
           secret: message.webhookSecret,
           key: message.chaveIdempotencia,
-          payload: {
+          payload: message.entrega ?? {
             id: message.id,
             salonId: ctx.salonId,
             tipo: message.tipo,
@@ -543,8 +557,8 @@ export class ComunicacaoUseCases {
           )
         : await this.repo.completeMessage(ctx.salonId, message, result, finishNow)
       if (completed) {
-        if (result.ok) sent++
-        else failed++
+        if (result.ok && !result.simulated) sent++
+        else if (!result.ok) failed++
       }
     }
     return { processados: processed, enviados: sent, falhas: failed }

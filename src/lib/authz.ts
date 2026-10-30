@@ -18,6 +18,7 @@ const RULES: readonly Rule[] = [
   {methods:['GET','HEAD'],path:/^\/r\/[A-Za-z0-9_-]{24}$/,access:'public'},
   {methods:['POST'],path:/^\/api\/integracoes\/email\/status$/,access:'public'},
   {methods:['GET','POST'],path:/^\/api\/email\/descadastrar$/,access:'public'},
+  {methods:['GET','PUT'],path:/^\/api\/integracoes\/whatsapp\/modelos$/,access:'gestor'},
   {methods:['POST'],path:/^\/api\/financeiro\/fechamento-caixa\/previa$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/crm\/fila$/,access:'gestor'},
   {methods:['POST'],path:/^\/api\/crm\/mensagens\/(?:[^/]+\/aberta|direta)$/,access:'gestor'},

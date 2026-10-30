@@ -1,0 +1,7 @@
+import { db } from '@/lib/db'
+import { identidade,assertActiveIdentity } from '@/modules/identidade'
+import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import { requireRole,type TenantRequestContext } from '@/shared/http/tenant-context'
+import { validarModeloMeta } from '../application/use-cases/WhatsAppOutboxV3'
+export async function listarModelosMeta(ctx:TenantRequestContext){requireRole(ctx,['gestor']);await identidade.authorizeActiveSession(ctx);return db.modeloMeta.findMany({where:{salonId:ctx.salonId},select:{tipoMensagem:true,nome:true,idioma:true,variaveis:true,aprovado:true},orderBy:{tipoMensagem:'asc'}})}
+export async function salvarModeloMeta(ctx:TenantRequestContext,input:unknown){requireRole(ctx,['gestor']);const d=validarModeloMeta(input);return withSerializableTx(db,async tx=>{const u=await tx.usuario.findUnique({where:{id:ctx.userId,salonId:ctx.salonId},select:{id:true,salonId:true,papel:true,profissionalId:true,profissional:{select:{salonId:true,ativo:true}}}});assertActiveIdentity(ctx,u?{userId:u.id,salonId:u.salonId,papel:u.papel,profissionalId:u.profissionalId,professionalSalonId:u.profissional?.salonId??null,professionalActive:u.profissional?.ativo??null}:null);return tx.modeloMeta.upsert({where:{salonId_tipoMensagem:{salonId:ctx.salonId,tipoMensagem:d.tipoMensagem}},create:{salonId:ctx.salonId,...d},update:d,select:{tipoMensagem:true,nome:true,idioma:true,variaveis:true,aprovado:true}})})}
