@@ -59,8 +59,15 @@ function InicioDoPapel({ me }: { me: ShellMe }) {
  */
 export function InicioPage() {
   const sessao = useShellMe()
+  const estado = toReadState(sessao)
   return (
-    <ReadStateView state={toReadState(sessao)} onRetry={() => void sessao.refetch()} errorTitle="Não foi possível abrir o início" rows={3} className="mx-auto mt-10 max-w-md">
+    <ReadStateView
+      state={estado}
+      onRetry={() => void sessao.refetch()}
+      errorTitle="Não foi possível abrir o início"
+      rows={3}
+      className={estado.status === 'error' ? 'mx-auto mt-10 max-w-md' : undefined}
+    >
       {(me) => <InicioDoPapel me={me} />}
     </ReadStateView>
   )
