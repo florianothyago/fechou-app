@@ -33,3 +33,10 @@ Resultado: tokens, componentes, molduras (celular e computador) e camada de dado
 
 ## Não escopo
 Conteúdo das telas (UI-01..08 nos marcos); PWA (depois do MVP).
+
+
+## Marca (Thyago, 2026-10-30)
+
+- **Logo oficial:** `public/brand/fechou-logo.png` (F abstrato em degradê roxo → rosa, 1254×1254, fundo branco, sem transparência). Substitui o "F" de texto da barra lateral, o login/primeiro acesso, o ícone da aba (no lugar do 💅) e o ícone do app instalado.
+- Gerar a partir dela: versão com fundo transparente, `favicon` 32/16, `apple-touch-icon` 180 e ícones 192/512 do manifesto.
+- O degradê da logo (violeta mais azulado e rosa) é mais saturado que os tokens do lab (`#907AD6`/`#F28482`). Os tokens do app **não mudam** por causa da logo, salvo decisão nova do Thyago.
