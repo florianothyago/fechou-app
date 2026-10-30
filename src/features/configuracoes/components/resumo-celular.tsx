@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { CalendarIcon, ClockIcon, CoinsIcon, EyeIcon, HomeIcon, LayersIcon, UsersIcon } from 'lucide-react'
+import { CalendarIcon, ClockIcon, CoinsIcon, EyeIcon, HomeIcon, LayersIcon, LinkIcon, UsersIcon } from 'lucide-react'
 
 import { ReadStateView, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
@@ -91,17 +91,23 @@ export function ResumoCelular() {
         >
           {(r) => (
             <>
-              <section className="glass rounded-tile p-[18px] text-ink" aria-label="Link de reserva do salão">
-                <span className="text-[13px] font-medium text-ink-2">Link de reserva do salão</span>
-                <div className="mt-3 text-[17px] font-semibold break-all">{linkDoSalao(r.salao.slug)}</div>
+              <section className="glass-accent rounded-tile p-[18px] text-white" aria-label="Link de reserva do salão">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-medium text-white/90">Link de reserva do salão</span>
+                  <LinkIcon className="size-[18px] text-white/80" aria-hidden="true" />
+                </div>
+                <div className="mt-3 text-[17px] font-semibold break-all text-white">{linkDoSalao(r.salao.slug)}</div>
                 <div className="mt-3.5 flex flex-wrap gap-2">
-                  <BotaoCopiarLink slug={r.salao.slug} />
+                  <BotaoCopiarLink
+                    slug={r.salao.slug}
+                    className="min-h-10 bg-white/20 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] backdrop-blur-md hover:bg-white/30"
+                  />
                   <a
                     href={`/${r.salao.slug}/agendar`}
                     target="_blank"
                     rel="noreferrer"
                     className={cn(
-                      'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink',
+                      'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/20 px-4 text-[13px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] backdrop-blur-md hover:bg-white/30',
                       focusRing,
                     )}
                   >
