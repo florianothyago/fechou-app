@@ -24,7 +24,7 @@ export async function copiarLink(slug: string) {
   }
 }
 
-export function BotaoCopiarLink({ slug }: { slug: string }) {
+export function BotaoCopiarLink({ slug, className }: { slug: string; className?: string }) {
   return (
     <button
       type="button"
@@ -32,6 +32,7 @@ export function BotaoCopiarLink({ slug }: { slug: string }) {
       className={cn(
         'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink',
         focusRing,
+        className,
       )}
     >
       <CopyIcon className="size-3.5" aria-hidden="true" />
