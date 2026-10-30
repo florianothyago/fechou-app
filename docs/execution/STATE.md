@@ -26,7 +26,8 @@ project: Fechou
 - **M6.UI-CADASTROS entregue (2026-10-30, `2f92a4c`, HANDOFF `#045`):** Cadastros no computador — serviços com fotos da vitrine, réguas compartilhadas com soma 100% e equipe com convite, iguais ao lab. Codex A integrado até `b3f2790` (merge `ec3201b`: M6.BE-CLIENTES, CRM-B). 11 desvios aguardando OK; 4 perguntas em `PERGUNTAS.md`.
 - **M4.UI-PRO-GANHOS-LAB entregue (2026-10-30, `eab606e`, HANDOFF `#046`):** Ganhos › Mês por semana, Perfil com especialidade, link curto e escala própria; apelido editável em Cadastros › Equipe. 4 desvios aguardando OK.
 - **M4.UI-FECHAMENTO entregue (2026-10-30, `2cc5712`, HANDOFF `#047`):** fechar comanda v3 por papel (folha da profissional, painel da gestora/recepcionista) com prévia automática do servidor e resultado em etapas; corrigida a leitura do recibo projetado da profissional. 9 desvios aguardando OK; 3 perguntas em `PERGUNTAS.md`.
-- **Próxima ação:** HANDOFF `#047` — M3.UI-RESERVA; M6.UI-CADASTROS-LAB e M6.UI-ONBOARDING-LAB esperam o backend.
+- **M3.UI-RESERVA entregue (2026-10-30, `7cf36ab`, HANDOFF `#048`):** reserva pública v3 em `/{slug}/agendar` — vitrine com fotos, folha do serviço, adicionais, com quem, calendário semana ↔ mês com lista de espera no dia lotado, seus dados, confirmada com link, como chegar, perfil com aceite e segunda reserva. 10 desvios aguardando OK; 5 perguntas em `PERGUNTAS.md`.
+- **Próxima ação:** HANDOFF `#048` — M3.UI-MINHA-RESERVA; itens `-LAB` (fechamento, cadastros, onboarding) esperam o backend.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
