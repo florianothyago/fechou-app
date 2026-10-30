@@ -10,7 +10,22 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
+## 0. Cursor atual — implementação v3 em 4 trilhos (M1 fechado, M2 quase, M3–M5 em curso) — 2026-10-30
+
+**Branch contínua:** `codex/v3-stream` (HEAD `2874160`), sem merge na `main` e sem push. Regra do Thyago: testes focais por tarefa; suíte completa, PostgreSQL, E2E, build, capturas e docs só ao unir marcos para a `main` (memória `testes-so-no-merge-para-main`). Última suíte completa com PostgreSQL local 55435: **777 PASS** (fim do M1, antes do M2).
+
+- **Integrado na stream:** M1 inteiro (deps React 19.3/Recharts 3/TanStack 5.105/@date-fns/tz, `middleware`→`proxy`, fuso por salão, `Usuario.papel` + recepcionista com allowlist progressiva, configurações por seção + histórico, canal SSE `/api/eventos`, tokens v3, kit `src/components/v3`, dados ao vivo `src/features/shared/{query,live}`, molduras `src/features/shell`); backend M2 (balcão, `/hoje` ampliado, semana, profissional marca/no-show, remarcar com troca); schema M3–M7; UI: Início do computador, celular da gestora, Configurações.
+- **Em curso, com trabalho SEM commit nas worktrees (sessões encerradas; retomar lendo `git status`/`git diff` de cada uma):**
+  - Codex A `worktrees/v3-codex-a` (branch `codex/v3-codex-a`): commits `07d3d14` (endereço/como chegar/comodidades do salão) e `38f7c3e` (índice parcial de fotos) ainda não integrados; 21 arquivos pendentes = M3 backend em andamento (vitrine, fotos, habilitações, escala, disponibilidade; depois BE-PUBLICO e BE-ESPERA). Critério "pouco" = 1–3 horários livres.
+  - Codex B `worktrees/v3-codex-b` (branch `codex/v3-codex-b`): commits `eebc2f8` (fechamento projetado por papel) e `a2524c2` (notificações da equipe) não integrados; 8 arquivos pendentes = M4.BE-GANHOS (calcular só com ComissaoBeneficiario/Ledger do financeiro, sem mexer na fachada da agenda); depois M5 inteiro.
+  - Sonnet A `app/.claude/worktrees/agent-a10bff31b9f348a5d`: agenda do balcão + profissional (M2.UI-DESK-AGENDA, M2.UI-PRO-AGENDA), 7 arquivos sem commit; morreu no limite.
+  - Sonnet B `app/.claude/worktrees/agent-a52717c9994379495`: Cadastros + primeiro acesso (M6.UI-CADASTROS/ONBOARDING), não começou.
+- **Contratos:** `API-CONTRACTS.md` § v3, "DTOs fechados de M3 a M7" e "Ampliação de /hoje". Respostas já dadas: anotação técnica em nome da profissional do atendimento; recibo antigo omite campo não derivável; replay só para quem fechou; escala por profissional (`EscalaProfissional`).
+- **Fidelidade pendente (voltar às telas):** Início sem cortes depois do `/hoje` ampliado; Configurações com endereço/como chegar/comodidades, Escala, regra de repasse; contraste dos botões roxo/coral; cinza `#6B6E78` (desvio declarado, aguardando OK).
+- **Decisões abertas:** D-03, D-05 (provedor WhatsApp), PILOT-SALON, PRICE-TERMS.
+- **Próxima ação:** ver HANDOFF `#035` (economia de tokens + ordem de retomada).
+
+## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
 Branch `docs/ux-v3-specs` (a partir de `codex/refactor-journey-inventory-20261028`). Só documentação; código executável inalterado. Fila: **126 pacotes** (39 concluídos localmente, 10 substituídos pelo v3, 77 abertos em M1–M7 e PILOTO); `node scripts/validate-mvp-plan.mjs` válido.
 

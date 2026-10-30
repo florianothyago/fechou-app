@@ -76,3 +76,14 @@ Decisão de Thyago: telas com **Claude Sonnet 5.5 (esforço alto)**, backend com
 ### O que não é despachado sem Thyago
 Mensagem para outro terminal/agente (Orca) sem OK; `M3.BE-STORAGE` (D-06) e `M7.CONECTAR` (D-05) antes da decisão e do ambiente; qualquer envio real (só para o número/e-mail do Thyago, com OK).
 
+## Economia de tokens (Thyago, 2026-10-30)
+
+Medição da sessão de 2026-10-29: o orquestrador numa conversa única e longa custou ~85% do limite (≈400 mil tokens de contexto reenviados por chamada). Regras:
+
+1. **Sessão curta do orquestrador:** uma por marco ou lote; começa só com STATE (cursor), HANDOFF (último) e a fila; encerra com handoff enxuto.
+2. **Poucos passos do orquestrador:** esperar a notificação de término (sem ler terminal no meio), ler só o handoff final, responder perguntas de uma vez.
+3. **Pacote por tarefa:** `packs/<ID>.md` com DTOs exatos, arquivos que pode tocar, trecho relevante do lab (não o arquivo inteiro), AC e comandos de teste. O prompt do executor é "leia `packs/<ID>.md` e execute".
+4. **Distribuição:** backend e telas simples (formulários, listas, cadastros) com Codex (cota separada); Sonnet só nas telas de risco visual, em esforço médio salvo agenda/arrastar e painéis com gráfico.
+5. **Contrato fechado antes de despachar**; detalhe menor o executor decide e lista no handoff.
+6. **Higiene:** fechar terminal e remover worktree ao integrar; não repetir `npm ci` desnecessário.
+
