@@ -13,7 +13,7 @@ export async function reguasServico_GET(ctx:TenantRequestContext,input:CatalogoI
   if (!servico) return asDTO({ erro: 'Servico nao encontrado' }, { status: 404 })
 
   const reguas = await db.reguaComissao.findMany({
-    where: { servicoId: id },
+    where: { OR:[{servicoId:id,servico:{salonId}},{salonId,servicos:{some:{salonId,servicoId:id}}}] },
     orderBy: { nome: 'asc' },
   })
   return asDTO(reguas.map(r => ({

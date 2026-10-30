@@ -80,7 +80,7 @@ export class PrismaFinanceiroTx implements FinanceiroTx {
     if (!a) return null
 
     const rules = await this.tx.reguaComissao.findMany({
-      where: { servicoId: a.servicoId, servico: { salonId: this.ctx.salonId } },
+      where: { OR:[{servicoId:a.servicoId,servico:{salonId:this.ctx.salonId}},{salonId:this.ctx.salonId,servicos:{some:{salonId:this.ctx.salonId,servicoId:a.servicoId}}}] },
       orderBy: { nome: 'asc' },
     })
 

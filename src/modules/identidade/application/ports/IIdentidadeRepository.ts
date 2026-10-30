@@ -29,6 +29,7 @@ export interface IIdentidadeRepository {
  salon(salonId:string):Promise<SalonResult>
  userByEmail(email:string):Promise<UserByEmailResult>
  register(input:{nome:string;email:string;senhaHash:string;nomeSalao:string;slug:string}):Promise<RegisterResult>
+ registerInvite?(salonId:string,profissionalId:string,expiraEm:Date):Promise<void>
  inviteTarget(salonId:string,profissionalId:string,email:string):Promise<InviteTargetResult>
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<AcceptResult>
  me(ctx:TenantRequestContext):Promise<MeResult>

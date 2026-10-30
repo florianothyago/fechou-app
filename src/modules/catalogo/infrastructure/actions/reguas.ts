@@ -8,8 +8,8 @@ export async function reguas_GET(ctx:TenantRequestContext,db:Prisma.TransactionC
   const salonId = ctx.salonId
   const [reguasServico, reguasAdicional] = await Promise.all([
     db.reguaComissao.findMany({
-      where: { servico: { salonId } },
-      include: { servico: { select: { id: true, nome: true } } },
+      where: { OR:[{salonId},{servico:{salonId}}] },
+      include: { servico: { select: { id: true, nome: true } },servicos:{where:{salonId,servico:{salonId,ativo:true}},include:{servico:{select:{id:true,nome:true}}}} },
       orderBy: { nome: 'asc' },
     }),
     db.reguaComissaoAdicional.findMany({
@@ -24,8 +24,9 @@ export async function reguas_GET(ctx:TenantRequestContext,db:Prisma.TransactionC
       id: r.id,
       nome: r.nome,
       tipo: 'servico',
-      tipoId: r.servicoId,
-      tipoNome: r.servico.nome,
+      tipoId: r.servicoId??undefined,
+      servicos:[...new Map([...(r.servicos??[]).map(x=>x.servico),...(r.servico?[r.servico]:[])].map(s=>[s.id,s])).values()],
+      tipoNome: r.servico?.nome??'',
       percentualA: r.percentualA,
       percentualB: r.percentualB,
       percentualC: r.percentualC,

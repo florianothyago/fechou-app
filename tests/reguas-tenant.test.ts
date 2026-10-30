@@ -91,7 +91,7 @@ describe('PUT /api/reguas tenant ownership', () => {
 
     expect(response.status).toBe(200)
     expect(mockServicoFindFirst).toHaveBeenCalledWith({
-      where: { id: 'regua-servico', servico: { salonId: 'salon-1' } },
+      where: { id: 'regua-servico', OR:[{salonId:'salon-1'},{servico:{salonId:'salon-1'}}] },
     })
     expect(mockServicoUpdate).toHaveBeenCalledWith({
       where: { id: 'regua-servico' },
@@ -155,7 +155,7 @@ describe('DELETE /api/reguas tenant ownership', () => {
 
     expect(response.status).toBe(200)
     expect(mockServicoFindFirst).toHaveBeenCalledWith({
-      where: { id: 'regua-servico', servico: { salonId: 'salon-1' } },
+      where: { id: 'regua-servico', OR:[{salonId:'salon-1'},{servico:{salonId:'salon-1'}}] },
     })
     expect(mockServicoDelete).toHaveBeenCalledWith({ where: { id: 'regua-servico' } })
     expect(await response.json()).toEqual({ ok: true })

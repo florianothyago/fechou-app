@@ -68,11 +68,12 @@ it('rejeita lista de habilitações inválida ou com duplicatas', async () => {
  expect(()=>validarHabilitacoes({servicoIds:['a','a']})).toThrow()
  expect(()=>validarHabilitacoes({servicoIds:[3]})).toThrow()
 })
-it('vitrine omite serviços sem foto ativa disponível e usa os dados públicos do salão', async () => {
+it('vitrine inclui serviços sem foto e usa os dados públicos do salão', async () => {
  const { montarVitrine } = await import('@/modules/catalogo/application/vitrine')
  const result=await montarVitrine({salao:{nome:'Salão',slug:'s',endereco:'Rua A',comoChegar:null,comodidades:['Wi-Fi'],timeZone:'America/Sao_Paulo',abertoHoje:null},servicos:[{id:'1',nome:'Corte',categoria:null,preco:25,duracaoMin:30,descricao:null,fotos:['foto'],adicionais:[],profissionais:[],totalPedidos:1},{id:'2',nome:'Sem foto',categoria:'unhas',preco:10,duracaoMin:30,descricao:null,fotos:[],adicionais:[],profissionais:[],totalPedidos:0}]},async()=>null)
  expect(result.salao.endereco).toBe('Rua A')
- expect(result.servicos.map(s=>s.id)).toEqual(['1'])
+ expect(result.servicos.map(s=>s.id)).toEqual(['1','2'])
+ expect(result.servicos[1]).toMatchObject({fotos:[],proximoHorario:null})
  expect(result.servicos[0]).toMatchObject({categoria:'outro',fotos:['foto']})
 })
 it('recusa quarta foto e acesso a serviço de outro salão dentro da transação', async () => {
@@ -154,4 +155,37 @@ it('vitrine permite cache público por 60 segundos', async () => {
  const response=await GET(new Request('http://localhost/api/vitrine/s'),{params:Promise.resolve({slug:'s'})})
  expect(response.headers.get('Cache-Control')).toBe('public, max-age=60')
  vi.doUnmock('@/modules/catalogo')
+})
+
+it('consulta pública busca todos os serviços ativos do salão sem exigir foto', async () => {
+ const {vi}=await import('vitest')
+ const findMany=vi.fn(async(_query:unknown)=>[])
+ vi.resetModules()
+ vi.doMock('@/lib/db',()=>({db:{
+  salon:{findUnique:async()=>({id:'s',slug:'s',nome:'Salão',timeZone:null,comodidades:[],horaAbertura:480,horaFechamento:1080,janelaReservaDias:60})},
+  servico:{findMany},horarioFuncionamento:{findMany:async()=>[]},feriado:{findFirst:async()=>null},agendamento:{groupBy:async()=>[]},
+ }}))
+ try {
+  const {carregarVitrine}=await import('@/modules/catalogo/infrastructure/PrismaVitrineV3')
+  await carregarVitrine('s',new Date('2026-10-30T12:00:00Z'))
+  expect(findMany.mock.calls[0]?.[0]).toMatchObject({where:{salonId:'s',ativo:true}})
+  expect(findMany.mock.calls[0]?.[0]).toHaveProperty('where',{salonId:'s',ativo:true})
+ } finally {vi.doUnmock('@/lib/db');vi.resetModules()}
+})
+
+it('vitrine calcula o próximo horário também para serviço sem foto', async () => {
+ const {vi}=await import('vitest')
+ vi.resetModules()
+ vi.doMock('@/modules/catalogo/infrastructure/PrismaVitrineV3',()=>({carregarVitrine:async()=>({
+  salao:{nome:'Salão',slug:'s',endereco:null,comoChegar:null,comodidades:[],timeZone:null,abertoHoje:null},hoje:'2026-10-30',janelaDias:1,
+  servicos:[{id:'sem-foto',nome:'Corte',categoria:null,preco:25,duracaoMin:30,descricao:null,fotos:[],adicionais:[],profissionais:[],totalPedidos:0}],
+ })}))
+ vi.doMock('@/modules/agenda',()=>({disponibilidadePublicaV3:async(q:URLSearchParams)=>q.has('mes')?{dias:[{data:'2026-10-30',nivel:'livre'}]}:{horarios:[{inicio:'2026-10-30T14:00',profissionalId:'p'}]}}))
+ try {
+  const {vitrinePublica}=await import('@/modules/catalogo')
+  const result=await vitrinePublica('s')
+  expect(result.servicos).toHaveLength(1)
+  expect(result.servicos[0]).toMatchObject({id:'sem-foto',fotos:[],proximoHorario:'2026-10-30T14:00'})
+  expect(result.hojeAindaTem).toEqual(['2026-10-30T14:00'])
+ } finally {vi.doUnmock('@/modules/catalogo/infrastructure/PrismaVitrineV3');vi.doUnmock('@/modules/agenda');vi.resetModules()}
 })

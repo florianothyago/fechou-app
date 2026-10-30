@@ -10,7 +10,7 @@ export async function carregarVitrine(slug:string,now:Date,storage:Armazenamento
  const hoje=salao.timeZone ? instantToCivilDate(toInstant(now),toIanaTimeZone(salao.timeZone)) : now.toISOString().slice(0,10)
  const diaSemana=new Date(`${hoje}T00:00:00Z`).getUTCDay()
  const [servicos,horarios,feriado,pedidos]=await Promise.all([
-  db.servico.findMany({where:{salonId:salao.id,ativo:true,fotos:{some:{salonId:salao.id,removidaEm:null}}},include:{fotos:{where:{salonId:salao.id,removidaEm:null},orderBy:{ordem:'asc'}},upsells:{where:{adicional:{salonId:salao.id,ativo:true}},include:{adicional:true}},profissionaisHabilitados:{where:{salonId:salao.id,profissional:{salonId:salao.id,ativo:true}},include:{profissional:{select:{id:true,nome:true}}}}},orderBy:{nome:'asc'}}),
+  db.servico.findMany({where:{salonId:salao.id,ativo:true},include:{fotos:{where:{salonId:salao.id,removidaEm:null},orderBy:{ordem:'asc'}},upsells:{where:{adicional:{salonId:salao.id,ativo:true}},include:{adicional:true}},profissionaisHabilitados:{where:{salonId:salao.id,profissional:{salonId:salao.id,ativo:true}},include:{profissional:{select:{id:true,nome:true}}}}},orderBy:{nome:'asc'}}),
   db.horarioFuncionamento.findMany({where:{salonId:salao.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
   db.feriado.findFirst({where:{salonId:salao.id,data:hoje},select:{fechado:true,abreMin:true,fechaMin:true}}),
   db.agendamento.groupBy({by:['servicoId'],where:{salonId:salao.id,status:'finalizado'},_count:{_all:true}}),

@@ -1,3 +1,4 @@
+import { fotosMemoria } from '../ArmazenamentoFotosMemoria'
 import type { CatalogoId,ServicoInput } from '../../application/ports/CatalogoContracts'
 
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
@@ -9,6 +10,9 @@ export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.Transactio
   const servicos = await db.servico.findMany({
     where: { ativo: true, salonId },
     include: {
+      fotos:{where:{salonId,removidaEm:null},orderBy:{ordem:'asc'}},
+      profissionaisHabilitados:{where:{salonId,profissional:{salonId,ativo:true}},include:{profissional:{select:{id:true,nome:true}}}},
+      reguasCompartilhadas:{where:{salonId},include:{regua:true}},
       upsells: {
         where:{adicional:{is:{salonId,ativo:true}}},
         include: { adicional: true },
@@ -18,9 +22,12 @@ export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.Transactio
     },
     orderBy: { nome: 'asc' },
   })
-  return asDTO(servicos.map(s => ({
+  return asDTO(await Promise.all(servicos.map(async s => ({
     id: s.id,
     nome: s.nome,
+    categoria:s.categoria,descricaoVitrine:s.descricaoVitrine,
+    fotos:(await Promise.all((s.fotos??[]).map(async f=>({id:f.id,url:await fotosMemoria.url(f.caminho),ordem:f.ordem})))).filter(f=>f.url!==null),
+    profissionais:(s.profissionaisHabilitados??[]).map(x=>x.profissional),
     precoBase: s.precoBase,
     duracaoMinutos: s.duracaoMinutos,
     upsells: s.upsells
@@ -33,14 +40,14 @@ export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.Transactio
         modoComissao: u.adicional.modoComissao,
         valorFixo: u.adicional.valorFixo,
       })),
-    reguas: s.reguas.map(r => ({
+    reguas: [...new Map([...s.reguas,...(s.reguasCompartilhadas??[]).map(x=>x.regua)].map(r=>[r.id,r])).values()].map(r => ({
       id: r.id,
       nome: r.nome,
       percentualA: r.percentualA,
       percentualB: r.percentualB,
       percentualC: r.percentualC,
     })),
-  })))
+  }))))
 
 }
 

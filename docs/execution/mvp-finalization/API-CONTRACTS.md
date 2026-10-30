@@ -89,7 +89,7 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 | Rota | Método | Papéis | Contrato |
 | --- | --- | --- | --- |
-| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), serviços com foto por categoria, adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
+| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), todos os serviços ativos por categoria (foto opcional), adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
 | `/api/agenda/disponibilidade` | `GET` | `P` | + `?mes=YYYY-MM` → `{dias:Array<{data,nivel:'livre'|'pouco'|'lotado'|'fechado'}>}`; janela/antecedência/fuso aplicados no servidor |
 | `/api/agendar/[slug]` | `POST` | `P` | + `origem?` (como conheceu), `listaEspera?:{data,periodo}` |
 | `/api/agendar/[slug]/verificacao` | `POST` | `P` | `{telefone}` → envia código (rate limit); `PUT {telefone,codigo}` → grant de leitura do próprio cadastro (`BR-CLI-008`) |
@@ -318,3 +318,12 @@ Thyago decidiu (2026-10-30) que os desvios do FID-01 voltam a ser iguais ao lab.
 - `POST /api/agendar/[slug]/lista-espera/recusar`, corpo `{ofertaToken}`, libera e processa a próxima; `POST /api/agenda/lista-espera/[id]/liberar` permite liberação manual a G/Rc. Rotina periódica expira e passa à próxima.
 - `/api/agenda/hoje` e `/api/agenda/semana` incluem `reservasEspera` (id, início, profissionalId, duração, prazo e rótulo), sem token; o intervalo não aparece nas lacunas de hoje.
 - Migração aditiva criada, sem aplicação em banco. Avisos antigos sem horário reservado voltam a aguardando para receber oferta concreta. Testes focais com adaptadores simulados não provam concorrência SQL.
+
+### M6.BE-CADASTROS-LEITURA (2026-10-30)
+
+Leituras administrativas somente para gestora, preservando campos antigos:
+- `GET /api/servicos`: acrescenta `categoria`, `descricaoVitrine`, `fotos: {id,url,ordem}[]` e `profissionais: Ref[]`. Foto opcional; todo serviço ativo aparece na vitrine.
+- `POST/PUT /api/servicos`: aceitam `categoria` e `descricaoVitrine`.
+- `GET /api/profissionais`: acrescenta `whatsapp`, `especialidade`, `servicoIds`, `regraRepasse: {frequencia,diaSemana,hora}|null`, `acesso: {status:'usa_app'|'convite_enviado'|'sem_acesso',conviteExpiraEm:ISO|null}`. `POST/PUT` aceitam contato/especialidade. O prazo é registrado ao emitir convite (48h, igual ao token); usuário existente tem prioridade no estado de acesso.
+- `GET /api/reguas`: envelope `servicos`/`adicionais` preservado; cada régua de serviço acrescenta `servicos: Ref[]`. `POST/PUT` da régua de serviço aceitam `servicoIds` (substituição completa dos vínculos; array vazio deixa régua do salão sem uso). `tipoId` antigo segue aceito.
+- Migração aditiva de propriedade por salão e tabela de vínculos preserva ids e dados das réguas atuais. Vínculos atuais são copiados sem agrupar por percentuais; uma mesma régua pode servir a vários serviços. A relação antiga permanece para compatibilidade e novos vínculos são lidos também no fechamento financeiro. Nenhuma migração foi aplicada nesta sessão.

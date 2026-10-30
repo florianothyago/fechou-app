@@ -13,6 +13,8 @@ export function validCatalogInput(input:Record<string,unknown>){
 /** Request-independent validation shared by all catalog commands. */
 export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 'adicionais' | 'reguas' | 'upsell' | 'reguasServico', action: 'create' | 'update' | 'remove' | 'read', command: object): void {
  const input = command as Record<string, unknown>
+ for(const key of ['whatsapp','especialidade','categoria','descricaoVitrine']) if(input[key]!==undefined&&input[key]!==null&&(typeof input[key]!=='string'||String(input[key]).length>2000)) throw new ValidationError('Campo de cadastro inválido')
+ if(input.servicoIds!==undefined&&(!Array.isArray(input.servicoIds)||input.servicoIds.some(x=>typeof x!=='string'||!x)||new Set(input.servicoIds).size!==input.servicoIds.length)) throw new ValidationError('Serviços inválidos')
  const required = (...keys: string[]) => {
   if (keys.some(key => input[key] === undefined || input[key] === null || input[key] === ''))
    throw new ValidationError(`${keys.join(', ')} obrigatorios`)
@@ -29,7 +31,7 @@ export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 
    if (resource === 'profissionais') required('nome', 'tipoVinculo')
    if (resource === 'servicos') required('nome', 'precoBase', 'duracaoMinutos')
    if (resource === 'adicionais') required('nome', 'preco', 'modoComissao')
-   if (resource === 'reguas') required('tipo', 'tipoId', 'nome', 'percentualA', 'percentualB', 'percentualC')
+   if (resource === 'reguas') {required('tipo', 'nome', 'percentualA', 'percentualB', 'percentualC');if(input.tipo==='adicional') required('tipoId')}
    if (resource === 'upsell') {
     required('servicoId')
     if (!input.adicionalId) required('nome', 'preco')
@@ -50,10 +52,14 @@ export function validateCatalogCommand(resource: 'profissionais' | 'servicos' | 
 }
 
 export function prepareProfessionalWrite(input: {
+ whatsapp?: string|null
+ especialidade?: string|null
  nome?: string
  tipoVinculo?: string
  aluguelMensal?: number
 }): {
+ whatsapp?: string|null
+ especialidade?: string|null
  nome: string
  tipoVinculo: 'comissionada' | 'sublocada'
  geraFinanceiro: boolean
@@ -61,6 +67,9 @@ export function prepareProfessionalWrite(input: {
 } {
  const tipoVinculo = input.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada'
  return {
+  ...(input.whatsapp!==undefined?{whatsapp:input.whatsapp}:{}),
+  ...(input.especialidade!==undefined?{especialidade:input.especialidade}:{}),
+
   nome: String(input.nome ?? ''),
   tipoVinculo,
   geraFinanceiro: tipoVinculo === 'comissionada',
@@ -69,17 +78,23 @@ export function prepareProfessionalWrite(input: {
 }
 
 export function prepareProfessionalUpdate(input: {
+ whatsapp?: string|null
+ especialidade?: string|null
  nome?: string
  tipoVinculo?: string
  aluguelMensal?: number
 }): Partial<{
+ whatsapp?: string|null
+ especialidade?: string|null
  nome: string
  tipoVinculo: 'comissionada' | 'sublocada'
  geraFinanceiro: boolean
  aluguelMensal: number
 }> {
  const data: Partial<{
-  nome: string
+  whatsapp?: string|null
+ especialidade?: string|null
+ nome: string
   tipoVinculo: 'comissionada' | 'sublocada'
   geraFinanceiro: boolean
   aluguelMensal: number
@@ -91,19 +106,28 @@ export function prepareProfessionalUpdate(input: {
   data.geraFinanceiro = tipoVinculo === 'comissionada'
  }
  if (input.aluguelMensal !== undefined) data.aluguelMensal = input.aluguelMensal
+ if(input.whatsapp!==undefined) data.whatsapp=input.whatsapp
+ if(input.especialidade!==undefined) data.especialidade=input.especialidade
  return data
 }
 
 export function prepareServiceWrite(input: {
+ categoria?: string|null
+ descricaoVitrine?: string|null
  nome?: string
  precoBase?: number
  duracaoMinutos?: number
 }): {
+ categoria?: string|null
+ descricaoVitrine?: string|null
  nome: string
  precoBase: number
  duracaoMinutos: number
 } {
  return {
+  ...(input.categoria!==undefined?{categoria:input.categoria}:{}),
+  ...(input.descricaoVitrine!==undefined?{descricaoVitrine:input.descricaoVitrine}:{}),
+
   nome: String(input.nome ?? ''),
   precoBase: Number(input.precoBase),
   duracaoMinutos: Number(input.duracaoMinutos),
@@ -111,18 +135,26 @@ export function prepareServiceWrite(input: {
 }
 
 export function prepareServiceUpdate(input: {
+ categoria?: string|null
+ descricaoVitrine?: string|null
  nome?: string
  precoBase?: number
  duracaoMinutos?: number
 }): Partial<{
+ categoria?: string|null
+ descricaoVitrine?: string|null
  nome: string
  precoBase: number
  duracaoMinutos: number
 }> {
- const data: Partial<{ nome: string; precoBase: number; duracaoMinutos: number }> = {}
+ const data: Partial<{ categoria?: string|null
+ descricaoVitrine?: string|null
+ nome: string; precoBase: number; duracaoMinutos: number }> = {}
  if (input.nome !== undefined) data.nome = input.nome
  if (input.precoBase !== undefined) data.precoBase = Number(input.precoBase)
  if (input.duracaoMinutos !== undefined) data.duracaoMinutos = Number(input.duracaoMinutos)
+ if(input.categoria!==undefined) data.categoria=input.categoria
+ if(input.descricaoVitrine!==undefined) data.descricaoVitrine=input.descricaoVitrine
  return data
 }
 

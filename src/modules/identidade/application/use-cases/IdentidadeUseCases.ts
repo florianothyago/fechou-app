@@ -51,6 +51,7 @@ export class IdentidadeUseCases{
   const email=normalizeEmail(input.email)
   await this.repo.inviteTarget(ctx.salonId,input.profissionalId,email)
   const token=await this.crypto.signInvite({salonId:ctx.salonId,profissionalId:input.profissionalId,email})
+  await this.repo.registerInvite?.(ctx.salonId,input.profissionalId,new Date(Date.now()+48*3600000))
   return {ok:true,token,conviteUrl:`/aceitar-convite?token=${token}`,email,profissionalId:input.profissionalId}
  }
  async inviteReceptionist(ctx:TenantRequestContext,input:IdentityInput){

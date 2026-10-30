@@ -41,7 +41,7 @@ import { montarVitrine } from './application/vitrine'
 import { disponibilidadePublicaV3 } from '@/modules/agenda'
 export async function vitrinePublica(slug:string) {
  const d=await carregarVitrine(slug,new Date())
- const servicos=d.servicos.filter(s=>s.fotos.length>0)
+ const servicos=d.servicos
  const ofertas=await Promise.all(servicos.map(async s=>{
   const first=new Date(`${d.hoje}T00:00:00Z`), datas=Array.from({length:d.janelaDias+1},(_,i)=>new Date(first.getTime()+i*86400000).toISOString().slice(0,10))
   const meses=[...new Set(datas.map(x=>x.slice(0,7)))]; let proximo:string|null=null; let hoje:string[]=[]
