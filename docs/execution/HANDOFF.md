@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#040` — `2026-10-30` — Tudo igual ao lab (FID-02) e limpeza de terminais
+
+- Thyago viu a comparação lab × app do FID-01 e quer **todos os itens iguais ao lab**. Contrato novo em API-CONTRACTS § "FID-02" (previsto do dia, confirmação, cuidado para gestora/recepcionista, amanhã ampliado, WhatsApp/Instagram do salão, escala com hora própria, folgas e férias por data, convite expirado com contato do salão). Fila: `FID-02.BE` no topo da QUEUE-BE (recado enviado ao Codex A); `FID-02` e `M6.UI-ONBOARDING` na QUEUE-UI depois dele.
+- Codex B encerrado: `e2124ca` (M5.BE-SCHEMA), `15861a5`, `528c7da` já na stream. Codex C encerrado sem commit (parou por falta de contrato de onboarding, agora no item 6). Worktrees `v3-codex-b` e `agent-a52717…` removidas; terminais antigos fechados. Fica só o Codex A.
+- Perguntas para Thyago em `packs/PERGUNTAS.md`: fuso e "como chegar" fora da tela Salão do lab; forma de saída do repasse no caixa; âncora/hora do vencimento do repasse.
+- **Next Action Prompt (sessão de telas, depois que o Codex A marcar FID-02.BE):** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele." Enquanto o FID-02.BE não sai, o próximo desbloqueado é M6.UI-CADASTROS.
+
 ### Handoff `#039` — `2026-10-30` — Cores iguais ao lab (decisão de Thyago)
 
 - Thyago comparou lab × app (página local de comparação) e decidiu **manter as cores do lab**, mesmo abaixo de AA: `--muted-foreground` `#8A8D96` (3,15:1), botões `--action` `#907AD6` e `--action-coral` `#F28482` (hover `purple-d`/`coral-d`), `glass-accent` com o degradê do `.gl` do lab (`#8C73D6 → #A68BE0 → #EC9097`), botão central da barra volta a `bg-coral`. Isso desfaz os itens de cor dos desvios (1) e (2) do `#038`; o texto "R$ X ainda previstos" e os itens (3)–(5) seguem aguardando OK.
