@@ -15,16 +15,11 @@ project: Fechou
 **Branch contínua:** `codex/v3-stream` (HEAD `2843668`; Codex A `07d3d14`+`38f7c3e` e Codex B `eebc2f8`+`a2524c2` integrados em 2026-10-30 com tsc, arquitetura 21 e 42 focais PASS; 11 de PostgreSQL pulados, banco 55435 desligado), sem merge na `main` e sem push. Regra do Thyago: testes focais por tarefa; suíte completa, PostgreSQL, E2E, build, capturas e docs só ao unir marcos para a `main` (memória `testes-so-no-merge-para-main`). Última suíte completa com PostgreSQL local 55435: **777 PASS** (fim do M1, antes do M2).
 
 - **Integrado na stream:** M1 inteiro (deps React 19.3/Recharts 3/TanStack 5.105/@date-fns/tz, `middleware`→`proxy`, fuso por salão, `Usuario.papel` + recepcionista com allowlist progressiva, configurações por seção + histórico, canal SSE `/api/eventos`, tokens v3, kit `src/components/v3`, dados ao vivo `src/features/shared/{query,live}`, molduras `src/features/shell`); backend M2 (balcão, `/hoje` ampliado, semana, profissional marca/no-show, remarcar com troca); schema M3–M7; UI: Início do computador, celular da gestora, Configurações.
-- **Trilhos relançados em 2026-10-30 (HANDOFF `#036`):**
-  - Codex A `worktrees/v3-codex-a` (terminal Orca "Codex A — v3"): termina M3.BE-VITRINE/STORAGE (adaptador em memória; D-06 aberta), escala e disponibilidade v3; depois M3.BE-PUBLICO e M3.BE-ESPERA.
-  - Codex B `worktrees/v3-codex-b` (terminal "Codex B — v3"): termina M4.BE-GANHOS; depois M5.BE-SCHEMA, FIN-D, M5.BE-CAIXA, DESPESAS, REPASSE, VISAO-GERAL.
-  - Codex C `app/.claude/worktrees/agent-a52717c9994379495` (terminal "Codex C — onboarding"): M6.UI-ONBOARDING. M6.UI-CADASTROS fica para depois da integração das fotos/habilitações do Codex A (BE-03).
-  - Sonnet A: agenda do balcão e da profissional **integradas** (`9a87a23`, `b0dadbf`); desvios e perguntas no HANDOFF `#036`.
-  - Terminais Codex abertos com o modelo padrão do Orca (GPT-6.1-Sol medium), não o Terra 6.1 alto previsto na fila.
+- **Modelo de trabalho desde 2026-10-30 (Thyago):** 1 Codex só backend ([QUEUE-BE](mvp-finalization/packs/QUEUE-BE.md), worktree `worktrees/v3-codex-a`) + 1 Claude Opus 5.5 só telas ([QUEUE-UI](mvp-finalization/packs/QUEUE-UI.md), direto na `codex/v3-stream`, uma sessão por pacote, integra o backend antes de cada tela). Sem orquestrador acompanhando; perguntas em [PERGUNTAS](mvp-finalization/packs/PERGUNTAS.md). Codex B (fecha M5.BE-SCHEMA) e Codex C (fecha M6.UI-ONBOARDING) param e são integrados pela sessão de telas. Integrados até agora: M3.BE-VITRINE `5e51a52`, M4.BE-GANHOS `15861a5`, agenda do balcão/profissional `9a87a23`/`b0dadbf`.
 - **Contratos:** `API-CONTRACTS.md` § v3, "DTOs fechados de M3 a M7" e "Ampliação de /hoje". Respostas já dadas: anotação técnica em nome da profissional do atendimento; recibo antigo omite campo não derivável; replay só para quem fechou; escala por profissional (`EscalaProfissional`).
 - **Fidelidade pendente (voltar às telas):** Início sem cortes depois do `/hoje` ampliado; Configurações com endereço/como chegar/comodidades, Escala, regra de repasse; contraste dos botões roxo/coral; cinza `#6B6E78` (desvio declarado, aguardando OK).
 - **Decisões abertas:** D-03, D-05 (provedor WhatsApp), PILOT-SALON, PRICE-TERMS.
-- **Próxima ação:** ver HANDOFF `#036`: integrar cada trilho ao terminar; depois M6.UI-CADASTROS e o pacote de fidelidade (Início, Configurações).
+- **Próxima ação:** HANDOFF `#037`; sessão Opus segue QUEUE-UI (FID-01, depois M6.UI-CADASTROS).
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 

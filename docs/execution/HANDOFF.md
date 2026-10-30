@@ -45,6 +45,15 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#037` — `2026-10-30` — 1 Codex no backend + 1 Opus nas telas
+
+- Thyago aprovou: um Codex só para backend e um Claude Opus 5.5 só para telas; o orquestrador sai do caminho. Filas: `mvp-finalization/packs/QUEUE-BE.md` e `QUEUE-UI.md`; perguntas em `packs/PERGUNTAS.md`.
+- Stream recebeu M3.BE-VITRINE (`5e51a52`) e M4.BE-GANHOS (`15861a5`): tsc PASS, arquitetura 21, 52 focais PASS.
+- Recados enviados: Codex A segue QUEUE-BE após M3.BE-STORAGE; Codex B fecha M5.BE-SCHEMA e para (pergunta: repasse não guarda forma de saída para o caixa); Codex C fecha M6.UI-ONBOARDING e para. A sessão de telas integra B e C e remove as worktrees.
+- Sessão Opus aberta no terminal Orca "Opus — telas v3" (checkout `app`, esforço médio) com FID-01.
+- Custo estimado desta sessão de orquestrador: ~70 chamadas, contexto 60–80 mil (≈ 5 M em cache), contra 323 M em 29/10. Aprovações de commit dos Codex custam rodadas: abrir Codex com `--add-dir <app/.git>`.
+- **Next Action Prompt (sessão de telas):** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele."
+
 ### Handoff `#036` — `2026-10-30` — Codex A/B integrados; 4 trilhos relançados
 
 - `codex/v3-stream` HEAD `2843668`: merges de Codex A (`07d3d14` endereço/como chegar/comodidades, `38f7c3e` índice parcial de fotos) e Codex B (`eebc2f8` fechamento projetado por papel, `a2524c2` notificações da equipe). Gates: `prisma generate`, `tsc` PASS, `test:arch` 21 PASS, 42 focais PASS; 11 testes de PostgreSQL pulados (banco 55435 desligado; ficam para o gate do merge na main).
