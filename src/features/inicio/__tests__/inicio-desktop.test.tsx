@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeEventSource, evento } from '@/features/shared/live/__tests__/fake-event-source'
 import { InicioDesktop } from '../inicio-desktop'
 import { InicioPage } from '../inicio-page'
-import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from './apoio'
+import { cliente, corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from './apoio'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/' }))
 
@@ -61,22 +61,54 @@ describe('Início do computador: rotina do dia', () => {
     expect(amanha.textContent).toContain('primeiro às 09:00')
   })
 
-  it('não mostra nenhum valor em dinheiro, para gestora nem para recepcionista', async () => {
-    for (const papel of ['gestor', 'recepcionista'] as const) {
-      instalarRede({ [HOJE]: { status: 200, body: hojeBase() } })
-      const { unmount } = renderizar(<InicioDesktop me={meDe(papel, 'Ana Paula')} />)
-      await screen.findByRole('heading', { name: 'Bom dia, Ana' })
-      expect(document.body.textContent).not.toMatch(/R\$|reais|previstos|recebido/i)
-      unmount()
-      vi.unstubAllGlobals()
-    }
+  it('gestora vê recebido e previsto do servidor; ocupação e livres no segundo indicador', async () => {
+    instalarRede({ [HOJE]: { status: 200, body: hojeBase() } })
+    renderizar(<InicioDesktop me={meDe()} />)
+    await screen.findByRole('heading', { name: 'Bom dia, Rose' })
+    const dinheiro = screen.getByRole('link', { name: /Recebido hoje/ })
+    expect(dinheiro.getAttribute('href')).toBe('/financeiro')
+    expect(dinheiro.textContent).toContain('R$ 945,43 ainda previstos')
+    expect(within(dinheiro).getByText('R$ 124,57')).toBeTruthy()
+    const ocupacao = screen.getByRole('link', { name: /Agenda ocupada hoje/ })
+    expect(ocupacao.textContent).toContain('36%')
+    expect(ocupacao.textContent).toContain('3h30 livres daqui pra frente')
+  })
+
+  it('recepcionista não recebe dinheiro: vê quem já chegou e nenhum valor', async () => {
+    const semDinheiro = hojeBase()
+    delete semDinheiro.dinheiro
+    instalarRede({ [HOJE]: { status: 200, body: semDinheiro } })
+    renderizar(<InicioDesktop me={meDe('recepcionista', 'Ana Paula')} />)
+    await screen.findByRole('heading', { name: 'Bom dia, Ana' })
+    expect(screen.getByText('Clientes que já chegaram hoje')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/R\$|reais|previstos|recebido/i)
+  })
+
+  it('mostra primeira visita, cuidado e equipe hoje vindos do servidor; confirmação só quando existe', async () => {
+    const dia = hojeBase()
+    dia.proximas[1].confirmacao = 'confirmada'
+    instalarRede({ [HOJE]: { status: 200, body: dia } })
+    renderizar(<InicioDesktop me={meDe()} />)
+    await screen.findByRole('heading', { name: 'Bom dia, Rose' })
+
+    expect(screen.getByText('1 primeira visita (Íris) · 1 com cuidado (Carla)')).toBeTruthy()
+    const proximas = screen.getByRole('heading', { name: /Próximas chegadas/ }).closest('section')!
+    expect(within(proximas).getByText('Primeira vez')).toBeTruthy()
+    expect(within(proximas).getByText('Cuidado')).toBeTruthy()
+    expect(within(proximas).getByText('Confirmou')).toBeTruthy()
+    expect(within(proximas).queryByText('Não confirmou')).toBeNull()
+
+    const equipe = screen.getByRole('heading', { name: 'Equipe hoje' }).closest('section')!
+    expect(within(equipe).getByText('Atendendo Gabi · até 11:00')).toBeTruthy()
+    expect(within(equipe).getByText('Livre · Carla às 10:30')).toBeTruthy()
+    expect(within(equipe).getByText('Folga hoje')).toBeTruthy()
   })
 
   it('"Chegou" envia o comando com chave de idempotência e a cliente passa para Na espera sem recarregar', async () => {
     const depois = hojeBase()
     depois.naEspera = [
       ...depois.naEspera,
-      { agendamentoId: 'ag-2', cliente: { id: 'c-katia', nome: 'Kátia Moura' }, profissional: { id: 'p-dani', nome: 'Dani Alves' }, servico: { id: 's-prog', nome: 'Progressiva' }, horario: '2026-10-28T11:00', chegadaEm: '2026-10-28T13:21:00.000Z', esperaMin: 0 },
+      { agendamentoId: 'ag-2', cliente: cliente('c-katia', 'Kátia Moura'), profissional: { id: 'p-dani', nome: 'Dani Alves' }, servico: { id: 's-prog', nome: 'Progressiva' }, horario: '2026-10-28T11:00', chegadaEm: '2026-10-28T13:21:00.000Z', esperaMin: 0 },
     ]
     let chegou = false
     const chamadas = instalarRede({
@@ -110,7 +142,7 @@ describe('Início do computador: rotina do dia', () => {
   it('chegada em outro aparelho aparece sem recarregar (evento ao vivo invalida o Início)', async () => {
     FakeEventSource.reset()
     const depois = hojeBase()
-    depois.naEspera = [...depois.naEspera, { agendamentoId: 'ag-3', cliente: { id: 'c-debora', nome: 'Débora Souza' }, profissional: { id: 'p-bruna', nome: 'Bruna Lima' }, servico: { id: 's-esc', nome: 'Escova' }, horario: '2026-10-28T13:30', chegadaEm: '2026-10-28T13:22:00.000Z', esperaMin: 1 }]
+    depois.naEspera = [...depois.naEspera, { agendamentoId: 'ag-3', cliente: cliente('c-debora', 'Débora Souza', { faltasRecentes: 2 }), profissional: { id: 'p-bruna', nome: 'Bruna Lima' }, servico: { id: 's-esc', nome: 'Escova' }, horario: '2026-10-28T13:30', chegadaEm: '2026-10-28T13:22:00.000Z', esperaMin: 1 }]
     let versao = 0
     instalarRede({ [HOJE]: () => ({ status: 200, body: versao ? depois : hojeBase() }) })
     renderizar(<InicioDesktop me={meDe()} />, { aoVivo: FakeEventSource.factory })

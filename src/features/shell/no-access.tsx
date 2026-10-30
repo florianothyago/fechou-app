@@ -28,7 +28,7 @@ export function SemAcesso({ papel }: { papel: Role }) {
       <Link
         href={inicioDoPapel(papel)}
         className={cn(
-          'mt-3 inline-flex min-h-11 items-center rounded-full bg-purple px-5 text-[14px] font-semibold text-white transition-transform active:scale-[.97] motion-reduce:transition-none',
+          'mt-3 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-[14px] font-semibold text-white transition-transform active:scale-[.97] motion-reduce:transition-none',
           focusRing,
         )}
       >

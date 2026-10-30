@@ -3,9 +3,9 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { CalendarDaysIcon, CalendarPlusIcon, CheckIcon, ClockIcon, SearchIcon, UserRoundIcon, ZapIcon } from 'lucide-react'
+import { ArrowUpRightIcon, CalendarDaysIcon, CalendarPlusIcon, CheckIcon, ClockIcon, SearchIcon, UserRoundIcon, WalletIcon, ZapIcon } from 'lucide-react'
 
-import { CommandSearch, ReadStateView, Tile, type CommandSearchGroup } from '@/components/v3'
+import { CommandSearch, Money, ReadStateView, Tile, formatBRL, type CommandSearchGroup } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import type { ShellMe } from '@/features/shell/shell-session'
 import { useAtualizadoHa } from '@/features/shared/live'
@@ -14,15 +14,16 @@ import { DetalheAtendimento } from './detalhe-atendimento'
 import type { Hoje } from './hoje-contract'
 import { chegadas, dataExtensa, duracaoTexto, horaDe, livresTotalMin, montarRotina, plural, primeiroNome, saudacao } from './hoje-model'
 import { RotinaDoDia } from './rotina-do-dia'
-import { Amanha, NaEspera, Oportunidades, ProximasChegadas } from './trilho-do-dia'
+import { Amanha, EquipeHoje, NaEspera, Oportunidades, ProximasChegadas } from './trilho-do-dia'
 import { useHoje } from './use-hoje'
 
-function CirculoIcone({ children, tom = 'padrao' }: { children: React.ReactNode; tom?: 'padrao' | 'ok' }) {
+function CirculoIcone({ children, tom = 'padrao' }: { children: React.ReactNode; tom?: 'padrao' | 'ok' | 'claro' }) {
   return (
     <span
       className={cn(
-        'grid size-10 place-items-center rounded-full border border-ink/14 bg-white/55 [&_svg]:size-[18px]',
-        tom === 'ok' ? 'text-green' : 'text-ink-2',
+        'grid size-10 place-items-center rounded-full border [&_svg]:size-[18px]',
+        tom === 'claro' ? 'border-white/45 text-white' : 'border-ink/14 bg-white/55',
+        tom === 'ok' ? 'text-green' : tom === 'padrao' ? 'text-ink-2' : null,
       )}
     >
       {children}
@@ -34,34 +35,66 @@ function Numero({ children, className }: { children: React.ReactNode; className?
   return <div className={cn('mt-6 text-[44px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink', className)}>{children}</div>
 }
 
+/** Ladrilho em destaque da gestora (lab `.tile.gl`): recebido hoje e o que ainda falta receber, ambos do servidor. */
+function DinheiroDoDia({ dinheiro }: { dinheiro: NonNullable<Hoje['dinheiro']> }) {
+  const total = dinheiro.recebido + dinheiro.previsto
+  // Só a largura da barra; nenhum valor em dinheiro é calculado ou mostrado a partir desta conta.
+  const fracao = total > 0 ? Math.min(1, dinheiro.recebido / total) : 0
+  return (
+    <Link
+      href="/financeiro"
+      className={cn('glass-accent block rounded-tile p-4 text-white transition-transform active:scale-[.985] motion-reduce:transition-none', focusRing)}
+    >
+      <div className="flex items-start justify-between">
+        <CirculoIcone tom="claro">
+          <WalletIcon aria-hidden="true" />
+        </CirculoIcone>
+        <ArrowUpRightIcon className="size-[18px]" aria-hidden="true" />
+      </div>
+      <Numero className="text-white">
+        <Money value={dinheiro.recebido} />
+      </Numero>
+      <div className="mt-2 text-[13px]">Recebido hoje · {formatBRL(dinheiro.previsto)} ainda previstos</div>
+      <div aria-hidden="true" className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/25">
+        <i className="block h-full rounded-full bg-white" style={{ width: `${Math.round(fracao * 100)}%` }} />
+      </div>
+    </Link>
+  )
+}
+
 function Indicadores({ hoje, abertas, onAbrirRotina }: { hoje: Hoje; abertas: number; onAbrirRotina: () => void }) {
   const { chegaram, esperadas } = chegadas(hoje)
   const livres = livresTotalMin(hoje)
   return (
     <div data-slot="inicio-indicadores" className="grid gap-3.5 md:grid-cols-3">
-      <Tile variant="glass" aria-label="Clientes que já chegaram hoje">
-        <CirculoIcone>
-          <UserRoundIcon aria-hidden="true" />
-        </CirculoIcone>
-        <Numero>
-          {chegaram}
-          <span className="text-[.5em] opacity-60"> de {esperadas}</span>
-        </Numero>
-        <div className="mt-2 text-[13px] text-ink-2">Clientes que já chegaram hoje</div>
-      </Tile>
+      {hoje.dinheiro ? (
+        <DinheiroDoDia dinheiro={hoje.dinheiro} />
+      ) : (
+        <Tile variant="glass" aria-label="Clientes que já chegaram hoje">
+          <CirculoIcone>
+            <UserRoundIcon aria-hidden="true" />
+          </CirculoIcone>
+          <Numero>
+            {chegaram}
+            <span className="text-[.5em] opacity-60"> de {esperadas}</span>
+          </Numero>
+          <div className="mt-2 text-[13px] text-ink-2">Clientes que já chegaram hoje</div>
+        </Tile>
+      )}
 
       <Link
         href="/agenda"
         className={cn('relative block overflow-hidden rounded-tile bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none', focusRing)}
       >
-        <CirculoIcone>
-          <CalendarDaysIcon aria-hidden="true" />
-        </CirculoIcone>
-        <Numero>{livres > 0 ? duracaoTexto(livres) : 'Cheia'}</Numero>
+        <div className="flex items-start justify-between">
+          <CirculoIcone>
+            <CalendarDaysIcon aria-hidden="true" />
+          </CirculoIcone>
+          <ArrowUpRightIcon className="size-[18px] text-ink-2" aria-hidden="true" />
+        </div>
+        <Numero>{hoje.ocupacaoPct}%</Numero>
         <div className="mt-2 text-[13px] text-ink-2">
-          {livres > 0
-            ? `livres daqui pra frente · ${hoje.lacunas.length} ${plural(hoje.lacunas.length, 'horário', 'horários')}`
-            : 'Agenda cheia daqui pra frente'}
+          Agenda ocupada hoje · {livres > 0 ? `${duracaoTexto(livres)} livres daqui pra frente` : 'cheia daqui pra frente'}
         </div>
       </Link>
 
@@ -122,7 +155,7 @@ function Cabecalho({ me, hoje, onBuscar }: { me: ShellMe; hoje: Hoje | null; onB
       </button>
       <Link
         href="/agenda"
-        className={cn('inline-flex min-h-11 items-center gap-2 rounded-full bg-purple px-5 text-[13.5px] font-semibold text-white hover:bg-purple-d md:min-h-10', focusRing)}
+        className={cn('inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-5 text-[13.5px] font-semibold text-white hover:bg-action-h md:min-h-10', focusRing)}
       >
         <CalendarPlusIcon className="size-[18px]" aria-hidden="true" />
         Marcar horário
@@ -171,6 +204,7 @@ function ConteudoDoDia({ hoje, me, onAbrir }: { hoje: Hoje; me: ShellMe; onAbrir
         <div className="flex flex-col gap-5">
           <NaEspera hoje={hoje} scope={scope} onAbrir={onAbrir} />
           <ProximasChegadas hoje={hoje} scope={scope} onAbrir={onAbrir} />
+          <EquipeHoje hoje={hoje} />
           <Oportunidades hoje={hoje} />
           <Amanha hoje={hoje} />
         </div>
@@ -181,7 +215,7 @@ function ConteudoDoDia({ hoje, me, onAbrir }: { hoje: Hoje; me: ShellMe; onAbrir
 
 /**
  * Início do computador (gestora e recepcionista): a rotina do dia (lab `desk-01`, `desk-49`).
- * Nenhum valor em dinheiro: o contrato `GET /api/agenda/hoje` não o traz, e a recepcionista nunca o vê (BR-AUT-007).
+ * Dinheiro só aparece quando o servidor manda `dinheiro` (gestora); a recepcionista nunca o recebe (BR-AUT-007, DEC-027).
  * O cabeçalho e a busca ficam de pé mesmo quando a leitura do dia falha.
  */
 export function InicioDesktop({ me }: { me: ShellMe }) {

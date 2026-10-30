@@ -20,6 +20,7 @@ const ME = {
 }
 const SALAO = {
   id: 'salao-1', nome: 'Studio Exemplo', slug: 'studio-exemplo', tema: 'day', timeZone: 'America/Sao_Paulo',
+  endereco: 'Rua Exemplo, 100 · Blumenau', comoChegar: null, comodidades: ['Estacionamento'],
   horaAbertura: 540, horaFechamento: 1140, cicloRetornoPadraoDias: 60, cooldownPromoDias: 15, reativacaoAuto: false,
   webhookUrl: null, webhookConfigurado: false,
 }
@@ -40,7 +41,19 @@ const GETS: Record<string, unknown> = {
     completo: false, profissionais: 2, servicos: 3, reguas: 3,
     pendencias: [{ code: 'TIME_ZONE', action: 'configuration' }, { code: 'SCHEDULE', action: 'configuration' }],
   },
-  '/api/profissionais': [{ id: 'p1', nome: 'Bruna Alves', tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0 }],
+  '/api/profissionais': [
+    { id: 'p1', nome: 'Bruna Alves', tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0 },
+    { id: 'p2', nome: 'Dani Rocha', tipoVinculo: 'comissionada', geraFinanceiro: true, aluguelMensal: 0 },
+  ],
+  // Bruna segue o salão; Dani só trabalha de quarta a sexta, das 12 às 20.
+  '/api/profissionais/p1/escala': { dias: [] },
+  '/api/profissionais/p2/escala': {
+    dias: [
+      { diaSemana: 3, abreMin: 720, fechaMin: 1200 },
+      { diaSemana: 4, abreMin: 720, fechaMin: 1200 },
+      { diaSemana: 5, abreMin: 720, fechaMin: 1200 },
+    ],
+  },
   '/api/configuracoes/historico': [
     {
       id: 'h1', usuarioId: 'u1', salonId: 'salao-1', secao: 'agenda-online', autora: 'Rose', criadoEm: '2026-10-29T12:12:00.000Z',
@@ -273,11 +286,61 @@ describe('Configurações no computador', () => {
     expect(chamadas.find((c) => c.method === 'POST')?.body).toEqual({ profissionalId: 'p1', email: 'bruna@salao.test' })
   })
 
+  it('Salão: endereço, como chegar e destaques da vitrine vão no PUT só com o que mudou', async () => {
+    instalar(({ method, body }) =>
+      method === 'PUT' ? { status: 200, body: { ...SALAO, ...((body as { dados: object }).dados) } } : undefined,
+    )
+    montar()
+    await abrirSecao('Salão')
+    expect(((await screen.findByLabelText('Endereço do salão')) as HTMLInputElement).value).toBe('Rua Exemplo, 100 · Blumenau')
+    const destaques = screen.getByRole('group', { name: 'Destaques da vitrine' })
+    expect(within(destaques).getByRole('button', { name: 'Estacionamento' }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.change(screen.getByLabelText('Como chegar ao salão'), { target: { value: 'Estacionamento em frente' } })
+    fireEvent.click(within(destaques).getByRole('button', { name: 'Wi-Fi' }))
+    fireEvent.change(screen.getByLabelText('Endereço do salão'), { target: { value: '   ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(puts()).toHaveLength(1))
+    expect(puts()[0].body).toEqual({
+      secao: 'salao',
+      dados: { comoChegar: 'Estacionamento em frente', comodidades: ['Estacionamento', 'Wi-Fi'], endereco: null },
+    })
+  })
+
+  it('Escala: mostra os dias em que o salão abre e tocar num dia troca trabalho e folga', async () => {
+    instalar(({ method, url, body }) =>
+      method === 'PUT' && url === '/api/profissionais/p1/escala' ? { status: 200, body } : undefined,
+    )
+    montar()
+    await abrirSecao('Escala da equipe')
+    const tabela = await screen.findByRole('table', { name: 'Escala da equipe' })
+    expect(within(tabela).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Profissional', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'])
+    expect(await within(tabela).findByRole('button', { name: /Dani Rocha na quarta: trabalha 12–20/ })).toBeTruthy()
+    expect(within(tabela).getByRole('button', { name: /Dani Rocha na terça: folga/ })).toBeTruthy()
+    expect(within(tabela).getByText('segue o salão')).toBeTruthy()
+
+    // Bruna segue o salão: a primeira folga grava a semana inteira, só com o sábado de folga.
+    fireEvent.click(await within(tabela).findByRole('button', { name: /Bruna Alves no sábado: trabalha 09–19/ }))
+    await waitFor(() => expect(puts()).toHaveLength(1))
+    expect(puts()[0].body).toEqual({
+      dias: [
+        { diaSemana: 2, abreMin: 540, fechaMin: 1140 },
+        { diaSemana: 3, abreMin: 540, fechaMin: 1140 },
+        { diaSemana: 4, abreMin: 540, fechaMin: 1140 },
+        { diaSemana: 5, abreMin: 540, fechaMin: 1140 },
+        { diaSemana: 6, abreMin: null, fechaMin: null },
+      ],
+    })
+    expect(await within(tabela).findByRole('button', { name: /Bruna Alves no sábado: folga/ })).toBeTruthy()
+    expect(await screen.findByText('Escala da Bruna salva')).toBeTruthy()
+  })
+
   it('seções sem backend aparecem como "Em breve", sem campo para editar', async () => {
     instalar()
     montar()
     await abrirSecao('Escala da equipe')
-    expect(await screen.findByText('Bruna Alves')).toBeTruthy()
+    expect(await screen.findByText('Folgas e férias por data')).toBeTruthy()
     expect(screen.getAllByText('Em breve').length).toBeGreaterThan(0)
     expect(screen.queryByRole('textbox')).toBeNull()
 
@@ -310,7 +373,7 @@ describe('Configurações no celular', () => {
     expect(screen.getByText('Studio Exemplo · /studio-exemplo')).toBeTruthy()
     expect(screen.getByText('Ter a Sáb · 09:00 às 19:00')).toBeTruthy()
     expect(screen.getByText('Até 60 dias à frente')).toBeTruthy()
-    expect(screen.getByText('1 profissional')).toBeTruthy()
+    expect(screen.getByText('2 profissionais')).toBeTruthy()
     expect(screen.getByText('R$ 100,00')).toBeTruthy()
     expect(screen.getByRole('link', { name: /Ver como cliente/ }).getAttribute('href')).toBe('/studio-exemplo/agendar')
     expect(screen.queryByRole('textbox')).toBeNull()

@@ -113,7 +113,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
           disabled={!mudou || enviando}
           aria-busy={enviando}
           onClick={comando.status === 'uncertain' ? () => void comando.retry() : confirmar}
-          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
         >
           {enviando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <CalendarCheckIcon className="size-4" aria-hidden="true" />}
           {comando.status === 'uncertain' ? 'Tentar de novo' : 'Remarcar'}

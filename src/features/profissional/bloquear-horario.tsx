@@ -79,7 +79,7 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
             if (comando.status === 'uncertain') return void comando.retry()
             void comando.execute({ profissionalId, data: balcao.data, horaInicio: hm(atual.inicio), duracaoMinutos: atual.duracao, motivo })
           }}
-          className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
         >
           <LockIcon className="size-4" aria-hidden="true" />
           {comando.status === 'uncertain' ? 'Tentar de novo' : atual ? `Bloquear ${faixaTexto(atual.inicio, atual.inicio + atual.duracao).replace('–', ' – ')}` : 'Bloquear'}

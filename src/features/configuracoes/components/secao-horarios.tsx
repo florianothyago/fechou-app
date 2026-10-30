@@ -134,7 +134,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
                         }
                         className={cn(
                           'min-h-8 rounded-full px-2.5 text-[12px] font-medium',
-                          ativo ? 'bg-purple text-white' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
+                          ativo ? 'bg-action text-white' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
                           focusRing,
                         )}
                       >

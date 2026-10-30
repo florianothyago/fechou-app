@@ -36,7 +36,7 @@ function BotaoComecar({ me, id, jaChegou, rotulo }: { me: ShellMe; id: string; j
         disabled={enviando || !c.hydrated}
         aria-busy={enviando}
         onClick={() => void (c.status === 'uncertain' ? c.retry() : c.execute({ agendamentoId: id }))}
-        className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white disabled:opacity-60', focusRing)}
+        className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-60', focusRing)}
       >
         {enviando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <CheckIcon className="size-4" aria-hidden="true" />}
         {c.status === 'uncertain' ? 'Tentar de novo' : rotulo}
@@ -157,7 +157,7 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
         onClick={() => void abrirFechamento()}
         disabled={carregando}
         aria-busy={carregando}
-        className={cn('mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white disabled:opacity-60', focusRing)}
+        className={cn('mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-60', focusRing)}
       >
         {carregando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ReceiptTextIcon className="size-4" aria-hidden="true" />}
         Fechar comanda

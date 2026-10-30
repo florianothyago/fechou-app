@@ -53,7 +53,7 @@ function Item({ item, onAbrir }: { item: ItemRotina; onAbrir: (agendamentoId: st
       ) : item.acao?.tipo === 'agenda' ? (
         <Link
           href="/agenda"
-          className={cn(botaoAcao, item.estado === 'aberto' ? 'bg-purple text-white hover:bg-purple-d' : 'bg-tile-2 text-ink hover:bg-ink/10', focusRing)}
+          className={cn(botaoAcao, item.estado === 'aberto' ? 'bg-action text-white hover:bg-action-h' : 'bg-tile-2 text-ink hover:bg-ink/10', focusRing)}
         >
           {item.acao.rotulo}
         </Link>

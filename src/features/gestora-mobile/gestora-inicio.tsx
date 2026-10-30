@@ -83,7 +83,7 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
   const { chegaram, esperadas } = chegadas(hoje)
   const concluidos = Math.min(hoje.resumo.concluidos, esperadas)
   const atendendo = equipe.filter((m) => m.estado === 'atendendo').length
-  const livres = equipe.length - atendendo
+  const livres = equipe.filter((m) => m.estado === 'livre').length
   const maisAntiga = hoje.naEspera.reduce((max, e) => Math.max(max, e.esperaMin), 0)
   const segmentos = Math.min(esperadas, 20)
   const preenchidos = esperadas ? Math.round((concluidos / esperadas) * segmentos) : 0
@@ -126,7 +126,7 @@ function Indicadores({ hoje, equipe, pendencias, onFiltro }: { hoje: Hoje; equip
           {equipe.slice(0, 4).map((m) => (
             <span key={m.id} className="relative rounded-full ring-2 ring-tile">
               <Avatar nome={m.nome} tamanho={34} />
-              <em className={cn('absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-tile', m.estado === 'atendendo' ? 'bg-coral' : 'bg-green')} />
+              <em className={cn('absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-tile', m.estado === 'atendendo' ? 'bg-coral' : m.estado === 'folga' ? 'bg-ink/25' : 'bg-green')} />
             </span>
           ))}
         </div>
@@ -193,7 +193,7 @@ function ListaPendencias({ pendencias, scope }: { pendencias: Pendencia[]; scope
                 scope={scope}
                 rotulo="Começar"
                 rotuloAcessivel={`Começar atendimento de ${p.cliente}`}
-                className="bg-purple text-white hover:bg-purple-d"
+                className="bg-action text-white hover:bg-action-h"
                 aoConfirmar={() => toast(`${primeiroNome(p.cliente)} em atendimento com ${primeiroNome(p.profissional)}`)}
               />
             ) : null}
@@ -220,6 +220,8 @@ function ListaEquipe({ equipe }: { equipe: MembroEquipe[] }) {
             </div>
             {m.estado === 'atendendo' ? (
               <PillTag tone="info">Em atendimento</PillTag>
+            ) : m.estado === 'folga' ? (
+              <PillTag>Folga</PillTag>
             ) : (
               <PillTag tone="ok" icon={<CheckIcon aria-hidden="true" />}>Livre</PillTag>
             )}

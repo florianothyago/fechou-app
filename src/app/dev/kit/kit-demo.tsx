@@ -272,7 +272,7 @@ export function KitDemo() {
         <Section>
           <SectionHeader title="Folha, painel e busca" hint="Sheet3 · SidePanel · CommandSearch" description="Esc fecha folha e painel; o foco volta ao botão que abriu. A busca abre com / (fora de campos) ou Ctrl/⌘+K." />
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => setSheetOpen(true)} className="min-h-12 rounded-full bg-purple px-5 text-sm font-semibold text-white shadow-lift focus-visible:ring-2 focus-visible:ring-purple-d focus-visible:ring-offset-2 focus-visible:outline-none">
+            <button type="button" onClick={() => setSheetOpen(true)} className="min-h-12 rounded-full bg-action px-5 text-sm font-semibold text-white shadow-lift focus-visible:ring-2 focus-visible:ring-purple-d focus-visible:ring-offset-2 focus-visible:outline-none">
               Abrir folha
             </button>
             <button type="button" onClick={() => setPanelOpen(true)} className="min-h-12 rounded-full bg-tile-2 px-5 text-sm font-semibold text-ink focus-visible:ring-2 focus-visible:ring-purple-d focus-visible:ring-offset-2 focus-visible:outline-none">
@@ -305,7 +305,7 @@ export function KitDemo() {
         title="Extrato"
         description="Ganhos de hoje, atendimento por atendimento."
         footer={
-          <button type="button" onClick={() => setSheetOpen(false)} className="rounded-full bg-purple font-semibold text-white focus-visible:ring-2 focus-visible:ring-purple-d focus-visible:ring-offset-2 focus-visible:outline-none">
+          <button type="button" onClick={() => setSheetOpen(false)} className="rounded-full bg-action font-semibold text-white focus-visible:ring-2 focus-visible:ring-purple-d focus-visible:ring-offset-2 focus-visible:outline-none">
             Entendi
           </button>
         }

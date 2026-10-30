@@ -102,7 +102,7 @@ export function Segmented<T extends string = string>({ options, value, onChange,
                 <em
                   className={cn(
                     'relative z-10 grid h-[18px] min-w-[18px] place-items-center rounded-full px-[5px] text-[11px] font-bold not-italic',
-                    active ? 'bg-purple text-white' : 'bg-ink/6 text-ink-2',
+                    active ? 'bg-action text-white' : 'bg-ink/6 text-ink-2',
                   )}
                 >
                   {option.count}

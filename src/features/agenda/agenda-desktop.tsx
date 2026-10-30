@@ -99,7 +99,7 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
           type="button"
           onClick={() => dia && setMarcar({ profissionalId: null, data: dia, hora: null })}
           disabled={!dia || profissionais.length === 0}
-          className={cn('inline-flex min-h-10 items-center gap-2 rounded-full bg-purple px-5 text-[13.5px] font-semibold text-white hover:bg-purple-d disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-5 text-[13.5px] font-semibold text-white hover:bg-action-h disabled:opacity-50', focusRing)}
         >
           <PlusIcon className="size-[18px]" aria-hidden="true" />
           Marcar horário

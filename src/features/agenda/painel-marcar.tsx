@@ -157,7 +157,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
           disabled={!pronto || enviando}
           aria-busy={enviando}
           onClick={comando.status === 'uncertain' ? () => void comando.retry() : marcar}
-          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
         >
           {enviando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
           {comando.status === 'uncertain' ? 'Tentar de novo' : quando.hora ? `Marcar · ${quando.hora}` : 'Marcar'}

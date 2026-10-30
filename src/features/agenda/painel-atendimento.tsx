@@ -88,7 +88,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
             {podeRemarcar(bloco.status) ? (
               <div className="flex flex-col gap-2.5">
                 {ehHoje ? (
-                  <BotaoComando acao="chegada" agendamentoId={bloco.id} scope={scope} rotulo="Chegou" icone={<CheckIcon className="size-4" aria-hidden="true" />} className="min-h-12 w-full bg-purple text-white" aoConfirmar={() => { toast(`${primeiro} está na espera.`); onClose() }} />
+                  <BotaoComando acao="chegada" agendamentoId={bloco.id} scope={scope} rotulo="Chegou" icone={<CheckIcon className="size-4" aria-hidden="true" />} className="min-h-12 w-full bg-action text-white" aoConfirmar={() => { toast(`${primeiro} está na espera.`); onClose() }} />
                 ) : null}
                 <button type="button" onClick={() => onRemarcar(bloco)} className={cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}>
                   <CalendarClockIcon className="size-4" aria-hidden="true" />

@@ -11,7 +11,8 @@ import { ResumoCelular } from './components/resumo-celular'
 import { SecaoAcessos } from './components/secao-acessos'
 import { SecaoAgendaOnline } from './components/secao-agenda-online'
 import { SecaoDinheiro } from './components/secao-dinheiro'
-import { SecaoEscala, SecaoIntegracoes } from './components/secao-em-breve'
+import { SecaoEscala } from './components/secao-escala'
+import { SecaoIntegracoes } from './components/secao-em-breve'
 import { SecaoHistorico } from './components/secao-historico'
 import { SecaoHorarios } from './components/secao-horarios'
 import { SecaoMensagens } from './components/secao-mensagens'
@@ -107,7 +108,7 @@ function ConfiguracoesComputador() {
                 {s.id === 'pendencias' && pendentes > 0 ? (
                   <em
                     aria-label={`${pendentes} pendências`}
-                    className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-coral px-1.5 text-[11px] font-bold text-white not-italic"
+                    className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action-coral px-1.5 text-[11px] font-bold text-white not-italic"
                   >
                     {pendentes}
                   </em>

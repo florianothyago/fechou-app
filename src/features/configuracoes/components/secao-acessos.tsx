@@ -73,7 +73,7 @@ function FormConvite({
                 () => toast('Não foi possível copiar. Selecione o link e copie à mão.'),
               )
             }}
-            className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-purple px-4 text-[13px] font-semibold text-white', focusRing)}
+            className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-action px-4 text-[13px] font-semibold text-white', focusRing)}
           >
             <CopyIcon className="size-3.5" aria-hidden="true" />
             Copiar link
@@ -99,14 +99,14 @@ function FormConvite({
         <Campo type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" className="w-[260px]" />
       </label>
       {comando.status === 'uncertain' ? (
-        <button type="button" onClick={() => void comando.retry()} className={cn('inline-flex min-h-10 items-center rounded-full bg-purple px-4 text-[13px] font-semibold text-white', focusRing)}>
+        <button type="button" onClick={() => void comando.retry()} className={cn('inline-flex min-h-10 items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white', focusRing)}>
           Tentar de novo
         </button>
       ) : (
         <button
           type="submit"
           disabled={!emailOk || pendente || !comando.hydrated}
-          className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-purple px-4 text-[13px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-action px-4 text-[13px] font-semibold text-white disabled:opacity-50', focusRing)}
         >
           <MailPlusIcon className="size-4" aria-hidden="true" />
           {comando.status === 'sending' ? 'Criando…' : 'Criar convite'}

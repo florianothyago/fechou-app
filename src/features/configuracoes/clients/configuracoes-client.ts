@@ -13,6 +13,11 @@ export const salaoSchema = z.object({
   id: z.string(),
   nome: z.string(),
   slug: z.string(),
+  /** Endereço (até 200) e "como chegar" (até 500) vão para a vitrine e a confirmação da reserva. */
+  endereco: z.string().nullable(),
+  comoChegar: z.string().nullable(),
+  /** Destaques da vitrine: até 10, cada um com até 40 letras. */
+  comodidades: z.array(z.string()),
   timeZone: z.string().nullable(),
   horaAbertura: inteiro,
   horaFechamento: inteiro,
@@ -190,6 +195,23 @@ export type ConfigProntidao = z.infer<typeof onboardingSchema>
 
 export function carregarProntidao(signal?: AbortSignal): Promise<ConfigProntidao> {
   return requestJson('/api/onboarding/status', (v) => onboardingSchema.parse(v), { signal, cache: 'no-store' })
+}
+
+// ---------- escala por profissional (`GET/PUT /api/profissionais/[id]/escala`) ----------
+
+/** Dias da escala. Lista vazia = segue o horário do salão; com itens, dia ausente ou sem hora = não trabalha. */
+const escalaSchema = z.object({
+  dias: z.array(z.object({ diaSemana: inteiro.min(0).max(6), abreMin: inteiro.nullable(), fechaMin: inteiro.nullable() })),
+})
+export type ConfigEscala = z.infer<typeof escalaSchema>
+export type ConfigEscalaDia = ConfigEscala['dias'][number]
+
+export function carregarEscala(profissionalId: string, signal?: AbortSignal): Promise<ConfigEscala> {
+  return requestJson(`/api/profissionais/${encodeURIComponent(profissionalId)}/escala`, (v) => escalaSchema.parse(v), { signal, cache: 'no-store' })
+}
+
+export function salvarEscala(profissionalId: string, dias: ConfigEscalaDia[], signal?: AbortSignal): Promise<ConfigEscala> {
+  return enviarJson(`/api/profissionais/${encodeURIComponent(profissionalId)}/escala`, 'PUT', { dias }, (v) => escalaSchema.parse(v), signal)
 }
 
 // ---------- equipe e convites ----------

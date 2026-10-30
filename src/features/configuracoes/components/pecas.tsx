@@ -131,7 +131,7 @@ export function Atalhos<T extends number>({
           onClick={() => onChange(v)}
           className={cn(
             'min-h-8 rounded-full px-2.5 text-[12px] font-medium transition-colors',
-            valor === v ? 'bg-purple text-white' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
+            valor === v ? 'bg-action text-white' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
             focusRing,
           )}
         >
@@ -218,7 +218,7 @@ export function BarraSalvar({
           <button
             type="button"
             onClick={estado.tentarDeNovo}
-            className={cn('inline-flex min-h-10 items-center rounded-full bg-purple px-4 text-[13px] font-semibold text-white', focusRing)}
+            className={cn('inline-flex min-h-10 items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white', focusRing)}
           >
             Tentar de novo
           </button>
@@ -240,7 +240,7 @@ export function BarraSalvar({
               onClick={onSalvar}
               disabled={!sujo || !podeSalvar || estado.ocupado}
               className={cn(
-                'inline-flex min-h-10 items-center gap-2 rounded-full bg-purple px-4 text-[13px] font-semibold text-white disabled:opacity-50',
+                'inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-4 text-[13px] font-semibold text-white disabled:opacity-50',
                 focusRing,
               )}
             >

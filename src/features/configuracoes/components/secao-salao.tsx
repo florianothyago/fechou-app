@@ -41,8 +41,52 @@ export function BotaoCopiarLink({ slug }: { slug: string }) {
   )
 }
 
+/** Destaques sugeridos (lab `desk-40`); o que o salão já gravou fora da lista também aparece. */
+export const COMODIDADES_SUGERIDAS = ['Estacionamento', 'Ar-condicionado', 'Wi-Fi', 'Café'] as const
+const LIMITE_COMODIDADES = 10
+
+/** Texto opcional: vazio vira `null` (o servidor apaga), nunca string em branco. */
+function textoOuNulo(valor: string): string | null {
+  return valor.trim() ? valor : null
+}
+
+function Comodidades({ valor, onChange }: { valor: string[]; onChange: (valor: string[]) => void }) {
+  const opcoes = [...COMODIDADES_SUGERIDAS, ...valor.filter((v) => !(COMODIDADES_SUGERIDAS as readonly string[]).includes(v))]
+  return (
+    <div role="group" aria-label="Destaques da vitrine" className="flex flex-wrap justify-end gap-1.5">
+      {opcoes.map((item) => {
+        const ligado = valor.includes(item)
+        const cheio = !ligado && valor.length >= LIMITE_COMODIDADES
+        return (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={ligado}
+            disabled={cheio}
+            onClick={() => onChange(ligado ? valor.filter((v) => v !== item) : [...valor, item])}
+            className={cn(
+              'min-h-9 rounded-full px-3.5 text-[12.5px] font-medium transition-colors disabled:opacity-50',
+              ligado ? 'bg-purple-50 text-purple-d ring-1 ring-inset ring-purple/30' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
+              focusRing,
+            )}
+          >
+            {item}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function FormSalao({ servidor }: { servidor: ConfigSalao }) {
-  const r = useRascunho({ nome: servidor.nome, slug: servidor.slug, timeZone: servidor.timeZone })
+  const r = useRascunho({
+    nome: servidor.nome,
+    slug: servidor.slug,
+    endereco: servidor.endereco,
+    comoChegar: servidor.comoChegar,
+    comodidades: servidor.comodidades,
+    timeZone: servidor.timeZone,
+  })
   const salvar = useSalvarSecao({ secao: 'salao', faixa: 'salao', rotulo: 'Salão', aoConfirmar: r.descartar })
   const fusoConhecido = FUSOS_BRASIL.some((f) => f.id === r.rascunho.timeZone)
   const nomeOk = r.rascunho.nome.trim().length > 0
@@ -62,8 +106,31 @@ function FormSalao({ servidor }: { servidor: ConfigSalao }) {
             onChange={(e) => r.editar({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
           />
         </Linha>
+        <Linha titulo="Endereço" apoio="usado no “como chegar”">
+          <Campo
+            aria-label="Endereço do salão"
+            maxLength={200}
+            placeholder="Rua, número · cidade"
+            value={r.rascunho.endereco ?? ''}
+            onChange={(e) => r.editar({ endereco: textoOuNulo(e.target.value) })}
+            className="w-[260px]"
+          />
+        </Linha>
+        <Linha titulo="Como chegar" apoio="Aparece para a cliente na confirmação da reserva. Ex.: estacionamento em frente.">
+          <textarea
+            aria-label="Como chegar ao salão"
+            maxLength={500}
+            rows={2}
+            value={r.rascunho.comoChegar ?? ''}
+            onChange={(e) => r.editar({ comoChegar: textoOuNulo(e.target.value) })}
+            className={cn(campoClasses, 'h-auto min-h-16 w-[260px] max-w-full resize-y py-2')}
+          />
+        </Linha>
+        <Linha titulo="Destaques da vitrine">
+          <Comodidades valor={r.rascunho.comodidades} onChange={(comodidades) => r.editar({ comodidades })} />
+        </Linha>
         <Linha
-          titulo="Endereço de reserva"
+          titulo="Link de reserva"
           apoio={slugMudou ? 'Vale depois de salvar' : linkDoSalao(servidor.slug)}
         >
           <BotaoCopiarLink slug={servidor.slug} />

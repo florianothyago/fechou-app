@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { Avatar } from './avatar'
 import { BotaoComando } from './comandos-agenda'
 import type { Hoje } from './hoje-contract'
-import { diaDaSemanaENumero, duracaoTexto, horaDe, plural, primeiroNome, somarDias } from './hoje-model'
+import { diaDaSemanaENumero, duracaoTexto, equipeDoDia, horaDe, plural, primeiroNome, profissionalLivre, somarDias } from './hoje-model'
 
 const titulo = 'mb-2.5 flex items-baseline justify-between gap-3 px-0.5 text-[15px] font-semibold tracking-[-0.01em] text-ink'
 const linkPequeno = 'inline-flex min-h-11 items-center text-[12.5px] font-semibold text-purple-d md:min-h-0'
@@ -31,7 +31,7 @@ export function NaEspera({ hoje, scope, onAbrir }: TrilhoProps) {
       <Tile className="p-0">
         <ul>
           {hoje.naEspera.map((espera) => {
-            const ocupada = hoje.emAtendimento.some((a) => a.profissional.id === espera.profissional.id)
+            const ocupada = !profissionalLivre(hoje, espera.profissional.id)
             return (
               <li key={espera.agendamentoId} className="flex items-center gap-3 border-t border-hair px-4 py-3 first:border-t-0">
                 <button
@@ -54,7 +54,7 @@ export function NaEspera({ hoje, scope, onAbrir }: TrilhoProps) {
                   scope={scope}
                   rotulo="Começar"
                   rotuloAcessivel={`Começar atendimento de ${espera.cliente.nome}`}
-                  className="bg-purple text-white hover:bg-purple-d"
+                  className="bg-action text-white hover:bg-action-h"
                   aoConfirmar={() => toast(`${primeiroNome(espera.cliente.nome)} em atendimento com ${primeiroNome(espera.profissional.nome)}`)}
                 />
               </li>
@@ -104,6 +104,14 @@ export function ProximasChegadas({ hoje, scope, onAbrir }: TrilhoProps) {
                       <span className="mt-1 flex flex-wrap gap-1.5">
                         {naEspera ? <PillTag tone="bad" icon={<ClockIcon aria-hidden="true" />}>Na espera</PillTag> : null}
                         {emAtendimento ? <PillTag tone="info">Em atendimento</PillTag> : null}
+                        {!naEspera && !emAtendimento && p.confirmacao === 'confirmada' ? (
+                          <PillTag tone="info" icon={<CheckIcon aria-hidden="true" />}>Confirmou</PillTag>
+                        ) : null}
+                        {!naEspera && !emAtendimento && p.confirmacao === 'pendente' ? <PillTag>Não confirmou</PillTag> : null}
+                        {p.cliente.primeiraVisita ? <PillTag tone="info">Primeira vez</PillTag> : null}
+                        {p.cliente.temCuidado ? (
+                          <PillTag tone="warn" icon={<AlertTriangleIcon aria-hidden="true" />}>Cuidado</PillTag>
+                        ) : null}
                         {p.cliente.faltasRecentes > 0 ? (
                           <PillTag tone="warn" icon={<AlertTriangleIcon aria-hidden="true" />}>
                             {p.cliente.faltasRecentes} {plural(p.cliente.faltasRecentes, 'falta', 'faltas')}
@@ -139,6 +147,32 @@ export function ProximasChegadas({ hoje, scope, onAbrir }: TrilhoProps) {
   )
 }
 
+/** Equipe hoje (lab `desk-01`): quem atende, quem está livre e quem está de folga, pela lista do servidor. */
+export function EquipeHoje({ hoje }: { hoje: Hoje }) {
+  const equipe = equipeDoDia(hoje)
+  if (equipe.length === 0) return null
+  return (
+    <section aria-labelledby="trilho-equipe">
+      <h3 id="trilho-equipe" className={titulo}>Equipe hoje</h3>
+      <Tile className="p-0">
+        <ul>
+          {equipe.map((m) => (
+            <li key={m.id} data-estado={m.estado} className={cn('flex items-center gap-3 border-t border-hair px-4 py-3 first:border-t-0', m.estado === 'folga' && 'opacity-60')}>
+              <span className={cn('rounded-full', m.estado === 'atendendo' && 'ring-2 ring-coral ring-offset-2 ring-offset-tile')}>
+                <Avatar nome={m.nome} tamanho={36} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <b className="block truncate text-[14px] font-semibold text-ink">{m.nome}</b>
+                <span className="block truncate text-[12.5px] text-ink-2">{m.texto}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Tile>
+    </section>
+  )
+}
+
 const LIMITE_LACUNAS = 4
 
 export function Oportunidades({ hoje }: { hoje: Hoje }) {
@@ -165,7 +199,7 @@ export function Oportunidades({ hoje }: { hoje: Hoje }) {
                 <Link
                   href="/agenda"
                   aria-label={`Encaixar com ${l.profissional.nome} às ${horaDe(l.inicio)}`}
-                  className={cn('inline-flex min-h-11 items-center rounded-full bg-purple px-4 text-[13px] font-semibold text-white hover:bg-purple-d md:min-h-9', focusRing)}
+                  className={cn('inline-flex min-h-11 items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white hover:bg-action-h md:min-h-9', focusRing)}
                 >
                   Encaixar
                 </Link>

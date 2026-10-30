@@ -38,7 +38,7 @@ describe('Início da gestora no celular', () => {
 
     // Três visões no controle segmentado.
     const visoes = screen.getByRole('radiogroup', { name: 'Visão do dia' })
-    expect(within(visoes).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Pendências2', 'Equipe3', 'Próximos3'])
+    expect(within(visoes).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Pendências2', 'Equipe4', 'Próximos3'])
     expect(screen.getByText('Carla está na espera')).toBeTruthy()
     expect(screen.getByText(/Débora com faltas recentes/)).toBeTruthy()
 

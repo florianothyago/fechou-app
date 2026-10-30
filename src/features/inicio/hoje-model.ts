@@ -168,6 +168,28 @@ export function proximasComFalta(hoje: Hoje): HojeProxima[] {
   return hoje.proximas.filter((p) => p.cliente.faltasRecentes > 0)
 }
 
+/** Clientes que ainda passam pelo balcão hoje (espera, atendimento e próximas), sem repetir o mesmo atendimento. */
+function clientesDoDia(hoje: Hoje): Array<{ agendamentoId: string; cliente: HojeProxima['cliente'] }> {
+  const vistos = new Map<string, HojeProxima['cliente']>()
+  for (const item of [...hoje.naEspera, ...hoje.emAtendimento, ...hoje.proximas]) {
+    if (!vistos.has(item.agendamentoId)) vistos.set(item.agendamentoId, item.cliente)
+  }
+  return [...vistos].map(([agendamentoId, cliente]) => ({ agendamentoId, cliente }))
+}
+
+/** `1 primeira visita (Íris) · 1 com cuidado (Carla)`; `null` quando não há nenhum dos dois. */
+export function quemVemDetalhe(hoje: Hoje): string | null {
+  const clientes = clientesDoDia(hoje)
+  const nomes = (lista: typeof clientes) => lista.map((c) => primeiroNome(c.cliente.nome)).join(', ')
+  const primeira = clientes.filter((c) => c.cliente.primeiraVisita)
+  const cuidado = clientes.filter((c) => c.cliente.temCuidado)
+  const partes = [
+    primeira.length ? `${primeira.length} primeira visita (${nomes(primeira)})` : null,
+    cuidado.length ? `${cuidado.length} com cuidado (${nomes(cuidado)})` : null,
+  ].filter(Boolean)
+  return partes.length ? partes.join(' · ') : null
+}
+
 export function montarRotina(hoje: Hoje): Rotina {
   const { resumo, naEspera, emAtendimento, proximas, lacunas, amanha } = hoje
   const agora = minutosAgora(hoje)
@@ -181,7 +203,7 @@ export function montarRotina(hoje: Hoje): Rotina {
       id: 'quem-vem',
       icone: 'users',
       titulo: `Quem vem hoje: ${resumo.total} ${plural(resumo.total, 'atendimento', 'atendimentos')}`,
-      sub: `${restantes} ainda por vir · ${resumo.concluidos} ${plural(resumo.concluidos, 'concluído', 'concluídos')}`,
+      sub: quemVemDetalhe(hoje) ?? `${restantes} ainda por vir · ${resumo.concluidos} ${plural(resumo.concluidos, 'concluído', 'concluídos')}`,
       estado: 'feito',
     },
     comFalta.length
@@ -294,48 +316,41 @@ export function chegadas(hoje: Hoje): { chegaram: number; esperadas: number } {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Equipe (derivada do dia; o contrato não traz a lista da equipe)
+// Equipe (lista do servidor: todas as profissionais ativas, inclusive de folga)
 // ---------------------------------------------------------------------------------------------
 
 export interface MembroEquipe {
   id: string
   nome: string
-  estado: 'atendendo' | 'livre'
+  estado: 'atendendo' | 'livre' | 'folga'
   texto: string
   /** Fim previsto do atendimento em curso, `HH:mm`. */
   ate?: string
 }
 
 export function equipeDoDia(hoje: Hoje): MembroEquipe[] {
-  const porId = new Map<string, string>()
-  const registrar = (p: { id: string; nome: string }) => porId.set(p.id, p.nome)
-  hoje.emAtendimento.forEach((a) => registrar(a.profissional))
-  hoje.naEspera.forEach((e) => registrar(e.profissional))
-  hoje.proximas.forEach((p) => registrar(p.profissional))
-  hoje.lacunas.forEach((l) => registrar(l.profissional))
-
-  const membros: MembroEquipe[] = []
-  for (const [id, nome] of porId) {
-    const atendimento = hoje.emAtendimento.find((a) => a.profissional.id === id)
-    if (atendimento) {
-      membros.push({
-        id,
-        nome,
-        estado: 'atendendo',
-        texto: `Atendendo ${primeiroNome(atendimento.cliente.nome)} · até ${horaDe(atendimento.previstoFim)}`,
-        ate: horaDe(atendimento.previstoFim),
-      })
-      continue
-    }
-    const proxima = hoje.proximas
-      .filter((p) => p.profissional.id === id)
-      .sort((a, b) => a.horario.localeCompare(b.horario))[0]
-    membros.push({
-      id,
-      nome,
-      estado: 'livre',
-      texto: proxima ? `Livre · ${primeiroNome(proxima.cliente.nome)} às ${horaDe(proxima.horario)}` : 'Livre pelo resto do dia',
+  return hoje.equipe
+    .map(({ profissional, status, proximoHorario }): MembroEquipe => {
+      const base = { id: profissional.id, nome: profissional.nome }
+      if (status === 'folga') return { ...base, estado: 'folga', texto: 'Folga hoje' }
+      if (status === 'atendendo') {
+        const atendimento = hoje.emAtendimento.find((a) => a.profissional.id === profissional.id)
+        return atendimento
+          ? { ...base, estado: 'atendendo', texto: `Atendendo ${primeiroNome(atendimento.cliente.nome)} · até ${horaDe(atendimento.previstoFim)}`, ate: horaDe(atendimento.previstoFim) }
+          : { ...base, estado: 'atendendo', texto: 'Atendendo agora' }
+      }
+      if (!proximoHorario) return { ...base, estado: 'livre', texto: 'Livre pelo resto do dia' }
+      const proxima = [...hoje.naEspera, ...hoje.proximas].find((p) => p.profissional.id === profissional.id && p.horario === proximoHorario)
+      return {
+        ...base,
+        estado: 'livre',
+        texto: proxima ? `Livre · ${primeiroNome(proxima.cliente.nome)} às ${horaDe(proximoHorario)}` : `Livre · próxima às ${horaDe(proximoHorario)}`,
+      }
     })
-  }
-  return membros.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+    .sort((a, b) => Number(a.estado === 'folga') - Number(b.estado === 'folga') || a.nome.localeCompare(b.nome, 'pt-BR'))
+}
+
+/** A profissional está atendendo agora? (lista do servidor; quem não aparece conta como ocupada por segurança). */
+export function profissionalLivre(hoje: Hoje, profissionalId: string): boolean {
+  return hoje.equipe.find((m) => m.profissional.id === profissionalId)?.status === 'livre'
 }

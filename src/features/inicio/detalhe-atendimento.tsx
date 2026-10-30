@@ -118,7 +118,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 scope={scope}
                 rotulo="Chegou"
                 icone={<CheckIcon className="size-4" aria-hidden="true" />}
-                className="w-full bg-purple text-white hover:bg-purple-d"
+                className="w-full bg-action text-white hover:bg-action-h"
                 aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} chegou · ${primeiroNome(item.profissional.nome)} foi avisada`)}
               />
             </div>
@@ -140,7 +140,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 agendamentoId={item.id}
                 scope={scope}
                 rotulo="Começar"
-                className="bg-purple text-white hover:bg-purple-d"
+                className="bg-action text-white hover:bg-action-h"
                 aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} em atendimento com ${primeiroNome(item.profissional.nome)}`)}
               />
             </div>

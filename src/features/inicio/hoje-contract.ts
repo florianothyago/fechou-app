@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /**
- * Contrato `GET /api/agenda/hoje` (API-CONTRACTS § Agenda e balcão, BE-02 M2.BE-BALCAO) e das duas
+ * Contrato `GET /api/agenda/hoje` (API-CONTRACTS § Agenda e balcão e § Ampliação de `/hoje`) e das duas
  * escritas do balcão (`POST /api/agenda/[id]/chegada` e `/iniciar`).
  *
  * Datas civis (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`) chegam já no fuso do salão e NÃO são reconvertidas
@@ -14,10 +14,12 @@ const dataHoraCivil = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(
 const instante = z.iso.datetime({ offset: true })
 const minutos = z.number().int().nonnegative()
 const ref = z.object({ id: z.string().min(1), nome: z.string() })
+/** Cliente do dia com os indicadores da ampliação de `/hoje` (`temCuidado` é só indicador, sem o texto do cuidado). */
+const clienteDoDia = ref.extend({ faltasRecentes: minutos, primeiraVisita: z.boolean(), temCuidado: z.boolean() })
 
 const naEspera = z.object({
   agendamentoId: z.string().min(1),
-  cliente: ref,
+  cliente: clienteDoDia,
   profissional: ref,
   servico: ref,
   horario: dataHoraCivil,
@@ -27,7 +29,7 @@ const naEspera = z.object({
 
 const emAtendimento = z.object({
   agendamentoId: z.string().min(1),
-  cliente: ref,
+  cliente: clienteDoDia,
   profissional: ref,
   servico: ref,
   iniciadoEm: instante,
@@ -36,12 +38,14 @@ const emAtendimento = z.object({
 
 const proxima = z.object({
   agendamentoId: z.string().min(1),
-  cliente: ref.extend({ faltasRecentes: minutos }),
+  cliente: clienteDoDia,
   profissional: ref,
   servico: ref,
   horario: dataHoraCivil,
   duracaoMin: minutos,
   status: z.string().min(1),
+  /** `null` até a confirmação por mensagem existir (M6): a tela não inventa "não confirmou". */
+  confirmacao: z.enum(['pendente', 'confirmada']).nullable(),
 })
 
 const lacuna = z.object({
@@ -51,10 +55,21 @@ const lacuna = z.object({
   minutos,
 })
 
+const membroEquipe = z.object({
+  profissional: ref,
+  status: z.enum(['livre', 'atendendo', 'folga']),
+  proximoHorario: dataHoraCivil.nullable(),
+  atendimentosHoje: minutos,
+})
+
 export const hojeSchema = z.object({
   data: dataCivil,
   timeZone: z.string().min(1).nullable(),
   agora: instante,
+  ocupacaoPct: z.number().min(0).max(100),
+  /** Só a gestora recebe (BR-AUT-007); valores em reais, calculados no servidor. Ausente = não mostrar dinheiro. */
+  dinheiro: z.object({ recebido: z.number().nonnegative(), previsto: z.number().nonnegative() }).optional(),
+  equipe: z.array(membroEquipe),
   resumo: z.object({ total: minutos, concluidos: minutos, cancelados: minutos, naoCompareceu: minutos }),
   naEspera: z.array(naEspera),
   emAtendimento: z.array(emAtendimento),
@@ -72,6 +87,7 @@ export type HojeNaEspera = Hoje['naEspera'][number]
 export type HojeEmAtendimento = Hoje['emAtendimento'][number]
 export type HojeProxima = Hoje['proximas'][number]
 export type HojeLacuna = Hoje['lacunas'][number]
+export type HojeMembroEquipe = Hoje['equipe'][number]
 
 export function decodificarHoje(entrada: unknown): Hoje {
   return hojeSchema.parse(entrada)

@@ -46,7 +46,7 @@ export function PrevAgendaOnline({ dados, slug, fuso }: { dados: Rascunho; slug:
           </span>
           <div className="my-1.5 grid grid-cols-4 gap-1" aria-hidden="true">
             {['09:00', '09:30', '10:00', '10:30'].map((h, i) => (
-              <i key={h} className={i === 1 ? 'rounded-[9px] bg-purple py-1.5 text-center text-[11.5px] font-semibold not-italic text-white' : 'rounded-[9px] bg-ink/6 py-1.5 text-center text-[11.5px] font-semibold not-italic'}>
+              <i key={h} className={i === 1 ? 'rounded-[9px] bg-action py-1.5 text-center text-[11.5px] font-semibold not-italic text-white' : 'rounded-[9px] bg-ink/6 py-1.5 text-center text-[11.5px] font-semibold not-italic'}>
                 {h}
               </i>
             ))}

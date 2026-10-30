@@ -55,13 +55,19 @@ describe('rotina do dia', () => {
     expect(montarRotina(hoje).abertas).toBe(0)
   })
 
-  it('conta chegadas e equipe só com o que o contrato traz', () => {
+  it('conta chegadas e usa a equipe do servidor, com quem está de folga no fim', () => {
     const hoje = hojeBase()
     expect(chegadas(hoje)).toEqual({ chegaram: 3, esperadas: 9 })
-    expect(equipeDoDia(hoje).map((m) => [m.nome, m.estado])).toEqual([
-      ['Bruna Lima', 'livre'],
-      ['Camila Souza', 'atendendo'],
-      ['Dani Alves', 'livre'],
+    expect(equipeDoDia(hoje).map((m) => [m.nome, m.estado, m.texto])).toEqual([
+      ['Bruna Lima', 'livre', 'Livre · Carla às 10:30'],
+      ['Camila Souza', 'atendendo', 'Atendendo Gabi · até 11:00'],
+      ['Dani Alves', 'livre', 'Livre · Kátia às 11:00'],
+      ['Lia Rocha', 'folga', 'Folga hoje'],
     ])
+  })
+
+  it('"Quem vem hoje" cita primeira visita e cuidado, sem o texto do cuidado', () => {
+    const quemVem = montarRotina(hojeBase()).secoes[0].itens[0]
+    expect(quemVem.sub).toBe('1 primeira visita (Íris) · 1 com cuidado (Carla)')
   })
 })

@@ -61,7 +61,7 @@ function SessaoExpirada() {
       <p className="text-[13.5px] text-ink-2">Entre de novo para continuar.</p>
       <a
         href="/login"
-        className={cn('mt-3 inline-flex min-h-11 items-center rounded-full bg-purple px-5 text-[14px] font-semibold text-white', focusRing)}
+        className={cn('mt-3 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-[14px] font-semibold text-white', focusRing)}
       >
         Entrar
       </a>

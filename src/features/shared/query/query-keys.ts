@@ -97,6 +97,7 @@ export const qk = {
     historico: recurso('configuracoes', 'historico'),
     pendencias: recurso('configuracoes', 'pendencias'),
     equipe: recurso('configuracoes', 'equipe'),
+    escala: recurso<'configuracoes', 'escala', readonly [profissionalId: string]>('configuracoes', 'escala'),
   },
   notificacoes: {
     todas: todas('notificacoes'),

@@ -32,6 +32,14 @@ export function corpoMe(papel: ShellMe['papel'] = 'gestor') {
 }
 
 const ref = (id: string, nome: string) => ({ id, nome })
+/** Cliente do dia no formato ampliado de `/hoje` (indicadores desligados por padrão). */
+export const cliente = (id: string, nome: string, extra: { faltasRecentes?: number; primeiraVisita?: boolean; temCuidado?: boolean } = {}) => ({
+  id,
+  nome,
+  faltasRecentes: extra.faltasRecentes ?? 0,
+  primeiraVisita: extra.primeiraVisita ?? false,
+  temCuidado: extra.temCuidado ?? false,
+})
 
 /** Dia 28/10/2026, 10:20 em São Paulo (13:20 UTC), no formato de `GET /api/agenda/hoje`. */
 export function hojeBase(): Hoje {
@@ -42,11 +50,19 @@ export function hojeBase(): Hoje {
     data: '2026-10-28',
     timeZone: 'America/Sao_Paulo',
     agora: '2026-10-28T13:20:00.000Z',
+    ocupacaoPct: 36,
+    dinheiro: { recebido: 124.57, previsto: 945.43 },
+    equipe: [
+      { profissional: bruna, status: 'livre', proximoHorario: '2026-10-28T10:30', atendimentosHoje: 4 },
+      { profissional: camila, status: 'atendendo', proximoHorario: '2026-10-28T14:00', atendimentosHoje: 3 },
+      { profissional: dani, status: 'livre', proximoHorario: '2026-10-28T11:00', atendimentosHoje: 2 },
+      { profissional: ref('p-lia', 'Lia Rocha'), status: 'folga', proximoHorario: null, atendimentosHoje: 0 },
+    ],
     resumo: { total: 10, concluidos: 1, cancelados: 0, naoCompareceu: 1 },
     naEspera: [
       {
         agendamentoId: 'ag-1',
-        cliente: ref('c-carla', 'Carla Mendes'),
+        cliente: cliente('c-carla', 'Carla Mendes', { temCuidado: true }),
         profissional: bruna,
         servico: ref('s-col', 'Coloração'),
         horario: '2026-10-28T10:30',
@@ -57,7 +73,7 @@ export function hojeBase(): Hoje {
     emAtendimento: [
       {
         agendamentoId: 'ag-0',
-        cliente: ref('c-gabi', 'Gabi Fontes'),
+        cliente: cliente('c-gabi', 'Gabi Fontes'),
         profissional: camila,
         servico: ref('s-man', 'Manicure'),
         iniciadoEm: '2026-10-28T12:30:00.000Z',
@@ -65,10 +81,10 @@ export function hojeBase(): Hoje {
       },
     ],
     proximas: [
-      { agendamentoId: 'ag-1', cliente: { ...ref('c-carla', 'Carla Mendes'), faltasRecentes: 0 }, profissional: bruna, servico: ref('s-col', 'Coloração'), horario: '2026-10-28T10:30', duracaoMin: 90, status: 'agendado' },
-      { agendamentoId: 'ag-2', cliente: { ...ref('c-katia', 'Kátia Moura'), faltasRecentes: 0 }, profissional: dani, servico: ref('s-prog', 'Progressiva'), horario: '2026-10-28T11:00', duracaoMin: 120, status: 'agendado' },
-      { agendamentoId: 'ag-3', cliente: { ...ref('c-debora', 'Débora Souza'), faltasRecentes: 2 }, profissional: bruna, servico: ref('s-esc', 'Escova'), horario: '2026-10-28T13:30', duracaoMin: 45, status: 'agendado' },
-      { agendamentoId: 'ag-4', cliente: { ...ref('c-iris', 'Íris Campos'), faltasRecentes: 0 }, profissional: camila, servico: ref('s-mani', 'Manicure'), horario: '2026-10-28T14:00', duracaoMin: 45, status: 'agendado' },
+      { agendamentoId: 'ag-1', cliente: cliente('c-carla', 'Carla Mendes', { temCuidado: true }), profissional: bruna, servico: ref('s-col', 'Coloração'), horario: '2026-10-28T10:30', duracaoMin: 90, status: 'agendado', confirmacao: null },
+      { agendamentoId: 'ag-2', cliente: cliente('c-katia', 'Kátia Moura'), profissional: dani, servico: ref('s-prog', 'Progressiva'), horario: '2026-10-28T11:00', duracaoMin: 120, status: 'agendado', confirmacao: null },
+      { agendamentoId: 'ag-3', cliente: cliente('c-debora', 'Débora Souza', { faltasRecentes: 2 }), profissional: bruna, servico: ref('s-esc', 'Escova'), horario: '2026-10-28T13:30', duracaoMin: 45, status: 'agendado', confirmacao: null },
+      { agendamentoId: 'ag-4', cliente: cliente('c-iris', 'Íris Campos', { primeiraVisita: true }), profissional: camila, servico: ref('s-mani', 'Manicure'), horario: '2026-10-28T14:00', duracaoMin: 45, status: 'agendado', confirmacao: null },
     ],
     lacunas: [
       { profissional: dani, inicio: '2026-10-28T10:30', fim: '2026-10-28T11:00', minutos: 30 },
