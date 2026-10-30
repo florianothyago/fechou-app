@@ -103,6 +103,13 @@ export const qk = {
     /** Folgas e férias por data a partir de `desde` (FID-02). */
     ausencias: recurso<'configuracoes', 'ausencias', readonly [desde: string]>('configuracoes', 'ausencias'),
   },
+  /** Cadastros da gestora (UI-01): serviços, réguas compartilhadas e equipe. */
+  cadastros: {
+    todas: todas('cadastros'),
+    servicos: recurso('cadastros', 'servicos'),
+    reguas: recurso('cadastros', 'reguas'),
+    profissionais: recurso('cadastros', 'profissionais'),
+  },
   notificacoes: {
     todas: todas('notificacoes'),
     lista: recurso('notificacoes', 'lista'),
