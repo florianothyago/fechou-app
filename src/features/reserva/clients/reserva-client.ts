@@ -111,7 +111,7 @@ export class ErroDaReserva extends Error {
   }
 }
 
-async function escrever<T>(caminho: string, init: RequestInit, decode: (v: unknown) => T): Promise<T> {
+export async function escrever<T>(caminho: string, init: RequestInit, decode: (v: unknown) => T): Promise<T> {
   let res: Response
   try {
     res = await fetch(caminho, { ...init, headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init.headers } })

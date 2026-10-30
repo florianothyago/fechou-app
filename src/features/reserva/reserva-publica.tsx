@@ -22,6 +22,7 @@ import {
   type ServicoVitrine,
   type Vitrine,
 } from './clients/reserva-client'
+import { resolverMarcarDeNovo } from './clients/minha-reserva-client'
 import { FolhaEspera, FolhaPerfil, FolhaServico, type PerfilSalvo } from './folhas'
 import {
   arquivoIcs,
@@ -69,13 +70,15 @@ export interface ReservaPublicaProps {
   slug: string
   /** `?profissional=` do link pessoal (`/{slug}/{apelido}` redireciona para cá). */
   profissionalDoLink?: string | null
+  /** `?de-novo=` do link pessoal do agradecimento ("Marcar de novo", `BR-CLI-010`). */
+  marcarDeNovo?: string | null
 }
 
 /**
  * Reserva pública v3 (lab `v3-cli.js`, `cli-01` … `cli-10`, `cli-16/17`): vitrine com fotos → folha do serviço →
  * adicionais → com quem → quando → seus dados → confirmada, com perfil opcional e lista de espera no dia lotado.
  */
-export function ReservaPublica({ slug, profissionalDoLink = null }: ReservaPublicaProps) {
+export function ReservaPublica({ slug, profissionalDoLink = null, marcarDeNovo = null }: ReservaPublicaProps) {
   const vitrine = useQuery({ queryKey: ['reserva', slug, 'vitrine'], queryFn: ({ signal }) => carregarVitrine(slug, signal), staleTime: 60_000 })
   React.useEffect(() => {
     void prepararVisitante(slug)
@@ -90,12 +93,12 @@ export function ReservaPublica({ slug, profissionalDoLink = null }: ReservaPubli
       rows={4}
       className="mx-auto mt-16 max-w-[400px]"
     >
-      {(v) => <Fluxo slug={slug} vitrine={v} profissionalDoLink={profissionalDoLink} />}
+      {(v) => <Fluxo slug={slug} vitrine={v} profissionalDoLink={profissionalDoLink} marcarDeNovo={marcarDeNovo} />}
     </ReadStateView>
   )
 }
 
-function Fluxo({ slug, vitrine, profissionalDoLink }: { slug: string; vitrine: Vitrine; profissionalDoLink: string | null }) {
+function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: string; vitrine: Vitrine; profissionalDoLink: string | null; marcarDeNovo: string | null }) {
   const queryClient = useQueryClient()
   const hoje = hojeNoFuso(vitrine.salao.timeZone)
   const [r, setR] = React.useState<Rascunho>(RASCUNHO_VAZIO)
@@ -115,6 +118,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink }: { slug: string; vitrine: V
   const [perfilAberto, setPerfilAberto] = React.useState(false)
   const [perfil, setPerfil] = React.useState<PerfilSalvo | null>(null)
   const chave = React.useRef<string | null>(null)
+  const [deNovo, setDeNovo] = React.useState<string | null>(null)
 
   const servico = vitrine.servicos.find((s) => s.id === r.servicoId) ?? null
   const adicionais = servico ? servico.adicionais.filter((a) => r.adicionais.includes(a.id)) : []
@@ -126,6 +130,35 @@ function Fluxo({ slug, vitrine, profissionalDoLink }: { slug: string; vitrine: V
     setR((atual) => ({ ...atual, ...mudanca }))
     if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 })
   }
+
+  // "Marcar de novo" (lab `cli-15`): o link pessoal traz serviço, adicionais e profissional da última vez; abre direto
+  // no "Quando?" com o nome preenchido. Link expirado (410) cai na vitrine com aviso.
+  const resolvido = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (!marcarDeNovo || resolvido.current === marcarDeNovo) return
+    resolvido.current = marcarDeNovo
+    resolverMarcarDeNovo(marcarDeNovo)
+      .then((d) => {
+        const s = vitrine.servicos.find((x) => x.id === d.servicoId)
+        if (!s) {
+          toast('O serviço da última vez não está mais na vitrine. Escolha outro.')
+          return
+        }
+        const pro = d.profissionalId && s.profissionais.some((p) => p.id === d.profissionalId) ? d.profissionalId : s.profissionais.length === 1 ? s.profissionais[0].id : QUALQUER
+        setNome(d.cliente.nome)
+        setDeNovo(d.cliente.nome)
+        setR({
+          ...RASCUNHO_VAZIO,
+          etapa: 'quando',
+          servicoId: s.id,
+          adicionais: d.adicionais.filter((a) => s.adicionais.some((x) => x.id === a)),
+          profissional: pro,
+          pulouComQuem: true,
+          dia: diaInicial(s, hoje),
+        })
+      })
+      .catch(() => toast('Esse link expirou. Escolha o serviço na vitrine.'))
+  }, [marcarDeNovo, vitrine, hoje])
 
   // ---------- ações da vitrine ----------
   const abrirServico = (id: string) => setFolha({ servicoId: id, modo: r.servicoId === id && servicoTemAdicionais(id) ? 'adicionais' : 'info' })
@@ -390,6 +423,28 @@ function Fluxo({ slug, vitrine, profissionalDoLink }: { slug: string; vitrine: V
           }
         >
           <Passo n={2} titulo="Quando?" subtitulo={`${servico.nome} com ${profissionalNome(r.profissional)} · ${duracao(duracaoTotal(escolha))}`} onVoltar={voltar} />
+          {deNovo ? (
+            <div className="mt-3.5 flex items-center gap-3 rounded-[20px] bg-tile/90 p-3 shadow-lift ring-1 ring-inset ring-ink/7">
+              <Avatar nome={deNovo} tamanho={40} />
+              <span className="min-w-0 flex-1">
+                <b className="block text-[14px] font-semibold text-ink">Oi, {primeiroNome(deNovo)}! Marcando de novo</b>
+                <span className="block text-[12.5px] text-ink-3">
+                  {servico.nome}
+                  {r.profissional && r.profissional !== QUALQUER ? ` com ${profissionalNome(r.profissional)}` : ''}, como da última vez.
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeNovo(null)
+                  ir(RASCUNHO_VAZIO)
+                }}
+                className={cn('inline-flex min-h-10 flex-none items-center rounded-full bg-ink/6 px-3.5 text-[13px] font-semibold text-ink', focusRing)}
+              >
+                Trocar
+              </button>
+            </div>
+          ) : null}
           {r.segunda ? (
             <Aviso icone={<SparklesIcon className="size-[17px]" strokeWidth={2} />} titulo="Segunda reserva no mesmo dia" texto="Seu nome e WhatsApp já estão preenchidos" />
           ) : null}

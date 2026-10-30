@@ -42,7 +42,8 @@ export interface QuandoClienteProps {
   naEspera: ReadonlySet<string>
   onDia: (data: string) => void
   onHorario: (h: HorarioLivre) => void
-  onEspera: (data: string) => void
+  /** Sem ele (remarcar pelo link), o dia lotado não oferece lista de espera. */
+  onEspera?: (data: string) => void
 }
 
 /**
@@ -207,7 +208,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
         >
           {(r) =>
             horariosUnicos(r).length === 0 ? (
-              <DiaSemHorario fechado={info?.nivel === 'fechado'} listaEspera={!!info?.listaEspera} jaNaEspera={naEspera.has(dia)} onEspera={() => onEspera(dia)} />
+              <DiaSemHorario fechado={info?.nivel === 'fechado'} listaEspera={!!info?.listaEspera && !!onEspera} jaNaEspera={naEspera.has(dia)} onEspera={() => onEspera?.(dia)} />
             ) : (
               <Horarios horarios={horariosUnicos(r)} escolhido={horario?.inicio ?? null} tomados={tomados} onEscolher={onHorario} />
             )

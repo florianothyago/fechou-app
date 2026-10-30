@@ -8,8 +8,8 @@ import { ReservaPublica } from '@/features/reserva/reserva-publica'
 
 function ReservaDaUrl() {
   const slug = String(useParams().slug ?? '')
-  const profissional = useSearchParams().get('profissional')
-  return <ReservaPublica slug={slug} profissionalDoLink={profissional} />
+  const query = useSearchParams()
+  return <ReservaPublica slug={slug} profissionalDoLink={query.get('profissional')} marcarDeNovo={query.get('de-novo')} />
 }
 
 export default function AgendarPublicoPage() {
