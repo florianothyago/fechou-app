@@ -51,9 +51,13 @@ export function FaixaDoTopo({ papel, pathname, salaoId, userId, nome }: { papel:
       data-slot="shell-top-bar"
       className="flex items-center justify-between gap-2 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1"
     >
-      <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-purple to-coral text-sm font-bold text-white">
-        F
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/fechou-logo-transparent.png"
+        alt=""
+        aria-hidden="true"
+        className="size-9 shrink-0 object-contain"
+      />
       <div className="flex items-center gap-2">
         {atalhos.map((item) => {
           const Icone = ICONES[item.id]

@@ -13,7 +13,7 @@ export function ClientesPage() {
   if (!me) return null
 
   return (
-    <main data-slot="clientes" className="px-5 pt-4 pb-10">
+    <main data-slot="clientes" className="w-full min-h-dvh px-7 py-5 pb-16">
       {computador ? (
         <ClientesComputador salaoId={me.salonId} papel={me.papel} userName={me.nome} />
       ) : (

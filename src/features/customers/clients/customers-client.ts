@@ -11,6 +11,8 @@ export const clienteLinhaSchema = z.object({
   nome: z.string(),
   telefone: z.string().catch(''),
   ultimaVisita: z.string().nullable(),
+  ultimoServico: z.string().nullable().optional(),
+  ultimoProfissional: z.string().nullable().optional(),
   visitas: z.number().int().nonnegative(),
   ritmo: z.enum(['em_dia', 'perto', 'passou', 'novo']),
   cicloDias: z.number().int().positive(),

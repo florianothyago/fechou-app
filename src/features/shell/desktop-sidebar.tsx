@@ -20,7 +20,12 @@ export function BarraLateral({ papel, nome, userId, pathname, salaoId }: { papel
       className="group/lateral glass fixed top-2.5 bottom-2.5 left-2.5 z-40 flex w-16 flex-col gap-1 overflow-hidden rounded-[22px] px-2.5 py-3 ease-sheet transition-[width] duration-300 focus-within:w-[220px] hover:w-[220px] motion-reduce:transition-none"
     >
       <div className="mb-2.5 flex h-11 items-center gap-3 pl-0.5 font-bold whitespace-nowrap" aria-hidden="true">
-        <i className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-linear-to-br from-purple to-coral text-white not-italic">F</i>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/fechou-logo-transparent.png"
+          alt=""
+          className="size-10 shrink-0 object-contain"
+        />
         <span className="text-ink opacity-0 transition-opacity duration-200 group-focus-within/lateral:opacity-100 group-hover/lateral:opacity-100 motion-reduce:transition-none">
           Fechou
         </span>

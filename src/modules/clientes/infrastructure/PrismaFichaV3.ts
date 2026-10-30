@@ -36,7 +36,15 @@ export class PrismaFichaV3 {
  }
  private linha(c:Awaited<ReturnType<PrismaFichaV3['ler']>>['rows'][number],ctx:TenantRequestContext,hoje:Date,ciclo:number){
   const finalizados=c.agendamentos.filter(a=>a.status==='finalizado')
-  return projetarClienteLinha({...c,visitas:finalizados.map(a=>a.dataHora),faltasRecentes:c.agendamentos.filter(a=>['nao_compareceu','no_show','nao-compareceu'].includes(a.status)&&a.dataHora>=new Date(hoje.getTime()-180*86400000)).length,...(ctx.role==='gestor'?{totalGasto:Math.round(finalizados.reduce((s,a)=>s+(a.pagamentos??[]).reduce((v,p)=>v+p.valorTotal,0),0)*100)/100}:{})},ctx.role,hoje,ciclo)
+  const ultimo=finalizados[0]
+  return projetarClienteLinha({
+    ...c,
+    visitas:finalizados.map(a=>a.dataHora),
+    faltasRecentes:c.agendamentos.filter(a=>['nao_compareceu','no_show','nao-compareceu'].includes(a.status)&&a.dataHora>=new Date(hoje.getTime()-180*86400000)).length,
+    ultimoServico:ultimo?.servico?.nome??null,
+    ultimoProfissional:ultimo?.profissional?.nome??null,
+    ...(ctx.role==='gestor'?{totalGasto:Math.round(finalizados.reduce((s,a)=>s+(a.pagamentos??[]).reduce((v,p)=>v+p.valorTotal,0),0)*100)/100}:{})
+  },ctx.role,hoje,ciclo)
  }
  async ficha(ctx:TenantRequestContext,id:string){
   requireRole(ctx,['gestor','recepcionista','profissional'])

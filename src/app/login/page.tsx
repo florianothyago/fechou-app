@@ -96,9 +96,12 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center px-4">
       {/* Logo */}
       <div className="mb-8 flex flex-col items-center">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F28482] to-[#B5838D] flex items-center justify-center mb-3 shadow-lg">
-          <Scissors className="h-8 w-8 text-white" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/fechou-logo-transparent.png"
+          alt="Fechou"
+          className="w-16 h-16 object-contain mb-3 drop-shadow-sm"
+        />
         <h1 className="text-2xl font-bold text-gray-900">Fechou</h1>
         <p className="text-sm text-gray-600 mt-1">Gestao de salao de beleza</p>
       </div>

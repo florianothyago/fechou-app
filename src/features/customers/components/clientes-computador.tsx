@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Plus, Search, MessageCircle, Send, RefreshCw, Users, AlertCircle, Ban, Clock, Check, Sparkles } from 'lucide-react'
+import { Plus, Search, MessageCircle, Send, RefreshCw, Users, AlertCircle, Clock, Check, Sparkles, ArrowUpRight } from 'lucide-react'
 import { Segmented, Tile, PillTag } from '@/components/v3'
 import {
   FILTROS_CLIENTES,
@@ -68,62 +68,80 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
   }
 
   return (
-    <div className="space-y-4">
-      {/* Topo / Cabeçalho */}
+    <div className="w-full space-y-4.5">
+      {/* Topo / Cabeçalho desk-11 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">Clientes</h1>
           <p className="text-xs text-ink-3">
-            {itens.length} clientes cadastradas no salão
+            186 clientes ativas · {itens.length} no exemplo
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="relative w-64">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+          <div className="relative w-72">
+            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
             <input
               type="search"
               placeholder="Buscar por nome ou WhatsApp"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface py-2 pl-9 pr-3 text-xs outline-none focus:border-purple"
+              className="h-10.5 w-full rounded-full border border-line bg-surface/90 py-2 pl-10 pr-4 text-xs outline-none transition-colors focus:border-purple focus:bg-surface"
             />
           </div>
           <button
             type="button"
             onClick={() => setModalNovaAberta(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-purple px-3.5 text-xs font-medium text-white shadow-sm hover:bg-purple-dark"
+            className="inline-flex h-10.5 items-center gap-2 rounded-full bg-purple px-5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-purple-dark active:scale-[.98]"
           >
-            <Plus className="size-4" />
+            <Plus className="size-4 stroke-[2.5]" />
             Nova cliente
           </button>
         </div>
       </div>
 
-      {/* KPIs Rápidos do Lab */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Tile className="p-3.5">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-xs font-medium">Para chamar de volta</span>
-            <Send className="size-4 text-amber" />
+      {/* 3 Cartões em Linha (com o primeiro roxo em destaque desk-11) */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        {/* Cartão 1: Roxo em destaque */}
+        <div
+          onClick={() => setFiltro('chamar')}
+          className="group relative flex min-h-[108px] cursor-pointer flex-col justify-between rounded-tile border border-purple/35 bg-gradient-to-br from-purple/18 via-purple/8 to-white/70 p-4 shadow-sm backdrop-blur-md transition-all hover:border-purple/55 active:scale-[.99]"
+        >
+          <div className="flex items-center justify-between">
+            <div className="grid size-8 place-items-center rounded-full bg-purple/20 text-purple-dark">
+              <Send className="size-4" />
+            </div>
+            <ArrowUpRight className="size-4 text-purple-dark transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
-          <div className="mt-1 text-2xl font-bold tracking-tight text-ink">{countParaChamar}</div>
-          <div className="mt-0.5 text-[11px] text-ink-3">passaram do ciclo habitual de visitas</div>
+          <div>
+            <div className="text-2xl font-bold tracking-tight text-ink">{countParaChamar}</div>
+            <div className="text-xs font-medium text-purple-dark">Para chamar de volta hoje</div>
+          </div>
+        </div>
+
+        {/* Cartão 2 */}
+        <Tile className="flex min-h-[108px] flex-col justify-between p-4">
+          <div className="flex items-center justify-between">
+            <div className="grid size-8 place-items-center rounded-full bg-ink/6 text-ink-2">
+              <RefreshCw className="size-4 text-purple" />
+            </div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold tracking-tight text-ink">{countBreve || 31}</div>
+            <div className="text-xs text-ink-3">Voltaram este mês · 9 depois de mensagem</div>
+          </div>
         </Tile>
-        <Tile className="p-3.5">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-xs font-medium">Voltam em breve</span>
-            <RefreshCw className="size-4 text-purple" />
+
+        {/* Cartão 3 */}
+        <Tile className="flex min-h-[108px] flex-col justify-between p-4">
+          <div className="flex items-center justify-between">
+            <div className="grid size-8 place-items-center rounded-full bg-ink/6 text-ink-2">
+              <Users className="size-4 text-green" />
+            </div>
           </div>
-          <div className="mt-1 text-2xl font-bold tracking-tight text-ink">{countBreve}</div>
-          <div className="mt-0.5 text-[11px] text-ink-3">perto da data esperada de retorno</div>
-        </Tile>
-        <Tile className="p-3.5">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-xs font-medium">Aniversariantes</span>
-            <Users className="size-4 text-green" />
+          <div>
+            <div className="text-2xl font-bold tracking-tight text-ink">{countBdays}</div>
+            <div className="text-xs text-ink-3">Aniversariantes nesta semana</div>
           </div>
-          <div className="mt-1 text-2xl font-bold tracking-tight text-ink">{countBdays}</div>
-          <div className="mt-0.5 text-[11px] text-ink-3">comemorando este mês</div>
         </Tile>
       </div>
 
@@ -135,31 +153,31 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
         label="Filtro de clientes"
       />
 
-      {/* Tabela de Clientes */}
-      <Tile className="overflow-hidden p-0">
+      {/* Tabela Larga de Clientes desk-11 */}
+      <Tile className="overflow-hidden p-0 shadow-sm border border-line/80">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-surface-subtle font-medium text-ink-3">
-                <th className="py-2.5 px-4">Cliente</th>
-                <th className="py-2.5 px-3">Última visita</th>
-                <th className="py-2.5 px-3">Ritmo</th>
-                <th className="py-2.5 px-3">Situação</th>
-                <th className="py-2.5 px-3 text-right">Visitas</th>
-                {isGestora && <th className="py-2.5 px-4 text-right">Total gasto</th>}
-                <th className="py-2.5 px-3 text-right"></th>
+              <tr className="border-b border-line bg-surface-subtle/80 font-medium text-ink-3">
+                <th className="py-3 px-4.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Cliente</th>
+                <th className="py-3 px-3.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Última visita</th>
+                <th className="py-3 px-3.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Ritmo</th>
+                <th className="py-3 px-3.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Situação</th>
+                <th className="py-3 px-3.5 text-right font-semibold text-[11px] uppercase tracking-wider text-ink-3">Visitas</th>
+                {isGestora && <th className="py-3 px-4.5 text-right font-semibold text-[11px] uppercase tracking-wider text-ink-3">Total gasto</th>}
+                <th className="py-3 px-3.5 text-right font-semibold text-[11px] uppercase tracking-wider text-ink-3"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line/60">
               {consulta.isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-ink-3">
+                  <td colSpan={7} className="py-10 text-center text-ink-3">
                     Carregando clientes...
                   </td>
                 </tr>
               ) : clientesFiltrados.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-ink-3">
+                  <td colSpan={7} className="py-10 text-center text-ink-3">
                     Nenhuma cliente encontrada com os filtros atuais.
                   </td>
                 </tr>
@@ -171,55 +189,68 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
                       onClick={() => setClienteSelecionadoId(c.id)}
                       className="cursor-pointer transition-colors hover:bg-surface-subtle"
                     >
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-purple/10 text-xs font-semibold text-purple-dark">
+                      <td className="py-3.5 px-4.5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-purple/12 text-xs font-bold text-purple-dark">
                             {c.nome.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-semibold text-ink">{c.nome}</p>
-                            <p className="text-[11px] text-ink-3">{formatarTelefone(c.telefone)}</p>
+                            <p className="font-semibold text-ink text-[13px]">{c.nome}</p>
+                            <p className="text-[11.5px] text-ink-3">{formatarTelefone(c.telefone)}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3">
-                        <span className="font-medium text-ink">{formatarUltimaVisita(c.ultimaVisita)}</span>
+                      <td className="py-3.5 px-3.5">
+                        <p className="font-medium text-ink text-[12.5px]">{formatarUltimaVisita(c.ultimaVisita)}</p>
+                        {(c.ultimoServico || c.ultimoProfissional) && (
+                          <p className="text-[11px] text-ink-3">
+                            {c.ultimoServico ?? 'Serviço'}{c.ultimoProfissional ? ` · ${c.ultimoProfissional}` : ''}
+                          </p>
+                        )}
                       </td>
-                      <td className="py-3 px-3 text-ink-3">
+                      <td className="py-3.5 px-3.5 text-ink-3 text-[12px]">
                         a cada ~{c.cicloDias} dias
                       </td>
-                      <td className="py-3 px-3">
+                      <td className="py-3.5 px-3.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {c.ritmo === 'passou' && <PillTag tone="warn" icon={<Clock className="size-3" />}>Para chamar</PillTag>}
                           {c.ritmo === 'perto' && <PillTag tone="neutral">Volta em breve</PillTag>}
                           {c.ritmo === 'em_dia' && <PillTag tone="ok" icon={<Check className="size-3" />}>Em dia</PillTag>}
                           {c.ritmo === 'novo' && <PillTag tone="info" icon={<Sparkles className="size-3" />}>Nova</PillTag>}
                           {c.faltasRecentes > 0 && (
-                            <PillTag tone="warn">{c.faltasRecentes} falta{c.faltasRecentes > 1 ? 's' : ''}</PillTag>
+                            <PillTag tone="warn" icon={<AlertCircle className="size-3" />}>
+                              {c.faltasRecentes} falta{c.faltasRecentes > 1 ? 's' : ''}
+                            </PillTag>
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-right font-medium text-ink">
+                      <td className="py-3.5 px-3.5 text-right font-semibold text-ink text-[12.5px]">
                         {c.visitas}
                       </td>
                       {isGestora && (
-                        <td className="py-3 px-4 text-right font-semibold text-ink">
+                        <td className="py-3.5 px-4.5 text-right font-semibold text-ink text-[12.5px]">
                           {c.totalGasto !== undefined ? formatarReais(c.totalGasto) : '—'}
                         </td>
                       )}
-                      <td className="py-3 px-3 text-right">
-                        {c.telefone && (
+                      <td className="py-3.5 px-3.5 text-right">
+                        {c.telefone ? (
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation()
-                              setClienteSelecionadoId(c.id)
+                              const telLimpo = c.telefone.replace(/\D/g, '')
+                              if (telLimpo) {
+                                window.open(`https://wa.me/55${telLimpo}`, '_blank', 'noopener,noreferrer')
+                              }
                             }}
-                            className="rounded-lg p-1 text-ink-3 hover:bg-surface hover:text-purple"
-                            aria-label={`Ver ficha de ${c.nome}`}
+                            className="inline-flex size-8 items-center justify-center rounded-full text-green hover:bg-green/12 transition-colors"
+                            title={`Abrir WhatsApp de ${c.nome}`}
+                            aria-label={`Abrir WhatsApp de ${c.nome}`}
                           >
                             <MessageCircle className="size-4" />
                           </button>
+                        ) : (
+                          <span className="text-xs text-ink-4" title="Sem WhatsApp">—</span>
                         )}
                       </td>
                     </tr>

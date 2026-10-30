@@ -824,9 +824,13 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     <div data-slot="onboarding-gestora" className="flex min-h-dvh bg-background">
       <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-hair bg-white/50 px-3.5 py-[18px] md:flex">
         <div className="mb-1 flex h-11 items-center gap-3 font-bold text-ink">
-          <i aria-hidden="true" className="grid size-10 place-items-center rounded-[13px] bg-linear-to-br from-purple to-coral text-white not-italic">
-            F
-          </i>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/fechou-logo-transparent.png"
+            alt=""
+            aria-hidden="true"
+            className="size-10 shrink-0 object-contain"
+          />
           Fechou
         </div>
         <p className="mx-1 mt-1 mb-4 text-[12px] text-ink-3">Vamos deixar seu salão pronto em 5 passos.</p>

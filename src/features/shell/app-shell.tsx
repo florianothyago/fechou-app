@@ -88,7 +88,7 @@ function MolduraAutenticada({ pathname, children }: { pathname: string; children
         onRetry={() => void consulta.refetch()}
         errorTitle="Não foi possível abrir o app"
         rows={3}
-        className="mx-auto mt-10 max-w-md"
+        className={estado.status === 'error' ? 'mx-auto mt-10 max-w-md' : undefined}
       >
         {(me) => (
           <Moldura me={me} pathname={pathname}>

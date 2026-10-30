@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { ValidationError } from '@/shared/errors/domain-errors'
 import { retention } from '../domain/RetentionPolicy'
-export type ClienteResumoRaw={id:string;nome:string;telefone:string;aniversarioDia:number|null;aniversarioMes:number|null;visitas:Date[];faltasRecentes:number;totalGasto?:number}
+export type ClienteResumoRaw={id:string;nome:string;telefone:string;aniversarioDia:number|null;aniversarioMes:number|null;visitas:Date[];faltasRecentes:number;totalGasto?:number;ultimoServico?:string|null;ultimoProfissional?:string|null}
 export function projetarClienteLinha(r:ClienteResumoRaw,papel:string,hoje:Date,ciclo:number){
  const rule=retention({ativo:true,optOutComunicacao:false,telefone:r.telefone,datasVisitasFinalizadasUTC:r.visitas,temAgendamentoFuturoAtivo:false,dataUltimoDisparoPromoOuReativacaoUTC:null,hojeUTC:hoje,cicloDefaultSalaoDias:ciclo})
  const ultima=[...r.visitas].sort((a,b)=>b.getTime()-a.getTime())[0]
  const ritmo=!ultima?'novo':rule.diasSemVir!>=rule.cicloEsperadoDias?'passou':rule.diasSemVir!>=Math.max(0,rule.cicloEsperadoDias-7)?'perto':'em_dia'
- return {id:r.id,nome:r.nome,telefone:r.telefone,ultimaVisita:ultima?.toISOString().slice(0,10)??null,visitas:r.visitas.length,ritmo,cicloDias:rule.cicloEsperadoDias,faltasRecentes:r.faltasRecentes,aniversario:r.aniversarioDia&&r.aniversarioMes?{dia:r.aniversarioDia,mes:r.aniversarioMes}:null,...(papel==='gestor'?{totalGasto:r.totalGasto??0}:{})}
+ return {id:r.id,nome:r.nome,telefone:r.telefone,ultimaVisita:ultima?.toISOString().slice(0,10)??null,ultimoServico:r.ultimoServico??null,ultimoProfissional:r.ultimoProfissional??null,visitas:r.visitas.length,ritmo,cicloDias:rule.cicloEsperadoDias,faltasRecentes:r.faltasRecentes,aniversario:r.aniversarioDia&&r.aniversarioMes?{dia:r.aniversarioDia,mes:r.aniversarioMes}:null,...(papel==='gestor'?{totalGasto:r.totalGasto??0}:{})}
 }
 export function validarCuidado(input:unknown){
  if(!input||typeof input!=='object'||!('consentimento'in input))throw new ValidationError('Consentimento obrigatório','CONSENTIMENTO_OBRIGATORIO')
