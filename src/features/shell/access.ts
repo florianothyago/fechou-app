@@ -39,8 +39,8 @@ export const ROTAS = {
   configuracoes: rota('configuracoes', 'Configurações', '/configuracoes'),
   // Profissional: o Início dela é o portal `/profissional`, não o `/` da gestora.
   inicioProfissional: rota('inicio', 'Início', '/profissional'),
-  // Agenda da profissional ainda não tem tela própria (o `/agenda` é da gestão): fica "em breve", nunca aponta para a rota da gestora.
-  agendaProfissional: rota('agenda', 'Agenda', null),
+  // Agenda da profissional (M2.UI-PRO-AGENDA): tela própria, nunca aponta para o `/agenda` da gestão.
+  agendaProfissional: rota('agenda', 'Agenda', '/profissional/agenda'),
   ganhos: rota('ganhos', 'Ganhos', null),
   historico: rota('historico', 'Histórico', '/profissional/agendamentos'),
   perfil: rota('perfil', 'Perfil', '/profissional/perfil'),
