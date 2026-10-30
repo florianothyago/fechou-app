@@ -83,6 +83,8 @@ export const desfazerNoShow = (ctx:TenantRequestContext,id:string,operationId:st
 export async function clientesProfissional(ctx:TenantRequestContext,q:string) { await identidade.authorizeActiveSession(ctx); return buscarClientesProfissional(ctx,q) }
 
 import { disponibilidadeV3 } from './infrastructure/PrismaDisponibilidadeV3'
+import { resolverLinkReservaCurta } from './infrastructure/PrismaLinkReservaCurta'
+export const destinoReservaCurta=(codigo:string)=>resolverLinkReservaCurta(codigo)
 import { sugestaoRetorno } from './infrastructure/PrismaSugestaoRetorno'
 export const sugestaoRetornoCliente = (ctx:TenantRequestContext,clienteId:string,profissionalId:string) => sugestaoRetorno(ctx,clienteId,profissionalId)
 export const disponibilidadePublicaV3 = (query:URLSearchParams) => disponibilidadeV3({slug:query.get('slug') ?? '',servicoId:query.get('servicoId') ?? '',adicionais:query.get('adicionais')?.split(',').filter(Boolean) ?? [],profissionalId:query.get('profissionalId') ?? undefined,data:query.get('data') ?? undefined,mes:query.get('mes') ?? undefined,ofertaToken:query.get('ofertaToken')??undefined})

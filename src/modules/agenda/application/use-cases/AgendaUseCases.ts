@@ -20,7 +20,7 @@ import {
   NotFoundError,
   ValidationError,
 } from '@/shared/errors/domain-errors'
-import { bookingGrant } from '@/shared/http/public-booking'
+import { bookingGrant, customerGrant, novoCodigoCurto, hashCodigoCurto } from '@/shared/http/public-booking'
 import {
   agendaBlockedReceiptCodec,
   agendaChangedReceiptCodec,
@@ -53,6 +53,7 @@ const systemClock: Clock = {
 
 const defaultAccessTokens: IBookingAccessTokens = {
   create: (actorId, salonId, bookingId) => bookingGrant(actorId, salonId, bookingId),
+  createCustomerGrant: customerGrant,
 }
 
 function sanitizeJsonInput(input: Record<string, unknown>): Record<string, JsonValue> {
@@ -242,6 +243,7 @@ export class CriarReservaUseCase {
         if(tx.slotRules) validarSlotV3(input.dataHora,duration,await tx.slotRules(professional.id,input.dataHora.slice(0,10)),this.clock.now(),actor.role==='public')
         await assertAvailableSlot(tx, professional.id, date, duration,undefined,{servicoId:service.id,ofertaToken:input.ofertaToken},this.clock.now())
 
+        let customerCreated = false
         let customer =
           actor.role !== 'public' && input.clienteId
             ? await tx.activeCustomer(input.clienteId)
@@ -257,6 +259,7 @@ export class CriarReservaUseCase {
           if (phone) customer = await tx.activeCustomerByPhone(phone)
           if (!customer) {
             customer = await tx.createCustomer(String(input.clienteNome).trim(), phone)
+            customerCreated = true
           }
         }
 
@@ -282,6 +285,8 @@ export class CriarReservaUseCase {
           actor.role === 'public'
             ? await this.tokens.create(actor.actorId, actor.salonId, a.id)
             : undefined
+        const codigoCurto=actor.role==='public' && tx.saveShortLink ? novoCodigoCurto() : undefined
+        if(codigoCurto) await tx.saveShortLink!(a.id,actor.actorId,hashCodigoCurto(codigoCurto),new Date(this.clock.now().getTime()+7*86400000))
 
         const result: AgendaCreated = {
           id: a.id,
@@ -295,6 +300,8 @@ export class CriarReservaUseCase {
           preco: priceCentavos / 100,
           duracaoTotal: duration,
           ...(accessToken !== undefined ? { accessToken } : {}),
+          ...(codigoCurto !== undefined ? {codigoCurto} : {}),
+          ...(actor.role === 'public' && customerCreated && this.tokens.createCustomerGrant ? {grantPerfil:await this.tokens.createCustomerGrant(actor.salonId,customer.id)} : {}),
         }
 
         const events: readonly DomainEventDraft[] = [

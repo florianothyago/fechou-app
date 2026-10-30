@@ -12,9 +12,9 @@ it('rejeita reserva sem antecedência, fora da janela, no feriado e na folga',()
 })
 it('resumo não divulga dados da cliente e ofertas preservam a profissional',async()=>{
  const {ampliarResumo,ofertarHorarios,detalheAutorizado}=await import('@/modules/agenda/application/queries/minha-reserva-v3')
- const a={id:'a',salonId:'s',publicActorId:'public:1',dataHora:new Date('2026-11-02T10:00:00Z'),status:'agendado',profissionalId:'p',servicoId:'serv',profissional:{id:'p',nome:'Ana'},servico:{precoBase:50},adicionais:[{adicional:{id:'ad',preco:10}}],salon:{slug:'s',timeZone:'America/Sao_Paulo',limiteCancelamentoLinkMin:1440,endereco:'Rua A',comoChegar:null,janelaReservaDias:60}}
+ const a={id:'a',salonId:'s',publicActorId:'public:1',dataHora:new Date('2026-11-02T10:00:00Z'),status:'agendado',profissionalId:'p',servicoId:'serv',profissional:{id:'p',nome:'Ana'},servico:{precoBase:50},adicionais:[{adicional:{id:'ad',nome:'Adicional',preco:10}}],salon:{slug:'s',timeZone:'America/Sao_Paulo',limiteCancelamentoLinkMin:1440,endereco:'Rua A',comoChegar:null,janelaReservaDias:60}}
  const summary={id:'a',status:'agendado',dataHoraCivil:'2026-11-02T10:00',duracaoMinutos:30,profissional:{id:'p',nome:'Ana'},servico:{id:'serv',nome:'Corte'}}
- expect(ampliarResumo(summary,a)).toMatchObject({valorEstimado:60,podeAlterarAte:'2026-11-01T13:00:00.000Z'})
+ expect(ampliarResumo(summary,a)).toMatchObject({valorEstimado:60,podeAlterarAte:'2026-11-01T13:00:00.000Z',adicionais:[{id:'ad'}],salao:{whatsapp:null}})
  expect(ampliarResumo(summary,a)).not.toHaveProperty('cliente')
  await expect(detalheAutorizado({salonId:'outro',actorId:'public:1',role:'public',bookingId:'a'},'a',async()=>a)).rejects.toMatchObject({statusCode:403})
  const result=await ofertarHorarios(a,async data=>({horarios:[{inicio:`${data}T10:00`,profissionalId:'p'},{inicio:`${data}T11:00`,profissionalId:'outra'},{inicio:`${data}T12:00`,profissionalId:'p'},{inicio:`${data}T13:00`,profissionalId:'p'}]}),new Date('2026-10-30T13:00:00Z'))
@@ -42,5 +42,22 @@ it('reserva pública não revela o nome salvo de cliente encontrado pelo telefon
  const uc=new CriarReservaUseCase(factory as unknown as import('@/modules/agenda/application/ports/AgendaTx').IAgendaCommandsFactory,{create:async()=> 'grant'})
  const result=await uc.execute({salonId:'s',actorId:'public:a',role:'public'},{profissionalId:'p',servicoId:'serv',dataHora:'2026-11-02T10:00',clienteNome:'Nome digitado',clienteTelefone:'11999999999'},'op')
  expect(result.cliente).toBe('Nome digitado')
+ expect(result.grantPerfil).toBeUndefined()
  expect(JSON.stringify(result)).not.toContain('NOME PRIVADO')
+})
+it('reserva pública entrega grant somente para cliente recém-criada e preserva no recibo',async()=>{
+ const {CriarReservaUseCase}=await import('@/modules/agenda/application/use-cases/AgendaUseCases')
+ const {agendaCreatedReceiptCodec}=await import('@/modules/agenda/domain/AgendamentoStatusMachine')
+ const tx={salonExists:async()=>true,findCreateReplayBinding:async()=>({receiptExists:false}),activeProfessional:async()=>({id:'p',nome:'Ana'}),activeService:async()=>({id:'serv',nome:'Corte',precoBase:50,duracaoMinutos:30,upsells:[]}),loadOpeningHours:async()=>({horaAbertura:480,horaFechamento:1080}),occupied:async()=>[],activeCustomerByPhone:async()=>null,createCustomer:async()=>({id:'c',nome:'Nova'}),createBooking:async()=>({id:'a'}),linkExtra:async()=>{}}
+ const factory={forActor:()=>({execute:async<R>(_command:unknown,_codec:unknown,callbacks:{authorize(tx:unknown):Promise<void>;mutate(tx:unknown):Promise<{result:R}>})=>{await callbacks.authorize(tx);return (await callbacks.mutate(tx)).result}})}
+ const uc=new CriarReservaUseCase(factory as unknown as import('@/modules/agenda/application/ports/AgendaTx').IAgendaCommandsFactory,{create:async()=> 'booking',createCustomerGrant:async()=> 'profile'})
+ const result=await uc.execute({salonId:'s',actorId:'public:a',role:'public'},{profissionalId:'p',servicoId:'serv',dataHora:'2026-11-02T10:00',clienteNome:'Nova',clienteTelefone:'11999999999'},'op')
+ expect(result.grantPerfil).toBe('profile')
+ expect(agendaCreatedReceiptCodec.decode(agendaCreatedReceiptCodec.encode(result)).grantPerfil).toBe('profile')
+})
+it('código curto não revela token e muda a cada geração',async()=>{
+ const {novoCodigoCurto,hashCodigoCurto}=await import('@/shared/http/public-booking')
+ const a=novoCodigoCurto(), b=novoCodigoCurto()
+ expect(a).not.toBe(b);expect(a).toMatch(/^[A-Za-z0-9_-]{24}$/)
+ expect(hashCodigoCurto(a)).toMatch(/^[a-f0-9]{64}$/);expect(hashCodigoCurto(a)).not.toBe(a)
 })

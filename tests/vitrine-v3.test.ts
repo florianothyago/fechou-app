@@ -148,13 +148,18 @@ it('foto processada é WebP em proporção 4:5 antes da persistência', async ()
  expect(metadata.format).toBe('webp');expect(metadata.width! / metadata.height!).toBeCloseTo(4/5,1)
  vi.doUnmock('@/lib/db');vi.doUnmock('@/shared/serializable-retry/with-serializable-tx')
 })
-it('vitrine permite cache público por 60 segundos', async () => {
+it('vitrine emite cookie individual sem compartilhá-lo no cache', async () => {
  const {vi}=await import('vitest')
+ vi.stubEnv('JWT_SECRET','test-secret-with-at-least-32-characters')
+ vi.doMock('next/cache',()=>({unstable_cache:(fn:unknown)=>fn}))
  vi.doMock('@/modules/catalogo',()=>({vitrinePublica:async()=>({servicos:[]})}))
  const {GET}=await import('@/app/api/vitrine/[slug]/route')
  const response=await GET(new Request('http://localhost/api/vitrine/s'),{params:Promise.resolve({slug:'s'})})
- expect(response.headers.get('Cache-Control')).toBe('public, max-age=60')
+ expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+ expect(response.headers.get('Set-Cookie')).toContain('fechou-public-actor=')
  vi.doUnmock('@/modules/catalogo')
+ vi.doUnmock('next/cache')
+ vi.unstubAllEnvs()
 })
 
 it('consulta pública busca todos os serviços ativos do salão sem exigir foto', async () => {
@@ -188,4 +193,10 @@ it('vitrine calcula o próximo horário também para serviço sem foto', async (
   expect(result.servicos[0]).toMatchObject({id:'sem-foto',fotos:[],proximoHorario:'2026-10-30T14:00'})
   expect(result.hojeAindaTem).toEqual(['2026-10-30T14:00'])
  } finally {vi.doUnmock('@/modules/catalogo/infrastructure/PrismaVitrineV3');vi.doUnmock('@/modules/agenda');vi.resetModules()}
+})
+it('vitrine informa o próximo horário de cada profissional',async()=>{
+ const {vi}=await import('vitest');vi.resetModules()
+ vi.doMock('@/modules/catalogo/infrastructure/PrismaVitrineV3',()=>({carregarVitrine:async()=>({salao:{nome:'Salão',slug:'s',endereco:null,comoChegar:null,whatsapp:'11999999999',comodidades:[],timeZone:null,abertoHoje:null},hoje:'2026-10-30',janelaDias:1,servicos:[{id:'c',nome:'Corte',categoria:null,preco:25,duracaoMin:30,descricao:null,fotos:[],adicionais:[],profissionais:[{id:'p1',nome:'Ana',especialidade:'Cabelo'},{id:'p2',nome:'Bia',especialidade:null}],totalPedidos:0}]})}))
+ vi.doMock('@/modules/agenda',()=>({disponibilidadePublicaV3:async(q:URLSearchParams)=>q.has('mes')?{dias:[{data:'2026-10-30',nivel:'livre'},{data:'2026-10-31',nivel:'livre'}]}:{horarios:q.get('data')==='2026-10-30'?[{inicio:'2026-10-30T14:00',profissionalId:'p1'}]:[{inicio:'2026-10-31T09:00',profissionalId:'p2'}]}}))
+ try{const {vitrinePublica}=await import('@/modules/catalogo');const result=await vitrinePublica('s');expect(result.salao.whatsapp).toBe('11999999999');expect(result.servicos[0].profissionais).toEqual([{id:'p1',nome:'Ana',especialidade:'Cabelo',proximoHorario:'2026-10-30T14:00'},{id:'p2',nome:'Bia',especialidade:null,proximoHorario:'2026-10-31T09:00'}])}finally{vi.doUnmock('@/modules/catalogo/infrastructure/PrismaVitrineV3');vi.doUnmock('@/modules/agenda');vi.resetModules()}
 })

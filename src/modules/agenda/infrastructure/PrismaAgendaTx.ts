@@ -148,13 +148,18 @@ export class PrismaAgendaTx implements AgendaTx {
     }
   }
 
+  async saveShortLink(agendamentoId:string,actorId:string,codigoHash:string,expiraEm:Date) {
+    await this.tx.linkReservaCurta.create({data:{salonId:this.salonId,agendamentoId,actorId,codigoHash,expiraEm}})
+  }
+
   async professionalCanDoService(profissionalId: string, servicoId: string): Promise<boolean> {
     return Boolean(await this.tx.profissionalServico.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{servicoId:true} }))
   }
 
   async publicPolicy() {
     const s=await this.tx.salon.findUniqueOrThrow({where:{id:this.salonId}})
-    return {timeZone:s.timeZone,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,contatoSalao:`/${s.slug}/agendar`}
+    const d=s.whatsapp?.replace(/\D/g,'')??''
+    return {timeZone:s.timeZone,limiteCancelamentoLinkMin:s.limiteCancelamentoLinkMin,contatoSalao:d?`https://wa.me/${d.startsWith('55')&&d.length>=12?d:'55'+d}`:''}
   }
   async slotRules(profissionalId:string,data:string) {
     const [s,horarios,feriado,escala,ausencia]=await Promise.all([

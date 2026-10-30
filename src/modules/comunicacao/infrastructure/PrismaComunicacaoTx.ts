@@ -5,7 +5,7 @@ import { db } from '@/lib/db'
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import { appendEvents, PrismaOperationRunner } from '@/shared/events/transactional-outbox'
-import { bookingGrant } from '@/shared/http/public-booking'
+import { bookingGrant, personalLinkToken } from '@/shared/http/public-booking'
 import type {
   CommunicationCustomer,
   CommunicationSalon,
@@ -42,6 +42,12 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     private readonly tx: Prisma.TransactionClient,
     private readonly salonId: string,
   ) {}
+
+  async criarLinkRetorno(clienteId:string,agendamentoId:string,slug:string,now:Date) {
+    const token=await personalLinkToken(this.salonId,clienteId)
+    await this.tx.linkPessoalCliente.create({data:{salonId:this.salonId,clienteId,agendamentoOrigemId:agendamentoId,tokenHash:createHash('sha256').update(token).digest('hex'),expiraEm:new Date(now.getTime()+30*86400000)}})
+    return `${process.env.APP_URL ?? 'http://localhost:3000'}/${slug}/agendar?de-novo=${encodeURIComponent(token)}`
+  }
 
   async heldEvent(claim: EventClaim, now: Date): Promise<boolean> {
     const row = await this.tx.outboxConsumption.findFirst({

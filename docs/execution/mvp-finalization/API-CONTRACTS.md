@@ -89,7 +89,7 @@ Legenda: `G` gestora, `R` profissional, `C` recepcionista, `P` público, `PL` p�
 
 | Rota | Método | Papéis | Contrato |
 | --- | --- | --- | --- |
-| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, horário de hoje, comodidades), todos os serviços ativos por categoria (foto opcional), adicionais, `proximoHorario` por serviço; cache público curto (60 s) |
+| `/api/vitrine/[slug]` | `GET` | `P` | Salão (nome, endereço, WhatsApp, horário de hoje, comodidades), serviços ativos, adicionais e próximo horário por serviço e profissional; dados em cache no servidor por 60 s, resposta privada sem cache e com cookie de visitante |
 | `/api/agenda/disponibilidade` | `GET` | `P` | + `?mes=YYYY-MM` → `{dias:Array<{data,nivel:'livre'|'pouco'|'lotado'|'fechado'}>}`; janela/antecedência/fuso aplicados no servidor |
 | `/api/agendar/[slug]` | `POST` | `P` | + `origem?` (como conheceu), `listaEspera?:{data,periodo}` |
 | `/api/agendar/[slug]/verificacao` | `POST` | `P` | `{telefone}` → envia código (rate limit); `PUT {telefone,codigo}` → grant de leitura do próprio cadastro (`BR-CLI-008`) |
@@ -188,7 +188,7 @@ Fechados para que backend e telas andem em paralelo (4 trilhos). Mesmas regras: 
 ### M3 — vitrine, reserva pública, minha reserva, lista de espera
 
 ```ts
-// GET /api/vitrine/[slug]  (P, cache público 60 s)
+// GET /api/vitrine/[slug] (P; cache dos dados no servidor por 60 s; resposta private, no-store com cookie de visitante)
 interface Vitrine {
   salao: { nome: string; slug: string; endereco: string | null; comoChegar: string | null; comodidades: string[]; abertoHoje: { abre: string; fecha: string } | null; timeZone: string | null }
   hojeAindaTem: CivilDateTime[] // até 4 horários livres de hoje
@@ -205,7 +205,9 @@ interface DisponibilidadeDia { data: CivilDate; horarios: Array<{ inicio: CivilD
 // PUT  /api/agendar/[slug]/perfil  Authorization: Bearer <grant>
 interface PerfilPublicoInput { aniversario?: { dia: number; mes: number } | null; email?: string | null; cuidados?: Array<{ tipo: 'alergia'|'gestacao'|'quimica'|'sensibilidade'|'livre'; texto: string }>; consentimentoCuidados?: true }
 // cuidados sem consentimentoCuidados:true -> 400 CONSENTIMENTO_OBRIGATORIO
-// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number }
+// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number; salao: { whatsapp: string | null }; adicionais: Ref[] }
+// Reserva devolve `grantPerfil` somente para cliente criada na operação; `reserva.linkMinhaReserva` pode ser /r/{codigo}.
+// GET /r/{codigo} valida código, validade e titular atual; redireciona para a reserva sem cache compartilhado.
 // POST /api/agenda/[id]/ofertas-cancelamento -> { ofertas: Array<{ inicio: CivilDateTime; profissional: Ref }> } (0..3)
 // POST /api/agenda/[id]/cancelar-link {motivo?: string} -> { status: 'cancelado' }  | 409 FORA_DO_PRAZO_LINK {contatoSalao: string}
 // GET  /api/marcar-de-novo/[token] -> { salaoSlug: string; servicoId: string; adicionais: string[]; profissionalId: string | null; cliente: { nome: string }; grant: string }  | 410 LINK_EXPIRADO

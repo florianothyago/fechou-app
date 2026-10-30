@@ -57,6 +57,7 @@ model Salon {
   cuidados ClienteCuidado[]
   verificacoesTelefone VerificacaoTelefone[]
   linksPessoaisCliente LinkPessoalCliente[]
+  linksReservaCurta LinkReservaCurta[]
   listaEspera ListaEspera[]
   profissionais Profissional[]
   clientes      Cliente[]
@@ -315,6 +316,7 @@ model Agendamento {
   servico      Servico                @relation(fields: [servicoId], references: [id])
   anotacoesTecnicas ClienteAnotacaoTecnica[]
   linksPessoaisOrigem LinkPessoalCliente[]
+  linksCurtos LinkReservaCurta[]
   adicionais   AgendamentoAdicional[]
   pagamentos   Pagamento[]
   comissoes    Comissao[]
@@ -342,6 +344,19 @@ model AgendamentoAdicional {
 
   @@index([agendamentoId])
   @@map("agendamentos_adicionais")
+}
+
+model LinkReservaCurta {
+ id String @id @default(cuid())
+ salonId String @map("salon_id")
+ agendamentoId String @map("agendamento_id")
+ actorId String @map("actor_id")
+ codigoHash String @unique @map("codigo_hash")
+ expiraEm DateTime @map("expira_em")
+ salon Salon @relation(fields:[salonId],references:[id])
+ agendamento Agendamento @relation(fields:[agendamentoId],references:[id],onDelete:Cascade)
+ @@index([salonId,agendamentoId])
+ @@map("links_reserva_curta")
 }
 
 // ===== 10. PAGAMENTOS =====

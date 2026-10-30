@@ -41,6 +41,8 @@ export const agendaCreatedReceiptSchema = z.object({
   precoCentavos: z.number(),
   duracaoTotal: z.number(),
   accessToken: z.string().optional(),
+  grantPerfil: z.string().optional(),
+  codigoCurto: z.string().optional(),
 })
 
 export const agendaChangedReceiptSchema = z.object({
@@ -74,8 +76,10 @@ export const agendaCreatedReceiptCodec = {
     preco: number
     duracaoTotal: number
     accessToken?: string
+    grantPerfil?: string
+    codigoCurto?: string
   }) {
-    const { id, horario, cliente, profissional, servico, upsells, status, precoCentavos, duracaoTotal, accessToken } = result
+    const { id, horario, cliente, profissional, servico, upsells, status, precoCentavos, duracaoTotal, accessToken, grantPerfil, codigoCurto } = result
     return agendaCreatedReceiptSchema.parse({
       id,
       horario,
@@ -87,6 +91,8 @@ export const agendaCreatedReceiptCodec = {
       precoCentavos,
       duracaoTotal,
       ...(accessToken !== undefined ? { accessToken } : {}),
+      ...(grantPerfil !== undefined ? { grantPerfil } : {}),
+      ...(codigoCurto !== undefined ? { codigoCurto } : {}),
     })
   },
   decode(stored: unknown) {

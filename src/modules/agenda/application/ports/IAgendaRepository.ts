@@ -6,7 +6,7 @@ export interface AgendaCreateInput { profissionalId: string; servicoId: string; 
 export interface AgendaChangeInput { agendamentoId: string; profissionalId?: string; novaDataHora?: string; novaData?: string; novaHora?: string; observacoes?: string; adicionalId?: string; motivo?: string }
 export interface AgendaBlockInput { profissionalId?: string; dataHora?: string; data?: string; horaInicio?: string; duracaoMinutos?: number; motivo?: string }
 export interface AgendaBlockCommand extends AgendaBlockInput { profissionalId: string; duracaoMinutos: number }
-export interface AgendaCreated { id: string; horario: string; cliente: string; profissional: string; servico: string; upsells: string[]; status: string; precoCentavos: number; preco: number; duracaoTotal: number; accessToken?: string }
+export interface AgendaCreated { id: string; horario: string; cliente: string; profissional: string; servico: string; upsells: string[]; status: string; precoCentavos: number; preco: number; duracaoTotal: number; accessToken?: string; grantPerfil?:string; codigoCurto?:string }
 export interface AgendaChanged { ok: boolean; status?: string; dataHoraIso?: string }
 export interface AgendaBlocked { ok: boolean; bloqueio: { id: string; profissionalId: string; horario: string; data: string; motivo: string | null; status: string } }
 export interface IAgendaRepository {

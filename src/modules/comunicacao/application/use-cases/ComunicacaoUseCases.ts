@@ -154,7 +154,9 @@ export async function planHookOnTx(
       const modelo=await tx.modelo?.(tipo,'WHATSAPP')
       const blocked = modelo&&!modelo.ativo?'MODELO_DESATIVADO':eligSnap ? evaluateEligibility(eligSnap, tipo, now) : 'CLIENTE_NAO_ENCONTRADO'
       const link =
-        a.publicActorId && linkBuilder
+        tipo==='POS_ATENDIMENTO' && tx.criarLinkRetorno
+          ? await tx.criarLinkRetorno(a.clienteId,a.id,a.salon.slug,now)
+          : a.publicActorId && linkBuilder
           ? await linkBuilder.build({
               actorId: a.publicActorId,
               salonId,
@@ -162,7 +164,7 @@ export async function planHookOnTx(
               slug: a.salon.slug,
             })
           : ''
-      const content = modelo?renderModelo(modelo.texto,{cliente:a.cliente.nome,servico:a.servico.nome,salao:a.salon.nome,data:a.dataHora.toLocaleString('pt-BR',{timeZone:'UTC'}),link}):
+      const rendered = modelo?renderModelo(modelo.texto,{cliente:a.cliente.nome,servico:a.servico.nome,salao:a.salon.nome,data:a.dataHora.toLocaleString('pt-BR',{timeZone:'UTC'}),link}):
         payload.motivo === 'cancelado'
           ? `Agendamento cancelado: ${a.cliente.nome}, ${a.servico.nome}, ${a.salon.nome}.`
           : renderHook(tipo, {
@@ -172,6 +174,7 @@ export async function planHookOnTx(
               salon: a.salon.nome,
               link,
             })
+      const content=tipo==='POS_ATENDIMENTO' && link && !rendered.includes(link) ? `${rendered} ${link}` : rendered
       const key = `hook:${CONSUMER_ID}:${claim.eventId}`
       const planned: PlannedMessage = {
         clienteId: a.clienteId,

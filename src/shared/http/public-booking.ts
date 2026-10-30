@@ -1,7 +1,9 @@
-import { randomUUID } from 'node:crypto'
+import { randomUUID, randomBytes, createHash } from 'node:crypto'
 import { SignJWT, jwtVerify } from 'jose'
 import { ForbiddenError, UnauthorizedError } from '../errors/domain-errors'
 const cookieName='fechou-public-actor'
+export const novoCodigoCurto=()=>randomBytes(18).toString('base64url')
+export const hashCodigoCurto=(codigo:string)=>createHash('sha256').update(codigo).digest('hex')
 function secret(){const s=process.env.JWT_SECRET;if(!s||s.length<32)throw new Error('JWT_SECRET deve conter ao menos 32 caracteres');return new TextEncoder().encode(s)}
 const issuer='fechou-public-booking'
 async function sign(payload:Record<string,unknown>,expires='7d') {return new SignJWT(payload).setProtectedHeader({alg:'HS256'}).setIssuer(issuer).setAudience('public-booking').setJti(randomUUID()).setIssuedAt().setExpirationTime(expires).sign(secret())}
