@@ -5,7 +5,7 @@ import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 type Pessoa = { id: string; nome: string }
 type Atendimento = { id: string; profissionalId: string; clienteId: string; servicoId: string; dataHora: Date; status: string; chegadaEm: Date | null; iniciadoEm: Date | null; duracaoMinutos: number | null; cliente: Pessoa & { telefone?: string }; profissional: Pessoa; servico: Pessoa & { duracaoMinutos: number }; adicionais: { adicional: { duracaoMinutos: number } }[] }
-export type BalcaoDados = { salon: { id: string; timeZone: string | null; horaAbertura: number; horaFechamento: number }; profissionais: Pessoa[]; horarios: { diaSemana: number; abreMin: number | null; fechaMin: number | null }[]; feriados: { data: string; fechado: boolean; abreMin: number | null; fechaMin: number | null }[]; agendamentos: Atendimento[]; faltas: Record<string, number>; primeiraVisita?: Record<string, boolean>; cuidadosAtivos?: Record<string, boolean> }
+export type BalcaoDados = { salon: { id: string; timeZone: string | null; horaAbertura: number; horaFechamento: number }; profissionais: Pessoa[]; escalas?: Record<string, {diaSemana:number; abreMin:number|null; fechaMin:number|null}[]>; horarios: { diaSemana: number; abreMin: number | null; fechaMin: number | null }[]; feriados: { data: string; fechado: boolean; abreMin: number | null; fechaMin: number | null }[]; agendamentos: Atendimento[]; faltas: Record<string, number>; primeiraVisita?: Record<string, boolean>; cuidadosAtivos?: Record<string, boolean> }
 const diaMs = 86400000
 export function validarData(value: string): string { try { return toCivilDate(value) } catch { throw new ValidationError('Data invalida; use YYYY-MM-DD') } }
 export function maisDias(data: string, n: number): string { const date = new Date(`${validarData(data)}T00:00:00Z`); return new Date(date.getTime() + n * diaMs).toISOString().slice(0, 10) }
@@ -21,6 +21,16 @@ function expediente(d: BalcaoDados, data: string): [number, number] | null {
  const horario = d.horarios.find(x => x.diaSemana === new Date(`${data}T00:00:00Z`).getUTCDay())
  if (d.horarios.length) return horario?.abreMin != null && horario.fechaMin != null ? [horario.abreMin, horario.fechaMin] : null
  return [d.salon.horaAbertura, d.salon.horaFechamento]
+}
+function expedienteProfissional(d: BalcaoDados, data: string, id:string): [number,number] | null {
+ const salao=expediente(d,data)
+ if (!salao) return null
+ const escalas=d.escalas?.[id] ?? []
+ if (!escalas.length) return salao
+ const x=escalas.find(e=>e.diaSemana===new Date(`${data}T00:00:00Z`).getUTCDay())
+ if (!x || x.abreMin===null || x.fechaMin===null) return null
+ const inicio=Math.max(salao[0],x.abreMin), fim=Math.min(salao[1],x.fechaMin)
+ return inicio<fim ? [inicio,fim] : null
 }
 function ocupados(rows: Atendimento[], profissionalId: string, data: string, inicio: number, fim: number): [number, number][] {
  const intervals = rows.filter(a => a.profissionalId === profissionalId && emDia(a, data) && OCCUPIED_APPOINTMENT_STATUSES.includes(a.status)).map(a => [Math.max(inicio, minuto(a.dataHora)), Math.min(fim, minuto(a.dataHora) + duracaoTotalAgendamento(a))] as [number, number]).filter(([a,b]) => a < b).sort((a,b) => a[0]-b[0])
@@ -39,17 +49,18 @@ export function montarHoje(d: BalcaoDados, data: string, now: Date) {
  const lacunas: { profissional: Pessoa; inicio: string; fim: string; minutos: number }[] = []
  const horas = expediente(d, data)
  if (horas && data >= agora.slice(0,10)) for (const p of d.profissionais) {
-  const from = Math.max(horas[0], data === agora.slice(0,10) ? Number(agora.slice(11,13))*60+Number(agora.slice(14,16)) : horas[0]); let cursor = from
-  for (const [a,b] of ocupados(hoje,p.id,data,from,horas[1])) { if (a-cursor >= 30) lacunas.push({ profissional:p, inicio:civilMin(data,cursor), fim:civilMin(data,a), minutos:a-cursor }); cursor = Math.max(cursor,b) }
-  if (horas[1]-cursor >= 30) lacunas.push({ profissional:p, inicio:civilMin(data,cursor), fim:civilMin(data,horas[1]), minutos:horas[1]-cursor })
+  const turno=expedienteProfissional(d,data,p.id); if(!turno) continue
+  const from = Math.max(turno[0], data === agora.slice(0,10) ? Number(agora.slice(11,13))*60+Number(agora.slice(14,16)) : turno[0]); let cursor = from
+  for (const [a,b] of ocupados(hoje,p.id,data,from,turno[1])) { if (a-cursor >= 30) lacunas.push({ profissional:p, inicio:civilMin(data,cursor), fim:civilMin(data,a), minutos:a-cursor }); cursor = Math.max(cursor,b) }
+  if (turno[1]-cursor >= 30) lacunas.push({ profissional:p, inicio:civilMin(data,cursor), fim:civilMin(data,turno[1]), minutos:turno[1]-cursor })
  }
- const minutos = horas ? horas[1] - horas[0] : 0
- const ocupado = horas ? d.profissionais.reduce((sum,p) => sum + ocupados(hoje,p.id,data,horas[0],horas[1]).reduce((n,[a,b]) => n+b-a,0),0) : 0
- const ocupacaoPct = minutos > 0 && d.profissionais.length ? Math.min(100,Math.round(ocupado/(minutos*d.profissionais.length)*100)) : 0
+ const minutos = d.profissionais.reduce((sum,p)=>{const t=expedienteProfissional(d,data,p.id);return sum+(t ? t[1]-t[0] : 0)},0)
+ const ocupado = d.profissionais.reduce((sum,p)=>{const t=expedienteProfissional(d,data,p.id);return sum+(t ? ocupados(hoje,p.id,data,t[0],t[1]).reduce((n,[a,b])=>n+b-a,0) : 0)},0)
+ const ocupacaoPct = minutos > 0 ? Math.min(100,Math.round(ocupado/minutos*100)) : 0
  const equipe = d.profissionais.map(profissional => {
   const atendimentos = hoje.filter(a => a.profissionalId === profissional.id && OCCUPIED_APPOINTMENT_STATUSES.includes(a.status))
   const proximo = atendimentos.filter(a => a.status === 'agendado' && civil(a.dataHora) >= agora).sort((a,b) => a.dataHora.getTime()-b.dataHora.getTime())[0]
-  const status = !horas ? 'folga' as const : atendimentos.some(a => ['em_atendimento','em_andamento'].includes(a.status)) ? 'atendendo' as const : 'livre' as const
+  const status = !expedienteProfissional(d,data,profissional.id) ? 'folga' as const : atendimentos.some(a => ['em_atendimento','em_andamento'].includes(a.status)) ? 'atendendo' as const : 'livre' as const
   return { profissional, status, proximoHorario: proximo ? civil(proximo.dataHora) : null, atendimentosHoje: atendimentos.length }
  })
  return { data, timeZone:d.salon.timeZone, agora:now.toISOString(), ocupacaoPct, equipe, resumo:{ total:hoje.length, concluidos:hoje.filter(a=>a.status==='finalizado').length, cancelados:hoje.filter(a=>a.status==='cancelado').length, naoCompareceu:hoje.filter(a=>['nao_compareceu','no_show','nao-compareceu'].includes(a.status)).length }, naEspera, emAtendimento, proximas, lacunas, amanha: { total:amanhaRows.length, primeiro:amanhaRows[0] ? civil(amanhaRows[0].dataHora) : null, porProfissional:d.profissionais.map(profissional=>({ profissional, total:amanhaRows.filter(a=>a.profissionalId===profissional.id).length })) } }

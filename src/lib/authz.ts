@@ -33,6 +33,7 @@ const RULES: readonly Rule[] = [
   { methods: ['GET', 'POST'], path: /^\/api\/agendar\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/publica$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/disponibilidade$/, access: 'public' },
+  { methods: ['GET'], path: /^\/api\/vitrine\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/health$/, access: 'public' },
 
   { methods: ['GET'], path: /^\/api\/auth\/me$/, access: 'authenticated' },
@@ -69,6 +70,10 @@ const RULES: readonly Rule[] = [
   { methods: ['DELETE'], path: /^\/api\/servicos\/upsell$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/clientes\/[^/]+\/historico$/, access: 'gestor' },
   { methods: ['GET'], path: /^\/api\/servicos\/[^/]+\/reguas$/, access: 'gestor' },
+  { methods: ['GET','PUT'], path: /^\/api\/profissionais\/[^/]+\/escala$/, access: 'gestor' },
+  { methods: ['PUT'], path: /^\/api\/profissionais\/[^/]+\/servicos$/, access: 'gestor' },
+  { methods: ['POST','PUT'], path: /^\/api\/servicos\/[^/]+\/fotos$/, access: 'gestor' },
+  { methods: ['DELETE'], path: /^\/api\/servicos\/[^/]+\/fotos\/[^/]+$/, access: 'gestor' },
 ]
 
 export function requiredAccess(pathname: string, method: string): Access {

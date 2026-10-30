@@ -80,3 +80,6 @@ import { buscarClientesProfissional } from './infrastructure/PrismaProfessionalC
 const desfazerFalta = new DesfazerNoShowUseCase(new PrismaAgendaCommandsFactoryImpl())
 export const desfazerNoShow = (ctx:TenantRequestContext,id:string,operationId:string) => desfazerFalta.execute(agendaActor(ctx),id,operationId)
 export async function clientesProfissional(ctx:TenantRequestContext,q:string) { await identidade.authorizeActiveSession(ctx); return buscarClientesProfissional(ctx,q) }
+
+import { disponibilidadeV3 } from './infrastructure/PrismaDisponibilidadeV3'
+export const disponibilidadePublicaV3 = (query:URLSearchParams) => disponibilidadeV3({slug:query.get('slug') ?? '',servicoId:query.get('servicoId') ?? '',adicionais:query.get('adicionais')?.split(',').filter(Boolean) ?? [],profissionalId:query.get('profissionalId') ?? undefined,data:query.get('data') ?? undefined,mes:query.get('mes') ?? undefined})
