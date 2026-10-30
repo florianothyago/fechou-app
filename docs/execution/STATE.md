@@ -19,7 +19,7 @@ project: Fechou
   - Codex A `worktrees/v3-codex-a` (terminal Orca "Codex A — v3"): termina M3.BE-VITRINE/STORAGE (adaptador em memória; D-06 aberta), escala e disponibilidade v3; depois M3.BE-PUBLICO e M3.BE-ESPERA.
   - Codex B `worktrees/v3-codex-b` (terminal "Codex B — v3"): termina M4.BE-GANHOS; depois M5.BE-SCHEMA, FIN-D, M5.BE-CAIXA, DESPESAS, REPASSE, VISAO-GERAL.
   - Codex C `app/.claude/worktrees/agent-a52717c9994379495` (terminal "Codex C — onboarding"): M6.UI-ONBOARDING. M6.UI-CADASTROS fica para depois da integração das fotos/habilitações do Codex A (BE-03).
-  - Sonnet A `app/.claude/worktrees/agent-a10bff31b9f348a5d` (subagente em segundo plano): commit WIP, merge da stream, M2.UI-DESK-AGENDA e M2.UI-PRO-AGENDA.
+  - Sonnet A: agenda do balcão e da profissional **integradas** (`9a87a23`, `b0dadbf`); desvios e perguntas no HANDOFF `#036`.
   - Terminais Codex abertos com o modelo padrão do Orca (GPT-6.1-Sol medium), não o Terra 6.1 alto previsto na fila.
 - **Contratos:** `API-CONTRACTS.md` § v3, "DTOs fechados de M3 a M7" e "Ampliação de /hoje". Respostas já dadas: anotação técnica em nome da profissional do atendimento; recibo antigo omite campo não derivável; replay só para quem fechou; escala por profissional (`EscalaProfissional`).
 - **Fidelidade pendente (voltar às telas):** Início sem cortes depois do `/hoje` ampliado; Configurações com endereço/como chegar/comodidades, Escala, regra de repasse; contraste dos botões roxo/coral; cinza `#6B6E78` (desvio declarado, aguardando OK).
