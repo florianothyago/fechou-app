@@ -45,6 +45,13 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#049` — `2026-10-30` — M3.UI-MINHA-RESERVA (Opus telas)
+
+- Sem backend novo para integrar (Codex A sem commits além de `b3f2790`; M6.BE-MENSAGENS segue sem commit na worktree dele; Codex B e Codex C sem entrega nova). Os quatro itens `-LAB` continuam esperando o backend.
+- Entrega `642175f`: "Sua reserva" v3 em `/{slug}/reagendar/{token}` (link da confirmação; o link antigo `/{slug}/reagendar/{id}?token=` também abre), igual ao lab `cli-11` … `cli-14`: salão, serviço com profissional, duração e valor, data com fuso e "pago no salão", Como chegar, Pôr na agenda (`.ics`), Cancelar/Remarcar. Cancelar: "Prefere outro horário?" com até 3 horários da mesma profissional (um toque remarca), "Ver todos os horários", motivo opcional e "Cancelar mesmo assim". Remarcar: calendário v3 da profissional da reserva, com aviso se o horário foi tomado. Menos de 24 h (pelo prazo do servidor ou `409 FORA_DO_PRAZO_LINK`): aviso "Faltam menos de 24 horas". Link alheio/expirado: "Link inválido ou expirado", sem dados. Reserva cancelada/concluída: estado e "Marcar de novo". "Marcar de novo" (`cli-15`): `/{slug}/agendar?de-novo={token}` abre o "Quando?" com serviço, adicionais e profissional da última vez, "Oi, {nome}! Marcando de novo" e "Trocar"; link expirado fica na vitrine com aviso. Gates: 11 focais novos + 11 da reserva, tsc, arquitetura 21, eslint PASS. Sem captura nem navegador (modo econômico).
+- **Desvios declarados (aguardando OK de Thyago):** (1) a menos de 24 h o botão é "Abrir a página do salão" (sem WhatsApp do salão no contrato; pergunta a); (2) subtítulo sem o nome da cliente e com o endereço atual da página no lugar de `fechou.app/r/…` (pergunta c); (3) remarcar consulta horários só do serviço, sem os adicionais (pergunta b); (4) remarcar não oferece lista de espera no dia lotado (vale só para reserva nova); (5) motivo "Outro" sem campo de texto; (6) sem oferta, a tela de cancelar diz "Sem outro horário livre com a {nome} nos próximos dias"; (7) "Marcar de novo" ainda pede o WhatsApp em "Seus dados" (o link pessoal não traz o telefone) e o perfil continua pedindo o código.
+- **Next Action Prompt:** "Leia docs/execution/mvp-finalization/packs/QUEUE-UI.md e execute o próximo pacote desbloqueado seguindo a rotina dele." (Candidatos sem `-LAB`: M5.UI-DIA-CAIXA / M5.UI-REPASSES-DESPESAS se o M5 backend bastar, M6.UI-CLIENTES com M6.BE-CLIENTES entregue.)
+
 ### Handoff `#048` — `2026-10-30` — M3.UI-RESERVA (Opus telas)
 
 - Sem backend novo para integrar (Codex A, Codex B e worktree do Codex C sem commits além do já contido na stream).

@@ -31,7 +31,7 @@ Modelo: 1 Codex só backend ([QUEUE-BE](QUEUE-BE.md)) + 1 Claude Opus 5.5 só te
 - [x] M4.UI-PRO-GANHOS-LAB — `eab606e` (desvios no HANDOFF `#046`, aguardando OK) — link pessoal curto, barras semanais S1–S4 no mês, perfil com especialidade e escala própria (telas `pro-*` de Ganhos/Perfil).
 - [x] M4.UI-FECHAMENTO — `2cc5712` (ui/UI-05 § v3; telas `pro-04/05`, `desk-05`); 9 desvios no HANDOFF `#047`, aguardando OK; 3 perguntas em `PERGUNTAS.md`. Restante de UI-05.FINAL (E2E com banco real, projeção por papel no Playwright) fica para o fechamento do marco M4.
 - [x] M3.UI-RESERVA — `7cf36ab` (ui/UI-02 § v3; telas `cli-01` … `cli-10`, `cli-16/17`); 10 desvios no HANDOFF `#048`, aguardando OK; 5 perguntas em `PERGUNTAS.md`
-- [ ] M3.UI-MINHA-RESERVA — depois de M3.BE-ESPERA
+- [x] M3.UI-MINHA-RESERVA — `642175f` (ui/UI-02 § v3; telas `cli-11` … `cli-15`); 7 desvios no HANDOFF `#049`, aguardando OK; 3 perguntas em `PERGUNTAS.md`
 - [ ] M5.UI-VISAO-GERAL, M5.UI-DIA-CAIXA, M5.UI-REPASSES-DESPESAS — depois do M5 backend (ui/UI-06 § v3)
 - [ ] M6.UI-CLIENTES, M6.UI-MENSAGENS — depois do M6 backend (ui/UI-07 § v3)
 - [ ] M7.UI-INTEGRACOES — depois de M7.BE-STATUS (ui/UI-08 § v3)

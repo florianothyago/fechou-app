@@ -27,7 +27,8 @@ project: Fechou
 - **M4.UI-PRO-GANHOS-LAB entregue (2026-10-30, `eab606e`, HANDOFF `#046`):** Ganhos › Mês por semana, Perfil com especialidade, link curto e escala própria; apelido editável em Cadastros › Equipe. 4 desvios aguardando OK.
 - **M4.UI-FECHAMENTO entregue (2026-10-30, `2cc5712`, HANDOFF `#047`):** fechar comanda v3 por papel (folha da profissional, painel da gestora/recepcionista) com prévia automática do servidor e resultado em etapas; corrigida a leitura do recibo projetado da profissional. 9 desvios aguardando OK; 3 perguntas em `PERGUNTAS.md`.
 - **M3.UI-RESERVA entregue (2026-10-30, `7cf36ab`, HANDOFF `#048`):** reserva pública v3 em `/{slug}/agendar` — vitrine com fotos, folha do serviço, adicionais, com quem, calendário semana ↔ mês com lista de espera no dia lotado, seus dados, confirmada com link, como chegar, perfil com aceite e segunda reserva. 10 desvios aguardando OK; 5 perguntas em `PERGUNTAS.md`.
-- **Próxima ação:** HANDOFF `#048` — M3.UI-MINHA-RESERVA; itens `-LAB` (fechamento, cadastros, onboarding) esperam o backend.
+- **M3.UI-MINHA-RESERVA entregue (2026-10-30, `642175f`, HANDOFF `#049`):** "Sua reserva" pelo link (cancelar com 3 horários, remarcar, aviso de 24 h, link inválido sem dados) e "Marcar de novo" iguais ao lab `cli-11` … `cli-15`. 7 desvios aguardando OK; 3 perguntas em `PERGUNTAS.md`.
+- **Próxima ação:** HANDOFF `#049` — próximo pacote desbloqueado da fila de telas; itens `-LAB` (reserva, fechamento, cadastros, onboarding) esperam o backend.
 
 ## 0. Cursor anterior — documentação v3 completa (F0–F4), pronta para o marco M1 — 2026-10-29
 
