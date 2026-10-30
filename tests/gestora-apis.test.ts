@@ -75,15 +75,17 @@ function makeReq(url: string, headers: Record<string, string> = {}, body?: Recor
 
 describe('GET /api/clientes', () => {
   it('200 — retorna lista de clientes', async () => {
+    mockSalonFindUnique.mockResolvedValue({ timeZone: 'America/Sao_Paulo', cicloRetornoPadraoDias: 30 })
     mockClienteFindMany.mockResolvedValue([
-      { id: 'c1', nome: 'Ana', telefone: '11999999999', ativo: true },
-      { id: 'c2', nome: 'Bia', telefone: '11888888888', ativo: true },
+      { id: 'c1', nome: 'Ana', telefone: '11999999999', ativo: true, agendamentos: [] },
+      { id: 'c2', nome: 'Bia', telefone: '11888888888', ativo: true, agendamentos: [] },
     ])
     const res = await ClientesGet(makeReq('/api/clientes', { 'x-salon-id': 'salon-1' }))
     expect(res.status).toBe(200)
     const data = await res.json()
-    expect(data).toHaveLength(2)
-    expect(data[0].nome).toBe('Ana')
+    expect(data.itens).toHaveLength(2)
+    expect(data.itens[0].nome).toBe('Ana')
+    expect(data.nextCursor).toBeNull()
   })
 })
 
