@@ -42,5 +42,5 @@ Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Op
 - [x] M7.BE-SCHEMA — `fcd180c`; revalidado com teste focal, tipos e arquitetura; migração não aplicada nesta sessão.
 - [x] M7.BE-OUTBOX — `8524e42`; janela de 24 h, modelos Meta e adaptador em memória. Envio real bloqueado por D-05.
 - [x] M7.BE-STATUS — `9d433aa`; HMAC, repetição, entrada e eco.
-- [x] M7.BE-BOT — implementação neste commit; chave por salão, telefone no conteúdo assinado, ferramentas e pausa; SHA registrado na atualização seguinte.
+- [x] M7.BE-BOT — `bffc7b9`; chave por salão, telefone no conteúdo assinado, ferramentas e pausa.
 - [ ] **Parar antes de M7.N8N e M7.CONECTAR:** dependem de D-05 (provedor WhatsApp) aberta.
