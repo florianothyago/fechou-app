@@ -130,7 +130,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
   const [tomadoAviso, setTomadoAviso] = React.useState(false)
   const [tomados, setTomados] = React.useState<Set<string>>(() => new Set())
   const [naEspera, setNaEspera] = React.useState<Set<string>>(() => new Set())
-  const [diaEspera, setDiaEspera] = React.useState<string | null>(null)
+  const [diaEspera, setDiaEspera] = React.useState<string | null>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('espera') ? hojeNoFuso(null) : null))
   const [confirmada, setConfirmada] = React.useState<Confirmada | null>(null)
   const [perfilAberto, setPerfilAberto] = React.useState(false)
   const [perfil, setPerfil] = React.useState<PerfilSalvo | null>(null)
