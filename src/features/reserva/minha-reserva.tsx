@@ -172,7 +172,10 @@ function TelaReserva({
     URL.revokeObjectURL(url)
   }
 
-  const contatoSalao = 'contatoSalao' in r && typeof r.contatoSalao === 'string' ? r.contatoSalao : null
+  const whatsapp = r.salao?.whatsapp ?? r.contatoSalao ?? null
+  const linkWhatsapp = whatsapp
+    ? `https://wa.me/${whatsapp.replace(/\D/g, '').startsWith('55') ? whatsapp.replace(/\D/g, '') : `55${whatsapp.replace(/\D/g, '')}`}`
+    : `/${slug}/agendar`
   const rodape = !ativa ? (
     <a href={`/${slug}/agendar`} className={cn(botaoCoral, 'flex-1')}>
       Marcar de novo
@@ -188,8 +191,8 @@ function TelaReserva({
     </>
   ) : (
     <a
-      href={contatoSalao ? `https://wa.me/55${contatoSalao.replace(/\D/g, '')}` : `/${slug}/agendar`}
-      target={contatoSalao ? '_blank' : undefined}
+      href={linkWhatsapp}
+      target={whatsapp ? '_blank' : undefined}
       rel="noopener noreferrer"
       className={cn(botaoCoral, 'flex-1 inline-flex items-center justify-center gap-2')}
     >
