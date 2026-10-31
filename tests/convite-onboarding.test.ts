@@ -8,6 +8,7 @@ import { POST as postBloqueio } from '@/app/api/agenda/bloqueio/route'
 const mockUsuarioFindUnique = vi.fn()
 const mockUsuarioFindFirst = vi.fn()
 const mockUsuarioCreate = vi.fn()
+const mockProfUpdate = vi.fn().mockResolvedValue({})
 const mockProfFindUnique = vi.fn()
 const mockProfFindFirst = vi.fn()
 const mockSalonFindUnique = vi.fn()
@@ -31,6 +32,7 @@ vi.mock('@/lib/db', () => ({
       create: (...a: unknown[]) => mockUsuarioCreate(...a),
     },
     profissional: {
+      update: (...a: unknown[]) => mockProfUpdate(...a),
       findUnique: (...a: unknown[]) => mockProfFindUnique(...a),
       findFirst: (...a: unknown[]) => mockProfFindFirst(...a),
       findMany: (...a: unknown[]) => mockProfFindMany(...a),

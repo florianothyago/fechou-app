@@ -14,9 +14,9 @@ describe('recepcionista v3', () => {
  it('aceita contexto sem vinculo e restringe rotas', () => {
   expect(extractTenantContext(new Request('http://localhost', {headers:{'x-user-id':'u','x-salon-id':'s','x-user-role':'recepcionista'}})).role).toBe('recepcionista')
   expect(isAllowed('/api/agenda','POST','recepcionista')).toBe(true)
-  expect(isAllowed('/api/clientes','GET','recepcionista')).toBe(false)
-  expect(isAllowed('/api/atendimentos/fechar','POST','recepcionista')).toBe(false)
-  expect(isAllowed('/api/crm/fila','GET','recepcionista')).toBe(false)
+  expect(isAllowed('/api/clientes','GET','recepcionista')).toBe(true)
+  expect(isAllowed('/api/atendimentos/fechar','POST','recepcionista')).toBe(true)
+  expect(isAllowed('/api/crm/fila','GET','recepcionista')).toBe(true)
   expect(isAllowed('/api/agenda-grid','GET','recepcionista')).toBe(true)
   expect(isAllowed('/api/financeiro/movimentos','GET','recepcionista')).toBe(false)
   expect(isAllowed('/api/configuracoes','GET','recepcionista')).toBe(false)
@@ -60,12 +60,16 @@ it('convite de recepcionista cria usuário com papel persistido e não serve com
  expect(created).toMatchObject({papel:'recepcionista',profissionalId:null})
  expect((await verifyToken(result.sessionToken))?.role).toBe('recepcionista')
 })
-it('proxy aplica 403 às áreas adiadas e encaminha agenda', async () => {
+it('proxy encaminha operações v3 da recepção e bloqueia dados financeiros e configurações', async () => {
  const token = await signToken({userId:'u',salonId:'s',email:'r@example.com',role:'recepcionista'})
- for (const path of ['/api/clientes','/api/atendimentos/fechar','/api/crm/fila','/api/configuracoes']) {
+ for (const path of ['/api/financeiro/movimentos','/api/configuracoes']) {
   const req = new NextRequest(`http://localhost${path}`,{method:path.includes('/fechar')?'POST':'GET'})
   req.cookies.set('fechou-session',token)
   expect((await proxy(req)).status).toBe(403)
+ }
+ for (const [path,method] of [['/api/clientes','GET'],['/api/atendimentos/fechar','POST'],['/api/crm/fila','GET']] as const) {
+  const req=new NextRequest(`http://localhost${path}`,{method});req.cookies.set('fechou-session',token)
+  const res=await proxy(req);expect(res.status).toBe(200);expect(res.headers.get('x-middleware-request-x-user-role')).toBe('recepcionista')
  }
  const req = new NextRequest('http://localhost/api/agenda-grid')
  req.cookies.set('fechou-session',token)
