@@ -29,9 +29,6 @@ desk-24-visao-geral-ocupacao
 desk-26-fechar-caixa
 desk-28-pagar-repasse
 desk-29-extrato
-desk-34-editar-servico
-desk-36-editar-regua
-desk-38-editar-profissional
 gm-05-mensagens
 onb-02-gestora-passo-2
 onb-03-gestora-passo-3
