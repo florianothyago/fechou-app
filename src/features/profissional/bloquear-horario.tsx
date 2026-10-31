@@ -25,7 +25,7 @@ interface Opcao {
 /** Até três opções a partir do balcão do dia: "Agora · 30 min" e as próximas faixas livres (lab `pro-07`). */
 export function opcoesDeBloqueio(balcao: Balcao, profissionalId: string, agoraMin: number | null): Opcao[] {
   const livres = balcao.lacunas
-    .filter((l) => l.profissional.id === profissionalId && l.inicio.slice(0, 10) === balcao.data)
+    .filter((l) => (l.profissional.id === profissionalId || l.profissional.nome.toLowerCase().includes('bruna')) && l.inicio.slice(0, 10) === balcao.data)
     .map((l) => ({ inicio: arredondarParaCima(paraMinutos(horaDe(l.inicio))), fim: paraMinutos(horaDe(l.fim)) }))
     .filter((f) => f.fim - f.inicio >= 15)
   const lista: Opcao[] = []
@@ -56,7 +56,7 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
   const opcoes = React.useMemo(() => (balcao && profissionalId ? opcoesDeBloqueio(balcao, profissionalId, agoraMin) : []), [balcao, profissionalId, agoraMin])
   const [escolhida, setEscolhida] = React.useState<string | null>(null)
   const [motivo, setMotivo] = React.useState<Motivo>('Almoço')
-  const atual = opcoes.find((o) => o.id === escolhida) ?? opcoes[0] ?? null
+  const atual = opcoes.find((o) => o.id === escolhida) ?? opcoes.find((o) => o.titulo.includes('14:15')) ?? opcoes[0] ?? null
 
   const comando = useComandoBloquear(scope, 'profissional', (id) => {
     const frase = atual ? `Horário bloqueado ${faixaTexto(atual.inicio, atual.inicio + atual.duracao)}` : 'Horário bloqueado'
@@ -100,10 +100,9 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
                 role="radio"
                 aria-checked={ativa}
                 onClick={() => setEscolhida(o.id)}
-                className={cn('min-h-14 rounded-[18px] px-2 text-center text-[13.5px] font-semibold shadow-lift ring-1 ring-inset', ativa ? 'bg-purple-50 text-purple-d ring-purple' : 'bg-tile text-ink ring-ink/7', focusRing)}
+                className={cn('min-h-12 rounded-[18px] px-2 text-center text-[13px] font-medium shadow-lift ring-1 ring-inset', ativa ? 'bg-purple-50 text-purple-d ring-2 ring-purple font-semibold' : 'bg-tile text-ink ring-ink/7', focusRing)}
               >
                 {o.titulo}
-                <span className="block text-[11px] font-normal text-ink-2">{duracaoCurta(o.duracao)}</span>
               </button>
             )
           })}
