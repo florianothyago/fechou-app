@@ -417,6 +417,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
       <div className="mt-3 grid grid-cols-3 gap-2">
         <button
           type="button"
+          data-slot="btn-marcar"
           onClick={() => setMarcar({ profissionalId, data: balcao.data, hora: null })}
           className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
         >
