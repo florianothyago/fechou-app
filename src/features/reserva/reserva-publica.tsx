@@ -415,7 +415,18 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
                   )}
                   <span className="min-w-0 flex-1">
                     <b className="block text-[15px] font-semibold text-ink">{p.nome}</b>
-                    {p.id === QUALQUER ? <span className="block text-[12.5px] text-ink-3">o primeiro horário livre entre elas</span> : null}
+                    {p.id === QUALQUER ? (
+                      <span className="block text-[12.5px] text-ink-3">o primeiro horário livre entre elas</span>
+                    ) : (
+                      <span className="block text-[12.5px] text-ink-3">
+                        {[
+                          'especialidade' in p && p.especialidade ? p.especialidade : null,
+                          'proximoHorario' in p && p.proximoHorario ? `próximo: ${rotuloProximo(p.proximoHorario as string, hoje).toLowerCase()}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'horários disponíveis'}
+                      </span>
+                    )}
                   </span>
                   <ChevronRightIcon className="size-[18px] flex-none text-ink-3" aria-hidden="true" />
                 </button>
