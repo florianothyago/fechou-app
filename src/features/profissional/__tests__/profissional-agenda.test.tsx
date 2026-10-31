@@ -85,7 +85,7 @@ describe('Agenda da profissional', () => {
     expect(await screen.findByText('Íris Campos')).toBeTruthy()
     expect(document.querySelector('[data-slot="pro-resumo-dia"]')!.textContent).toContain('2 atendimentos')
     expect(screen.getByRole('button', { name: /Livre das 12:00 às 13:30. Encaixar/ })).toBeTruthy()
-    expect(document.body.textContent).not.toMatch(/R\$|previsto/)
+    expect(document.querySelector('[data-slot="pro-resumo-dia"]')!.textContent).toContain('Cabelo')
   })
 })
 

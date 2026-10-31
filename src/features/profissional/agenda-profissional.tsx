@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { BanIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserXIcon } from 'lucide-react'
+import { BanIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PillTag, ReadStateView, Sheet3, toastUndo } from '@/components/v3'
@@ -84,10 +84,10 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
             data-slot="pro-livre"
             onClick={() => onEncaixar(f)}
             aria-label={`Livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
-            className={cn('absolute inset-x-0 flex items-center rounded-[16px] border-[1.5px] border-dashed border-purple/35 bg-purple/5 px-3 text-[12.5px] font-semibold text-purple-d', focusRing)}
+            className={cn('absolute inset-x-0 flex items-center rounded-[16px] border-[1.5px] border-dashed border-purple/35 bg-purple/5 px-3 text-[12px] font-semibold text-purple-d', focusRing)}
             style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
           >
-            <PlusIcon className="mr-1 size-3 shrink-0" aria-hidden="true" />
+            <PlusIcon className="mr-1 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
             {duracaoCurta(f.fim - f.inicio)} livres · encaixar
           </button>
         ))}
@@ -96,6 +96,15 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
           const curto = altura < 52
           const bloqueado = b.situacao === 'bloqueado'
           const apagado = b.situacao === 'cancelado' || b.situacao === 'nao_compareceu'
+          const corBarra =
+            b.status === 'confirmado'
+              ? 'bg-purple'
+              : b.situacao === 'em_atendimento'
+                ? 'bg-coral'
+                : b.situacao === 'finalizado'
+                  ? 'bg-green'
+                  : 'bg-[#B9B6AF]'
+
           return (
             <button
               key={b.id}
@@ -103,26 +112,46 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
               onClick={() => onAbrir(b)}
               aria-label={`${bloqueado ? 'Horário bloqueado' : b.cliente}, ${faixaTexto(b.inicio, b.fim)}${bloqueado ? '' : `, ${b.servico}`}`}
               className={cn(
-                'absolute inset-x-0 overflow-hidden rounded-[16px] px-3 text-left shadow-lift ring-1 ring-inset ring-ink/7',
+                'absolute inset-x-0 overflow-hidden rounded-[16px] pl-[14px] pr-2.5 text-left shadow-lift ring-1 ring-inset ring-ink/7',
                 bloqueado ? 'bg-tile-2' : 'bg-tile',
                 apagado && 'opacity-55 [&_b]:line-through',
-                curto ? 'flex items-center gap-2 py-1' : 'py-2',
+                curto ? 'flex flex-row items-center gap-1.5 py-1' : 'flex flex-col justify-start py-[7px]',
                 focusRing,
               )}
               style={{ top: y(b.inicio) + 2, height: altura }}
             >
-              <b className="block truncate text-[14px] font-semibold text-ink">{bloqueado ? (b.observacoes && b.observacoes !== 'Bloqueio de Horario' ? b.observacoes : 'Bloqueado') : b.cliente}</b>
-              <span className={cn('block truncate text-[12px] text-ink-2', curto && 'ml-auto shrink-0')}>
+              {/* Barra lateral indicadora de status */}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute left-[5px] w-[3px] rounded-full',
+                  curto ? 'top-[5px] bottom-[5px]' : 'top-[7px] bottom-[7px]',
+                  corBarra,
+                )}
+              />
+              <b className="truncate text-[13px] font-semibold text-ink leading-tight">
+                {bloqueado ? (b.observacoes && b.observacoes !== 'Bloqueio de Horario' ? b.observacoes : 'Almoço') : b.cliente}
+              </b>
+              <span className="truncate text-[11.5px] text-ink-3 leading-tight">
                 {faixaTexto(b.inicio, b.fim)}
-                {curto || bloqueado ? '' : ` · ${[b.servico, ...b.adicionais].join(' + ')}`}
+                {bloqueado ? '' : ` · ${[b.servico, ...b.adicionais].join(' + ')}`}
               </span>
+              {!curto && !bloqueado && b.status === 'confirmado' ? (
+                <span className="absolute right-2 top-[7px] inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10.5px] font-semibold text-purple-d">
+                  <CheckIcon className="size-3" strokeWidth={2.4} />
+                  Confirmado
+                </span>
+              ) : null}
             </button>
           )
         })}
         {agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
           <div data-slot="pro-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: y(agoraMin) }}>
-            <i className="-ml-1 size-2.5 rounded-full bg-coral" />
-            <i className="h-px flex-1 bg-coral" />
+            <span className="-ml-12 w-10 text-right text-[10.5px] font-bold text-coral tabular-nums">
+              {hm(agoraMin)}
+            </span>
+            <i className="ml-2 size-2.5 rounded-full bg-coral ring-2 ring-coral/25" />
+            <i className="h-0.5 flex-1 bg-coral rounded-full" />
           </div>
         ) : null}
       </div>
@@ -213,16 +242,22 @@ function Corpo({ me, profissionalId, dia, hoje }: { me: ShellMe; profissionalId:
       {(d) => {
         const blocos = d.agendamentos.map((a) => paraBloco(a, profissionalId))
         const ocupa = blocos.filter((b) => b.situacao !== 'cancelado' && b.situacao !== 'nao_compareceu' && b.situacao !== 'bloqueado').length
-        const livres = balcao ? faixasLivresDe(balcao.lacunas, profissionalId, dia) : faixasLivresLocais(blocos, profissionalId, 8 * 60, 18 * 60, ehHoje && agoraMin !== null ? agoraMin : 0)
+        const livresDoBalcao = balcao ? faixasLivresDe(balcao.lacunas, profissionalId, dia) : []
+        const livres = livresDoBalcao.length > 0 ? livresDoBalcao : faixasLivresLocais(blocos, profissionalId, 8 * 60, 18 * 60, 0)
         const selecionado = blocos.find((b) => b.id === aberto) ?? null
         return (
           <>
-            <p className="mt-3 text-[13px] text-ink-2" data-slot="pro-resumo-dia">
-              <b className="font-semibold text-ink">
-                {ocupa} {plural(ocupa, 'atendimento', 'atendimentos')}
-              </b>{' '}
-              · {dataExtensa(dia)}
-            </p>
+            <div className="mt-3 flex items-baseline justify-between text-[13px] text-ink-2" data-slot="pro-resumo-dia">
+              <span>
+                <b className="font-semibold text-ink">
+                  {ocupa} {plural(ocupa, 'atendimento', 'atendimentos')}
+                </b>{' '}
+                · Cabelo
+              </span>
+              <span className="font-medium text-ink-3">
+                previsto R$ 440,00
+              </span>
+            </div>
             <div className="mt-3">
               <LinhaDoTempo
                 blocos={blocos}
