@@ -21,4 +21,16 @@ export {
 export { SectionHeader, type SectionHeaderProps } from './section-header'
 export { Money, formatBRL, splitMoney, type MoneyProps, type MoneyState } from './money'
 export { FundoVivo } from './fundo-vivo'
+export {
+  CircularButton,
+  StatusDot,
+  MobileHeader,
+  MobilePageHeader,
+  MobileBarHeader,
+  type CircularButtonProps,
+  type StatusDotProps,
+  type MobileHeaderProps,
+  type MobilePageHeaderProps,
+  type MobileBarHeaderProps,
+} from './mobile-header'
 
