@@ -9,14 +9,14 @@ import type { Hoje } from '@/features/inicio/hoje-contract'
 import { useAtualizadoHa } from '@/features/shared/live'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'
-import { FinanceWorkspace } from './components/finance-workspace'
 import { AbaDespesas } from './despesas/aba-despesas'
 import { FinanceiroCelular } from './dia/financeiro-celular'
 import { FinanceiroDiaAba } from './dia/financeiro-dia'
 import { AbaMes } from './mes/aba-mes'
 import { AbaRepasses } from './repasses/aba-repasses'
+import { AbaVisaoGeral } from './visao-geral/aba-visao-geral'
 
-type Aba = 'painel' | 'dia' | 'repasses' | 'despesas' | 'mes'
+export type Aba = 'painel' | 'dia' | 'repasses' | 'despesas' | 'mes'
 
 const ABAS = [
   { id: 'painel', label: 'Visão geral' },
@@ -32,8 +32,8 @@ const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice
  * Financeiro no computador (UI-06 § v3, lab `desk-21` … `desk-32`). Dia, Repasses, Despesas e Mês já são v3;
  * a Visão geral segue com a tela anterior até M5.UI-VISAO-GERAL.
  */
-function FinanceiroComputador({ me, hoje }: { me: ShellMe; hoje: Hoje }) {
-  const [aba, setAba] = React.useState<Aba>('dia')
+function FinanceiroComputador({ me, hoje, abaInicial }: { me: ShellMe; hoje: Hoje; abaInicial?: Aba }) {
+  const [aba, setAba] = React.useState<Aba>(abaInicial ?? 'dia')
   const atualizado = useAtualizadoHa()
   const scope = React.useMemo(() => ({ salonId: me.salonId, userId: me.id }), [me.salonId, me.id])
   return (
@@ -70,7 +70,15 @@ function FinanceiroComputador({ me, hoje }: { me: ShellMe; hoje: Hoje }) {
         ) : aba === 'mes' ? (
           <AbaMes salaoId={me.salonId} hoje={hoje.data} />
         ) : (
-          <FinanceWorkspace scope={scope} userName={me.nome} tema="claro" toggleTema={() => undefined} isDay onOpenConfig={() => undefined} />
+          <AbaVisaoGeral
+            salaoId={me.salonId}
+            hoje={hoje.data}
+            onNavegar={(destino) => {
+              if (destino === 'despesas' || destino === 'repasses' || destino === 'mes' || destino === 'dia') {
+                setAba(destino)
+              }
+            }}
+          />
         )}
       </div>
     </main>
@@ -78,7 +86,7 @@ function FinanceiroComputador({ me, hoje }: { me: ShellMe; hoje: Hoje }) {
 }
 
 /** O dia do salão vem de `/api/agenda/hoje` (fuso do salão), nunca do relógio do navegador. */
-function FinanceiroDoSalao({ me }: { me: ShellMe }) {
+function FinanceiroDoSalao({ me, abaInicial }: { me: ShellMe; abaInicial?: Aba }) {
   const computador = useIsDesktop()
   const { consulta, estado } = useHoje(me.salonId)
   return (
@@ -91,7 +99,7 @@ function FinanceiroDoSalao({ me }: { me: ShellMe }) {
     >
       {(hoje) =>
         computador ? (
-          <FinanceiroComputador me={me} hoje={hoje} />
+          <FinanceiroComputador me={me} hoje={hoje} abaInicial={abaInicial} />
         ) : (
           <FinanceiroCelular salaoId={me.salonId} salaoNome={me.salaoNome} data={hoje.data} timeZone={hoje.timeZone} />
         )
@@ -100,7 +108,7 @@ function FinanceiroDoSalao({ me }: { me: ShellMe }) {
   )
 }
 
-export function FinanceiroPage() {
+export function FinanceiroPage({ abaInicial }: { abaInicial?: Aba }) {
   const { data: me } = useShellMe()
-  return me ? <FinanceiroDoSalao me={me} /> : null
+  return me ? <FinanceiroDoSalao me={me} abaInicial={abaInicial} /> : null
 }

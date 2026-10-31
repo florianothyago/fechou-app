@@ -1,5 +1,11 @@
-import { FinanceiroPage } from '@/features/finance/financeiro-page'
+import { FinanceiroPage, type Aba } from '@/features/finance/financeiro-page'
 
-export default function Page() {
-  return <FinanceiroPage />
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<{ aba?: string }>
+}) {
+  const sp = await searchParams
+  const abaValida = sp?.aba === 'painel' || sp?.aba === 'dia' || sp?.aba === 'repasses' || sp?.aba === 'despesas' || sp?.aba === 'mes'
+  return <FinanceiroPage abaInicial={abaValida ? (sp.aba as Aba) : undefined} />
 }
