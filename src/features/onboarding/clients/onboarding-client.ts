@@ -138,29 +138,34 @@ export function convidarProfissional(profissionalId: string, email: string) {
 // ---------- convite (pessoa convidada, sem sessão) ----------
 
 const previaSchema = z.union([
-  z.object({ role: z.literal('recepcionista'), email: z.string(), salonNome: z.string() }),
-  z.object({ email: z.string(), profissionalId: z.string(), profissionalNome: z.string(), salonNome: z.string() }),
+  z.object({ role: z.literal('recepcionista'), email: z.string(), salonNome: z.string(), convidadoPor: z.string().nullable().optional() }),
+  z.object({ email: z.string(), profissionalId: z.string(), profissionalNome: z.string(), salonNome: z.string(), convidadoPor: z.string().nullable().optional() }),
 ])
 
 export type PreviaConvite =
-  | { papel: 'recepcionista'; email: string; salao: string; nome: null }
-  | { papel: 'profissional'; email: string; salao: string; nome: string }
+  | { papel: 'recepcionista'; email: string; salao: string; nome: null; convidadoPor: string | null }
+  | { papel: 'profissional'; email: string; salao: string; nome: string; convidadoPor: string | null }
 
 export type LeituraConvite =
   | { estado: 'valido'; convite: PreviaConvite }
-  | { estado: 'expirado'; salao: { nome: string; whatsapp: string | null } }
+  | { estado: 'expirado'; salao: { nome: string; whatsapp: string | null; gestoraNome?: string | null } }
   | { estado: 'invalido'; mensagem: string }
 
 const expiradoSchema = z.object({
   codigo: z.literal('CONVITE_EXPIRADO'),
-  salao: z.object({ nome: z.string(), whatsapp: z.string().nullable() }),
+  salao: z.object({
+    nome: z.string(),
+    whatsapp: z.string().nullable(),
+    gestoraNome: z.string().nullable().optional(),
+    convidadoPor: z.string().nullable().optional(),
+  }),
 })
 
 function lerPrevia(v: unknown): PreviaConvite {
   const p = previaSchema.parse(v)
   return 'role' in p
-    ? { papel: 'recepcionista', email: p.email, salao: p.salonNome, nome: null }
-    : { papel: 'profissional', email: p.email, salao: p.salonNome, nome: p.profissionalNome }
+    ? { papel: 'recepcionista', email: p.email, salao: p.salonNome, nome: null, convidadoPor: p.convidadoPor ?? null }
+    : { papel: 'profissional', email: p.email, salao: p.salonNome, nome: p.profissionalNome, convidadoPor: p.convidadoPor ?? null }
 }
 
 /** Erro de rede e 5xx sobem como `HttpError` (tela de erro com "Tentar de novo"); 410 e 4xx viram estado. */

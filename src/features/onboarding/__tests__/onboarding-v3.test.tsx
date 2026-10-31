@@ -214,7 +214,7 @@ describe('profissional aceita o convite (onb-06 … onb-08)', () => {
     }
     instalar((c) => (c.method === 'POST' ? { status: 201, body: { ok: true, redirect: '/profissional' } } : undefined))
     montar(<ConviteAceite token="tok" />)
-    expect(await screen.findByRole('heading', { name: 'Você foi convidada' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /te convidou/ })).toBeTruthy()
     expect(screen.getByText('para usar o Fechou no Studio Exemplo')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Começar' }))
     const senha = await screen.findByLabelText('Senha')
