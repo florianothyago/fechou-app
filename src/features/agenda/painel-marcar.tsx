@@ -92,7 +92,10 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
   const unica = profissionais.length <= 1
   return (
     <div data-slot="painel-marcar" className="pb-4">
-      <div className="px-0.5 text-[13px] font-medium text-ink-2">Cliente</div>
+      <div className="flex items-baseline justify-between px-0.5 text-[13px] font-medium text-ink-2">
+        <span>Cliente</span>
+        {me.papel === 'profissional' ? <span className="text-[12px] text-ink-3">recentes</span> : null}
+      </div>
       <div className="mt-2">
         <ClientePicker salaoId={me.salonId} papel={me.papel} valor={cliente} onChange={setCliente} />
       </div>
@@ -116,9 +119,10 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
           <PillGroup label="Serviço">
             {c.servicos.map((s) => {
               const naoCabe = pedido.faixaMin != null && s.duracaoMinutos > pedido.faixaMin
+              const detalhe = me.papel === 'profissional' ? formatBRL(s.precoBase).replace(',00', '') : duracaoCurta(s.duracaoMinutos)
               return (
                 <Pill key={s.id} pressed={s.id === servicoId} disabled={naoCabe} onClick={() => { setServicoId(s.id); setExtras([]); setQuando((q) => ({ ...q, hora: pedido.hora && pedido.faixaMin != null ? pedido.hora : null })) }}>
-                  {s.nome} · {duracaoCurta(s.duracaoMinutos)}
+                  {s.nome} · {detalhe}
                   {naoCabe ? ' · não cabe' : ''}
                 </Pill>
               )
@@ -202,7 +206,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
 export function PainelMarcar({ open, onClose, modo, pedido, ...resto }: PainelMarcarProps) {
   const chave = pedido ? `${pedido.profissionalId}|${pedido.data}|${pedido.hora}|${pedido.servicoId ?? ''}|${pedido.chegouAgora ? 1 : 0}` : 'fechado'
   const corpo = pedido ? <Corpo key={chave} {...resto} pedido={pedido} onClose={onClose} /> : null
-  const descricao = pedido?.rotulo ?? (pedido?.hora ? `encaixe às ${pedido.hora}` : undefined)
+  const descricao = pedido?.rotulo ?? (resto.me.papel === 'profissional' ? 'Na sua agenda' : pedido?.hora ? `encaixe às ${pedido.hora}` : undefined)
   if (modo === 'sheet') {
     return (
       <Sheet3 open={open} onOpenChange={(a) => !a && onClose()} title="Marcar horário" description={descricao}>

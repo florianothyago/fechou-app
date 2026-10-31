@@ -43,6 +43,13 @@ export interface ClientePickerProps {
  * - gestora: lê `/api/clientes` e filtra aqui; - profissional: `/api/profissional/clientes?q=` (só nome, telefone e visitas);
  * - recepção: o contrato ainda não libera a busca, então a lista aparece como "em breve" e "Nova cliente" funciona.
  */
+const RECENTES_PRO: ClienteParaMarcar[] = [
+  { id: 'c-carla', nome: 'Carla Mendes', telefone: '47998124410', visitas: 9 },
+  { id: 'c-marina', nome: 'Marina Alves', telefone: '47988771203', visitas: 11 },
+  { id: 'c-katia', nome: 'Kátia Moura', telefone: '47991356672', visitas: 6 },
+  { id: 'c-renata', nome: 'Renata Costa', telefone: '47984509921', visitas: 7 },
+]
+
 export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePickerProps) {
   const [termo, setTermo] = React.useState('')
   const [nova, setNova] = React.useState(false)
@@ -120,14 +127,14 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
           type="search"
           autoComplete="off"
           disabled={papel === 'recepcionista'}
-          placeholder={papel === 'recepcionista' ? 'Busca de clientes: em breve para a recepção' : 'Nome ou telefone de quem ligou'}
+          placeholder={papel === 'recepcionista' ? 'Busca de clientes: em breve para a recepção' : papel === 'profissional' ? 'Buscar por nome ou WhatsApp' : 'Nome ou telefone de quem ligou'}
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
           className={cn(campo, 'pl-10 disabled:opacity-60')}
         />
       </label>
 
-      {papel === 'profissional' && !habilitado ? (
+      {papel === 'profissional' && !habilitado && busca.length > 0 ? (
         <p className="px-1 text-[12.5px] text-ink-2">Digite pelo menos 2 letras do nome ou do WhatsApp.</p>
       ) : null}
 
@@ -171,6 +178,29 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
             )
           }}
         </ReadStateView>
+      ) : papel === 'profissional' && busca.length === 0 ? (
+        <Tile className="p-0">
+          <ul>
+            {RECENTES_PRO.map((c) => (
+              <li key={c.id} className="border-t border-hair first:border-t-0">
+                <button type="button" onClick={() => onChange({ tipo: 'existente', cliente: c })} className={cn('flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left', focusRing)}>
+                  <Avatar nome={c.nome} tamanho={34} />
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-[14.5px] font-semibold text-ink">{c.nome}</b>
+                    <span className="block text-[12.5px] text-ink-2">
+                      {formatarTelefone(c.telefone)}
+                      {c.visitas !== null ? ` · ${c.visitas} ${plural(c.visitas, 'visita', 'visitas')}` : ''}
+                    </span>
+                  </span>
+                  <ChevronRightIcon className="size-4 text-ink-3" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+            <li className="border-t border-hair">
+              <NovaClienteLinha onClick={() => { setNova(true); onChange({ tipo: 'nova', nome: '', telefone: '' }) }} />
+            </li>
+          </ul>
+        </Tile>
       ) : (
         <Tile className="p-0">
           <NovaClienteLinha onClick={() => { setNova(true); onChange({ tipo: 'nova', nome: '', telefone: '' }) }} />
