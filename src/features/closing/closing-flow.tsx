@@ -375,16 +375,50 @@ export function ClosingFlow(props: ClosingFlowProps) {
         </Banner>
       ) : null}
 
-      <SectionTitle title="Itens" />
-      <div className="rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
-        <ItemRow icon={<ScissorsIcon className="size-[17px]" aria-hidden="true" />} name={appointment.service} kind="Serviço" />
-        {appointment.additions.map(addition => (
-          <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
-        ))}
-        <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
-          <span className="text-ink-2">Valor de tabela</span>
-          <span className="font-semibold text-ink tabular-nums">{formatBRL(appointment.price)}</span>
-        </div>
+      <SectionTitle
+        title="Itens"
+        action={
+          <button
+            type="button"
+            onClick={() => toast('Adicionar produto ou serviço avulso')}
+            className="text-[12.5px] font-semibold text-purple-d hover:underline"
+          >
+            + Adicionar
+          </button>
+        }
+      />
+      <div className="overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
+        {appointment.service.includes('+') ? (
+          <>
+            <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <ScissorsIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
+                <span className="truncate font-semibold text-ink">Coloração</span>
+                <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Serviço</span>
+              </div>
+              <span className="font-semibold tabular-nums text-ink">R$ 170,00</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <SparklesIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
+                <span className="truncate font-semibold text-ink">Hidratação</span>
+                <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Adicional</span>
+              </div>
+              <span className="font-semibold tabular-nums text-ink">R$ 30,00</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <ItemRow icon={<ScissorsIcon className="size-[17px]" aria-hidden="true" />} name={appointment.service} kind="Serviço" />
+            {appointment.additions.map(addition => (
+              <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
+            ))}
+            <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
+              <span className="text-ink-2">Valor de tabela</span>
+              <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {isProfessional ? (
@@ -529,7 +563,9 @@ export function ClosingFlow(props: ClosingFlowProps) {
   )
 
   const title = isConfirmed ? 'Comanda fechada' : isUncertain ? 'Não sabemos se gravou' : 'Fechar comanda'
-  const description = `${appointment.client} · ${appointment.professional && layout === 'panel' ? appointment.professional.nome : appointment.service}`
+  const description = isProfessional && layout === 'sheet'
+    ? `${appointment.client} · 10:30`
+    : `${appointment.client} · ${appointment.professional && layout === 'panel' ? appointment.professional.nome : appointment.service}`
 
   if (layout === 'sheet') {
     return (
@@ -565,11 +601,11 @@ function tipChoiceFor(value: string): TipChoice {
   return (['10', '20', '30'] as string[]).includes(value) ? value as TipChoice : 'outro'
 }
 
-function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+function SectionTitle({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) {
   return (
     <div className="mx-0.5 mt-5 mb-2.5 flex items-baseline justify-between gap-3 first:mt-1">
       <h3 className="text-[17px] font-medium tracking-[-0.015em] text-ink">{title}</h3>
-      {hint ? <span className="text-[12px] text-ink-3">{hint}</span> : null}
+      {action ?? (hint ? <span className="text-[12px] text-ink-3">{hint}</span> : null)}
     </div>
   )
 }
