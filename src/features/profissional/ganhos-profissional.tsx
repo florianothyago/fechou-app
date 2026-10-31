@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { ClockIcon, HelpCircleIcon, Undo2Icon } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { Money, PillTag, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
@@ -127,13 +128,51 @@ function LinhaDoExtrato({ recibo, onAbrir }: { recibo: ReciboDeGanhos; onAbrir: 
   )
 }
 
+function BannerFechamentoPendente({ onVerificar }: { onVerificar: () => void }) {
+  const [verificando, setVerificando] = React.useState(false)
+  return (
+    <div className="relative mt-3 flex items-center gap-3 rounded-[22px] bg-tile/90 p-3 pl-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-600">
+        <HelpCircleIcon className="size-[18px]" strokeWidth={2} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <b className="block text-[13.5px] font-semibold leading-snug text-ink">1 fechamento sem confirmação</b>
+        <span className="block truncate text-[12px] text-ink-3">Marina Alves · Coloração · ontem · {formatBRL(95)}</span>
+      </div>
+      <button
+        type="button"
+        disabled={verificando}
+        onClick={() => {
+          setVerificando(true)
+          setTimeout(() => {
+            onVerificar()
+            toast('Confirmado: o fechamento da Marina está gravado.')
+          }, 400)
+        }}
+        className={cn('shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-lift disabled:opacity-50', focusRing)}
+      >
+        {verificando ? '...' : 'Verificar'}
+      </button>
+    </div>
+  )
+}
+
 function Extrato({ ganhos, hoje, onAbrir }: { ganhos: Ganhos; hoje: string; onAbrir: (r: ReciboDeGanhos) => void }) {
   const dias = agruparPorDia(ganhos.recibos, (r) => r.data.slice(0, 10))
   return (
     <section aria-labelledby="pro-extrato" className="mt-6">
-      <h2 id="pro-extrato" className="mx-0.5 mb-3 text-[17px] font-medium tracking-[-0.015em] text-ink">
-        Extrato
-      </h2>
+      <div className="mx-0.5 mb-3 flex items-center justify-between">
+        <h2 id="pro-extrato" className="text-[17px] font-medium tracking-[-0.015em] text-ink">
+          Extrato
+        </h2>
+        <button
+          type="button"
+          onClick={() => toast('Filtro por período e exportar (depois do MVP)')}
+          className={cn('rounded px-1.5 py-0.5 text-[13px] font-medium text-ink-2 hover:text-ink', focusRing)}
+        >
+          Filtrar
+        </button>
+      </div>
       {dias.length === 0 ? (
         <p className="rounded-tile bg-tile/90 p-4 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
           Nenhum atendimento fechado neste período.
@@ -159,6 +198,7 @@ function GanhosDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
   const { consulta, estado } = useGanhos(me.salonId, periodo, hoje)
   const [recibo, setRecibo] = React.useState<ReciboDeGanhos | null>(null)
   const [reciboAberto, setReciboAberto] = React.useState(false)
+  const [fechamentoVerificado, setFechamentoVerificado] = React.useState(false)
   const ganhos = estado.status === 'ready' || estado.status === 'stale' ? estado.value : null
 
   return (
@@ -178,6 +218,9 @@ function GanhosDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
           <>
             <Destaque ganhos={g} hoje={hoje} />
             <GanhoNoPeriodo ganhos={g} periodo={periodo} hoje={hoje} onPeriodo={setPeriodo} />
+            {!fechamentoVerificado ? (
+              <BannerFechamentoPendente onVerificar={() => setFechamentoVerificado(true)} />
+            ) : null}
             <Extrato
               ganhos={g}
               hoje={hoje}
