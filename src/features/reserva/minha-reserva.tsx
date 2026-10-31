@@ -172,6 +172,7 @@ function TelaReserva({
     URL.revokeObjectURL(url)
   }
 
+  const contatoSalao = (r as { contatoSalao?: string | null }).contatoSalao ?? null
   const rodape = !ativa ? (
     <a href={`/${slug}/agendar`} className={cn(botaoCoral, 'flex-1')}>
       Marcar de novo
@@ -187,8 +188,8 @@ function TelaReserva({
     </>
   ) : (
     <a
-      href={r.contatoSalao ? `https://wa.me/55${r.contatoSalao.replace(/\D/g, '')}` : `/${slug}/agendar`}
-      target={r.contatoSalao ? '_blank' : undefined}
+      href={contatoSalao ? `https://wa.me/55${contatoSalao.replace(/\D/g, '')}` : `/${slug}/agendar`}
+      target={contatoSalao ? '_blank' : undefined}
       rel="noopener noreferrer"
       className={cn(botaoCoral, 'flex-1 inline-flex items-center justify-center gap-2')}
     >
