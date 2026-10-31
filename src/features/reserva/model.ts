@@ -178,6 +178,10 @@ export const GRADIENTE: Record<string, string> = {
   cabelo: 'linear-gradient(160deg,#E8D2B8,#C9A27E)',
   cilios: 'linear-gradient(160deg,#D9CBF6,#B5A2E8)',
   sobrancelha: 'linear-gradient(160deg,#E6D5CC,#C7A99A)',
+  estetica: 'linear-gradient(160deg,#CFE8DD,#9CCBB6)',
   outro: 'linear-gradient(160deg,#CFE8DD,#9CCBB6)',
 }
-export const gradienteDe = (categoria: string) => GRADIENTE[categoria] ?? GRADIENTE.outro
+export const gradienteDe = (categoria: string) => {
+  const chave = categoria.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  return GRADIENTE[chave] ?? GRADIENTE.outro
+}
