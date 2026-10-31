@@ -35,10 +35,13 @@ const ETIQUETA: Record<string, { tom: PillTone; icone: React.ReactNode; texto: s
   finalizado: { tom: 'ok', icone: <CheckCheckIcon aria-hidden="true" />, texto: 'Fechado' },
   cancelado: { tom: 'bad', icone: <BanIcon aria-hidden="true" />, texto: 'Cancelado' },
   nao_compareceu: { tom: 'warn', icone: <UserXIcon aria-hidden="true" />, texto: 'Não veio' },
+  unsure: { tom: 'warn', icone: <ClockIcon aria-hidden="true" />, texto: 'Sem confirmação' },
+  sem_confirmacao: { tom: 'warn', icone: <ClockIcon aria-hidden="true" />, texto: 'Sem confirmação' },
 }
 
 function etiquetaDe(status: string) {
   if (status === 'confirmado') return ETIQUETA.confirmado
+  if (status === 'unsure' || status === 'sem_confirmacao') return ETIQUETA.unsure
   const s = situacaoDe(status)
   return ETIQUETA[s] ?? ETIQUETA.agendado
 }
