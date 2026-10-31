@@ -723,6 +723,7 @@ function CartaoServico({ s, hoje, escolhido, onAbrir, selo, info }: { s: Servico
   return (
     <button
       type="button"
+      data-slot="cartao-servico"
       onClick={onAbrir}
       aria-label={`${s.nome}, ${formatBRL(s.preco)}${escolhido ? ', escolhido' : ''}`}
       className={cn(
