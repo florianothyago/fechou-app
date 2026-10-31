@@ -29,16 +29,7 @@ desk-24-visao-geral-ocupacao
 desk-26-fechar-caixa
 desk-28-pagar-repasse
 desk-29-extrato
-desk-34-editar-servico
-desk-36-editar-regua
-desk-38-editar-profissional
 gm-05-mensagens
-onb-02-gestora-passo-2
-onb-03-gestora-passo-3
-onb-04-gestora-passo-4
-onb-05-gestora-passo-5
-onb-07-criar-senha
-onb-08-convite-expirado
 pro-02-notificacoes
 pro-03-inicio-em-atendimento
 pro-04-fechar-comanda
