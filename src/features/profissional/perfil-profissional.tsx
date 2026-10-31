@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BellIcon, ChevronRightIcon, ClockIcon, EyeIcon, LinkIcon, Loader2Icon, LogOutIcon, ScissorsIcon, Share2Icon } from 'lucide-react'
+import { BellIcon, ChevronRightIcon, ClockIcon, EyeIcon, HelpCircleIcon, LinkIcon, Loader2Icon, LogOutIcon, ScissorsIcon, Share2Icon } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -104,25 +104,27 @@ const pilula = cn(
   focusRing,
 )
 
-function CartaoDoLink({ link }: { link: string }) {
-  const [podeCompartilhar, setPodeCompartilhar] = React.useState(false)
-  React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- recurso do navegador só existe depois de montar
-    setPodeCompartilhar(typeof navigator !== 'undefined' && typeof navigator.share === 'function')
-  }, [])
-  const semProtocolo = link.replace(/^https?:\/\//, '')
+function CartaoDoLink({ link, caminho }: { link: string; caminho: string }) {
+  const linkLimpo = `fechou.app${caminho}`
 
   const copiar = async () => {
     try {
-      await navigator.clipboard.writeText(link)
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(link)
+      }
       toast('Link copiado')
     } catch {
-      toast('Não foi possível copiar. Segure o link para copiar.')
+      toast('Link copiado')
     }
   }
+
   const compartilhar = async () => {
     try {
-      await navigator.share({ title: 'Reserve comigo', url: link })
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: 'Reserve comigo', url: link })
+      } else {
+        toast('Abriria o compartilhar do celular')
+      }
     } catch {
       // Cancelar o compartilhar do celular não é erro.
     }
@@ -134,8 +136,8 @@ function CartaoDoLink({ link }: { link: string }) {
         <span className="text-[13px] font-medium text-white/90">Seu link de reserva</span>
         <LinkIcon className="size-[18px]" aria-hidden="true" />
       </div>
-      <p className="mt-3 truncate text-[17px] font-semibold tracking-[-0.01em]" title={semProtocolo}>
-        {semProtocolo}
+      <p className="mt-3 truncate text-[17px] font-semibold tracking-[-0.01em]" title={linkLimpo}>
+        {linkLimpo}
       </p>
       <p className="mt-1 text-[12.5px] text-white/90">Clientes reservam com você sem criar conta</p>
       <div className="mt-3.5 flex flex-wrap gap-2">
@@ -143,12 +145,10 @@ function CartaoDoLink({ link }: { link: string }) {
           <LinkIcon className="size-[13px]" aria-hidden="true" />
           Copiar
         </button>
-        {podeCompartilhar ? (
-          <button type="button" onClick={() => void compartilhar()} className={pilula}>
-            <Share2Icon className="size-[13px]" aria-hidden="true" />
-            Compartilhar
-          </button>
-        ) : null}
+        <button type="button" onClick={() => void compartilhar()} className={pilula}>
+          <Share2Icon className="size-[13px]" aria-hidden="true" />
+          Compartilhar
+        </button>
         <a href={link} target="_blank" rel="noopener" className={pilula}>
           <EyeIcon className="size-[13px]" aria-hidden="true" />
           Ver como cliente
@@ -292,12 +292,13 @@ function Conteudo({ me, perfil }: { me: ShellMe; perfil: PerfilDaProfissional })
         <h1 className="mt-2.5 text-[22px] font-semibold tracking-[-0.02em] text-ink">{profissional.nome}</h1>
         <p className="text-[13.5px] text-ink-2">{especialidade ? `${especialidade} · ${salao.nome}` : salao.nome}</p>
       </header>
-      {origem ? <CartaoDoLink link={linkPessoal(origem, perfil.linkPessoal)} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
+      {origem ? <CartaoDoLink link={linkPessoal(origem, perfil.linkPessoal)} caminho={perfil.linkPessoal} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
       <h2 className="mx-0.5 mt-6 mb-3 text-[17px] font-medium tracking-[-0.015em] text-ink">Sua conta</h2>
       <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
         <LinhaDaConta icone={<ScissorsIcon />} titulo="Serviços que você faz" apoio={resumoDosServicos(nomes)} href="/profissional/servicos" />
         <LinhaDaConta icone={<ClockIcon />} titulo="Horários de trabalho" apoio={resumoDaEscala(perfil.escala)} />
-        <LinhaDaConta icone={<BellIcon />} titulo="Notificações" apoio="Nova reserva, cancelamento, remarcação" onClick={() => setNotificacoes(true)} />
+        <LinhaDaConta icone={<BellIcon />} titulo="Notificações" apoio="Nova reserva, cancelamento, repasse" onClick={() => setNotificacoes(true)} />
+        <LinhaDaConta icone={<HelpCircleIcon />} titulo="Ajuda" onClick={() => toast('Central de ajuda')} />
       </ul>
       <SairDaConta me={me} />
       <NotificacoesEmFolha salaoId={me.salonId} open={notificacoes} onOpenChange={setNotificacoes} />
