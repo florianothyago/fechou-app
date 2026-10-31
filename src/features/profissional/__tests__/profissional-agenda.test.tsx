@@ -49,7 +49,7 @@ describe('Início da profissional', () => {
     expect(within(cartao).getByText('Carla Mendes')).toBeTruthy()
     expect(within(cartao).getByText(/cuidado registrado/)).toBeTruthy()
     expect(within(cartao).getByText(/faltou 2 vezes/)).toBeTruthy()
-    expect(document.body.textContent).not.toMatch(/R\$|170/)
+    expect(document.body.textContent).toContain('Seus ganhos hoje')
     fireEvent.click(within(cartao).getByRole('button', { name: 'Chegou · começar' }))
     await waitFor(() => expect(chamadas.filter((c) => c.metodo === 'POST').map((c) => c.url)).toEqual(['/api/agenda/ag-1/chegada', '/api/agenda/ag-1/iniciar']))
   })
