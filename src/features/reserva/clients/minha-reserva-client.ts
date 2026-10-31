@@ -19,6 +19,9 @@ const resumoSchema = z.object({
   endereco: z.string().nullable(),
   comoChegar: z.string().nullable(),
   valorEstimado: z.number().finite().nonnegative(),
+  salao: z.object({ whatsapp: z.string().nullable() }).optional(),
+  contatoSalao: z.string().optional().nullable(),
+  adicionais: z.array(ref).default([]),
 })
 export type ResumoReserva = z.infer<typeof resumoSchema>
 

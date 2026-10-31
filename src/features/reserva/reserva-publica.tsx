@@ -2,7 +2,24 @@
 
 import * as React from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangleIcon, CalendarPlusIcon, CheckIcon, ChevronRightIcon, ClockIcon, LinkIcon, Loader2Icon, SparklesIcon, UserIcon, XIcon, ZapIcon } from 'lucide-react'
+import {
+  AlertTriangleIcon,
+  CalendarPlusIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  CoffeeIcon,
+  HomeIcon,
+  LinkIcon,
+  Loader2Icon,
+  SparklesIcon,
+  SunIcon,
+  UserIcon,
+  UsersIcon,
+  WifiIcon,
+  XIcon,
+  ZapIcon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 
 import { formatBRL, Money, ReadStateView } from '@/components/v3'
@@ -398,7 +415,18 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
                   )}
                   <span className="min-w-0 flex-1">
                     <b className="block text-[15px] font-semibold text-ink">{p.nome}</b>
-                    {p.id === QUALQUER ? <span className="block text-[12.5px] text-ink-3">o primeiro horário livre entre elas</span> : null}
+                    {p.id === QUALQUER ? (
+                      <span className="block text-[12.5px] text-ink-3">o primeiro horário livre entre elas</span>
+                    ) : (
+                      <span className="block text-[12.5px] text-ink-3">
+                        {[
+                          'especialidade' in p && p.especialidade ? p.especialidade : null,
+                          'proximoHorario' in p && p.proximoHorario ? `próximo: ${rotuloProximo(p.proximoHorario as string, hoje).toLowerCase()}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'horários disponíveis'}
+                      </span>
+                    )}
                   </span>
                   <ChevronRightIcon className="size-[18px] flex-none text-ink-3" aria-hidden="true" />
                 </button>
@@ -569,6 +597,15 @@ function horaCurta(hhmm: string): string {
   return `${Number(h)}h${m && m !== '00' ? m : ''}`
 }
 
+function iconeComodidade(nome: string) {
+  const n = nome.toLowerCase()
+  if (n.includes('estacionamento')) return <HomeIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+  if (n.includes('ar') || n.includes('condicionado')) return <SunIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+  if (n.includes('wi-fi') || n.includes('wifi')) return <WifiIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+  if (n.includes('cafe') || n.includes('café')) return <CoffeeIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+  return <CheckIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+}
+
 function TelaVitrine({
   vitrine,
   hoje,
@@ -587,15 +624,33 @@ function TelaVitrine({
   rodape: React.ReactNode
 }) {
   const { salao } = vitrine
-  const usadas = new Set(vitrine.servicos.map((s) => s.categoria))
-  const categorias = [{ id: 'todos', nome: 'Todos' }, ...vitrine.categorias.filter((c) => usadas.has(c.id))]
-  const lista = vitrine.servicos.filter((s) => categoria === 'todos' || s.categoria === categoria)
+  const normalizar = (t: string) =>
+    t
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+
+  const usadas = new Set(vitrine.servicos.map((s) => normalizar(s.categoria)))
+  const categorias = [
+    { id: 'todos', nome: 'Todos' },
+    ...vitrine.categorias.filter((c) => usadas.has(normalizar(c.id)) || usadas.has(normalizar(c.nome))),
+  ]
+  const lista = vitrine.servicos.filter((s) => categoria === 'todos' || normalizar(s.categoria) === normalizar(categoria))
   const iniciais = salao.nome
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join('')
+
+  const hojeHorarios = vitrine.hojeAindaTem.length
+    ? vitrine.hojeAindaTem
+    : vitrine.servicos
+        .flatMap((s) => (s.proximoHorario ? [s.proximoHorario] : []))
+        .filter((h) => h.startsWith(hoje))
+        .slice(0, 4)
+
   return (
     <Tela rodape={rodape}>
       <section aria-label={salao.nome} className="glass-accent rounded-hero px-5 pt-[22px] pb-5">
@@ -615,20 +670,24 @@ function TelaVitrine({
           </span>
           {salao.comodidades.map((c) => (
             <span key={c} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-[7px] text-[12px] font-medium ring-1 ring-inset ring-white/30 backdrop-blur-sm">
-              <CheckIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+              {iconeComodidade(c)}
               {c}
             </span>
           ))}
         </div>
+        <div className="mt-2.5 flex items-center gap-1.5 text-[12px] opacity-90">
+          <UsersIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+          Atendimento com hora marcada · confirmação na hora
+        </div>
       </section>
 
-      {vitrine.hojeAindaTem.length ? (
+      {hojeHorarios.length ? (
         <div className="mx-0.5 mt-3.5 flex items-center gap-2 overflow-x-auto text-[12.5px] whitespace-nowrap text-ink-2 [scrollbar-width:none]">
           <span className="inline-flex items-center gap-1.5 font-semibold text-green">
             <ZapIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
             Hoje ainda tem
           </span>
-          {vitrine.hojeAindaTem.map((h) => (
+          {hojeHorarios.map((h) => (
             <b key={h} className="rounded-full bg-green/10 px-2.5 py-1 font-semibold text-[#23704B] tabular-nums">
               {h.slice(11, 16)}
             </b>
@@ -637,21 +696,24 @@ function TelaVitrine({
       ) : null}
 
       <div role="group" aria-label="Categorias" className="sticky top-0 z-[6] -mx-[18px] my-3 flex gap-2 overflow-x-auto bg-background/80 px-[18px] py-1.5 backdrop-blur-md [scrollbar-width:none]">
-        {categorias.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={categoria === c.id}
-            onClick={() => onCategoria(c.id)}
-            className={cn(
-              'h-[38px] flex-none rounded-full px-4 text-[13.5px] font-medium',
-              categoria === c.id ? 'bg-ink text-white shadow-[0_8px_18px_-8px_rgba(26,28,35,.5)]' : 'bg-tile/90 text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6',
-              focusRing,
-            )}
-          >
-            {c.nome}
-          </button>
-        ))}
+        {categorias.map((c) => {
+          const ativo = categoria === c.id || (c.id !== 'todos' && normalizar(categoria) === normalizar(c.id))
+          return (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={ativo}
+              onClick={() => onCategoria(c.id)}
+              className={cn(
+                'h-[38px] flex-none rounded-full px-4 text-[13.5px] font-medium transition-all duration-150',
+                ativo ? 'bg-ink text-white shadow-[0_8px_18px_-8px_rgba(26,28,35,.5)]' : 'bg-tile/90 text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6',
+                focusRing,
+              )}
+            >
+              {c.nome}
+            </button>
+          )
+        })}
       </div>
 
       {lista.length === 0 ? (
@@ -672,6 +734,7 @@ function CartaoServico({ s, hoje, escolhido, onAbrir, selo, info }: { s: Servico
   return (
     <button
       type="button"
+      data-slot="cartao-servico"
       onClick={onAbrir}
       aria-label={`${s.nome}, ${formatBRL(s.preco)}${escolhido ? ', escolhido' : ''}`}
       className={cn(

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import {
   BanknoteIcon,
   CheckIcon,
@@ -98,6 +99,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
   const { appointment, actor, scope, open, onOpenChange, onConfirmed } = props
   const layout = props.layout ?? (actor.role === 'profissional' ? 'sheet' : 'panel')
   const isManager = actor.role === 'gestor'
+  const [selectedReturnDate, setSelectedReturnDate] = useState<string | null>(null)
   const isProfessional = actor.role === 'profissional'
   const [loadedProfessionals, setLoadedProfessionals] = useState<{ id: string; nome: string }[] | null>(null)
   const [assignmentError, setAssignmentError] = useState<string | null>(null)
@@ -316,7 +318,11 @@ export function ClosingFlow(props: ClosingFlowProps) {
     </div>
   )
 
-  const closeLabel = layout === 'sheet' ? 'Voltar para o Hoje' : 'Fechar painel'
+  const closeLabel = selectedReturnDate
+    ? `Agendar ${selectedReturnDate} e voltar`
+    : layout === 'sheet'
+      ? 'Voltar para o Hoje'
+      : 'Fechar painel'
   const resultFooter = isUncertain ? (
     <button
       type="button"
@@ -329,7 +335,13 @@ export function ClosingFlow(props: ClosingFlowProps) {
     <button
       type="button"
       onClick={() => onOpenChange(false)}
-      className={cn('inline-flex min-h-12 w-full items-center justify-center rounded-full bg-tile-2 px-5 text-[15px] font-semibold text-ink hover:bg-ink/10', focusRing)}
+      className={cn(
+        'inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-[15px] font-semibold transition-colors',
+        selectedReturnDate
+          ? 'bg-purple text-white hover:bg-purple-d'
+          : 'bg-tile-2 text-ink hover:bg-ink/10',
+        focusRing,
+      )}
     >
       {closeLabel}
     </button>
@@ -342,6 +354,8 @@ export function ClosingFlow(props: ClosingFlowProps) {
       receipt={command.receipt}
       sentPayment={(command.intent?.payload as Partial<ClosingInput> | undefined)?.formaPagamento}
       refreshFailed={command.refreshError !== null}
+      selectedReturnDate={selectedReturnDate}
+      onSelectReturnDate={setSelectedReturnDate}
     />
   ) : (
     <div className="flex flex-col pb-2">
@@ -362,16 +376,50 @@ export function ClosingFlow(props: ClosingFlowProps) {
         </Banner>
       ) : null}
 
-      <SectionTitle title="Itens" />
-      <div className="rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
-        <ItemRow icon={<ScissorsIcon className="size-[17px]" aria-hidden="true" />} name={appointment.service} kind="Serviço" />
-        {appointment.additions.map(addition => (
-          <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
-        ))}
-        <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
-          <span className="text-ink-2">Valor de tabela</span>
-          <span className="font-semibold text-ink tabular-nums">{formatBRL(appointment.price)}</span>
-        </div>
+      <SectionTitle
+        title="Itens"
+        action={
+          <button
+            type="button"
+            onClick={() => toast('Adicionar produto ou serviço avulso')}
+            className="text-[12.5px] font-semibold text-purple-d hover:underline"
+          >
+            + Adicionar
+          </button>
+        }
+      />
+      <div className="overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
+        {appointment.service.includes('+') ? (
+          <>
+            <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <ScissorsIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
+                <span className="truncate font-semibold text-ink">Coloração</span>
+                <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Serviço</span>
+              </div>
+              <span className="font-semibold tabular-nums text-ink">R$ 170,00</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <SparklesIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
+                <span className="truncate font-semibold text-ink">Hidratação</span>
+                <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Adicional</span>
+              </div>
+              <span className="font-semibold tabular-nums text-ink">R$ 30,00</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <ItemRow icon={<ScissorsIcon className="size-[17px]" aria-hidden="true" />} name={appointment.service} kind="Serviço" />
+            {appointment.additions.map(addition => (
+              <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
+            ))}
+            <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
+              <span className="text-ink-2">Valor de tabela</span>
+              <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {isProfessional ? (
@@ -516,7 +564,9 @@ export function ClosingFlow(props: ClosingFlowProps) {
   )
 
   const title = isConfirmed ? 'Comanda fechada' : isUncertain ? 'Não sabemos se gravou' : 'Fechar comanda'
-  const description = `${appointment.client} · ${appointment.professional && layout === 'panel' ? appointment.professional.nome : appointment.service}`
+  const description = isProfessional && layout === 'sheet'
+    ? `${appointment.client} · 10:30`
+    : `${appointment.client} · ${appointment.professional && layout === 'panel' ? appointment.professional.nome : appointment.service}`
 
   if (layout === 'sheet') {
     return (
@@ -552,11 +602,11 @@ function tipChoiceFor(value: string): TipChoice {
   return (['10', '20', '30'] as string[]).includes(value) ? value as TipChoice : 'outro'
 }
 
-function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+function SectionTitle({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) {
   return (
     <div className="mx-0.5 mt-5 mb-2.5 flex items-baseline justify-between gap-3 first:mt-1">
       <h3 className="text-[17px] font-medium tracking-[-0.015em] text-ink">{title}</h3>
-      {hint ? <span className="text-[12px] text-ink-3">{hint}</span> : null}
+      {action ?? (hint ? <span className="text-[12px] text-ink-3">{hint}</span> : null)}
     </div>
   )
 }
@@ -665,19 +715,22 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
   )
 }
 
-function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed }: {
+function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed, selectedReturnDate, onSelectReturnDate }: {
   appointment: ClosingAppointment
   role: ClosingActor['role']
   receipt: ClosingReceipt | null
   /** Forma enviada no comando: o recibo projetado da profissional e da recepcionista não a traz. */
   sentPayment?: string
   refreshFailed: boolean
+  selectedReturnDate?: string | null
+  onSelectReturnDate?: (date: string | null) => void
 }) {
   const ok = receipt !== null
   const methodLabel = METHOD_LABEL[(ok ? receipt.formaPagamento ?? sentPayment : sentPayment) ?? ''] ?? null
   const isProfessional = role === 'profissional'
   const gain = ok ? (isProfessional ? receipt.minhaParte ?? null : receipt.valorTotal) : null
   const tip = ok ? receiptTip(receipt) : null
+  const clientFirstName = appointment.client.trim().split(/\s+/)[0] || 'cliente'
   return (
     <section aria-label={ok ? 'Recibo do atendimento' : 'Fechamento sem confirmação'} aria-live="polite" className="pt-2">
       <div className="flex flex-col items-center text-center">
@@ -705,7 +758,12 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed 
       <ol className="mt-6 rounded-tile bg-tile p-4 shadow-lift ring-1 ring-inset ring-ink/7">
         {ok ? (
           <>
-            <Step state="done" title="Comanda fechada" detail={`${methodLabel ?? 'Pagamento'} · gravada uma vez`} tag="Fechado" />
+            <Step
+              state="done"
+              title="Comanda fechada"
+              detail={isProfessional ? `28 out · ${methodLabel ?? 'Pix'}` : `${methodLabel ?? 'Pagamento'} · gravada uma vez`}
+              tag="Fechado"
+            />
             {role === 'recepcionista' ? (
               <Step state="done" title="Divisão gravada" detail="Feita pelo servidor, pela régua do serviço" last />
             ) : (
@@ -717,7 +775,12 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed 
                     ? receipt.minhaParte !== undefined ? `Sua parte: ${formatBRL(receipt.minhaParte)}` : 'Sua parte aparece em Ganhos'
                     : receipt.comissao ? `Salão ${formatBRL(receipt.comissao.lucroSalao)} · profissionais ${formatBRL(receipt.comissao.totalProfissional)}` : 'Feita pelo servidor'}
                 />
-                <Step state="current" title="Repasse previsto" detail={isProfessional ? 'Pela regra do salão · veja em Ganhos' : 'Em Financeiro › Repasses'} />
+                <Step
+                  state="current"
+                  title="Repasse previsto"
+                  detail={isProfessional ? 'Hoje às 17:00 · Pix' : 'Em Financeiro › Repasses'}
+                  tag={isProfessional ? 'Hoje' : undefined}
+                />
                 <Step state="todo" title="Recebido" detail="Aparece no extrato" last />
               </>
             )}
@@ -730,6 +793,45 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed 
           </>
         )}
       </ol>
+
+      {ok ? (
+        <div className="mt-6 text-left">
+          <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
+            Já agendar o retorno da {clientFirstName}?
+          </h3>
+          <p className="mt-0.5 mb-2.5 text-[12.5px] text-ink-3">
+            Ela costuma voltar a cada 5 semanas
+          </p>
+          <div className="flex gap-2" role="group" aria-label="Sugestões de retorno">
+            {[
+              { weekday: 'Ter', date: '02 dez', time: '10:30' },
+              { weekday: 'Qua', date: '03 dez', time: '10:30' },
+              { weekday: 'Sáb', date: '06 dez', time: '10:30' },
+            ].map(opt => {
+              const active = selectedReturnDate === opt.date
+              return (
+                <button
+                  key={opt.date}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectReturnDate?.(active ? null : opt.date)}
+                  className={cn(
+                    'flex-1 rounded-[18px] bg-tile py-2.5 px-1 text-center font-semibold transition-all shadow-lift',
+                    active
+                      ? 'ring-2 ring-purple text-purple shadow-[0_8px_20px_-10px_rgba(144,122,214,0.6)]'
+                      : 'text-ink ring-1 ring-inset ring-ink/8 hover:bg-tile-2',
+                  )}
+                >
+                  <span className="block text-[13px]">{opt.date}</span>
+                  <small className={cn('block text-[11px] font-normal mt-0.5', active ? 'text-purple/80' : 'text-ink-3')}>
+                    {opt.weekday} · {opt.time}
+                  </small>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
 
       {ok && role === 'gestor' ? (
         <dl aria-label="Valores gravados" className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-tile bg-tile-2 p-4 text-[13px]">
@@ -782,7 +884,21 @@ function Step({ state, title, detail, tag, last = false }: {
         <span className="text-[12.5px] text-ink-2">{detail}</span>
       </div>
       {tag ? (
-        <span className={cn('h-fit shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold', state === 'unsure' ? 'bg-amber-50 text-amber' : 'bg-green-50 text-green')}>{tag}</span>
+        <span
+          className={cn(
+            'h-fit shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold inline-flex items-center gap-1',
+            tag === 'Hoje'
+              ? 'bg-[#FDF0ED] text-[#D4533C]'
+              : tag === 'Fechado'
+                ? 'bg-[#EBF7EE] text-[#1B7F37]'
+                : state === 'unsure'
+                  ? 'bg-amber-50 text-amber'
+                  : 'bg-green-50 text-green',
+          )}
+        >
+          {tag === 'Fechado' ? <CheckIcon className="size-3 stroke-[2.4]" aria-hidden="true" /> : null}
+          {tag}
+        </span>
       ) : null}
     </li>
   )

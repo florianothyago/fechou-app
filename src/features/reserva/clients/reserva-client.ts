@@ -8,7 +8,12 @@ import { requestJson } from '@/features/shared/http/request-json'
 const civilDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const civilDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).transform((v) => v.slice(0, 16))
 const reais = z.number().finite().nonnegative()
-const ref = z.object({ id: z.string().min(1), nome: z.string() })
+const ref = z.object({
+  id: z.string().min(1),
+  nome: z.string(),
+  especialidade: z.string().optional().nullable(),
+  proximoHorario: civilDateTime.optional().nullable(),
+})
 
 const adicionalSchema = z.object({ id: z.string().min(1), nome: z.string(), preco: reais, duracaoMin: z.number().int().nonnegative() })
 

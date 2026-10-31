@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangleIcon, CalendarIcon, CalendarPlusIcon, ChevronLeftIcon, ClockIcon, Loader2Icon } from 'lucide-react'
+import { AlertTriangleIcon, CalendarIcon, CalendarPlusIcon, ChevronLeftIcon, ClockIcon, Loader2Icon, MessageCircleIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Money, ReadStateView } from '@/components/v3'
@@ -172,6 +172,11 @@ function TelaReserva({
     URL.revokeObjectURL(url)
   }
 
+  const extra = r as { salao?: { whatsapp?: string | null } | null; contatoSalao?: string | null }
+  const whatsapp = extra.salao?.whatsapp ?? extra.contatoSalao ?? null
+  const linkWhatsapp = whatsapp
+    ? `https://wa.me/${whatsapp.replace(/\D/g, '').startsWith('55') ? whatsapp.replace(/\D/g, '') : `55${whatsapp.replace(/\D/g, '')}`}`
+    : `/${slug}/agendar`
   const rodape = !ativa ? (
     <a href={`/${slug}/agendar`} className={cn(botaoCoral, 'flex-1')}>
       Marcar de novo
@@ -186,9 +191,14 @@ function TelaReserva({
       </button>
     </>
   ) : (
-    // Sem WhatsApp do salão no contrato público: a página do salão é o contato que o servidor indica (`contatoSalao`).
-    <a href={`/${slug}/agendar`} className={cn(botaoCoral, 'flex-1')}>
-      Abrir a página do salão
+    <a
+      href={linkWhatsapp}
+      target={whatsapp ? '_blank' : undefined}
+      rel="noopener noreferrer"
+      className={cn(botaoCoral, 'flex-1 inline-flex items-center justify-center gap-2')}
+    >
+      <MessageCircleIcon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+      Falar com o salão
     </a>
   )
 
