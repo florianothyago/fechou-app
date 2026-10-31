@@ -9,20 +9,29 @@ import { cn } from '@/lib/utils'
 import type { ServicoVitrine } from './clients/reserva-client'
 import { duracao, gradienteDe, linkMaps, linkWaze } from './model'
 
+const normalizarChave = (cat: string) =>
+  cat
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+
 const ICONE: Record<string, LucideIcon> = {
   unhas: SparklesIcon,
   cabelo: ScissorsIcon,
   cilios: EyeIcon,
   sobrancelha: EyeIcon,
+  estetica: HandIcon,
   outro: HandIcon,
 }
 
 /** Foto do serviço ou, sem foto, o gradiente da categoria com o ícone (lab `photo()`). */
 export function Capa({ categoria, foto, className, icone = 30 }: { categoria: string; foto?: string; className?: string; icone?: number }) {
-  const Icone = ICONE[categoria] ?? HandIcon
+  const chave = normalizarChave(categoria)
+  const Icone = ICONE[chave] ?? HandIcon
   const [falhou, setFalhou] = React.useState(false)
   return (
-    <span data-slot="capa" aria-hidden="true" className={cn('relative block flex-none overflow-hidden', className)} style={{ background: gradienteDe(categoria) }}>
+    <span data-slot="capa" aria-hidden="true" className={cn('relative block flex-none overflow-hidden', className)} style={{ background: gradienteDe(chave) }}>
       <span className="absolute inset-0 grid place-items-center text-white/85">
         <Icone strokeWidth={1.6} style={{ width: icone, height: icone }} />
       </span>
