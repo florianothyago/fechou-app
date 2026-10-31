@@ -172,7 +172,8 @@ function TelaReserva({
     URL.revokeObjectURL(url)
   }
 
-  const whatsapp = r.salao?.whatsapp ?? r.contatoSalao ?? null
+  const extra = r as { salao?: { whatsapp?: string | null } | null; contatoSalao?: string | null }
+  const whatsapp = extra.salao?.whatsapp ?? extra.contatoSalao ?? null
   const linkWhatsapp = whatsapp
     ? `https://wa.me/${whatsapp.replace(/\D/g, '').startsWith('55') ? whatsapp.replace(/\D/g, '') : `55${whatsapp.replace(/\D/g, '')}`}`
     : `/${slug}/agendar`
