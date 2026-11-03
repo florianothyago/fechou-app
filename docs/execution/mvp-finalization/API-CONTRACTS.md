@@ -267,6 +267,8 @@ interface VisaoGeral { periodo: { de: CivilDate; ate: CivilDate; basis: 'appoint
 ### M6 — clientes, mensagens, e-mail
 
 ```ts
+// GET /api/clientes/origens (G) -> { mes: 'YYYY-MM'; base: 'primeira_reserva_registrada'; origens: Array<{ origem: string; quantidade: number }>; total: number }. A primeira reserva é aproximação; clientes sem reserva não têm data de criação disponível.
+// GET /api/clientes/reativacao (G) -> { clientes: sugestões elegíveis ordenadas por atraso relativo; bloqueados: clientes não elegíveis com motivo }; usa a regra existente de reativação.
 // GET /api/clientes?q&ritmo=em_dia|perto|passou&cursor (G C)
 interface ClienteLinha { id; nome; telefone; ultimaVisita: CivilDate | null; visitas: number; ritmo: 'em_dia' | 'perto' | 'passou' | 'novo'; cicloDias: number; faltasRecentes: number; aniversario: { dia: number; mes: number } | null; totalGasto?: number /* só G */ }
 // -> { itens: ClienteLinha[]; nextCursor: string | null }

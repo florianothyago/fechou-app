@@ -5,6 +5,7 @@ import { NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
 import { instantToCivilDate,instantToCivilDateTime,toIanaTimeZone,toInstant } from '@/shared/civil-time'
 import { requireRole,type TenantRequestContext } from '@/shared/http/tenant-context'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
+import { agregarOrigens } from '../application/origens-v3'
 import { projetarClienteLinha,validarCuidado,validarPerfilCliente } from '../application/ficha-v3'
 export class PrismaFichaV3 {
  private async autorizar(ctx:TenantRequestContext){await identidade.authorizeActiveSession(ctx)}
@@ -23,6 +24,14 @@ export class PrismaFichaV3 {
    agendamentos:{where:{salonId:ctx.salonId},orderBy:[{dataHora:'desc'},{id:'asc'}],select:{id:true,dataHora:true,status:true,servico:{select:{id:true,nome:true}},profissional:{select:{id:true,nome:true}},pagamentos:ctx.role==='gestor'?{select:{valorTotal:true}}:false}},
   }})
   return {salao,hoje,rows}
+ }
+ async origens(ctx:TenantRequestContext,now=new Date()){
+  requireRole(ctx,['gestor']);await this.autorizar(ctx)
+  const salon=await db.salon.findUnique({where:{id:ctx.salonId},select:{timeZone:true}})
+  if(!salon)throw new NotFoundError('Salão não encontrado')
+  const mes=(salon.timeZone?instantToCivilDate(toInstant(now),toIanaTimeZone(salon.timeZone)):now.toISOString().slice(0,10)).slice(0,7)
+  const rows=await db.cliente.findMany({where:{salonId:ctx.salonId,ativo:true,nome:{not:'Bloqueio de Horario'}},select:{origem:true,agendamentos:{where:{salonId:ctx.salonId},orderBy:[{createdAt:'asc'},{id:'asc'}],take:1,select:{createdAt:true,origem:true,publicActorId:true}}}})
+  return agregarOrigens(rows,mes,salon.timeZone)
  }
  async listar(ctx:TenantRequestContext,q:URLSearchParams){
   requireRole(ctx,['gestor','recepcionista'])
