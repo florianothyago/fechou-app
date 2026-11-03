@@ -49,3 +49,10 @@ it('configura lista de categorias sem perder Outros',async()=>{
  expect(validarSecao('dinheiro',{categoriasDespesa:['Produtos','Outros']})).toEqual({categoriasDespesa:['Produtos','Outros']})
  expect(()=>validarSecao('dinheiro',{categoriasDespesa:['Produtos']})).toThrow()
 })
+
+it('mês expõe valores por profissional em centavos sem mudar valores em reais',async()=>{
+ const {montarMes}=await import('@/modules/financeiro/application/queries/mes-v3')
+ const p={id:'p',nome:'Ana'}
+ const out=montarMes('2026-10',{pagamentos:[{data:'2026-10-10',servicos:10.01,gorjeta:0,profissional:p},{data:'2026-10-11',servicos:10.02,gorjeta:0,profissional:p}],creditos:4.01,estornoReceita:-1,estornoGorjeta:0,estornosPorDia:[{data:'2026-10-10',valor:-1,profissionalId:'p'}],aluguel:0,despesas:[],repasses:0,saldo:0,partesProfissionais:{p:4.01}})
+ expect(out.porProfissional).toEqual([{profissional:p,atendimentos:2,faturou:19.03,ticketMedio:9.52,parteDela:4.01,faturouCentavos:1903,ticketMedioCentavos:952,parteDelaCentavos:401}])
+})
