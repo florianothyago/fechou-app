@@ -59,6 +59,13 @@ export function rotuloProximo(inicio: string, hoje: string): string {
 /** Dia da semana curto, para "Seg depois do seu". */
 export const semanaCurta = (data: string) => SEMANA_CURTA[diaDaSemana(data)]
 
+/** Data curta: `26 dez`, `2 jan` (para "agenda até 26 dez" do calendário). */
+export function dataCurta(data: string): string {
+  const diaNum = Number(data.slice(8, 10))
+  const mesIndex = Number(data.slice(5, 7)) - 1
+  return `${diaNum} ${MES_CURTO[mesIndex]}`
+}
+
 export interface Escolha {
   servico: ServicoVitrine
   adicionais: AdicionalVitrine[]

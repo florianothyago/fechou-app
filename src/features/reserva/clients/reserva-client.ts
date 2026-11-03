@@ -55,6 +55,7 @@ export type NivelDoDia = z.infer<typeof nivelSchema>
 
 const mesSchema = z.object({
   mes: z.string(),
+  ultimoDiaAberto: civilDate.optional(),
   dias: z.array(z.object({ data: civilDate, nivel: nivelSchema, listaEspera: z.boolean().default(false) })),
 })
 export type DisponibilidadeMes = z.infer<typeof mesSchema>

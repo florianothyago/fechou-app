@@ -10,7 +10,7 @@ import { dataExtensa } from '@/features/inicio/hoje-model'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import { carregarDia, carregarMes, type ConsultaDisponibilidade, type DisponibilidadeMes, type NivelDoDia } from './clients/reserva-client'
-import { diaClicavel, domingoDa, horariosUnicos, mesDe, mesEAno, porTurno, rotuloDoDia, somarDias, type HorarioLivre } from './model'
+import { dataCurta, diaClicavel, domingoDa, horariosUnicos, mesDe, mesEAno, porTurno, rotuloDoDia, somarDias, type HorarioLivre } from './model'
 
 const INICIAIS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 /** Meses que o atalho "Próximo horário livre" percorre (agenda aberta por até ~60 dias). */
@@ -71,7 +71,13 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
     })),
   })
   const niveis = new Map<string, InfoDoDia>()
-  for (const q of consultasMes) for (const d of (q.data as DisponibilidadeMes | undefined)?.dias ?? []) niveis.set(d.data, d)
+  let ultimoDiaAberto: string | null = null
+  for (const q of consultasMes) {
+    const dados = q.data as DisponibilidadeMes | undefined
+    if (dados?.ultimoDiaAberto) ultimoDiaAberto = dados.ultimoDiaAberto
+    for (const d of dados?.dias ?? []) niveis.set(d.data, d)
+  }
+  const fimAberto = ultimoDiaAberto ?? somarDias(hoje, 60)
 
   const proximo = useQuery({
     queryKey: [...chaveBase(consulta), 'proximo', hoje],
@@ -185,6 +191,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
               <i aria-hidden="true" className="size-[5px] rounded-full bg-amber" />
               poucos
             </span>
+            <span className="ml-auto font-normal text-ink-3">agenda até {dataCurta(fimAberto)}</span>
           </div>
         ) : null}
       </div>
