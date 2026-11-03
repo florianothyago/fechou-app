@@ -81,9 +81,12 @@ async function createFixture(label: string): Promise<Fixture> {
   const service = await prisma.servico.create({
     data: { salonId: salon.id, nome: `Servico Fechamento ${tag}`, precoBase: 20000, duracaoMinutos: 60 },
   })
-  await prisma.reguaComissao.create({
-    data: { servicoId: service.id, nome: `Regua Fechamento ${tag}`, percentualA: 3000, percentualB: 2000, percentualC: 5000 },
+  const regua = await prisma.reguaComissao.create({
+    data: { salonId: salon.id, servicoId: service.id, nome: `Regua Fechamento ${tag}`, percentualA: 3000, percentualB: 2000, percentualC: 5000 },
   })
+  // Onboarding v3 só fecha com régua vinculada ao serviço e horário de funcionamento.
+  await prisma.reguaServico.create({ data: { salonId: salon.id, reguaId: regua.id, servicoId: service.id } })
+  await prisma.horarioFuncionamento.create({ data: { salonId: salon.id, diaSemana: 1, abreMin: 540, fechaMin: 1080 } })
   const client = await prisma.cliente.create({
     data: { salonId: salon.id, nome: `Cliente Fechamento ${tag}`, telefone: '5511990000222' },
   })

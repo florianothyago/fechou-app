@@ -91,9 +91,12 @@ async function seedOnboarding(salonId: string) {
   const service = await prisma.servico.create({
     data: { salonId, nome: `Servico E2E ${uniqueTag()}`, precoBase: 120, duracaoMinutos: 60 },
   })
-  await prisma.reguaComissao.create({
-    data: { servicoId: service.id, nome: 'Padrao E2E', percentualA: 2000, percentualB: 2000, percentualC: 6000 },
+  const regua = await prisma.reguaComissao.create({
+    data: { salonId, servicoId: service.id, nome: 'Padrao E2E', percentualA: 2000, percentualB: 2000, percentualC: 6000 },
   })
+  // Onboarding v3 só fecha com régua vinculada ao serviço e horário de funcionamento.
+  await prisma.reguaServico.create({ data: { salonId, reguaId: regua.id, servicoId: service.id } })
+  await prisma.horarioFuncionamento.create({ data: { salonId, diaSemana: 1, abreMin: 540, fechaMin: 1080 } })
   return professional
 }
 
@@ -115,7 +118,8 @@ test.afterAll(async () => {
       await prisma.$transaction([
         prisma.usuario.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.cliente.deleteMany({ where: { salonId: { in: salonIds } } }),
-        prisma.reguaComissao.deleteMany({ where: { servico: { salonId: { in: salonIds } } } }),
+        prisma.horarioFuncionamento.deleteMany({ where: { salonId: { in: salonIds } } }),
+        prisma.reguaComissao.deleteMany({ where: { OR: [{ salonId: { in: salonIds } }, { servico: { salonId: { in: salonIds } } }] } }),
         prisma.servico.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.profissional.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.salon.deleteMany({ where: { id: { in: salonIds } } }),
@@ -166,8 +170,8 @@ test('cadastro, login e logout do gestor pela interface', async ({ page }) => {
   expect(session.status).toBe(200)
   expect(session.body).toMatchObject({ papel: 'gestor', salao: { slug: manager.slug } })
 
-  await page.getByRole('button', { name: 'Config' }).click()
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await page.getByRole('button', { name: /^Conta de / }).first().click()
+  await page.getByRole('button', { name: 'Sair da conta' }).click()
   await expect(page).toHaveURL(`${baseURL}/login`)
   expect((await page.context().cookies(baseURL)).some(cookie => cookie.name === 'fechou-session')).toBe(false)
   const afterLogout = await browserJson<{ erro: string }>(page, '/api/auth/me')
@@ -231,14 +235,14 @@ test('dois tenants mantêm dados separados e o papel profissional não acessa AP
 
     await login(pageA, managerA.email, managerA.password)
     await login(pageB, managerB.email, managerB.password)
-    const listA = await browserJson<Array<{ id: string; nome: string }>>(pageA, '/api/clientes')
-    const listB = await browserJson<Array<{ id: string; nome: string }>>(pageB, '/api/clientes')
+    const listA = await browserJson<{ itens: Array<{ id: string; nome: string }> }>(pageA, '/api/clientes')
+    const listB = await browserJson<{ itens: Array<{ id: string; nome: string }> }>(pageB, '/api/clientes')
     expect(listA.status).toBe(200)
     expect(listB.status).toBe(200)
-    expect(listA.body.map(client => client.id)).toContain(clientA.id)
-    expect(listA.body.map(client => client.id)).not.toContain(clientB.id)
-    expect(listB.body.map(client => client.id)).toContain(clientB.id)
-    expect(listB.body.map(client => client.id)).not.toContain(clientA.id)
+    expect(listA.body.itens.map(client => client.id)).toContain(clientA.id)
+    expect(listA.body.itens.map(client => client.id)).not.toContain(clientB.id)
+    expect(listB.body.itens.map(client => client.id)).toContain(clientB.id)
+    expect(listB.body.itens.map(client => client.id)).not.toContain(clientA.id)
 
     const foreignHistoryA = await browserJson<{ erro: string }>(pageA, `/api/clientes/${clientB.id}/historico`)
     const foreignHistoryB = await browserJson<{ erro: string }>(pageB, `/api/clientes/${clientA.id}/historico`)
