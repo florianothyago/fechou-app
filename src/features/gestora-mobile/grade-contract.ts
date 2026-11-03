@@ -14,6 +14,7 @@ const agendamento = z.object({
   slotInicio: z.number().int().nonnegative(),
   slotFim: z.number().int().nonnegative(),
   cliente: z.string(),
+  telefone: z.string().optional().catch(''),
   servico: z.string(),
   adicionais: z.array(z.string()),
   status: z.string().min(1),

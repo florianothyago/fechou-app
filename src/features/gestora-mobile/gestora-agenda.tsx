@@ -12,7 +12,9 @@ import { dataExtensa, diasDaSemana, minutosAgora, plural, primeiroNome, semanaCu
 import { useHoje } from '@/features/inicio/use-hoje'
 import type { ShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'
-import { AvisoComputador } from './aviso-computador'
+import { situacaoDe } from '@/features/agenda/agenda-model'
+import { PainelMarcar, type PedidoDeMarcar, type ProfissionalRef } from '@/features/agenda/painel-marcar'
+import { PainelRemarcar, type PedidoDeRemarcar } from '@/features/agenda/painel-remarcar'
 import type { Grade, GradeAgendamento, GradeProfissional } from './grade-contract'
 import { useGrade } from './use-grade'
 
@@ -91,9 +93,10 @@ interface LinhaDoTempoProps {
   prof: GradeProfissional
   agoraMin: number | null
   onAbrir: (a: GradeAgendamento) => void
+  onMarcar: (p: PedidoDeMarcar) => void
 }
 
-function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
+function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempoProps) {
   const abertura = paraMinutos(grade.horaAbertura)
   const fechamento = paraMinutos(grade.horaFechamento)
   const h0 = Math.floor(abertura / 60)
@@ -207,11 +210,13 @@ function FolhaDoAtendimento({
   prof,
   me,
   onFechar,
+  onRemarcar,
 }: {
   item: GradeAgendamento | null
   prof: GradeProfissional | null
   me: ShellMe
   onFechar: () => void
+  onRemarcar: (item: GradeAgendamento) => void
 }) {
   const [modo, setModo] = React.useState<ModoDaFolha>('detalhe')
   const scope = React.useMemo(() => ({ salonId: me.salonId, userId: me.id }), [me.salonId, me.id])
@@ -280,9 +285,44 @@ function FolhaDoAtendimento({
             </div>
 
             <div className="flex flex-col gap-2">
-              <AvisoComputador titulo="Fechar comanda e reagendar ficam no computador" className="mt-1">
-                Para cobrar ou reagendar, use o computador do balcão.
-              </AvisoComputador>
+              <div className="grid grid-cols-2 gap-2">
+                {item.telefone ? (
+                  <a
+                    href={`https://wa.me/55${item.telefone.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      'flex items-center justify-center min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink',
+                      focusRing,
+                    )}
+                  >
+                    WhatsApp
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Telefone não informado na grade"
+                    className={cn(
+                      'min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink opacity-40 cursor-not-allowed',
+                      focusRing,
+                    )}
+                  >
+                    WhatsApp
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onRemarcar(item)}
+                  className={cn(
+                    'min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink transition-transform active:scale-95',
+                    focusRing,
+                  )}
+                >
+                  Reagendar
+                </button>
+              </div>
 
               {aberto ? (
                 <div className="grid grid-cols-2 gap-2">
@@ -321,23 +361,56 @@ function FolhaDoAtendimento({
 function Corpo({
   grade,
   me,
+  hoje,
   agoraMin,
   profId,
   onProf,
+  marcarAberto,
+  onFecharMarcar,
 }: {
   grade: Grade
   me: ShellMe
+  hoje: string
   agoraMin: number | null
   profId: string | null
   onProf: (id: string) => void
+  marcarAberto: boolean
+  onFecharMarcar: () => void
 }) {
   const [aberto, setAberto] = React.useState<{ id: string } | null>(null)
+  const [remarcarItem, setRemarcarItem] = React.useState<GradeAgendamento | null>(null)
+  const [pedidoMarcar, setPedidoMarcar] = React.useState<PedidoDeMarcar | null>(null)
+
   const prof = grade.profissionais.find((p) => p.profissionalId === profId) ?? grade.profissionais[0] ?? null
   if (!prof) {
     return <div className="rounded-tile bg-tile/90 p-6 text-center text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhuma profissional cadastrada.</div>
   }
   const doDia = prof.agendamentos.filter(ocupa).length
   const selecionado = aberto ? (prof.agendamentos.find((a) => a.id === aberto.id) ?? null) : null
+  const profissionaisRef: ProfissionalRef[] = React.useMemo(
+    () => grade.profissionais.map((p) => ({ id: p.profissionalId, nome: p.nome })),
+    [grade.profissionais],
+  )
+
+  const pedidoRemarcar: PedidoDeRemarcar | null = remarcarItem
+    ? {
+        bloco: {
+          id: remarcarItem.id,
+          profissionalId: prof.profissionalId,
+          inicio: remarcarItem.slotInicio,
+          fim: remarcarItem.slotFim,
+          cliente: remarcarItem.cliente,
+          servico: remarcarItem.servico,
+          adicionais: remarcarItem.adicionais,
+          status: remarcarItem.status,
+          situacao: situacaoDe(remarcarItem.status),
+          observacoes: remarcarItem.observacoes ?? null,
+          hora: remarcarItem.hora,
+        },
+        dataAtual: grade.dataISO,
+        destino: null,
+      }
+    : null
 
   return (
     <>
@@ -374,14 +447,49 @@ function Corpo({
       </div>
 
       <div className="mt-3">
-        <LinhaDoTempo grade={grade} prof={prof} agoraMin={agoraMin} onAbrir={(a) => setAberto({ id: a.id })} />
+        <LinhaDoTempo
+          grade={grade}
+          prof={prof}
+          agoraMin={agoraMin}
+          onAbrir={(a) => setAberto({ id: a.id })}
+          onMarcar={(p) => setPedidoMarcar(p)}
+        />
       </div>
 
-      <AvisoComputador titulo="Marcar horário e encaixar ficam no computador" className="mt-4">
-        Aqui você vê o dia, marca quem não veio e cancela.
-      </AvisoComputador>
+      <FolhaDoAtendimento
+        item={selecionado}
+        prof={prof}
+        me={me}
+        onFechar={() => setAberto(null)}
+        onRemarcar={(item) => {
+          setAberto(null)
+          setRemarcarItem(item)
+        }}
+      />
 
-      <FolhaDoAtendimento item={selecionado} prof={prof} me={me} onFechar={() => setAberto(null)} />
+      <PainelRemarcar
+        pedido={pedidoRemarcar}
+        onClose={() => setRemarcarItem(null)}
+        me={me}
+        profissionais={profissionaisRef}
+        hoje={hoje}
+        agoraMin={agoraMin}
+        modo="sheet"
+      />
+
+      <PainelMarcar
+        open={marcarAberto || pedidoMarcar !== null}
+        onClose={() => {
+          onFecharMarcar()
+          setPedidoMarcar(null)
+        }}
+        me={me}
+        profissionais={profissionaisRef}
+        pedido={pedidoMarcar ?? { profissionalId: prof.profissionalId, data: grade.dataISO, hora: null }}
+        hoje={hoje}
+        agoraMin={agoraMin}
+        modo="sheet"
+      />
     </>
   )
 }
@@ -395,6 +503,7 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
   const hoje = 'value' in hojeQ.estado ? hojeQ.estado.value : null
   const [escolhido, setEscolhido] = React.useState<string | null>(null)
   const [profId, setProfId] = React.useState<string | null>(null)
+  const [marcarAberto, setMarcarAberto] = React.useState(false)
   const dia = escolhido ?? hoje?.data ?? null
   const { consulta, estado } = useGrade(me.salonId, dia ?? '')
   const agoraMin = hoje && dia === hoje.data ? minutosAgora(hoje) : null
@@ -418,6 +527,17 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
               </button>
             </div>
           ) : null}
+          <button
+            type="button"
+            aria-label="Adicionar"
+            onClick={() => setMarcarAberto(true)}
+            className={cn(
+              'grid size-10 place-items-center rounded-full bg-[#17181D] text-white shadow-lift transition-transform active:scale-95',
+              focusRing,
+            )}
+          >
+            <PlusIcon className="size-5" aria-hidden="true" strokeWidth={2.4} />
+          </button>
         </div>
       </header>
       {dia ? <DiasDaSemana dia={dia} hoje={hoje?.data ?? ''} onEscolher={setEscolhido} /> : null}
@@ -429,7 +549,19 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
         rows={4}
         className="mt-3"
       >
-        {(grade) => <Corpo key={grade.dataISO} grade={grade} me={me} agoraMin={agoraMin} profId={profId} onProf={setProfId} />}
+        {(grade) => (
+          <Corpo
+            key={grade.dataISO}
+            grade={grade}
+            me={me}
+            hoje={hoje?.data ?? ''}
+            agoraMin={agoraMin}
+            profId={profId}
+            onProf={setProfId}
+            marcarAberto={marcarAberto}
+            onFecharMarcar={() => setMarcarAberto(false)}
+          />
+        )}
       </ReadStateView>
     </main>
   )

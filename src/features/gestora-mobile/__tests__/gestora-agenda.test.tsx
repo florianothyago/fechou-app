@@ -75,10 +75,8 @@ describe('Agenda da gestora no celular', () => {
     expect(livres).toEqual(['90 min livres', '345 min livres'])
     expect(document.querySelector('[data-slot="gm-livre"]')!.closest('button')).toBeNull()
 
-    // Aviso, não botão quebrado.
-    const aviso = screen.getByText('Marcar horário e encaixar ficam no computador').closest('[role="note"]')!
-    expect(aviso.querySelector('button')).toBeNull()
-    expect(screen.queryByRole('button', { name: /marcar horário|encaixar/i })).toBeNull()
+    // Botão Adicionar horário no celular
+    expect(screen.getByRole('button', { name: 'Adicionar' })).toBeTruthy()
 
     // Nenhum valor em dinheiro.
     expect(document.body.textContent).not.toMatch(/R\$|previsto/i)
@@ -121,7 +119,8 @@ describe('Agenda da gestora no celular', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Débora Souza, 13:30/ }))
     const folha = await screen.findByRole('dialog')
     expect(within(folha).getByText('13:30–14:15 · com Bruna Lima')).toBeTruthy()
-    expect(within(folha).getByText('Fechar comanda e reagendar ficam no computador')).toBeTruthy()
+    expect(within(folha).getByRole('button', { name: 'Reagendar' })).toBeTruthy()
+    expect(within(folha).getByRole('button', { name: 'WhatsApp' })).toBeTruthy()
     fireEvent.click(within(folha).getByRole('button', { name: 'Não veio' }))
     await waitFor(() => expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/no-show')).toBe(true))
     expect(JSON.parse(chamadas.find((c) => c.metodo === 'PUT')!.corpo ?? '{}')).toEqual({ agendamentoId: 'b3' })
