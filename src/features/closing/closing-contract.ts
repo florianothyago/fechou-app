@@ -100,7 +100,7 @@ export function decodeClosingReceipt(input: unknown): ClosingReceipt {
 }
 
 function decodeDistribution(input: unknown): ClosingDistribution | null {
-  if (input === undefined) return null
+  if (input === undefined || input === null) return null
   if (!input || typeof input !== 'object') throw new Error('invalid preview')
   const dist = input as Record<string, unknown>
   if (!isMoney(dist.salao) || !Array.isArray(dist.profissionais)) throw new Error('invalid preview')
