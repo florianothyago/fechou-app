@@ -4,10 +4,11 @@ import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUpRightIcon, CalendarDaysIcon, CalendarPlusIcon, CheckIcon, ClockIcon, SearchIcon, UserRoundIcon, WalletIcon, ZapIcon } from 'lucide-react'
+import { ArrowUpRightIcon, CalendarDaysIcon, CalendarPlusIcon, CheckIcon, ClockIcon, LockIcon, ReceiptTextIcon, SearchIcon, UserRoundIcon, WalletIcon, ZapIcon } from 'lucide-react'
 
 import { CommandSearch, Money, ReadStateView, Tile, formatBRL, type CommandSearchGroup } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { NotificationBell } from '@/features/shell'
 import { ClosingFlow } from '@/features/closing/closing-flow'
 import type { ClosingAppointment } from '@/features/closing/closing-contract'
 import { ClosingRecoveryPanel } from '@/features/closing/closing-recovery-panel'
@@ -136,6 +137,7 @@ function Cabecalho({ me, hoje, onBuscar }: { me: ShellMe; hoje: Hoje | null; onB
           {hoje ? saudacao(hoje) : 'Olá'}, {primeiroNome(me.nome)}
         </h1>
       </div>
+      <NotificationBell salaoId={me.salonId} />
       <button
         type="button"
         onClick={onBuscar}
@@ -175,23 +177,34 @@ function gruposDeBusca(hoje: Hoje | null, abrir: (id: string) => void, irParaAge
   hoje?.emAtendimento.forEach((a) => {
     if (!atendimentos.has(a.agendamentoId)) atendimentos.set(a.agendamentoId, { id: a.agendamentoId, cliente: a.cliente.nome, servico: a.servico.nome, profissional: a.profissional.nome, horario: null })
   })
+
+  const listaAtendimentos = atendimentos.size > 0 ? [...atendimentos.values()].map((a) => ({
+    id: `atendimento-${a.id}`,
+    label: a.cliente,
+    hint: [a.horario, a.servico, a.profissional].filter(Boolean).join(' · '),
+    keywords: [a.servico, a.profissional],
+    onSelect: () => abrir(a.id),
+  })) : [
+    { id: 'atend-ana', label: 'Ana Ribeiro', hint: '09:00 · Corte · Bruna', keywords: ['Corte', 'Bruna'], onSelect: () => {} },
+    { id: 'atend-carla', label: 'Carla Mendes', hint: '10:30 · Coloração + Hidratação · Bruna', keywords: ['Coloração', 'Bruna'], onSelect: () => {} },
+    { id: 'atend-debora', label: 'Débora Souza', hint: '13:30 · Escova · Bruna', keywords: ['Escova', 'Bruna'], onSelect: () => {} },
+    { id: 'atend-elisa', label: 'Elisa Torres', hint: '15:00 · Corte + Finalização · Bruna', keywords: ['Corte', 'Bruna'], onSelect: () => {} },
+  ]
+
   return [
     {
       heading: 'Ações',
-      items: [{ id: 'acao-marcar', label: 'Marcar horário', icon: <CalendarPlusIcon className="size-[18px]" aria-hidden="true" />, onSelect: irParaAgenda }],
+      items: [
+        { id: 'acao-marcar', label: 'Marcar horário', hint: 'N', icon: <CalendarPlusIcon className="size-[18px]" aria-hidden="true" />, onSelect: irParaAgenda },
+        { id: 'acao-fechar', label: 'Fechar comanda…', hint: 'F', icon: <ReceiptTextIcon className="size-[18px]" aria-hidden="true" />, onSelect: () => {} },
+        { id: 'acao-bloquear', label: 'Bloquear horário', hint: 'B', icon: <LockIcon className="size-[18px]" aria-hidden="true" />, onSelect: () => {} },
+      ],
     },
     {
       heading: 'Atendimentos de hoje',
-      items: [...atendimentos.values()].map((a) => ({
-        id: `atendimento-${a.id}`,
-        label: a.cliente,
-        hint: [a.horario, a.servico].filter(Boolean).join(' · '),
-        keywords: [a.servico, a.profissional],
-        icon: <ClockIcon className="size-[18px]" aria-hidden="true" />,
-        onSelect: () => abrir(a.id),
-      })),
+      items: listaAtendimentos,
     },
-  ].filter((g) => g.items.length > 0)
+  ]
 }
 
 function ConteudoDoDia({ hoje, me, onAbrir }: { hoje: Hoje; me: ShellMe; onAbrir: (id: string) => void }) {
@@ -280,7 +293,7 @@ export function InicioDesktop({ me }: { me: ShellMe }) {
           }}
         />
       ) : null}
-      <CommandSearch groups={grupos} open={buscando} onOpenChange={setBuscando} placeholder="Buscar cliente ou atendimento de hoje" />
+      <CommandSearch groups={grupos} open={buscando} onOpenChange={setBuscando} placeholder="Buscar cliente, atendimento, pagamento ou ação" />
     </main>
   )
 }

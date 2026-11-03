@@ -51,6 +51,15 @@ async function main() {
 
   const salonId = salao.id
 
+  // Horários de funcionamento (segunda a sábado, 08:00 às 19:00)
+  for (let dia = 1; dia <= 6; dia++) {
+    await prisma.horarioFuncionamento.upsert({
+      where: { salonId_diaSemana: { salonId, diaSemana: dia } },
+      update: { abreMin: 480, fechaMin: 1140 },
+      create: { salonId, diaSemana: dia, abreMin: 480, fechaMin: 1140 },
+    })
+  }
+
   // 2. Usuário Gestora
   await prisma.usuario.upsert({
     where: { email: 'demo@fechou.local' },
@@ -749,6 +758,52 @@ async function main() {
       pagaEm: new Date(agora.getTime() - 5 * 86400000),
     },
   })
+
+  // Notificações da equipe (desk-02-notificacoes: 4 itens fiéis ao lab)
+  const gestora = await prisma.usuario.findUnique({ where: { email: 'demo@fechou.local' } })
+  if (gestora) {
+    await prisma.notificacaoEquipe.deleteMany({ where: { salonId, destinatarioUsuarioId: gestora.id } })
+    await prisma.notificacaoEquipe.createMany({
+      data: [
+        {
+          id: `notif-1-${salonId}`,
+          salonId,
+          destinatarioUsuarioId: gestora.id,
+          tipo: 'reserva.nova',
+          recursoId: 'agendamento-sofia',
+          criadoEm: new Date(agora.getTime() - 5 * 60_000),
+          lidaEm: null,
+        },
+        {
+          id: `notif-2-${salonId}`,
+          salonId,
+          destinatarioUsuarioId: gestora.id,
+          tipo: 'reserva.cancelada',
+          recursoId: 'agendamento-fernanda',
+          criadoEm: new Date(agora.getTime() - 40 * 60_000),
+          lidaEm: null,
+        },
+        {
+          id: `notif-3-${salonId}`,
+          salonId,
+          destinatarioUsuarioId: gestora.id,
+          tipo: 'mensagem.falhou',
+          recursoId: 'msg-luana',
+          criadoEm: new Date(agora.getTime() - 60 * 60_000),
+          lidaEm: new Date(agora.getTime() - 30 * 60_000),
+        },
+        {
+          id: `notif-4-${salonId}`,
+          salonId,
+          destinatarioUsuarioId: gestora.id,
+          tipo: 'caixa.diferenca',
+          recursoId: 'caixa-ontem',
+          criadoEm: new Date(agora.getTime() - 24 * 3600_000),
+          lidaEm: new Date(agora.getTime() - 20 * 3600_000),
+        },
+      ],
+    })
+  }
 
   console.log('Seed demo concluído com sucesso e 100% idempotente!')
 }
