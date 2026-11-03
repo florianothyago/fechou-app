@@ -22,13 +22,21 @@ const REGRAS: [string, RegExp][] = [
   ["constante de dados do lab", /\b[A-Z][A-Z0-9_]*_LAB\b|\bLAB_[A-Z0-9_]+\b/],
   ["data fixa do lab", /['"]2026-10-2[0-9]['"]|['"]Qua, 28 out['"]/],
   ["nome de pessoa do lab", NOMES_DO_LAB],
+  // Valor em reais escrito no código da tela (o valor vem do servidor e passa por formatBRL/Money).
+  ["valor em reais fixo", /R\$\s?\d/],
+  // Botão que só avisa "faria tal coisa" em vez de agir.
+  ["ação de mentira (toast.info)", /toast\.info\(/],
 ];
+
+// Ilustração de percentuais da régua e opções fixas de gorjeta (não são valores de atendimento).
+const EXCECOES = [/Num serviço de R\$ \d+/, /label: 'R\$ \d+'/];
 
 describe("telas sem dados fixos do lab", () => {
   const achados: string[] = [];
   for (const arquivo of ROOTS.flatMap(fontes)) {
     readFileSync(arquivo, "utf8").split("\n").forEach((linha, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(linha) || /placeholder=/.test(linha)) return;
+      if (EXCECOES.some((re) => re.test(linha))) return;
       for (const [regra, re] of REGRAS) {
         if (re.test(linha)) achados.push(`${relative(process.cwd(), arquivo)}:${i + 1} — ${regra}`);
       }
