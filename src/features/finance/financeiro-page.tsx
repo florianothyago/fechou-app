@@ -38,7 +38,7 @@ function FinanceiroComputador({ me, hoje, abaInicial }: { me: ShellMe; hoje: Hoj
   const scope = React.useMemo(() => ({ salonId: me.salonId, userId: me.id }), [me.salonId, me.id])
   return (
     <main data-slot="financeiro" className="px-5 pt-4 pb-10">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="sticky top-0 z-20 -mx-5 px-5 py-2.5 backdrop-blur-xl bg-[#FAF9F6]/80 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[12.5px] whitespace-nowrap text-ink-3">
             Dinheiro do salão
