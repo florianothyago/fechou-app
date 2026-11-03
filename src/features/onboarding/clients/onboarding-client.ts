@@ -241,3 +241,33 @@ export function carregarLinkPessoal(signal?: AbortSignal): Promise<string | null
     { signal, cache: 'no-store' },
   )
 }
+
+const agendaProfissionalItemSchema = z.object({
+  horario: z.string(),
+  status: z.string().optional(),
+})
+
+const agendaProfissionalRespostaSchema = z.object({
+  agendamentos: z.array(agendaProfissionalItemSchema).default([]),
+})
+
+export type ResumoAgendaHoje = {
+  total: number
+  primeiroHorario: string | null
+}
+
+/** Resumo da agenda do dia da profissional (`GET /api/profissional/agenda`). */
+export function carregarAgendaProfissionalHoje(signal?: AbortSignal): Promise<ResumoAgendaHoje> {
+  return requestJson(
+    '/api/profissional/agenda',
+    (v) => {
+      const parsed = agendaProfissionalRespostaSchema.passthrough().parse(v)
+      const validos = parsed.agendamentos.filter((a) => a.status !== 'cancelado')
+      return {
+        total: validos.length,
+        primeiroHorario: validos[0]?.horario ?? null,
+      }
+    },
+    { signal, cache: 'no-store' },
+  )
+}

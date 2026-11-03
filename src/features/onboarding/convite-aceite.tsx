@@ -22,7 +22,14 @@ import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { aceitarConvite, carregarLinkPessoal, lerConvite, type LeituraConvite, type PreviaConvite } from './clients/onboarding-client'
+import {
+  aceitarConvite,
+  carregarAgendaProfissionalHoje,
+  carregarLinkPessoal,
+  lerConvite,
+  type LeituraConvite,
+  type PreviaConvite,
+} from './clients/onboarding-client'
 import { linkWhatsApp, regrasDaSenha } from './model'
 
 const botaoCoral = cn(
@@ -240,10 +247,33 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
     retry: false,
     gcTime: 0,
   })
+  const agenda = useQuery({
+    queryKey: ['convite', 'profissional-agenda'],
+    queryFn: ({ signal }) => carregarAgendaProfissionalHoje(signal),
+    enabled: profissional,
+    retry: false,
+    gcTime: 0,
+  })
   const [avisos, setAvisos] = React.useState<'pedir' | 'ativos' | 'negados'>(() =>
     typeof Notification !== 'undefined' && Notification.permission === 'granted' ? 'ativos' : 'pedir',
   )
   const linkCompleto = link.data && typeof window !== 'undefined' ? `${window.location.origin}${link.data}` : null
+
+  let subtitulo = 'Sua senha foi criada e você já está dentro.'
+  if (profissional) {
+    if (agenda.data) {
+      const { total, primeiroHorario } = agenda.data
+      if (total > 0 && primeiroHorario) {
+        subtitulo = `Hoje você tem ${total} atendimento${total === 1 ? '' : 's'}. O primeiro é às ${primeiroHorario}.`
+      } else if (total > 0) {
+        subtitulo = `Hoje você tem ${total} atendimento${total === 1 ? '' : 's'}.`
+      } else {
+        subtitulo = 'Hoje você não tem atendimentos.'
+      }
+    } else if (agenda.isError) {
+      subtitulo = 'Hoje você não tem atendimentos.'
+    }
+  }
 
   async function ativarAvisos() {
     if (typeof Notification === 'undefined') {
@@ -267,7 +297,7 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
           <CheckIcon className="size-11" strokeWidth={2.6} />
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Tudo pronto{nome ? `, ${nome.split(' ')[0]}` : ''}!</h1>
-        <p className="mt-0.5 text-[14px] text-ink-2">Sua senha foi criada e você já está dentro.</p>
+        <p className="mt-0.5 text-[14px] text-ink-2">{subtitulo}</p>
       </div>
       <div className="mt-[18px] flex items-center gap-3 rounded-tile bg-white/90 p-4 shadow-soft ring-1 ring-inset ring-ink/6">
         <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full ring-1 ring-inset ring-ink/12 text-ink-2">
