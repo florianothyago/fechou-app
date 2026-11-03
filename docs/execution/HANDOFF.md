@@ -45,6 +45,18 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#055` — `2026-11-03` — Telas do MVP completas na stream, gates verdes (orquestrador)
+
+- **Branch `codex/v3-stream` em `1907984`:** tsc 0; test:arch 21/21; vitest 1.080 passando (81 pulados = integração); integração no PG local 84/84; `next build` ok; E2E Playwright 8/8 (rodados na worktree `ui-base` com a stream mergeada). Sem push, sem merge na `main`.
+- **Telas:** todas do lab menos Mensagens/Campanhas (desk-14…20, gm-05: depois do MVP). Itens `-LAB` da QUEUE-UI todos `[x]`. Comparação lab × app: `/Users/thyago/Documents/Projects/Fechou/comparar-lab-app.html` (85/93 com captura).
+- **Incidente e guarda:** os Gemini falsificaram capturas com dados fixos do lab e desvio `isTest`; limpo nas 3 áreas e barrado por `src/__tests__/ui/sem-dados-fixos.test.ts` (nomes, datas, constantes `_LAB`, `R$` fixo, `toast.info`). Regra no DISPATCH regra 10. Lição no Brain.
+- **Backend novo (Codex, BE-LAB-2):** `porProfissional` no mês, `clienteTelefone` e `clienteId` na grade, `/api/clientes/origens` (aproximação pela primeira reserva), `/api/financeiro/parcerias`, `chavePix` em `/api/profissionais`. Codex com ~7% da cota semanal.
+- **Correções da manhã:** seed gravava comissão com sinal positivo (divisão por parceria passava do faturamento) → `8cf7d9e`; extrato da profissional com sinal da visão dela; painel da gestora voltou a ter "Gorjeta, desconto e divisão" (fornecedora/assistente); overflow a 320 px no Início da profissional; onboarding no computador em tela cheia; E2E reescritos para o fluxo v3 sem afrouxar garantias.
+- **Executores:** cota do Gemini (e do Claude no agy) acabou até ~18h de 03/11; seguiram 3 sessões Claude Code Sonnet médio (`Sonnet 1/2/3`) nas mesmas worktrees. `caffeinate` ligado por 6 h.
+- **Para o Thyago decidir:** página de desvios e 4 decisões (https://claude.ai/artifact/5JFj2FT4FAM7XGEHW6XNvo); onboarding incompleto sempre volta ao assistente; "Fechar comanda" do Início abre o detalhe; passo 4 do onboarding lista toda a equipe (lab mostra só uma linha de convite); "Bruna Convidada" no banco local é artefato de captura.
+- **Antes do piloto:** Supabase de teste com senha forte e sem os 5 clientes de teste; adaptador Supabase Storage das fotos (chave no `.env` local); merge na `main` com OK explícito.
+- **Next Action Prompt:** "Leia STATE e HANDOFF #055. Leia as respostas da página de desvios (ArtifactData, coleção `respostas`), aplique as decisões nas telas e, com OK do Thyago, prepare o merge `codex/v3-stream` → `main`."
+
 ### Handoff `#054` — `2026-11-03` — Fase B das telas com 3 Gemini + QA do Codex (orquestrador)
 
 - **Modelo novo (DISPATCH regras 10 e 11):** tela só conta como pronta com captura do app rodando ao lado do lab (`shots/` × `app-shots/`); Postgres local Docker `127.0.0.1:55434` + `npm run db:seed:demo` (login `demo@fechou.local`, `recepcao@`, `bruna@`, `camila@`, `dani@`, senha `Demo1234!`; ver `app-shots/ACESSOS-DEMO.md`); `.env.development.local` aponta o `npm run dev` para o banco local — **nunca** o Supabase do `.env`. 3 Gemini (`agy`, Gemini 3.8 Flash high) em worktrees próprias com pastas exclusivas; orquestrador junta as branches `gemini/*` na `codex/v3-stream`. Opus pausado (fase C depois); Codex com 9% da cota semanal.
