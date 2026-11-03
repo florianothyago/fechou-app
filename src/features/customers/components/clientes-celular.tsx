@@ -18,14 +18,14 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { ReadStateView } from '@/components/v3'
+import { ReadStateView, Sheet3 } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import type { ClienteLinha } from '../clients/customers-client'
+import type { ClienteLinha, FichaCliente } from '../clients/customers-client'
 import { formatarReais, formatarTelefone, formatarUltimaVisita } from '../customers-model'
-import { useFichaCliente, useListaClientes } from '../use-customers'
+import { useFichaCliente, useListaClientes, useMutacoesCliente } from '../use-customers'
 
 export interface ClientesCelularProps {
   salaoId: string
@@ -44,6 +44,252 @@ function tagDe(c: ClienteLinha): { texto: string; tom: 'ok' | 'wait' | 'warn' } 
   return { texto: `${c.visitas} visitas`, tom: 'ok' }
 }
 
+function FormularioEditarCliente({
+  ficha,
+  salaoId,
+  onFechar,
+}: {
+  ficha: FichaCliente
+  salaoId: string
+  onFechar: () => void
+}) {
+  const { salvar } = useMutacoesCliente(salaoId)
+  const [nome, setNome] = React.useState(ficha.nome)
+  const [telefone, setTelefone] = React.useState(ficha.telefone)
+  const [email, setEmail] = React.useState(ficha.email ?? '')
+  const [diaAniv, setDiaAniv] = React.useState(ficha.aniversario?.dia ? String(ficha.aniversario.dia) : '')
+  const [mesAniv, setMesAniv] = React.useState(ficha.aniversario?.mes ? String(ficha.aniversario.mes) : '')
+  const [optOut, setOptOut] = React.useState(ficha.optOutComunicacao ?? false)
+  const [salvando, setSalvando] = React.useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!nome.trim()) return
+    setSalvando(true)
+    try {
+      const dia = Number(diaAniv)
+      const mes = Number(mesAniv)
+      const aniversario = dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12 ? { dia, mes } : null
+      await salvar.mutateAsync({
+        id: ficha.id,
+        nome: nome.trim(),
+        telefone: telefone.trim() || undefined,
+        email: email.trim() || null,
+        aniversario,
+        optOutComunicacao: optOut,
+      })
+      toast('Perfil atualizado com sucesso')
+      onFechar()
+    } catch {
+      toast('Não foi possível salvar as alterações')
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 pb-2">
+      <div>
+        <label className="text-[12px] font-medium text-ink-2">Nome</label>
+        <input
+          type="text"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          className={cn(
+            'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+            focusRing,
+          )}
+          required
+        />
+      </div>
+
+      <div>
+        <label className="text-[12px] font-medium text-ink-2">WhatsApp / Telefone</label>
+        <input
+          type="tel"
+          value={telefone}
+          onChange={(e) => setTelefone(e.target.value)}
+          placeholder="(11) 99999-9999"
+          className={cn(
+            'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+            focusRing,
+          )}
+        />
+      </div>
+
+      <div>
+        <label className="text-[12px] font-medium text-ink-2">E-mail</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="cliente@exemplo.com"
+          className={cn(
+            'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+            focusRing,
+          )}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <div>
+          <label className="text-[12px] font-medium text-ink-2">Dia do aniversário</label>
+          <input
+            type="number"
+            min={1}
+            max={31}
+            value={diaAniv}
+            onChange={(e) => setDiaAniv(e.target.value)}
+            placeholder="Dia (1–31)"
+            className={cn(
+              'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+              focusRing,
+            )}
+          />
+        </div>
+        <div>
+          <label className="text-[12px] font-medium text-ink-2">Mês do aniversário</label>
+          <input
+            type="number"
+            min={1}
+            max={12}
+            value={mesAniv}
+            onChange={(e) => setMesAniv(e.target.value)}
+            placeholder="Mês (1–12)"
+            className={cn(
+              'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+              focusRing,
+            )}
+          />
+        </div>
+      </div>
+
+      <label className="flex items-center gap-2.5 py-1 text-[13px] text-ink-2 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={optOut}
+          onChange={(e) => setOptOut(e.target.checked)}
+          className="size-4 rounded border-ink/20 text-purple"
+        />
+        <span>Não quer receber mensagens automáticas</span>
+      </label>
+
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={onFechar}
+          className={cn(
+            'min-h-11 flex-1 rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink',
+            focusRing,
+          )}
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={salvando || !nome.trim()}
+          className={cn(
+            'min-h-11 flex-1 rounded-full bg-[#17181D] px-4 text-[13.5px] font-semibold text-white shadow-lift disabled:opacity-50',
+            focusRing,
+          )}
+        >
+          {salvando ? 'Salvando...' : 'Salvar'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function FormularioNovaCliente({
+  salaoId,
+  onFechar,
+}: {
+  salaoId: string
+  onFechar: () => void
+}) {
+  const { salvar } = useMutacoesCliente(salaoId)
+  const [nome, setNovoNome] = React.useState('')
+  const [telefone, setNovoTelefone] = React.useState('')
+  const [salvando, setSalvando] = React.useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!nome.trim()) return
+    setSalvando(true)
+    try {
+      await salvar.mutateAsync({
+        nome: nome.trim(),
+        telefone: telefone.trim() || undefined,
+      })
+      toast('Cliente cadastrada com sucesso')
+      setNovoNome('')
+      setNovoTelefone('')
+      onFechar()
+    } catch {
+      toast('Não foi possível cadastrar a cliente')
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 pb-2">
+      <div>
+        <label className="text-[12px] font-medium text-ink-2">Nome</label>
+        <input
+          type="text"
+          value={nome}
+          onChange={(e) => setNovoNome(e.target.value)}
+          placeholder="Nome completo da cliente"
+          autoFocus
+          className={cn(
+            'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+            focusRing,
+          )}
+          required
+        />
+      </div>
+
+      <div>
+        <label className="text-[12px] font-medium text-ink-2">WhatsApp</label>
+        <input
+          type="tel"
+          value={telefone}
+          onChange={(e) => setNovoTelefone(e.target.value)}
+          placeholder="(11) 99999-9999"
+          className={cn(
+            'mt-1 w-full rounded-2xl bg-white px-3.5 py-2.5 text-[14px] text-ink shadow-sm ring-1 ring-inset ring-ink/10 outline-none',
+            focusRing,
+          )}
+        />
+      </div>
+
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={onFechar}
+          className={cn(
+            'min-h-11 flex-1 rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink',
+            focusRing,
+          )}
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={salvando || !nome.trim()}
+          className={cn(
+            'min-h-11 flex-1 rounded-full bg-[#17181D] px-4 text-[13.5px] font-semibold text-white shadow-lift disabled:opacity-50',
+            focusRing,
+          )}
+        >
+          {salvando ? 'Cadastrando...' : 'Cadastrar'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function FichaClienteCelular({
   salaoId,
   clienteId,
@@ -54,6 +300,7 @@ function FichaClienteCelular({
   onVoltar: () => void
 }) {
   const { consulta, ficha } = useFichaCliente(salaoId, clienteId)
+  const [modalEditar, setModalEditar] = React.useState(false)
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col pb-32">
@@ -69,6 +316,17 @@ function FichaClienteCelular({
           )}
         >
           <ChevronLeftIcon className="size-5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setModalEditar(true)}
+          aria-label="Editar"
+          className={cn(
+            'glass grid size-10 place-items-center rounded-full text-ink transition-transform active:scale-95',
+            focusRing,
+          )}
+        >
+          <SettingsIcon className="size-4.5" aria-hidden="true" />
         </button>
       </div>
 
@@ -167,6 +425,13 @@ function FichaClienteCelular({
             <section className="mt-5">
               <div className="flex items-center justify-between px-1">
                 <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Perfil</h2>
+                <button
+                  type="button"
+                  onClick={() => setModalEditar(true)}
+                  className="text-[13px] font-medium text-purple hover:underline"
+                >
+                  Editar
+                </button>
               </div>
 
               <div className="mt-2 divide-y divide-ink/6 rounded-[22px] bg-tile/90 px-4 py-1 shadow-lift ring-1 ring-inset ring-ink/7">
@@ -270,6 +535,21 @@ function FichaClienteCelular({
           </>
         )}
       </ReadStateView>
+
+      {ficha ? (
+        <Sheet3
+          open={modalEditar}
+          onOpenChange={setModalEditar}
+          title="Editar perfil"
+          description="Atualize os dados cadastrais da cliente"
+        >
+          <FormularioEditarCliente
+            ficha={ficha}
+            salaoId={salaoId}
+            onFechar={() => setModalEditar(false)}
+          />
+        </Sheet3>
+      ) : null}
     </div>
   )
 }
@@ -278,6 +558,7 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
   const [filtro, setFiltro] = React.useState<FiltroAba>('todas')
   const [busca, setBusca] = React.useState('')
   const [clienteSelecionadoId, setClienteSelecionadoId] = React.useState<string | null>(null)
+  const [modalNova, setModalNova] = React.useState(false)
   const { itens, consulta } = useListaClientes(salaoId)
 
   if (clienteSelecionadoId) {
@@ -316,6 +597,17 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
             {countSumidas > 0 ? ` · ${countSumidas} sumidas` : ''}
           </p>
         </div>
+        <button
+          type="button"
+          aria-label="Nova cliente"
+          onClick={() => setModalNova(true)}
+          className={cn(
+            'grid size-10 place-items-center rounded-full bg-[#17181D] text-white shadow-lift transition-transform active:scale-95',
+            focusRing,
+          )}
+        >
+          <PlusIcon className="size-5" aria-hidden="true" strokeWidth={2.4} />
+        </button>
       </header>
 
       <label className="mt-3.5 flex h-[46px] items-center gap-2.5 rounded-full bg-tile/90 px-4 text-sm shadow-lift ring-1 ring-inset ring-ink/7">
@@ -452,6 +744,18 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
           </div>
         )}
       </ReadStateView>
+
+      <Sheet3
+        open={modalNova}
+        onOpenChange={setModalNova}
+        title="Nova cliente"
+        description="Nome e WhatsApp; o restante você completa depois"
+      >
+        <FormularioNovaCliente
+          salaoId={salaoId}
+          onFechar={() => setModalNova(false)}
+        />
+      </Sheet3>
     </div>
   )
 }
