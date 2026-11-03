@@ -1181,14 +1181,14 @@ async function main() {
     for (const c of comissoesHojeBruna) {
         await prisma.ledger.upsert({
             where: { id: c.id },
-            update: { valor: c.val + c.gorjeta, createdAt: criarDataHoraLocal(hojeStr, '10:00') },
+            update: { valor: -(c.val + c.gorjeta), createdAt: criarDataHoraLocal(hojeStr, '10:00') },
             create: {
                 id: c.id,
                 salonId,
                 agendamentoId: c.aptId,
                 tipoMovimento: 'comissao_profissional',
                 descricao: c.desc,
-                valor: c.val + c.gorjeta,
+                valor: -(c.val + c.gorjeta),
                 profissionalId: proBruna.id,
                 createdAt: criarDataHoraLocal(hojeStr, '10:00'),
             },
