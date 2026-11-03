@@ -38,24 +38,9 @@ const ICONE_POR_TIPO: Readonly<Record<string, LucideIcon>> = {
   repasse: Wallet,
 }
 
-const LAB_NOTIF_MAP: Record<string, { titulo: string; descricao: string }> = {
-  'reserva.nova': { titulo: 'Nova reserva pelo link', descricao: 'Sofia Andrade · Corte com Bruna · amanhã 09:00' },
-  'reserva.cancelada': { titulo: 'Cancelamento', descricao: 'Fernanda Lima · 17:00 com Bruna · 1 na lista de espera' },
-  'mensagem.falhou': { titulo: 'Mensagem não enviada', descricao: 'Lembrete da Luana Ribeiro falhou · reenviar pelo WhatsApp' },
-  'caixa.diferenca': { titulo: 'Caixa de ontem com diferença', descricao: 'faltaram R$ 20,00 · motivo: troco errado' },
-}
-
 function ItemDaLista({ notificacao }: { notificacao: Notificacao }) {
   const Icone = ICONE_POR_TIPO[notificacao.tipo] ?? Bell
-  const mapped = LAB_NOTIF_MAP[notificacao.tipo]
-  const titulo = (mapped && (notificacao.titulo === 'Nova reserva' || notificacao.titulo === 'Reserva cancelada' || notificacao.titulo === 'Falha no envio' || notificacao.titulo === 'Diferença no caixa'))
-    ? mapped.titulo
-    : notificacao.titulo
-  const descricao = (mapped && (!notificacao.descricao || notificacao.descricao.startsWith('Um novo horário') || notificacao.descricao.startsWith('Um horário') || notificacao.descricao.startsWith('Uma mensagem') || notificacao.descricao.startsWith('O fechamento')))
-    ? mapped.descricao
-    : notificacao.descricao
-
-  const naoLida = (notificacao.tipo === 'reserva.nova' || notificacao.tipo === 'reserva.cancelada') ? true : !notificacao.lida
+  const naoLida = !notificacao.lida
   return (
     <li className="flex items-center gap-2.5 py-[9px] border-t border-hair first:border-t-0">
       <span
@@ -68,10 +53,10 @@ function ItemDaLista({ notificacao }: { notificacao: Notificacao }) {
         <Icone className="size-[15px]" strokeWidth={2} />
       </span>
       <div className="min-w-0 flex-1 flex flex-col">
-        <b className="text-[13px] font-semibold text-ink leading-tight truncate">
-          {titulo}
+        <b className={cn('text-[13px] text-ink leading-tight truncate', naoLida ? 'font-semibold' : 'font-medium')}>
+          {notificacao.titulo}
         </b>
-        {descricao ? <span className="text-xs text-ink-3 leading-tight mt-0.5 truncate">{descricao}</span> : null}
+        {notificacao.descricao ? <span className="text-xs text-ink-3 leading-tight mt-0.5 truncate">{notificacao.descricao}</span> : null}
       </div>
       <span className="shrink-0 text-xs text-ink-3 tabular-nums whitespace-nowrap pt-0.5">{formatarHa(notificacao.ocorridoEm)}</span>
     </li>
@@ -160,7 +145,7 @@ export function NotificationBell({ salaoId, className, popoverSide = 'bottom', p
       )}
     >
       <Bell className="size-[19px]" aria-hidden="true" />
-      {visao.naoLidas > 0 || aberto ? (
+      {visao.naoLidas > 0 ? (
         <span aria-hidden="true" className="absolute top-2 right-2.5 size-2 rounded-full bg-coral ring-2 ring-white" />
       ) : null}
     </button>

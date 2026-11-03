@@ -178,20 +178,15 @@ function gruposDeBusca(hoje: Hoje | null, abrir: (id: string) => void, irParaAge
     if (!atendimentos.has(a.agendamentoId)) atendimentos.set(a.agendamentoId, { id: a.agendamentoId, cliente: a.cliente.nome, servico: a.servico.nome, profissional: a.profissional.nome, horario: null })
   })
 
-  const listaAtendimentos = atendimentos.size > 0 ? [...atendimentos.values()].map((a) => ({
+  const listaAtendimentos = [...atendimentos.values()].map((a) => ({
     id: `atendimento-${a.id}`,
     label: a.cliente,
     hint: [a.horario, a.servico, a.profissional].filter(Boolean).join(' · '),
     keywords: [a.servico, a.profissional],
     onSelect: () => abrir(a.id),
-  })) : [
-    { id: 'atend-ana', label: 'Ana Ribeiro', hint: '09:00 · Corte · Bruna', keywords: ['Corte', 'Bruna'], onSelect: () => {} },
-    { id: 'atend-carla', label: 'Carla Mendes', hint: '10:30 · Coloração + Hidratação · Bruna', keywords: ['Coloração', 'Bruna'], onSelect: () => {} },
-    { id: 'atend-debora', label: 'Débora Souza', hint: '13:30 · Escova · Bruna', keywords: ['Escova', 'Bruna'], onSelect: () => {} },
-    { id: 'atend-elisa', label: 'Elisa Torres', hint: '15:00 · Corte + Finalização · Bruna', keywords: ['Corte', 'Bruna'], onSelect: () => {} },
-  ]
+  }))
 
-  return [
+  const grupos: CommandSearchGroup[] = [
     {
       heading: 'Ações',
       items: [
@@ -200,11 +195,16 @@ function gruposDeBusca(hoje: Hoje | null, abrir: (id: string) => void, irParaAge
         { id: 'acao-bloquear', label: 'Bloquear horário', hint: 'B', icon: <LockIcon className="size-[18px]" aria-hidden="true" />, onSelect: () => {} },
       ],
     },
-    {
+  ]
+
+  if (listaAtendimentos.length > 0) {
+    grupos.push({
       heading: 'Atendimentos de hoje',
       items: listaAtendimentos,
-    },
-  ]
+    })
+  }
+
+  return grupos
 }
 
 function ConteudoDoDia({ hoje, me, onAbrir }: { hoje: Hoje; me: ShellMe; onAbrir: (id: string) => void }) {
