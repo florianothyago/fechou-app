@@ -92,8 +92,8 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
     ? convite.convidadoPor.toLowerCase().startsWith('a ')
       ? convite.convidadoPor
       : `A ${convite.convidadoPor}`
-    : 'A Rose'
-  const seedNome = convite.convidadoPor ? convite.convidadoPor.replace(/^A\s+/i, '') : 'Rose'
+    : 'A gestora'
+  const seedNome = convite.convidadoPor ? convite.convidadoPor.replace(/^A\s+/i, '') : 'Gestora'
   return (
     <Tela
       rodape={
@@ -325,7 +325,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: string | null; gestoraNome?: string | null } }) {
   const pedido = 'Oi! Meu convite do Fechou expirou. Pode me mandar um novo?'
-  const nomeGestora = salao.gestoraNome || 'Rose'
+  const nomeGestora = salao.gestoraNome || 'gestora'
   const prefixo = nomeGestora.toLowerCase().startsWith('a ') ? nomeGestora : `a ${nomeGestora}`
   return (
     <Tela

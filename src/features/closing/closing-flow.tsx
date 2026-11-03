@@ -530,7 +530,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
         <>
           <SectionTitle
             title="Gorjeta"
-            hint={`100% para ${appointment.professional ? firstName(appointment.professional.nome) : 'Bruna'}`}
+            hint={`100% para ${appointment.professional ? firstName(appointment.professional.nome) : 'você'}`}
           />
           <Segmented
             label="Gorjeta"

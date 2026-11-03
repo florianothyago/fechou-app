@@ -20,7 +20,7 @@ function PrevMensagem({ ritmo, aniversario }: { ritmo: RascunhoRitmo; aniversari
       <div className="mb-2 text-[12.5px] text-ink-2">Mensagem de aniversário que a cliente recebe</div>
       <div className="overflow-hidden rounded-[18px] bg-[#EFE7DE] ring-1 ring-inset ring-ink/7">
         <div className="flex items-center gap-2 bg-white/75 px-3 py-2 text-[12px]">
-          <b className="font-semibold">Carla Mendes</b>
+          <b className="font-semibold">Nome da cliente</b>
         </div>
         <div className="px-3.5 pt-3.5 pb-4">
           {aniversario.aniversarioAtivo ? (
