@@ -60,7 +60,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
       const c = await getClosingRecoveryAppointment(b.id)
       setComanda({
         id: c.id, client: c.client, service: c.service, serviceId: c.serviceId, price: c.price,
-        additions: c.additions, itens: c.itens, time: b.hora,
+        additions: c.additions, itens: c.itens, clienteId: b.clienteId, time: b.hora,
         professional: { id: b.profissionalId, nome: profissionalNome },
       })
       setComandaAberta(true)

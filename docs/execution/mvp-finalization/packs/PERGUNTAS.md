@@ -55,3 +55,5 @@ Formato: data — pacote — pergunta — o que assumiu / parou.
 - 2026-11-03 — M6.UI-ACOES-REAIS — Implementação de ações reais no celular via Sheet3 consumindo rotas oficiais:
   (a) Em Clientes celular (gm-03 e gm-04), os botões "Ligar" e "WhatsApp" utilizam links diretos `tel:` e `wa.me/55...`. "Nova cliente" e "Editar perfil" foram implementados em folha móvel (Sheet3) consumindo `POST /api/clientes` e `PUT /api/clientes/[id]`.
   (b) Em Agenda celular (gm-02), o botão "Adicionar" no cabeçalho e "Reagendar" na folha de atendimento foram implementados reaproveitando PainelMarcar e PainelRemarcar em modo "sheet" com rotas oficiais do balcão. O botão "WhatsApp" da folha consome `clienteTelefone` da grade (**atendida BE-LAB-2**).
+
+- 2026-11-03 — M6.UI-CADASTROS-LAB — Chave Pix em Cadastros › Equipe (desk-38): o banco tem `Profissional.chavePix`, mas `GET/POST/PUT /api/profissionais` não a expõe nem grava. Pedido ao BE: incluir `chavePix` (string | null) na leitura e na escrita de `/api/profissionais` (visível só a gestora). Até lá o painel da profissional não mostra o campo.
