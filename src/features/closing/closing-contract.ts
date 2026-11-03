@@ -38,6 +38,11 @@ export type ClosingDistribution = {
   profissionais: Array<{ profissionalId: string; valor: number }>
 }
 
+export type ClosingProximoRepasse = {
+  quando: string
+  regra: string
+}
+
 /**
  * Prévia projetada por papel (API-CONTRACTS § M4): a gestora recebe `valorServicos` e `distribuicao`;
  * a profissional só `minhaParte`; a recepcionista só os totais. Campo ausente fica `null`, nunca 0.
@@ -52,6 +57,7 @@ export type ClosingPreview = {
   valorServicos: number | null
   distribuicao: ClosingDistribution | null
   minhaParte: number | null
+  proximoRepasse?: ClosingProximoRepasse | null
 }
 
 export type ClosingCommission = { fatiaA: number; fatiaB: number; fatiaC: number; totalProfissional: number; lucroSalao: number }
@@ -74,6 +80,7 @@ export type ClosingReceipt = {
   reguaUsada?: string
   comissao?: ClosingCommission
   previewVersion?: string
+  proximoRepasse?: ClosingProximoRepasse | null
 }
 
 const isMoney = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
@@ -82,6 +89,15 @@ const optionalText = (value: unknown) => value === undefined || typeof value ===
 
 export function receiptTip(receipt: ClosingReceipt): number | null {
   return receipt.gorjeta ?? receipt.valorGorjeta ?? null
+}
+
+function decodeProximoRepasse(input: unknown): ClosingProximoRepasse | null | undefined {
+  if (input === undefined) return undefined
+  if (input === null) return null
+  if (!input || typeof input !== 'object') return null
+  const r = input as Record<string, unknown>
+  if (typeof r.quando !== 'string' || typeof r.regra !== 'string') return null
+  return { quando: r.quando, regra: r.regra }
 }
 
 export function decodeClosingReceipt(input: unknown): ClosingReceipt {
@@ -96,7 +112,11 @@ export function decodeClosingReceipt(input: unknown): ClosingReceipt {
     const commission = value.comissao as Record<string, unknown>
     if (['fatiaA', 'fatiaB', 'fatiaC', 'totalProfissional', 'lucroSalao'].some(key => !isMoney(commission[key]))) throw new Error('invalid receipt')
   }
-  return value as unknown as ClosingReceipt
+  const repasse = decodeProximoRepasse(value.proximoRepasse)
+  return {
+    ...value,
+    ...(repasse !== undefined ? { proximoRepasse: repasse } : {}),
+  } as unknown as ClosingReceipt
 }
 
 function decodeDistribution(input: unknown): ClosingDistribution | null {
@@ -127,6 +147,7 @@ export function decodeClosingPreview(input: unknown): ClosingPreview {
   ) {
     throw new Error('invalid preview')
   }
+  const repasse = decodeProximoRepasse(value.proximoRepasse)
   return {
     agendamentoId: value.agendamentoId,
     unit: 'BRL',
@@ -137,6 +158,7 @@ export function decodeClosingPreview(input: unknown): ClosingPreview {
     valorServicos: (value.valorServicos as number | undefined) ?? null,
     distribuicao: decodeDistribution(value.distribuicao),
     minhaParte: (value.minhaParte as number | undefined) ?? null,
+    ...(repasse !== undefined ? { proximoRepasse: repasse } : {}),
   }
 }
 
