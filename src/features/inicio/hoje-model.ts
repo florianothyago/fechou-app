@@ -293,6 +293,9 @@ export function montarRotina(hoje: Hoje): Rotina {
         ? lista(emAtendimento.map((a) => `${primeiroNome(a.profissional.nome)} até ${horaDe(a.previstoFim)}`))
         : undefined,
       estado: 'info',
+      ...(emAtendimento.length
+        ? { acao: { tipo: 'abrir' as const, agendamentoId: emAtendimento[0].agendamentoId, rotulo: 'Fechar comanda' } }
+        : {}),
     },
     ...(resumo.naoCompareceu > 0
       ? [

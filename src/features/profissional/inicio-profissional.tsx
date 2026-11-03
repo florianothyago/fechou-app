@@ -13,7 +13,7 @@ import { duracaoCurta, hm, paraMinutos, situacaoDe } from '@/features/agenda/age
 import { PainelMarcar, type PedidoDeMarcar } from '@/features/agenda/painel-marcar'
 import { useBalcao, useDiaDaProfissional, useSessaoDaAgenda } from '@/features/agenda/use-agenda-dados'
 import { ClosingFlow } from '@/features/closing/closing-flow'
-import type { ClosingAppointment } from '@/features/closing/closing-contract'
+import { decodeClosingRecoveryAppointment, type ClosingAppointment } from '@/features/closing/closing-contract'
 import { ClosingRecoveryPanel } from '@/features/closing/closing-recovery-panel'
 import { Avatar } from '@/features/inicio/avatar'
 import { dataCurta, horaDe, minutosAgora, plural, primeiroNome, saudacao } from '@/features/inicio/hoje-model'
@@ -236,10 +236,13 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
     try {
       const comanda = await requestJson(
         `/api/atendimentos/${encodeURIComponent(atendimento.agendamentoId)}/fechamento`,
-        (e) => e as { id: string; client: string; service: string; serviceId: string; price: number; additions: string[] },
+        decodeClosingRecoveryAppointment,
         { cache: 'no-store' },
       )
-      onFechar({ id: comanda.id, client: comanda.client, service: comanda.service, serviceId: comanda.serviceId, price: comanda.price, additions: comanda.additions })
+      onFechar({
+        id: comanda.id, client: comanda.client, service: comanda.service, serviceId: comanda.serviceId, price: comanda.price,
+        additions: comanda.additions, itens: comanda.itens, clienteId: atendimento.cliente.id,
+      })
     } catch (e) {
       setErro(e instanceof HttpError && e.kind === 'network' ? 'Sem conexão. Tente de novo.' : 'Não foi possível abrir a comanda agora. Tente de novo.')
     } finally {

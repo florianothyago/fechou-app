@@ -1,11 +1,16 @@
 'use client'
 
 import * as React from 'react'
-import { BanIcon, CalendarClockIcon, CheckIcon, LockOpenIcon, UserXIcon } from 'lucide-react'
+import { BanIcon, CalendarClockIcon, CheckIcon, Loader2Icon, LockOpenIcon, ReceiptTextIcon, UserXIcon } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { PillTag, SidePanel, toastUndo, type PillTone } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { getClosingRecoveryAppointment } from '@/features/closing/closing-client'
+import type { ClosingAppointment } from '@/features/closing/closing-contract'
+import { ClosingFlow } from '@/features/closing/closing-flow'
+import { qk } from '@/features/shared/query'
 import { Avatar } from '@/features/inicio/avatar'
 import { BotaoComando, useDesfazerNaoVeio } from '@/features/inicio/comandos-agenda'
 import { dataExtensa, primeiroNome } from '@/features/inicio/hoje-model'
@@ -42,10 +47,36 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
   const liberar = useDesfazerBloqueio(scope)
   const [cancelando, setCancelando] = React.useState(false)
   React.useEffect(() => setCancelando(false), [bloco?.id])
+  const queryClient = useQueryClient()
+  const [comanda, setComanda] = React.useState<ClosingAppointment | null>(null)
+  const [comandaAberta, setComandaAberta] = React.useState(false)
+  const [abrindo, setAbrindo] = React.useState(false)
+  const [erroComanda, setErroComanda] = React.useState<string | null>(null)
+  React.useEffect(() => setErroComanda(null), [bloco?.id])
+  const abrirComanda = async (b: BlocoDoDia) => {
+    setAbrindo(true)
+    setErroComanda(null)
+    try {
+      const c = await getClosingRecoveryAppointment(b.id)
+      setComanda({
+        id: c.id, client: c.client, service: c.service, serviceId: c.serviceId, price: c.price,
+        additions: c.additions, itens: c.itens, time: b.hora,
+        professional: { id: b.profissionalId, nome: profissionalNome },
+      })
+      setComandaAberta(true)
+      onClose()
+    } catch {
+      setErroComanda('Não foi possível abrir a comanda. Tente de novo.')
+    } finally {
+      setAbrindo(false)
+    }
+  }
+  const papelFechamento = me.papel === 'recepcionista' ? 'recepcionista' : 'gestor'
   const st = bloco ? ROTULO[bloco.situacao] : null
   const primeiro = bloco ? primeiroNome(bloco.cliente) : ''
 
   return (
+    <>
     <SidePanel
       open={bloco !== null}
       onOpenChange={(a) => !a && onClose()}
@@ -85,6 +116,21 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
               <PillTag tone={st.tom}>{st.texto}</PillTag>
             </div>
             {bloco.observacoes ? <p className="rounded-tile bg-tile-2 p-3 text-[13px] text-ink-2">{bloco.observacoes}</p> : null}
+            {bloco.situacao === 'em_atendimento' && me.papel !== 'profissional' ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => void abrirComanda(bloco)}
+                  disabled={abrindo}
+                  aria-busy={abrindo}
+                  className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white hover:bg-action-coral-h disabled:opacity-60', focusRing)}
+                >
+                  {abrindo ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ReceiptTextIcon className="size-4" aria-hidden="true" />}
+                  Fechar comanda
+                </button>
+                {erroComanda ? <p role="alert" className="mt-2 text-[12.5px] text-red">{erroComanda}</p> : null}
+              </div>
+            ) : null}
             {podeRemarcar(bloco.status) ? (
               <div className="flex flex-col gap-2.5">
                 {ehHoje ? (
@@ -120,5 +166,24 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
         )
       ) : null}
     </SidePanel>
+    {comanda ? (
+      <ClosingFlow
+        key={`${scope.salonId}:${scope.userId}:${comanda.id}`}
+        layout="panel"
+        appointment={comanda}
+        actor={{ role: papelFechamento }}
+        scope={scope}
+        open={comandaAberta}
+        onOpenChange={setComandaAberta}
+        loadAssignmentOptions={papelFechamento === 'gestor'}
+        onConfirmed={async () => {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: qk.inicio.todas(me.salonId) }),
+            queryClient.invalidateQueries({ queryKey: qk.agenda.todas(me.salonId) }),
+          ])
+        }}
+      />
+    ) : null}
+    </>
   )
 }

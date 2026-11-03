@@ -23,16 +23,18 @@ import { useCommandController } from '@/features/shared/commands/use-command-con
 import type { CommandPayload, CommandScope } from '@/features/shared/commands/command-intent'
 import { HttpError } from '@/features/shared/http/http-error'
 import { cn } from '@/lib/utils'
-import { getClosingPreview, getClosingProfessionals, getClosingRules, submitClosing } from './closing-client'
+import { getClosingPreview, getClosingProfessionals, getClosingRules, getReturnSuggestion, getServiceAddons, scheduleReturn, submitClosing } from './closing-client'
 import {
   moneyField,
   receiptTip,
   type ClosingActor,
   type ClosingAppointment,
   type ClosingInput,
+  type ClosingItem,
   type ClosingPreview,
   type ClosingPreviewInput,
   type ClosingReceipt,
+  type ClosingReturnSuggestion,
   type ClosingRule,
 } from './closing-contract'
 
@@ -102,6 +104,8 @@ export function ClosingFlow(props: ClosingFlowProps) {
   const layout = props.layout ?? (actor.role === 'profissional' ? 'sheet' : 'panel')
   const isManager = actor.role === 'gestor'
   const [selectedReturnDate, setSelectedReturnDate] = useState<string | null>(null)
+  const [suggestion, setSuggestion] = useState<ClosingReturnSuggestion | null>(null)
+  const [scheduling, setScheduling] = useState(false)
   const isProfessional = actor.role === 'profissional'
   const [loadedProfessionals, setLoadedProfessionals] = useState<{ id: string; nome: string }[] | null>(null)
   const [assignmentError, setAssignmentError] = useState<string | null>(null)
@@ -110,7 +114,10 @@ export function ClosingFlow(props: ClosingFlowProps) {
     fornecedores: loadedProfessionals, assistentes: loadedProfessionals, allowTaxa: true,
   } : undefined)
   const [method, setMethod] = useState<Method | null>(null)
-  const [itemsOn, setItemsOn] = useState<boolean[]>([true, true])
+  const [removed, setRemoved] = useState<Set<string>>(() => new Set())
+  const [extra, setExtra] = useState<ClosingItem[]>([])
+  const [addOpen, setAddOpen] = useState(false)
+  const [addons, setAddons] = useState<{ id: string; nome: string; preco: number }[]>([])
   const [installments, setInstallments] = useState(false)
   const [charged, setCharged] = useState('')
   const [tipChoice, setTipChoice] = useState<TipChoice>('0')
@@ -145,6 +152,37 @@ export function ClosingFlow(props: ClosingFlowProps) {
     return () => abort.abort()
   }, [isManager, appointment.serviceId, open])
 
+  const itens = useMemo(() => (appointment.itens ? [...appointment.itens, ...extra] : undefined), [appointment.itens, extra])
+  const toggleItem = (id: string) => {
+    if (extra.some(item => item.id === id)) {
+      setExtra(prev => prev.filter(item => item.id !== id))
+      return
+    }
+    setRemoved(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  const tableTotal = itens
+    ? itens.filter(item => item.tipo === 'servico' || !removed.has(item.id)).reduce((sum, item) => sum + item.valor, 0)
+    : appointment.price
+  const changedItems = itens !== undefined && (removed.size > 0 || extra.length > 0)
+  const adicionalIds = itens && changedItems
+    ? itens.filter(item => item.tipo === 'adicional' && !removed.has(item.id)).map(item => item.id)
+    : undefined
+  const availableAddons = addons.filter(addon => !itens?.some(item => item.id === addon.id))
+
+  useEffect(() => {
+    if (!open || !appointment.itens) return
+    const abort = new AbortController()
+    void getServiceAddons(appointment.serviceId, abort.signal).then(list => {
+      if (!abort.signal.aborted) setAddons(list)
+    }).catch(() => {})
+    return () => abort.abort()
+  }, [open, appointment.itens, appointment.serviceId])
+
   const lane = `closing:${appointment.id}`
   const command = useCommandController<ClosingReceipt>({
     scope,
@@ -159,6 +197,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
       'assistenteId',
       'taxaAssistente',
       'anotacaoTecnica',
+      'adicionalIds',
       'expectedPreviewVersion',
     ],
     send: async (payload, key, signal) => {
@@ -194,6 +233,36 @@ export function ClosingFlow(props: ClosingFlowProps) {
     return () => abort.abort()
   }, [open, scope, loadAssignments, loadedProfessionals, assignmentError, needsRecovery, isConfirmed])
 
+  const returnProfessionalId = appointment.professional?.id ?? actor.profissionalId ?? null
+  useEffect(() => {
+    if (!isConfirmed || !appointment.clienteId || !returnProfessionalId) return
+    const abort = new AbortController()
+    void getReturnSuggestion(appointment.clienteId, returnProfessionalId, abort.signal).then(value => {
+      if (!abort.signal.aborted) setSuggestion(value)
+    }).catch(() => {})
+    return () => abort.abort()
+  }, [isConfirmed, appointment.clienteId, returnProfessionalId])
+  const returnKey = useId().replace(/[^A-Za-z0-9]/g, '')
+  const closeResult = async () => {
+    if (!selectedReturnDate || !suggestion || !appointment.clienteId) {
+      onOpenChange(false)
+      return
+    }
+    setScheduling(true)
+    try {
+      await scheduleReturn(
+        { profissionalId: suggestion.profissionalId, servicoId: suggestion.servicoId, clienteId: appointment.clienteId, dataHora: selectedReturnDate },
+        `retorno-${appointment.id}-${returnKey}`,
+      )
+      toast('Retorno agendado')
+      onOpenChange(false)
+    } catch {
+      toast('Não foi possível agendar o retorno. Escolha outro horário ou agende pela agenda.')
+    } finally {
+      setScheduling(false)
+    }
+  }
+
   const locked = isBusy || needsRecovery || isConfirmed
   const pendingInput = command.intent && ['prepared', 'sending', 'uncertain'].includes(command.intent.state)
     ? command.intent.payload as unknown as Partial<ClosingInput>
@@ -220,6 +289,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
     if (amountsInvalid) return null
     const input: ClosingPreviewInput = { agendamentoId: appointment.id, formaPagamento }
     if (isManager && rule) input.reguaNome = rule
+    if (adicionalIds) input.adicionalIds = adicionalIds
     if (chargedAmount !== undefined) input.valorCobrado = chargedAmount
     if (tipAmount !== undefined) input.valorGorjeta = tipAmount
     if (optionalAssignmentsAllowed && supplierId) input.fornecedorPrincipalId = supplierId
@@ -326,8 +396,9 @@ export function ClosingFlow(props: ClosingFlowProps) {
     </div>
   )
 
-  const closeLabel = selectedReturnDate
-    ? `Agendar ${selectedReturnDate} e voltar`
+  const chosen = selectedReturnDate ? formatReturnOption(selectedReturnDate) : null
+  const closeLabel = chosen
+    ? `Agendar ${chosen.date} e voltar`
     : layout === 'sheet'
       ? 'Voltar para o Hoje'
       : 'Fechar painel'
@@ -342,9 +413,10 @@ export function ClosingFlow(props: ClosingFlowProps) {
   ) : isConfirmed ? (
     <button
       type="button"
-      onClick={() => onOpenChange(false)}
+      onClick={() => void closeResult()}
+      disabled={scheduling}
       className={cn(
-        'inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-[15px] font-semibold transition-colors',
+        'inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 disabled:opacity-60 text-[15px] font-semibold transition-colors',
         selectedReturnDate
           ? 'bg-purple text-white hover:bg-purple-d'
           : 'bg-tile-2 text-ink hover:bg-ink/10',
@@ -362,8 +434,9 @@ export function ClosingFlow(props: ClosingFlowProps) {
       receipt={command.receipt}
       sentPayment={(command.intent?.payload as Partial<ClosingInput> | undefined)?.formaPagamento}
       refreshFailed={command.refreshError !== null}
-      selectedReturnDate={selectedReturnDate}
-      onSelectReturnDate={setSelectedReturnDate}
+      suggestion={suggestion}
+      selectedReturn={selectedReturnDate}
+      onSelectReturn={setSelectedReturnDate}
     />
   ) : (
     <div className="flex flex-col pb-2">
@@ -379,7 +452,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
           </button>
           <div className="flex-1 text-center">
             <b className="block text-[17px] font-bold text-ink">Fechar comanda</b>
-            <span className="block text-[12.5px] text-ink-2">{appointment.client} · 10:30</span>
+            <span className="block text-[12.5px] text-ink-2">{[appointment.client, appointment.time].filter(Boolean).join(' · ')}</span>
           </div>
           <Avatar nome={appointment.client} tamanho={40} />
         </div>
@@ -401,115 +474,83 @@ export function ClosingFlow(props: ClosingFlowProps) {
         </Banner>
       ) : null}
 
-      {layout === 'sheet' ? (
-        <SectionTitle
-          title="Itens"
-          action={
-            <button
-              type="button"
-              onClick={() => toast('Adicionar produto ou serviço avulso')}
-              className="text-[12.5px] font-semibold text-purple-d hover:underline"
-            >
-              + Adicionar
-            </button>
-          }
-        />
+      <SectionTitle
+        title="Itens"
+        action={itens && availableAddons.length > 0 && !locked ? (
+          <button
+            type="button"
+            aria-expanded={addOpen}
+            onClick={() => setAddOpen(o => !o)}
+            className="text-[12.5px] font-semibold text-purple-d hover:underline"
+          >
+            + Adicionar
+          </button>
+        ) : null}
+      />
+      {addOpen && availableAddons.length > 0 ? (
+        <ul aria-label="Adicionais disponíveis" className="mb-2 overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
+          {availableAddons.map((addon, index) => (
+            <li key={addon.id} className={index ? 'border-t border-hair' : ''}>
+              <button
+                type="button"
+                onClick={() => {
+                  setExtra(prev => [...prev, { id: addon.id, nome: addon.nome, tipo: 'adicional', valor: addon.preco }])
+                  setAddOpen(false)
+                }}
+                className={cn('flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[14px]', focusRing)}
+              >
+                <span className="font-medium text-ink">{addon.nome}</span>
+                <span className="font-semibold tabular-nums text-ink">{formatBRL(addon.preco)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
       <div className={cn('overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7', layout === 'panel' ? 'mt-1' : '')}>
-        {appointment.service.includes('+') ? (
-          (() => {
-            const parts = appointment.service.split('+').map(s => s.trim());
-            const firstItem = parts[0] || appointment.service;
-            const secondItem = parts.slice(1).join(' + ') || 'Adicional';
-            const secondPrice = appointment.price > 30 ? 30 : 0;
-            const firstPrice = appointment.price - secondPrice;
+        {itens ? (
+          itens.map((item, index) => {
+            const on = item.tipo === 'servico' || !removed.has(item.id)
             return (
-              <>
-                <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
-                  {layout === 'panel' ? (
-                    <span className="font-medium text-ink">{firstItem}</span>
-                  ) : (
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
-                        <ScissorsIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <b className="block truncate font-bold text-ink">{firstItem}</b>
-                        <span className="block text-[12px] text-ink-2">Serviço</span>
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-3">
-                    <span className="font-bold tabular-nums text-ink">
-                      {formatBRL(firstPrice)}
+              <div key={item.id} className={cn('flex items-center justify-between gap-3 px-4 py-3 text-[14px]', index ? 'border-t border-hair' : '', on ? '' : 'opacity-50')}>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {layout === 'sheet' ? (
+                    <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
+                      {item.tipo === 'servico'
+                        ? <ScissorsIcon className="size-[17px] shrink-0" aria-hidden="true" />
+                        : <SparklesIcon className="size-[17px] shrink-0" aria-hidden="true" />}
                     </span>
-                    {layout === 'sheet' ? (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={itemsOn[0]}
-                        aria-label={firstItem}
-                        onClick={() => setItemsOn(prev => [!prev[0], prev[1]])}
-                        className={cn(
-                          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
-                          itemsOn[0] ? 'bg-purple' : 'bg-ink/14',
-                        )}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
-                            itemsOn[0] ? 'translate-x-5' : 'translate-x-0',
-                          )}
-                        />
-                      </button>
-                    ) : null}
+                  ) : null}
+                  <div className="min-w-0">
+                    <b className={cn('block truncate text-ink', layout === 'sheet' ? 'font-bold' : 'font-medium')}>{item.nome}</b>
+                    {layout === 'sheet' ? <span className="block text-[12px] text-ink-2">{item.tipo === 'servico' ? 'Serviço' : 'Adicional'}</span> : null}
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
-                  {layout === 'panel' ? (
-                    <span className="font-medium text-ink">{secondItem}</span>
-                  ) : (
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
-                        <SparklesIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <b className="block truncate font-bold text-ink">{secondItem}</b>
-                        <span className="block text-[12px] text-ink-2">Adicional</span>
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-3">
-                    <span className="font-bold tabular-nums text-ink">
-                      {formatBRL(secondPrice)}
-                    </span>
-                    {layout === 'sheet' ? (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={itemsOn[1]}
-                        aria-label={secondItem}
-                        onClick={() => setItemsOn(prev => [prev[0], !prev[1]])}
-                        className={cn(
-                          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
-                          itemsOn[1] ? 'bg-purple' : 'bg-ink/14',
-                        )}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
-                            itemsOn[1] ? 'translate-x-5' : 'translate-x-0',
-                          )}
-                        />
-                      </button>
-                    ) : null}
-                  </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-bold tabular-nums text-ink">{formatBRL(item.valor)}</span>
+                  {item.tipo === 'adicional' ? (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      aria-label={item.nome}
+                      disabled={locked}
+                      onClick={() => toggleItem(item.id)}
+                      className={cn(
+                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out disabled:opacity-50',
+                        on ? 'bg-purple' : 'bg-ink/14',
+                        focusRing,
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn('pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out', on ? 'translate-x-5' : 'translate-x-0')}
+                      />
+                    </button>
+                  ) : null}
                 </div>
-              </>
-            );
-          })()
+              </div>
+            )
+          })
         ) : (
           <>
             {layout === 'panel' ? (
@@ -529,14 +570,12 @@ export function ClosingFlow(props: ClosingFlowProps) {
                 <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
               )
             ))}
-            {layout === 'sheet' ? (
-              <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
-                <span className="text-ink-2">Valor de tabela</span>
-                <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
-              </div>
-            ) : null}
           </>
         )}
+        <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
+          <span className="text-ink-2">Valor de tabela</span>
+          <span className="font-semibold tabular-nums text-ink">{formatBRL(tableTotal)}</span>
+        </div>
       </div>
 
       {isProfessional ? (
@@ -689,7 +728,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
 
   const title = isConfirmed ? 'Comanda fechada' : isUncertain ? 'Não sabemos se gravou' : 'Fechar comanda'
   const description = isProfessional && layout === 'sheet'
-    ? `${appointment.client} · 10:30`
+    ? [appointment.client, appointment.time].filter(Boolean).join(' · ')
     : `${appointment.client} · ${appointment.professional && layout === 'panel' ? appointment.professional.nome : appointment.service}`
 
   if (layout === 'sheet') {
@@ -719,6 +758,16 @@ export function ClosingFlow(props: ClosingFlowProps) {
       {body}
     </SidePanel>
   )
+}
+
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/** `YYYY-MM-DDTHH:mm` civil do salão → partes para o cartão; sem conversão de fuso. */
+function formatReturnOption(horario: string) {
+  const [dia, hora] = horario.split('T')
+  const [y, m, d] = dia.split('-').map(Number)
+  return { date: `${String(d).padStart(2, '0')} ${MONTHS[m - 1]}`, weekday: WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()], time: hora.slice(0, 5) }
 }
 
 function tipChoiceFor(value: string): TipChoice {
@@ -855,15 +904,16 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
   )
 }
 
-function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed, selectedReturnDate, onSelectReturnDate }: {
+function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed, suggestion, selectedReturn, onSelectReturn }: {
   appointment: ClosingAppointment
   role: ClosingActor['role']
   receipt: ClosingReceipt | null
   /** Forma enviada no comando: o recibo projetado da profissional e da recepcionista não a traz. */
   sentPayment?: string
   refreshFailed: boolean
-  selectedReturnDate?: string | null
-  onSelectReturnDate?: (date: string | null) => void
+  suggestion?: ClosingReturnSuggestion | null
+  selectedReturn?: string | null
+  onSelectReturn?: (horario: string | null) => void
 }) {
   const ok = receipt !== null
   const methodLabel = METHOD_LABEL[(ok ? receipt.formaPagamento ?? sentPayment : sentPayment) ?? ''] ?? null
@@ -902,7 +952,7 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
             <Step
               state="done"
               title="Comanda fechada"
-              detail={isProfessional ? `28 out · 10:20 · ${methodLabel ?? 'Pix'}` : `${methodLabel ?? 'Pagamento'} · gravada uma vez`}
+              detail={`${methodLabel ?? 'Pagamento'} · gravada uma vez`}
               tag="Fechado"
             />
             {role === 'recepcionista' ? (
@@ -935,27 +985,24 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
         )}
       </ol>
 
-      {ok ? (
+      {ok && suggestion && suggestion.horarios.length > 0 ? (
         <div className="mt-6 text-left">
           <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
             Já agendar o retorno da {clientFirstName}?
           </h3>
           <p className="mt-0.5 mb-2.5 text-[12.5px] text-ink-3">
-            Ela costuma voltar a cada 5 semanas
+            Ela costuma voltar a cada {suggestion.ritmoSemanas} {suggestion.ritmoSemanas === 1 ? 'semana' : 'semanas'}
           </p>
           <div className="flex gap-2" role="group" aria-label="Sugestões de retorno">
-            {[
-              { weekday: 'Ter', date: '02 dez', time: '10:30' },
-              { weekday: 'Qua', date: '03 dez', time: '10:30' },
-              { weekday: 'Sáb', date: '06 dez', time: '10:30' },
-            ].map(opt => {
-              const active = selectedReturnDate === opt.date
+            {suggestion.horarios.map(horario => {
+              const opt = formatReturnOption(horario)
+              const active = selectedReturn === horario
               return (
                 <button
-                  key={opt.date}
+                  key={horario}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => onSelectReturnDate?.(active ? null : opt.date)}
+                  onClick={() => onSelectReturn?.(active ? null : horario)}
                   className={cn(
                     'flex-1 rounded-[18px] bg-tile py-2.5 px-1 text-center font-semibold transition-all shadow-lift',
                     active

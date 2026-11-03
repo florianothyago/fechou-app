@@ -130,6 +130,9 @@ function BotaoFecharComanda({
         serviceId: c.serviceId,
         price: c.price,
         additions: c.additions,
+        itens: c.itens,
+        clienteId: item.cliente.id,
+        time: item.inicio,
         professional: item.profissional,
       })
     } catch {
@@ -186,6 +189,9 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
             serviceId: c.serviceId,
             price: c.price,
             additions: c.additions,
+            itens: c.itens,
+            clienteId: item.cliente.id,
+            time: item.inicio,
             professional: item.profissional,
           })
         }

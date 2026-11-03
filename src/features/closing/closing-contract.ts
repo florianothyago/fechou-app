@@ -1,5 +1,13 @@
+export type ClosingItem = { id: string; nome: string; tipo: 'servico' | 'adicional'; valor: number }
+
 export type ClosingAppointment = {
   id: string
+  /** Cliente do atendimento: base da sugestão de retorno. */
+  clienteId?: string
+  /** Horário marcado (HH:mm), para o cabeçalho do celular. */
+  time?: string
+  /** Itens da comanda com valor (GET fechamento); sem eles a tela mostra só serviço e adicionais por nome. */
+  itens?: ClosingItem[]
   client: string
   service: string
   serviceId: string
@@ -28,6 +36,8 @@ export type ClosingPreviewInput = {
   taxaAssistente?: number
   /** BR-CLI-009: "Para a próxima vez", gravada em nome da profissional do atendimento. */
   anotacaoTecnica?: string
+  /** Adicionais que ficam na comanda (mantidos + acrescentados). Ausente = como está. */
+  adicionalIds?: string[]
 }
 export type ClosingInput = ClosingPreviewInput & {
   expectedPreviewVersion?: string
@@ -170,6 +180,26 @@ export function decodeClosingRules(input: unknown): ClosingRule[] {
   })
 }
 
+function decodeItens(input: unknown): ClosingItem[] | undefined {
+  if (!Array.isArray(input)) return undefined
+  const itens: ClosingItem[] = []
+  for (const raw of input) {
+    const i = raw as Record<string, unknown> | null
+    if (!i || typeof i.id !== 'string' || typeof i.nome !== 'string' || !isMoney(i.valor) || (i.tipo !== 'servico' && i.tipo !== 'adicional')) return undefined
+    itens.push({ id: i.id, nome: i.nome, tipo: i.tipo, valor: i.valor })
+  }
+  return itens
+}
+
+export type ClosingReturnSuggestion = { ritmoSemanas: number; horarios: string[]; servicoId: string; profissionalId: string }
+
+export function decodeReturnSuggestion(input: unknown): ClosingReturnSuggestion {
+  const v = (input ?? {}) as Record<string, unknown>
+  if (!Number.isFinite(v.ritmoSemanas) || !Array.isArray(v.horarios) || v.horarios.some(h => typeof h !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(h)) ||
+      typeof v.servicoId !== 'string' || typeof v.profissionalId !== 'string') throw new Error('invalid return suggestion')
+  return { ritmoSemanas: v.ritmoSemanas as number, horarios: v.horarios as string[], servicoId: v.servicoId, profissionalId: v.profissionalId }
+}
+
 export function decodeClosingRecoveryAppointment(input: unknown): ClosingRecoveryAppointment {
   if (!input || typeof input !== 'object') throw new Error('invalid appointment context')
   const value = input as Record<string, unknown>
@@ -181,6 +211,7 @@ export function decodeClosingRecoveryAppointment(input: unknown): ClosingRecover
   return {
     id: value.id, client: value.client, service: value.service, serviceId: value.serviceId,
     price: value.price, additions: value.additions as string[], status: value.status,
+    ...(decodeItens(value.itens) ? { itens: decodeItens(value.itens) } : {}),
   }
 }
 
