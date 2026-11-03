@@ -254,9 +254,6 @@ function Corpo({ me, profissionalId, dia, hoje }: { me: ShellMe; profissionalId:
                 </b>{' '}
                 · Cabelo
               </span>
-              <span>
-                previsto <b className="font-semibold text-ink">R$ 440,00</b>
-              </span>
             </div>
             <div className="mt-3">
               <LinhaDoTempo
