@@ -254,8 +254,8 @@ function Corpo({ me, profissionalId, dia, hoje }: { me: ShellMe; profissionalId:
                 </b>{' '}
                 · Cabelo
               </span>
-              <span className="font-medium text-ink-3">
-                previsto R$ 440,00
+              <span>
+                previsto <b className="font-semibold text-ink">R$ 440,00</b>
               </span>
             </div>
             <div className="mt-3">
@@ -298,23 +298,15 @@ function AgendaDaProfissional({ me }: { me: ShellMe }) {
           <p className="text-[13.5px] text-ink-2">{dia ? dataExtensa(dia) : ' '}</p>
         </div>
         {dia ? (
-          <div className="flex gap-2">
-            <button type="button" aria-label="Semana anterior" onClick={() => setEscolhido(somarDias(dia, -7))} className={cn('glass grid size-11 place-items-center rounded-full', focusRing)}>
-              <ChevronLeftIcon className="size-5" aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Próxima semana" onClick={() => setEscolhido(somarDias(dia, 7))} className={cn('glass grid size-11 place-items-center rounded-full', focusRing)}>
-              <ChevronRightIcon className="size-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label="Marcar horário"
-              disabled={!profissionalId}
-              onClick={() => setMarcarAvulso({ profissionalId, data: dia, hora: null })}
-              className={cn('grid size-11 place-items-center rounded-full bg-ink text-white disabled:opacity-50', focusRing)}
-            >
-              <PlusIcon className="size-5" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label="Marcar horário"
+            disabled={!profissionalId}
+            onClick={() => setMarcarAvulso({ profissionalId, data: dia, hora: null })}
+            className={cn('grid size-11 place-items-center rounded-full bg-ink text-white shadow-lift disabled:opacity-50 transition-transform active:scale-95', focusRing)}
+          >
+            <PlusIcon className="size-5" aria-hidden="true" strokeWidth={2.2} />
+          </button>
         ) : null}
       </header>
       {dia && hoje ? <DiasDaSemana dia={dia} hoje={hoje} onEscolher={setEscolhido} /> : null}
