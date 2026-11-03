@@ -235,7 +235,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
           servico,
           adicionais: adicionais.map((a) => a.nome),
           profissional: recibo.profissional,
-          profissionalApoio: null,
+          profissionalApoio: servico.profissionais.find((x) => x.nome === recibo.profissional)?.especialidade ?? null,
           quando: `${rotuloDoDia(recibo.reserva.dataHoraCivil.slice(0, 10), hoje)} · ${recibo.reserva.dataHoraCivil.slice(11, 16)}`,
           duracaoMin: recibo.duracaoTotal,
           fusoTexto,

@@ -159,7 +159,7 @@ export function Resumo({ d }: { d: DadosDoResumo }) {
 
 /** "Como chegar" do lab: mapa ilustrado, endereço, orientação do salão e atalhos para Maps e Waze. */
 export function ComoChegar({ endereco, orientacao }: { endereco: string; orientacao: string | null }) {
-  const pilula = cn('inline-flex min-h-9 items-center rounded-full bg-ink px-3.5 text-[12px] font-medium text-white', focusRing)
+  const pilula = cn('inline-flex min-h-9 items-center rounded-full bg-ink/6 px-3.5 text-[12px] font-medium text-ink-2', focusRing)
   return (
     <section aria-label="Como chegar" className="mt-3 flex gap-3 rounded-tile bg-tile/90 p-3 shadow-lift ring-1 ring-inset ring-ink/7">
       <div aria-hidden="true" className="relative w-[88px] flex-none overflow-hidden rounded-[14px] bg-[linear-gradient(135deg,#E7EEE4_0_40%,#DDE6EF_40%_46%,#E7EEE4_46%_100%)]">
