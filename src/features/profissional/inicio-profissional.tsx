@@ -251,32 +251,32 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
   }
 
   return (
-    <Tile as="section" aria-label="Em atendimento" data-slot="pro-em-atendimento" className="p-5">
+    <Tile as="section" aria-label="Em atendimento" data-slot="pro-em-atendimento" className="p-4">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
+        <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink">
           <ScissorsIcon className="size-4" aria-hidden="true" />
           Em atendimento
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-2.5 py-1 text-[12px] font-semibold text-purple-d">
-          <span className="size-1.5 rounded-full bg-purple animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EDFA] px-2.5 py-0.5 text-[12px] font-semibold text-[#7A62C7]">
+          <span className="size-1.5 rounded-full bg-[#7A62C7] animate-pulse" />
           agora
         </span>
       </div>
 
-      <div className="mt-4 flex items-center gap-3.5">
-        <Avatar nome={atendimento.cliente.nome} tamanho={52} />
+      <div className="mt-3.5 flex items-center gap-3">
+        <Avatar nome={atendimento.cliente.nome} tamanho={48} />
         <div className="min-w-0">
-          <b className="block truncate text-[19px] font-semibold text-ink">{atendimento.cliente.nome}</b>
-          <span className="block text-[13px] text-ink-2">
+          <b className="block truncate text-[18px] font-bold tracking-[-0.01em] text-ink">{atendimento.cliente.nome}</b>
+          <span className="block text-[12.5px] text-ink-2">
             Coloração + Hidratação
           </span>
         </div>
       </div>
 
       {/* Linha de progresso do atendimento */}
-      <div className="mt-4">
-        <div className="h-2 rounded-full bg-tile-2 overflow-hidden">
-          <div className="h-full w-1/4 rounded-full bg-gradient-to-r from-purple to-[#B9A6EC]" />
+      <div className="mt-3.5">
+        <div className="h-1.5 rounded-full bg-tile-2 overflow-hidden">
+          <div className="h-full w-[3%] min-w-1.5 rounded-full bg-purple" />
         </div>
         <div className="mt-1.5 flex justify-between text-[12px] text-ink-3">
           <span>10:30</span>
@@ -285,21 +285,21 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
       </div>
 
       {/* Alerta de impacto / status */}
-      <div className="mt-3 flex items-start gap-2.5 rounded-[14px] bg-tile-2 p-3 text-[12.5px] text-ink-2">
-        <ClockIcon className="size-4 shrink-0 text-ink-3 mt-0.5" />
+      <div className="mt-3 flex items-start gap-2.5 rounded-[14px] bg-tile-2/80 p-3 text-[12.5px] leading-snug text-ink-2">
+        <ClockIcon className="size-4 shrink-0 text-[#C47D14] mt-0.5" />
         <span>Começou no horário. A gestora e a recepção veem que você está atendendo.</span>
       </div>
 
       {/* Botões de ação */}
-      <div className="mt-4 flex items-center gap-2.5">
+      <div className="mt-3.5 flex items-center gap-2.5">
         <a
           href="https://wa.me/5547998124410"
           target="_blank"
           rel="noopener noreferrer"
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-green-50 text-green transition-transform active:scale-95"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
           aria-label="WhatsApp"
         >
-          <MessageCircleIcon className="size-5" />
+          <WhatsAppIcon className="size-5" />
         </a>
         <button
           type="button"
@@ -307,7 +307,7 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
           disabled={carregando}
           aria-busy={carregando}
           className={cn(
-            'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(242,132,130,0.8)] transition-all hover:bg-action-coral-h disabled:opacity-60',
+            'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(242,132,130,0.8)] transition-all hover:bg-action-coral-h disabled:opacity-60',
             focusRing,
           )}
         >
