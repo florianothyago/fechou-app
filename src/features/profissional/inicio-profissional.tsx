@@ -400,17 +400,17 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
   return (
     <>
       <style>{`[data-slot="shell-top-bar"]{display:none!important}`}</style>
-      <header className="flex items-center justify-between pt-0 pb-3">
-        <div className="flex items-center gap-3">
+      <header className="flex items-center justify-between gap-3 pt-0 pb-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="flex shrink-0 rounded-full p-[2px] bg-gradient-to-br from-purple to-coral">
             <Avatar nome={me.nome} tamanho={40} className="border-2 border-white" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
-              <span>{dataCurta(balcao.data)}</span>
+            <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+              <span className="shrink-0">{dataCurta(balcao.data)}</span>
               <span>·</span>
-              <span className="size-1.5 rounded-full bg-[#2CB67D]" />
-              <span>{atualizado || 'Atualizado agora'}</span>
+              <span className="size-1.5 shrink-0 rounded-full bg-[#2CB67D]" />
+              <span className="truncate">{atualizado || 'Atualizado agora'}</span>
             </div>
             <h1 className="truncate text-[22px] font-bold tracking-[-0.02em] text-ink">
               {saudacao(balcao)}, {primeiroNome(me.nome)}
@@ -420,7 +420,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
         <button
           type="button"
           onClick={() => setNotificacoesAberta(true)}
-          className="relative grid size-10 place-items-center rounded-full bg-tile text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-tile-2 transition-transform active:scale-95"
+          className="relative grid size-10 shrink-0 place-items-center rounded-full bg-tile text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-tile-2 transition-transform active:scale-95"
           aria-label="Notificações"
         >
           <BellIcon className="size-[19px]" />

@@ -441,20 +441,20 @@ export function ClosingFlow(props: ClosingFlowProps) {
   ) : (
     <div className="flex flex-col pb-2">
       {layout === 'sheet' && !isConfirmed && !isUncertain ? (
-        <div className="flex items-center justify-between pb-3 -mt-1">
+        <div className="flex min-w-0 items-center justify-between gap-2 pb-3 -mt-1">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Voltar"
-            className="grid size-10 place-items-center rounded-full bg-tile text-ink shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-95"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-tile text-ink shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-95"
           >
             <ChevronLeftIcon className="size-5" />
           </button>
-          <div className="flex-1 text-center">
-            <b className="block text-[17px] font-bold text-ink">Fechar comanda</b>
-            <span className="block text-[12.5px] text-ink-2">{[appointment.client, appointment.time].filter(Boolean).join(' · ')}</span>
+          <div className="min-w-0 flex-1 text-center">
+            <b className="block truncate text-[17px] font-bold text-ink">Fechar comanda</b>
+            <span className="block truncate text-[12.5px] text-ink-2">{[appointment.client, appointment.time].filter(Boolean).join(' · ')}</span>
           </div>
-          <Avatar nome={appointment.client} tamanho={40} />
+          <span className="shrink-0"><Avatar nome={appointment.client} tamanho={40} /></span>
         </div>
       ) : null}
       {conflict ? (
@@ -688,10 +688,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
         <details
           open={adjustmentsOpen || Boolean(pendingInput && (pendingInput.valorCobrado !== undefined || pendingInput.valorGorjeta !== undefined || pendingInput.assistenteId || pendingInput.fornecedorPrincipalId))}
           onToggle={event => setAdjustmentsOpen((event.currentTarget as HTMLDetailsElement).open)}
-          className={cn(
-            'mt-3 rounded-tile bg-tile-2 px-4 py-1',
-            layout === 'panel' && !adjustmentsOpen && !Boolean(pendingInput && (pendingInput.valorCobrado !== undefined || pendingInput.valorGorjeta !== undefined || pendingInput.assistenteId || pendingInput.fornecedorPrincipalId)) && 'hidden',
-          )}
+          className="mt-3 rounded-tile bg-tile-2 px-4 py-1"
         >
           <summary className={cn('flex min-h-11 cursor-pointer items-center text-[13.5px] font-semibold text-ink', focusRing)}>
             {isManager ? 'Gorjeta, desconto e divisão' : 'Gorjeta'}
@@ -855,8 +852,8 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
     )
   }
   if (role === 'profissional') {
-    const valor = preview?.minhaParte ?? 115
-    const gorjeta = preview?.valorGorjeta ?? 30
+    const valor = preview.minhaParte
+    const gorjeta = preview.valorGorjeta
     const repasse = formatRepasseInfo(preview?.proximoRepasse)
     const textoRepasse = repasse ? repasse.previewRepasse : 'repasse previsto'
     return (
@@ -1137,6 +1134,7 @@ function SelectField({ label, value, options, onChange, disabled = false, placeh
     <label className="flex flex-col gap-1.5">
       <span className="text-[13px] font-semibold text-ink">{label}</span>
       <select
+        aria-label={label}
         value={value}
         disabled={disabled}
         onChange={event => onChange(event.target.value)}

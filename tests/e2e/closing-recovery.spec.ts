@@ -377,11 +377,13 @@ test('gestora fecha com fornecedor e assistente e reconcilia 230/60/40/115/15 em
     await supplierField.selectOption(supplier.id)
     await dialog.getByLabel('Assistente', { exact: true }).selectOption(assistant.id)
     await dialog.getByLabel('Taxa de assistência (R$)').fill('15')
-    await dialog.getByRole('button', { name: 'Calcular prévia' }).click()
-    await expect(dialog.locator('dl[aria-label="Resumo da prévia"]')).toContainText('R$ 230,00')
+    // v3: a prévia é calculada sozinha ao mudar os campos (sem botão "Calcular prévia").
+    const resumo = dialog.locator('[aria-label="Resumo da prévia"]')
+    for (const valor of ['R$ 60,00', 'R$ 40,00', 'R$ 115,00', 'R$ 15,00']) await expect(resumo).toContainText(valor)
+    await expect(dialog.getByRole('button', { name: /^Confirmar R\$ 230,00/ })).toBeVisible()
     await checkNoHorizontalOverflow(page)
     const closingResponse = page.waitForResponse(response => response.url().endsWith('/api/atendimentos/fechar') && response.request().method() === 'POST')
-    await dialog.getByRole('button', { name: 'Confirmar fechamento' }).click()
+    await dialog.getByRole('button', { name: /^Confirmar R\$/ }).click()
     const response = await closingResponse
     expect(response.status()).toBe(200)
     expect(response.request().postDataJSON()).toMatchObject({ fornecedorPrincipalId: supplier.id, assistenteId: assistant.id, taxaAssistente: 15, valorGorjeta: 30, expectedPreviewVersion: expect.any(String) })
