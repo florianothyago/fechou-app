@@ -301,6 +301,7 @@ export function FolhaPerfil({
   aberta,
   slug,
   telefone,
+  grantInicial = null,
   salaoNome,
   onFechar,
   onSalvo,
@@ -308,6 +309,8 @@ export function FolhaPerfil({
   aberta: boolean
   slug: string
   telefone: string
+  /** `grantPerfil` da resposta da reserva (cliente nova): salva sem pedir código. */
+  grantInicial?: string | null
   salaoNome: string
   onFechar: () => void
   onSalvo: (p: PerfilSalvo) => void
@@ -320,7 +323,8 @@ export function FolhaPerfil({
   const [aceite, setAceite] = React.useState(false)
   const [etapa, setEtapa] = React.useState<Etapa>('perfil')
   const [codigo, setCodigo] = React.useState('')
-  const [grant, setGrant] = React.useState<string | null>(null)
+  const [grantCodigo, setGrant] = React.useState<string | null>(null)
+  const grant = grantCodigo ?? grantInicial
   const [enviando, setEnviando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
 

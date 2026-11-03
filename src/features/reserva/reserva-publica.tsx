@@ -19,6 +19,7 @@ import {
   WifiIcon,
   XIcon,
   ZapIcon,
+  MessageCircleIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -33,7 +34,6 @@ import {
   criarReserva,
   entrarNaEspera,
   ErroDaReserva,
-  prepararVisitante,
   type Origem,
   type ReciboReserva,
   type ServicoVitrine,
@@ -81,6 +81,12 @@ interface Confirmada {
   nome: string
 }
 
+function linkWhatsappSalao(n: string): string {
+  if (n.startsWith('http')) return n
+  const d = n.replace(/\D/g, '')
+  return `https://wa.me/${d.startsWith('55') ? d : `55${d}`}`
+}
+
 const novaChave = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`)
 
 export interface ReservaPublicaProps {
@@ -97,9 +103,6 @@ export interface ReservaPublicaProps {
  */
 export function ReservaPublica({ slug, profissionalDoLink = null, marcarDeNovo = null }: ReservaPublicaProps) {
   const vitrine = useQuery({ queryKey: ['reserva', slug, 'vitrine'], queryFn: ({ signal }) => carregarVitrine(slug, signal), staleTime: 60_000 })
-  React.useEffect(() => {
-    void prepararVisitante(slug)
-  }, [slug])
 
   return (
     <ReadStateView
@@ -321,6 +324,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
         aberta={perfilAberto}
         slug={slug}
         telefone={confirmada ? telefone : ''}
+        grantInicial={confirmada?.recibo.grantPerfil ?? null}
         salaoNome={vitrine.salao.nome}
         onFechar={() => setPerfilAberto(false)}
         onSalvo={(p) => {
@@ -679,6 +683,17 @@ function TelaVitrine({
           <UsersIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
           Atendimento com hora marcada · confirmação na hora
         </div>
+        {salao.whatsapp ? (
+          <a
+            href={linkWhatsappSalao(salao.whatsapp)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-[12px] font-medium text-white ring-1 ring-inset ring-white/30"
+          >
+            <MessageCircleIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
+            Falar com o salão
+          </a>
+        ) : null}
       </section>
 
       {hojeHorarios.length ? (

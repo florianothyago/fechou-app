@@ -40,6 +40,7 @@ const vitrineSchema = z.object({
     comodidades: z.array(z.string()).default([]),
     abertoHoje: z.object({ abre: z.string(), fecha: z.string() }).nullable(),
     timeZone: z.string().nullable(),
+    whatsapp: z.string().nullable().optional(),
   }),
   hojeAindaTem: z.array(civilDateTime).default([]),
   categorias: z.array(ref),
@@ -95,23 +96,12 @@ export function carregarDia(c: ConsultaDisponibilidade, data: string, signal?: A
   return requestJson(`/api/agenda/disponibilidade?${parametros(c, { data })}`, (v) => diaSchema.parse(v), { signal, cache: 'no-store' })
 }
 
-/**
- * A reserva (`POST /api/agendar/[slug]`) exige o cookie de visitante que só `GET /api/agendar/[slug]` entrega;
- * a vitrine v3 não o grava. Chamado uma vez ao abrir a página (pergunta registrada em PERGUNTAS).
- */
-export async function prepararVisitante(slug: string): Promise<void> {
-  try {
-    await fetch(`/api/agendar/${encodeURIComponent(slug)}`, { cache: 'no-store', credentials: 'same-origin' })
-  } catch {
-    // Sem cookie a reserva devolve 401 e a tela mostra o erro; não há o que fazer aqui.
-  }
-}
-
 /** Erro de escrita com o `code` do servidor (ex.: horário tomado), sem guardar o corpo inteiro. */
 export class ErroDaReserva extends Error {
   constructor(
     readonly http: HttpError,
     readonly code: string | null,
+    readonly contatoSalao: string | null = null,
   ) {
     super(http.message)
   }
@@ -126,13 +116,15 @@ export async function escrever<T>(caminho: string, init: RequestInit, decode: (v
   }
   if (!res.ok) {
     let code: string | null = null
+    let contato: string | null = null
     try {
-      const corpo = (await res.json()) as { code?: unknown }
+      const corpo = (await res.json()) as { code?: unknown; contatoSalao?: unknown }
       code = typeof corpo.code === 'string' ? corpo.code : null
+      contato = typeof corpo.contatoSalao === 'string' && corpo.contatoSalao ? corpo.contatoSalao : null
     } catch {
       code = null
     }
-    throw new ErroDaReserva(httpErrorForStatus(res.status), code)
+    throw new ErroDaReserva(httpErrorForStatus(res.status), code, contato)
   }
   try {
     return decode(await res.json())
@@ -159,6 +151,8 @@ const reciboSchema = z.object({
   servico: z.string(),
   preco: reais,
   duracaoTotal: z.number().int().positive(),
+  /** Só vem para cliente criada nesta reserva; autoriza salvar o perfil sem código. */
+  grantPerfil: z.string().min(1).optional(),
   reserva: z.object({ id: z.string(), dataHoraCivil: civilDateTime, comoChegar: z.string().nullable(), linkMinhaReserva: z.string() }),
 })
 export type ReciboReserva = z.infer<typeof reciboSchema>

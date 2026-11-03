@@ -77,6 +77,7 @@ function Fluxo({ slug, link, r, vitrine }: { slug: string; link: LinkDaReserva; 
   const hoje = hojeNoFuso(timeZone)
   const [vista, setVista] = React.useState<Vista>('reserva')
   const [bloqueada, setBloqueada] = React.useState(false)
+  const [contatoPrazo, setContatoPrazo] = React.useState<string | null>(null)
   const [agora] = React.useState(() => Date.now())
   const ativa = ATIVOS.includes(r.status)
   const noPrazo = !bloqueada && (agora < Date.parse(r.podeAlterarAte) || Boolean(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('prazo')))
@@ -86,7 +87,8 @@ function Fluxo({ slug, link, r, vitrine }: { slug: string; link: LinkDaReserva; 
     if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 })
   }
   const recarregar = () => queryClient.invalidateQueries({ queryKey: ['minha-reserva', link.id] })
-  const prazoEncerrado = () => {
+  const prazoEncerrado = (e?: unknown) => {
+    if (e instanceof ErroDaReserva && e.contatoSalao) setContatoPrazo(e.contatoSalao)
     setBloqueada(true)
     ir('reserva')
   }
@@ -102,7 +104,7 @@ function Fluxo({ slug, link, r, vitrine }: { slug: string; link: LinkDaReserva; 
       return 'ok'
     } catch (e) {
       if (foraDoPrazo(e)) {
-        prazoEncerrado()
+        prazoEncerrado(e)
         return 'erro'
       }
       if (e instanceof ErroDaReserva && e.http.kind === 'conflict') return 'tomado'
@@ -118,14 +120,14 @@ function Fluxo({ slug, link, r, vitrine }: { slug: string; link: LinkDaReserva; 
       await recarregar()
       ir('reserva')
     } catch (e) {
-      if (foraDoPrazo(e)) prazoEncerrado()
+      if (foraDoPrazo(e)) prazoEncerrado(e)
       else toast('Não foi possível cancelar agora. Tente de novo.')
     }
   }
 
   if (vista === 'cancelar' && ativa) return <TelaCancelar link={link} r={r} hoje={hoje} onVoltar={() => ir('reserva')} onRemarcar={remarcar} onTodos={() => ir('remarcar')} onCancelar={cancelar} onForaDoPrazo={prazoEncerrado} />
   if (vista === 'remarcar' && ativa) return <TelaRemarcar slug={slug} r={r} hoje={hoje} onVoltar={() => ir('reserva')} onRemarcar={remarcar} />
-  return <TelaReserva slug={slug} r={r} vitrine={vitrine} hoje={hoje} ativa={ativa} noPrazo={noPrazo} onCancelar={() => ir('cancelar')} onRemarcar={() => ir('remarcar')} />
+  return <TelaReserva slug={slug} contatoPrazo={contatoPrazo} r={r} vitrine={vitrine} hoje={hoje} ativa={ativa} noPrazo={noPrazo} onCancelar={() => ir('cancelar')} onRemarcar={() => ir('remarcar')} />
 }
 
 const bolinha = 'grid size-9 flex-none place-items-center rounded-full bg-ink/6 text-ink-2'
@@ -133,6 +135,7 @@ const STATUS: Record<string, string> = { cancelado: 'Reserva cancelada', conclui
 
 function TelaReserva({
   slug,
+  contatoPrazo,
   r,
   vitrine,
   hoje,
@@ -142,6 +145,7 @@ function TelaReserva({
   onRemarcar,
 }: {
   slug: string
+  contatoPrazo: string | null
   r: ResumoReserva
   vitrine: Vitrine | null
   hoje: string
@@ -173,9 +177,11 @@ function TelaReserva({
   }
 
   const extra = r as { salao?: { whatsapp?: string | null } | null; contatoSalao?: string | null }
-  const whatsapp = extra.salao?.whatsapp ?? extra.contatoSalao ?? null
+  const whatsapp = extra.salao?.whatsapp ?? extra.contatoSalao ?? contatoPrazo ?? vitrine?.salao.whatsapp ?? null
   const linkWhatsapp = whatsapp
-    ? `https://wa.me/${whatsapp.replace(/\D/g, '').startsWith('55') ? whatsapp.replace(/\D/g, '') : `55${whatsapp.replace(/\D/g, '')}`}`
+    ? whatsapp.startsWith('http')
+      ? whatsapp
+      : `https://wa.me/${whatsapp.replace(/\D/g, '').startsWith('55') ? whatsapp.replace(/\D/g, '') : `55${whatsapp.replace(/\D/g, '')}`}`
     : `/${slug}/agendar`
   const rodape = !ativa ? (
     <a href={`/${slug}/agendar`} className={cn(botaoCoral, 'flex-1')}>
@@ -309,7 +315,7 @@ function TelaCancelar({
   onRemarcar: (inicio: string) => Promise<'ok' | 'tomado' | 'erro'>
   onTodos: () => void
   onCancelar: (motivo: string | null) => Promise<void>
-  onForaDoPrazo: () => void
+  onForaDoPrazo: (e?: unknown) => void
 }) {
   const ofertas = useQuery({ queryKey: ['minha-reserva', link.id, 'ofertas'], queryFn: () => carregarOfertas(link), retry: false, staleTime: 15_000 })
   const [motivo, setMotivo] = React.useState<string | null>(null)
@@ -318,7 +324,7 @@ function TelaCancelar({
   const nome = primeiroNome(r.profissional.nome)
 
   React.useEffect(() => {
-    if (foraDoPrazo(ofertas.error)) onForaDoPrazo()
+    if (foraDoPrazo(ofertas.error)) onForaDoPrazo(ofertas.error)
   }, [ofertas.error, onForaDoPrazo])
 
   const escolher = async (o: OfertaHorario) => {
