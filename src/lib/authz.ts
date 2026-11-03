@@ -35,6 +35,7 @@ const RULES: readonly Rule[] = [
   {methods:['GET'],path:/^\/api\/financeiro\/repasses$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/movimentos$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/visao-geral$/,access:'gestor'},
+  {methods:['GET'],path:/^\/api\/financeiro\/parcerias$/,access:'gestor'},
   {methods:['POST'],path:/^\/api\/financeiro\/aluguel\/(?:[^/]+|[^/]+\/estornar)$/,access:'gestor'},
   {methods:['PUT'],path:/^\/api\/profissionais\/[^/]+\/regra-repasse$/,access:'gestor'},
   {methods:['GET'],path:/^\/api\/financeiro\/mes$/,access:'gestor'},

@@ -33,6 +33,9 @@ describe('authorization boundaries', () => {
   })
 
   it('gestor acessa rotas gerenciais, mas nao rotas profissionais', () => {
+    expect(isAllowed('/api/financeiro/parcerias', 'GET', 'gestor')).toBe(true)
+    expect(isAllowed('/api/financeiro/parcerias', 'GET', 'profissional')).toBe(false)
+    expect(isAllowed('/api/financeiro/parcerias', 'GET', 'recepcionista')).toBe(false)
     expect(isAllowed('/agenda', 'GET', 'gestor')).toBe(true)
     expect(isAllowed('/api/agenda', 'POST', 'gestor')).toBe(true)
     expect(isAllowed('/api/configuracoes', 'PUT', 'gestor')).toBe(true)

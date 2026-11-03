@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, describe, expect, it } from 'vitest'
 import { db } from '@/lib/db'
 import {
-  financeiro,
+  financeiro, parcerias,
   FinanceiroUseCases,
   type ClosingSnapshot,
   type FinanceiroTx,
@@ -53,6 +53,17 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-002 real financi
     expect(result.comissao.lucroSalao).toBe(0)
     const balances=await db.saldoProfissional.findMany({where:{salonId:f.salon.id}})
     expect(balances.reduce((sum,b)=>sum+b.saldoAPagar,0)).toBe(geraFinanceiro?200:0)
+  })
+  it('partilha por parceria concilia comissões e sublocação e isola salões',async()=>{
+    const f=await fixture(),other=await fixture()
+    await financeiro.fechar(f.ctx,{agendamentoId:f.agendamento.id,formaPagamento:'pix',valorGorjeta:30},randomUUID())
+    await db.profissional.update({where:{id:f.parceiro.id},data:{tipoVinculo:'sublocada',geraFinanceiro:false}})
+    const a=await db.agendamento.create({data:{salonId:f.salon.id,clienteId:f.cliente.id,profissionalId:f.parceiro.id,servicoId:f.servico.id,dataHora:new Date('2026-10-31T15:00:00Z')}})
+    await financeiro.fechar(f.ctx,{agendamentoId:a.id,formaPagamento:'pix'},randomUUID())
+    await financeiro.fechar(other.ctx,{agendamentoId:other.agendamento.id,formaPagamento:'pix'},randomUUID())
+    const r=await parcerias(f.ctx,'dia','2026-10-31')
+    expect(r).toMatchObject({faturamento:400,salao:100,comissionadas:100,sublocadas:200})
+    await expect(parcerias({...f.ctx,role:'profissional',profissionalId:f.profissional.id},'dia','2026-10-31')).rejects.toThrow()
   })
   it('EC-WP2-05: concurrent withdrawal never goes negative and replay does not repay',async()=>{
     const f=await fixture();await db.saldoProfissional.create({data:{salonId:f.salon.id,profissionalId:f.profissional.id,saldoAPagar:100}})

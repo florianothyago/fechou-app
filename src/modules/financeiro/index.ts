@@ -64,3 +64,5 @@ import { registrarAluguel,estornarAluguel } from './infrastructure/PrismaAluguel
 export const aluguelV3={registrar:(ctx:TenantRequestContext,id:string,input:unknown,key:string)=>registrarAluguel(ctx,id,input,key),estornar:(ctx:TenantRequestContext,id:string,key:string)=>estornarAluguel(ctx,id,key)}
 import { visaoGeral } from './infrastructure/PrismaVisaoGeral'
 export const visaoGeralFinanceira=(ctx:TenantRequestContext,periodo:string,ref:string)=>visaoGeral(ctx,periodo,ref)
+import { parcerias as consultarParcerias } from './infrastructure/PrismaParceriasV3'
+export const parcerias=(ctx:TenantRequestContext,periodo:string,ref:string)=>consultarParcerias(ctx,periodo,ref)
