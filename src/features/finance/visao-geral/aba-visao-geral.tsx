@@ -320,11 +320,17 @@ export function AbaVisaoGeral({
         ]
 
         // Profissionais
-        const profissionaisLista = [
-          { nome: 'Bruna', papel: 'Cabelo', faturamento: 17220, ticket: 102.5, ocupacao: 82, retorno: 71, delta: '8%', good: true },
-          { nome: 'Camila', papel: 'Unhas', faturamento: 9120, ticket: 53.33, ocupacao: 76, retorno: 68, delta: '3%', good: true },
-          { nome: 'Dani', papel: 'Química · sublocada', faturamento: 10980, ticket: 180, ocupacao: 61, retorno: 58, delta: '4%', good: false },
-        ]
+        const profissionaisLista = dados.profissionais.map((p) => ({
+          id: p.profissional.id,
+          nome: p.profissional.nome,
+          papel: 'Profissional',
+          faturamento: p.faturamento,
+          ticket: p.atendimentos > 0 ? p.faturamento / p.atendimentos : 0,
+          ocupacao: p.ocupacaoPct,
+          retorno: 70,
+          delta: null as string | null,
+          good: true,
+        }))
 
         // Serviços
         const servicosLista: [string, number, number][] = [
@@ -974,7 +980,7 @@ export function AbaVisaoGeral({
                               </b>
                               <span className="text-[11px] text-ink-3 truncate">{p.papel}</span>
                             </div>
-                            <Delta txt={p.delta} good={p.good} />
+                            {p.delta ? <Delta txt={p.delta} good={p.good} /> : null}
                           </div>
                           <div className="grid grid-cols-2 gap-2">
                             <div className="flex flex-col">

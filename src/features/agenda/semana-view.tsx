@@ -60,7 +60,7 @@ export function SemanaView({ semana, hoje, onAbrirDia }: Props) {
               </tr>
             ) : null}
             {profissionais.map((p) => {
-              const papelProf = p.nome.includes('Cabelo') || p.nome.includes('Bruna') ? 'Cabelo' : p.nome.includes('Nails') || p.nome.includes('Camila') ? 'Unhas' : p.nome.includes('Dani') ? 'Química' : 'Profissional'
+              const papelProf = 'Profissional'
               return (
                 <tr key={p.id} className="border-t border-black/5">
                   <th scope="row" className="px-4 py-3 font-normal">
