@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import {
   CalendarPlusIcon,
@@ -19,7 +19,7 @@ import { toast } from 'sonner'
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { carregarSecao, salvarSecao, type ConfigFeriado, type ConfigSalao } from '@/features/configuracoes/clients/configuracoes-client'
-import { toReadState } from '@/features/shared/query'
+import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {
   carregarProfissionais,
@@ -58,19 +58,6 @@ import {
   type DiaDoSalao,
   type Passo,
 } from './model'
-
-/** Marca, por salão, que a gestora já passou pelo primeiro acesso: o Início não abre o assistente de novo. */
-export function chaveOnboardingVisto(salonId: string): string {
-  return `fechou:onboarding-visto:${salonId}`
-}
-
-export function marcarOnboardingVisto(salonId: string) {
-  try {
-    window.localStorage.setItem(chaveOnboardingVisto(salonId), '1')
-  } catch {
-    // Armazenamento bloqueado: o Início volta a sugerir o assistente, sem perder dado.
-  }
-}
 
 interface EstadoInicial {
   salao: ConfigSalao
@@ -632,6 +619,7 @@ function PassoLink({ slug }: { slug: string }) {
 // ---------- assistente ----------
 
 function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; salonId: string; recarregar: () => Promise<EstadoInicial | undefined> }) {
+  const queryClient = useQueryClient()
   const router = useRouter()
   const [estado, setEstado] = React.useState(inicial)
   const [passo, setPasso] = React.useState<Passo>(inicial.retomada)
@@ -787,7 +775,8 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
   }
 
   function irParaInicio() {
-    marcarOnboardingVisto(salonId)
+    // `completo` vem do servidor: descarta a leitura antiga para o Início não voltar para cá com dado velho.
+    void queryClient.invalidateQueries({ queryKey: qk.inicio.onboarding(salonId) })
     router.replace('/')
   }
 

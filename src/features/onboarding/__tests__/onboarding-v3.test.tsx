@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ConviteAceite } from '../convite-aceite'
-import { OnboardingGestora, chaveOnboardingVisto } from '../onboarding-gestora'
+import { OnboardingGestora } from '../onboarding-gestora'
 import { lerPreco, passoDeRetomada, regrasDaSenha, semanaInicial, telefoneEmTexto } from '../model'
 
 const replace = vi.fn()
@@ -189,7 +189,7 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
     expect(await screen.findByRole('heading', { name: 'Pronto! Seu salão já recebe reservas' })).toBeTruthy()
     expect(escritas().filter((c) => c.url === '/api/profissionais')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Ir para o Início' }))
-    expect(window.localStorage.getItem(chaveOnboardingVisto('salao-1'))).toBe('1')
+    expect(window.localStorage.getItem('fechou:onboarding-visto:salao-1')).toBeNull()
     expect(replace).toHaveBeenCalledWith('/')
   })
 
@@ -209,16 +209,18 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
 describe('profissional aceita o convite (onb-06 … onb-08)', () => {
   it('boas-vindas, senha do lab e entrada com atendimentos do dia', async () => {
     gets = {
-      '/api/auth/aceitar-convite?token=tok': { ok: true, email: 'bruna@x.test', profissionalId: 'p1', profissionalNome: 'Bruna', salonNome: 'Studio Exemplo' },
+      '/api/auth/aceitar-convite?token=tok': { ok: true, email: 'bruna@x.test', profissionalId: 'p1', profissionalNome: 'Bruna', salonNome: 'Studio Exemplo', whatsapp: '47991203344', convidadoPor: { nome: 'Marina' } },
       '/api/profissional/me': { linkPessoal: '/studio-exemplo/bruna' },
       '/api/profissional/agenda': { agendamentos: [{ horario: '09:00', status: 'agendado' }, { horario: '11:00', status: 'agendado' }] },
     }
     instalar((c) => (c.method === 'POST' ? { status: 201, body: { ok: true, redirect: '/profissional' } } : undefined))
     montar(<ConviteAceite token="tok" />)
     expect(await screen.findByRole('heading', { name: /te convidou/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'A Marina te convidou' })).toBeTruthy()
     expect(screen.getByText('para usar o Fechou no Studio Exemplo')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Começar' }))
     const senha = await screen.findByLabelText('Senha')
+    expect(screen.getByText('Bruna · (47) 99120-3344')).toBeTruthy()
     const entrar = screen.getByRole('button', { name: 'Criar senha e entrar' })
     fireEvent.change(senha, { target: { value: '12345678' } })
     expect(entrar.hasAttribute('disabled')).toBe(true)

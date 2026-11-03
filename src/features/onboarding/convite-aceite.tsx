@@ -30,7 +30,7 @@ import {
   type LeituraConvite,
   type PreviaConvite,
 } from './clients/onboarding-client'
-import { linkWhatsApp, regrasDaSenha } from './model'
+import { linkWhatsApp, regrasDaSenha, telefoneEmTexto } from './model'
 
 const botaoCoral = cn(
   'inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[16px] font-semibold text-white shadow-[0_14px_28px_-12px_rgba(242,132,130,.9)] disabled:opacity-50',
@@ -198,7 +198,7 @@ function CriarSenha({
           </button>
         </div>
         <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">Crie sua senha</h1>
-        <p className="mt-1 text-[14px] text-ink-2">{[convite.nome, convite.email].filter(Boolean).join(' · ')}</p>
+        <p className="mt-1 text-[14px] text-ink-2">{[convite.nome, convite.papel === 'profissional' && convite.whatsapp ? telefoneEmTexto(convite.whatsapp) : convite.email].filter(Boolean).join(' · ')}</p>
         {precisaNome ? (
           <label className="mt-5 flex flex-col gap-1.5">
             <span className="pl-1 text-[13px] font-medium text-ink-2">Seu nome</span>
