@@ -77,7 +77,7 @@ export function AbaEquipe({ onAbrir, onNova }: { onAbrir: (id: string) => void; 
                         onAbrir(p.id)
                       }
                     }}
-                    className={cn('cursor-pointer border-t border-hair transition-colors hover:bg-purple-50/40', focusRing)}
+                    className={cn('cursor-pointer border-t border-hair transition-colors hover:bg-purple-50/40', p.ativo === false && 'opacity-50', focusRing)}
                   >
                     <td className="px-3.5 py-2.5">
                       <div className="flex items-center gap-2.5">
@@ -94,7 +94,7 @@ export function AbaEquipe({ onAbrir, onNova }: { onAbrir: (id: string) => void; 
                     </td>
                     <td className="px-3.5 py-2.5 text-[13.5px] text-ink">{repasseEmTexto(p)}</td>
                     <td className="px-3.5 py-2.5">
-                      <TagDeAcesso profissional={p} />
+                      {p.ativo === false ? <PillTag>Inativa</PillTag> : <TagDeAcesso profissional={p} />}
                     </td>
                   </tr>
                 ))}

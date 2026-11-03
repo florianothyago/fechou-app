@@ -17,6 +17,7 @@ import {
   definirHabilitacoes,
   enviarFoto,
   inativarServico,
+  reativarServico,
   mensagemDeErro,
   removerFoto,
   vincularRegua,
@@ -128,7 +129,29 @@ export function PainelServico({
     campos: ['id'],
     enviar: (p, _chave, signal) => inativarServico(String(p.id), signal),
     aoConfirmar: () => {
-      toast(`${servico?.nome ?? 'Serviço'} inativado · some da vitrine e da agenda, o histórico continua`)
+      const id = servico?.id
+      toast(`${servico?.nome ?? 'Serviço'} inativado · some da vitrine e da agenda, o histórico continua`, {
+        action: id
+          ? {
+              label: 'Desfazer',
+              onClick: () => {
+                reativarServico(id)
+                  .then(() => queryClient.invalidateQueries({ queryKey: qk.cadastros.todas(me?.salonId ?? '') }))
+                  .catch((e) => toast(mensagemDeErro(e, 'Não foi possível desfazer.')))
+              },
+            }
+          : undefined,
+      })
+      onFechar()
+    },
+  })
+
+  const reativar = useComandoCadastro({
+    faixa: `servico-reativar:${servico?.id ?? 'novo'}`,
+    campos: ['id'],
+    enviar: (p, _chave, signal) => reativarServico(String(p.id), signal),
+    aoConfirmar: () => {
+      toast(`${servico?.nome ?? 'Serviço'} reativado · volta para a vitrine e a agenda`)
       onFechar()
     },
   })
@@ -163,7 +186,8 @@ export function PainelServico({
   const fotos = servico?.fotos ?? []
   const capa = fotos[0]?.url ?? null
   const nomePrevia = nome.trim() || 'Novo serviço'
-  const ocupado = salvar.ocupado || inativar.ocupado
+  const ocupado = salvar.ocupado || inativar.ocupado || reativar.ocupado
+  const inativo = servico?.ativo === false
 
   return (
     <SidePanel
@@ -173,7 +197,11 @@ export function PainelServico({
       description={servico ? servico.categoria || 'Sem categoria' : 'nome, categoria, preço, duração, régua e fotos'}
       footer={
         <div className="grid grid-cols-2 gap-2.5">
-          {servico ? (
+          {servico && inativo ? (
+            <Botao variante="suave" carregando={reativar.ocupado} disabled={salvar.ocupado} onClick={() => reativar.executar({ id: servico.id })}>
+              Reativar
+            </Botao>
+          ) : servico ? (
             <Botao
               variante="suave"
               carregando={inativar.ocupado}
@@ -211,6 +239,7 @@ export function PainelServico({
     >
       <ErroDeEscrita erro={salvar.erro} incerto={salvar.incerto} onTentar={salvar.tentarDeNovo} />
       <ErroDeEscrita erro={inativar.erro} incerto={inativar.incerto} onTentar={inativar.tentarDeNovo} />
+      <ErroDeEscrita erro={reativar.erro} incerto={reativar.incerto} onTentar={reativar.tentarDeNovo} />
       {confirmarInativar && !inativar.erro ? (
         <p role="status" className="mb-3 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-ink-2">
           Inativar some o serviço da vitrine e da agenda; o histórico continua. Serviço com horário marcado não pode ser inativado.

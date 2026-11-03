@@ -3,10 +3,13 @@
 import { useRef, useState } from 'react'
 import { CopyIcon, LinkIcon, UserIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { SidePanel } from '@/components/v3'
 import { formatBRL } from '@/components/v3/money'
 import { focusRing } from '@/components/v3/focus'
+import { qk } from '@/features/shared/query'
+import { useShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'
 import {
   atualizarProfissional,
@@ -14,6 +17,8 @@ import {
   criarProfissional,
   definirHabilitacoes,
   inativarProfissional,
+  mensagemDeErro,
+  reativarProfissional,
   salvarRegraRepasse,
   type DadosRegraRepasse,
   type Profissional,
@@ -23,7 +28,7 @@ import { DIAS_SEMANA_LONGOS, apelidoValido, lerPreco, normalizarApelido, soDigit
 import { useComandoCadastro } from '../use-cadastros'
 import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from './pecas'
 
-const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'apelido', 'tipoVinculo', 'aluguelMensal', 'servicoIds', 'regra'] as const
+const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'apelido', 'tipoVinculo', 'aluguelMensal', 'aluguelVencimentoDia', 'servicoIds', 'regra'] as const
 
 type Vinculo = 'comissionada' | 'sublocada'
 type Frequencia = DadosRegraRepasse['frequencia']
@@ -173,12 +178,15 @@ export function PainelProfissional({
   onFechar: () => void
 }) {
   const p = profissional
+  const { data: me } = useShellMe()
+  const queryClient = useQueryClient()
   const [nome, setNome] = useState(p?.nome ?? '')
   const [whatsapp, setWhatsapp] = useState(telefoneEmTexto(p?.whatsapp))
   const [especialidade, setEspecialidade] = useState(p?.especialidade ?? '')
   const [apelido, setApelido] = useState(p?.apelido ?? '')
   const [vinculo, setVinculo] = useState<Vinculo>(p?.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada')
   const [aluguel, setAluguel] = useState(p && p.aluguelMensal > 0 ? formatBRL(p.aluguelMensal) : '')
+  const [vencimentoDia, setVencimentoDia] = useState(String(p?.aluguelVencimentoDia ?? 5))
   const [frequencia, setFrequencia] = useState<Frequencia>((p?.regraRepasse?.frequencia as Frequencia | undefined) ?? 'semanal')
   const [diaSemana, setDiaSemana] = useState(p?.regraRepasse?.diaSemana ?? 5)
   const [hora, setHora] = useState(p?.regraRepasse?.hora ?? '18:00')
@@ -192,6 +200,7 @@ export function PainelProfissional({
     nome: nome.trim() ? null : 'Informe o nome',
     whatsapp: whatsappValido(whatsapp) ? null : 'WhatsApp com DDD, ex.: (47) 99999-0000',
     aluguel: vinculo === 'sublocada' && aluguelMensal === null ? 'Informe o aluguel mensal' : null,
+    vencimento: vinculo === 'sublocada' && !(Number.isInteger(Number(vencimentoDia)) && Number(vencimentoDia) >= 1 && Number(vencimentoDia) <= 31) ? 'Dia de 1 a 31' : null,
     apelido: apelidoValido(apelido) ? null : 'De 2 a 30 letras, números ou hífen',
   }
   const slug = slugDoLink(p?.linkPessoal)
@@ -207,6 +216,7 @@ export function PainelProfissional({
         apelido: typeof c.apelido === 'string' && c.apelido ? c.apelido : null,
         tipoVinculo: c.tipoVinculo === 'sublocada' ? ('sublocada' as const) : ('comissionada' as const),
         aluguelMensal: Number(c.aluguelMensal) || 0,
+        ...(c.tipoVinculo === 'sublocada' && Number(c.aluguelVencimentoDia) ? { aluguelVencimentoDia: Number(c.aluguelVencimentoDia) } : {}),
       }
       let id = typeof c.id === 'string' ? c.id : criados.current.get(chave) ?? null
       if (id) await atualizarProfissional(id, dados, signal)
@@ -234,7 +244,29 @@ export function PainelProfissional({
     campos: ['id'],
     enviar: (c, _chave, signal) => inativarProfissional(String(c.id), signal),
     aoConfirmar: () => {
-      toast(`${p?.nome ?? 'Profissional'} inativada · some da agenda e do agendamento; histórico e saldo continuam`)
+      const id = p?.id
+      toast(`${p?.nome ?? 'Profissional'} inativada · some da agenda e do agendamento; histórico e saldo continuam`, {
+        action: id
+          ? {
+              label: 'Desfazer',
+              onClick: () => {
+                reativarProfissional(id)
+                  .then(() => queryClient.invalidateQueries({ queryKey: qk.cadastros.todas(me?.salonId ?? '') }))
+                  .catch((e) => toast(mensagemDeErro(e, 'Não foi possível desfazer.')))
+              },
+            }
+          : undefined,
+      })
+      onFechar()
+    },
+  })
+
+  const reativar = useComandoCadastro({
+    faixa: `profissional-reativar:${p?.id ?? 'nova'}`,
+    campos: ['id'],
+    enviar: (c, _chave, signal) => reativarProfissional(String(c.id), signal),
+    aoConfirmar: () => {
+      toast(`${p?.nome ?? 'Profissional'} reativada · volta para a agenda e o agendamento`)
       onFechar()
     },
   })
@@ -247,7 +279,8 @@ export function PainelProfissional({
     return regra
   }
 
-  const ativos = servicos
+  const ativos = servicos.filter((s) => s.ativo !== false)
+  const inativa = p?.ativo === false
 
   return (
     <SidePanel
@@ -257,7 +290,11 @@ export function PainelProfissional({
       description={p ? p.especialidade || 'Profissional' : 'nome, WhatsApp e vínculo'}
       footer={
         <div className="grid grid-cols-2 gap-2.5">
-          {p ? (
+          {p && inativa ? (
+            <Botao variante="suave" carregando={reativar.ocupado} disabled={salvar.ocupado} onClick={() => reativar.executar({ id: p.id })}>
+              Reativar
+            </Botao>
+          ) : p ? (
             <Botao
               variante="suave"
               carregando={inativar.ocupado}
@@ -276,7 +313,7 @@ export function PainelProfissional({
             disabled={inativar.ocupado}
             onClick={() => {
               setTentou(true)
-              if (erros.nome || erros.whatsapp || erros.aluguel || erros.apelido) return
+              if (erros.nome || erros.whatsapp || erros.aluguel || erros.vencimento || erros.apelido) return
               salvar.executar({
                 id: p?.id ?? null,
                 nome: nome.trim(),
@@ -285,6 +322,7 @@ export function PainelProfissional({
                 apelido,
                 tipoVinculo: vinculo,
                 aluguelMensal: aluguelMensal ?? 0,
+                aluguelVencimentoDia: vinculo === 'sublocada' ? Number(vencimentoDia) : null,
                 servicoIds,
                 regra: vinculo === 'comissionada' ? { ...regraAtual() } : null,
               })
@@ -297,6 +335,7 @@ export function PainelProfissional({
     >
       <ErroDeEscrita erro={salvar.erro} incerto={salvar.incerto} onTentar={salvar.tentarDeNovo} />
       <ErroDeEscrita erro={inativar.erro} incerto={inativar.incerto} onTentar={inativar.tentarDeNovo} />
+      <ErroDeEscrita erro={reativar.erro} incerto={reativar.incerto} onTentar={reativar.tentarDeNovo} />
       {confirmarInativar && !inativar.erro ? (
         <p role="status" className="mb-3 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-ink-2">
           Inativar {p?.nome}: some da agenda e do agendamento; histórico e saldo continuam. Com horário marcado, não dá para inativar.
@@ -365,6 +404,7 @@ export function PainelProfissional({
       </div>
 
       {vinculo === 'sublocada' ? (
+        <>
         <CampoRotulado
           rotulo="Aluguel mensal"
           inputMode="decimal"
@@ -376,6 +416,17 @@ export function PainelProfissional({
           erro={tentou ? erros.aluguel : null}
           className="mt-3"
         />
+        <CampoRotulado
+          rotulo="Vence todo dia"
+          inputMode="numeric"
+          value={vencimentoDia}
+          onChange={(e) => setVencimentoDia(e.target.value.replace(/\D/g, '').slice(0, 2))}
+          placeholder="5"
+          apoio={`Vence todo dia ${vencimentoDia || '…'} · aparece em Financeiro › Repasses.`}
+          erro={tentou ? erros.vencimento : null}
+          className="mt-3"
+        />
+        </>
       ) : (
         <>
           <Rotulo id="regra-repasse">Regra de repasse</Rotulo>

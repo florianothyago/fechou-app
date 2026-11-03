@@ -33,7 +33,7 @@ function PainelAberto({ painel, onFechar }: { painel: NonNullable<Painel>; onFec
     if (!servicos || !reguas || !equipe) return null
     const servico = painel.id ? servicos.find((s) => s.id === painel.id) ?? null : null
     if (painel.id && !servico) return null
-    return <PainelServico key={painel.id ?? 'novo'} servico={servico} reguas={reguas} equipe={equipe} onFechar={onFechar} />
+    return <PainelServico key={painel.id ?? 'novo'} servico={servico} reguas={reguas} equipe={equipe.filter((p) => p.ativo !== false)} onFechar={onFechar} />
   }
   if (painel.tipo === 'regua') {
     if (!reguas) return null
