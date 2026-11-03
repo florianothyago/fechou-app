@@ -8,7 +8,7 @@ import { corpoMe, hojeBase } from '@/features/inicio/__tests__/apoio'
 import { definirTela } from '@/features/shell/__tests__/harness'
 import { FinanceiroPage } from '../financeiro-page'
 import { ficouComSalao, somarMes, type FinanceiroMes } from '../mes/aba-mes'
-import { quandoCivil, textoDaRegra } from '../repasses/repasses-contract'
+import { quandoCivil, textoDaRegra, valorDoExtrato } from '../repasses/repasses-contract'
 
 type Chamada = { url: string; method: string; body: unknown; headers: Headers }
 type Resposta = { status: number; body?: unknown }
@@ -56,8 +56,8 @@ const mov = (id: string, profissionalId: string, kind: string, amount: number, d
 const MOVIMENTOS = {
   unit: 'BRL',
   items: [
-    mov('m1', 'p-bruna', 'comissao_profissional', 60, 'Elisa Torres · Corte + Finalização', true),
-    mov('m2', 'p-camila', 'comissao_profissional', 45, 'Laís Moraes · Manicure', true),
+    mov('m1', 'p-bruna', 'comissao_profissional', -60, 'Elisa Torres · Corte + Finalização', true),
+    mov('m2', 'p-camila', 'comissao_profissional', -45, 'Laís Moraes · Manicure', true),
     mov('m3', 'p-bruna', 'pagamento_profissional', -410, 'Repasse: Bruna', false),
   ],
   nextCursor: null,
@@ -160,6 +160,21 @@ describe('textos e contas de apoio', () => {
   })
 })
 
+describe('extrato do ponto de vista da profissional', () => {
+  const m = (id: string, kind: string, amount: number, estornoDeId: string | null = null) => ({ ...mov(id, 'p-bruna', kind, amount, 'x', false), estornoDeId })
+  it('comissão +, repasse −; estorno inverte a original', () => {
+    const com = m('c', 'comissao_profissional', -178.2)
+    const rep = m('r', 'pagamento_profissional', -410)
+    const estCom = m('e1', 'estorno', 178.2, 'c')
+    const estRep = m('e2', 'estorno', 410, 'r')
+    const todos = [com, rep, estCom, estRep]
+    expect(valorDoExtrato(com, todos)).toBe(178.2)
+    expect(valorDoExtrato(rep, todos)).toBe(-410)
+    expect(valorDoExtrato(estCom, todos)).toBe(-178.2)
+    expect(valorDoExtrato(estRep, todos)).toBe(410)
+  })
+})
+
 describe('Financeiro › Repasses', () => {
   it('mostra a pagar por profissional com vínculo, regra e total do servidor; sublocada sem "Pagar"', async () => {
     instalar()
@@ -224,6 +239,8 @@ describe('Financeiro › Repasses', () => {
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ver extrato' }))
     const painel = await screen.findByRole('dialog', { name: /Extrato · Bruna/ })
     expect(await within(painel).findByText('Elisa Torres · Corte + Finalização')).toBeTruthy()
+    // O ledger guarda a visão do salão (comissão negativa); o extrato mostra a visão da profissional.
+    expect(within(painel).getByText('+ R$ 60,00')).toBeTruthy()
     expect(within(painel).getByText('− R$ 410,00')).toBeTruthy()
     expect(chamadas.some((c) => c.url.includes('profissionalId=p-bruna'))).toBe(true)
 
