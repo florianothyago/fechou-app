@@ -28,7 +28,7 @@ import { DIAS_SEMANA_LONGOS, apelidoValido, lerPreco, normalizarApelido, soDigit
 import { useComandoCadastro } from '../use-cadastros'
 import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from './pecas'
 
-const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'apelido', 'tipoVinculo', 'aluguelMensal', 'aluguelVencimentoDia', 'servicoIds', 'regra'] as const
+const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'chavePix', 'apelido', 'tipoVinculo', 'aluguelMensal', 'aluguelVencimentoDia', 'servicoIds', 'regra'] as const
 
 type Vinculo = 'comissionada' | 'sublocada'
 type Frequencia = DadosRegraRepasse['frequencia']
@@ -183,6 +183,7 @@ export function PainelProfissional({
   const [nome, setNome] = useState(p?.nome ?? '')
   const [whatsapp, setWhatsapp] = useState(telefoneEmTexto(p?.whatsapp))
   const [especialidade, setEspecialidade] = useState(p?.especialidade ?? '')
+  const [chavePix, setChavePix] = useState(p?.chavePix ?? '')
   const [apelido, setApelido] = useState(p?.apelido ?? '')
   const [vinculo, setVinculo] = useState<Vinculo>(p?.tipoVinculo === 'sublocada' ? 'sublocada' : 'comissionada')
   const [aluguel, setAluguel] = useState(p && p.aluguelMensal > 0 ? formatBRL(p.aluguelMensal) : '')
@@ -213,6 +214,7 @@ export function PainelProfissional({
         nome: String(c.nome),
         whatsapp: typeof c.whatsapp === 'string' && c.whatsapp ? c.whatsapp : null,
         especialidade: typeof c.especialidade === 'string' && c.especialidade ? c.especialidade : null,
+        chavePix: typeof c.chavePix === 'string' && c.chavePix.trim() ? c.chavePix.trim() : null,
         apelido: typeof c.apelido === 'string' && c.apelido ? c.apelido : null,
         tipoVinculo: c.tipoVinculo === 'sublocada' ? ('sublocada' as const) : ('comissionada' as const),
         aluguelMensal: Number(c.aluguelMensal) || 0,
@@ -319,6 +321,7 @@ export function PainelProfissional({
                 nome: nome.trim(),
                 whatsapp: soDigitos(whatsapp),
                 especialidade: especialidade.trim(),
+                chavePix: chavePix.trim(),
                 apelido,
                 tipoVinculo: vinculo,
                 aluguelMensal: aluguelMensal ?? 0,
@@ -359,6 +362,15 @@ export function PainelProfissional({
           onChange={(e) => setEspecialidade(e.target.value)}
           placeholder="Cabelo"
           maxLength={40}
+          className="col-span-2"
+        />
+        <CampoRotulado
+          rotulo="Chave Pix"
+          value={chavePix}
+          onChange={(e) => setChavePix(e.target.value)}
+          placeholder="CPF, e-mail, telefone ou chave aleatória"
+          apoio="Usada para pagar o repasse em Financeiro › Repasses."
+          maxLength={80}
           className="col-span-2"
         />
         <CampoRotulado

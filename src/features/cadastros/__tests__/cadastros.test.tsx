@@ -288,6 +288,20 @@ describe('Cadastros no computador', () => {
     expect(escritas()[0]).toMatchObject({ url: '/api/profissionais', method: 'PUT', body: { id: 'p2', aluguelVencimentoDia: 12 } })
   })
 
+  it('chave Pix: aparece preenchida e vai no PUT', async () => {
+    instalar((c) => (c.method === 'PUT' ? { status: 200, body: {} } : undefined))
+    montar()
+    fireEvent.click(await screen.findByRole('radio', { name: 'Equipe' }))
+    fireEvent.click(await screen.findByRole('row', { name: 'Editar Dani' }))
+    const painel = await screen.findByRole('dialog')
+    const campo = within(painel).getByLabelText('Chave Pix') as HTMLInputElement
+    expect(campo.value).toBe('')
+    fireEvent.change(campo, { target: { value: ' dani@pix.com ' } })
+    fireEvent.click(within(painel).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(escritas().length).toBeGreaterThan(0))
+    expect(escritas()[0]).toMatchObject({ url: '/api/profissionais', method: 'PUT', body: { id: 'p2', chavePix: 'dani@pix.com' } })
+  })
+
   it('serviço inativo: aparece esmaecido, pede incluirInativos e "Reativar" faz PUT ativo:true', async () => {
     const inativo = { id: 's3', nome: 'Hidratação', categoria: 'Cabelo', precoBase: 60, duracaoMinutos: 30, fotos: [], profissionais: [], upsells: [], reguas: [], ativo: false }
     instalar((c) => {
