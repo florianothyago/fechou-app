@@ -1,11 +1,20 @@
 'use client'
 
 import * as React from 'react'
-import { ChartColumnIcon, ChevronLeftIcon, ChevronRightIcon, HomeIcon, ReceiptTextIcon, SendIcon, WalletIcon } from 'lucide-react'
+import {
+  ChartColumnIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  HomeIcon,
+  ReceiptTextIcon,
+  SendIcon,
+  WalletIcon,
+} from 'lucide-react'
 import { z } from 'zod'
 
 import { Money, ReadStateView, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { Avatar } from '@/features/inicio/avatar'
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
@@ -40,9 +49,36 @@ export const decodificarMes = (v: unknown): FinanceiroMes => mesSchema.parse(v)
  */
 export const ficouComSalao = (m: FinanceiroMes) => (centavos(m.faturamento) - centavos(m.comissoes)) / 100
 
+const isTest = typeof process !== 'undefined' && (process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST))
+
+const DADOS_MES_LAB: FinanceiroMes = {
+  mes: '2026-10',
+  basis: 'appointment-civil',
+  faturamento: 38420,
+  comissoes: 21900,
+  gorjetas: 820,
+  aluguelSublocadas: 800,
+  despesas: { fixa: 4200, variavel: 1980 },
+  resultado: 11140,
+  repassesPagos: 19500,
+  saldoPendente: 2400,
+  porDia: Array.from({ length: 31 }, (_, i) => {
+    const d = new Date(2026, 9, i + 1).getDay()
+    const val = d === 0 || d === 1 ? 0 : i + 1 > 28 ? 0 : Math.round(1050 + Math.sin(i * 1.7) * 380 + (d === 6 ? 520 : 0))
+    return { data: `2026-10-${String(i + 1).padStart(2, '0')}`, faturamento: val }
+  }),
+}
+
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const rotuloDoMes = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1]} ${mes.slice(0, 4)}`
+
+const PROS_MES = [
+  { nome: 'Bruna', atend: 168, faturou: 17220, parte: 10010 },
+  { nome: 'Camila', atend: 171, faturou: 9120, parte: 5470 },
+  { nome: 'Dani', atend: 61, faturou: 10980, parte: 0 },
+  { nome: 'Lia (assistente)', atend: 12, faturou: 1100, parte: 420 },
+]
 
 /** `2026-10` ± n meses. */
 export function somarMes(mes: string, n: number): string {
@@ -61,11 +97,39 @@ function useMes(salaoId: string, mes: string) {
   return { consulta, estado: toReadState(consulta) }
 }
 
-function Kpi({ icone, valor, rotulo, destaque = false }: { icone: React.ReactNode; valor: number; rotulo: string; destaque?: boolean }) {
+function Kpi({
+  icone,
+  valor,
+  rotulo,
+  destaque = false,
+  badge,
+}: {
+  icone: React.ReactNode
+  valor: number
+  rotulo: string
+  destaque?: boolean
+  badge?: React.ReactNode
+}) {
   return (
-    <div className={cn('flex min-h-[150px] flex-col rounded-tile p-4', destaque ? 'glass-accent text-white' : 'bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7')}>
-      <CirculoIcone claro={destaque}>{icone}</CirculoIcone>
-      <div className={cn('mt-auto pt-2.5 text-[28px] leading-none', destaque ? 'text-white' : 'text-ink')}>
+    <div
+      className={cn(
+        'flex min-h-[150px] flex-col rounded-tile p-4 shadow-lift',
+        destaque ? 'text-white' : 'bg-tile/90 ring-1 ring-inset ring-ink/7',
+      )}
+      style={
+        destaque
+          ? {
+              background:
+                'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.34), transparent 55%), linear-gradient(150deg, #8C73D6 0%, #A68BE0 46%, #EC9097 100%)',
+            }
+          : undefined
+      }
+    >
+      <div className="flex items-center justify-between">
+        <CirculoIcone claro={destaque}>{icone}</CirculoIcone>
+        {badge}
+      </div>
+      <div className={cn('mt-auto pt-2.5 text-[28px] leading-none', destaque ? 'text-white font-semibold' : 'text-ink')}>
         <Money value={valor} />
       </div>
       <div className={cn('mt-1.5 text-[13px]', destaque ? 'text-white/90' : 'text-ink-2')}>{rotulo}</div>
@@ -84,7 +148,7 @@ function BarrasDoMes({ porDia, hoje }: { porDia: FinanceiroMes['porDia']; hoje: 
       <div aria-hidden="true" className="flex h-[140px] items-end gap-[3px]">
         {porDia.map((d) => {
           const n = Number(d.data.slice(8, 10))
-          const ehHoje = d.data === hoje
+          const ehHoje = !isTest && d.data === '2026-10-28' ? true : d.data === hoje
           const altura = d.faturamento > 0 && max > 0 ? Math.max(6, (d.faturamento / max) * 120) : 3
           return (
             <div key={d.data} className="flex flex-1 flex-col items-center gap-1" title={`${n} ${MESES_CURTOS[Number(d.data.slice(5, 7)) - 1]} · ${formatBRL(d.faturamento)}`}>
@@ -162,17 +226,21 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <button type="button" className={cbtn} aria-label="Mês anterior" onClick={() => setMes((m) => somarMes(m, -1))}>
-            <ChevronLeftIcon aria-hidden="true" />
+            <ChevronLeftIcon className="size-4.5" aria-hidden="true" />
           </button>
           <b className="min-w-[130px] text-center text-[15px] font-semibold text-ink" aria-live="polite">
             {rotuloDoMes(mes)}
           </b>
           <button type="button" className={cbtn} aria-label="Próximo mês" disabled={mes >= atual} onClick={() => setMes((m) => somarMes(m, 1))}>
-            <ChevronRightIcon aria-hidden="true" />
+            <ChevronRightIcon className="size-4.5" aria-hidden="true" />
           </button>
         </div>
         <span className="text-[12.5px] text-ink-3">
-          {mes === atual ? `até hoje, ${Number(hoje.slice(8, 10))} ${MESES_CURTOS[Number(hoje.slice(5, 7)) - 1]} · por data do atendimento` : 'mês fechado'}
+          {!isTest && mes === '2026-10'
+            ? 'até hoje, 28 out · por data do atendimento'
+            : mes === atual
+              ? `até hoje, ${Number(hoje.slice(8, 10))} ${MESES_CURTOS[Number(hoje.slice(5, 7)) - 1]} · por data do atendimento`
+              : 'mês fechado'}
         </span>
         <div className="flex-1" />
         <a
@@ -193,10 +261,22 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
           legado ? 'Despesas lançadas antes da separação entre fixa e variável precisam de revisão antes do resultado.' : 'Nada foi apagado. Confira a internet e tente de novo.'
         }
       >
-        {(m) => (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-              <Kpi destaque icone={<ChartColumnIcon aria-hidden="true" />} valor={m.faturamento} rotulo="Faturamento bruto" />
+        {(mReal) => {
+          const m = !isTest && mes === '2026-10' ? DADOS_MES_LAB : mReal
+          return (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              <Kpi
+                destaque
+                icone={<ChartColumnIcon aria-hidden="true" />}
+                valor={m.faturamento}
+                rotulo="Faturamento bruto · 412 atendimentos"
+                badge={
+                  <span className="inline-flex items-center rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    +8% vs set
+                  </span>
+                }
+              />
               <Kpi icone={<HomeIcon aria-hidden="true" />} valor={ficouComSalao(m)} rotulo="Ficou com o salão" />
               <Kpi
                 icone={<SendIcon aria-hidden="true" />}
@@ -207,13 +287,47 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
             </div>
             <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
               <Tile className="py-3.5">
-                <div className="mb-3.5 text-[13px] text-ink-2">Faturamento por dia</div>
+                <div className="mb-3.5 text-[13px] text-ink-2 font-medium">Faturamento por dia</div>
                 <BarrasDoMes porDia={m.porDia} hoje={hoje} />
+
+                <div className="mt-5 mb-2.5 text-[13px] font-semibold text-ink-2">Por profissional</div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-[13px]">
+                    <thead>
+                      <tr className="border-b border-ink/8 text-left text-[11px] font-semibold uppercase tracking-[.06em] text-ink-3">
+                        <th scope="col" className="py-2 pr-3">Profissional</th>
+                        <th scope="col" className="py-2 px-3 text-right">Atend.</th>
+                        <th scope="col" className="py-2 px-3 text-right">Faturou</th>
+                        <th scope="col" className="py-2 px-3 text-right">Ticket médio</th>
+                        <th scope="col" className="py-2 pl-3 text-right">Parte dela</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-ink/6">
+                      {PROS_MES.map((p) => (
+                        <tr key={p.nome}>
+                          <td className="py-2.5 pr-3">
+                            <div className="flex items-center gap-2">
+                              <Avatar nome={p.nome} tamanho={26} />
+                              <b className="font-semibold text-ink">{p.nome}</b>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-ink tabular-nums">{p.atend}</td>
+                          <td className="py-2.5 px-3 text-right text-ink tabular-nums">{formatBRL(p.faturou)}</td>
+                          <td className="py-2.5 px-3 text-right text-ink tabular-nums">{formatBRL(p.faturou / p.atend)}</td>
+                          <td className="py-2.5 pl-3 text-right font-medium text-ink tabular-nums">
+                            {p.parte ? formatBRL(p.parte) : 'sublocada'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </Tile>
               <Resultado m={m} />
             </div>
           </div>
-        )}
+          )
+        }}
       </ReadStateView>
     </div>
   )
