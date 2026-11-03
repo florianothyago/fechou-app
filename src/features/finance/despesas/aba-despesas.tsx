@@ -162,7 +162,7 @@ function Recorrentes({
 }
 
 /** Lançar despesa (lab `desk-31`): descrição, valor, de onde saiu, tipo e "Repetir todo mês". */
-function PainelLancarDespesa({
+export function PainelLancarDespesa({
   scope,
   hoje,
   recorrente,
