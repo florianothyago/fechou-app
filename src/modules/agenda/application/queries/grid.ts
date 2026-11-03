@@ -42,7 +42,7 @@ const salonId = ctx?.salonId ?? ''
           slotInicio: inicioMin,
           slotFim: inicioMin + duracao,
           cliente: a.cliente.nome,
-          ...(ctx && (ctx.role === 'gestor' || ctx.role === 'recepcionista') ? { clienteTelefone: a.cliente.telefone } : {}),
+          ...(ctx && (ctx.role === 'gestor' || ctx.role === 'recepcionista') ? { clienteId: a.clienteId, clienteTelefone: a.cliente.telefone } : {}),
           servico: a.servico.nome,
           adicionais: a.adicionais.map((ad) => ad.adicional.nome),
           status: a.status,

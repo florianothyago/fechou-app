@@ -21,7 +21,7 @@ function repository(): IAgendaReadRepository {
 describe('Agenda reads through application ports', () => {
  it('keeps civil day, month and availability in salon wall time across UTC day boundaries', async () => {
   const repo = repository()
-  const appointment = { id: 'a', profissionalId: 'p', servicoId: 'svc', dataHora: new Date('2026-10-29T09:00:00Z'), status: 'agendado', observacoes: null, duracaoMinutos: 60, cliente: { nome: 'Cliente', telefone: '' }, profissional: { nome: 'Ana' }, servico: { id: 'svc', nome: 'Corte', precoBase: 0, duracaoMinutos: 60 }, adicionais: [] }
+  const appointment = { id: 'a', clienteId: 'c', profissionalId: 'p', servicoId: 'svc', dataHora: new Date('2026-10-29T09:00:00Z'), status: 'agendado', observacoes: null, duracaoMinutos: 60, cliente: { nome: 'Cliente', telefone: '' }, profissional: { nome: 'Ana' }, servico: { id: 'svc', nome: 'Corte', precoBase: 0, duracaoMinutos: 60 }, adicionais: [] }
   vi.mocked(repo.salonBySlug).mockResolvedValue({ id: 's', nome: 'Studio', slug: 'studio', horaAbertura: 480, horaFechamento: 660, timeZone: 'America/Sao_Paulo' })
   vi.mocked(repo.appointments).mockResolvedValue([appointment])
   vi.mocked(repo.dates).mockResolvedValue([{ dataHora: appointment.dataHora }])
@@ -65,12 +65,12 @@ describe('Agenda reads through application ports', () => {
  it('only exposes the customer telephone in the grid to managers and receptionists', async () => {
   const repo=repository()
   vi.mocked(repo.salonById).mockResolvedValue({id:'s',nome:'Studio',slug:'studio',horaAbertura:480,horaFechamento:600})
-  vi.mocked(repo.appointments).mockResolvedValue([{id:'a',profissionalId:'p',servicoId:'svc',dataHora:new Date('2026-10-29T09:00:00Z'),status:'agendado',observacoes:null,duracaoMinutos:60,cliente:{nome:'Cliente',telefone:'11999999999'},profissional:{nome:'Ana'},servico:{id:'svc',nome:'Corte',precoBase:10,duracaoMinutos:60},adicionais:[]}])
+  vi.mocked(repo.appointments).mockResolvedValue([{id:'a',clienteId:'c',profissionalId:'p',servicoId:'svc',dataHora:new Date('2026-10-29T09:00:00Z'),status:'agendado',observacoes:null,duracaoMinutos:60,cliente:{nome:'Cliente',telefone:'11999999999'},profissional:{nome:'Ana'},servico:{id:'svc',nome:'Corte',precoBase:10,duracaoMinutos:60},adicionais:[]}])
   for(const role of ['gestor','recepcionista','profissional'] as const){
    const result=await grid({salonId:'s',userId:'u',role,profissionalId:role==='profissional'?'p':null},{data:'2026-10-29'},repo)
    const appointment=result.profissionais[0].agendamentos[0]
-   if(role==='profissional')expect(appointment).not.toHaveProperty('clienteTelefone')
-   else expect(appointment).toHaveProperty('clienteTelefone','11999999999')
+   if(role==='profissional'){expect(appointment).not.toHaveProperty('clienteTelefone');expect(appointment).not.toHaveProperty('clienteId')}
+   else {expect(appointment).toHaveProperty('clienteTelefone','11999999999');expect(appointment).toHaveProperty('clienteId','c')}
   }
  })
  it('resolves the public tenant before consulting slots, ignoring private context', async () => {

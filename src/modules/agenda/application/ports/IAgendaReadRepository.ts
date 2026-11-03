@@ -3,7 +3,7 @@ export interface AgendaProfessional { id: string; nome: string; tipoVinculo: str
 export interface AgendaExtra { id: string; nome: string; preco: number; duracaoMinutos: number }
 export interface AgendaService { id: string; nome: string; precoBase: number; duracaoMinutos: number }
 export interface AgendaAppointment {
- id: string; profissionalId: string; servicoId: string; dataHora: Date; status: string; observacoes: string | null; duracaoMinutos: number | null
+ id: string; clienteId: string; profissionalId: string; servicoId: string; dataHora: Date; status: string; observacoes: string | null; duracaoMinutos: number | null
  cliente: { nome: string; telefone: string }; profissional: { nome: string }; servico: AgendaService
  adicionais: { adicional: AgendaExtra }[]
 }

@@ -263,7 +263,7 @@ interface VisaoGeral { periodo: { de: CivilDate; ate: CivilDate; basis: 'appoint
 // GET  /api/saldos -> SaldosResult + por profissional { regraRepasse: {...} | null; proximoVencimento: CivilDateTime | null }
 ```
 
-// GET /api/agenda-grid?data=YYYY-MM-DD: cada agendamento inclui `clienteTelefone` somente para gestora e recepcionista; profissional não recebe a chave.
+// GET /api/agenda-grid?data=YYYY-MM-DD: cada agendamento inclui `clienteId` e `clienteTelefone` somente para gestora e recepcionista; profissional não recebe essas chaves.
 
 ### M6 — clientes, mensagens, e-mail
 
