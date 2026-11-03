@@ -172,16 +172,13 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
         </div>
       </div>
 
-      {/* Lista de itens com valores individuais */}
+      {/* Lista de itens do atendimento */}
       <div className="mt-3 divide-y divide-hair">
-        <div className="flex justify-between py-1.5 text-[13.5px] text-ink">
-          <span>Coloração</span>
-          <b className="font-bold text-ink tabular-nums">R$ 170,00</b>
-        </div>
-        <div className="flex justify-between py-1.5 text-[13.5px] text-ink">
-          <span>Hidratação</span>
-          <b className="font-bold text-ink tabular-nums">R$ 30,00</b>
-        </div>
+        {item.servico.split('+').map((s, idx) => (
+          <div key={idx} className="flex justify-between py-1.5 text-[13.5px] text-ink">
+            <span>{s.trim()}</span>
+          </div>
+        ))}
       </div>
 
       {/* Observação / anotação da cliente */}
