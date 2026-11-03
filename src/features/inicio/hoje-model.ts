@@ -294,7 +294,7 @@ export function montarRotina(hoje: Hoje): Rotina {
         : undefined,
       estado: 'info',
       ...(emAtendimento.length
-        ? { acao: { tipo: 'abrir' as const, agendamentoId: emAtendimento[0].agendamentoId, rotulo: 'Fechar comanda' } }
+        ? { acao: { tipo: 'abrir' as const, agendamentoId: emAtendimento[0].agendamentoId, rotulo: emAtendimento.length === 1 ? `Fechar ${primeiroNome(emAtendimento[0].cliente.nome)}` : 'Fechar comanda' } }
         : {}),
     },
     ...(resumo.naoCompareceu > 0

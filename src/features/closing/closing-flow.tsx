@@ -474,7 +474,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
         </Banner>
       ) : null}
 
-      <SectionTitle
+      {layout === 'sheet' || (itens && availableAddons.length > 0 && !locked) ? <SectionTitle
         title="Itens"
         action={itens && availableAddons.length > 0 && !locked ? (
           <button
@@ -486,7 +486,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
             + Adicionar
           </button>
         ) : null}
-      />
+      /> : null}
       {addOpen && availableAddons.length > 0 ? (
         <ul aria-label="Adicionais disponíveis" className="mb-2 overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
           {availableAddons.map((addon, index) => (
@@ -526,7 +526,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-bold tabular-nums text-ink">{formatBRL(item.valor)}</span>
+                  <span className="shrink-0 whitespace-nowrap font-bold tabular-nums text-ink">{formatBRL(item.valor)}</span>
                   {item.tipo === 'adicional' ? (
                     <button
                       type="button"
@@ -572,10 +572,12 @@ export function ClosingFlow(props: ClosingFlowProps) {
             ))}
           </>
         )}
-        <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
-          <span className="text-ink-2">Valor de tabela</span>
-          <span className="font-semibold tabular-nums text-ink">{formatBRL(tableTotal)}</span>
-        </div>
+        {layout === 'sheet' ? (
+          <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
+            <span className="text-ink-2">Valor de tabela</span>
+            <span className="font-semibold tabular-nums text-ink">{formatBRL(tableTotal)}</span>
+          </div>
+        ) : null}
       </div>
 
       {isProfessional ? (

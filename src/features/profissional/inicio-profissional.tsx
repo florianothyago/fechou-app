@@ -241,7 +241,7 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
       )
       onFechar({
         id: comanda.id, client: comanda.client, service: comanda.service, serviceId: comanda.serviceId, price: comanda.price,
-        additions: comanda.additions, itens: comanda.itens, clienteId: atendimento.cliente.id,
+        additions: comanda.additions, itens: comanda.itens, clienteId: atendimento.cliente.id, professional: atendimento.profissional,
       })
     } catch (e) {
       setErro(e instanceof HttpError && e.kind === 'network' ? 'Sem conexão. Tente de novo.' : 'Não foi possível abrir a comanda agora. Tente de novo.')

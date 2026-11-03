@@ -74,7 +74,7 @@ function Item({ item, onAbrir, scope }: { item: ItemRotina; onAbrir: (agendament
         <button
           type="button"
           onClick={() => onAbrir((item.acao as { agendamentoId: string }).agendamentoId)}
-          className={cn(botaoAcao, 'bg-tile-2 text-ink hover:bg-ink/10', focusRing)}
+          className={cn(botaoAcao, item.acao.rotulo.startsWith('Fechar') ? 'bg-action-coral text-white hover:bg-action-coral-h' : 'bg-tile-2 text-ink hover:bg-ink/10', focusRing)}
         >
           {item.acao.rotulo}
         </button>
