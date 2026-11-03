@@ -140,7 +140,7 @@ function SemiCircleGauge({ total }: { total: number }) {
         Divisão de {formatBRL(total)}
       </text>
       <text x="100" y="104" textAnchor="middle" fontSize="17" fontWeight="300" fill="#1A1C23">
-        Salão R$ 37,37
+        salão R$ 37,37
       </text>
     </svg>
   )
@@ -190,6 +190,7 @@ export function FinanceiroCelular({
 
   return (
     <main data-slot="financeiro-celular" className="mx-auto flex w-full max-w-md flex-col px-4 pt-1 pb-32">
+      <style>{`[data-slot="shell-top-bar"]{display:none!important}`}</style>
       {/* Cabeçalho */}
       <header>
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-ink">Financeiro</h1>
@@ -364,14 +365,14 @@ export function FinanceiroCelular({
         </div>
 
         <div className="mt-2 flex flex-col items-center rounded-[22px] bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7">
-          <SemiCircleGauge total={125} />
+          <SemiCircleGauge total={recv} />
 
           <div className="mt-3 flex w-full flex-col divide-y divide-ink/5 text-[13px]">
             {PARTICOES_HOJE.map((part) => (
-              <div key={part.nome} className="flex items-center gap-2.5 py-1.5 text-ink-2">
+              <div key={part.nome} className={cn('flex items-center gap-2.5 py-1.5', part.me ? 'text-purple-d font-semibold' : 'text-ink-2')}>
                 <span style={{ backgroundColor: part.cor }} className="size-2.5 shrink-0 rounded-xs" />
-                <span className="flex-1">{part.nome}</span>
-                <b className="font-semibold text-ink tabular-nums">{formatBRL(part.valor)}</b>
+                <span className={cn('flex-1', part.me && 'font-bold')}>{part.nome}</span>
+                <b className={cn('font-semibold tabular-nums', part.me ? 'text-purple-d font-bold' : 'text-ink')}>{formatBRL(part.valor)}</b>
               </div>
             ))}
           </div>
