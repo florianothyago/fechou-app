@@ -66,6 +66,8 @@ export interface BlocoDoDia {
   inicio: number
   fim: number
   cliente: string
+  /** Só para gestora e recepção (a grade não manda para a profissional). */
+  clienteId?: string
   servico: string
   adicionais: string[]
   status: string
@@ -81,6 +83,7 @@ export function blocosDa(prof: GradeProfissional): BlocoDoDia[] {
     inicio: a.slotInicio,
     fim: a.slotFim,
     cliente: a.cliente,
+    clienteId: a.clienteId,
     servico: a.servico,
     adicionais: a.adicionais,
     status: a.status,
