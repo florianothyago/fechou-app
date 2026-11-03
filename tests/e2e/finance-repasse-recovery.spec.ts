@@ -27,9 +27,12 @@ async function createFixture(): Promise<Fixture> {
   const service = await prisma.servico.create({
     data: { salonId: salon.id, nome: `Servico Repasse ${tag}`, precoBase: 100, duracaoMinutos: 60 },
   })
-  await prisma.reguaComissao.create({
-    data: { servicoId: service.id, nome: `Regua Repasse ${tag}`, percentualA: 2000, percentualB: 2000, percentualC: 6000 },
+  const regua = await prisma.reguaComissao.create({
+    data: { salonId: salon.id, servicoId: service.id, nome: `Regua Repasse ${tag}`, percentualA: 2000, percentualB: 2000, percentualC: 6000 },
   })
+  // Onboarding v3 só fecha com régua vinculada ao serviço e horário de funcionamento.
+  await prisma.reguaServico.create({ data: { salonId: salon.id, reguaId: regua.id, servicoId: service.id } })
+  await prisma.horarioFuncionamento.create({ data: { salonId: salon.id, diaSemana: 1, abreMin: 540, fechaMin: 1080 } })
   const user = await prisma.usuario.create({
     data: {
       salonId: salon.id,
@@ -66,6 +69,7 @@ async function cleanupFixture(account: Fixture) {
   await prisma.idempotentOperation.deleteMany({ where: { salonId: account.salonId } })
   await prisma.ledger.deleteMany({ where: { salonId: account.salonId } })
   await prisma.saldoProfissional.deleteMany({ where: { salonId: account.salonId } })
+  await prisma.horarioFuncionamento.deleteMany({ where: { salonId: account.salonId } })
   await prisma.reguaComissao.deleteMany({ where: { servico: { salonId: account.salonId } } })
   await prisma.servico.deleteMany({ where: { salonId: account.salonId } })
   await prisma.usuario.deleteMany({ where: { salonId: account.salonId } })
@@ -84,14 +88,18 @@ test.afterAll(async () => {
 test('retoma repasse incerto com mesma chave, confirma recibo e limpa só o escopo no logout', async ({ page }) => {
   fixture = await createFixture()
   await login(page, fixture)
-  await page.setViewportSize({ width: 390, height: 844 })
+  // A aba Repasses da v3 existe só no computador (o Financeiro do celular não a tem).
+  await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/financeiro')
+  await page.getByRole('radio', { name: 'Repasses' }).click()
 
-  // Use the fixture's visible professional row label, resilient to the display name suffix.
-  const repasseCard = page.locator('[aria-label^="Repasse para Profissional Repasse "]').first()
-  await expect(repasseCard).toBeVisible()
-  const amount = repasseCard.getByLabel('Valor do repasse')
-  await expect(amount).toHaveValue('60')
+  // Linha da profissional da fixture ("Profissional Repasse …" → primeiro nome "Profissional").
+  const pagarLinha = page.getByRole('button', { name: 'Pagar Profissional', exact: true })
+  await expect(pagarLinha).toBeVisible()
+  await pagarLinha.click()
+  const painel = page.getByRole('dialog', { name: 'Pagar Profissional' })
+  const amount = painel.getByLabel('Valor do repasse')
+  await expect(amount).toHaveValue('60,00')
   await amount.fill('20')
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
   expect(overflow).toBe(false)
@@ -117,19 +125,20 @@ test('retoma repasse incerto com mesma chave, confirma recibo e limpa só o esco
     await route.fulfill({ response: actual })
   })
 
-  const pay = repasseCard.getByRole('button', { name: 'Pagar' })
+  const pay = painel.getByRole('button', { name: 'Registrar repasse' })
   await pay.focus()
   await page.keyboard.press('Enter')
-  await expect(repasseCard.getByRole('status')).toContainText('Repasse pendente de confirmação')
+  await expect(painel.getByRole('alert')).toContainText('A resposta se perdeu')
   await expect.poll(() => requests.length).toBe(1)
   expect(requests[0]).toMatchObject({ body: { profissionalId: fixture.professionalId, valor: 20 }, status: 200 })
 
   await page.reload()
-  await expect(repasseCard.getByRole('status')).toContainText('Repasse pendente de confirmação')
-  await repasseCard.getByRole('button', { name: 'Retomar repasse' }).click()
-  await expect(repasseCard.getByRole('status')).toContainText('Repasse confirmado: R$ 20,00')
-  await expect(repasseCard.getByRole('status')).toContainText('Saldo após este repasse: R$ 40,00')
-  await expect(repasseCard.getByRole('alert')).toContainText('repasse foi confirmado')
+  await page.getByRole('radio', { name: 'Repasses' }).click()
+  await page.getByRole('button', { name: 'Pagar Profissional', exact: true }).click()
+  const painelRetomado = page.getByRole('dialog', { name: 'Pagar Profissional' })
+  await expect(painelRetomado.getByRole('alert')).toContainText('A resposta se perdeu')
+  await painelRetomado.getByRole('button', { name: 'Tentar de novo' }).click()
+  await expect(page.getByText(/Repasse de R\$\s?20,00 para .* registrado/)).toBeVisible()
 
   expect(requests).toHaveLength(2)
   expect(requests[1].status).toBe(200)
@@ -147,17 +156,15 @@ test('retoma repasse incerto com mesma chave, confirma recibo e limpa só o esco
   expect(ledger[0].valor).toBe(-2000)
   expect(receipt?.result).toMatchObject({ valorRepasse: 2000, saldoRestante: 4000 })
 
-  // The failed post-confirmation balance refresh must not erase the receipt or
-  // expose another Pagar action for this command.
-  await expect(repasseCard.getByRole('status')).toContainText('Repasse confirmado')
-  await expect(repasseCard.getByRole('button', { name: 'Pagar' })).toHaveCount(0)
+  // Depois de confirmado, o painel fecha e a mesma tentativa não é oferecida de novo.
+  await expect(page.getByRole('dialog', { name: 'Pagar Profissional' })).toHaveCount(0)
 
   await page.evaluate(({ salonId, userId }) => {
     sessionStorage.setItem(`fechou:command-intent:v1:${encodeURIComponent(salonId)}:${encodeURIComponent(userId)}:logout-probe`, 'opaque')
     sessionStorage.setItem('fechou:command-intent:v1:scopeB:accountB:synthetic-command', 'preserve')
   }, { salonId: fixture.salonId, userId: fixture.userId })
-  await page.getByRole('button', { name: 'Config' }).click()
-  await page.getByRole('button', { name: 'Sair' }).click()
+  await page.getByRole('button', { name: /^Conta de / }).first().click()
+  await page.getByRole('button', { name: 'Sair da conta' }).click()
   await expect(page).toHaveURL(`${baseURL}/login`)
   const storageAfterLogout = await page.evaluate(() => ({
     current: sessionStorage.getItem('fechou:command-intent:v1:scopeB:accountB:synthetic-command'),
