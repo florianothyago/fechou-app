@@ -206,3 +206,28 @@ export function marcarAberta(mensagemId: string) {
     { method: 'POST' },
   )
 }
+
+export const origensSchema = z.object({
+  mes: z.string(),
+  total: z.number().int().nonnegative(),
+  origens: z.array(z.object({ origem: z.string(), quantidade: z.number().int().nonnegative() })),
+})
+export type OrigensClientes = z.infer<typeof origensSchema>
+
+export function buscarOrigens(signal?: AbortSignal): Promise<OrigensClientes> {
+  return requestJson('/api/clientes/origens', (v) => origensSchema.parse(v), { signal, cache: 'no-store' })
+}
+
+const reativacaoClienteSchema = z.object({
+  id: z.string().min(1),
+  nome: z.string(),
+  telefone: z.string().default(''),
+  diasSemVir: z.number().nullable(),
+  cicloEsperadoDias: z.number().optional(),
+})
+export const reativacaoSchema = z.object({ clientes: z.array(reativacaoClienteSchema) })
+export type ReativacaoClientes = z.infer<typeof reativacaoSchema>
+
+export function buscarReativacao(signal?: AbortSignal): Promise<ReativacaoClientes> {
+  return requestJson('/api/clientes/reativacao', (v) => reativacaoSchema.parse(v), { signal, cache: 'no-store' })
+}
