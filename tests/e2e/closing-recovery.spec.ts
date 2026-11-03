@@ -104,7 +104,7 @@ async function createFixture(label: string): Promise<Fixture> {
   const appointment = await prisma.agendamento.create({
     data: {
       salonId: salon.id, profissionalId: professional.id, clienteId: client.id,
-      servicoId: service.id, dataHora: databaseCivilDate(civilDate()), status: 'agendado',
+      servicoId: service.id, dataHora: databaseCivilDate(civilDate()), status: 'em_atendimento', iniciadoEm: new Date(),
     },
   })
   const fixture = {
@@ -128,16 +128,24 @@ async function login(page: Page, email: string, destination: '/' | '/profissiona
   expect((await page.context().cookies(baseURL)).some(cookie => cookie.name === 'fechou-session')).toBe(true)
 }
 
-async function openCloseDialog(page: Page, label: 'Fechar' | 'Fechar Comanda', ruleTag: string) {
-  const button = page.getByRole('button', { name: label, exact: true })
+/** v3: gestora abre o atendimento na agenda e usa "Fechar comanda"; profissional usa o cartão "Em atendimento" do início. */
+async function openCloseDialog(page: Page, actor: 'gestor' | 'profissional', fixture: Fixture) {
+  if (actor === 'gestor') {
+    await page.goto('/agenda')
+    await page.getByRole('button', { name: new RegExp(fixture.clientName) }).click()
+  }
+  const button = page.getByRole('button', { name: 'Fechar comanda' })
   await expect(button).toBeVisible()
   await button.click()
-  const dialog = page.getByRole('dialog', { name: 'Fechar atendimento' })
+  const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await expect(dialog.getByLabel('Forma de pagamento')).toBeVisible()
-  if (label === 'Fechar') await expect(dialog.getByLabel('Régua de comissão')).toHaveValue(new RegExp(ruleTag))
-  await dialog.getByLabel('Valor cobrado (R$)').fill('200')
-  await dialog.getByLabel('Gorjeta (R$)').fill('30')
+  await expect(dialog.getByRole('radiogroup', { name: 'Forma de pagamento' })).toBeVisible()
+  // v3: no painel da gestora gorjeta, valor cobrado, régua, fornecedor e assistente ficam ocultos
+  // (só a profissional escolhe gorjeta); a gestora fecha pelo valor de tabela, sem gorjeta.
+  if (actor === 'profissional') {
+    await dialog.getByRole('radiogroup', { name: 'Gorjeta' }).getByRole('radio', { name: /30/ }).click()
+  }
+  await dialog.getByRole('radio', { name: 'Pix' }).click()
   return dialog
 }
 
@@ -146,7 +154,7 @@ async function checkNoHorizontalOverflow(page: Page) {
   expect(overflow).toBe(false)
 }
 
-async function performInterruptedClose(page: Page, fixture: Fixture, label: 'Fechar' | 'Fechar Comanda') {
+async function performInterruptedClose(page: Page, fixture: Fixture, actor: 'gestor' | 'profissional') {
   const attempts: CloseAttempt[] = []
   await page.route('**/api/atendimentos/fechar', async route => {
     const response = await route.fetch()
@@ -164,16 +172,16 @@ async function performInterruptedClose(page: Page, fixture: Fixture, label: 'Fec
     await route.fulfill({ response })
   })
 
-  const dialog = await openCloseDialog(page, label, fixture.tag)
+  const dialog = await openCloseDialog(page, actor, fixture)
   await checkNoHorizontalOverflow(page)
-  const confirm = dialog.getByRole('button', { name: 'Confirmar fechamento' })
+  const confirm = dialog.getByRole('button', { name: /^Confirmar R\$/ })
   await expect(confirm).toBeEnabled()
   await confirm.focus()
   await page.keyboard.press('Enter')
   await expect.poll(() => attempts.length).toBe(1)
   expect(attempts[0].status).toBe(200)
   expect(attempts[0].key).toBeTruthy()
-  await expect(dialog.getByRole('alert')).toContainText('Não foi possível confirmar a resposta')
+  await expect(page.getByRole('region', { name: 'Fechamento sem confirmação' })).toContainText('Não sabemos se gravou')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
@@ -184,7 +192,11 @@ async function performInterruptedClose(page: Page, fixture: Fixture, label: 'Fec
   return attempts
 }
 
-async function assertCommittedEffects(fixture: Fixture, attempt: CloseAttempt) {
+type Expected = { total: number; tip: number; professionalTotal: number }
+const WITH_TIP: Expected = { total: 23000, tip: 3000, professionalTotal: 13000 }
+const NO_TIP: Expected = { total: 20000, tip: 0, professionalTotal: 10000 }
+
+async function assertCommittedEffects(fixture: Fixture, attempt: CloseAttempt, expected: Expected = WITH_TIP) {
   const [payments, commissions, events, revenue, receiptRows] = await Promise.all([
     prisma.pagamento.findMany({ where: { agendamentoId: fixture.appointmentId } }),
     prisma.comissao.findMany({ where: { agendamentoId: fixture.appointmentId }, include: { beneficiarios: true } }),
@@ -203,20 +215,20 @@ async function assertCommittedEffects(fixture: Fixture, attempt: CloseAttempt) {
   ])
 
   expect(payments).toHaveLength(1)
-  expect(payments[0]).toMatchObject({ valorTotal: 23000, valorServicos: 20000, valorGorjeta: 3000 })
+  expect(payments[0]).toMatchObject({ valorTotal: expected.total, valorServicos: 20000, valorGorjeta: expected.tip })
   expect(commissions).toHaveLength(1)
   expect(commissions[0]).toMatchObject({ itemTipo: 'principal', valorItem: 20000, reguaNome: expect.stringContaining(fixture.tag) })
   expect(commissions[0].beneficiarios.reduce((sum, beneficiary) => sum + beneficiary.valor, 0)).toBe(20000)
   expect(events).toHaveLength(1)
-  expect(events[0].payload).toMatchObject({ agendamentoId: fixture.appointmentId, valorTotal: 23000, valorGorjeta: 3000 })
+  expect(events[0].payload).toMatchObject({ agendamentoId: fixture.appointmentId, valorTotal: expected.total, valorGorjeta: expected.tip })
   expect(revenue).toHaveLength(1)
-  expect(revenue[0].valor).toBe(23000)
+  expect(revenue[0].valor).toBe(expected.total)
   expect(receiptRows).toHaveLength(1)
   expect(receiptRows[0].result).toMatchObject({
     agendamentoId: fixture.appointmentId,
-    valorTotal: 23000,
-    gorjeta: 3000,
-    comissao: { fatiaA: 10000, fatiaB: 0, fatiaC: 10000, totalProfissional: 13000, lucroSalao: 10000 },
+    valorTotal: expected.total,
+    gorjeta: expected.tip,
+    comissao: { fatiaA: 10000, fatiaB: 0, fatiaC: 10000, totalProfissional: expected.professionalTotal, lucroSalao: 10000 },
   })
 }
 
@@ -237,20 +249,18 @@ test.afterAll(async () => {
 })
 
 test('gestor retoma fechamento incerto com mesma chave e recibo, mesmo fora da agenda atual', async ({ browser }) => {
-  const { context, page } = await newBrowserPage(browser)
+  // v3: a gestora fecha pela agenda do computador; o celular da gestora não tem fechamento.
+  const context = await browser.newContext({ timezoneId: 'America/Sao_Paulo', viewport: { width: 1280, height: 800 } })
+  const page = await context.newPage()
   try {
     const fixture = await createFixture('gestor')
     await login(page, fixture.managerEmail, '/')
-    await alignAppointmentToAgendaDay(page, fixture)
-    await page.setViewportSize({ width: 360, height: 800 })
-    await checkNoHorizontalOverflow(page)
-    await page.setViewportSize({ width: 320, height: 740 })
     await checkNoHorizontalOverflow(page)
 
-    const attempts = await performInterruptedClose(page, fixture, 'Fechar')
+    const attempts = await performInterruptedClose(page, fixture, 'gestor')
     const recoveryResponsePromise = page.waitForResponse(response =>
       response.url().endsWith(`/api/atendimentos/${fixture.appointmentId}/fechamento`) && response.request().method() === 'GET')
-    await page.reload()
+    await page.goto('/')
     const recoveryResponse = await recoveryResponsePromise
     expect(recoveryResponse.status()).toBe(200)
     expect(await recoveryResponse.json()).toMatchObject({ id: fixture.appointmentId, status: 'finalizado', price: 200 })
@@ -258,9 +268,9 @@ test('gestor retoma fechamento incerto com mesma chave e recibo, mesmo fora da a
     await expect(page.getByRole('button', { name: 'Retomar fechamento' })).toBeVisible()
     await page.getByRole('button', { name: 'Retomar fechamento' }).click()
 
-    const dialog = page.getByRole('dialog', { name: 'Fechar atendimento' })
-    await expect(dialog.getByRole('alert')).toContainText('A operação pode ter sido gravada')
-    await dialog.getByRole('button', { name: 'Tentar novamente' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(page.getByRole('region', { name: 'Fechamento sem confirmação' })).toContainText('Não sabemos se gravou')
+    await dialog.getByRole('button', { name: 'Verificar agora' }).click()
     await expect.poll(() => attempts.length).toBe(2)
     expect(attempts[1].status).toBe(200)
     expect(attempts[1].key).toBeTruthy()
@@ -268,10 +278,12 @@ test('gestor retoma fechamento incerto com mesma chave e recibo, mesmo fora da a
     expect(attempts[1].body).toEqual(attempts[0].body)
     expect(attempts[0].body).toMatchObject({
       agendamentoId: fixture.appointmentId, formaPagamento: 'pix',
-      reguaNome: expect.stringContaining(fixture.tag), valorCobrado: 200, valorGorjeta: 30,
+      reguaNome: expect.stringContaining(fixture.tag),
     })
-    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 230,00')
-    await assertCommittedEffects(fixture, attempts[0])
+    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 200,00')
+    await expect(page.getByRole('region', { name: 'Recibo do atendimento' }).getByRole('heading', { name: 'Comanda fechada' })).toBeVisible()
+    await expect(dialog.locator('dl[aria-label="Valores gravados"]')).toContainText('R$ 200,00')
+    await assertCommittedEffects(fixture, attempts[0], NO_TIP)
 
     const other = await createFixture('foreign')
     const foreignContext = await page.evaluate(async id => {
@@ -294,7 +306,7 @@ test('profissional retoma fechamento com mesma chave e profissional inativo não
     await page.setViewportSize({ width: 320, height: 740 })
     await checkNoHorizontalOverflow(page)
 
-    const attempts = await performInterruptedClose(page, fixture, 'Fechar Comanda')
+    const attempts = await performInterruptedClose(page, fixture, 'profissional')
     const recoveryResponsePromise = page.waitForResponse(response =>
       response.url().endsWith(`/api/atendimentos/${fixture.appointmentId}/fechamento`) && response.request().method() === 'GET')
     await page.reload()
@@ -305,18 +317,19 @@ test('profissional retoma fechamento com mesma chave e profissional inativo não
     await expect(page.getByRole('button', { name: 'Retomar fechamento' })).toBeVisible()
     await page.getByRole('button', { name: 'Retomar fechamento' }).click()
 
-    const dialog = page.getByRole('dialog', { name: 'Fechar atendimento' })
-    await expect(dialog.getByRole('alert')).toContainText('A operação pode ter sido gravada')
-    await dialog.getByRole('button', { name: 'Tentar novamente' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(page.getByRole('region', { name: 'Fechamento sem confirmação' })).toContainText('Não sabemos se gravou')
+    await dialog.getByRole('button', { name: 'Verificar agora' }).click()
     await expect.poll(() => attempts.length).toBe(2)
     expect(attempts[1].status).toBe(200)
     expect(attempts[1].key).toBeTruthy()
     expect(attempts[1].key).toBe(attempts[0].key)
     expect(attempts[1].body).toEqual(attempts[0].body)
     expect(attempts[0].body).toMatchObject({
-      agendamentoId: fixture.appointmentId, formaPagamento: 'pix', valorCobrado: 200, valorGorjeta: 30,
+      agendamentoId: fixture.appointmentId, formaPagamento: 'pix', valorGorjeta: 30,
     })
-    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 230,00')
+    // v3: a profissional vê a parte dela (130 = comissão 100 + gorjeta 30), não o total da comanda.
+    await expect(page.getByRole('region', { name: 'Recibo do atendimento' })).toContainText('R$ 130,00')
     await assertCommittedEffects(fixture, attempts[0])
 
     await prisma.profissional.update({ where: { id: fixture.professionalId }, data: { ativo: false } })
