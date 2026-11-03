@@ -26,10 +26,36 @@ const financeiroDiaSchema = z.object({
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   fechado: z.boolean(),
   entradas: z.array(z.object({ forma, valor: z.number(), quantidade: z.number().int().nonnegative() })),
+  /** Caixas fechados antes do LAB não guardam estes campos. */
+  pagamentos: z
+    .array(
+      z.object({
+        pagamentoId: z.string().min(1),
+        ocorridoEm: z.string(),
+        cliente: ref,
+        servico: ref,
+        profissional: ref,
+        forma,
+        valor: z.number(),
+        gorjeta: z.number(),
+      }),
+    )
+    .optional(),
+  recebido: z.object({ valor: z.number(), quantidade: z.number().int().nonnegative() }).optional(),
+  gorjetas: z.number().optional(),
+  despesasDia: z.array(z.object({ id: z.string(), descricao: z.string(), origem: z.string(), valor: z.number() })).optional(),
   despesasGaveta: z.number(),
   repasses: z.number(),
   comandasAbertas: z.array(
-    z.object({ agendamentoId: z.string().min(1), cliente: ref, profissional: ref, valorPrevisto: z.number() }),
+    z.object({
+      agendamentoId: z.string().min(1),
+      cliente: ref,
+      profissional: ref,
+      valorPrevisto: z.number(),
+      servico: ref.optional(),
+      /** `YYYY-MM-DDTHH:mm` do atendimento. */
+      horario: z.string().optional(),
+    }),
   ),
   trocoInicial: z.number(),
   esperado: z.array(z.object({ forma, valor: z.number() })),
@@ -103,6 +129,7 @@ export const diferenca = (informado: number, esperado: number) => (centavos(info
 
 /** Total recebido no dia e quantidade de comandas, a partir das entradas por forma do servidor. */
 export function recebidoDoDia(dia: FinanceiroDia): { valor: number; quantidade: number } {
+  if (dia.recebido) return dia.recebido
   return {
     valor: dia.entradas.reduce((t, e) => t + centavos(e.valor), 0) / 100,
     quantidade: dia.entradas.reduce((t, e) => t + e.quantidade, 0),
@@ -174,4 +201,37 @@ export function explicarRecusaDoCaixa(erro: Error | null): string {
     if (erro.kind === 'validation') return 'Confira os valores informados e tente de novo.'
   }
   return 'Não foi possível fechar o caixa agora. Tente de novo.'
+}
+
+// ---------- prévia da conferência (servidor) ----------
+
+const previaSchema = z.object({
+  data: z.string(),
+  formas: z.array(z.object({ forma, esperado: z.number(), informado: z.number(), diferenca: z.number() })),
+})
+export type PreviaConferencia = z.infer<typeof previaSchema>
+
+/** `POST /api/financeiro/fechamento-caixa/previa`: esperado, informado e diferença por forma; não grava. */
+export async function previaConferencia(
+  pedido: { data: string; formas: Array<{ forma: Forma; informado: number }> },
+  signal?: AbortSignal,
+): Promise<PreviaConferencia> {
+  let resposta: Response
+  try {
+    resposta = await fetch('/api/financeiro/fechamento-caixa/previa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(pedido),
+      cache: 'no-store',
+      signal,
+    })
+  } catch {
+    throw new HttpError(signal?.aborted ? 'aborted' : 'network')
+  }
+  if (!resposta.ok) throw new HttpError(httpErrorForStatus(resposta.status).kind, resposta.status)
+  try {
+    return previaSchema.parse(await resposta.json())
+  } catch {
+    throw new HttpError('invalid-response', resposta.status)
+  }
 }

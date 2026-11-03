@@ -1,13 +1,13 @@
 'use client'
 
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
-import { decodificarDespesas, decodificarDia, fecharCaixa, FORMAS, type FecharCaixaPedido, type Forma } from './caixa-contract'
+import { decodificarDespesas, decodificarDia, fecharCaixa, previaConferencia, FORMAS, type FecharCaixaPedido, type Forma } from './caixa-contract'
 
 /**
  * Caixa do dia (`GET /api/financeiro/dia?data`). Ao vivo: `atendimento.concluido`, `despesa.lancada` e
@@ -60,5 +60,22 @@ export function useFecharCaixa(scope: CommandScope | null, data: string, aoConfi
       aoConfirmar?.()
       if (salaoId) await queryClient.invalidateQueries({ queryKey: qk.financeiro.dia.prefixo(salaoId) })
     },
+  })
+}
+
+/**
+ * Diferença da conferência calculada pelo servidor (`POST .../fechamento-caixa/previa`) para os valores digitados.
+ * `formas` só vai quando todas as cinco estão preenchidas; a chave é o texto digitado, então só pergunta ao parar de digitar.
+ */
+export function usePreviaConferencia(data: string, formas: Array<{ forma: Forma; informado: number }> | null) {
+  const chave = formas ? formas.map((f) => `${f.forma}:${f.informado}`).join('|') : ''
+  return useQuery({
+    queryKey: ['financeiro', 'caixa-previa', data, chave],
+    queryFn: ({ signal }) => previaConferencia({ data, formas: formas ?? [] }, signal),
+    enabled: formas !== null,
+    staleTime: 0,
+    gcTime: 60_000,
+    retry: false,
+    placeholderData: (anterior) => anterior,
   })
 }

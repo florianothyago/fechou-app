@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import Link from 'next/link'
 import { LockIcon, ReceiptTextIcon } from 'lucide-react'
 
 import { SidePanel, formatBRL } from '@/components/v3'
@@ -13,7 +12,6 @@ import {
   FORMA_DICA,
   FORMA_ROTULO,
   MOTIVOS,
-  diferenca,
   esperadoDe,
   explicarRecusaDoCaixa,
   lerValor,
@@ -22,7 +20,7 @@ import {
   type Forma,
 } from './caixa-contract'
 import { Faixa, IconeForma } from './pecas'
-import { useFecharCaixa } from './use-caixa'
+import { useFecharCaixa, usePreviaConferencia } from './use-caixa'
 
 /** Campos iniciais como no lab: Pix e cartões já vêm com o esperado; o dinheiro da gaveta é contado à mão. */
 function camposIniciais(dia: FinanceiroDia): Record<Forma, string> {
@@ -45,12 +43,15 @@ export function PainelFecharCaixa({
   scope,
   open,
   onOpenChange,
+  onFecharComanda,
 }: {
   dia: FinanceiroDia
   dataExtensa: string
   scope: CommandScope | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** "Fechar agora" de uma comanda sem fechamento: abre o fechamento da comanda no painel. */
+  onFecharComanda?: (agendamentoId: string) => void
 }) {
   const [campos, setCampos] = React.useState<Record<Forma, string>>(() => camposIniciais(dia))
   const [motivo, setMotivo] = React.useState<string | null>(null)
@@ -58,16 +59,29 @@ export function PainelFecharCaixa({
 
   const valores = FORMAS.map((f) => ({ forma: f, informado: lerValor(campos[f]), esperado: esperadoDe(dia, f) }))
   const vazio = valores.some((v) => v.informado === null)
-  const temDiferenca = valores.some((v) => v.informado !== null && diferenca(v.informado, v.esperado) !== 0)
+  // A diferença vem do servidor; só pergunta quando as cinco formas estão preenchidas e a digitação parou.
+  const digitado = vazio ? null : valores.map((v) => ({ forma: v.forma, informado: v.informado as number }))
+  const [paraPrevia, setParaPrevia] = React.useState(digitado)
+  const textoDigitado = JSON.stringify(digitado)
+  React.useEffect(() => {
+    const t = setTimeout(() => setParaPrevia(JSON.parse(textoDigitado) as typeof digitado), 300)
+    return () => clearTimeout(t)
+  }, [textoDigitado])
+  const previa = usePreviaConferencia(dia.data, paraPrevia)
+  const previaAtual = previa.data && !previa.isPlaceholderData && textoDigitado === JSON.stringify(paraPrevia) ? previa.data : null
+  const diferencaDe = (f: Forma) => previaAtual?.formas.find((x) => x.forma === f)?.diferenca ?? null
+  const temDiferenca = previaAtual ? previaAtual.formas.some((x) => x.diferenca !== 0) : false
   const ocupado = ['prepared', 'sending'].includes(comando.status)
   const incerto = comando.status === 'uncertain'
-  const pode = !vazio && (!temDiferenca || motivo !== null) && !ocupado && !incerto
+  const pode = !vazio && previaAtual !== null && (!temDiferenca || motivo !== null) && !ocupado && !incerto
 
   const rotulo = ocupado
     ? 'Fechando…'
     : vazio
       ? 'Informe o que foi contado'
-      : temDiferenca && !motivo
+      : previaAtual === null
+        ? 'Conferindo…'
+        : temDiferenca && !motivo
         ? 'Escolha o motivo da diferença'
         : 'Fechar o caixa de hoje'
 
@@ -129,12 +143,13 @@ export function PainelFecharCaixa({
             tom="coral"
             titulo={abertas.length === 1 ? '1 comanda sem fechamento' : `${abertas.length} comandas sem fechamento`}
             acao={
-              <Link
-                href="/"
+              <button
+                type="button"
+                onClick={() => onFecharComanda?.(abertas[0].agendamentoId)}
                 className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink', focusRing)}
               >
                 Fechar agora
-              </Link>
+              </button>
             }
           >
             {abertas.map((a) => `${a.cliente.nome} · ${a.profissional.nome}`).join('; ')}. Feche antes ou{' '}
@@ -146,7 +161,7 @@ export function PainelFecharCaixa({
           <div className="mx-0.5 mb-2 text-[13px] text-ink-2">Conferência por forma de pagamento</div>
           <div className="divide-y divide-ink/8 rounded-tile bg-tile px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
             {valores.map(({ forma, informado, esperado }) => {
-              const d = textoDaDiferenca(informado === null ? null : diferenca(informado, esperado))
+              const d = textoDaDiferenca(informado === null ? null : diferencaDe(forma))
               const id = `caixa-${forma}`
               return (
                 <div key={forma} className="flex items-center gap-3 py-3">

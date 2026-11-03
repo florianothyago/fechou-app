@@ -25,9 +25,16 @@ function diaAberto(): FinanceiroDia {
       { forma: 'credito_vista', valor: 310, quantidade: 1 },
       { forma: 'credito_parcelado', valor: 0, quantidade: 0 },
     ],
+    pagamentos: [
+      { pagamentoId: 'pg1', ocorridoEm: '2026-10-28T12:15:00.000Z', cliente: ref('c-ana', 'Ana Ribeiro'), servico: ref('s1', 'Corte'), profissional: ref('p-bruna', 'Bruna Lima'), forma: 'pix', valor: 80, gorjeta: 10 },
+      { pagamentoId: 'pg2', ocorridoEm: '2026-10-28T14:00:00.000Z', cliente: ref('c-helena', 'Helena Vaz'), servico: ref('s2', 'Pé e mão'), profissional: ref('p-camila', 'Camila'), forma: 'dinheiro', valor: 70, gorjeta: 0 },
+    ],
+    recebido: { valor: 1050, quantidade: 10 },
+    gorjetas: 100,
+    despesasDia: [{ id: 'd1', descricao: 'Café e água', origem: 'gaveta', valor: 32 }],
     despesasGaveta: 32,
     repasses: 300,
-    comandasAbertas: [{ agendamentoId: 'ag-9', cliente: ref('c-gabi', 'Gabi Fontes'), profissional: ref('p-camila', 'Camila'), valorPrevisto: 45 }],
+    comandasAbertas: [{ agendamentoId: 'ag-9', cliente: ref('c-gabi', 'Gabi Fontes'), profissional: ref('p-camila', 'Camila'), valorPrevisto: 45, servico: ref('s3', 'Manicure'), horario: '2026-10-28T09:30' }],
     trocoInicial: 100,
     esperado: [
       { forma: 'dinheiro', valor: 243 },
@@ -88,6 +95,15 @@ function instalar(rotas: (c: Chamada) => Resposta | undefined, dia: () => Respos
       '/api/financeiro/dia?data=2026-10-28': dia,
       '/api/financeiro/despesas?mes=2026-10': () => ({ status: 200, body: DESPESAS }),
     }
+    if (method === 'POST' && url === '/api/financeiro/fechamento-caixa/previa') {
+      // O servidor calcula a diferença; o teste simula esse cálculo com o esperado do dia aberto.
+      const esperado = diaAberto().esperado
+      const formas = (body as { formas: Array<{ forma: string; informado: number }> }).formas.map((f) => {
+        const e = esperado.find((x) => x.forma === f.forma)!.valor
+        return { forma: f.forma, esperado: e, informado: f.informado, diferenca: Math.round((f.informado - e) * 100) / 100 }
+      })
+      return new Response(JSON.stringify({ data: '2026-10-28', formas }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }
     const escrita = rotas(chamada)
     if (escrita && method === 'POST' && escrita.status === 200) depoisDeFechar = escrita.body
     const resposta =
@@ -114,7 +130,7 @@ function montar() {
   )
 }
 
-const posts = () => chamadas.filter((c) => c.method === 'POST')
+const posts = () => chamadas.filter((c) => c.method === 'POST' && !c.url.endsWith('/previa'))
 const campo = (nome: string) => screen.getByLabelText(nome) as HTMLInputElement
 
 beforeEach(() => {
@@ -149,11 +165,14 @@ describe('Financeiro › Dia no computador', () => {
     expect(screen.getByText('R$ 1.050,00')).toBeTruthy()
     expect(screen.getByText('Dinheiro esperado na gaveta')).toBeTruthy()
     expect(screen.getByText('Caixa de hoje aberto')).toBeTruthy()
-    const tabela = screen.getByRole('table', { name: 'Entradas do dia por forma de pagamento' })
-    expect(within(tabela).getByRole('rowheader', { name: /Crédito parcelado/ })).toBeTruthy()
-    expect(await screen.findByText('Café e água')).toBeTruthy()
+    expect(screen.getByText('Crédito parcelado')).toBeTruthy()
+    expect(screen.getByRole('table', { name: 'Comandas do dia' })).toBeTruthy()
+    expect(screen.getByText('Ana Ribeiro')).toBeTruthy()
+    expect(screen.getByText('Gorjetas · 100% das profissionais')).toBeTruthy()
+    expect(screen.getByText('Café e água')).toBeTruthy()
     expect(screen.queryByText('Aluguel')).toBeNull()
     expect(screen.getAllByText('Gabi Fontes').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: 'Fechar agora' })).toBeTruthy()
   })
 
   it('erro de leitura do caixa mostra "Tentar de novo", sem R$ 0,00', async () => {
@@ -184,8 +203,8 @@ describe('Financeiro › Dia no computador', () => {
     expect(campo('Pix informado').value).toBe('85,00')
 
     fireEvent.change(campo('Dinheiro contado'), { target: { value: '223,00' } })
-    expect(within(painel).getByText('falta R$ 20,00')).toBeTruthy()
-    expect(botao().textContent).toBe('Escolha o motivo da diferença')
+    expect(await within(painel).findByText('falta R$ 20,00')).toBeTruthy()
+    await waitFor(() => expect(botao().textContent).toBe('Escolha o motivo da diferença'))
     expect(botao().disabled).toBe(true)
     fireEvent.click(botao())
     expect(posts()).toHaveLength(0)
@@ -223,7 +242,7 @@ describe('Financeiro › Dia no computador', () => {
     const painel = await screen.findByRole('dialog')
     fireEvent.change(campo('Dinheiro contado'), { target: { value: '243' } })
     expect(within(painel).queryByText('Motivo da diferença')).toBeNull()
-    fireEvent.click(within(painel).getByRole('button', { name: 'Fechar o caixa de hoje' }))
+    fireEvent.click(await within(painel).findByRole('button', { name: 'Fechar o caixa de hoje' }))
     await waitFor(() => expect(posts()).toHaveLength(1))
     expect(posts()[0].body).not.toHaveProperty('motivo')
     expect(await screen.findByText(/tudo conferido/)).toBeTruthy()
@@ -235,7 +254,7 @@ describe('Financeiro › Dia no computador', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Fechar o caixa' }))
     const painel = await screen.findByRole('dialog')
     fireEvent.change(campo('Dinheiro contado'), { target: { value: '243' } })
-    fireEvent.click(within(painel).getByRole('button', { name: 'Fechar o caixa de hoje' }))
+    fireEvent.click(await within(painel).findByRole('button', { name: 'Fechar o caixa de hoje' }))
     expect(await within(painel).findByText('Há diferença no caixa. Escolha o motivo antes de fechar.')).toBeTruthy()
   })
 })
