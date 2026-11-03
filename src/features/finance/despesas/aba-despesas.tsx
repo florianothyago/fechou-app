@@ -22,14 +22,10 @@ import {
   type Recorrente,
   type TipoDespesa,
 } from './despesas-contract'
-import { useDespesasCompletas, useLancarDespesa, useRecorrentes } from './use-despesas'
+import { useCategoriasDespesa, useDespesasCompletas, useLancarDespesa, useRecorrentes } from './use-despesas'
 
-type Filtro = 'todas' | 'fixa' | 'variavel'
-const FILTROS: Array<[Filtro, string]> = [
-  ['todas', 'Todas'],
-  ['fixa', 'Fixas'],
-  ['variavel', 'Variáveis'],
-]
+/** `'todas'` ou o nome de uma categoria. */
+type Filtro = string
 
 const chip = (ativo: boolean) =>
   cn(
@@ -55,6 +51,7 @@ function TabelaDeDespesas({ itens, mes }: { itens: DespesaDoMes[]; mes: string }
           <tr className="text-left text-[11px] font-semibold tracking-[.06em] text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Dia</th>
             <th scope="col" className="px-3 py-3">Descrição</th>
+            <th scope="col" className="px-3 py-3">Categoria</th>
             <th scope="col" className="px-3 py-3">Saiu de</th>
             <th scope="col" className="px-4 py-3 text-right">Valor</th>
           </tr>
@@ -62,8 +59,8 @@ function TabelaDeDespesas({ itens, mes }: { itens: DespesaDoMes[]; mes: string }
         <tbody>
           {itens.length === 0 ? (
             <tr className="border-t border-ink/8">
-              <td colSpan={4} className="px-4 py-4 text-[12.5px] text-ink-3">
-                Nenhuma despesa deste tipo em {nomeDoMes(mes)}.
+              <td colSpan={5} className="px-4 py-4 text-[12.5px] text-ink-3">
+                Nenhuma despesa nesta categoria em {nomeDoMes(mes)}.
               </td>
             </tr>
           ) : (
@@ -77,6 +74,7 @@ function TabelaDeDespesas({ itens, mes }: { itens: DespesaDoMes[]; mes: string }
                     {d.recorrenteId ? ' · lançada pela recorrente' : ''}
                   </span>
                 </td>
+                <td className="px-3 py-3.5 text-ink">{d.categoria ?? '—'}</td>
                 <td className="px-3 py-3.5 text-ink">{rotuloOrigem(d.origem)}</td>
                 <td className="px-4 py-3.5 text-right font-semibold text-ink tabular-nums">{formatBRL(d.valor)}</td>
               </tr>
@@ -178,6 +176,8 @@ export function PainelLancarDespesa({
   const [origem, setOrigem] = React.useState<Origem>(recorrente ? 'pix' : 'gaveta')
   const [tipo, setTipo] = React.useState<TipoDespesa>(recorrente ? 'fixa' : 'variavel')
   const [repete, setRepete] = React.useState(recorrente)
+  const [categoria, setCategoria] = React.useState<string | null>(null)
+  const categorias = useCategoriasDespesa(scope?.salonId ?? '').data ?? []
   const dia = Number(hoje.slice(8, 10))
   const comando = useLancarDespesa(scope, hoje.slice(0, 7), hoje, (r) => {
     toast.success(
@@ -192,7 +192,7 @@ export function PainelLancarDespesa({
 
   function lancar() {
     if (!pode) return
-    void comando.execute({ descricao: descricao.trim(), valor: valor ?? 0, origem, tipo: repete ? 'fixa' : tipo, repete })
+    void comando.execute({ descricao: descricao.trim(), valor: valor ?? 0, origem, tipo: repete ? 'fixa' : tipo, repete, ...(categoria ? { categoria } : {}) })
   }
 
   return (
@@ -255,6 +255,18 @@ export function PainelLancarDespesa({
             ))}
           </div>
         </fieldset>
+        {categorias.length > 0 ? (
+          <fieldset>
+            <legend className="mx-1 mb-2 text-[13px] text-ink-2">Categoria</legend>
+            <div className="flex flex-wrap gap-2">
+              {categorias.map((c) => (
+                <button key={c} type="button" aria-pressed={(categoria ?? 'Outros') === c} className={chip((categoria ?? 'Outros') === c)} onClick={() => setCategoria(c)}>
+                  {c}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
         <fieldset>
           <legend className="mx-1 mb-2 text-[13px] text-ink-2">Tipo</legend>
           <div className="flex flex-wrap gap-2">
@@ -307,6 +319,7 @@ export function PainelLancarDespesa({
 export function AbaDespesas({ salaoId, hoje, scope }: { salaoId: string; hoje: string; scope: CommandScope | null }) {
   const mes = hoje.slice(0, 7)
   const { consulta, estado } = useDespesasCompletas(salaoId, mes)
+  const configuradas = useCategoriasDespesa(salaoId).data ?? []
   const [filtro, setFiltro] = React.useState<Filtro>('todas')
   const [painel, setPainel] = React.useState<{ recorrente: boolean } | null>(null)
 
@@ -342,14 +355,14 @@ export function AbaDespesas({ salaoId, hoje, scope }: { salaoId: string; hoje: s
           <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
             <div className="min-w-0 space-y-2.5">
               <div role="group" aria-label="Filtrar despesas" className="flex flex-wrap gap-2">
-                {FILTROS.map(([f, rotulo]) => (
+                {['todas', ...new Set([...configuradas, ...despesas.itens.map((d) => d.categoria).filter((c): c is string => Boolean(c))])].map((f) => (
                   <button key={f} type="button" aria-pressed={filtro === f} className={chip(filtro === f)} onClick={() => setFiltro(f)}>
-                    {rotulo}
+                    {f === 'todas' ? 'Todas' : f}
                   </button>
                 ))}
               </div>
 
-              <TabelaDeDespesas itens={despesas.itens.filter((d) => filtro === 'todas' || d.tipo === filtro).sort(porData)} mes={mes} />
+              <TabelaDeDespesas itens={despesas.itens.filter((d) => filtro === 'todas' || d.categoria === filtro).sort(porData)} mes={mes} />
             </div>
             <div className="space-y-3">
               <Recorrentes salaoId={salaoId} despesas={despesas} mes={mes} onNova={() => setPainel({ recorrente: true })} />

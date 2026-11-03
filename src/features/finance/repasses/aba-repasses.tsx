@@ -90,8 +90,8 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
             const primeiroNome = l.profissional.nome.split(' ')[0]
             const sublocada = l.vinculo === 'sublocada'
             const saldoExibido = l.saldoAPagar
-            const vemDe = l.proximoRepasse ? quandoCivil(l.proximoRepasse.quando) : '—'
-            const ultimoRepasse = '—'
+            const vemDe = sublocada && l.aluguel ? `aluguel de ${formatBRL(l.aluguel.valor)}/mês ao salão` : l.origemSaldo || '—'
+            const ultimoRepasse = l.ultimoRepasse ? `${diaMesCurto(l.ultimoRepasse.em)} · ${formatBRL(l.ultimoRepasse.valor)}` : '—'
             const regra = sublocada ? 'Paga aluguel ao salão' : (l.regra ? textoDaRegra(l.regra) : 'Sem regra · Pix')
             const vinculoTexto = sublocada ? 'Sublocada' : rotuloVinculo(l.vinculo)
 
@@ -113,7 +113,7 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
                 <td className="px-4 py-3 text-right">
                   {sublocada ? (
                     <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-[11.5px] font-semibold text-green">
-                      Sublocação
+                      {l.aluguel ? (l.aluguel.pagoNoMes ? 'Aluguel do mês pago' : 'Aluguel do mês a receber') : 'Sublocação'}
                     </span>
                   ) : saldoExibido > 0 ? (
                     <button
@@ -144,6 +144,9 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
     </Tile>
   )
 }
+
+/** `2026-10-23T…` → "23/10". */
+const diaMesCurto = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 
 /** Valor grande do lab: "R$ 345" sem centavos zerados, com centavos quando houver. */
 function ValorGrande({ valor }: { valor: number }) {
@@ -228,7 +231,9 @@ function PainelPagar({
             <span className="block text-[12.5px] text-ink-3">a pagar</span>
           </div>
           <div className="min-w-0 flex-1 text-[12.5px] text-ink-3 space-y-0.5">
-            <div>{linha.proximoRepasse ? quandoCivil(linha.proximoRepasse.quando) : 'Repasse a realizar'}</div>
+            {linha.origemSaldo ? <div>Vem de {linha.origemSaldo}</div> : null}
+            {linha.ultimoRepasse ? <div>Último repasse {diaMesCurto(linha.ultimoRepasse.em)} · {formatBRL(linha.ultimoRepasse.valor)}</div> : null}
+            <div>{linha.proximoRepasse ? `Próximo ${quandoCivil(linha.proximoRepasse.quando)}` : 'Repasse a realizar'}</div>
           </div>
         </Tile>
 
@@ -256,8 +261,22 @@ function PainelPagar({
           </span>
           <div className="min-w-0 flex-1">
             <b className="block text-[14px] font-semibold text-ink leading-tight">Pix</b>
-            <span className="text-[12.5px] text-ink-3">Transferência via Pix</span>
+            <span className="text-[12.5px] text-ink-3">{linha.chavePix ? `chave ${linha.chavePix}` : 'Transferência via Pix · chave não cadastrada'}</span>
           </div>
+          {linha.chavePix ? (
+            <button
+              type="button"
+              className={cn(botaoSuave, 'min-h-9')}
+              onClick={() => {
+                void navigator.clipboard?.writeText(linha.chavePix ?? '').then(
+                  () => toast.success('Chave Pix copiada'),
+                  () => toast.error('Não foi possível copiar a chave'),
+                )
+              }}
+            >
+              Copiar chave
+            </button>
+          ) : null}
         </Tile>
 
         <p className="mx-0.5 text-[12.5px] text-ink-3">O Fechou registra o repasse; o Pix você faz no app do banco.</p>
@@ -333,7 +352,7 @@ function PainelExtrato({
 }) {
   const primeiroNome = linha.profissional.nome.split(' ')[0]
   const consulta = useExtrato(salaoId, linha.profissional.id)
-  const itens = (consulta.data?.pages ?? []).flatMap((p) => p.items).filter((m) => m.profissionalId === linha.profissional.id)
+  const itens = (consulta.data?.pages ?? []).flatMap((p) => p.items)
 
   return (
     <SidePanel
