@@ -207,10 +207,11 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
 })
 
 describe('profissional aceita o convite (onb-06 … onb-08)', () => {
-  it('boas-vindas, senha do lab e entrada', async () => {
+  it('boas-vindas, senha do lab e entrada com atendimentos do dia', async () => {
     gets = {
       '/api/auth/aceitar-convite?token=tok': { ok: true, email: 'bruna@x.test', profissionalId: 'p1', profissionalNome: 'Bruna', salonNome: 'Studio Exemplo' },
       '/api/profissional/me': { linkPessoal: '/studio-exemplo/bruna' },
+      '/api/profissional/agenda': { agendamentos: [{ horario: '09:00', status: 'agendado' }, { horario: '11:00', status: 'agendado' }] },
     }
     instalar((c) => (c.method === 'POST' ? { status: 201, body: { ok: true, redirect: '/profissional' } } : undefined))
     montar(<ConviteAceite token="tok" />)
@@ -226,8 +227,25 @@ describe('profissional aceita o convite (onb-06 … onb-08)', () => {
     expect(await screen.findByRole('heading', { name: 'Tudo pronto, Bruna!' })).toBeTruthy()
     expect(chamadas.find((c) => c.method === 'POST')?.body).toEqual({ token: 'tok', senha: 'senha-forte' })
     expect(await screen.findByText(/\/studio-exemplo\/bruna$/)).toBeTruthy()
+    expect(await screen.findByText('Hoje você tem 2 atendimentos. O primeiro é às 09:00.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Ir para o meu dia' }))
     expect(replace).toHaveBeenCalledWith('/profissional')
+  })
+
+  it('profissional sem atendimentos hoje mostra texto sem horário', async () => {
+    gets = {
+      '/api/auth/aceitar-convite?token=tok-sem': { ok: true, email: 'bruna@x.test', profissionalId: 'p1', profissionalNome: 'Bruna', salonNome: 'Studio Exemplo' },
+      '/api/profissional/me': { linkPessoal: '/studio-exemplo/bruna' },
+      '/api/profissional/agenda': { agendamentos: [] },
+    }
+    instalar((c) => (c.method === 'POST' ? { status: 201, body: { ok: true, redirect: '/profissional' } } : undefined))
+    montar(<ConviteAceite token="tok-sem" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Começar' }))
+    const senha = await screen.findByLabelText('Senha')
+    fireEvent.change(senha, { target: { value: 'senha-forte' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar senha e entrar' }))
+    expect(await screen.findByRole('heading', { name: 'Tudo pronto, Bruna!' })).toBeTruthy()
+    expect(await screen.findByText('Hoje você não tem atendimentos.')).toBeTruthy()
   })
 
   it('convite expirado mostra o pedido de novo convite pelo WhatsApp do salão', async () => {
