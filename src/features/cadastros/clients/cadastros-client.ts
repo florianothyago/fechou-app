@@ -38,6 +38,7 @@ const servicoSchema = z.object({
   profissionais: z.array(ref).default([]),
   upsells: z.array(adicionalSchema).default([]),
   reguas: z.array(reguaResumo).default([]),
+  ativo: z.boolean().optional(),
 })
 export type Servico = z.infer<typeof servicoSchema>
 export type Adicional = z.infer<typeof adicionalSchema>
@@ -66,6 +67,8 @@ const profissionalSchema = z.object({
   servicoIds: z.array(z.string()).default([]),
   regraRepasse: regraRepasseSchema.nullable().optional(),
   apelido: z.string().nullable().optional(),
+  aluguelVencimentoDia: z.number().int().min(1).max(31).nullable().optional(),
+  ativo: z.boolean().optional(),
   linkPessoal: z.string().optional(),
   acesso: z
     .object({ status: z.enum(['usa_app', 'convite_enviado', 'sem_acesso']), conviteExpiraEm: z.string().nullable() })
@@ -74,7 +77,7 @@ const profissionalSchema = z.object({
 export type Profissional = z.infer<typeof profissionalSchema>
 
 export function carregarServicos(signal?: AbortSignal): Promise<Servico[]> {
-  return requestJson('/api/servicos', (v) => z.array(servicoSchema).parse(v), { signal, cache: 'no-store' })
+  return requestJson('/api/servicos?incluirInativos=1', (v) => z.array(servicoSchema).parse(v), { signal, cache: 'no-store' })
 }
 
 /** Só as réguas de serviço: as de adicional ficam no adicional (`modoComissao`). */
@@ -86,7 +89,7 @@ export function carregarReguas(signal?: AbortSignal): Promise<Regua[]> {
 }
 
 export function carregarProfissionais(signal?: AbortSignal): Promise<Profissional[]> {
-  return requestJson('/api/profissionais', (v) => z.array(profissionalSchema).parse(v), { signal, cache: 'no-store' })
+  return requestJson('/api/profissionais?incluirInativos=1', (v) => z.array(profissionalSchema).parse(v), { signal, cache: 'no-store' })
 }
 
 // ---------- escritas ----------
@@ -173,6 +176,11 @@ export function inativarServico(id: string, signal?: AbortSignal) {
   return enviar(`/api/servicos?id=${encodeURIComponent(id)}`, 'DELETE', undefined, ok, signal)
 }
 
+/** Reativar serviço inativo (também usado pelo Desfazer do Inativar). */
+export function reativarServico(id: string, signal?: AbortSignal) {
+  return enviar('/api/servicos', 'PUT', { id, ativo: true }, ok, signal)
+}
+
 /** `servicoIds` substitui todos os vínculos da régua (régua do salão compartilhada). */
 export function salvarRegua(
   dados: { id: string | null; nome: string; percentualA: number; percentualB: number; percentualC: number; servicoIds?: string[] },
@@ -195,6 +203,7 @@ export interface DadosProfissional {
   apelido: string | null
   tipoVinculo: 'comissionada' | 'sublocada'
   aluguelMensal: number
+  aluguelVencimentoDia?: number
 }
 
 export function criarProfissional(dados: DadosProfissional, signal?: AbortSignal) {
@@ -208,6 +217,11 @@ export function atualizarProfissional(id: string, dados: DadosProfissional, sign
 /** Inativar: some da agenda e do agendamento; histórico e saldo continuam. Recusado com agendamento pendente. */
 export function inativarProfissional(id: string, signal?: AbortSignal) {
   return enviar(`/api/profissionais?id=${encodeURIComponent(id)}`, 'DELETE', undefined, ok, signal)
+}
+
+/** Reativar profissional inativa (também usado pelo Desfazer do Inativar). */
+export function reativarProfissional(id: string, signal?: AbortSignal) {
+  return enviar('/api/profissionais', 'PUT', { id, ativo: true }, ok, signal)
 }
 
 /** Habilitações: lista completa de serviços que a profissional faz. */

@@ -61,7 +61,8 @@ function instalar(rotas: Rota = () => undefined) {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body
     const chamada = { url, method, body }
     chamadas.push(chamada)
-    const resposta = rotas(chamada) ?? (method === 'GET' && url in GETS ? { status: 200, body: GETS[url] } : undefined)
+    const caminho = url.split('?')[0]
+    const resposta = rotas(chamada) ?? (method === 'GET' && caminho in GETS ? { status: 200, body: GETS[caminho] } : undefined)
     if (!resposta) throw new Error(`fetch inesperado: ${method} ${url}`)
     return new Response(resposta.body === undefined ? null : JSON.stringify(resposta.body), {
       status: resposta.status,
@@ -270,6 +271,37 @@ describe('Cadastros no computador', () => {
     fireEvent.click(within(painel).getByRole('button', { name: 'Salvar' }))
     await waitFor(() => expect(escritas().length).toBeGreaterThan(0))
     expect(escritas()[0]).toMatchObject({ url: '/api/profissionais', method: 'PUT', body: { id: 'p2', apelido: 'dani-souza' } })
+  })
+
+  it('sublocada: "Vence todo dia N" editável vai no PUT como aluguelVencimentoDia', async () => {
+    instalar((c) => (c.method === 'PUT' ? { status: 200, body: {} } : undefined))
+    montar()
+    fireEvent.click(await screen.findByRole('radio', { name: 'Equipe' }))
+    fireEvent.click(await screen.findByRole('row', { name: 'Editar Dani' }))
+    const painel = await screen.findByRole('dialog')
+    const campo = within(painel).getByLabelText('Vence todo dia') as HTMLInputElement
+    expect(campo.value).toBe('5')
+    fireEvent.change(campo, { target: { value: '12' } })
+    expect(within(painel).getByText(/Vence todo dia 12/)).toBeTruthy()
+    fireEvent.click(within(painel).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(escritas().length).toBeGreaterThan(0))
+    expect(escritas()[0]).toMatchObject({ url: '/api/profissionais', method: 'PUT', body: { id: 'p2', aluguelVencimentoDia: 12 } })
+  })
+
+  it('serviço inativo: aparece esmaecido, pede incluirInativos e "Reativar" faz PUT ativo:true', async () => {
+    const inativo = { id: 's3', nome: 'Hidratação', categoria: 'Cabelo', precoBase: 60, duracaoMinutos: 30, fotos: [], profissionais: [], upsells: [], reguas: [], ativo: false }
+    instalar((c) => {
+      if (c.method === 'GET' && c.url.startsWith('/api/servicos')) return { status: 200, body: [...SERVICOS, inativo] }
+      if (c.method === 'PUT') return { status: 200, body: {} }
+      return undefined
+    })
+    montar()
+    fireEvent.click(await screen.findByRole('row', { name: 'Editar Hidratação' }))
+    expect(chamadas.some((c) => c.url === '/api/servicos?incluirInativos=1')).toBe(true)
+    const painel = await screen.findByRole('dialog')
+    fireEvent.click(within(painel).getByRole('button', { name: 'Reativar' }))
+    await waitFor(() => expect(escritas().length).toBeGreaterThan(0))
+    expect(escritas()[0]).toMatchObject({ url: '/api/servicos', method: 'PUT', body: { id: 's3', ativo: true } })
   })
 
   it('celular: só o aviso de que os cadastros ficam no computador', async () => {

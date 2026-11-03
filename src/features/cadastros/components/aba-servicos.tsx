@@ -39,6 +39,7 @@ function Linha({
   onAbrir: () => void
 }) {
   // "Quem faz" vem das habilitações de cada profissional; `servico.profissionais` é a mesma relação vista do serviço.
+  const inativo = servico.ativo === false
   const quem = equipe.length ? equipe.filter((p) => p.servicoIds.includes(servico.id)) : servico.profissionais
   return (
     <tr
@@ -51,7 +52,7 @@ function Linha({
         }
       }}
       aria-label={`Editar ${servico.nome}`}
-      className={cn('cursor-pointer border-t border-hair transition-colors hover:bg-purple-50/40', focusRing)}
+      className={cn('cursor-pointer border-t border-hair transition-colors hover:bg-purple-50/40', inativo && 'opacity-50', focusRing)}
     >
       <td className="px-3.5 py-3 text-[14px] font-semibold text-ink">{servico.nome}</td>
       <td className="px-3.5 py-2">
@@ -84,9 +85,13 @@ function Linha({
         {servico.upsells.length ? servico.upsells.map((a) => a.nome).join(', ') : '—'}
       </td>
       <td className="px-3.5 py-3">
-        <PillTag tone="ok" icon={<EyeIcon className="size-3" aria-hidden="true" />}>
-          Aparece
-        </PillTag>
+        {inativo ? (
+          <PillTag>Inativo</PillTag>
+        ) : (
+          <PillTag tone="ok" icon={<EyeIcon className="size-3" aria-hidden="true" />}>
+            Aparece
+          </PillTag>
+        )}
       </td>
     </tr>
   )
@@ -96,7 +101,7 @@ function Linha({
 export function AbaServicos({ onAbrir }: { onAbrir: (id: string) => void }) {
   const { consulta, estado } = useServicos()
   const reguas = useReguas().consulta.data ?? []
-  const equipe = useProfissionais().consulta.data ?? []
+  const equipe = (useProfissionais().consulta.data ?? []).filter((p) => p.ativo !== false)
   return (
     <ReadStateView
       state={estado}
@@ -107,7 +112,7 @@ export function AbaServicos({ onAbrir }: { onAbrir: (id: string) => void }) {
       rows={6}
     >
       {(servicos) => {
-        const semFoto = servicos.filter((s) => s.fotos.length === 0).length
+        const semFoto = servicos.filter((s) => s.ativo !== false && s.fotos.length === 0).length
         return (
           <>
             {semFoto > 0 ? (
