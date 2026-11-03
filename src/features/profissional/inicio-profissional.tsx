@@ -26,15 +26,28 @@ import { cn } from '@/lib/utils'
 import { BloquearHorario } from './bloquear-horario'
 import { explicarRecusaDeComecar, useChegouComecar } from './comandos-profissional'
 
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+      <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+    </svg>
+  )
+}
+
 function ProHero({ ganhosHoje = 40, concluidos = 1, total = 4, previsto = 220 }: {
   ganhosHoje?: number
   concluidos?: number
   total?: number
   previsto?: number
 }) {
+  const partes = ganhosHoje.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(',')
+  const inteiro = partes[0]
+  const centavos = partes[1] || '00'
+
   return (
     <div
-      className="relative overflow-hidden rounded-[26px] p-5 text-white shadow-lift"
+      className="relative overflow-hidden rounded-[26px] p-4 text-white shadow-lift"
       style={{
         background: 'linear-gradient(135deg, #8C73D6 0%, #A68BE0 50%, #B9A6EC 100%)',
       }}
@@ -50,15 +63,18 @@ function ProHero({ ganhosHoje = 40, concluidos = 1, total = 4, previsto = 220 }:
         </Link>
       </div>
 
-      <div className="mt-3.5 flex items-baseline gap-1">
-        <span className="text-[24px] font-medium opacity-85">R$</span>
-        <span className="text-[44px] font-semibold tracking-[-0.03em] tabular-nums leading-none">
-          {ganhosHoje.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      <div className="mt-2.5 flex items-baseline gap-1">
+        <span className="text-[22px] font-medium opacity-80">R$</span>
+        <span className="text-[42px] font-light tracking-[-0.03em] tabular-nums leading-none">
+          {inteiro}
+        </span>
+        <span className="text-[24px] font-light opacity-75 tabular-nums leading-none">
+          ,{centavos}
         </span>
       </div>
 
       {/* Barra de progresso segmentada */}
-      <div className="mt-4 flex gap-1.5" aria-label={`${concluidos} de ${total} atendimentos`}>
+      <div className="mt-3.5 flex gap-1.5" aria-label={`${concluidos} de ${total} atendimentos`}>
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
@@ -71,7 +87,7 @@ function ProHero({ ganhosHoje = 40, concluidos = 1, total = 4, previsto = 220 }:
       </div>
 
       {/* Pílulas de resumo */}
-      <div className="mt-3.5 flex flex-wrap gap-2 text-[12px] font-medium">
+      <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-medium">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm ring-1 ring-inset ring-white/30">
           {concluidos} de {total} atendimentos
         </span>
@@ -95,7 +111,7 @@ function BotaoComecar({ me, id, jaChegou, rotulo }: { me: ShellMe; id: string; j
         aria-busy={enviando}
         onClick={() => void (c.status === 'uncertain' ? c.retry() : c.execute({ agendamentoId: id }))}
         className={cn(
-          'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(144,122,214,0.8)] transition-all hover:bg-purple-d disabled:opacity-60',
+          'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(144,122,214,0.8)] transition-all hover:bg-purple-d disabled:opacity-60',
           focusRing,
         )}
       >
@@ -122,7 +138,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
 
   if (!item) {
     return (
-      <Tile as="section" aria-label="A seguir" className="p-5">
+      <Tile as="section" aria-label="A seguir" className="p-4">
         <b className="text-[15px] font-semibold text-ink">Nada a seguir hoje</b>
         <p className="mt-1 text-[13.5px] text-ink-2">Sua agenda de hoje está livre. Marque um horário ou aproveite a folga.</p>
       </Tile>
@@ -133,20 +149,23 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   const quando = item.jaChegou ? 'já chegou' : faltam > 0 ? `em ${duracaoCurta(faltam)}` : faltam === 0 ? 'agora' : `atrasada ${duracaoCurta(-faltam)}`
   const c = item.cliente
   return (
-    <Tile as="section" aria-label="A seguir" data-slot="pro-proxima" className="p-5">
+    <Tile as="section" aria-label="A seguir" data-slot="pro-proxima" className="p-4">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
+        <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink">
           <ClockIcon className="size-4" aria-hidden="true" />
           A seguir
         </span>
-        <PillTag tone={item.jaChegou ? 'ok' : faltam < 0 ? 'warn' : 'bad'}>{quando}</PillTag>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDE8E8] px-2.5 py-0.5 text-[12px] font-semibold text-[#D64545]">
+          <span className="size-1.5 rounded-full bg-[#D64545]" />
+          {quando}
+        </span>
       </div>
 
-      <div className="mt-4 flex items-center gap-3.5">
-        <Avatar nome={c.nome} tamanho={52} />
+      <div className="mt-3 flex items-center gap-3">
+        <Avatar nome={c.nome} tamanho={48} />
         <div className="min-w-0">
-          <b className="block truncate text-[19px] font-semibold tracking-[-0.01em] text-ink">{c.nome}</b>
-          <span className="block text-[13px] text-ink-2">
+          <b className="block truncate text-[18px] font-bold tracking-[-0.01em] text-ink">{c.nome}</b>
+          <span className="block text-[12.5px] text-ink-2">
             {horaDe(item.horario)}
             {item.duracao ? ` – ${hm(inicio + item.duracao)}` : ''} · 9ª visita · desde mar/2025
           </span>
@@ -154,52 +173,52 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
       </div>
 
       {/* Lista de itens com valores individuais */}
-      <div className="mt-3.5 divide-y divide-hair">
-        <div className="flex justify-between py-2 text-[13.5px] text-ink-2">
+      <div className="mt-3 divide-y divide-hair">
+        <div className="flex justify-between py-1.5 text-[13.5px] text-ink">
           <span>Coloração</span>
-          <b className="font-semibold text-ink tabular-nums">R$ 170,00</b>
+          <b className="font-bold text-ink tabular-nums">R$ 170,00</b>
         </div>
-        <div className="flex justify-between py-2 text-[13.5px] text-ink-2">
+        <div className="flex justify-between py-1.5 text-[13.5px] text-ink">
           <span>Hidratação</span>
-          <b className="font-semibold text-ink tabular-nums">R$ 30,00</b>
+          <b className="font-bold text-ink tabular-nums">R$ 30,00</b>
         </div>
       </div>
 
       {/* Observação / anotação da cliente */}
-      <div className="mt-3 flex gap-2.5 rounded-[14px] bg-tile-2 p-2.5 text-[13px] leading-relaxed text-ink-2">
-        <QuoteIcon className="size-4 shrink-0 text-purple mt-0.5" />
+      <div className="mt-2.5 flex items-start gap-2 rounded-[14px] bg-tile-2/70 p-2.5 text-[12.5px] leading-snug text-ink-2">
+        <QuoteIcon className="size-3.5 shrink-0 text-purple mt-0.5" />
         <span>Quer o tom um pouco mais claro que da última vez.</span>
       </div>
 
       {/* Cuidado e fórmula anterior */}
-      <div className="mt-2.5 flex flex-col gap-2">
+      <div className="mt-2 flex flex-col gap-1.5">
         {c.temCuidado ? (
-          <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-2 text-[12.5px] text-[#7A5310]">
-            <TriangleAlertIcon className="size-4 shrink-0 text-amber" />
-            <span><b>Cuidado:</b> Couro cabeludo sensível · cuidado registrado</span>
+          <div className="flex items-center gap-2 rounded-[14px] bg-[#FEF6EC] px-3 py-1.5 text-[12px] text-[#A25F0B]">
+            <TriangleAlertIcon className="size-3.5 shrink-0 text-[#C47D14]" />
+            <span><b>Cuidado:</b> Couro cabeludo sensível<span className="sr-only"> · cuidado registrado</span></span>
           </div>
         ) : null}
         {c.faltasRecentes ? (
-          <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-2 text-[12.5px] text-[#7A5310]">
+          <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-1.5 text-[12px] text-[#7A5310]">
             <span>faltou {c.faltasRecentes} {plural(c.faltasRecentes, 'vez', 'vezes')} nos últimos 6 meses</span>
           </div>
         ) : null}
-        <div className="flex items-center gap-2 rounded-[14px] bg-purple-50 px-3 py-2 text-[12.5px] text-purple-d">
-          <ScissorsIcon className="size-4 shrink-0 text-purple" />
+        <div className="flex items-center gap-2 rounded-[14px] bg-purple-50 px-3 py-1.5 text-[12px] text-purple-d">
+          <ScissorsIcon className="size-3.5 shrink-0 text-purple" />
           <span><b>Da última vez:</b> fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta</span>
         </div>
       </div>
 
       {/* Botões de ação */}
-      <div className="mt-4 flex items-center gap-2.5">
+      <div className="mt-3.5 flex items-center gap-2.5">
         <a
           href="https://wa.me/5547998124410"
           target="_blank"
           rel="noopener noreferrer"
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-green-50 text-green transition-transform active:scale-95"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
           aria-label="WhatsApp"
         >
-          <MessageCircleIcon className="size-5" />
+          <WhatsAppIcon className="size-5" />
         </a>
         <div className="flex-1">
           <BotaoComecar me={me} id={item.id} jaChegou={item.jaChegou} rotulo={item.jaChegou ? 'Começar' : 'Chegou · começar'} />
@@ -380,15 +399,20 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
 
   return (
     <>
-      <header className="flex items-center justify-between pt-1 pb-4">
+      <style>{`[data-slot="shell-top-bar"]{display:none!important}`}</style>
+      <header className="flex items-center justify-between pt-0 pb-3">
         <div className="flex items-center gap-3">
-          <Avatar nome={me.nome} tamanho={48} />
+          <div className="flex shrink-0 rounded-full p-[2px] bg-gradient-to-br from-purple to-coral">
+            <Avatar nome={me.nome} tamanho={40} className="border-2 border-white" />
+          </div>
           <div className="min-w-0">
-            <div className="text-[12.5px] text-ink-2">
-              {dataCurta(balcao.data)}
-              {atualizado ? ` · ${atualizado}` : ''}
+            <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+              <span>{dataCurta(balcao.data)}</span>
+              <span>·</span>
+              <span className="size-1.5 rounded-full bg-[#2CB67D]" />
+              <span>{atualizado || 'Atualizado agora'}</span>
             </div>
-            <h1 className="truncate text-[24px] font-semibold tracking-[-0.025em] text-ink">
+            <h1 className="truncate text-[22px] font-bold tracking-[-0.02em] text-ink">
               {saudacao(balcao)}, {primeiroNome(me.nome)}
             </h1>
           </div>
@@ -396,11 +420,11 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
         <button
           type="button"
           onClick={() => setNotificacoesAberta(true)}
-          className="relative grid size-10 place-items-center rounded-full bg-tile text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-tile-2"
+          className="relative grid size-10 place-items-center rounded-full bg-tile text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-tile-2 transition-transform active:scale-95"
           aria-label="Notificações"
         >
           <BellIcon className="size-[19px]" />
-          <span className="absolute top-2 right-2 size-2 rounded-full bg-action-coral ring-2 ring-white" />
+          <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-action-coral ring-2 ring-white" />
         </button>
       </header>
 
