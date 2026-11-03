@@ -3,11 +3,43 @@
 import * as React from 'react'
 import { BanknoteIcon, LockIcon } from 'lucide-react'
 
-import { Money, ReadStateView, Tile, formatBRL } from '@/components/v3'
+import { Money, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
 import { AvisoComputador } from '@/features/gestora-mobile/aviso-computador'
 import { FORMAS, FORMA_ROTULO, esperadoDe, recebidoDoDia, type FinanceiroDia } from './caixa-contract'
 import { CirculoIcone, IconeForma, horaNoFuso } from './pecas'
+import { DivisaoParceria, useParcerias, type PeriodoParceria } from './divisao-parceria'
 import { useCaixaDoDia } from './use-caixa'
+
+const PERIODOS = [
+  { id: 'dia', label: 'Hoje' },
+  { id: 'semana', label: 'Semana' },
+  { id: 'mes', label: 'Mês' },
+] as const
+
+const ROTULO_RECEBIDO: Record<PeriodoParceria, string> = { dia: 'Recebido hoje', semana: 'Recebido na semana', mes: 'Recebido no mês' }
+
+/** Semana e mês: só o total do período, vindo de `/api/financeiro/parcerias`. */
+function RecebidoDoPeriodo({ salaoId, periodo, data }: { salaoId: string; periodo: PeriodoParceria; data: string | null }) {
+  const { estado } = useParcerias(salaoId, periodo, data)
+  return (
+    <ReadStateView state={estado} rows={1}>
+      {(p) => (
+        <div
+          className="relative overflow-hidden rounded-[26px] p-5 text-white shadow-lift"
+          style={{
+            background:
+              'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.34), transparent 55%), linear-gradient(150deg, #8C73D6 0%, #A68BE0 46%, #EC9097 100%)',
+          }}
+        >
+          <span className="text-[13px] font-medium opacity-95">{ROTULO_RECEBIDO[periodo]}</span>
+          <div className="mt-3 text-[46px] leading-none font-bold tracking-tight">
+            <Money value={p.faturamento} />
+          </div>
+        </div>
+      )}
+    </ReadStateView>
+  )
+}
 
 function ConteudoCelular({ dia, timeZone }: { dia: FinanceiroDia; timeZone: string | null }) {
   const recebido = recebidoDoDia(dia)
@@ -95,6 +127,7 @@ export function FinanceiroCelular({
   data: string | null
   timeZone: string | null
 }) {
+  const [periodo, setPeriodo] = React.useState<PeriodoParceria>('dia')
   const { consulta, estado } = useCaixaDoDia(salaoId, data)
   const legado = estado.status === 'error' && consulta.error && 'kind' in consulta.error && consulta.error.kind === 'conflict'
 
@@ -105,6 +138,15 @@ export function FinanceiroCelular({
         <p className="text-[13.5px] text-ink-3">{salaoNome}</p>
       </header>
 
+      <Segmented options={PERIODOS} value={periodo} onChange={setPeriodo} label="Período" className="mb-3" />
+
+      {periodo !== 'dia' ? (
+        <div className="space-y-3">
+          <RecebidoDoPeriodo salaoId={salaoId} periodo={periodo} data={data} />
+          <DivisaoParceria salaoId={salaoId} periodo={periodo} data={data} />
+        </div>
+      ) : (
+        <>
       <ReadStateView<FinanceiroDia>
         state={estado}
         rows={4}
@@ -116,6 +158,11 @@ export function FinanceiroCelular({
       >
         {(dia) => <ConteudoCelular dia={dia} timeZone={timeZone} />}
       </ReadStateView>
+          <div className="mt-3">
+            <DivisaoParceria salaoId={salaoId} periodo="dia" data={data} />
+          </div>
+        </>
+      )}
     </main>
   )
 }
