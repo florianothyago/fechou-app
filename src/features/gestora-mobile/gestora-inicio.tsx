@@ -31,9 +31,9 @@ import {
   primeiroNome,
   proximasComFalta,
   saudacao,
-  type Hoje,
   type MembroEquipe,
 } from '@/features/inicio/hoje-model'
+import type { Hoje } from '@/features/inicio/hoje-contract'
 import { useHoje } from '@/features/inicio/use-hoje'
 import type { ShellMe } from '@/features/shell/shell-session'
 import { useAtualizadoHa } from '@/features/shared/live'
