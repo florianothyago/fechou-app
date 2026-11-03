@@ -20,6 +20,9 @@ const REPASSES = [
     forma: 'pix',
     regra: { frequencia: 'diaria', diaSemana: null, hora: '17:00', diasMes: [] },
     proximoRepasse: { quando: '2026-10-28T17:00', regra: 'diaria' },
+    chavePix: 'bruna@pix.com',
+    ultimoRepasse: { em: '2026-10-23T18:00:00.000Z', valor: 380 },
+    origemSaldo: '3 atendimentos de hoje + gorjetas',
   },
   {
     profissional: { id: 'p-camila', nome: 'Camila' },
@@ -28,7 +31,7 @@ const REPASSES = [
     regra: { frequencia: 'semanal', diaSemana: 5, hora: '18:00', diasMes: [] },
     proximoRepasse: { quando: '2026-10-30T18:00', regra: 'semanal' },
   },
-  { profissional: { id: 'p-dani', nome: 'Dani' }, saldoAPagar: 0, forma: 'pix', regra: null, proximoRepasse: null },
+  { profissional: { id: 'p-dani', nome: 'Dani' }, saldoAPagar: 0, forma: 'pix', regra: null, proximoRepasse: null, aluguel: { valor: 800, pagoNoMes: true } },
 ]
 const SALDOS = {
   profissionais: [
@@ -61,8 +64,8 @@ const MOVIMENTOS = {
 }
 const DESPESAS = {
   itens: [
-    { id: 'd1', descricao: 'Café e água', valor: 32, origem: 'gaveta', tipo: 'variavel', competencia: '2026-10', pagaEm: '2026-10-28', recorrenteId: null, criadaEm: '2026-10-28T12:00:00.000Z' },
-    { id: 'd2', descricao: 'Aluguel', valor: 2800, origem: 'pix', tipo: 'fixa', competencia: '2026-10', pagaEm: '2026-10-05', recorrenteId: 'r1', criadaEm: '2026-10-05T12:00:00.000Z' },
+    { id: 'd1', descricao: 'Café e água', valor: 32, origem: 'gaveta', tipo: 'variavel', categoria: 'Produtos', competencia: '2026-10', pagaEm: '2026-10-28', recorrenteId: null, criadaEm: '2026-10-28T12:00:00.000Z' },
+    { id: 'd2', descricao: 'Aluguel', valor: 2800, origem: 'pix', tipo: 'fixa', categoria: 'Aluguel', competencia: '2026-10', pagaEm: '2026-10-05', recorrenteId: 'r1', criadaEm: '2026-10-05T12:00:00.000Z' },
   ],
   total: 2832,
   porTipo: { fixa: 2800, variavel: 32 },
@@ -104,7 +107,8 @@ function instalar(rotas: (c: Chamada) => Resposta | undefined = () => undefined)
       '/api/financeiro/dia?data=2026-10-28': () => ({ status: 500 }),
       '/api/financeiro/repasses': () => ({ status: 200, body: REPASSES }),
       '/api/saldos': () => ({ status: 200, body: SALDOS }),
-      '/api/financeiro/movimentos?limit=100': () => ({ status: 200, body: MOVIMENTOS }),
+      '/api/financeiro/movimentos?limit=100&profissionalId=p-bruna': () => ({ status: 200, body: { ...MOVIMENTOS, items: MOVIMENTOS.items.filter((m) => m.profissionalId === 'p-bruna') } }),
+      '/api/configuracoes?secao=dinheiro': () => ({ status: 200, body: { trocoInicialCentavos: 10000, categoriasDespesa: ['Aluguel', 'Produtos', 'Outros'] } }),
       '/api/financeiro/despesas?mes=2026-10': () => ({ status: 200, body: DESPESAS }),
       '/api/financeiro/despesas/recorrentes': () => ({ status: 200, body: RECORRENTES }),
       '/api/financeiro/mes?mes=2026-10': () => ({ status: 200, body: MES }),
@@ -166,9 +170,13 @@ describe('Financeiro › Repasses', () => {
     expect(within(bruna).getByText('R$ 345,00')).toBeTruthy()
     expect(within(bruna).getByText('Comissionada')).toBeTruthy()
     expect(within(bruna).getByText('Diário · 17:00 · Pix')).toBeTruthy()
+    expect(within(bruna).getByText('3 atendimentos de hoje + gorjetas')).toBeTruthy()
+    expect(within(bruna).getByText('23/10 · R$ 380,00')).toBeTruthy()
     const dani = within(tabela).getByRole('row', { name: /Dani/ })
     expect(within(dani).getByText('Sublocada')).toBeTruthy()
     expect(within(dani).getByText('Paga aluguel ao salão')).toBeTruthy()
+    expect(within(dani).getByText('aluguel de R$ 800,00/mês ao salão')).toBeTruthy()
+    expect(within(dani).getByText('Aluguel do mês pago')).toBeTruthy()
     expect(within(dani).queryByRole('button')).toBeNull()
     expect(within(within(tabela).getByRole('row', { name: /Camila/ })).getByText('Em dia')).toBeTruthy()
     expect(screen.getByText('A pagar às profissionais').parentElement?.textContent).toContain('R$ 345,00')
@@ -217,7 +225,7 @@ describe('Financeiro › Repasses', () => {
     const painel = await screen.findByRole('dialog', { name: /Extrato · Bruna/ })
     expect(await within(painel).findByText('Elisa Torres · Corte + Finalização')).toBeTruthy()
     expect(within(painel).getByText('− R$ 410,00')).toBeTruthy()
-    expect(within(painel).queryByText('Laís Moraes · Manicure')).toBeNull()
+    expect(chamadas.some((c) => c.url.includes('profissionalId=p-bruna'))).toBe(true)
 
     fireEvent.click(within(painel).getByRole('button', { name: 'estornar' }))
     expect(posts()).toHaveLength(0)
@@ -231,7 +239,7 @@ describe('Financeiro › Repasses', () => {
 })
 
 describe('Financeiro › Despesas', () => {
-  it('lista do mês com totais do servidor, filtro por tipo e recorrentes lançadas ou para lembrar', async () => {
+  it('lista do mês com totais do servidor, filtro por categoria e recorrentes lançadas ou para lembrar', async () => {
     instalar()
     montar()
     await abrirAba('Despesas')
@@ -240,7 +248,8 @@ describe('Financeiro › Despesas', () => {
     expect(screen.getByText(/fixas R\$ 2\.800,00 · variáveis R\$ 32,00/)).toBeTruthy()
     expect(within(tabela).getByText('Dinheiro da gaveta')).toBeTruthy()
     expect(within(tabela).getByText('Fixa · lançada pela recorrente')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Variáveis' }))
+    expect(within(tabela).getAllByText('Produtos').length).toBeGreaterThan(0)
+    fireEvent.click(await screen.findByRole('button', { name: 'Produtos' }))
     expect(within(tabela).queryByText('Fixa · lançada pela recorrente')).toBeNull()
     expect(await screen.findByText('R$ 2.800,00 · lançada em 05/10')).toBeTruthy()
     expect(screen.getByText('lembrar')).toBeTruthy()
@@ -260,10 +269,11 @@ describe('Financeiro › Despesas', () => {
     expect(enviar().disabled).toBe(true)
     fireEvent.change(within(painel).getByLabelText('Descrição'), { target: { value: 'Algodão' } })
     fireEvent.change(within(painel).getByLabelText('Valor'), { target: { value: '48,00' } })
+    fireEvent.click(await within(painel).findByRole('button', { name: 'Produtos' }))
     expect(within(painel).getByText('Sai do dinheiro esperado na gaveta no fechamento do caixa.')).toBeTruthy()
     fireEvent.click(enviar())
     await waitFor(() => expect(posts()).toHaveLength(1))
-    expect(posts()[0].body).toEqual({ descricao: 'Algodão', valor: 48, origem: 'gaveta', tipo: 'variavel', competencia: '2026-10', pagaEm: '2026-10-28' })
+    expect(posts()[0].body).toEqual({ descricao: 'Algodão', valor: 48, origem: 'gaveta', tipo: 'variavel', categoria: 'Produtos', competencia: '2026-10', pagaEm: '2026-10-28' })
   })
 
   it('"Repetir todo mês" cadastra a recorrente no dia de hoje e pede o lançamento ao servidor', async () => {

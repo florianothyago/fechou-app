@@ -25,6 +25,10 @@ const repasseSchema = z.object({
   forma: z.string(),
   regra: regraSchema.nullable(),
   proximoRepasse: z.object({ quando: z.string(), regra: z.string() }).nullable(),
+  chavePix: z.string().nullable().optional(),
+  ultimoRepasse: z.object({ em: z.string(), valor: z.number() }).nullable().optional(),
+  origemSaldo: z.string().optional(),
+  aluguel: z.object({ valor: z.number(), pagoNoMes: z.boolean() }).nullable().optional(),
 })
 export type RepasseDaProfissional = z.infer<typeof repasseSchema>
 

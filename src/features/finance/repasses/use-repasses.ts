@@ -41,14 +41,13 @@ export function useSaldos(salaoId: string) {
 }
 
 /**
- * Extrato da profissional: páginas de `/api/financeiro/movimentos` (o contrato não filtra por profissional,
- * então a tela só seleciona as linhas dela, sem somar nada). "Ver mais" pede a próxima página pelo cursor.
+ * Extrato da profissional: páginas de `/api/financeiro/movimentos?profissionalId=` (o servidor já filtra; a tela não soma nada). "Ver mais" pede a próxima página pelo cursor.
  */
 export function useExtrato(salaoId: string, profissionalId: string | null) {
   return useInfiniteQuery({
     queryKey: qk.financeiro.repasses(salaoId, { extrato: profissionalId ?? '' }),
     queryFn: ({ signal, pageParam }) =>
-      requestJson(`/api/financeiro/movimentos?limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ''}`, decodificarMovimentos, {
+      requestJson(`/api/financeiro/movimentos?limit=100&profissionalId=${encodeURIComponent(profissionalId ?? '')}${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ''}`, decodificarMovimentos, {
         signal,
         cache: 'no-store',
       }),

@@ -19,6 +19,7 @@ const despesaSchema = z.object({
   valor: z.number(),
   origem: z.string(),
   tipo: z.string(),
+  categoria: z.string().optional(),
   competencia: z.string(),
   pagaEm: z.string().nullable(),
   recorrenteId: z.string().nullable(),
@@ -64,6 +65,7 @@ export interface LancarDespesaPedido {
   valor: number
   origem: Origem
   tipo: TipoDespesa
+  categoria?: string
   competencia: string
   pagaEm: string
 }
@@ -76,7 +78,7 @@ export const lancarDespesa = (pedido: LancarDespesaPedido, chave: string, signal
  * despesa deste mês nasce ligada à recorrente e a rotina diária não lança de novo.
  */
 export async function lancarRecorrente(
-  pedido: { descricao: string; valor: number; origem: Origem; diaDoMes: number },
+  pedido: { descricao: string; valor: number; origem: Origem; diaDoMes: number; categoria?: string },
   chave: string,
   signal?: AbortSignal,
 ): Promise<Recorrente> {
@@ -93,3 +95,7 @@ export function explicarRecusaDaDespesa(erro: Error | null): string {
   }
   return 'Não foi possível lançar a despesa agora. Tente de novo.'
 }
+
+/** Categorias de despesa do salão (Configurações › Dinheiro); "Outros" sempre existe no servidor. */
+export const decodificarCategorias = (v: unknown): string[] =>
+  z.object({ categoriasDespesa: z.array(z.string()).default([]) }).passthrough().parse(v).categoriasDespesa
