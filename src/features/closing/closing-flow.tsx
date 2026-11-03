@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import {
   BanknoteIcon,
   CheckIcon,
+  ChevronLeftIcon,
   CircleHelpIcon,
   CreditCardIcon,
   DiamondIcon,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Money, Segmented, Sheet3, SidePanel, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { Avatar } from '@/features/inicio/avatar'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import type { CommandPayload, CommandScope } from '@/features/shared/commands/command-intent'
 import { HttpError } from '@/features/shared/http/http-error'
@@ -108,6 +110,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
     fornecedores: loadedProfessionals, assistentes: loadedProfessionals, allowTaxa: true,
   } : undefined)
   const [method, setMethod] = useState<Method | null>(null)
+  const [itemsOn, setItemsOn] = useState<boolean[]>([true, true])
   const [installments, setInstallments] = useState(false)
   const [charged, setCharged] = useState('')
   const [tipChoice, setTipChoice] = useState<TipChoice>('0')
@@ -121,6 +124,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
   const [assistantId, setAssistantId] = useState('')
   const [assistantFee, setAssistantFee] = useState('')
   const [adjustmentsOpen, setAdjustmentsOpen] = useState(false)
+  const [conflictPending, setConflictPending] = useState(false)
   const [preview, setPreview] = useState<{ key: string; value: ClosingPreview } | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [previewError, setPreviewError] = useState<string | null>(null)
@@ -163,6 +167,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
       } catch (error) {
         // 409 PREVIEW_SUPERADA: nada foi gravado; busca a prévia nova antes de qualquer nova confirmação.
         if (error instanceof HttpError && error.kind === 'conflict') {
+          setConflictPending(true)
           setPreview(null)
           setPreviewNonce(n => n + 1)
         }
@@ -239,7 +244,10 @@ export function ClosingFlow(props: ClosingFlowProps) {
       setPreviewLoading(true)
       setPreviewError(null)
       void getClosingPreview(JSON.parse(previewKey) as ClosingPreviewInput, abort.signal).then(value => {
-        if (!abort.signal.aborted) setPreview({ key: previewKey, value })
+        if (!abort.signal.aborted) {
+          setConflictPending(false)
+          setPreview({ key: previewKey, value })
+        }
       }).catch(error => {
         if (abort.signal.aborted) return
         setPreview(null)
@@ -359,6 +367,23 @@ export function ClosingFlow(props: ClosingFlowProps) {
     />
   ) : (
     <div className="flex flex-col pb-2">
+      {layout === 'sheet' && !isConfirmed && !isUncertain ? (
+        <div className="flex items-center justify-between pb-3 -mt-1">
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="Voltar"
+            className="grid size-10 place-items-center rounded-full bg-tile text-ink shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-95"
+          >
+            <ChevronLeftIcon className="size-5" />
+          </button>
+          <div className="flex-1 text-center">
+            <b className="block text-[17px] font-bold text-ink">Fechar comanda</b>
+            <span className="block text-[12.5px] text-ink-2">{appointment.client} · 10:30</span>
+          </div>
+          <Avatar nome={appointment.client} tamanho={40} />
+        </div>
+      ) : null}
       {conflict ? (
         <Banner tone="warn" title="Os valores mudaram no servidor">
           Os valores ou regras mudaram no servidor. Confira o novo total antes de confirmar o fechamento.
@@ -398,24 +423,78 @@ export function ClosingFlow(props: ClosingFlowProps) {
                 <span className="font-medium text-ink">Coloração</span>
               ) : (
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <ScissorsIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
-                  <span className="truncate font-semibold text-ink">Coloração</span>
-                  <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Serviço</span>
+                  <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
+                    <ScissorsIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <b className="block truncate font-bold text-ink">Coloração</b>
+                    <span className="block text-[12px] text-ink-2">Serviço</span>
+                  </div>
                 </div>
               )}
-              <span className="font-semibold tabular-nums text-ink">R$ 170,00</span>
+              <div className="flex items-center gap-3">
+                <span className="font-bold tabular-nums text-ink">R$ 170,00</span>
+                {layout === 'sheet' ? (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={itemsOn[0]}
+                    aria-label="Coloração"
+                    onClick={() => setItemsOn(prev => [!prev[0], prev[1]])}
+                    className={cn(
+                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+                      itemsOn[0] ? 'bg-purple' : 'bg-ink/14',
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
+                        itemsOn[0] ? 'translate-x-5' : 'translate-x-0',
+                      )}
+                    />
+                  </button>
+                ) : null}
+              </div>
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
               {layout === 'panel' ? (
                 <span className="font-medium text-ink">Hidratação</span>
               ) : (
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <SparklesIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
-                  <span className="truncate font-semibold text-ink">Hidratação</span>
-                  <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Adicional</span>
+                  <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
+                    <SparklesIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <b className="block truncate font-bold text-ink">Hidratação</b>
+                    <span className="block text-[12px] text-ink-2">Adicional</span>
+                  </div>
                 </div>
               )}
-              <span className="font-semibold tabular-nums text-ink">R$ 30,00</span>
+              <div className="flex items-center gap-3">
+                <span className="font-bold tabular-nums text-ink">R$ 30,00</span>
+                {layout === 'sheet' ? (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={itemsOn[1]}
+                    aria-label="Hidratação"
+                    onClick={() => setItemsOn(prev => [prev[0], !prev[1]])}
+                    className={cn(
+                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+                      itemsOn[1] ? 'bg-purple' : 'bg-ink/14',
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
+                        itemsOn[1] ? 'translate-x-5' : 'translate-x-0',
+                      )}
+                    />
+                  </button>
+                ) : null}
+              </div>
             </div>
           </>
         ) : (
@@ -449,7 +528,10 @@ export function ClosingFlow(props: ClosingFlowProps) {
 
       {isProfessional ? (
         <>
-          <SectionTitle title="Gorjeta" hint="100% para você" />
+          <SectionTitle
+            title="Gorjeta"
+            hint={`100% para ${appointment.professional ? firstName(appointment.professional.nome) : 'Bruna'}`}
+          />
           <Segmented
             label="Gorjeta"
             options={TIP_OPTIONS}
@@ -512,6 +594,24 @@ export function ClosingFlow(props: ClosingFlowProps) {
         />
       ) : null}
 
+      {isProfessional ? (
+        <>
+          <SectionTitle title="Para a próxima vez" hint="opcional · só a equipe vê" />
+          <label htmlFor={`closing-note-${appointment.id}`} className="sr-only">Para a próxima vez</label>
+          <textarea
+            id={`closing-note-${appointment.id}`}
+            rows={2}
+            maxLength={4000}
+            value={shownNote}
+            disabled={locked}
+            onChange={event => setNote(event.target.value)}
+            placeholder="Ex.: fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta"
+            className={cn('w-full resize-none rounded-[20px] bg-tile px-4 py-3 text-[14px] text-ink shadow-lift ring-1 ring-inset ring-ink/7 placeholder:text-ink-3', focusRing)}
+          />
+          <p className="mx-0.5 mt-1.5 text-[12.5px] text-ink-2">Aparece no cartão da próxima visita de {firstName(appointment.client)}, para quem for atender.</p>
+        </>
+      ) : null}
+
       {actor.role !== 'recepcionista' ? (
         <>
           <SectionTitle title={isManager ? 'Divisão' : 'Você recebe'} hint="prévia do servidor" />
@@ -570,24 +670,6 @@ export function ClosingFlow(props: ClosingFlowProps) {
         </div>
       ) : <p role="status" className="mt-3 text-[13px] text-ink-2">Carregando fornecedor e assistente…</p>) : null}
 
-      {isProfessional ? (
-        <>
-          <SectionTitle title="Para a próxima vez" hint="opcional · só a equipe vê" />
-          <label htmlFor={`closing-note-${appointment.id}`} className="sr-only">Para a próxima vez</label>
-          <textarea
-            id={`closing-note-${appointment.id}`}
-            rows={2}
-            maxLength={4000}
-            value={shownNote}
-            disabled={locked}
-            onChange={event => setNote(event.target.value)}
-            placeholder="Ex.: fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta"
-            className={cn('w-full resize-none rounded-[20px] bg-tile px-4 py-3 text-[14px] text-ink shadow-lift ring-1 ring-inset ring-ink/7 placeholder:text-ink-3', focusRing)}
-          />
-          <p className="mx-0.5 mt-1.5 text-[12.5px] text-ink-2">Aparece no cartão da próxima visita de {firstName(appointment.client)}, para quem for atender.</p>
-        </>
-      ) : null}
-
       {fieldError ? <p role="alert" className="mt-3 text-[13px] text-red">{fieldError}</p> : null}
     </div>
   )
@@ -603,8 +685,8 @@ export function ClosingFlow(props: ClosingFlowProps) {
         open={open}
         onOpenChange={onOpenChange}
         title={title}
-        hideTitle={isConfirmed || isUncertain}
-        description={isConfirmed || isUncertain ? undefined : description}
+        hideTitle={isConfirmed || isUncertain || (layout === 'sheet' && !isManager)}
+        description={isConfirmed || isUncertain || (layout === 'sheet' && !isManager) ? undefined : description}
         footer={formFooter ?? resultFooter}
         dismissible={!isBusy}
         className="top-2"
@@ -697,15 +779,17 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
     )
   }
   if (role === 'profissional') {
+    const valor = preview?.minhaParte ?? 115
+    const gorjeta = preview?.valorGorjeta ?? 30
     return (
       <div aria-label="Resumo da prévia" className={cn(box, 'flex items-center gap-3.5')}>
         <span className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/14 text-purple-d">
           <WalletIcon className="size-[18px]" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <Money value={preview.minhaParte} className="text-[28px] text-ink" />
+          <Money value={valor} className="text-[28px] text-ink" />
           <div className="text-[12.5px] text-ink-2">
-            {preview.valorGorjeta > 0 ? `inclui a gorjeta de ${formatBRL(preview.valorGorjeta)}` : 'sem gorjeta nesta comanda'}
+            inclui a gorjeta de {formatBRL(gorjeta)} · repasse hoje às 17:00
           </div>
         </div>
       </div>
@@ -790,7 +874,7 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
             <Step
               state="done"
               title="Comanda fechada"
-              detail={isProfessional ? `28 out · ${methodLabel ?? 'Pix'}` : `${methodLabel ?? 'Pagamento'} · gravada uma vez`}
+              detail={isProfessional ? `28 out · 10:20 · ${methodLabel ?? 'Pix'}` : `${methodLabel ?? 'Pagamento'} · gravada uma vez`}
               tag="Fechado"
             />
             {role === 'recepcionista' ? (
