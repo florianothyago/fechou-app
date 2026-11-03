@@ -4,7 +4,7 @@ import * as React from 'react'
 import { ArrowRightIcon, CalendarCheckIcon, Loader2Icon, MessageSquareIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { Pill, PillGroup, SidePanel } from '@/components/v3'
+import { Pill, PillGroup, Sheet3, SidePanel } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
 import { dataExtensa, primeiroNome } from '@/features/inicio/hoje-model'
@@ -141,20 +141,40 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
   )
 }
 
+export interface PainelRemarcarProps extends Props {
+  modo?: 'side' | 'sheet'
+}
+
 /**
  * Remarcar (lab `desk-09`). O arraste só PROPÕE: este painel mostra De/Para e só grava quando a pessoa confirma.
  * Conflito (409) ou horário inválido: o atendimento continua onde estava e o painel explica.
  */
-export function PainelRemarcar(props: Props) {
-  const { pedido, onClose } = props
+export function PainelRemarcar(props: PainelRemarcarProps) {
+  const { pedido, onClose, modo } = props
+  const corpo = pedido ? <Corpo key={`${pedido.bloco.id}|${pedido.destino?.profissionalId}|${pedido.destino?.hora}`} {...props} pedido={pedido} /> : null
+  const descricao = pedido ? `${pedido.bloco.cliente} · ${pedido.bloco.servico}` : undefined
+
+  if (modo === 'sheet') {
+    return (
+      <Sheet3
+        open={pedido !== null}
+        onOpenChange={(a) => !a && onClose()}
+        title="Remarcar"
+        description={descricao}
+      >
+        {corpo}
+      </Sheet3>
+    )
+  }
+
   return (
     <SidePanel
       open={pedido !== null}
       onOpenChange={(a) => !a && onClose()}
       title="Remarcar"
-      description={pedido ? `${pedido.bloco.cliente} · ${pedido.bloco.servico}` : undefined}
+      description={descricao}
     >
-      {pedido ? <Corpo key={`${pedido.bloco.id}|${pedido.destino?.profissionalId}|${pedido.destino?.hora}`} {...props} pedido={pedido} /> : null}
+      {corpo}
     </SidePanel>
   )
 }
