@@ -177,6 +177,7 @@ export function ClientesCelular({ salaoId: _salaoId, papel: _papel }: ClientesCe
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col pb-32">
+      <style>{`[data-slot="shell-top-bar"]{display:none!important}`}</style>
       {/* Cabeçalho */}
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -384,6 +385,7 @@ export function ClientesCelular({ salaoId: _salaoId, papel: _papel }: ClientesCe
 function FichaClienteCelular({ cliente, onVoltar }: { cliente: ClienteData; onVoltar: () => void }) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col pb-32">
+      <style>{`[data-slot="shell-top-bar"]{display:none!important}`}</style>
       {/* Barra de Ações do Topo */}
       <div className="flex items-center justify-between">
         <button
