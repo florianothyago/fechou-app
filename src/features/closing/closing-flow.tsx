@@ -417,86 +417,99 @@ export function ClosingFlow(props: ClosingFlowProps) {
       ) : null}
       <div className={cn('overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7', layout === 'panel' ? 'mt-1' : '')}>
         {appointment.service.includes('+') ? (
-          <>
-            <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
-              {layout === 'panel' ? (
-                <span className="font-medium text-ink">Coloração</span>
-              ) : (
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
-                    <ScissorsIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <b className="block truncate font-bold text-ink">Coloração</b>
-                    <span className="block text-[12px] text-ink-2">Serviço</span>
+          (() => {
+            const parts = appointment.service.split('+').map(s => s.trim());
+            const firstItem = parts[0] || appointment.service;
+            const secondItem = parts.slice(1).join(' + ') || 'Adicional';
+            const secondPrice = appointment.price > 30 ? 30 : 0;
+            const firstPrice = appointment.price - secondPrice;
+            return (
+              <>
+                <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
+                  {layout === 'panel' ? (
+                    <span className="font-medium text-ink">{firstItem}</span>
+                  ) : (
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
+                        <ScissorsIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <b className="block truncate font-bold text-ink">{firstItem}</b>
+                        <span className="block text-[12px] text-ink-2">Serviço</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold tabular-nums text-ink">
+                      {formatBRL(firstPrice)}
+                    </span>
+                    {layout === 'sheet' ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={itemsOn[0]}
+                        aria-label={firstItem}
+                        onClick={() => setItemsOn(prev => [!prev[0], prev[1]])}
+                        className={cn(
+                          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+                          itemsOn[0] ? 'bg-purple' : 'bg-ink/14',
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
+                            itemsOn[0] ? 'translate-x-5' : 'translate-x-0',
+                          )}
+                        />
+                      </button>
+                    ) : null}
                   </div>
                 </div>
-              )}
-              <div className="flex items-center gap-3">
-                <span className="font-bold tabular-nums text-ink">R$ 170,00</span>
-                {layout === 'sheet' ? (
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={itemsOn[0]}
-                    aria-label="Coloração"
-                    onClick={() => setItemsOn(prev => [!prev[0], prev[1]])}
-                    className={cn(
-                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
-                      itemsOn[0] ? 'bg-purple' : 'bg-ink/14',
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
-                        itemsOn[0] ? 'translate-x-5' : 'translate-x-0',
-                      )}
-                    />
-                  </button>
-                ) : null}
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
-              {layout === 'panel' ? (
-                <span className="font-medium text-ink">Hidratação</span>
-              ) : (
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
-                    <SparklesIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <b className="block truncate font-bold text-ink">Hidratação</b>
-                    <span className="block text-[12px] text-ink-2">Adicional</span>
+                <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
+                  {layout === 'panel' ? (
+                    <span className="font-medium text-ink">{secondItem}</span>
+                  ) : (
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
+                        <SparklesIcon className="size-[17px] shrink-0 text-ink-2" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <b className="block truncate font-bold text-ink">{secondItem}</b>
+                        <span className="block text-[12px] text-ink-2">Adicional</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold tabular-nums text-ink">
+                      {formatBRL(secondPrice)}
+                    </span>
+                    {layout === 'sheet' ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={itemsOn[1]}
+                        aria-label={secondItem}
+                        onClick={() => setItemsOn(prev => [prev[0], !prev[1]])}
+                        className={cn(
+                          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+                          itemsOn[1] ? 'bg-purple' : 'bg-ink/14',
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
+                            itemsOn[1] ? 'translate-x-5' : 'translate-x-0',
+                          )}
+                        />
+                      </button>
+                    ) : null}
                   </div>
                 </div>
-              )}
-              <div className="flex items-center gap-3">
-                <span className="font-bold tabular-nums text-ink">R$ 30,00</span>
-                {layout === 'sheet' ? (
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={itemsOn[1]}
-                    aria-label="Hidratação"
-                    onClick={() => setItemsOn(prev => [prev[0], !prev[1]])}
-                    className={cn(
-                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
-                      itemsOn[1] ? 'bg-purple' : 'bg-ink/14',
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lift ring-0 transition duration-200 ease-in-out',
-                        itemsOn[1] ? 'translate-x-5' : 'translate-x-0',
-                      )}
-                    />
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          </>
+              </>
+            );
+          })()
         ) : (
           <>
             {layout === 'panel' ? (
