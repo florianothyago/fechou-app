@@ -103,6 +103,22 @@ export function tipoDoMovimento(m: Movimento): string {
   return m.kind.replace(/_/g, ' ')
 }
 
+/**
+ * Valor do extrato do ponto de vista da profissional. O ledger guarda a visão do salão (comissão e repasse com
+ * sinal negativo); aqui comissão/crédito entra como `+` e repasse como `−`. Estorno inverte a linha original:
+ * de comissão vira `−`, de repasse vira `+` (sem a original na lista, assume o de comissão).
+ */
+export function valorDoExtrato(m: Movimento, todos: readonly Movimento[]): number {
+  const abs = Math.abs(m.amount)
+  if (m.kind === 'comissao_profissional') return abs
+  if (m.kind === 'pagamento_profissional') return -abs
+  if (m.kind === 'estorno') {
+    const original = m.estornoDeId ? todos.find((x) => x.id === m.estornoDeId) : undefined
+    return original?.kind === 'pagamento_profissional' ? abs : -abs
+  }
+  return m.amount
+}
+
 // ---------- escrita ----------
 
 /** Recusa do servidor com o código e a mensagem segura do domínio (ex.: "Valor excede o saldo disponivel"). */

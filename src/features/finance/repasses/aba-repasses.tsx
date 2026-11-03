@@ -16,6 +16,7 @@ import {
   textoDaRegra,
   tipoDoMovimento,
   quandoCivil,
+  valorDoExtrato,
   type Movimento,
   type RegraRepasse,
   type RepasseDaProfissional,
@@ -286,7 +287,8 @@ function PainelPagar({
 }
 
 /** Uma linha do extrato; comissão ainda não estornada mostra "estornar", que pede confirmação antes de enviar. */
-function LinhaDoExtrato({ m, timeZone, scope }: { m: Movimento; timeZone: string | null; scope: CommandScope | null }) {
+function LinhaDoExtrato({ m, todos, timeZone, scope }: { m: Movimento; todos: readonly Movimento[]; timeZone: string | null; scope: CommandScope | null }) {
+  const valor = valorDoExtrato(m, todos)
   const [confirmando, setConfirmando] = React.useState(false)
   const comando = useEstornar(scope, m.id, () => {
     setConfirmando(false)
@@ -303,8 +305,8 @@ function LinhaDoExtrato({ m, timeZone, scope }: { m: Movimento; timeZone: string
             {m.reversed ? ' · estornada' : ''}
           </span>
         </div>
-        <span className={cn('text-[14px] font-semibold tabular-nums', m.kind === 'estorno' ? 'text-red' : m.amount < 0 ? 'text-ink-2' : 'text-ink')}>
-          {m.amount < 0 ? '− ' : '+ '}{formatBRL(Math.abs(m.amount))}
+        <span className={cn('text-[14px] font-semibold tabular-nums', m.kind === 'estorno' ? 'text-red' : valor < 0 ? 'text-ink-2' : 'text-ink')}>
+          {valor < 0 ? '− ' : '+ '}{formatBRL(Math.abs(valor))}
         </span>
         {m.canReverse && !confirmando ? (
           <button type="button" className={cn('text-[13px] font-semibold text-purple-d', focusRing)} onClick={() => setConfirmando(true)}>
@@ -375,7 +377,7 @@ function PainelExtrato({
         <div className="space-y-3">
           <ul className="divide-y divide-ink/8 rounded-tile bg-tile px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
             {itens.map((m) => (
-              <LinhaDoExtrato key={m.id} m={m} timeZone={timeZone} scope={scope} />
+              <LinhaDoExtrato key={m.id} m={m} todos={itens} timeZone={timeZone} scope={scope} />
             ))}
           </ul>
           {consulta.hasNextPage ? (
