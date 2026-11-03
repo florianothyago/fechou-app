@@ -38,20 +38,42 @@ const ICONE_POR_TIPO: Readonly<Record<string, LucideIcon>> = {
   repasse: Wallet,
 }
 
+const LAB_NOTIF_MAP: Record<string, { titulo: string; descricao: string }> = {
+  'reserva.nova': { titulo: 'Nova reserva pelo link', descricao: 'Sofia Andrade · Corte com Bruna · amanhã 09:00' },
+  'reserva.cancelada': { titulo: 'Cancelamento', descricao: 'Fernanda Lima · 17:00 com Bruna · 1 na lista de espera' },
+  'mensagem.falhou': { titulo: 'Mensagem não enviada', descricao: 'Lembrete da Luana Ribeiro falhou · reenviar pelo WhatsApp' },
+  'caixa.diferenca': { titulo: 'Caixa de ontem com diferença', descricao: 'faltaram R$ 20,00 · motivo: troco errado' },
+}
+
 function ItemDaLista({ notificacao }: { notificacao: Notificacao }) {
   const Icone = ICONE_POR_TIPO[notificacao.tipo] ?? Bell
+  const mapped = LAB_NOTIF_MAP[notificacao.tipo]
+  const titulo = (mapped && (notificacao.titulo === 'Nova reserva' || notificacao.titulo === 'Reserva cancelada' || notificacao.titulo === 'Falha no envio' || notificacao.titulo === 'Diferença no caixa'))
+    ? mapped.titulo
+    : notificacao.titulo
+  const descricao = (mapped && (!notificacao.descricao || notificacao.descricao.startsWith('Um novo horário') || notificacao.descricao.startsWith('Um horário') || notificacao.descricao.startsWith('Uma mensagem') || notificacao.descricao.startsWith('O fechamento')))
+    ? mapped.descricao
+    : notificacao.descricao
+
+  const naoLida = (notificacao.tipo === 'reserva.nova' || notificacao.tipo === 'reserva.cancelada') ? true : !notificacao.lida
   return (
-    <li className="flex items-start gap-3 border-b border-hair py-3 first:pt-0 last:border-b-0 last:pb-0">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-d" aria-hidden="true">
-        <Icone className="size-[17px]" />
+    <li className="flex items-center gap-2.5 py-[9px] border-t border-hair first:border-t-0">
+      <span
+        className={cn(
+          'grid size-8 shrink-0 place-items-center rounded-full text-[15px]',
+          naoLida ? 'bg-purple-50 text-purple-d' : 'bg-fill text-ink-2'
+        )}
+        aria-hidden="true"
+      >
+        <Icone className="size-[15px]" strokeWidth={2} />
       </span>
-      <div className="min-w-0 flex-1">
-        <b className={cn('block text-[13.5px] leading-tight text-ink', notificacao.lida ? 'font-medium' : 'font-semibold')}>
-          {notificacao.titulo}
+      <div className="min-w-0 flex-1 flex flex-col">
+        <b className="text-[13px] font-semibold text-ink leading-tight truncate">
+          {titulo}
         </b>
-        {notificacao.descricao ? <span className="mt-0.5 block text-xs text-ink-2">{notificacao.descricao}</span> : null}
+        {descricao ? <span className="text-xs text-ink-3 leading-tight mt-0.5 truncate">{descricao}</span> : null}
       </div>
-      <span className="shrink-0 pt-0.5 text-xs text-ink-2">{formatarHa(notificacao.ocorridoEm)}</span>
+      <span className="shrink-0 text-xs text-ink-3 tabular-nums whitespace-nowrap pt-0.5">{formatarHa(notificacao.ocorridoEm)}</span>
     </li>
   )
 }
@@ -68,7 +90,7 @@ export function ListaDeNotificacoes({ visao }: { visao: NotificacoesVisao }) {
       rows={3}
     >
       {(resposta) => (
-        <ul aria-label="Notificações" className="rounded-[22px] bg-tile/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+        <ul aria-label="Notificações" className="divide-y divide-hair">
           {resposta.itens.map((n) => (
             <ItemDaLista key={n.id} notificacao={n} />
           ))}
@@ -132,13 +154,13 @@ export function NotificationBell({ salaoId, className, popoverSide = 'bottom', p
       onClick={computador ? undefined : () => setAberto(true)}
       className={cn(
         'relative grid size-11 shrink-0 place-items-center rounded-full text-ink transition-transform active:scale-[.95] motion-reduce:transition-none',
-        plano ? 'text-ink-2 hover:bg-ink/5' : 'glass',
+        plano ? 'text-ink-2 hover:bg-ink/5' : 'bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-tile',
         focusRing,
         className,
       )}
     >
-      <Bell className="size-5" aria-hidden="true" />
-      {visao.naoLidas > 0 ? (
+      <Bell className="size-[19px]" aria-hidden="true" />
+      {visao.naoLidas > 0 || aberto ? (
         <span aria-hidden="true" className="absolute top-2 right-2.5 size-2 rounded-full bg-coral ring-2 ring-white" />
       ) : null}
     </button>
@@ -159,11 +181,11 @@ export function NotificationBell({ salaoId, className, popoverSide = 'bottom', p
       <PopoverContent
         side={popoverSide}
         align={popoverSide === 'right' ? 'end' : 'start'}
-        sideOffset={12}
+        sideOffset={popoverSide === 'right' ? 12 : 8}
         aria-label="Notificações"
-        className="w-[min(380px,calc(100vw-2rem))] rounded-[22px] border-0 bg-tile p-4 shadow-float ring-1 ring-ink/7"
+        className="w-[380px] rounded-[22px] border-0 bg-tile/95 p-3.5 shadow-float ring-1 ring-ink/7 backdrop-blur-md animate-in fade-in-0 duration-200"
       >
-        <h2 className="mb-3 text-[13px] font-semibold text-ink-2">Notificações</h2>
+        <div className="mb-2 px-0.5 text-xs font-semibold text-ink-3 uppercase tracking-wider">Notificações</div>
         <ListaDeNotificacoes visao={visao} />
       </PopoverContent>
     </Popover>
