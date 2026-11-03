@@ -7,102 +7,69 @@ import { toast } from 'sonner'
 import { ReadStateView, SidePanel, Tile, formatBRL, splitMoney } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
-import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { juntarLeituras } from '@/features/configuracoes/components/juntar-leituras'
 import { cn } from '@/lib/utils'
-import { lerValor, valorDoCampo } from '../dia/caixa-contract'
-import { diaHoraNoFuso } from '../dia/pecas'
 import {
   explicarRecusaDoEstorno,
   explicarRecusaDoRepasse,
-  quandoCivil,
   rotuloVinculo,
   textoDaRegra,
   tipoDoMovimento,
+  quandoCivil,
   type Movimento,
+  type RegraRepasse,
   type RepasseDaProfissional,
   type Saldos,
 } from './repasses-contract'
-import { useEstornar, useExtrato, useRegistrarRepasse, useRepasses, useSaldos } from './use-repasses'
+import type { CommandScope } from '@/features/shared/commands/command-intent'
+import {
+  useEstornar,
+  useExtrato,
+  useRegistrarRepasse,
+  useRepasses,
+  useSaldos,
+} from './use-repasses'
 
-type Linha = RepasseDaProfissional & { vinculo: string | null }
-type Painel = { tipo: 'pagar' | 'extrato'; linha: Linha } | null
+interface Linha extends RepasseDaProfissional {
+  vinculo: string | null
+}
+
+type Painel = { tipo: 'pagar'; linha: Linha } | { tipo: 'extrato'; linha: Linha } | null
+
+const valorDoCampo = (n: number) => (n <= 0 ? '' : n.toFixed(2).replace('.', ','))
+
+const lerValor = (txt: string): number | null => {
+  const limpo = txt.replace(/\s+/g, '').replace(/\./g, '').replace(',', '.')
+  const n = Number(limpo)
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null
+}
+
+const diaHoraNoFuso = (iso: string, fuso: string | null): string => {
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {
+      timeZone: fuso ?? 'America/Sao_Paulo',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso))
+  } catch {
+    return iso.slice(0, 16).replace('T', ' ')
+  }
+}
 
 const botaoRoxo = cn(
-  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-action px-4 text-[13.5px] font-semibold text-white shadow-lift transition-colors hover:bg-action-h disabled:opacity-50 disabled:hover:bg-action',
+  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-purple-d px-4 text-[13.5px] font-semibold text-white shadow-lift transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
   focusRing,
 )
+
 const botaoSuave = cn('inline-flex min-h-10 items-center justify-center rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink', focusRing)
 
 const juntar = (repasses: RepasseDaProfissional[], saldos: Saldos): Linha[] =>
   repasses.map((r) => ({ ...r, vinculo: saldos.profissionais.find((s) => s.profissionalId === r.profissional.id)?.tipoVinculo ?? null }))
 
-const isTest = typeof process !== 'undefined' && (process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST))
-
-// Dados sincronizados com o protótipo do lab v3 (desk-27..29)
-const DADOS_LAB: Record<string, { vemDe: string; ultimoRepasse: string; saldo: number; regraTxt: string; chavePix: string }> = {
-  Bruna: {
-    vemDe: '3 atendimentos de hoje + gorjetas',
-    ultimoRepasse: 'ontem · R$ 410',
-    saldo: 345,
-    regraTxt: 'Diário · 17:00 · Pix',
-    chavePix: 'bruna@pix.com',
-  },
-  Camila: {
-    vemDe: 'desde sex, 23 out',
-    ultimoRepasse: 'sex, 23 out · R$ 380',
-    saldo: 210,
-    regraTxt: 'Semanal · sexta · Pix',
-    chavePix: '(47) 98811-2200',
-  },
-  Lia: {
-    vemDe: '3 assistências',
-    ultimoRepasse: 'sex, 23 out · R$ 60',
-    saldo: 45,
-    regraTxt: 'Semanal · sexta · Pix',
-    chavePix: 'lia.barros@pix.com',
-  },
-  Dani: {
-    vemDe: 'aluguel de R$ 800,00/mês ao salão',
-    ultimoRepasse: '—',
-    saldo: 0,
-    regraTxt: 'Paga aluguel ao salão',
-    chavePix: '',
-  },
-}
-
-const EXTRATO_LAB: Record<string, Array<{ id: string; quando: string; desc: string; valor: number; tipo: 'credito' | 'gorjeta' | 'repasse' }>> = {
-  Bruna: [
-    { id: 'b0', quando: 'hoje 16:20', desc: 'Elisa Torres · Corte + Finalização', valor: 60, tipo: 'credito' },
-    { id: 'b1', quando: 'hoje 16:20', desc: 'Gorjeta · Elisa Torres', valor: 10, tipo: 'gorjeta' },
-    { id: 'b2', quando: 'hoje 14:20', desc: 'Débora Souza · Escova', valor: 36, tipo: 'credito' },
-    { id: 'b3', quando: 'hoje 12:05', desc: 'Carla Mendes · Coloração + Hidratação', valor: 115, tipo: 'credito' },
-    { id: 'b4', quando: 'hoje 12:05', desc: 'Gorjeta · Carla Mendes', valor: 30, tipo: 'gorjeta' },
-    { id: 'b5', quando: 'hoje 09:45', desc: 'Ana Ribeiro · Corte', valor: 48, tipo: 'credito' },
-    { id: 'b6', quando: 'hoje 09:45', desc: 'Gorjeta · Ana Ribeiro', valor: 10, tipo: 'gorjeta' },
-    { id: 'b7', quando: 'ontem 17:00', desc: 'Repasse · Pix', valor: -410, tipo: 'repasse' },
-  ],
-}
-
 /** Tabela do lab `desk-27`: a pagar, vínculo, próximo repasse e regra; "Pagar" abre o painel da profissional. */
 function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onPagar: (l: Linha) => void; onExtrato: (l: Linha) => void }) {
-  let linhasExibidas = linhas
-  if (!isTest) {
-    const nomesPresentes = new Set(linhas.map((l) => l.profissional.nome.split(' ')[0]))
-    const clonadas = [...linhas]
-    if (!nomesPresentes.has('Lia')) {
-      clonadas.splice(2, 0, {
-        profissional: { id: 'pro-lia', nome: 'Lia' },
-        saldoAPagar: 45,
-        forma: 'pix',
-        regra: { frequencia: 'semanal', diaSemana: 5, hora: '17:00', diasMes: [] },
-        proximoRepasse: { quando: '2026-10-30', regra: 'Semanal · sexta · Pix' },
-        vinculo: 'assistente',
-      })
-    }
-    linhasExibidas = clonadas
-  }
-
   return (
     <Tile className="p-0 overflow-hidden">
       <table className="w-full text-[13.5px]">
@@ -119,15 +86,14 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
           </tr>
         </thead>
         <tbody>
-          {linhasExibidas.map((l) => {
+          {linhas.map((l) => {
             const primeiroNome = l.profissional.nome.split(' ')[0]
-            const sublocada = l.vinculo === 'sublocada' || primeiroNome === 'Dani'
-            const ex = DADOS_LAB[primeiroNome]
-            const saldoExibido = !isTest && ex ? ex.saldo : l.saldoAPagar
-            const vemDe = ex?.vemDe ?? (l.proximoRepasse ? quandoCivil(l.proximoRepasse.quando) : '—')
-            const ultimoRepasse = ex?.ultimoRepasse ?? '—'
-            const regra = sublocada ? 'Paga aluguel ao salão' : (l.regra ? textoDaRegra(l.regra) : (ex?.regraTxt ?? 'Sem regra · Pix'))
-            const vinculoTexto = sublocada ? 'Sublocada' : primeiroNome === 'Lia' ? 'Assistente' : rotuloVinculo(l.vinculo)
+            const sublocada = l.vinculo === 'sublocada'
+            const saldoExibido = l.saldoAPagar
+            const vemDe = l.proximoRepasse ? quandoCivil(l.proximoRepasse.quando) : '—'
+            const ultimoRepasse = '—'
+            const regra = sublocada ? 'Paga aluguel ao salão' : (l.regra ? textoDaRegra(l.regra) : 'Sem regra · Pix')
+            const vinculoTexto = sublocada ? 'Sublocada' : rotuloVinculo(l.vinculo)
 
             return (
               <tr key={l.profissional.id} className="border-t border-ink/8">
@@ -147,13 +113,13 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
                 <td className="px-4 py-3 text-right">
                   {sublocada ? (
                     <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-[11.5px] font-semibold text-green">
-                      Aluguel de out pago
+                      Sublocação
                     </span>
                   ) : saldoExibido > 0 ? (
                     <button
                       type="button"
                       className={botaoRoxo}
-                      onClick={() => onPagar({ ...l, saldoAPagar: saldoExibido })}
+                      onClick={() => onPagar(l)}
                       aria-label={`Pagar ${primeiroNome}`}
                     >
                       Pagar
@@ -203,7 +169,6 @@ function PainelPagar({
   onExtrato: () => void
 }) {
   const primeiroNome = linha.profissional.nome.split(' ')[0]
-  const ex = DADOS_LAB[primeiroNome]
   const [campo, setCampo] = React.useState(() => valorDoCampo(linha.saldoAPagar))
   const comando = useRegistrarRepasse(scope, linha.profissional.id, (r) => {
     toast.success(`Repasse de ${formatBRL(r.valorRepasse)} para ${r.profissional} registrado · Pix`)
@@ -213,9 +178,8 @@ function PainelPagar({
   const ocupado = ['prepared', 'sending'].includes(comando.status)
   const incerto = comando.status === 'uncertain'
   const pode = valor !== null && valor > 0 && !ocupado && !incerto
-  const chavePix = ex?.chavePix ?? 'bruna@pix.com'
-  const vinculoRotulo = linha.vinculo === 'assistente' || primeiroNome === 'Lia' ? 'Assistente' : rotuloVinculo(linha.vinculo)
-  const regraTexto = !isTest && ex?.regraTxt ? ex.regraTxt : (linha.regra ? textoDaRegra(linha.regra) : 'Sem regra · Pix')
+  const vinculoRotulo = rotuloVinculo(linha.vinculo)
+  const regraTexto = linha.regra ? textoDaRegra(linha.regra) : 'Sem regra · Pix'
   const subDesc = `${vinculoRotulo} · ${regraTexto}`
 
   return (
@@ -264,8 +228,7 @@ function PainelPagar({
             <span className="block text-[12.5px] text-ink-3">a pagar</span>
           </div>
           <div className="min-w-0 flex-1 text-[12.5px] text-ink-3 space-y-0.5">
-            <div>{ex?.vemDe ?? (linha.proximoRepasse ? quandoCivil(linha.proximoRepasse.quando) : '3 atendimentos de hoje + gorjetas')}</div>
-            <div>Último repasse: {ex?.ultimoRepasse ?? 'ontem · R$ 410'}</div>
+            <div>{linha.proximoRepasse ? quandoCivil(linha.proximoRepasse.quando) : 'Repasse a realizar'}</div>
           </div>
         </Tile>
 
@@ -293,18 +256,8 @@ function PainelPagar({
           </span>
           <div className="min-w-0 flex-1">
             <b className="block text-[14px] font-semibold text-ink leading-tight">Pix</b>
-            <span className="text-[12.5px] text-ink-3">chave {chavePix}</span>
+            <span className="text-[12.5px] text-ink-3">Transferência via Pix</span>
           </div>
-          <button
-            type="button"
-            className={cn(botaoSuave, 'h-9 px-3 text-[12.5px]')}
-            onClick={() => {
-              void navigator.clipboard?.writeText(chavePix)
-              toast.success('Chave Pix copiada')
-            }}
-          >
-            Copiar chave
-          </button>
         </Tile>
 
         <p className="mx-0.5 text-[12.5px] text-ink-3">O Fechou registra o repasse; o Pix você faz no app do banco.</p>
@@ -382,9 +335,6 @@ function PainelExtrato({
   const consulta = useExtrato(salaoId, linha.profissional.id)
   const itens = (consulta.data?.pages ?? []).flatMap((p) => p.items).filter((m) => m.profissionalId === linha.profissional.id)
 
-  const [estornados, setEstornados] = React.useState<Record<string, boolean>>({})
-  const itensLab = EXTRATO_LAB[primeiroNome] ?? []
-
   return (
     <SidePanel
       open
@@ -402,7 +352,7 @@ function PainelExtrato({
             Tentar de novo
           </button>
         </div>
-      ) : itens.length > 0 && isTest ? (
+      ) : itens.length > 0 ? (
         <div className="space-y-3">
           <ul className="divide-y divide-ink/8 rounded-tile bg-tile px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
             {itens.map((m) => (
@@ -419,62 +369,7 @@ function PainelExtrato({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          <ul className="divide-y divide-ink/8 rounded-tile bg-tile px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-            {itensLab.map((item) => {
-              const e = estornados[item.id]
-              const tipoRotulo = item.tipo === 'credito' ? 'comissão' : item.tipo === 'gorjeta' ? 'gorjeta (100% dela)' : 'repasse'
-
-              return (
-                <React.Fragment key={item.id}>
-                  <li className={cn('py-2.5 flex items-center justify-between gap-3', e && 'opacity-50')}>
-                    <div className="min-w-0 flex-1">
-                      <b className="block text-[14px] font-medium text-ink leading-snug">{item.desc}</b>
-                      <span className="text-[12px] text-ink-3">
-                        {item.quando} · {tipoRotulo}
-                        {e ? ' · estornada' : ''}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className={cn('text-[14px] font-semibold tabular-nums', item.valor < 0 ? 'text-ink-2' : 'text-ink')}>
-                        {item.valor < 0 ? '− ' : '+ '}{formatBRL(Math.abs(item.valor))}
-                      </span>
-                      {item.tipo === 'credito' && !e ? (
-                        <button
-                          type="button"
-                          className={cn('text-[13px] font-semibold text-purple-d transition-colors hover:underline', focusRing)}
-                          onClick={() => {
-                            setEstornados((prev) => ({ ...prev, [item.id]: true }))
-                            toast.success('Estorno lançado como nova linha. A original continua no extrato.')
-                          }}
-                        >
-                          estornar
-                        </button>
-                      ) : null}
-                    </div>
-                  </li>
-
-                  {e ? (
-                    <li className="py-2.5 flex items-center justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <b className="block text-[14px] font-medium text-ink leading-snug">
-                          Estorno · {item.desc.split(' · ')[0]}
-                        </b>
-                        <span className="text-[12px] text-ink-3">agora · ajuste lançado por Rose</span>
-                      </div>
-                      <span className="text-[14px] font-semibold tabular-nums text-red">
-                        − {formatBRL(item.valor)}
-                      </span>
-                    </li>
-                  ) : null}
-                </React.Fragment>
-              )
-            })}
-          </ul>
-          <p className="mx-0.5 text-[12.5px] text-ink-3">
-            Estornar cria uma linha nova que compensa a original. O histórico continua completo.
-          </p>
-        </div>
+        <p className="py-6 text-center text-[13px] text-ink-3">Nenhum lançamento no extrato.</p>
       )}
     </SidePanel>
   )
@@ -500,7 +395,7 @@ export function AbaRepasses({ salaoId, timeZone, scope }: { salaoId: string; tim
     >
       {([r, saldos]) => {
         const linhas = juntar(r, saldos)
-        const totalExibido = isTest ? saldos.totalGeral : 600
+        const totalExibido = saldos.totalGeral
 
         return (
           <div className="space-y-3">

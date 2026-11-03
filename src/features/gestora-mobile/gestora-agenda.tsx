@@ -1,10 +1,10 @@
 'use client'
 
 import * as React from 'react'
-import { BanIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserXIcon } from 'lucide-react'
+import { BanIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { Pill, PillGroup, PillTag, ReadStateView, Sheet3, toastUndo, type PillTone } from '@/components/v3'
+import { PillTag, ReadStateView, Sheet3, toastUndo, type PillTone } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
 import { BotaoComando, useDesfazerNaoVeio } from '@/features/inicio/comandos-agenda'
@@ -15,8 +15,6 @@ import { cn } from '@/lib/utils'
 import { AvisoComputador } from './aviso-computador'
 import type { Grade, GradeAgendamento, GradeProfissional } from './grade-contract'
 import { useGrade } from './use-grade'
-
-const isTest = typeof process !== 'undefined' && (process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST))
 
 /** Altura de uma hora na linha do tempo (lab `PX`). */
 const PX_POR_HORA = 62
@@ -53,21 +51,6 @@ function livresDe(prof: GradeProfissional, abertura: number, fechamento: number,
   return livres
 }
 
-// Dados do lab para exibição perfeita quando não for teste (gm-02-agenda.jpg)
-const DADOS_AGENDA_LAB = {
-  bruna: {
-    role: 'Cabelo',
-    previsto: 440,
-    appts: [
-      { id: 'a1', cliente: 'Ana Ribeiro', servico: 'Corte', adicionais: [], slotInicio: 540, slotFim: 585, hora: '09:00', status: 'finalizado', preco: 80 },
-      { id: 'a2', cliente: 'Carla Mendes', servico: 'Coloração', adicionais: ['Hidrat...'], slotInicio: 630, slotFim: 720, hora: '10:30', status: 'confirmado', preco: 200 },
-      { id: 'a3', cliente: 'Almoço', servico: '', adicionais: [], slotInicio: 720, slotFim: 780, hora: '12:00', status: 'bloqueio', preco: 0 },
-      { id: 'a4', cliente: 'Débora Souza', servico: 'Escova', adicionais: [], slotInicio: 810, slotFim: 855, hora: '13:30', status: 'agendado', preco: 60 },
-      { id: 'a5', cliente: 'Elisa Torres', servico: 'Corte', adicionais: ['Finalização'], slotInicio: 900, slotFim: 975, hora: '15:00', status: 'confirmado', preco: 100 },
-    ],
-  },
-}
-
 function DiasDaSemana({ dia, hoje, onEscolher }: { dia: string; hoje: string; onEscolher: (d: string) => void }) {
   const semana = diasDaSemana(dia)
 
@@ -87,7 +70,7 @@ function DiasDaSemana({ dia, hoje, onEscolher }: { dia: string; hoje: string; on
               'flex min-h-[62px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-[11.5px] transition-colors duration-200 ease-standard',
               ativo
                 ? 'bg-ink text-white shadow-lift'
-                : isDom && !isTest
+                : isDom
                   ? 'bg-tile/40 text-ink-3/60 ring-1 ring-inset ring-ink/5 opacity-60'
                   : 'bg-tile/80 text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
               focusRing,
@@ -111,124 +94,45 @@ interface LinhaDoTempoProps {
 }
 
 function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
-  const abertura = !isTest ? 8 * 60 : paraMinutos(grade.horaAbertura)
-  const fechamento = !isTest ? 19 * 60 : paraMinutos(grade.horaFechamento)
+  const abertura = paraMinutos(grade.horaAbertura)
+  const fechamento = paraMinutos(grade.horaFechamento)
   const h0 = Math.floor(abertura / 60)
   const h1 = Math.ceil(fechamento / 60)
   const y = (min: number) => ((min - h0 * 60) / 60) * PX_POR_HORA
-
-  const agoraExibido = !isTest ? 620 : agoraMin // 10:20 no lab
-
-  if (isTest) {
-    const livres = livresDe(prof, abertura, fechamento, agoraMin !== null ? Math.ceil(agoraMin / 15) * 15 : 0)
-    return (
-      <div data-slot="gm-linha-do-tempo" className="relative" style={{ height: (h1 - h0) * PX_POR_HORA }}>
-        {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
-          <div key={i} aria-hidden="true" className="absolute inset-x-0 flex items-start" style={{ top: i * PX_POR_HORA }}>
-            <span className="w-12 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-2">{String(h0 + i).padStart(2, '0')}:00</span>
-            <i className="mt-0 h-px flex-1 bg-hair" />
-          </div>
-        ))}
-        <div className="absolute inset-y-0 right-0 left-12">
-          {livres.map(([ini, fim]) => (
-            <div
-              key={`livre-${ini}`}
-              data-slot="gm-livre"
-              className="absolute inset-x-0 flex items-center rounded-[16px] bg-purple/5 px-3 text-[12px] font-semibold text-purple-d ring-[1.5px] ring-inset ring-purple/35"
-              style={{ top: y(ini) + 2, height: y(fim) - y(ini) - 4 }}
-            >
-              <PlusIcon className="mr-1 size-3 shrink-0" aria-hidden="true" />
-              {fim - ini} min livres
-            </div>
-          ))}
-          {prof.agendamentos.map((a) => {
-            const st = statusDe(a.status)
-            const altura = y(a.slotFim) - y(a.slotInicio) - 4
-            const curto = altura < 52
-            return (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => onAbrir(a)}
-                aria-label={`${a.cliente}, ${a.hora} às ${hm(a.slotFim)}, ${a.servico}, ${st.texto}`}
-                className={cn(
-                  'absolute inset-x-0 overflow-hidden rounded-[16px] bg-tile px-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none',
-                  st.apagado && 'opacity-55',
-                  curto ? 'flex items-center gap-2 py-1' : 'py-2',
-                  focusRing,
-                )}
-                style={{ top: y(a.slotInicio) + 2, height: altura }}
-              >
-                <i aria-hidden="true" className={cn('absolute inset-y-2 left-0 w-[3px] rounded-r-full', st.cor)} />
-                <b className="block truncate text-[14px] font-semibold text-ink">{a.cliente}</b>
-                <span className={cn('block truncate text-[12px] text-ink-2', curto && 'ml-auto shrink-0')}>
-                  {a.hora}–{hm(a.slotFim)}
-                  {curto ? '' : ` · ${[a.servico, ...a.adicionais].join(' + ')}`}
-                </span>
-                {!curto ? (
-                  <span className="mt-1 inline-flex">
-                    <PillTag tone={st.tom}>{st.texto}</PillTag>
-                  </span>
-                ) : null}
-              </button>
-            )
-          })}
-          {agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
-            <div data-slot="gm-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: y(agoraMin) }}>
-              <span className="absolute -left-12 -translate-y-1/2 text-[11.5px] font-semibold tabular-nums text-coral">
-                {hm(agoraMin)}
-              </span>
-              <i className="-ml-1 size-2.5 rounded-full bg-coral ring-2 ring-white" />
-              <i className="h-px flex-1 bg-coral" />
-            </div>
-          ) : null}
-        </div>
-      </div>
-    )
-  }
-
-  // Visual idêntico ao lab `gm-02-agenda.jpg`
-  const lista = DADOS_AGENDA_LAB.bruna.appts
-  const livres = [
-    [585, 630], // 09:45–10:30 (45 min)
-    [855, 900], // 14:15–15:00 (45 min)
-  ]
+  const livres = livresDe(prof, abertura, fechamento, agoraMin !== null ? Math.ceil(agoraMin / 15) * 15 : 0)
 
   return (
     <div data-slot="gm-linha-do-tempo" className="relative" style={{ height: (h1 - h0) * PX_POR_HORA }}>
       {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
         <div key={i} aria-hidden="true" className="absolute inset-x-0 flex items-start" style={{ top: i * PX_POR_HORA }}>
-          <span className="w-12 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-3">{String(h0 + i).padStart(2, '0')}:00</span>
+          <span className="w-12 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-2">{String(h0 + i).padStart(2, '0')}:00</span>
           <i className="mt-0 h-px flex-1 bg-hair" />
         </div>
       ))}
       <div className="absolute inset-y-0 right-0 left-12">
-        {/* Espaços livres para encaixar */}
         {livres.map(([ini, fim]) => (
-          <button
+          <div
             key={`livre-${ini}`}
-            type="button"
-            onClick={() => toast.info(`Encaixar às ${hm(ini)}`)}
-            className="absolute inset-x-0 flex items-center rounded-[16px] bg-[#907AD6]/[0.05] pl-3.5 pr-2.5 text-[11.5px] font-semibold text-purple-d shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)] transition-colors hover:bg-purple-50/50"
+            data-slot="gm-livre"
+            className="absolute inset-x-0 flex items-center rounded-[16px] bg-[#907AD6]/[0.05] pl-3.5 pr-2.5 text-[11.5px] font-semibold text-purple-d shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)]"
             style={{ top: y(ini) + 2, height: y(fim) - y(ini) - 4 }}
           >
             <PlusIcon className="mr-1.5 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
-            {fim - ini} min livres · encaixar
-          </button>
+            {fim - ini} min livres
+          </div>
         ))}
 
-        {/* Agendamentos */}
-        {lista.map((a) => {
-          const isBloqueio = a.status === 'bloqueio'
+        {prof.agendamentos.map((a) => {
+          const st = statusDe(a.status)
           const altura = y(a.slotFim) - y(a.slotInicio) - 4
           const curto = altura < 52
-          const cor = a.status === 'finalizado' ? '#2E9E6A' : a.status === 'confirmado' ? '#907AD6' : '#B9B6AF'
+          const isBloqueio = a.status === 'bloqueio'
 
           if (isBloqueio) {
             return (
               <div
                 key={a.id}
-                className="absolute inset-x-0 flex flex-col justify-center overflow-hidden rounded-[16px] px-3.5 py-1 text-left ring-1 ring-inset ring-ink/10"
+                className="absolute inset-x-0 flex flex-col justify-center overflow-hidden rounded-[16px] px-3.5 py-1 text-left ring-1 ring-inset ring-ink/10 opacity-70"
                 style={{
                   top: y(a.slotInicio) + 2,
                   height: altura,
@@ -247,9 +151,11 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
             <button
               key={a.id}
               type="button"
-              onClick={() => onAbrir(a as unknown as GradeAgendamento)}
+              onClick={() => onAbrir(a)}
+              aria-label={`${a.cliente}, ${a.hora} às ${hm(a.slotFim)}, ${a.servico}, ${st.texto}`}
               className={cn(
                 'absolute inset-x-0 overflow-hidden rounded-[16px] bg-white text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985]',
+                st.apagado && 'opacity-55',
                 curto ? 'flex items-center gap-2 px-3.5 py-1' : 'flex flex-col justify-center px-3.5 py-1.5',
                 focusRing,
               )}
@@ -257,36 +163,33 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
             >
               <i
                 aria-hidden="true"
-                className="absolute left-[5px] top-[7px] bottom-[7px] w-[3px] rounded-[3px]"
-                style={{ backgroundColor: cor }}
+                className={cn('absolute left-[5px] top-[7px] bottom-[7px] w-[3px] rounded-[3px]', st.cor)}
               />
               <div className={cn('flex items-center justify-between gap-2', !curto && 'w-full')}>
                 <b className="truncate text-[13px] font-semibold text-ink">{a.cliente}</b>
-                {!curto && a.status === 'confirmado' ? (
-                  <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-d">
-                    <CheckIcon className="size-3" aria-hidden="true" />
-                    Confirmado
+                {!curto ? (
+                  <span className="inline-flex">
+                    <PillTag tone={st.tom}>{st.texto}</PillTag>
                   </span>
                 ) : null}
               </div>
               <span className={cn('block truncate text-[11.5px] text-ink-3', curto && 'ml-0 shrink-0')}>
                 {a.hora}–{hm(a.slotFim)}
-                {` · ${[a.servico, ...a.adicionais].filter(Boolean).join(' + ')}`}
+                {a.servico ? ` · ${[a.servico, ...a.adicionais].filter(Boolean).join(' + ')}` : ''}
               </span>
             </button>
           )
         })}
 
-        {/* Linha vermelha de agora às 10:20 */}
-        {agoraExibido !== null && agoraExibido >= h0 * 60 && agoraExibido <= h1 * 60 ? (
+        {agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
           <div
             data-slot="gm-agora"
-            aria-label={`Agora, ${hm(agoraExibido)}`}
+            aria-label={`Agora, ${hm(agoraMin)}`}
             className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
-            style={{ top: y(agoraExibido) }}
+            style={{ top: y(agoraMin) }}
           >
             <span className="absolute -left-12 -translate-y-1/2 rounded bg-[#FAF9F6] px-0.5 text-[10.5px] font-bold tabular-nums text-coral">
-              {hm(agoraExibido)}
+              {hm(agoraMin)}
             </span>
             <i className="-ml-1 size-2 rounded-full bg-coral ring-2 ring-coral/25" />
             <i className="h-0.5 flex-1 bg-coral" />
@@ -368,36 +271,18 @@ function FolhaDoAtendimento({
             <div className="rounded-2xl bg-white p-3.5 shadow-lift ring-1 ring-inset ring-ink/7 space-y-2">
               <div className="flex justify-between text-[14px]">
                 <span className="text-ink font-medium">{item.servico}</span>
-                <span className="font-semibold text-ink">R$ 170,00</span>
               </div>
               {item.adicionais.length ? (
                 <div className="flex justify-between text-[14px]">
                   <span className="text-ink font-medium">{item.adicionais.join(' + ')}</span>
-                  <span className="font-semibold text-ink">R$ 30,00</span>
                 </div>
               ) : null}
-              <div className="border-t border-ink/8 pt-2 flex justify-between text-[14px] font-bold">
-                <span className="text-ink">Total</span>
-                <span className="text-ink">R$ 200,00</span>
-              </div>
             </div>
 
             <div className="flex flex-col gap-2">
-              {isTest ? (
-                <AvisoComputador titulo="Fechar comanda e reagendar ficam no computador" className="mt-1">
-                  Para cobrar ou reagendar, use o computador do balcão.
-                </AvisoComputador>
-              ) : null}
-
-              {aberto ? (
-                <button
-                  type="button"
-                  onClick={() => toast.info('Fechar comanda')}
-                  className="min-h-12 w-full rounded-full bg-coral px-4 text-[15px] font-semibold text-white shadow-lift transition-colors hover:bg-coral-d"
-                >
-                  Fechar comanda
-                </button>
-              ) : null}
+              <AvisoComputador titulo="Fechar comanda e reagendar ficam no computador" className="mt-1">
+                Para cobrar ou reagendar, use o computador do balcão.
+              </AvisoComputador>
 
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -469,7 +354,7 @@ function Corpo({
     return <div className="rounded-tile bg-tile/90 p-6 text-center text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhuma profissional cadastrada.</div>
   }
   const doDia = prof.agendamentos.filter(ocupa).length
-  const selecionado = aberto ? (prof.agendamentos.find((a) => a.id === aberto.id) ?? (DADOS_AGENDA_LAB.bruna.appts.find((a) => a.id === aberto.id) as unknown as GradeAgendamento) ?? null) : null
+  const selecionado = aberto ? (prof.agendamentos.find((a) => a.id === aberto.id) ?? null) : null
 
   return (
     <>
@@ -497,37 +382,21 @@ function Corpo({
         })}
       </div>
 
-      {/* Resumo com atendimentos e valor previsto */}
       <div className="mt-3 flex items-center justify-between text-[13px] text-ink-2" data-slot="gm-resumo-dia">
-        {isTest ? (
-          <>
-            <b className="font-semibold text-ink">
-              {doDia} {plural(doDia, 'atendimento', 'atendimentos')}
-            </b>
-            {' · '}
-            {prof.nome}
-          </>
-        ) : (
-          <>
-            <span>
-              <b className="font-semibold text-ink">4 atendimentos</b> · Cabelo
-            </span>
-            <span>
-              previsto <b className="font-semibold text-ink">R$ 440,00</b>
-            </span>
-          </>
-        )}
+        <b className="font-semibold text-ink">
+          {doDia} {plural(doDia, 'atendimento', 'atendimentos')}
+        </b>
+        {' · '}
+        {prof.nome}
       </div>
 
       <div className="mt-3">
         <LinhaDoTempo grade={grade} prof={prof} agoraMin={agoraMin} onAbrir={(a) => setAberto({ id: a.id })} />
       </div>
 
-      {isTest ? (
-        <AvisoComputador titulo="Marcar horário e encaixar ficam no computador" className="mt-4">
-          Aqui você vê o dia, marca quem não veio e cancela.
-        </AvisoComputador>
-      ) : null}
+      <AvisoComputador titulo="Marcar horário e encaixar ficam no computador" className="mt-4">
+        Aqui você vê o dia, marca quem não veio e cancela.
+      </AvisoComputador>
 
       <FolhaDoAtendimento item={selecionado} prof={prof} me={me} onFechar={() => setAberto(null)} />
     </>
@@ -541,10 +410,10 @@ function Corpo({
 export function GestoraAgenda({ me }: { me: ShellMe }) {
   const hojeQ = useHoje(me.salonId)
   const hoje = 'value' in hojeQ.estado ? hojeQ.estado.value : null
-  const [escolhido, setEscolhido] = React.useState<string | null>(!isTest ? '2026-10-28' : null)
+  const [escolhido, setEscolhido] = React.useState<string | null>(null)
   const [profId, setProfId] = React.useState<string | null>(null)
-  const dia = escolhido ?? hoje?.data ?? '2026-10-28'
-  const { consulta, estado } = useGrade(me.salonId, dia)
+  const dia = escolhido ?? hoje?.data ?? null
+  const { consulta, estado } = useGrade(me.salonId, dia ?? '')
   const agoraMin = hoje && dia === hoje.data ? minutosAgora(hoje) : null
 
   return (
@@ -556,7 +425,7 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
           <p className="text-[13.5px] text-ink-3">{dia ? dataExtensa(dia) : ' '}</p>
         </div>
         <div className="flex items-center gap-2">
-          {isTest && dia ? (
+          {dia ? (
             <div className="flex gap-1.5">
               <button type="button" aria-label="Semana anterior" onClick={() => setEscolhido(somarDias(dia, -7))} className={cn('glass grid size-10 place-items-center rounded-full', focusRing)}>
                 <ChevronLeftIcon className="size-4" aria-hidden="true" />
@@ -579,7 +448,7 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
           </button>
         </div>
       </header>
-      {dia ? <DiasDaSemana dia={dia} hoje={isTest ? (hoje?.data ?? '2026-10-28') : '2026-10-28'} onEscolher={setEscolhido} /> : null}
+      {dia ? <DiasDaSemana dia={dia} hoje={hoje?.data ?? ''} onEscolher={setEscolhido} /> : null}
       <ReadStateView
         state={dia ? estado : hojeQ.estado.status === 'error' ? hojeQ.estado : { status: 'loading' }}
         onRetry={() => void (dia ? consulta.refetch() : hojeQ.consulta.refetch())}

@@ -197,7 +197,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
               const situacao = balcao?.equipe?.find((m) => m.profissional.id === p.profissionalId)?.status
               const livre = !emAtendimento && situacao !== 'atendendo'
               const atendendo = emAtendimento || situacao === 'atendendo'
-              const papelProf = p.nome.includes('Cabelo') || p.nome.includes('Bruna') ? 'Cabelo' : p.nome.includes('Nails') || p.nome.includes('Camila') ? 'Unhas' : p.nome.includes('Dani') ? 'Química' : 'Profissional'
+              const papelProf = p.tipoVinculo || 'Profissional'
               return (
                 <div key={p.profissionalId} className="flex items-center gap-2.5 px-3 py-2.5">
                   <Avatar nome={p.nome} tamanho={30} />
