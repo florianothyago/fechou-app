@@ -1150,15 +1150,15 @@ export function AbaVisaoGeral({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 mt-3.5 p-3 rounded-[16px] bg-purple-50">
+                    <div className="flex items-center gap-2 mt-3.5 p-2.5 rounded-[16px] bg-purple-50">
                       <span className="size-7 rounded-[9px] bg-white text-purple-d grid place-items-center flex-none">
                         <SparklesIcon className="size-3.5" />
                       </span>
                       <div className="flex-1 min-w-0 flex flex-col">
-                        <b className="text-[13px] font-semibold text-ink truncate">
+                        <b className="text-[12.5px] font-semibold text-ink leading-tight whitespace-nowrap">
                           3 clientes concentram 6 faltas
                         </b>
-                        <span className="text-[11.5px] text-ink-2 truncate">
+                        <span className="text-[11px] text-ink-2 leading-tight whitespace-nowrap">
                           pedir confirmação na véspera
                         </span>
                       </div>
@@ -1166,7 +1166,7 @@ export function AbaVisaoGeral({
                         type="button"
                         onClick={() => onNavegar?.('clientes')}
                         className={cn(
-                          'inline-flex h-8 items-center px-3 rounded-full bg-white text-[12.5px] font-semibold text-ink shadow-sm',
+                          'inline-flex h-7 items-center px-2.5 rounded-full bg-white text-[12px] font-semibold text-ink shadow-sm shrink-0',
                           focusRing,
                         )}
                       >
