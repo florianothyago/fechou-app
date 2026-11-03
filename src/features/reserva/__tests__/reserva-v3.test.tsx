@@ -25,7 +25,7 @@ const CORTE: ServicoVitrine = {
   proximoHorario: '2026-10-28T16:30', adicionais: [], profissionais: [{ id: 'grazi', nome: 'Grazi' }],
 }
 const VITRINE = {
-  salao: { nome: "Espaço D'elas", slug: 'espaco', endereco: 'Rua das Palmeiras, 120', comoChegar: 'Estacionamento em frente', comodidades: ['Estacionamento'], abertoHoje: { abre: '09:00', fecha: '19:00' }, timeZone: 'America/Sao_Paulo' },
+  salao: { nome: "Espaço D'elas", slug: 'espaco', endereco: 'Rua das Palmeiras, 120', comoChegar: 'Estacionamento em frente', comodidades: ['Estacionamento'], abertoHoje: { abre: '09:00', fecha: '19:00' }, timeZone: 'America/Sao_Paulo', whatsapp: '47999990000' },
   hojeAindaTem: ['2026-10-28T14:15', '2026-10-28T16:15'],
   categorias: [{ id: 'unhas', nome: 'Unhas' }, { id: 'cabelo', nome: 'Cabelo' }, { id: 'cilios', nome: 'Cílios' }],
   servicos: [GEL, CORTE],
@@ -170,8 +170,8 @@ describe('reserva pública v3', () => {
     expect(cats.getAllByRole('button').map((b) => b.textContent)).toEqual(['Todos', 'Unhas', 'Cabelo'])
     fireEvent.click(cats.getByRole('button', { name: 'Cabelo' }))
     expect(screen.queryByRole('button', { name: /Esmaltação em gel/ })).toBeNull()
-    // A página prepara o cookie de visitante exigido pela reserva.
-    await waitFor(() => expect(chamadas.some((c) => c.url === '/api/agendar/espaco')).toBe(true))
+    // O cookie de visitante vem da própria vitrine: nenhuma chamada ao GET antigo.
+    expect(chamadas.some((c) => c.url === '/api/agendar/espaco' && c.method === 'GET')).toBe(false)
   })
 
   it('escolhe serviço, adicional, profissional e horário; confirma e mostra o recibo do servidor', async () => {
@@ -307,6 +307,35 @@ describe('reserva pública v3', () => {
     expect(perfil.headers.get('Authorization')).toBe('Bearer g1')
     expect(perfil.body).toEqual({ aniversario: { dia: 12, mes: 3 }, cuidados: [{ tipo: 'alergia', texto: 'Alergia a henna' }], consentimentoCuidados: true })
     expect(chamadas.find((c) => c.method === 'PUT' && c.url.endsWith('/verificacao'))!.body).toEqual({ telefone: '47998124410', codigo: '123456' })
+  })
+
+  it('perfil: com grantPerfil da reserva salva sem pedir código', async () => {
+    instalar((c) => {
+      if (c.method === 'POST' && c.url === '/api/agendar/espaco') return { status: 201, body: { ...RECIBO, grantPerfil: 'gp1' } }
+      if (c.method === 'PUT' && c.url === '/api/agendar/espaco/perfil') return { status: 200, body: { ok: true } }
+      return undefined
+    })
+    await ateQuando()
+    fireEvent.click(await screen.findByRole('button', { name: '09:00' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Continuar · / }))
+    fireEvent.change(await screen.findByPlaceholderText('Como podemos te chamar'), { target: { value: 'Ana' } })
+    fireEvent.change(screen.getByPlaceholderText('(47) 90000-0000'), { target: { value: '47998124410' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar reserva' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Completar' }))
+    const folha = await screen.findByRole('dialog')
+    fireEvent.change(within(folha).getByLabelText('Dia do aniversário'), { target: { value: '12' } })
+    fireEvent.change(within(folha).getByLabelText('Mês do aniversário'), { target: { value: '3' } })
+    fireEvent.click(within(folha).getByRole('button', { name: 'Salvar perfil' }))
+    expect(await screen.findByText('Perfil completo')).toBeTruthy()
+    expect(chamadas.some((c) => c.url.endsWith('/verificacao'))).toBe(false)
+    expect(chamadas.find((c) => c.url === '/api/agendar/espaco/perfil')!.headers.get('Authorization')).toBe('Bearer gp1')
+  })
+
+  it('vitrine mostra o WhatsApp do salão', async () => {
+    instalar(() => undefined)
+    montar()
+    const a = (await screen.findByRole('link', { name: /Falar com o salão/ })) as HTMLAnchorElement
+    expect(a.href).toBe('https://wa.me/5547999990000')
   })
 
   it('erro da vitrine não vira vitrine vazia', async () => {
