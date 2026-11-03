@@ -6,6 +6,8 @@ import {
   salvarCliente,
   adicionarCuidadoCliente,
   removerCuidadosCliente,
+  buscarOrigens,
+  buscarReativacao,
   type SalvarClienteInput,
   type AdicionarCuidadoInput,
 } from './clients/customers-client'
@@ -69,4 +71,20 @@ export function useMutacoesCliente(salaoId: string) {
     adicionarCuidado: mutacaoCuidado,
     removerCuidados: mutacaoRemoverCuidados,
   }
+}
+
+export function useOrigensClientes(salaoId: string) {
+  return useQuery({
+    queryKey: qk.clientes.lista(salaoId, 'origens'),
+    queryFn: ({ signal }) => buscarOrigens(signal),
+  })
+}
+
+export function useReativacaoClientes(salaoId: string, habilitado: boolean) {
+  return useQuery({
+    queryKey: qk.clientes.lista(salaoId, 'reativacao'),
+    queryFn: ({ signal }) => buscarReativacao(signal),
+    enabled: habilitado,
+    retry: false,
+  })
 }

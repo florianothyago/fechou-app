@@ -25,7 +25,7 @@ import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import type { ClienteLinha, FichaCliente } from '../clients/customers-client'
 import { formatarReais, formatarTelefone, formatarUltimaVisita } from '../customers-model'
-import { useFichaCliente, useListaClientes, useMutacoesCliente } from '../use-customers'
+import { useFichaCliente, useListaClientes, useMutacoesCliente, useOrigensClientes, useReativacaoClientes } from '../use-customers'
 
 export interface ClientesCelularProps {
   salaoId: string
@@ -554,6 +554,107 @@ function FichaClienteCelular({
   )
 }
 
+const CORES_ORIGEM = ['#907AD6', '#F28482', '#C9C3EE', '#E7D2C0', '#9AD0B8', '#F2C879']
+const ROTULOS_ORIGEM: Record<string, string> = {
+  link_reserva: 'Link de reserva',
+  nao_informada: 'Não informada',
+  balcao: 'Balcão',
+  indicacao: 'Indicação',
+  instagram: 'Instagram',
+  google: 'Google',
+}
+
+function rotuloOrigem(o: string): string {
+  const chave = o.toLowerCase()
+  if (ROTULOS_ORIGEM[chave]) return ROTULOS_ORIGEM[chave]
+  const limpo = o.replace(/_/g, ' ')
+  return limpo.charAt(0).toUpperCase() + limpo.slice(1)
+}
+
+function nomeDoMes(mes: string): string {
+  const [a, m] = mes.split('-').map(Number)
+  if (!a || !m) return ''
+  return new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(a, m - 1, 1)))
+}
+
+function BlocoOrigens({ salaoId }: { salaoId: string }) {
+  const { data } = useOrigensClientes(salaoId)
+  if (!data) return null
+  const itens = [...data.origens].filter((o) => o.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade)
+  return (
+    <section aria-label="De onde vêm as clientes novas">
+      <div className="mt-6 flex items-baseline justify-between px-1">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">De onde vêm as clientes novas</h2>
+        <span className="text-[12px] text-ink-3">{nomeDoMes(data.mes)}</span>
+      </div>
+      <div className="mt-2 rounded-[22px] bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7">
+        {itens.length === 0 ? (
+          <p className="py-2 text-center text-[12.5px] text-ink-3">Nenhuma cliente nova neste mês.</p>
+        ) : (
+          <>
+            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+              {itens.map((o, i) => (
+                <i key={o.origem} style={{ flex: o.quantidade, background: CORES_ORIGEM[i % CORES_ORIGEM.length] }} />
+              ))}
+            </div>
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {itens.map((o, i) => (
+                <li key={o.origem} className="flex items-center gap-2 text-[13px] text-ink-2">
+                  <i className="size-2.5 rounded-full" style={{ background: CORES_ORIGEM[i % CORES_ORIGEM.length] }} aria-hidden="true" />
+                  <span className="flex-1">{rotuloOrigem(o.origem)}</span>
+                  <b className="font-semibold text-ink">{o.quantidade}</b>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function BlocoSugestao({ salaoId, onVerSumidas }: { salaoId: string; onVerSumidas: () => void }) {
+  const { data } = useReativacaoClientes(salaoId, true)
+  const fila = data?.clientes ?? []
+  if (fila.length === 0) return null
+  const primeiras = fila.slice(0, 2).map((c) => c.nome.split(' ')[0])
+  const nomes = primeiras.join(' e ')
+  const dias = Math.min(...fila.map((c) => c.diasSemVir ?? Infinity))
+  const unica = fila.length === 1 ? fila[0] : null
+  const acao = 'w-full text-center rounded-full bg-[#17181D] px-4 py-2 text-[13px] font-semibold text-white shadow-lift'
+  return (
+    <section aria-label="Sugestão">
+      <h2 className="mt-6 px-1 text-[15px] font-semibold tracking-[-0.01em] text-ink">Sugestão</h2>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-[22px] bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral/15 text-coral">
+          <UsersIcon className="size-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <b className="block text-[14px] font-semibold text-ink">Clientes sumidas</b>
+          <span className="block text-[12.5px] text-ink-3">
+            {fila.length > 2 ? `${nomes} e mais ${fila.length - 2}` : nomes}
+            {Number.isFinite(dias) ? ` · a partir de ${dias} dias sem vir` : ''}
+          </span>
+        </div>
+        {unica && unica.telefone ? (
+          <a
+            href={`https://wa.me/55${unica.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá, ${unica.nome.split(' ')[0]}! Faz um tempo desde sua última visita. Quer agendar um horário?`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(acao, focusRing)}
+          >
+            Chamar no WhatsApp
+          </a>
+        ) : (
+          <button type="button" onClick={onVerSumidas} className={cn(acao, focusRing)}>
+            Ver sumidas
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps) {
   const [filtro, setFiltro] = React.useState<FiltroAba>('todas')
   const [busca, setBusca] = React.useState('')
@@ -744,6 +845,9 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
           </div>
         )}
       </ReadStateView>
+
+      <BlocoOrigens salaoId={salaoId} />
+      {filtro !== 'hoje' ? <BlocoSugestao salaoId={salaoId} onVerSumidas={() => setFiltro('sumidas')} /> : null}
 
       <Sheet3
         open={modalNova}
