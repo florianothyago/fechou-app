@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 
 import { ReadStateView } from '@/components/v3'
-import { chaveOnboardingVisto } from '@/features/onboarding/onboarding-gestora'
 import { requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
 import { GestoraInicio } from '@/features/gestora-mobile/gestora-inicio'
@@ -13,26 +12,17 @@ import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'
 import { InicioDesktop } from './inicio-desktop'
 
-function onboardingJaVisto(salonId: string): boolean {
-  try {
-    return window.localStorage.getItem(chaveOnboardingVisto(salonId)) === '1'
-  } catch {
-    return false
-  }
-}
-
 /**
- * Primeiro acesso (lab `onb-01` … `onb-05`): enquanto o salão não está pronto e a gestora ainda não passou pelo
- * assistente neste navegador, o Início leva para `/onboarding`. Erro na checagem nunca bloqueia o Início.
+ * Primeiro acesso (lab `onb-01` … `onb-05`): enquanto o servidor diz que o salão não está pronto (`completo`),
+ * o Início leva para `/onboarding`. Erro na checagem nunca bloqueia o Início.
  */
 function PortaDoOnboarding({ me }: { me: ShellMe }) {
   const router = useRouter()
-  const [visto] = React.useState(() => onboardingJaVisto(me.salonId))
   const consulta = useQuery({
     queryKey: qk.inicio.onboarding(me.salonId),
     queryFn: ({ signal }) =>
       requestJson('/api/onboarding/status', (entrada) => (entrada as { completo?: unknown } | null)?.completo === false, { signal, cache: 'no-store' }),
-    enabled: me.papel === 'gestor' && !visto,
+    enabled: me.papel === 'gestor',
     retry: false,
   })
   const pendente = consulta.data === true
