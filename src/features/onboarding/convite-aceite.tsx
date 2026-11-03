@@ -93,6 +93,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
       ? convite.convidadoPor
       : `A ${convite.convidadoPor}`
     : 'A Rose'
+  const seedNome = convite.convidadoPor ? convite.convidadoPor.replace(/^A\s+/i, '') : 'Rose'
   return (
     <Tela
       rodape={
@@ -102,9 +103,18 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
       }
     >
       <div className="pt-[30px] text-center">
-        <span aria-hidden="true" className="mx-auto grid size-[72px] place-items-center rounded-full bg-purple-50 text-[28px] font-semibold text-purple-d">
-          {convite.salao.trim().charAt(0).toUpperCase()}
-        </span>
+        <div className="mx-auto size-[72px] overflow-hidden rounded-full border border-black/5 bg-[#f3ead8] shadow-sm">
+          <img
+            src={`https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(seedNome)}&backgroundColor=f3ead8`}
+            alt={convidante}
+            width={72}
+            height={72}
+            className="size-full object-cover"
+            onError={(e) => {
+              (e.currentTarget as HTMLElement).style.display = 'none'
+            }}
+          />
+        </div>
         <h1 className="mt-3.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">{convidante} te convidou</h1>
         <p className="mt-1 text-[14px] text-ink-2">para usar o Fechou no {convite.salao}</p>
       </div>
