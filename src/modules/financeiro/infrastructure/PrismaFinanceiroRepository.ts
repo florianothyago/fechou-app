@@ -124,7 +124,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
   const profissional = await this.client.profissional.findFirst({
     where: { id: profissionalId, salonId, ativo: true },
     select: {
-      apelido:true,especialidade:true,escalas:{where:{salonId},select:{diaSemana:true,abreMin:true,fechaMin:true}},
+      apelido:true,especialidade:true,chavePix:true,escalas:{where:{salonId},select:{diaSemana:true,abreMin:true,fechaMin:true}},
       id: true,
       nome: true,
       tipoVinculo: true,

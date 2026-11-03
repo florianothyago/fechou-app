@@ -148,6 +148,7 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
                 tipoVinculo: p.tipoVinculo,
                 geraFinanceiro: p.geraFinanceiro,
                 aluguelMensal: p.aluguelMensal,
+                chavePix: p.chavePix ?? null,
               }
             },
             deactivateProfessional: async (id: string) => {

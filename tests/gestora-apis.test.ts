@@ -193,6 +193,25 @@ describe('PUT /api/profissionais', () => {
     expect(res.status).toBe(404)
   })
 
+  it('gestora grava, consulta e remove a chave Pix no salão autenticado', async () => {
+    mockProfFindFirst.mockResolvedValue({ id:'p1', salonId:'s1' })
+    mockProfUpdate.mockImplementation(async ({data}: {data:{chavePix:string|null}}) => ({id:'p1',nome:'Joana',tipoVinculo:'comissionada',geraFinanceiro:true,aluguelMensal:0,chavePix:data.chavePix}))
+    for (const chavePix of ['joana@example.com', null]) {
+      const res=await ProfPut(makeReq('/api/profissionais',{'x-salon-id':'s1'},{id:'p1',chavePix},'PUT'))
+      expect(res.status).toBe(200)
+      expect(await res.json()).toHaveProperty('chavePix',chavePix)
+      expect(mockProfUpdate).toHaveBeenLastCalledWith({where:{id:'p1',salonId:'s1'},data:{chavePix}})
+    }
+    expect(mockProfFindFirst).toHaveBeenCalledWith({where:{id:'p1',salonId:'s1'}})
+  })
+
+  it.each(['profissional','recepcionista'])('nega consulta e alteração de chaves a %s', async role => {
+    const headers={'x-salon-id':'s1','x-user-role':role,...(role==='profissional'?{'x-profissional-id':'p1'}:{})}
+    expect((await ProfGet(makeReq('/api/profissionais',headers))).status).toBe(403)
+    expect((await ProfPut(makeReq('/api/profissionais',headers,{id:'p1',chavePix:'segredo'},'PUT'))).status).toBe(403)
+    expect(mockProfUpdate).not.toHaveBeenCalled()
+  })
+
   it('200 — atualiza nome com sucesso', async () => {
     mockProfFindFirst.mockResolvedValue({ id: 'p1', salonId: 's1' })
     mockProfUpdate.mockResolvedValue({

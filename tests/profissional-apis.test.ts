@@ -82,9 +82,15 @@ describe('GET /api/profissional/me', () => {
     expect(res.status).toBe(404)
   })
 
+  it('nega chave de outra profissional mesmo com identificador forjado', async () => {
+    const res=await ProfMeGet(makeRequest({'x-profissional-id':'outra','x-salon-id':'salon-1'}))
+    expect(res.status).toBe(403)
+    expect(mockProfFindFirst).not.toHaveBeenCalled()
+  })
+
   it('200 — retorna dados do profissional + resumo + salao', async () => {
     mockProfFindFirst.mockResolvedValue({
-      id: 'prof-1', nome: 'Joana', tipoVinculo: 'comissionada',
+      id: 'prof-1', nome: 'Joana', tipoVinculo: 'comissionada', chavePix: 'joana@example.com',
       geraFinanceiro: true, aluguelMensal: 0, ativo: true,
     })
     mockAgendamentoCount
@@ -108,6 +114,8 @@ describe('GET /api/profissional/me', () => {
     const data = await res.json()
     expect(data.profissional.nome).toBe('Joana')
     expect(data.profissional.tipoVinculo).toBe('comissionada')
+    expect(data.profissional.chavePix).toBe('joana@example.com')
+    expect(mockProfFindFirst).toHaveBeenCalledWith(expect.objectContaining({where:{id:'prof-1',salonId:'salon-1',ativo:true},select:expect.objectContaining({chavePix:true})}))
     expect(data.resumo.agendamentosHoje).toBe(3)
     expect(data.resumo.totalAtendidos).toBe(15)
     expect(data.resumo.saldoAPagar).toBe(250.50)

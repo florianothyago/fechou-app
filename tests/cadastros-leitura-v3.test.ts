@@ -11,9 +11,9 @@ it('serviços preservam dados legados e incluem fotos e profissionais habilitada
  expect(result[0]).not.toHaveProperty('naVitrine')
 })
 it('profissionais expõem contato, serviços, regra e acesso sem dados de credenciais',async()=>{
- const db={profissional:{findMany:vi.fn(async()=>[{id:'p',nome:'Ana',tipoVinculo:'comissionada',geraFinanceiro:true,aluguelMensal:0,whatsapp:'11999999999',especialidade:'Cabelo',servicosHabilitados:[{servicoId:'serv'}],regraRepasse:null,usuarios:[{id:'u'}],conviteExpiraEm:null}])}}
+ const db={profissional:{findMany:vi.fn(async()=>[{id:'p',nome:'Ana',tipoVinculo:'comissionada',geraFinanceiro:true,aluguelMensal:0,whatsapp:'11999999999',especialidade:'Cabelo',chavePix:'ana@example.com',servicosHabilitados:[{servicoId:'serv'}],regraRepasse:null,usuarios:[{id:'u'}],conviteExpiraEm:null}])}}
  const result=await profissionais_GET(ctx,db as never)
- expect(result[0]).toMatchObject({whatsapp:'11999999999',especialidade:'Cabelo',servicoIds:['serv'],regraRepasse:null,acesso:{status:'usa_app',conviteExpiraEm:null}})
+ expect(result[0]).toMatchObject({whatsapp:'11999999999',especialidade:'Cabelo',chavePix:'ana@example.com',servicoIds:['serv'],regraRepasse:null,acesso:{status:'usa_app',conviteExpiraEm:null}})
  expect(result[0]).not.toHaveProperty('usuarios')
 })
 it('régua compartilhada lista vários serviços sem duplicar o vínculo legado',async()=>{
