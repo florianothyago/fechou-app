@@ -284,23 +284,6 @@ function FolhaDoAtendimento({
                 Para cobrar ou reagendar, use o computador do balcão.
               </AvisoComputador>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => toast.info(`Abriria o WhatsApp de ${primeiro}`)}
-                  className={cn('min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink', focusRing)}
-                >
-                  WhatsApp
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toast.info('Reagendar horário')}
-                  className={cn('min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink', focusRing)}
-                >
-                  Reagendar
-                </button>
-              </div>
-
               {aberto ? (
                 <div className="grid grid-cols-2 gap-2">
                   <BotaoComando
@@ -435,17 +418,6 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
               </button>
             </div>
           ) : null}
-          <button
-            type="button"
-            aria-label="Adicionar"
-            onClick={() => toast.info('Marcar horário')}
-            className={cn(
-              'grid size-10 place-items-center rounded-full bg-[#17181D] text-white shadow-lift transition-transform active:scale-95',
-              focusRing,
-            )}
-          >
-            <PlusIcon className="size-5" aria-hidden="true" strokeWidth={2.4} />
-          </button>
         </div>
       </header>
       {dia ? <DiasDaSemana dia={dia} hoje={hoje?.data ?? ''} onEscolher={setEscolhido} /> : null}

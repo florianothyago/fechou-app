@@ -513,9 +513,9 @@ export function AbaVisaoGeral({
               <StatTile
                 icone={<ReceiptTextIcon className="size-4" />}
                 label="Ticket médio"
-                valor="R$ 93,25"
-                deltaTxt="R$ 4,10"
-                good={true}
+                valor={formatBRL(dados.indicadores.ticketMedio)}
+                deltaTxt={dados.indicadores.variacaoPct.ticketMedio !== null ? `${dados.indicadores.variacaoPct.ticketMedio > 0 ? '+' : ''}${dados.indicadores.variacaoPct.ticketMedio}%` : '—'}
+                good={(dados.indicadores.variacaoPct.ticketMedio ?? 0) >= 0}
                 vals={[84, 86, 85, 88, 87, 89, 88, 90, 89, 91, 89, 93]}
               />
               <StatTile

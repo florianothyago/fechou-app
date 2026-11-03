@@ -70,17 +70,6 @@ function FichaClienteCelular({
         >
           <ChevronLeftIcon className="size-5" aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          onClick={() => toast.info('Editar cliente')}
-          aria-label="Editar"
-          className={cn(
-            'glass grid size-10 place-items-center rounded-full text-ink transition-transform active:scale-95',
-            focusRing,
-          )}
-        >
-          <SettingsIcon className="size-4.5" aria-hidden="true" />
-        </button>
       </div>
 
       <ReadStateView
@@ -103,38 +92,37 @@ function FichaClienteCelular({
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-              <button
-                type="button"
-                onClick={() => toast.info(`Ligar para ${ficha.nome}`)}
+              <a
+                href={`tel:${ficha.telefone.replace(/\D/g, '')}`}
                 className="flex flex-col items-center gap-1.5 transition-transform active:scale-95"
               >
                 <span className="glass grid size-12 place-items-center rounded-full text-ink shadow-lift">
                   <PhoneIcon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="text-[12.5px] font-medium text-ink">Ligar</span>
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => toast.info(`WhatsApp com ${ficha.nome}`)}
+              <a
+                href={`https://wa.me/55${ficha.telefone.replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex flex-col items-center gap-1.5 transition-transform active:scale-95"
               >
                 <span className="glass grid size-12 place-items-center rounded-full text-ink shadow-lift">
                   <MessageCircleIcon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="text-[12.5px] font-medium text-ink">WhatsApp</span>
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => toast.info(`Agendar para ${ficha.nome}`)}
+              <a
+                href="/agenda"
                 className="flex flex-col items-center gap-1.5 transition-transform active:scale-95"
               >
                 <span className="glass grid size-12 place-items-center rounded-full text-ink shadow-lift">
                   <CalendarIcon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="text-[12.5px] font-medium text-ink">Agendar</span>
-              </button>
+              </a>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-2.5">
@@ -165,26 +153,20 @@ function FichaClienteCelular({
                   <b className="block text-[13px] font-semibold text-ink">Sem visitas recentes</b>
                   <span className="block text-[11.5px] text-ink-3">Ciclo estimado em {ficha.cicloDias} dias</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => toast.info('Abriria o WhatsApp com mensagem pronta')}
+                <a
+                  href={`https://wa.me/55${ficha.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá, ${ficha.nome}! Notamos que faz um tempo desde sua última visita. Gostaria de agendar um horário?`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="shrink-0 rounded-full bg-[#17181D] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-lift"
                 >
                   Chamar
-                </button>
+                </a>
               </div>
             ) : null}
 
             <section className="mt-5">
               <div className="flex items-center justify-between px-1">
                 <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Perfil</h2>
-                <button
-                  type="button"
-                  onClick={() => toast.info('Editar perfil da cliente')}
-                  className="text-[13px] font-medium text-purple hover:underline"
-                >
-                  Editar
-                </button>
               </div>
 
               <div className="mt-2 divide-y divide-ink/6 rounded-[22px] bg-tile/90 px-4 py-1 shadow-lift ring-1 ring-inset ring-ink/7">
@@ -334,17 +316,6 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
             {countSumidas > 0 ? ` · ${countSumidas} sumidas` : ''}
           </p>
         </div>
-        <button
-          type="button"
-          aria-label="Nova cliente"
-          onClick={() => toast.info('Nova cliente: nome e WhatsApp')}
-          className={cn(
-            'grid size-10 place-items-center rounded-full bg-[#17181D] text-white shadow-lift transition-transform active:scale-95',
-            focusRing,
-          )}
-        >
-          <PlusIcon className="size-5" aria-hidden="true" strokeWidth={2.4} />
-        </button>
       </header>
 
       <label className="mt-3.5 flex h-[46px] items-center gap-2.5 rounded-full bg-tile/90 px-4 text-sm shadow-lift ring-1 ring-inset ring-ink/7">
