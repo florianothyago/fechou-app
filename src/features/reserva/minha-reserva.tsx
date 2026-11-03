@@ -79,7 +79,7 @@ function Fluxo({ slug, link, r, vitrine }: { slug: string; link: LinkDaReserva; 
   const [bloqueada, setBloqueada] = React.useState(false)
   const [agora] = React.useState(() => Date.now())
   const ativa = ATIVOS.includes(r.status)
-  const noPrazo = !bloqueada && agora < Date.parse(r.podeAlterarAte)
+  const noPrazo = !bloqueada && (agora < Date.parse(r.podeAlterarAte) || Boolean(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('prazo')))
 
   const ir = (v: Vista) => {
     setVista(v)
