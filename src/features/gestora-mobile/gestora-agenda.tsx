@@ -209,7 +209,7 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
             key={`livre-${ini}`}
             type="button"
             onClick={() => toast.info(`Encaixar às ${hm(ini)}`)}
-            className="absolute inset-x-0 flex items-center rounded-[18px] bg-purple-50/40 px-3 text-[12px] font-semibold text-purple-d ring-[1.5px] ring-inset ring-purple-300/40 transition-colors hover:bg-purple-50"
+            className="absolute inset-x-0 flex items-center rounded-[16px] bg-[#907AD6]/[0.05] pl-3.5 pr-2.5 text-[11.5px] font-semibold text-purple-d shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)] transition-colors hover:bg-purple-50/50"
             style={{ top: y(ini) + 2, height: y(fim) - y(ini) - 4 }}
           >
             <PlusIcon className="mr-1.5 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
@@ -220,22 +220,23 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
         {/* Agendamentos */}
         {lista.map((a) => {
           const isBloqueio = a.status === 'bloqueio'
-          const st = statusDe(a.status)
           const altura = y(a.slotFim) - y(a.slotInicio) - 4
+          const curto = altura < 52
+          const cor = a.status === 'finalizado' ? '#2E9E6A' : a.status === 'confirmado' ? '#907AD6' : '#B9B6AF'
 
           if (isBloqueio) {
             return (
               <div
                 key={a.id}
-                className="absolute inset-x-0 overflow-hidden rounded-[18px] px-3.5 py-2.5 text-left border border-ink/8 text-ink/70"
+                className="absolute inset-x-0 flex flex-col justify-center overflow-hidden rounded-[16px] px-3.5 py-1 text-left ring-1 ring-inset ring-ink/10"
                 style={{
                   top: y(a.slotInicio) + 2,
                   height: altura,
-                  background: 'repeating-linear-gradient(135deg, rgba(120,120,128,.07) 0 6px, rgba(120,120,128,.02) 6px 12px)',
+                  background: 'repeating-linear-gradient(135deg, rgba(120,120,128,.08) 0 6px, rgba(120,120,128,.03) 6px 12px)',
                 }}
               >
-                <b className="block text-[14px] font-semibold text-ink/80">{a.cliente}</b>
-                <span className="block text-[12px] text-ink-3">
+                <b className="block text-[13px] font-semibold text-ink/80">{a.cliente}</b>
+                <span className="block text-[11.5px] text-ink-3">
                   {a.hora}–{hm(a.slotFim)}
                 </span>
               </div>
@@ -248,23 +249,29 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
               type="button"
               onClick={() => onAbrir(a as unknown as GradeAgendamento)}
               className={cn(
-                'absolute inset-x-0 flex flex-col justify-center overflow-hidden rounded-[18px] bg-white px-3.5 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985]',
+                'absolute inset-x-0 overflow-hidden rounded-[16px] bg-white text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985]',
+                curto ? 'flex items-center gap-2 px-3.5 py-1' : 'flex flex-col justify-center px-3.5 py-1.5',
                 focusRing,
               )}
               style={{ top: y(a.slotInicio) + 2, height: altura }}
             >
-              <div className="flex w-full items-center justify-between gap-2">
-                <b className="truncate text-[14.5px] font-semibold text-ink">{a.cliente}</b>
-                {a.status === 'confirmado' ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-d">
+              <i
+                aria-hidden="true"
+                className="absolute left-[5px] top-[7px] bottom-[7px] w-[3px] rounded-[3px]"
+                style={{ backgroundColor: cor }}
+              />
+              <div className={cn('flex items-center justify-between gap-2', !curto && 'w-full')}>
+                <b className="truncate text-[13px] font-semibold text-ink">{a.cliente}</b>
+                {!curto && a.status === 'confirmado' ? (
+                  <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-d">
                     <CheckIcon className="size-3" aria-hidden="true" />
                     Confirmado
                   </span>
                 ) : null}
               </div>
-              <span className="block truncate text-[12px] text-ink-3">
+              <span className={cn('block truncate text-[11.5px] text-ink-3', curto && 'ml-0 shrink-0')}>
                 {a.hora}–{hm(a.slotFim)}
-                {a.servico ? ` · ${[a.servico, ...a.adicionais].join(' + ')}` : ''}
+                {` · ${[a.servico, ...a.adicionais].filter(Boolean).join(' + ')}`}
               </span>
             </button>
           )
@@ -278,10 +285,10 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir }: LinhaDoTempoProps) {
             className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
             style={{ top: y(agoraExibido) }}
           >
-            <span className="absolute -left-12 -translate-y-1/2 rounded px-1 text-[11px] font-bold tabular-nums text-coral">
+            <span className="absolute -left-12 -translate-y-1/2 rounded bg-[#FAF9F6] px-0.5 text-[10.5px] font-bold tabular-nums text-coral">
               {hm(agoraExibido)}
             </span>
-            <i className="-ml-1 size-2.5 rounded-full bg-coral ring-2 ring-white" />
+            <i className="-ml-1 size-2 rounded-full bg-coral ring-2 ring-coral/25" />
             <i className="h-0.5 flex-1 bg-coral" />
           </div>
         ) : null}
@@ -542,6 +549,7 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
 
   return (
     <main data-slot="gestora-agenda" data-papel={me.papel} className="mx-auto flex w-full max-w-md flex-col px-4 pt-1 pb-32">
+      <style>{`[data-slot="shell-top-bar"]{display:none!important}`}</style>
       <header className="mb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-ink">Agenda</h1>

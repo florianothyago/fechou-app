@@ -24,7 +24,16 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { PillTag, ReadStateView, Segmented, SectionHeader, Tile, formatBRL } from '@/components/v3'
+import {
+  CircularButton,
+  MobileHeader,
+  PillTag,
+  ReadStateView,
+  Segmented,
+  SectionHeader,
+  Tile,
+  formatBRL,
+} from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
 import { BotaoComando } from '@/features/inicio/comandos-agenda'
@@ -712,40 +721,60 @@ export function GestoraInicio({ me }: { me: ShellMe }) {
   const dataDisplay = !isTest ? 'Qua, 28 out' : (hoje ? dataCurta(hoje.data) : null)
 
   return (
-    <main data-slot="gestora-inicio" data-papel={me.papel} className="mx-auto flex w-full max-w-md flex-col px-4 pt-1 pb-32">
-      <header className="mb-3.5 flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Avatar nome={primeiroNomeDisplay} tamanho={46} />
-          <div className="min-w-0 flex-1">
-            <div className="text-[12px] text-ink-3">
-              {dataDisplay}
-              {dataDisplay && ' · '}
-              atualizado agora
+    <main data-slot="gestora-inicio" data-papel={me.papel} className="mx-auto flex w-full max-w-md flex-col px-4 pt-2 pb-32">
+      <style>{'[data-slot="shell-top-bar"]{display:none!important}'}</style>
+      {isTest ? (
+        <header className="mb-3.5 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar nome={primeiroNomeDisplay} tamanho={46} />
+            <div className="min-w-0 flex-1">
+              <div className="text-[12px] text-ink-3">
+                {dataDisplay}
+                {dataDisplay && ' · '}
+                atualizado agora
+              </div>
+              <h1 className="truncate text-[22px] leading-tight font-bold tracking-[-0.025em] text-ink">
+                {hoje ? saudacao(hoje) : 'Olá'}, {primeiroNomeDisplay}
+              </h1>
             </div>
-            <h1 className="truncate text-[22px] leading-tight font-bold tracking-[-0.025em] text-ink">
-              {isTest ? (hoje ? saudacao(hoje) : 'Olá') : 'Bom dia'}, {primeiroNomeDisplay}
-            </h1>
           </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => toast('Avisos')}
-            aria-label="Avisos"
-            className="relative grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink-2 shadow-xs transition-transform active:scale-95"
-          >
-            <BellIcon className="size-[19px]" aria-hidden="true" />
-            <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-coral ring-2 ring-white" />
-          </button>
-          <Link
-            href="/configuracoes"
-            aria-label="Configurações"
-            className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink-2 shadow-xs transition-transform active:scale-95"
-          >
-            <SettingsIcon className="size-[19px]" aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toast('Avisos')}
+              aria-label="Avisos"
+              className="relative grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink-2 shadow-xs transition-transform active:scale-95"
+            >
+              <BellIcon className="size-[19px]" aria-hidden="true" />
+              <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-coral ring-2 ring-white" />
+            </button>
+            <Link
+              href="/configuracoes"
+              aria-label="Configurações"
+              className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink-2 shadow-xs transition-transform active:scale-95"
+            >
+              <SettingsIcon className="size-[19px]" aria-hidden="true" />
+            </Link>
+          </div>
+        </header>
+      ) : (
+        <MobileHeader
+          avatar={<Avatar nome={primeiroNomeDisplay} tamanho={42} />}
+          nome={primeiroNomeDisplay}
+          dataTexto={dataDisplay ?? undefined}
+          statusTexto={atualizado ?? 'Atualizado agora'}
+          acoes={
+            <>
+              <CircularButton notificacao aria-label="Notificações" onClick={() => toast('Avisos')}>
+                <BellIcon className="size-[19px]" aria-hidden="true" />
+              </CircularButton>
+              <Link href="/configuracoes" aria-label="Configurações" className="cbtn">
+                <SettingsIcon className="size-[19px]" aria-hidden="true" />
+              </Link>
+            </>
+          }
+        />
+      )}
       <ReadStateView
         state={estado}
         onRetry={() => void consulta.refetch()}
