@@ -83,6 +83,9 @@ const MES: FinanceiroMes = {
   resultado: 11140,
   repassesPagos: 19500,
   saldoPendente: 2400,
+  porProfissional: [
+    { profissional: { id: 'p1', nome: 'Bruna Lima' }, atendimentos: 42, faturou: 4800, ticketMedio: 114.28, parteDela: 2400 },
+  ],
   porDia: Array.from({ length: 31 }, (_, i) => ({ data: `2026-10-${String(i + 1).padStart(2, '0')}`, faturamento: i < 28 ? 1000 + i : 0 })),
 }
 
@@ -299,6 +302,8 @@ describe('Financeiro › Mês', () => {
     expect(screen.getByRole('link', { name: 'Baixar para o contador' }).getAttribute('href')).toBe('/api/financeiro/mes?mes=2026-10&formato=csv')
     expect((screen.getByRole('button', { name: 'Próximo mês' }) as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByRole('table', { name: 'Faturamento por dia' })).toBeTruthy()
+    expect(await screen.findByText('Por profissional')).toBeTruthy()
+    expect(screen.getByText('Bruna Lima')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
     expect(await screen.findByText('Setembro 2026')).toBeTruthy()

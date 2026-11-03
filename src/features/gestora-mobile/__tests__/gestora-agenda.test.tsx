@@ -11,9 +11,9 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePat
 const HOJE = 'GET /api/agenda/hoje'
 const GRADE = 'GET /api/agenda-grid?data=2026-10-28'
 
-function ag(id: string, cliente: string, hora: string, fim: string, status = 'agendado', servico = 'Corte') {
+function ag(id: string, cliente: string, hora: string, fim: string, status = 'agendado', servico = 'Corte', clienteTelefone = '11987654321') {
   const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))
-  return { id, slotInicio: min(hora), slotFim: min(fim), cliente, servico, adicionais: [], status, observacoes: null, preco: 80, duracaoMinutos: min(fim) - min(hora), hora }
+  return { id, slotInicio: min(hora), slotFim: min(fim), cliente, clienteTelefone, servico, adicionais: [], status, observacoes: null, preco: 80, duracaoMinutos: min(fim) - min(hora), hora }
 }
 
 function gradeBase() {
@@ -120,7 +120,7 @@ describe('Agenda da gestora no celular', () => {
     const folha = await screen.findByRole('dialog')
     expect(within(folha).getByText('13:30–14:15 · com Bruna Lima')).toBeTruthy()
     expect(within(folha).getByRole('button', { name: 'Reagendar' })).toBeTruthy()
-    expect(within(folha).getByRole('button', { name: 'WhatsApp' })).toBeTruthy()
+    expect(within(folha).getByRole('link', { name: 'WhatsApp' })).toHaveProperty('href', 'https://wa.me/5511987654321')
     fireEvent.click(within(folha).getByRole('button', { name: 'Não veio' }))
     await waitFor(() => expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/no-show')).toBe(true))
     expect(JSON.parse(chamadas.find((c) => c.metodo === 'PUT')!.corpo ?? '{}')).toEqual({ agendamentoId: 'b3' })

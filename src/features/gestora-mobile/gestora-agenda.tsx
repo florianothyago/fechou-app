@@ -286,13 +286,13 @@ function FolhaDoAtendimento({
 
             <div className="flex flex-col gap-2">
               <div className="grid grid-cols-2 gap-2">
-                {item.telefone ? (
+                {item.clienteTelefone || item.telefone ? (
                   <a
-                    href={`https://wa.me/55${item.telefone.replace(/\D/g, '')}`}
+                    href={`https://wa.me/55${(item.clienteTelefone || item.telefone || '').replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      'flex items-center justify-center min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink',
+                      'flex items-center justify-center min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink transition-transform active:scale-95',
                       focusRing,
                     )}
                   >

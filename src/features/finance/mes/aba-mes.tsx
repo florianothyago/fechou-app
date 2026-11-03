@@ -14,6 +14,7 @@ import { z } from 'zod'
 
 import { Money, ReadStateView, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { Avatar } from '@/features/inicio/avatar'
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
@@ -26,6 +27,19 @@ import { CirculoIcone } from '../dia/pecas'
  * (`GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]`), por data civil do atendimento e competência das despesas.
  */
 
+const refSchema = z.object({ id: z.string().min(1), nome: z.string() })
+
+export const profissionalMesSchema = z.object({
+  profissional: refSchema,
+  atendimentos: z.number().int().nonnegative(),
+  faturou: z.number(),
+  ticketMedio: z.number(),
+  parteDela: z.number(),
+  faturouCentavos: z.number().optional(),
+  ticketMedioCentavos: z.number().optional(),
+  parteDelaCentavos: z.number().optional(),
+})
+
 const mesSchema = z.object({
   mes: z.string(),
   basis: z.literal('appointment-civil'),
@@ -37,6 +51,7 @@ const mesSchema = z.object({
   resultado: z.number(),
   repassesPagos: z.number(),
   saldoPendente: z.number(),
+  porProfissional: z.array(profissionalMesSchema).optional(),
   porDia: z.array(z.object({ data: z.string(), faturamento: z.number() })),
 })
 export type FinanceiroMes = z.infer<typeof mesSchema>
@@ -186,6 +201,44 @@ function Resultado({ m }: { m: FinanceiroMes }) {
   )
 }
 
+function TabelaPorProfissional({ itens }: { itens: Array<z.infer<typeof profissionalMesSchema>> }) {
+  if (!itens.length) return null
+  return (
+    <Tile className="py-3.5">
+      <div className="mb-3.5 text-[13px] font-medium text-ink-2">Por profissional</div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-[13px]">
+          <thead>
+            <tr className="border-b border-ink/8 text-[11.5px] font-semibold text-ink-3">
+              <th className="pb-2 font-medium">Profissional</th>
+              <th className="pb-2 text-right font-medium">Atendimentos</th>
+              <th className="pb-2 text-right font-medium">Faturamento</th>
+              <th className="pb-2 text-right font-medium">Ticket médio</th>
+              <th className="pb-2 text-right font-medium">Parte dela</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-ink/6">
+            {itens.map((p) => (
+              <tr key={p.profissional.id} className="hover:bg-ink/[0.02]">
+                <td className="py-2.5 font-semibold text-ink">
+                  <div className="flex items-center gap-2">
+                    <Avatar nome={p.profissional.nome} tamanho={26} />
+                    <span>{p.profissional.nome}</span>
+                  </div>
+                </td>
+                <td className="py-2.5 text-right tabular-nums text-ink-2">{p.atendimentos}</td>
+                <td className="py-2.5 text-right tabular-nums font-medium text-ink">{formatBRL(p.faturou)}</td>
+                <td className="py-2.5 text-right tabular-nums text-ink-2">{formatBRL(p.ticketMedio)}</td>
+                <td className="py-2.5 text-right tabular-nums font-semibold text-purple-d">{formatBRL(p.parteDela)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Tile>
+  )
+}
+
 /** Aba Mês (lab `desk-32`): navegação por mês, indicadores, barras por dia, resultado e planilha para o contador. */
 export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
   const atual = hoje.slice(0, 7)
@@ -255,6 +308,9 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
               </Tile>
               <Resultado m={m} />
             </div>
+            {m.porProfissional && m.porProfissional.length > 0 ? (
+              <TabelaPorProfissional itens={m.porProfissional} />
+            ) : null}
           </div>
         )}
       </ReadStateView>
