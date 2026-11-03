@@ -5,6 +5,7 @@ import {
   decodeClosingReceipt,
   decodeClosingRecoveryAppointment,
   decodeClosingRules,
+  decodeReturnSuggestion,
 } from './closing-contract'
 import type {
   ClosingInput,
@@ -13,6 +14,7 @@ import type {
   ClosingRule,
   ClosingReceipt,
   ClosingRecoveryAppointment,
+  ClosingReturnSuggestion,
 } from './closing-contract'
 
 export async function getClosingRules(serviceId: string, signal?: AbortSignal): Promise<ClosingRule[]> {
@@ -47,6 +49,34 @@ export async function submitClosing(input: ClosingInput, operationKey: string, s
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': operationKey },
     body: JSON.stringify(input),
+    signal,
+  })
+}
+
+export async function getReturnSuggestion(clienteId: string, profissionalId: string, signal?: AbortSignal): Promise<ClosingReturnSuggestion> {
+  return requestJson(`/api/clientes/${encodeURIComponent(clienteId)}/sugestao-retorno?profissionalId=${encodeURIComponent(profissionalId)}`, decodeReturnSuggestion, { signal, cache: 'no-store' })
+}
+
+/** Adicionais que o serviço aceita (alimenta "+ Adicionar"). */
+export async function getServiceAddons(serviceId: string, signal?: AbortSignal): Promise<{ id: string; nome: string; preco: number }[]> {
+  return requestJson('/api/servicos', value => {
+    const lista = z.array(z.object({
+      id: z.string(),
+      upsells: z.array(z.object({ id: z.string(), nome: z.string(), preco: z.number() })).default([]),
+    })).parse(value)
+    return lista.find(s => s.id === serviceId)?.upsells ?? []
+  }, { signal, cache: 'no-store' })
+}
+
+export async function scheduleReturn(
+  dados: { profissionalId: string; servicoId: string; clienteId: string; dataHora: string },
+  operationKey: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await requestJson('/api/agenda', () => undefined, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': operationKey },
+    body: JSON.stringify(dados),
     signal,
   })
 }

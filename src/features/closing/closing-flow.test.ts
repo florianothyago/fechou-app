@@ -339,6 +339,63 @@ describe('ClosingFlow v3 — computador (desk-05)', () => {
   })
 })
 
+describe('ClosingFlow v3 — itens e retorno', () => {
+  const comItens: ClosingAppointment = {
+    ...appointment, clienteId: 'cli-1', professional: { id: 'bruna', nome: 'Bruna' },
+    itens: [
+      { id: 'service-1', nome: 'Coloração', tipo: 'servico', valor: 180 },
+      { id: 'add-1', nome: 'Hidratação', tipo: 'adicional', valor: 20 },
+    ],
+  }
+  const previa = { agendamentoId: 'appointment-1', unit: 'BRL', valorTotal: 200, descontoAplicado: 0, valorGorjeta: 0, minhaParte: 100, previewVersion: 'p' }
+
+  it('liga/desliga adicional e adiciona outro: adicionalIds vai na prévia e no fechamento', async () => {
+    window.sessionStorage.clear()
+    const fetchMock = api({
+      '/api/servicos': () => Response.json([{ id: 'service-1', upsells: [{ id: 'add-1', nome: 'Hidratação', preco: 20 }, { id: 'add-2', nome: 'Selagem', preco: 35 }] }]),
+      '/api/atendimentos/previa': () => Response.json(previa),
+      '/api/atendimentos/fechar': () => Response.json({ agendamentoId: 'appointment-1', unit: 'BRL', valorTotal: 215, descontoAplicado: 0, valorGorjeta: 0, minhaParte: 100 }),
+      '/api/clientes/cli-1/sugestao-retorno?profissionalId=bruna': () => Response.json({ cicloDias: 35, ritmoSemanas: 5, horarios: ['2026-12-02T10:30', '2026-12-03T10:30'], servicoId: 'service-1', profissionalId: 'bruna' }),
+      '/api/agenda': () => Response.json({ id: 'novo' }, { status: 201 }),
+    })
+    const onOpenChange = vi.fn()
+    render(React.createElement(ClosingFlow, { appointment: comItens, actor: { role: 'profissional', profissionalId: 'bruna' }, scope, open: true, onOpenChange, onConfirmed: vi.fn() }))
+    await screen.findByRole('dialog')
+    expect(screen.getByText('R$ 180,00')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Hidratação' }))
+    fireEvent.click(await screen.findByRole('button', { name: '+ Adicionar' }))
+    fireEvent.click(within(screen.getByRole('list', { name: 'Adicionais disponíveis' })).getByRole('button', { name: /Selagem/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Pix/ }))
+    await waitFor(() => {
+      const ultima = calls(fetchMock, '/api/atendimentos/previa').at(-1)
+      expect(ultima && body(ultima).adicionalIds).toEqual(['add-2'])
+    })
+    await waitFor(() => expect(confirmButton().disabled).toBe(false))
+    fireEvent.click(confirmButton())
+    await screen.findByLabelText('Recibo do atendimento')
+    expect(body(calls(fetchMock, '/api/atendimentos/fechar')[0]).adicionalIds).toEqual(['add-2'])
+
+    expect(await screen.findByText('Ela costuma voltar a cada 5 semanas')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /03 dez/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Agendar 03 dez e voltar' }))
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(body(calls(fetchMock, '/api/agenda')[0])).toEqual({ profissionalId: 'bruna', servicoId: 'service-1', clienteId: 'cli-1', dataHora: '2026-12-03T10:30' })
+  })
+
+  it('sem mexer nos itens não manda adicionalIds', async () => {
+    window.sessionStorage.clear()
+    const fetchMock = api({
+      '/api/servicos': () => Response.json([]),
+      '/api/atendimentos/previa': () => Response.json(previa),
+    })
+    render(React.createElement(ClosingFlow, { appointment: comItens, actor: { role: 'profissional', profissionalId: 'bruna' }, scope, open: true, onOpenChange: vi.fn(), onConfirmed: vi.fn() }))
+    await screen.findByRole('dialog')
+    await waitFor(() => expect(calls(fetchMock, '/api/atendimentos/previa').length).toBeGreaterThan(0))
+    expect(body(calls(fetchMock, '/api/atendimentos/previa')[0])).not.toHaveProperty('adicionalIds')
+  })
+})
+
 describe('ClosingRecoveryPanel', () => {
   it('resumes a pending appointment outside the current list without reading another scope', async () => {
     window.sessionStorage.clear()
