@@ -130,6 +130,10 @@ export function requiredAccess(pathname: string, method: string): Access {
 export function isAllowed(pathname: string, method: string, role: Role): boolean {
   const access = requiredAccess(pathname, method)
   if (role === 'recepcionista') {
+    // Páginas permitidas para recepcionista no computador (Hoje, Agenda, Clientes)
+    if (['GET', 'HEAD'].includes(method.toUpperCase()) && /^\/(?:agenda|clientes)?$/.test(pathname)) {
+      return true
+    }
     // M1: fechamento, clientes e CRM aguardam projeção nos marcos M4 e M6.
     const rules: Array<[RegExp, string[]]> = [
       [/^\/api\/atendimentos\/(?:fechar|previa)$/, ['POST']],

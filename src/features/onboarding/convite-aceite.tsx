@@ -88,6 +88,11 @@ const ITENS_RECEPCAO: readonly ItemDaLista[] = [
 
 function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () => void }) {
   const itens = convite.papel === 'recepcionista' ? ITENS_RECEPCAO : ITENS_PROFISSIONAL
+  const convidante = convite.convidadoPor
+    ? convite.convidadoPor.toLowerCase().startsWith('a ')
+      ? convite.convidadoPor
+      : `A ${convite.convidadoPor}`
+    : 'A Rose'
   return (
     <Tela
       rodape={
@@ -100,7 +105,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
         <span aria-hidden="true" className="mx-auto grid size-[72px] place-items-center rounded-full bg-purple-50 text-[28px] font-semibold text-purple-d">
           {convite.salao.trim().charAt(0).toUpperCase()}
         </span>
-        <h1 className="mt-3.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">Você foi convidada</h1>
+        <h1 className="mt-3.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">{convidante} te convidou</h1>
         <p className="mt-1 text-[14px] text-ink-2">para usar o Fechou no {convite.salao}</p>
       </div>
       <ul className="mt-5 rounded-tile bg-white/90 px-3.5 shadow-soft ring-1 ring-inset ring-ink/6">
@@ -299,8 +304,10 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
   )
 }
 
-export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: string | null } }) {
+export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: string | null; gestoraNome?: string | null } }) {
   const pedido = 'Oi! Meu convite do Fechou expirou. Pode me mandar um novo?'
+  const nomeGestora = salao.gestoraNome || 'Rose'
+  const prefixo = nomeGestora.toLowerCase().startsWith('a ') ? nomeGestora : `a ${nomeGestora}`
   return (
     <Tela
       rodape={
@@ -320,7 +327,7 @@ export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: st
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Este convite expirou</h1>
         <p className="mx-auto mt-1 max-w-[320px] text-[14px] text-ink-2">
-          Convites valem 48 horas, por segurança. Peça um novo para o {salao.nome} e abra o link assim que chegar.
+          Convites valem 48 horas, por segurança. Peça um novo para {prefixo} e abra o link assim que chegar.
         </p>
         {salao.whatsapp ? null : <p className="mx-auto mt-3 max-w-[320px] text-[13px] text-ink-3">Fale com a gestora do salão para receber outro link.</p>}
       </div>

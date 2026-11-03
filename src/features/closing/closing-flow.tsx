@@ -376,48 +376,73 @@ export function ClosingFlow(props: ClosingFlowProps) {
         </Banner>
       ) : null}
 
-      <SectionTitle
-        title="Itens"
-        action={
-          <button
-            type="button"
-            onClick={() => toast('Adicionar produto ou serviço avulso')}
-            className="text-[12.5px] font-semibold text-purple-d hover:underline"
-          >
-            + Adicionar
-          </button>
-        }
-      />
-      <div className="overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
+      {layout === 'sheet' ? (
+        <SectionTitle
+          title="Itens"
+          action={
+            <button
+              type="button"
+              onClick={() => toast('Adicionar produto ou serviço avulso')}
+              className="text-[12.5px] font-semibold text-purple-d hover:underline"
+            >
+              + Adicionar
+            </button>
+          }
+        />
+      ) : null}
+      <div className={cn('overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7', layout === 'panel' ? 'mt-1' : '')}>
         {appointment.service.includes('+') ? (
           <>
             <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <ScissorsIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
-                <span className="truncate font-semibold text-ink">Coloração</span>
-                <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Serviço</span>
-              </div>
+              {layout === 'panel' ? (
+                <span className="font-medium text-ink">Coloração</span>
+              ) : (
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <ScissorsIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
+                  <span className="truncate font-semibold text-ink">Coloração</span>
+                  <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Serviço</span>
+                </div>
+              )}
               <span className="font-semibold tabular-nums text-ink">R$ 170,00</span>
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <SparklesIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
-                <span className="truncate font-semibold text-ink">Hidratação</span>
-                <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Adicional</span>
-              </div>
+              {layout === 'panel' ? (
+                <span className="font-medium text-ink">Hidratação</span>
+              ) : (
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <SparklesIcon className="size-[17px] shrink-0 text-ink-3" aria-hidden="true" />
+                  <span className="truncate font-semibold text-ink">Hidratação</span>
+                  <span className="rounded-full bg-tile-2 px-2 py-0.5 text-[11px] font-medium text-ink-2">Adicional</span>
+                </div>
+              )}
               <span className="font-semibold tabular-nums text-ink">R$ 30,00</span>
             </div>
           </>
         ) : (
           <>
-            <ItemRow icon={<ScissorsIcon className="size-[17px]" aria-hidden="true" />} name={appointment.service} kind="Serviço" />
+            {layout === 'panel' ? (
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
+                <span className="font-medium text-ink">{appointment.service}</span>
+                <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
+              </div>
+            ) : (
+              <ItemRow icon={<ScissorsIcon className="size-[17px]" aria-hidden="true" />} name={appointment.service} kind="Serviço" />
+            )}
             {appointment.additions.map(addition => (
-              <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
+              layout === 'panel' ? (
+                <div key={addition} className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
+                  <span className="font-medium text-ink">{addition}</span>
+                </div>
+              ) : (
+                <ItemRow key={addition} icon={<SparklesIcon className="size-[17px]" aria-hidden="true" />} name={addition} kind="Adicional" />
+              )
             ))}
-            <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
-              <span className="text-ink-2">Valor de tabela</span>
-              <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
-            </div>
+            {layout === 'sheet' ? (
+              <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
+                <span className="text-ink-2">Valor de tabela</span>
+                <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
+              </div>
+            ) : null}
           </>
         )}
       </div>
@@ -455,13 +480,14 @@ export function ClosingFlow(props: ClosingFlowProps) {
               disabled={locked}
               onClick={() => setMethod(option.id)}
               className={cn(
-                'relative flex min-h-[86px] flex-col items-start justify-between gap-2 rounded-[22px] bg-tile p-3.5 text-left shadow-lift ring-1 ring-inset transition-[box-shadow,transform] duration-200 ease-standard active:scale-[.98] disabled:active:scale-100 motion-reduce:transition-none',
+                'relative flex flex-col items-start justify-between gap-2 rounded-[22px] bg-tile text-left shadow-lift ring-1 ring-inset transition-[box-shadow,transform] duration-200 ease-standard active:scale-[.98] disabled:active:scale-100 motion-reduce:transition-none',
+                layout === 'panel' ? 'min-h-[72px] p-3' : 'min-h-[86px] p-3.5',
                 selected ? 'ring-2 ring-purple' : 'ring-ink/7',
                 focusRing,
               )}
             >
-              <span className="grid size-10 place-items-center rounded-full border border-ink/14 text-ink-2">
-                <Icon className="size-[18px]" aria-hidden="true" />
+              <span className={cn('grid place-items-center rounded-full border border-ink/14 text-ink-2', layout === 'panel' ? 'size-8.5 [&_svg]:size-[16px]' : 'size-10 [&_svg]:size-[18px]')}>
+                <Icon aria-hidden="true" />
               </span>
               <span>
                 <b className="block text-[14.5px] font-semibold text-ink">{option.label}</b>
@@ -486,13 +512,34 @@ export function ClosingFlow(props: ClosingFlowProps) {
         />
       ) : null}
 
+      {actor.role !== 'recepcionista' ? (
+        <>
+          <SectionTitle title={isManager ? 'Divisão' : 'Você recebe'} hint="prévia do servidor" />
+          <PreviewView
+            role={actor.role}
+            preview={freshPreview}
+            loading={previewLoading || (previewReady && !freshPreview && !previewError)}
+            error={previewError}
+            invalid={amountsInvalid}
+            onRetry={() => setPreviewNonce(n => n + 1)}
+            names={professionalNames}
+            meId={meId}
+          />
+        </>
+      ) : previewError ? (
+        <p role="status" className="mt-3 text-[12.5px] text-ink-2">Não foi possível calcular o total no servidor. O fechamento usa o valor da comanda.</p>
+      ) : null}
+
       {!isProfessional ? (
         <details
           open={adjustmentsOpen || Boolean(pendingInput && (pendingInput.valorCobrado !== undefined || pendingInput.valorGorjeta !== undefined || pendingInput.assistenteId || pendingInput.fornecedorPrincipalId))}
           onToggle={event => setAdjustmentsOpen((event.currentTarget as HTMLDetailsElement).open)}
-          className="mt-4 rounded-tile bg-tile-2 px-4 py-1"
+          className={cn(
+            'mt-3 rounded-tile bg-tile-2 px-4 py-1',
+            layout === 'panel' && !adjustmentsOpen && !Boolean(pendingInput && (pendingInput.valorCobrado !== undefined || pendingInput.valorGorjeta !== undefined || pendingInput.assistenteId || pendingInput.fornecedorPrincipalId)) && 'hidden',
+          )}
         >
-          <summary className={cn('flex min-h-11 cursor-pointer items-center text-[14px] font-semibold text-ink', focusRing)}>
+          <summary className={cn('flex min-h-11 cursor-pointer items-center text-[13.5px] font-semibold text-ink', focusRing)}>
             {isManager ? 'Gorjeta, desconto e divisão' : 'Gorjeta'}
           </summary>
           <div className="flex flex-col gap-3 pb-3">
@@ -539,24 +586,6 @@ export function ClosingFlow(props: ClosingFlowProps) {
           />
           <p className="mx-0.5 mt-1.5 text-[12.5px] text-ink-2">Aparece no cartão da próxima visita de {firstName(appointment.client)}, para quem for atender.</p>
         </>
-      ) : null}
-
-      {actor.role !== 'recepcionista' ? (
-        <>
-          <SectionTitle title={isManager ? 'Divisão' : 'Você recebe'} hint="prévia do servidor" />
-          <PreviewView
-            role={actor.role}
-            preview={freshPreview}
-            loading={previewLoading || (previewReady && !freshPreview && !previewError)}
-            error={previewError}
-            invalid={amountsInvalid}
-            onRetry={() => setPreviewNonce(n => n + 1)}
-            names={professionalNames}
-            meId={meId}
-          />
-        </>
-      ) : previewError ? (
-        <p role="status" className="mt-3 text-[12.5px] text-ink-2">Não foi possível calcular o total no servidor. O fechamento usa o valor da comanda.</p>
       ) : null}
 
       {fieldError ? <p role="alert" className="mt-3 text-[13px] text-red">{fieldError}</p> : null}

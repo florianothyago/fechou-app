@@ -20,6 +20,7 @@ import { dataCurta, horaDe, minutosAgora, plural, primeiroNome, saudacao } from 
 import { HttpError, requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
 import { useAtualizadoHa } from '@/features/shared/live'
+import { NotificacoesEmFolha } from '@/features/shell/notification-bell'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'
 import { BloquearHorario } from './bloquear-horario'
@@ -365,6 +366,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
   const sessao = useSessaoDaAgenda()
   const [marcar, setMarcar] = React.useState<PedidoDeMarcar | null>(null)
   const [bloquear, setBloquear] = React.useState(false)
+  const [notificacoesAberta, setNotificacoesAberta] = React.useState(false)
   const agoraMin = minutosAgora(balcao)
   const profissionalId = sessao.data?.profissionalId ?? null
   const eu = profissionalId ? [{ id: profissionalId, nome: me.nome }] : []
@@ -391,14 +393,15 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
             </h1>
           </div>
         </div>
-        <Link
-          href="/profissional/notificacoes"
+        <button
+          type="button"
+          onClick={() => setNotificacoesAberta(true)}
           className="relative grid size-10 place-items-center rounded-full bg-tile text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-tile-2"
           aria-label="Notificações"
         >
           <BellIcon className="size-[19px]" />
           <span className="absolute top-2 right-2 size-2 rounded-full bg-action-coral ring-2 ring-white" />
-        </Link>
+        </button>
       </header>
 
       {/* Hero de ganhos hoje */}
@@ -428,6 +431,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
         </button>
         <button
           type="button"
+          data-slot="btn-bloquear"
           onClick={() => setBloquear(true)}
           className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
         >
@@ -466,6 +470,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
       ) : null}
       <PainelMarcar open={marcar !== null} onClose={() => setMarcar(null)} me={me} profissionais={eu} pedido={marcar} hoje={balcao.data} agoraMin={agoraMin} modo="sheet" />
       <BloquearHorario open={bloquear} onClose={() => setBloquear(false)} me={me} profissionalId={profissionalId} balcao={balcao} agoraMin={agoraMin} />
+      <NotificacoesEmFolha salaoId={me.salonId} open={notificacoesAberta} onOpenChange={setNotificacoesAberta} />
     </>
   )
 }
