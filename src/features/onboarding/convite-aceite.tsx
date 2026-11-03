@@ -46,10 +46,10 @@ function Marca({ cor, children }: { cor: 'verde' | 'ambar'; children: React.Reac
     <div
       aria-hidden="true"
       className={cn(
-        'mx-auto grid size-[92px] place-items-center rounded-full text-white',
+        'mx-auto grid size-[76px] place-items-center rounded-full text-white',
         cor === 'verde'
           ? 'bg-linear-to-br from-[#5CC28A] to-green shadow-[0_18px_40px_-10px_rgba(46,155,98,.6)]'
-          : 'bg-linear-to-br from-[#E3AE5A] to-amber shadow-[0_18px_40px_-10px_rgba(201,131,26,.6)]',
+          : 'bg-[#C47D14] shadow-[0_12px_28px_-8px_rgba(196,125,20,.45)]',
       )}
     >
       {children}
@@ -314,6 +314,15 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
   )
 }
 
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6z" />
+      <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2.1-2.1l.8-1-1-2z" />
+    </svg>
+  )
+}
+
 export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: string | null; gestoraNome?: string | null } }) {
   const pedido = 'Oi! Meu convite do Fechou expirou. Pode me mandar um novo?'
   const nomeGestora = salao.gestoraNome || 'Rose'
@@ -323,7 +332,7 @@ export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: st
       rodape={
         salao.whatsapp ? (
           <a className={botaoCoral} href={linkWhatsApp(salao.whatsapp, pedido)} target="_blank" rel="noreferrer">
-            <MessageCircleIcon className="size-[18px]" aria-hidden="true" />
+            <WhatsAppIcon className="size-[18px]" />
             Pedir novo convite
           </a>
         ) : undefined
@@ -331,7 +340,7 @@ export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: st
     >
       <div className="pt-20 text-center">
         <Marca cor="ambar">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
             <path d="M12 7v6M12 17h.01" />
           </svg>
         </Marca>
