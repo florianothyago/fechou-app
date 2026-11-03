@@ -10,7 +10,13 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — implementação v3 em 4 trilhos (M1 fechado, M2 quase, M3–M5 em curso) — 2026-10-30
+## 0. Cursor atual — fase B das telas com 3 Gemini, captura obrigatória — 2026-11-03
+
+- **Branch de integração:** `codex/v3-stream` em `175062c`; tsc 0, arquitetura 21/21; suíte completa verde no último QA do Codex.
+- **Ambiente local:** Docker + Postgres `127.0.0.1:55434`, seed demo, `.env.development.local` (nunca Supabase).
+- **Próxima ação:** HANDOFF `#054`.
+
+## 0. Cursor anterior — implementação v3 em 4 trilhos (M1 fechado, M2 quase, M3–M5 em curso) — 2026-10-30
 
 **Branch contínua:** `codex/v3-stream` (HEAD `2843668`; Codex A `07d3d14`+`38f7c3e` e Codex B `eebc2f8`+`a2524c2` integrados em 2026-10-30 com tsc, arquitetura 21 e 42 focais PASS; 11 de PostgreSQL pulados, banco 55435 desligado), sem merge na `main` e sem push. Regra do Thyago: testes focais por tarefa; suíte completa, PostgreSQL, E2E, build, capturas e docs só ao unir marcos para a `main` (memória `testes-so-no-merge-para-main`). Última suíte completa com PostgreSQL local 55435: **777 PASS** (fim do M1, antes do M2).
 

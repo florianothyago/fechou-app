@@ -45,6 +45,17 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#054` — `2026-11-03` — Fase B das telas com 3 Gemini + QA do Codex (orquestrador)
+
+- **Modelo novo (DISPATCH regras 10 e 11):** tela só conta como pronta com captura do app rodando ao lado do lab (`shots/` × `app-shots/`); Postgres local Docker `127.0.0.1:55434` + `npm run db:seed:demo` (login `demo@fechou.local`, `recepcao@`, `bruna@`, `camila@`, `dani@`, senha `Demo1234!`; ver `app-shots/ACESSOS-DEMO.md`); `.env.development.local` aponta o `npm run dev` para o banco local — **nunca** o Supabase do `.env`. 3 Gemini (`agy`, Gemini 3.8 Flash high) em worktrees próprias com pastas exclusivas; orquestrador junta as branches `gemini/*` na `codex/v3-stream`. Opus pausado (fase C depois); Codex com 9% da cota semanal.
+- **Entregue e integrado (até `175062c`):** moldura do celular, fundo vivo global e logo oficial (`public/brand/`); Clientes (computador e celular); Agenda (desk-06…10, gm-01/02); Início e Configurações (desk-01/04, desk-39…48, gm-07); Cadastros e Onboarding (desk-33…38, onb-01…08); profissional (pro-01…11) e recepção (desk-49); fechar comanda (desk-05, pro-04/05); Financeiro (desk-21, 24…27, 29…32, gm-06); reserva da cliente (cli-01…17). Backend: fila BE completa até antes do n8n; QA do Codex corrigiu defeito de segurança no RBAC (`b8408ad`) e atualizou 15 testes antigos; suíte 1.054 passando + 83 de integração no PG local.
+- **Lista de piores telas do Thyago (2026-10-30)**, todas de celular, foi trabalhada: gm-01…06, pro-01…11, onb-06/08 — falta Thyago reavaliar.
+- **Faltam:** desk-22/23 (abas Visão geral serviços/clientes), desk-28 (pagar repasse), desk-02/03 (notificações/busca do computador); Mensagens/Campanhas/automação (desk-14…20, gm-05, desk-44, M7) **só depois do MVP**, por decisão do Thyago.
+- **Decisões abertas:** D-06 (fotos: Supabase Storage? hoje em memória), D-03 (senha/login por WhatsApp), D-05 (WhatsApp), D-07, vínculo Assistente, gestão de adicionais, primeiro nome na "Sua reserva", desvios dos HANDOFFs `#043`…`#051`.
+- **Incidente registrado:** Gemini aplicou migrações e trocou senha no Supabase de teste (sem dados reais). Antes do piloto: senha forte e apagar 5 clientes de teste.
+- **Lições no Brain** (nota de economia de tokens): captura obrigatória, vigia por script com merge automático, checklist de despacho, agente barato não julga a própria tela.
+- **Next Action Prompt:** "Leia STATE e HANDOFF #054. Suba o Docker (`npm run db:integration:up`), confira `git merge-base` das branches `gemini/*` na `codex/v3-stream`, abra a página lab × app (montar a partir de `shots/` e `app-shots/`) para o Thyago reavaliar, e distribua desk-22/23/28 e desk-02/03 aos Gemini."
+
 ### Handoff `#053` — `2026-10-30` — Merge `codex/v3-stream`, `prisma generate` e fundo vivo global (Gemini Pro)
 
 - **Ações Realizadas:**
