@@ -46,12 +46,13 @@ if (want('desk')) {
 }
 
 if (want('onb')) {
-  const ctx = await ctxFor('demo@fechou.local', true)
+  // onb-01..05 no lab são de computador (1180x780); o convite (onb-06..08) é de celular.
+  const ctx = await ctxFor('demo@fechou.local', false)
   const p = await ctx.newPage()
   await p.goto(`${BASE}/onboarding`); await p.waitForTimeout(2000)
   await snap(p, 'onb-01-gestora-passo-1')
   for (const [n, nome, id] of [[2, 'Horário', 'onb-02-gestora-passo-2'], [3, 'Serviços', 'onb-03-gestora-passo-3'], [4, 'Equipe', 'onb-04-gestora-passo-4'], [5, 'Link pronto', 'onb-05-gestora-passo-5']]) {
-    const b = p.locator(`button:has-text("${nome}")`).first()
+    const b = p.locator(`nav button:has-text("${nome}")`).first()
     if (await b.isVisible()) await b.click()
     await p.waitForTimeout(700); await snap(p, id)
   }

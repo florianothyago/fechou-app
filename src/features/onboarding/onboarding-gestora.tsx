@@ -917,13 +917,14 @@ export function OnboardingGestora({ salonId }: { salonId: string }) {
     refetchOnWindowFocus: false,
   })
   const recarregar = React.useCallback(async () => (await consulta.refetch()).data, [consulta])
+  const estado = toReadState(consulta)
   return (
     <ReadStateView
-      state={toReadState(consulta)}
+      state={estado}
       onRetry={() => void consulta.refetch()}
       errorTitle="Não foi possível abrir o primeiro acesso"
       rows={4}
-      className="mx-auto mt-16 max-w-md px-4"
+      className={estado.status === 'error' || estado.status === 'loading' || estado.status === 'idle' ? 'mx-auto mt-16 max-w-md px-4' : undefined}
     >
       {(dados) => <Assistente inicial={dados} salonId={salonId} recarregar={recarregar} />}
     </ReadStateView>
