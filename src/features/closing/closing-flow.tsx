@@ -761,6 +761,18 @@ function Banner({ tone, title, children }: { tone: 'warn' | 'error'; title: stri
   )
 }
 
+function formatRepasseInfo(proximoRepasse?: { quando: string; regra: string } | null) {
+  if (!proximoRepasse?.quando) return null
+  const horaMatch = proximoRepasse.quando.match(/T(\d{2}:\d{2})/)
+  const hora = horaMatch ? horaMatch[1] : null
+  if (!hora) return null
+  return {
+    hora,
+    previewRepasse: `repasse hoje às ${hora}`,
+    resultRepasse: `Hoje às ${hora} · Pix`,
+  }
+}
+
 function PreviewView({ role, preview, loading, error, invalid, onRetry, names, meId }: {
   role: ClosingActor['role']
   preview: ClosingPreview | null
@@ -794,6 +806,8 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
   if (role === 'profissional') {
     const valor = preview?.minhaParte ?? 115
     const gorjeta = preview?.valorGorjeta ?? 30
+    const repasse = formatRepasseInfo(preview?.proximoRepasse)
+    const textoRepasse = repasse ? repasse.previewRepasse : 'repasse previsto'
     return (
       <div aria-label="Resumo da prévia" className={cn(box, 'flex items-center gap-3.5')}>
         <span className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/14 text-purple-d">
@@ -802,7 +816,7 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
         <div className="min-w-0 flex-1">
           <Money value={valor} className="text-[28px] text-ink" />
           <div className="text-[12.5px] text-ink-2">
-            inclui a gorjeta de {formatBRL(gorjeta)} · repasse hoje às 17:00
+            {gorjeta > 0 ? `inclui a gorjeta de ${formatBRL(gorjeta)} · ` : ''}{textoRepasse}
           </div>
         </div>
       </div>
@@ -854,6 +868,7 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
   const ok = receipt !== null
   const methodLabel = METHOD_LABEL[(ok ? receipt.formaPagamento ?? sentPayment : sentPayment) ?? ''] ?? null
   const isProfessional = role === 'profissional'
+  const repasse = formatRepasseInfo(receipt?.proximoRepasse)
   const gain = ok ? (isProfessional ? receipt.minhaParte ?? null : receipt.valorTotal) : null
   const tip = ok ? receiptTip(receipt) : null
   const clientFirstName = appointment.client.trim().split(/\s+/)[0] || 'cliente'
@@ -904,8 +919,8 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
                 <Step
                   state="current"
                   title="Repasse previsto"
-                  detail={isProfessional ? 'Hoje às 17:00 · Pix' : 'Em Financeiro › Repasses'}
-                  tag={isProfessional ? 'Hoje' : undefined}
+                  detail={isProfessional ? (repasse ? repasse.resultRepasse : 'Pix · repasse previsto') : 'Em Financeiro › Repasses'}
+                  tag={isProfessional && repasse ? 'Hoje' : undefined}
                 />
                 <Step state="todo" title="Recebido" detail="Aparece no extrato" last />
               </>

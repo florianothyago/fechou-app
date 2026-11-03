@@ -48,8 +48,8 @@ function confirmButton() {
 describe('ClosingFlow v3 — profissional (pro-04/05)', () => {
   it('fecha com gorjeta, forma e anotação, mostra só a parte dela e o resultado em etapas', async () => {
     window.sessionStorage.clear()
-    const preview = { agendamentoId: 'appointment-1', unit: 'BRL', valorTotal: 230, descontoAplicado: 0, valorGorjeta: 30, minhaParte: 115, previewVersion: 'pv-30' }
-    const receipt = { agendamentoId: 'appointment-1', unit: 'BRL', valorTotal: 230, descontoAplicado: 0, valorGorjeta: 30, minhaParte: 115, previewVersion: 'pv-30' }
+    const preview = { agendamentoId: 'appointment-1', unit: 'BRL', valorTotal: 230, descontoAplicado: 0, valorGorjeta: 30, minhaParte: 115, previewVersion: 'pv-30', proximoRepasse: { quando: '2026-10-28T17:00', regra: 'diaria' } }
+    const receipt = { agendamentoId: 'appointment-1', unit: 'BRL', valorTotal: 230, descontoAplicado: 0, valorGorjeta: 30, minhaParte: 115, previewVersion: 'pv-30', proximoRepasse: { quando: '2026-10-28T17:00', regra: 'diaria' } }
     const fetchMock = api({
       '/api/atendimentos/previa': init => Response.json(body([null, init]).valorGorjeta === 30 ? preview : { ...preview, valorTotal: 200, valorGorjeta: 0, minhaParte: 85, previewVersion: 'pv-0' }),
       '/api/atendimentos/fechar': () => Response.json(receipt),
@@ -71,6 +71,7 @@ describe('ClosingFlow v3 — profissional (pro-04/05)', () => {
     const resumo = await screen.findByLabelText('Resumo da prévia')
     await waitFor(() => expect(resumo.textContent).toContain('R$ 115,00'))
     expect(resumo.textContent).toContain('inclui a gorjeta de R$ 30,00')
+    expect(resumo.textContent).toContain('repasse hoje às 17:00')
     await waitFor(() => expect(confirmButton().textContent).toContain('Confirmar R$ 230,00'))
 
     fireEvent.click(confirmButton())
@@ -83,6 +84,7 @@ describe('ClosingFlow v3 — profissional (pro-04/05)', () => {
     expect(recibo.textContent).toContain('Carla Mendes · Pix')
     expect(recibo.textContent).toContain('para você, já com a gorjeta')
     expect(recibo.textContent).toContain('Sua parte: R$ 115,00')
+    expect(recibo.textContent).toContain('Hoje às 17:00 · Pix')
     expect(recibo.textContent).not.toContain('Salão')
     expect(onConfirmed).toHaveBeenCalledTimes(1)
     expect(onOpenChange).not.toHaveBeenCalled()
