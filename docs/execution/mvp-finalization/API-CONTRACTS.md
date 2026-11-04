@@ -209,7 +209,7 @@ interface DisponibilidadeDia { data: CivilDate; horarios: Array<{ inicio: CivilD
 // PUT  /api/agendar/[slug]/perfil  Authorization: Bearer <grant>
 interface PerfilPublicoInput { aniversario?: { dia: number; mes: number } | null; email?: string | null; cuidados?: Array<{ tipo: 'alergia'|'gestacao'|'quimica'|'sensibilidade'|'livre'; texto: string }>; consentimentoCuidados?: true }
 // cuidados sem consentimentoCuidados:true -> 400 CONSENTIMENTO_OBRIGATORIO
-// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number; salao: { whatsapp: string | null }; adicionais: Ref[] }
+// POST /api/agenda/[id]/resumo-publico  -> BKG-SUMMARY + { podeAlterarAte: ISO; endereco: string | null; comoChegar: string | null; valorEstimado: number; salao: { whatsapp: string | null }; adicionais: Ref[]; clientePrimeiroNome: string | null } // primeiro nome: decisão de Thyago em 2026-11-03
 // Reserva devolve `grantPerfil` somente para cliente criada na operação; `reserva.linkMinhaReserva` pode ser /r/{codigo}.
 // GET /r/{codigo} valida código, validade e titular atual; redireciona para a reserva sem cache compartilhado.
 // POST /api/agenda/[id]/ofertas-cancelamento -> { ofertas: Array<{ inicio: CivilDateTime; profissional: Ref }> } (0..3)

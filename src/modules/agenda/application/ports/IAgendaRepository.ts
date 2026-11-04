@@ -2,7 +2,7 @@ import type { IDurableOperation } from '@/shared/application/ports/IDurableOpera
 import type { AgendaTx } from './AgendaTx'
 
 export type AgendaActor = { salonId: string; actorId: string; role: 'gestor' | 'profissional' | 'recepcionista' | 'public' | 'bot'; profissionalId?: string | null; bookingId?: string; telefoneConversa?:string; botKeyHash?:string }
-export interface AgendaCreateInput { profissionalId: string; servicoId: string; dataHora: string; clienteId?: string; clienteNome?: string; clienteTelefone?: string; clienteNovo?: { nome: string; telefone: string }; upsellIds?: string[]; origem?: string; ofertaToken?:string }
+export interface AgendaCreateInput { /** Cliente comprovada pelo link pessoal (BR-CLI-010); só a rota pública preenche, depois de validar o grant. */ clienteVerificadoId?: string; profissionalId: string; servicoId: string; dataHora: string; clienteId?: string; clienteNome?: string; clienteTelefone?: string; clienteNovo?: { nome: string; telefone: string }; upsellIds?: string[]; origem?: string; ofertaToken?:string }
 export interface AgendaChangeInput { agendamentoId: string; profissionalId?: string; novaDataHora?: string; novaData?: string; novaHora?: string; observacoes?: string; adicionalId?: string; motivo?: string }
 export interface AgendaBlockInput { profissionalId?: string; dataHora?: string; data?: string; horaInicio?: string; duracaoMinutos?: number; motivo?: string }
 export interface AgendaBlockCommand extends AgendaBlockInput { profissionalId: string; duracaoMinutos: number }

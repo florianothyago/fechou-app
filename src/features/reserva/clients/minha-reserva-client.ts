@@ -22,6 +22,8 @@ const resumoSchema = z.object({
   salao: z.object({ whatsapp: z.string().nullable() }).optional(),
   contatoSalao: z.string().optional().nullable(),
   adicionais: z.array(ref).default([]),
+  /** Decisão de Thyago (2026-11-03): "Sua reserva" mostra só o primeiro nome. */
+  clientePrimeiroNome: z.string().nullable().optional(),
 })
 export type ResumoReserva = z.infer<typeof resumoSchema>
 

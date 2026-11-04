@@ -326,3 +326,70 @@ describe('Cadastros no computador', () => {
     expect(screen.queryByRole('table')).toBeNull()
   })
 })
+
+describe('Adicionais no serviço (decisão de Thyago, 2026-11-03)', () => {
+  const ADICIONAIS = [
+    { id: 'a1', nome: 'Finalização', preco: 20, duracaoMinutos: 15, modoComissao: 'herda', valorFixo: 0, reguas: [] },
+    { id: 'a2', nome: 'Hidratação', preco: 40, duracaoMinutos: 20, modoComissao: 'herda', valorFixo: 0, reguas: [] },
+  ]
+  async function abrirServico(rotas: Rota = () => undefined) {
+    instalar((c) => (c.method === 'GET' && c.url === '/api/adicionais' ? { status: 200, body: ADICIONAIS } : rotas(c)))
+    montar()
+    fireEvent.click((await screen.findAllByText('Corte feminino'))[0])
+    await screen.findByText('Vincular adicional')
+    await waitFor(() => expect(chamadas.some((c) => c.url === '/api/adicionais')).toBe(true))
+    await new Promise((r) => setTimeout(r, 0))
+  }
+
+  it('vincula um adicional existente', async () => {
+    await abrirServico((c) => (c.method === 'POST' && c.url === '/api/servicos/upsell' ? { status: 201, body: { id: 'a2' } } : undefined))
+    fireEvent.click(screen.getByText('Vincular adicional'))
+    fireEvent.click(await screen.findByRole('button', { name: /Hidratação/ }))
+    await waitFor(() => expect(escritas()).toEqual([expect.objectContaining({ url: '/api/servicos/upsell', method: 'POST', body: { servicoId: 's1', adicionalId: 'a2' } })]))
+  })
+
+  it('tira o adicional do serviço', async () => {
+    await abrirServico((c) => (c.method === 'DELETE' ? { status: 200, body: { ok: true } } : undefined))
+    fireEvent.click(screen.getByRole('button', { name: 'Tirar Finalização deste serviço' }))
+    await waitFor(() => expect(escritas()[0]?.url).toBe('/api/servicos/upsell?servicoId=s1&adicionalId=a1'))
+  })
+
+  it('régua própria só entra depois que a régua existe: um adicional "próprio" sem régua não fecharia a comanda', async () => {
+    await abrirServico((c) => {
+      if (c.method === 'POST' && c.url === '/api/servicos/upsell') return { status: 201, body: { id: 'novo' } }
+      if (c.method === 'POST' && c.url === '/api/reguas') return { status: 201, body: { id: 'r9' } }
+      if (c.method === 'PUT' && c.url === '/api/adicionais') return { status: 200, body: { ok: true } }
+      return undefined
+    })
+    fireEvent.click(screen.getByText('Vincular adicional'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar novo' }))
+    fireEvent.change(screen.getByLabelText('Nome do adicional'), { target: { value: 'Ampola' } })
+    fireEvent.change(screen.getByLabelText('Preço do adicional'), { target: { value: '30,00' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Régua própria' }))
+    fireEvent.change(screen.getByLabelText('Salão %'), { target: { value: '40' } })
+    fireEvent.change(screen.getByLabelText('Produto %'), { target: { value: '10' } })
+    fireEvent.change(screen.getByLabelText('Execução %'), { target: { value: '50' } })
+    // O comando lê a intenção salva ao montar: uma pessoa nunca clica antes disso.
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)) })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar e vincular' }))
+    await waitFor(() => expect(escritas()).toHaveLength(3))
+    const [criar, regua, ligar] = escritas()
+    expect(criar).toMatchObject({ url: '/api/servicos/upsell', body: { modoComissao: 'herda', nome: 'Ampola', preco: 30 } })
+    expect(regua).toMatchObject({ url: '/api/reguas', body: { tipo: 'adicional', tipoId: 'novo', percentualA: 40, percentualB: 10, percentualC: 50 } })
+    expect(ligar).toMatchObject({ url: '/api/adicionais', method: 'PUT', body: { id: 'novo', modoComissao: 'proprio' } })
+  })
+
+  it('recusa régua própria que não soma 100%', async () => {
+    await abrirServico()
+    fireEvent.click(screen.getByText('Vincular adicional'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar novo' }))
+    fireEvent.change(screen.getByLabelText('Nome do adicional'), { target: { value: 'Ampola' } })
+    fireEvent.change(screen.getByLabelText('Preço do adicional'), { target: { value: '30,00' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Régua própria' }))
+    fireEvent.change(screen.getByLabelText('Salão %'), { target: { value: '40' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar e vincular' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('Precisam somar 100%')
+    expect(escritas()).toHaveLength(0)
+  })
+})
+

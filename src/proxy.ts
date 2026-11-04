@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/lib/auth'
+import { sessaoRevogada } from '@/shared/http/session-revocation'
 import { requiredAccess, isAllowed } from '@/lib/authz'
 
 const INTERNAL_HEADERS = ['x-salon-id', 'x-user-id', 'x-user-email', 'x-profissional-id', 'x-user-role']
@@ -39,7 +40,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  const session = await verifyToken(token)
+  const verificada = await verifyToken(token)
+  // Sessão anterior à última troca de senha não vale mais (D-03).
+  const session = verificada && !(await sessaoRevogada(verificada.userId, verificada.iat)) ? verificada : null
   if (!session) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json({ erro: 'Sessao expirada' }, { status: 401 })

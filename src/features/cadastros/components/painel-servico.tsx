@@ -28,16 +28,11 @@ import {
 import { duracaoCurta, habilitacoesAoEditarServico, lerDuracao, lerPreco, reguaDoServico, vinculosAoTrocarRegua } from '../model'
 import { useComandoCadastro } from '../use-cadastros'
 import { Botao, CampoRotulado, ErroDeEscrita, Inicial, Opcao, Rotulo } from './pecas'
+import { SecaoAdicionais } from './secao-adicionais'
 
 const CAMPOS = ['id', 'nome', 'categoria', 'precoBase', 'duracaoMinutos', 'quem', 'reguaId'] as const
 const MAX_FOTOS = 3
 const MAX_BYTES = 10 * 1024 * 1024
-
-const MODO: Record<string, [string, 'neutral' | 'info']> = {
-  herda: ['Herda a régua', 'neutral'],
-  proprio: ['Régua própria', 'info'],
-  fixo: ['Valor fixo', 'info'],
-}
 
 /** Cor da categoria quando não há foto (o que a cliente vê na vitrine). */
 function corDaCategoria(categoria: string): string {
@@ -407,31 +402,7 @@ export function PainelServico({
         <p className="text-[12.5px] text-ink-3">Crie uma régua na aba Réguas.</p>
       )}
 
-      <Rotulo>Adicionais</Rotulo>
-      <div className="overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-inset ring-ink/7">
-        {servico?.upsells.length ? (
-          servico.upsells.map((a) => {
-            const [rotulo, tom] = MODO[a.modoComissao] ?? [a.modoComissao, 'neutral']
-            return (
-              <div key={a.id} className="flex items-center gap-3 border-b border-hair px-3.5 py-2.5 last:border-b-0">
-                <div className="min-w-0 flex-1">
-                  <b className="block text-[14px] font-semibold text-ink">{a.nome}</b>
-                  <span className="block text-[12px] text-ink-3">
-                    + {formatBRL(a.preco)} · + {duracaoCurta(a.duracaoMinutos)}
-                  </span>
-                </div>
-                <PillTag tone={tom} title={a.modoComissao === 'fixo' ? `${formatBRL(a.valorFixo)} para quem executa` : undefined}>
-                  {rotulo}
-                </PillTag>
-              </div>
-            )
-          })
-        ) : (
-          <p className="px-3.5 py-3 text-[12.5px] text-ink-3">
-            Nenhum adicional. Eles aparecem para a cliente como “Combina com” depois de escolher o serviço.
-          </p>
-        )}
-      </div>
+      <SecaoAdicionais servico={servico} />
       <p className="mt-2.5 text-[12.5px] text-ink-3">
         Mudanças de preço e régua valem para os próximos fechamentos; os já fechados guardam o valor da época.
       </p>

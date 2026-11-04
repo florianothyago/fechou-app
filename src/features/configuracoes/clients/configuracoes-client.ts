@@ -295,6 +295,14 @@ export function convidarProfissional(profissionalId: string, email: string, sign
   return enviarJson('/api/profissionais/convite', 'POST', { profissionalId, email }, decodificarConvite, signal)
 }
 
+const acessosSchema = z.array(z.object({ id: z.string(), nome: z.string(), email: z.string(), papel: z.string(), profissionalId: z.string().nullable() }))
+export type ConfigAcesso = z.infer<typeof acessosSchema>[number]
+
+/** Quem da equipe já entra no app. */
+export function carregarAcessos(signal?: AbortSignal): Promise<ConfigAcesso[]> {
+  return requestJson('/api/profissionais/acessos', (v) => acessosSchema.parse(v), { signal, cache: 'no-store' })
+}
+
 export function convidarRecepcionista(email: string, signal?: AbortSignal) {
   return enviarJson('/api/recepcionistas/convite', 'POST', { email }, decodificarConvite, signal)
 }

@@ -13,9 +13,14 @@ export interface SessionPayload {
   role: Role
   profissionalId?: string | null
   purpose?: 'session'
+  /** Instante de emissão (segundos), para encerrar sessões depois de trocar a senha. */
+  iat?: number
 }
 
 export interface InviteTokenPayload {
+  /** Redefinição de senha pela gestora (D-03): o link troca a senha desse usuário, em vez de criar um novo. */
+  redefinirUsuarioId?: string
+  iat?: number
   convidadoPorId?:string
   salonId: string
   email: string
@@ -80,6 +85,7 @@ export async function signInviteToken(payload: InviteTokenPayload): Promise<stri
   const normalizedEmail = normalizeAuthEmail(payload.email)
   return new SignJWT({
     ...(payload.convidadoPorId?{convidadoPorId:payload.convidadoPorId}:{}),
+    ...(payload.redefinirUsuarioId?{redefinirUsuarioId:payload.redefinirUsuarioId}:{}),
     purpose: 'invite',
     userId: 'convite',
     salonId: payload.salonId,
@@ -123,6 +129,7 @@ export async function verifyToken(
       email,
       role,
       profissionalId,
+      ...(typeof payload.iat === 'number' ? { iat: payload.iat } : {}),
     }
   } catch {
     return null
@@ -152,6 +159,8 @@ export async function verifyInviteToken(
       salonId,
       email,
       ...(typeof payload.convidadoPorId==='string'?{convidadoPorId:payload.convidadoPorId}:{}),
+      ...(typeof payload.redefinirUsuarioId==='string'?{redefinirUsuarioId:payload.redefinirUsuarioId}:{}),
+      ...(typeof payload.iat==='number'?{iat:payload.iat}:{}),
       ...(payload.role === 'recepcionista' ? { role: 'recepcionista' as const } : { profissionalId }),
     }
   } catch {

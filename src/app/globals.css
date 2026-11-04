@@ -673,4 +673,8 @@
   }
 }
 
-
+/* Confete da reserva confirmada (lab `cli-09`, styles.css). */
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.6s cubic-bezier(.2,.8,.2,1) forwards; opacity: 0; }
+@keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(520px) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

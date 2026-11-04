@@ -40,6 +40,8 @@ export interface QuandoClienteProps {
   tomados: ReadonlySet<string>
   /** Dias em que a cliente já entrou na lista de espera nesta sessão. */
   naEspera: ReadonlySet<string>
+  /** Só horários a partir deste (`AAAA-MM-DDTHH:mm`): segunda reserva, "depois do seu". */
+  aPartirDe?: string | null
   onDia: (data: string) => void
   onHorario: (h: HorarioLivre) => void
   /** Sem ele (remarcar pelo link), o dia lotado não oferece lista de espera. */
@@ -51,7 +53,8 @@ export interface QuandoClienteProps {
  * abre no mês) com ponto de disponibilidade por dia e os horários do dia por turno. Tudo vem de
  * `GET /api/agenda/disponibilidade` (janela, antecedência e fuso aplicados no servidor); a tela só pinta e habilita.
  */
-export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera, onDia, onHorario, onEspera }: QuandoClienteProps) {
+export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera, aPartirDe, onDia, onHorario, onEspera }: QuandoClienteProps) {
+  const livres = (r: Parameters<typeof horariosUnicos>[0]) => horariosUnicos(r).filter((h) => !aPartirDe || h.inicio.slice(0, 16) >= aPartirDe)
   const queryClient = useQueryClient()
   const [aberto, setAberto] = React.useState(false)
   // A semana/mês visível acompanha o dia escolhido; as setas só a movem até a próxima escolha.
@@ -88,7 +91,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
         const m = await queryClient.fetchQuery({ queryKey: chaveDoMes(consulta, mes), queryFn: ({ signal }) => carregarMes(consulta, mes, signal), staleTime: 30_000 })
         for (const d of m.dias.filter((x) => x.data >= hoje && (x.nivel === 'livre' || x.nivel === 'pouco'))) {
           const r = await queryClient.fetchQuery({ queryKey: chaveDoDia(consulta, d.data), queryFn: ({ signal }) => carregarDia(consulta, d.data, signal), staleTime: 15_000 })
-          const livre = horariosUnicos(r).find((h) => !tomados.has(h.inicio))
+          const livre = livres(r).find((h) => !tomados.has(h.inicio))
           if (livre) return livre
         }
       }
@@ -198,7 +201,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
 
       <div className="mt-5 flex items-baseline justify-between px-0.5">
         <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{rotuloDoDia(dia, hoje)}</h3>
-        {consultaDia.data && horariosUnicos(consultaDia.data).length > 0 ? (
+        {consultaDia.data && livres(consultaDia.data).length > 0 ? (
           <span className="text-[12.5px] text-ink-3">
             {horariosUnicos(consultaDia.data).length} {horariosUnicos(consultaDia.data).length === 1 ? 'horário livre' : 'horários livres'}
           </span>
@@ -214,10 +217,10 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
           rows={2}
         >
           {(r) =>
-            horariosUnicos(r).length === 0 ? (
+            livres(r).length === 0 ? (
               <DiaSemHorario fechado={info?.nivel === 'fechado'} listaEspera={!!info?.listaEspera && !!onEspera} jaNaEspera={naEspera.has(dia)} onEspera={() => onEspera?.(dia)} />
             ) : (
-              <Horarios horarios={horariosUnicos(r)} escolhido={horario?.inicio ?? null} tomados={tomados} onEscolher={onHorario} />
+              <Horarios horarios={livres(r)} escolhido={horario?.inicio ?? null} tomados={tomados} onEscolher={onHorario} />
             )
           }
         </ReadStateView>

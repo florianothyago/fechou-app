@@ -254,8 +254,13 @@ export class CriarReservaUseCase {
         let customer =
           actor.role !== 'public' && actor.role !== 'bot' && input.clienteId
             ? await tx.activeCustomer(input.clienteId)
-            : null
+            : actor.role === 'public' && input.clienteVerificadoId
+              ? await tx.activeCustomer(input.clienteVerificadoId)
+              : null
         if (actor.role !== 'public' && actor.role !== 'bot' && input.clienteId && !customer) {
+          throw new NotFoundError('Cliente nao encontrado')
+        }
+        if (actor.role === 'public' && input.clienteVerificadoId && !customer) {
           throw new NotFoundError('Cliente nao encontrado')
         }
         if (!customer) {

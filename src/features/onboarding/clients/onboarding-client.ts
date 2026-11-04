@@ -142,13 +142,13 @@ const convidadoPorSchema = z.union([z.string(), z.object({ nome: z.string() })])
 const nomeDoConvidante = (v: z.infer<typeof convidadoPorSchema>): string | null => (typeof v === 'string' ? v : (v?.nome ?? null))
 
 const previaSchema = z.union([
-  z.object({ role: z.literal('recepcionista'), email: z.string(), salonNome: z.string(), convidadoPor: convidadoPorSchema }),
-  z.object({ email: z.string(), profissionalId: z.string(), profissionalNome: z.string(), salonNome: z.string(), convidadoPor: convidadoPorSchema, whatsapp: z.string().nullable().optional() }),
+  z.object({ role: z.literal('recepcionista'), email: z.string(), salonNome: z.string(), convidadoPor: convidadoPorSchema, redefinicao: z.boolean().optional(), nome: z.string().optional() }),
+  z.object({ redefinicao: z.boolean().optional(), email: z.string(), profissionalId: z.string(), profissionalNome: z.string(), salonNome: z.string(), convidadoPor: convidadoPorSchema, whatsapp: z.string().nullable().optional() }),
 ])
 
 export type PreviaConvite =
-  | { papel: 'recepcionista'; email: string; salao: string; nome: null; convidadoPor: string | null }
-  | { papel: 'profissional'; email: string; salao: string; nome: string; convidadoPor: string | null; whatsapp: string | null }
+  | { papel: 'recepcionista'; email: string; salao: string; nome: string | null; convidadoPor: string | null; redefinicao?: boolean }
+  | { papel: 'profissional'; email: string; salao: string; nome: string; convidadoPor: string | null; whatsapp: string | null; redefinicao?: boolean }
 
 export type LeituraConvite =
   | { estado: 'valido'; convite: PreviaConvite }
@@ -168,8 +168,8 @@ const expiradoSchema = z.object({
 function lerPrevia(v: unknown): PreviaConvite {
   const p = previaSchema.parse(v)
   return 'role' in p
-    ? { papel: 'recepcionista', email: p.email, salao: p.salonNome, nome: null, convidadoPor: nomeDoConvidante(p.convidadoPor) }
-    : { papel: 'profissional', email: p.email, salao: p.salonNome, nome: p.profissionalNome, convidadoPor: nomeDoConvidante(p.convidadoPor), whatsapp: p.whatsapp ?? null }
+    ? { papel: 'recepcionista', email: p.email, salao: p.salonNome, nome: p.nome ?? null, convidadoPor: nomeDoConvidante(p.convidadoPor), redefinicao: p.redefinicao }
+    : { redefinicao: p.redefinicao, papel: 'profissional', email: p.email, salao: p.salonNome, nome: p.profissionalNome, convidadoPor: nomeDoConvidante(p.convidadoPor), whatsapp: p.whatsapp ?? null }
 }
 
 /** Erro de rede e 5xx sobem como `HttpError` (tela de erro com "Tentar de novo"); 410 e 4xx viram estado. */

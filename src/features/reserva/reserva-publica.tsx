@@ -71,7 +71,12 @@ interface Rascunho {
   dia: string | null
   horario: HorarioLivre | null
   segunda: boolean
+  /** Segunda reserva: só horários a partir do fim da primeira ("depois do seu"). */
+  aPartirDe?: string | null
 }
+
+/** Cores do confete da confirmação (lab `cli-09`). */
+const CONFETE = ['#907AD6', '#F28482', '#F3C9A0', '#C9B8F2']
 
 const RASCUNHO_VAZIO: Rascunho = { etapa: 'vitrine', servicoId: null, adicionais: [], profissional: null, pulouComQuem: false, dia: null, horario: null, segunda: false }
 
@@ -139,6 +144,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
   const [perfil, setPerfil] = React.useState<PerfilSalvo | null>(null)
   const chave = React.useRef<string | null>(null)
   const [deNovo, setDeNovo] = React.useState<string | null>(null)
+  const [grantCliente, setGrantCliente] = React.useState<string | null>(null)
 
   const servico = vitrine.servicos.find((s) => s.id === r.servicoId) ?? null
   const adicionais = servico ? servico.adicionais.filter((a) => r.adicionais.includes(a.id)) : []
@@ -167,6 +173,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
         const pro = d.profissionalId && s.profissionais.some((p) => p.id === d.profissionalId) ? d.profissionalId : s.profissionais.length === 1 ? s.profissionais[0].id : QUALQUER
         setNome(d.cliente.nome)
         setDeNovo(d.cliente.nome)
+        setGrantCliente(d.grant)
         setR({
           ...RASCUNHO_VAZIO,
           etapa: 'quando',
@@ -213,7 +220,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
   async function confirmar() {
     setTentouEnviar(true)
     if (!servico || !r.horario || !escolha) return
-    if (!nome.trim() || !telefoneValido(telefone)) {
+    if (!grantCliente && (!nome.trim() || !telefoneValido(telefone))) {
       toast('Preencha nome e WhatsApp com DDD')
       return
     }
@@ -224,7 +231,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
     try {
       const recibo = await criarReserva(
         slug,
-        { profissionalId, servicoId: servico.id, adicionais: r.adicionais, inicio: r.horario.inicio, clienteNome: nome, clienteTelefone: telefone, origem },
+        { profissionalId, servicoId: servico.id, adicionais: r.adicionais, inicio: r.horario.inicio, clienteNome: nome, clienteTelefone: telefone, origem, grantCliente },
         chave.current,
       )
       chave.current = null
@@ -283,14 +290,14 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
   }
 
   // "Aproveite a ida": segunda reserva com nome, WhatsApp e dia já preenchidos (lab `ck-second`).
-  const segundaReserva = (s: ServicoVitrine, dia: string) => {
+  const segundaReserva = (s: ServicoVitrine, dia: string, aPartirDe: string) => {
     setConfirmada(null)
     setPerfil(null)
     setTomadoAviso(false)
     setErro(null)
     setTentouEnviar(false)
     const pro = s.profissionais[0]?.id ?? QUALQUER
-    ir({ ...RASCUNHO_VAZIO, etapa: 'quando', servicoId: s.id, profissional: pro, pulouComQuem: true, dia, segunda: true })
+    ir({ ...RASCUNHO_VAZIO, etapa: 'quando', servicoId: s.id, profissional: pro, pulouComQuem: true, dia, segunda: true, aPartirDe })
   }
 
   const recomecar = () => {
@@ -495,6 +502,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
             horario={r.horario}
             tomados={tomados}
             naEspera={naEspera}
+            aPartirDe={r.aPartirDe ?? null}
             onDia={(d) => setR((a) => ({ ...a, dia: d, horario: a.horario?.inicio.startsWith(d) ? a.horario : null }))}
             onHorario={(h) => setR((a) => ({ ...a, dia: h.inicio.slice(0, 10), horario: h }))}
             onEspera={setDiaEspera}
@@ -540,10 +548,14 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
           </>
         }
       >
-        <Passo n={3} titulo="Seus dados" subtitulo="Sem criar conta" onVoltar={voltar} />
+        <Passo n={3} titulo={grantCliente ? 'Confirmar' : 'Seus dados'} subtitulo={grantCliente ? 'Como da última vez' : 'Sem criar conta'} onVoltar={voltar} />
         <div className="mt-3.5">
           <Resumo d={resumo} />
         </div>
+        {grantCliente ? (
+          <p className="mt-3 text-[13px] text-ink-3">Reserva em nome de {primeiroNome(nome)}, com o WhatsApp que o salão já tem.</p>
+        ) : (
+          <>
         <label className="mt-3 block">
           <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">Nome</span>
           <input className={campo} autoComplete="name" placeholder="Como podemos te chamar" value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={nomeInvalido} />
@@ -553,6 +565,8 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
           <input className={campo} inputMode="tel" autoComplete="tel" placeholder="(47) 90000-0000" value={telefone} onChange={(e) => setTelefone(e.target.value)} aria-invalid={telInvalido} />
           <small className="mx-1 mt-1.5 block text-[11.5px] text-ink-3">Usado só para falar sobre esta reserva.</small>
         </label>
+          </>
+        )}
         <fieldset className="mt-3">
           <legend className="mx-1 mb-1.5 text-[12.5px] font-medium text-ink-2">
             Como conheceu o salão? <span className="font-normal text-ink-3">opcional</span>
@@ -574,6 +588,13 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
       {folhas}
     </>
   )
+}
+
+/** Soma minutos a um horário civil `AAAA-MM-DDTHH:mm`, sem fuso (só para comparar horários do mesmo salão). */
+function somarMinutos(civil: string, minutos: number): string {
+  const d = new Date(`${civil.slice(0, 16)}:00Z`)
+  d.setUTCMinutes(d.getUTCMinutes() + minutos)
+  return d.toISOString().slice(0, 16)
 }
 
 /** Primeiro dia aberto da tela "Quando?": o do próximo horário do serviço, ou hoje. */
@@ -800,7 +821,7 @@ function TelaConfirmada({
   perfil: PerfilSalvo | null
   segunda: boolean
   onPerfil: () => void
-  onSegunda: (s: ServicoVitrine, dia: string) => void
+  onSegunda: (s: ServicoVitrine, dia: string, aPartirDe: string) => void
   onVoltar: () => void
 }) {
   const { recibo, resumo } = c
@@ -848,6 +869,11 @@ function TelaConfirmada({
         <MarcaFeito />
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Reserva confirmada</h1>
         <p className="mt-0.5 text-[13px] text-ink-3">Te esperamos, {primeiroNome(c.nome) || 'até lá'}!</p>
+      </div>
+      <div aria-hidden="true" className="confetti">
+        {Array.from({ length: 22 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, background: CONFETE[i % 4], animationDelay: `${(i % 7) * 60}ms` }} />
+        ))}
       </div>
       <div className="mt-5">
         <Resumo d={resumo} />
@@ -917,7 +943,7 @@ function TelaConfirmada({
                 hoje={hoje}
                 selo={`${semanaCurta(dia)} depois do seu`}
                 info={`${precoCurto(s.preco)}${s.profissionais[0] ? ` · com ${s.profissionais[0].nome}` : ''}`}
-                onAbrir={() => onSegunda(s, dia)}
+                onAbrir={() => onSegunda(s, dia, somarMinutos(recibo.reserva.dataHoraCivil, recibo.duracaoTotal))}
               />
             ))}
           </div>

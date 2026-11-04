@@ -85,6 +85,18 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
     }),
   }
  }
+ private readonly teamSelect={id:true,salonId:true,email:true,nome:true,papel:true,profissionalId:true,sessoesValidasDesde:true} as const
+ teamUsers(salonId:string){return db.usuario.findMany({where:{salonId,papel:{not:'gestor'},OR:[{profissionalId:null},{profissional:{ativo:true}}]},select:this.teamSelect,orderBy:{nome:'asc'}})}
+ teamUser(salonId:string,alvo:{usuarioId?:string;profissionalId?:string}){
+  if(!alvo.usuarioId&&!alvo.profissionalId)return Promise.resolve(null)
+  return db.usuario.findFirst({where:{salonId,...(alvo.usuarioId?{id:alvo.usuarioId}:{profissionalId:alvo.profissionalId})},select:this.teamSelect})
+ }
+ // Filtra por salão na própria escrita: o id vem de um link e nunca alcança outro salão.
+ async resetPassword(salonId:string,usuarioId:string,senhaHash:string,now:Date){
+  const {count}=await db.usuario.updateMany({where:{id:usuarioId,salonId},data:{senha:senhaHash,sessoesValidasDesde:now}})
+  if(count!==1)throw new NotFoundError('Usuário não encontrado')
+  return db.usuario.findUniqueOrThrow({where:{id:usuarioId},select:this.teamSelect})
+ }
  async activeIdentity(ctx:TenantRequestContext){
   const user=await db.usuario.findUnique({
    where:{id:ctx.userId,salonId:ctx.salonId},

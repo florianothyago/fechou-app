@@ -45,3 +45,13 @@ ADRs propostas nesta rodada, aguardando aprovação de Thyago: DEC-026, DEC-027,
 
 **Aprovação de 2026-10-29:** Thyago respondeu "vamos avancar entao. todas decisoes estao de acordo". Ficam **vigentes** DEC-026..030 (D-07 encerrada), o Supabase Storage para fotos da DEC-029 (D-06 encerrada; contas e chaves só no `.env` local colado por ele) e o desvio "Conectar WhatsApp" da UI-08. **D-05 segue aberta:** a escolha entre provedor credenciado e Tech Provider não foi apresentada como opção única; volta a Thyago antes do M7. Despacho do marco M1 autorizado.
 
+## Atualização de 2026-11-03 — respostas de Thyago na página de desvios
+
+Registradas na coleção `respostas` da [página de desvios](https://claude.ai/artifact/5JFj2FT4FAM7XGEHW6XNvo) e em [DECISOES-ARVORE](DECISOES-ARVORE.md):
+
+- **D-03 encerrada no MVP:** a gestora redefine a senha da equipe; recuperação sozinha fica para depois. A senha da própria gestora é redefinida manualmente pelo responsável do sistema (padrão do orquestrador, revisável).
+- **Vínculo Assistente fora do MVP:** equipe só com comissionada e sublocada. A assistência continua sendo paga no fechamento.
+- **Adicionais:** Cadastros cria, edita e vincula.
+- **"Sua reserva"** mostra só o primeiro nome da cliente; ajustar o contrato BKG-SUMMARY.
+- **WhatsApp oficial no piloto:** envio automático desde o início. As telas de Mensagens e Campanhas seguem depois do MVP.
+- **D-05 encerrada:** provedor 360dialog para o piloto, com adaptador trocável. Pendências: Thyago contratar a conta, confirmar com a 360dialog a coexistência no Brasil e reconfirmar o preço (cerca de € 49 por número/mês em 2026-10-29).

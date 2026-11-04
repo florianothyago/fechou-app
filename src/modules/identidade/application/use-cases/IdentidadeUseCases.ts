@@ -4,7 +4,7 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
 import { assertActiveIdentity, normalizeEmail, normalizeSalonChanges, RateLimitExceededError, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
 import type { ActiveIdentitySnapshot } from '../../domain/IdentityPolicy'
-import type { IIdentidadeRepository,IIdentityCrypto,IIdentityRateLimiter,IdentityInput,SalonConfigInput } from '../ports/IIdentidadeRepository'
+import type { IIdentidadeRepository,IIdentityCrypto,IIdentityRateLimiter,IdentityInput,SalonConfigInput,InviteClaims} from '../ports/IIdentidadeRepository'
 import type { ConfigResult, MeResult } from '../ports/IdentidadeResults'
 export class IdentidadeUseCases{
  constructor(
@@ -77,6 +77,26 @@ export class IdentidadeUseCases{
    : await this.repo.accept(ctx.salonId,input.profissionalId,email,senhaHash)
   return {ok:true,id:user.id,email:user.email,nome:user.nome}
  }
+ /** Quem entra no app além da gestora (Configurações › Acessos). */
+ async teamAccess(ctx:TenantRequestContext){
+  requireRole(ctx,['gestor']);await this.authorizeActiveSession(ctx)
+  return (await this.repo.teamUsers(ctx.salonId)).map(u=>({id:u.id,nome:u.nome,email:u.email,papel:u.papel,profissionalId:u.profissionalId}))
+ }
+ /** D-03: a gestora gera um link de nova senha para alguém da equipe; a senha dela não passa por este caminho. */
+ async resetLink(ctx:TenantRequestContext,input:{usuarioId?:string;profissionalId?:string}){
+  requireRole(ctx,['gestor']);await this.authorizeActiveSession(ctx)
+  const alvo=await this.repo.teamUser(ctx.salonId,input)
+  if(!alvo||alvo.papel==='gestor')throw new NotFoundError('Pessoa da equipe não encontrada')
+  const token=await this.crypto.signInvite({salonId:ctx.salonId,email:alvo.email,redefinirUsuarioId:alvo.id,convidadoPorId:ctx.userId,...(alvo.profissionalId?{profissionalId:alvo.profissionalId,role:'profissional' as const}:{role:'recepcionista' as const})})
+  return {ok:true,conviteUrl:`/aceitar-convite?token=${token}`,email:alvo.email}
+ }
+ /** Link já usado (emitido antes da última troca) ou de outra conta não vale. */
+ private async resetTarget(payload:InviteClaims){
+  const alvo=await this.repo.teamUser(payload.salonId,{usuarioId:payload.redefinirUsuarioId})
+  const usado=alvo?.sessoesValidasDesde&&(payload.iat??0)<Math.floor(alvo.sessoesValidasDesde.getTime()/1000)
+  if(!alvo||alvo.papel==='gestor'||normalizeEmail(payload.email)!==alvo.email||usado)throw new ValidationError('Este link já foi usado ou não vale mais. Peça um novo à gestora.')
+  return alvo
+ }
  async previewInvite(token:string){
   const payload=await this.crypto.verifyInvite(token)
   if(!payload){
@@ -84,6 +104,10 @@ export class IdentidadeUseCases{
    const salon=expired?await this.repo.salon(expired.salonId):null
    if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
    throw new ValidationError('Token invalido ou expirado')
+  }
+  if(payload.redefinirUsuarioId){
+   const alvo=await this.resetTarget(payload);const salon=await this.repo.salon(payload.salonId);if(!salon)throw new NotFoundError('Salao nao encontrado')
+   return {ok:true,redefinicao:true,email:alvo.email,salonNome:salon.nome,convidadoPor:null,...(alvo.profissionalId?{profissionalId:alvo.profissionalId,profissionalNome:alvo.nome,whatsapp:null}:{role:'recepcionista' as const,nome:alvo.nome})}
   }
   const email=normalizeEmail(payload.email)
   if(payload.role === 'recepcionista') { const salon=await this.repo.salon(payload.salonId); if(!salon)throw new NotFoundError('Salao nao encontrado'); if(await this.repo.userByEmail(email))throw new ConflictError('Email ja cadastrado'); return {ok:true,email,role:'recepcionista',salonNome:salon.nome} }
@@ -101,6 +125,11 @@ export class IdentidadeUseCases{
    const salon=expired?await this.repo.salon(expired.salonId):null
    if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
    throw new ValidationError('Token invalido ou expirado')
+  }
+  if(payload.redefinirUsuarioId){
+   const alvo=await this.resetTarget(payload)
+   const user=await this.repo.resetPassword(payload.salonId,alvo.id,await this.crypto.hash(input.senha),new Date())
+   return {body:{ok:true,redirect:user.papel==='profissional'?'/profissional':'/',usuario:{id:user.id,email:user.email,nome:user.nome,role:user.papel}},sessionToken:await this.session(user)}
   }
   const email=normalizeEmail(payload.email)
   const senhaHash=await this.crypto.hash(input.senha)
