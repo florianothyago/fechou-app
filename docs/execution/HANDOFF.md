@@ -1,7 +1,7 @@
 ---
 tags: [fechou, execution, handoff, multi-agent, multi-model, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-29
+updated: 2026-11-04
 status: vigente
 ---
 
@@ -44,6 +44,20 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 ---
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
+
+### Handoff `#056` — `2026-11-04` — Decisões aplicadas; auditoria interrompida por limite de uso (orquestrador)
+
+- **Branch `codex/v3-stream` em `bafe7b1`** + commit deste handoff. Sem push. A `main` ficou em `3d9d29f`. Testes focais, tipos e arquitetura PASS em `bafe7b1`; suíte completa, build e E2E **não** rodaram desde o `#055`.
+- **Decisões de Thyago (2026-11-03):** em [DECISIONS](mvp-finalization/DECISIONS.md) § 2026-11-03 e [DECISOES-ARVORE](mvp-finalization/DECISOES-ARVORE.md). D-03: gestora redefine a senha da equipe. Assistente fora do MVP. Cadastros cria, edita e vincula adicionais. "Sua reserva" mostra o primeiro nome. WhatsApp oficial no piloto, pela 360dialog (D-05). Telas de Mensagens e Campanhas seguem depois do MVP.
+- **Árvore de decisão:** 82 desvios classificados por busca no código, não na tela; respostas gravadas na [página de desvios](https://claude.ai/artifact/5JFj2FT4FAM7XGEHW6XNvo), coleção `respostas`. Notas "Árvore…" são do orquestrador, revisáveis por Thyago.
+- **Entregue em `bafe7b1`:** A-02 adicionais; A-03 redefinir senha (migração `20261104000000_sessoes_validas_desde`, aplicada só no banco local; `sessaoRevogada` no `proxy`, com até 15 s de atraso; provado contra o servidor rodando); A-04 remarcar com adicionais; A-05 link curto em "Sua reserva"; A-06 confete; A-07 "depois do seu"; A-09 Marcar de novo sem dados; A-10 Ajuda; A-11 "Ficou com o salão" do servidor; A-12 primeiro nome. A-13 parcial: chave `FECHOU_WEBHOOK_DELIVERY_ENABLED` escolhe o envio real; desligada.
+- **Sem teste próprio:** A-04, A-05, A-06, A-07, A-09 e A-12 só têm a suíte existente da reserva passando; a tela de Acessos também. Cobrir no script de auditoria.
+- **Lacuna da D-03:** a senha da própria gestora é redefinida manualmente pelo responsável do sistema; não há ferramenta para isso ainda.
+- **Risco aberto até o WhatsApp entrar:** a lista de espera prende o horário por 30 min (`bloqueiosEspera`) sem avisar ninguém; código do perfil, confirmação, lembrete e agradecimento não chegam.
+- **Para o Thyago:** contratar a 360dialog, confirmar a coexistência no Brasil e reconfirmar o preço. Depois: fluxos no n8n (M7.N8N, M7.CONECTAR). Ainda sem resposta do `#055`: sair do onboarding incompleto sempre volta a ele? "Fechar comanda" do Início abre o detalhe? Passo 4 do onboarding lista toda a equipe?
+- **Auditoria com Opus: incompleta, nenhum relatório.** 4 agentes pararam 2 vezes no limite de 5 horas. Causas e regras em [DISPATCH](mvp-finalization/DISPATCH.md) § Economia de tokens, regra 12. Não retomar esses agentes. Restos: capturas e medição em `/Users/thyago/Documents/Projects/Fechou/auditoria-20261104/`; registros em `~/.claude/projects/-Users-thyago-Documents-Projects-Fechou/a550a85a-6f1f-4dfa-ac7e-a5a02a711c93/subagents/`. Uma frente chegou a criar dados de teste no banco local.
+- **Ambiente local:** Docker + Postgres `127.0.0.1:55434`; servidor em `:3000` reiniciado depois do `prisma generate`. Conferir se seguem de pé. `.env` aponta para o Supabase: nunca usar.
+- **Next Action Prompt:** "Leia STATE e HANDOFF #056 e DISPATCH § Economia de tokens, regra 12. (1) Extraia por script, sem carregar no contexto, os textos dos agentes de `subagents/` para `auditoria-20261104/achados-brutos.md` e leia só o que for achado. (2) Construa em `tests/e2e/auditoria-*.spec.ts` o script: salão novo até a primeira comanda e o primeiro repasse; matriz de permissões por papel, tela e API, com valores de dinheiro no JSON contando como vazamento; dinheiro em centavos por SQL; comparação das telas com o lab. (3) Grave as falhas em `auditoria-20261104/falhas.md`. Sem agentes em paralelo. Pare e mostre as falhas a Thyago antes de corrigir ou de chamar Opus para julgar."
 
 ### Handoff `#055` — `2026-11-03` — Telas do MVP completas na stream, gates verdes (orquestrador)
 

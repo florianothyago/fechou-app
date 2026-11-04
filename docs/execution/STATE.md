@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-10-29
+updated: 2026-11-04
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -10,7 +10,13 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — telas do MVP completas, gates verdes — 2026-11-03 (manhã)
+## 0. Cursor atual — decisões aplicadas, auditoria por script a construir — 2026-11-04
+
+- **Branch de trabalho:** `codex/v3-stream`, à frente da `main` (`3d9d29f`), sem push. Testes focais, tipos e arquitetura PASS; suíte completa, build e E2E pendentes.
+- **Falta:** script de auditoria e lista de modificações; correções; conta da 360dialog e fluxos no n8n; Supabase Storage das fotos; 3 respostas de Thyago do HANDOFF `#055`.
+- **Próxima ação:** HANDOFF `#056`.
+
+## 0. Cursor anterior — telas do MVP completas, gates verdes — 2026-11-03 (manhã)
 
 - **Branch de integração:** `codex/v3-stream` em `1907984`; tsc 0, arquitetura 21/21, vitest 1.080, integração 84/84, build ok, E2E 8/8.
 - **`main` = `codex/v3-stream`** (fast-forward local em 2026-11-03, sem push).

@@ -102,4 +102,11 @@ Medição da sessão de 2026-10-29: o orquestrador numa conversa única e longa 
     - Modelo: `agy models`. Padrão é Gemini 3.8 Flash medium. Para tela, usar **Flash high** (barato e mais cuidadoso na comparação visual); Gemini 4 Argon para tela complexa, se houver cota. `agy` também oferece Claude Opus/Sonnet pela cota do Google (não gasta o limite do Claude). Trocar com `/model` (abre quando o agente pausa) ou `agy --model <id> --effort <nível>` ao abrir.
     - Referência de qualidade para o Gemini copiar: `src/features/profissional/ganhos-profissional.tsx`.
     - Leitura obrigatória no prompt de cada Gemini: `AGENTS.md`, `ui/UI-00D-DESIGN-SYSTEM-V3.md`, `ui/UI-STACK-V3.md` (dados só via TanStack Query + query-keys + `requestJson`), a spec § v3 da área (`ui/UI-0X`), as capturas do lab e `node_modules/next/dist/docs/` em dúvida de API. Antes de começar: `git merge codex/v3-stream` + `prisma generate`.
+12. **Limites de gasto (Thyago, 2026-11-04):** a rodada de 2026-11-03/04 gastou cerca de 12,5 M de peso (estimativa pela proporção de preços da API) em 155 chamadas e não entregou nenhum relatório de auditoria.
+    - Agente pesado em paralelo só com OK de Thyago, depois de mostrar o gasto estimado.
+    - Script antes de modelo: o que dá para verificar por teste, SQL ou Playwright não vai para um agente. O modelo só julga a lista de falhas.
+    - Cada achado vai para arquivo na hora em que é encontrado; relatório só no fim é proibido.
+    - Agente para em cerca de 100 mil tokens de contexto, com o que achou salvo.
+    - Não retomar agente parado há mais de 1 hora: o cache expira e cada chamada regrava o contexto inteiro. Abrir sessão nova a partir do arquivo de achados.
+    - Orquestrador: acima de cerca de 150 mil tokens de contexto, grava handoff e encerra antes de abrir trabalho novo.
 
