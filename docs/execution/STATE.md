@@ -13,7 +13,8 @@ project: Fechou
 ## 0. Cursor atual — telas do MVP completas, gates verdes — 2026-11-03 (manhã)
 
 - **Branch de integração:** `codex/v3-stream` em `1907984`; tsc 0, arquitetura 21/21, vitest 1.080, integração 84/84, build ok, E2E 8/8.
-- **Falta:** decisões do Thyago (desvios e 4 perguntas), Supabase Storage das fotos, Mensagens/automação depois do MVP, merge na `main` com OK.
+- **`main` = `codex/v3-stream`** (fast-forward local em 2026-11-03, sem push).
+- **Falta:** teste do Thyago nas telas, decisões (desvios e 4 perguntas), fase C (acabamento com Opus), Supabase Storage das fotos, Mensagens/automação depois do MVP.
 - **Próxima ação:** HANDOFF `#055`.
 
 ## 0. Cursor anterior — fase B das telas com 3 Gemini, captura obrigatória — 2026-11-03

@@ -55,7 +55,8 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 - **Executores:** cota do Gemini (e do Claude no agy) acabou até ~18h de 03/11; seguiram 3 sessões Claude Code Sonnet médio (`Sonnet 1/2/3`) nas mesmas worktrees. `caffeinate` ligado por 6 h.
 - **Para o Thyago decidir:** página de desvios e 4 decisões (https://claude.ai/artifact/5JFj2FT4FAM7XGEHW6XNvo); onboarding incompleto sempre volta ao assistente; "Fechar comanda" do Início abre o detalhe; passo 4 do onboarding lista toda a equipe (lab mostra só uma linha de convite); "Bruna Convidada" no banco local é artefato de captura.
 - **Antes do piloto:** Supabase de teste com senha forte e sem os 5 clientes de teste; adaptador Supabase Storage das fotos (chave no `.env` local); merge na `main` com OK explícito.
-- **Next Action Prompt:** "Leia STATE e HANDOFF #055. Leia as respostas da página de desvios (ArtifactData, coleção `respostas`), aplique as decisões nas telas e, com OK do Thyago, prepare o merge `codex/v3-stream` → `main`."
+- **Merge na `main` (Thyago autorizou, 2026-11-03):** `main` avançada por fast-forward até a `codex/v3-stream` (local, sem push). A `codex/v3-stream` segue como branch de trabalho.
+- **Next Action Prompt:** "Leia STATE e HANDOFF #055. Thyago testa telas do app (servidor local, `app-shots/ACESSOS-DEMO.md`) e responde a página de desvios (ArtifactData, coleção `respostas`). Depois: fase C de acabamento com Opus, tela a tela, a partir da lista de telas que ele marcar; decisões aplicadas nas telas; Supabase Storage das fotos; Mensagens/automação só depois."
 
 ### Handoff `#054` — `2026-11-03` — Fase B das telas com 3 Gemini + QA do Codex (orquestrador)
 
