@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** demonstrar atualização consistente após perda de conexão, sem usar eventos como recibo financeiro ou autorização de acesso.
 
+Execução: Lote 1, frente C, com fechamento de revogação no lote 2 após COR-04. Avançar nos cenários independentes; não marcar a COR concluída enquanto EVT-05 estiver pendente. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Contratos e caminhos
 
 [Regras comuns](README.md), [DEC-030](../../../adr/DEC-030-Canal-de-Eventos-ao-Vivo-por-Salao.md) e [API-CONTRACTS](../API-CONTRACTS.md). SSE é o canal de eventos do servidor para o navegador; outbox é o registro transacional que alimenta esse canal. Evento sinaliza atualização: a consulta autenticada continua sendo a fonte do dado.

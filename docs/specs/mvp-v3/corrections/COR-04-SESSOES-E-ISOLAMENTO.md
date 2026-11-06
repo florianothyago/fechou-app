@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** caracterizar e fechar a lacuna de revogação no mesmo segundo, preservando permissões atuais em leitura, mutação e recuperação de recibos.
 
+Execução: Lote 2, frente de sessões. Caracterização pode avançar durante o lote 1; correção depende da definição abaixo. Integração final de revogação com EVT-05/COR-05 é obrigatória. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Fontes e limite observado
 
 [Regras comuns](README.md), [CORE-01 CID-B/C](../core/CORE-01-IDENTIDADE-E-PRONTIDAO.md), [BE-01](../backend/BE-01-BASE.md), D-03 em [DECISIONS](../DECISIONS.md) e DEC-027. A auditoria separou os segundos de emissão e troca de senha; portanto não provou revogação dentro do mesmo segundo.

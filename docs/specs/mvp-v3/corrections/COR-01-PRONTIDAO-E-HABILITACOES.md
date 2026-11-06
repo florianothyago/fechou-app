@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** resolver AUD-02 sem anunciar reserva pública pronta quando falta o vínculo entre serviço e profissional.
 
+Execução: Lote 2, frente de prontidão, após as duas decisões abaixo. A definição pode avançar durante o lote 1; alterações na disponibilidade são coordenadas com COR-03. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Fontes e estado observado
 
 Aplicam-se as [regras comuns](README.md), [CORE-01 CID-D](../core/CORE-01-IDENTIDADE-E-PRONTIDAO.md), [BE-03](../backend/BE-03-RESERVA-PUBLICA.md) e [UI-01](../ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md). O backend atual conta profissionais, serviços, réguas e horários separadamente; a disponibilidade pública exige `ProfissionalServico`. A auditoria encontrou `completo=true` e nenhum vínculo para os serviços criados.

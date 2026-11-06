@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** corrigir os seis achados de consumo de dados e ações sem operação real, após validar os contratos do backend e antes do acabamento visual.
 
+Execução: Lote 3, após COR-01..05: frente A INT-01..03, frente B INT-04, frente C INT-05..06. Protocolo compartilhado de comandos e auditoria E2E têm um único responsável coordenado. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Escopo e fontes
 
 [Regras comuns](README.md), [API-CONTRACTS](../API-CONTRACTS.md), [UI-00A](../ui/UI-00A-COMMAND-INTENT.md), [UI-03](../ui/UI-03-AGENDA-GESTORA-E-DASHBOARD.md), [UI-04](../ui/UI-04-PORTAL-PROFISSIONAL.md) e [UI-05](../ui/UI-05-FECHAMENTO-COMPARTILHADO.md). A ordem de execução vem da fila; não redesenhar telas aqui.

@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "updated": "2026-11-06",
-  "scope": "Fila única de pendências e aceites. Correções: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
+  "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
       "id": "AUD-MVP",
@@ -130,7 +130,11 @@
         "Regra de habilitação e alcance da prontidão definidos; PR-01..06 comprovados; AUD-02 tratado com reserva de salão recém-configurado."
       ],
       "evidence": [],
-      "blocker": "Definir onde a gestora escolhe serviços por profissional e se a prontidão global exige todos os serviços habilitados ou um caminho válido com pendências explícitas."
+      "blocker": "Definir onde a gestora escolhe serviços por profissional e se a prontidão global exige todos os serviços habilitados ou um caminho válido com pendências explícitas.",
+      "execution": {
+        "batch": 2,
+        "lane": "prontidao"
+      }
     },
     {
       "id": "COR-02",
@@ -143,7 +147,11 @@
       "acceptance": [
         "FIN-01..10 mapeados a testes e resultados; valores em centavos reconciliados por consulta independente; erros/replays sem nova escrita; contratos por papel preservados."
       ],
-      "evidence": []
+      "evidence": [],
+      "execution": {
+        "batch": 1,
+        "lane": "financeiro"
+      }
     },
     {
       "id": "COR-03",
@@ -156,7 +164,11 @@
       "acceptance": [
         "TMP-01..08 comprovados ou com bloqueio explícito; bordas de calendário, concorrência e corte conciliadas com PostgreSQL real."
       ],
-      "evidence": []
+      "evidence": [],
+      "execution": {
+        "batch": 1,
+        "lane": "calendario"
+      }
     },
     {
       "id": "COR-04",
@@ -170,7 +182,11 @@
         "AUT-01..06 caracterizados e aprovados após definição do mecanismo; sessão antiga revogada sem bloquear novo login; leitura, comando, replay e eventos no escopo correto."
       ],
       "evidence": [],
-      "blocker": "Caracterizar emissão/troca no mesmo segundo e fechar mecanismo compatível; registrar política de tokens legados, falha de leitura e propagação antes de alterar o comportamento atual."
+      "blocker": "Caracterizar emissão/troca no mesmo segundo e fechar mecanismo compatível; registrar política de tokens legados, falha de leitura e propagação antes de alterar o comportamento atual.",
+      "execution": {
+        "batch": 2,
+        "lane": "sessoes"
+      }
     },
     {
       "id": "COR-05",
@@ -181,9 +197,14 @@
         "AUD-MVP"
       ],
       "acceptance": [
-        "EVT-01..06 comprovados com cursor/paginação/reconexão e projeção por papel; consultas convergem para o banco sem prometer retenção ilimitada."
+        "EVT-01..06 comprovados com cursor/paginação/reconexão e projeção por papel; consultas convergem para o banco sem prometer retenção ilimitada.",
+        "A parte de revogação de EVT-05 depende da definição e entrega de COR-04; execução parcial no lote 1 não encerra esta tarefa."
       ],
-      "evidence": []
+      "evidence": [],
+      "execution": {
+        "batch": 1,
+        "lane": "eventos; integracao de revogacao no lote 2"
+      }
     },
     {
       "id": "COR-06",
@@ -201,7 +222,11 @@
         "INT-01..06 e AUD-03/04/05/06/10/11 aprovados; tela reflete API/banco e confirmação vem de recibo autoritativo; recuperação preserva chave/corpo e escopo."
       ],
       "evidence": [],
-      "blocker": "Etapa posterior à validação dos contratos/backend, conforme sequência pedida; lacuna de DTO deve voltar ao módulo dono, sem fallback fictício."
+      "blocker": "Etapa posterior à validação dos contratos/backend, conforme sequência pedida; lacuna de DTO deve voltar ao módulo dono, sem fallback fictício.",
+      "execution": {
+        "batch": 3,
+        "lane": "detalhe INT-01..03; recepcao INT-04; profissional INT-05..06"
+      }
     },
     {
       "id": "AUD-FOLLOWUP",
@@ -252,7 +277,11 @@
         "UX-01..05 no escopo de telas selecionado; AUD-07/08 tratados, desvio aprovado quando houver e regressões pertinentes aprovadas."
       ],
       "evidence": [],
-      "blocker": "Após integração funcional e respostas de fluxo: escolher telas/estados e decidir Recebido hoje da gestora no celular (AUD-08)."
+      "blocker": "Após integração funcional e respostas de fluxo: escolher telas/estados e decidir Recebido hoje da gestora no celular (AUD-08).",
+      "execution": {
+        "batch": 4,
+        "lane": "telas e estados selecionados"
+      }
     },
     {
       "id": "STORAGE",
@@ -309,5 +338,12 @@
       "evidence": [],
       "blocker": "Depende das correções aceitas, ambiente identificado, salão/termos confirmados e validação das usuárias."
     }
-  ]
+  ],
+  "executionPolicy": {
+    "plan": "docs/specs/mvp-v3/corrections/EXECUTION-BATCHES.md",
+    "workerModel": "gpt-6.1-terra",
+    "reasoningEffort": "high",
+    "maxParallelImplementers": 3,
+    "coordination": "Autor único da fila/estado/handoff e integração de arquivos compartilhados; runners PostgreSQL/E2E55435/3101 serializados. Organização registrada, sem novo despacho de implementação nesta atualização."
+  }
 }

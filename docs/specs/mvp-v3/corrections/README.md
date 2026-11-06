@@ -11,7 +11,7 @@ project: Fechou
 
 > **Objetivo deste documento:** separar os achados e as lacunas da auditoria em especificações executáveis, com backend primeiro, integração funcional depois e alinhamento de UI/UX por último.
 
-Origem: pedido de Thyago em 2026-11-06 para separar as specs, atualizá-las e listar seus conteúdos antes dos ajustes. A primeira entrega organizou o trabalho; em seguida Thyago autorizou detalhar e implementar os quatro complementos QA. Isso não aprova decisões de produto ainda pendentes. A [fila](../../../execution/WORK-QUEUE.json) é a única fonte de estados e dependências.
+Origem: pedido de Thyago em 2026-11-06 para separar as specs, atualizá-las e listar seus conteúdos antes dos ajustes. A primeira entrega organizou o trabalho; em seguida Thyago autorizou detalhar e implementar os quatro complementos QA. Em 2026-11-06, aprovou a organização das correções em lotes paralelos e o uso de GPT-6.1 Terra com raciocínio alto. A atualização atual registra o despacho; não inicia novas correções nem aprova decisões de produto pendentes. A [fila](../../../execution/WORK-QUEUE.json) é a única fonte de estados e dependências.
 
 ## Ordem e responsabilidade
 
@@ -27,15 +27,21 @@ Origem: pedido de Thyago em 2026-11-06 para separar as specs, atualizá-las e li
 
 As cinco primeiras specs pertencem à etapa de backend/contratos. A maioria dos achados observados está no consumo desses contratos pelas telas: não há evidência de que os ganhos fixos ou o preço de fallback tenham sido gravados no banco. COR-06 corrige funcionamento; COR-07 trata apresentação e experiência.
 
+## Execução por lotes
+
+O [plano de lotes e responsabilidades](EXECUTION-BATCHES.md) organiza COR-02/03/05 em três frentes iniciais; COR-01/04 após definições; COR-06 por área de tela; UI-POLISH após integração funcional e decisões de UX. Até três implementadores GPT-6.1 Terra (`gpt-6.1-terra`, `high`) e uma coordenação. A fila continua sendo a única fonte de estados e dependências.
+
+COR-05 pode avançar no lote 1, mas a parte de revogação de EVT-05 só encerra após COR-04. O corte FIN-08/TMP-07 tem validação conjunta. Nenhuma COR foi concluída por esta organização.
+
 ## Regras comuns e evidência
 
 - Preservar [Business-Rules](../../../product/Business-Rules.md), [API-CONTRACTS](../API-CONTRACTS.md), [DECISIONS](../DECISIONS.md) e arquitetura modular. As specs abaixo refinam o trabalho pendente; não substituem contratos inteiros nem reativam waves antigas.
 - Recepção vê itens/valores necessários à cobrança, incluindo total/desconto/gorjeta. Gestão financeira só da gestora; profissional mantém seus próprios ganhos. AUD-01/09 continuam esclarecidos; não reabri-los como defeitos.
 - Cada cenário recebe ID, regra, entrada, papel/salão, resultado HTTP esperado, efeito esperado no banco, teste e resultado da execução. Caso ainda não executado permanece pendente. Mock não comprova persistência ou concorrência.
-- Banco exclusivo local validado pelo runner, dados sintéticos por execução e limpeza por IDs exatos. Sem seed global, banco remoto, mensagens reais, credenciais em logs ou alteração do demo. Sem agentes paralelos neste pacote.
+- Banco exclusivo local validado pelo runner, dados sintéticos por execução e limpeza por IDs exatos. Sem seed global, banco remoto, mensagens reais, credenciais em logs ou alteração do demo. Paralelismo permitido nas fronteiras do plano de lotes; testes no ambiente compartilhado55435/3101 são serializados pela coordenação.
 - Primeiro reproduzir/identificar o teste existente; depois corrigir apenas a falha demonstrada no escopo autorizado. Preservar asserções úteis e os oito E2E anteriores. Não mudar expectativa para esconder um achado.
 - Por entrega: testes focais pertinentes; arquitetura, Vitest e tipos conforme AGENTS; `npm run check:plan` e `git diff --check`. PostgreSQL real quando houver escrita, concorrência ou reconciliação; Playwright para jornada/tela. Registrar ambiente, commit, comando, resultado e limites.
-- `ready` permite detalhar/executar apenas o escopo autorizado. A autorização posterior de Thyago cobre os complementos QAX-01..04 detalhados abaixo; não autoriza inventar decisões pendentes de outras CORs. Decisão pendente bloqueia somente sua parte.
+- `ready` permite detalhar/executar apenas o escopo autorizado. As autorizações cobrem os complementos QAX já entregues e a organização paralela aprovada; cada despacho respeita os critérios vigentes, sem inventar decisões pendentes das CORs. Decisão pendente bloqueia somente sua parte.
 
 ## Rastreabilidade e conclusão
 
@@ -58,7 +64,7 @@ Evidência anterior: [auditoria e adendo](../../../archive/AUDIT-MVP-2026-11-06.
 
 ## Revisão independente da cobertura — 2026-11-06
 
-Thyago pediu explicitamente um agente QA para avaliar a precisão dos testes por área e jornada. Essa autorização permite um revisor delegado para o diagnóstico; não autoriza implementação paralela nem altera decisões de produto. A restrição geral de agentes acima continua para a execução das correções.
+Thyago pediu explicitamente um agente QA para avaliar a precisão dos testes por área e jornada. Naquela rodada, a autorização limitava a delegação ao diagnóstico. A organização posterior em lotes substitui a restrição geral de execução sequencial conforme o plano acima; decisões de produto e segurança continuam com os bloqueios explícitos.
 
 O [diagnóstico de QA](../../../quality/QA-COVERAGE-2026-11-06.md) cruza jornadas, testes, asserções e limites. Recomendações de cobertura não são defeitos automaticamente comprovados nem cenários já implementados. A fila continua única; os critérios adicionais pertinentes ficam vinculados às respectivas CORs.
 

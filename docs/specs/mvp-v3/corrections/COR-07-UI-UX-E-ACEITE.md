@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** alinhar apresentação e fluxos após as correções funcionais, com seleção de telas, comparação com o lab e aprovação dos desvios.
 
+Execução: Lote 4, tarefa UI-POLISH, após COR-06 e UX-DECISIONS. Divisão por telas depende da seleção e das decisões abaixo; preservar fronteiras de arquivos. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Fontes e dependências
 
 [Regras comuns](README.md), [UI-STACK-V3](../ui/UI-STACK-V3.md), [design system](../ui/UI-00D-DESIGN-SYSTEM-V3.md) e [inventário do lab](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md). A tarefa executora é `UI-POLISH`; este documento não cria outra fila de acabamento.

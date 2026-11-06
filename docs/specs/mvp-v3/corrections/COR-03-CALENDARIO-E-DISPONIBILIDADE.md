@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** fechar lacunas de datas e disponibilidade nas operações já contratadas, preservando a distinção entre hora civil do atendimento e instante do movimento.
 
+Execução: Lote 1, frente B. Dono de hora civil/disponibilidade; corte financeiro é implementado por COR-02 e validado em conjunto em TMP-07. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Contratos e caminhos
 
 [Regras comuns](README.md), [CORE-02](../core/CORE-02-TEMPO-E-CAIXA.md), [BE-02](../backend/BE-02-AGENDA-E-BALCAO.md), [BE-03](../backend/BE-03-RESERVA-PUBLICA.md) e decisões de fuso/antecedência em [DECISIONS](../DECISIONS.md). Usar `Salon.timeZone`; não somar offset fixo nem inferir fuso do navegador. Não reabrir D-01/D-02, já decididas nas atualizações posteriores.

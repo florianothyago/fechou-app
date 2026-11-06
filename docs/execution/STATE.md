@@ -13,7 +13,7 @@ project: Fechou
 
 ## Base e ambiente
 
-- Checkout Git: `Fechou/app`, branch `codex/auditoria-mvp-20261106`. Base inicial do produto `d2eff81`; diagnóstico QA em `0119150`. A implementação QAX subsequente alterou o adaptador de despesas e a infraestrutura de testes, conforme relatório abaixo. Sem schema/migrations, merge/push/deploy.
+- Checkout Git: `Fechou/app`, branch `codex/auditoria-mvp-20261106`. Base inicial do produto `d2eff81`; diagnóstico QA em `0119150`. A implementação QAX subsequente, entregue em b7b7566, alterou o adaptador de despesas e a infraestrutura de testes, conforme relatório abaixo. Sem schema/migrations, merge/push/deploy.
 - Limpeza preservada: código/arquivos em9f227c3, remoção autorizada de15 worktrees eme1eb4af e consolidação documental emd2eff81. Branches/backups privados preservados; checkouts app e Orca amphipod. CLAUDE.md não rastreado preexistente preservado.
 - Snapshots de outras branches em2026-11-05: codex/v3-stream b2d3071, main local3d9d29f, origin/main0a972fc; conferir antes de integrar.
 - Desenvolvimento em3000/PG55434. Testes exclusivos em3101/PG55435, container/banco validados e37 migrations alinhadas. Novo `npm run test:integration:e2e` executa integração em55435 sem aplicar migrations; comando habitual `test:integration` aponta55434. Sem seed global, dados demo, banco remoto ou entrega externa nesta rodada.
@@ -42,6 +42,8 @@ Cliente inativa foi preparada diretamente nos testes: não existe comando de ina
 
 ## Próxima atividade
 
+Verificação da atualização documental dos lotes: arquitetura21 PASS, tipos/check:plan PASS; suíte comum1103 PASS/1 FAIL/98 SKIP. O teste de confirmação de repasse em financeiro-page falhou na suíte completa e passou na reexecução isolada do arquivo (5 PASS). Causa ainda não determinada; conferir estabilidade na COR-02, sem declarar a suíte completa verde. Detalhes no handoff atual.
+
 [Fila vigente](WORK-QUEUE.json): QA-EXTENSIONS/QAX-01..04 concluídas; CORs continuam próprias. Backend/contratos primeiro, integração funcional depois, UI/UX por último.
 
 - COR-01: definir seleção de habilitações e se prontidão exige todos os serviços ou um caminho válido. Não presumir que toda profissional faz todo serviço.
@@ -50,4 +52,4 @@ Cliente inativa foi preparada diretamente nos testes: não existe comando de ina
 - COR-06: AUD-03/04/05/06/10/11; COR-07/UI-POLISH: AUD-07/08, respostas de fluxo e seleção de telas. AUD-02 pertence à COR-01.
 - Storage, WhatsApp/n8n, recuperação operacional da própria gestora e piloto permanecem separados. Sem aceite externo por associação a testes locais.
 
-Não disparar filas históricas. Implementação sequencial; agentes delegados apenas para diagnóstico/revisão somente leitura autorizados nesta atividade. [Verificação manual da API](../reference/API-MANUAL.md).
+Organização paralela aprovada por Thyago e registrada no [plano de lotes](../specs/mvp-v3/corrections/EXECUTION-BATCHES.md): lote1 COR-02/03/05, lote2 COR-01/04 após definição, lote3 COR-06, lote4 UI-POLISH. Até3 implementadores GPT-6.1 Terra com raciocínio alto e uma coordenação; testes compartilhados serializados. EVT-05/revogação só encerra após COR-04, sem liberar COR-06 antecipadamente. Esta atualização é documental, sem nova correção iniciada; estados e bloqueios mantidos. Não disparar filas históricas. [Verificação manual da API](../reference/API-MANUAL.md).

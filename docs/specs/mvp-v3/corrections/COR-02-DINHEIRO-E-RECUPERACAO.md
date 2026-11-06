@@ -11,6 +11,8 @@ project: Fechou
 
 > **Objetivo deste documento:** ampliar a prova dos cálculos e operações financeiras vigentes e entregar fontes confiáveis para as telas, sem presumir defeito no cálculo atual.
 
+Execução: Lote 1, frente A. Priorizar FIN-08 no PostgreSQL real; coordenar corte FIN-08/TMP-07 com COR-03 e alterações na outbox com COR-05. Modelo das frentes: GPT-6.1 Terra, raciocínio alto. [Responsabilidades e integração](EXECUTION-BATCHES.md).
+
 ## Contratos e caminhos
 
 [Regras comuns](README.md), [BE-04](../backend/BE-04-ATENDIMENTO.md), [BE-05](../backend/BE-05-DINHEIRO.md), [API M4/M5](../API-CONTRACTS.md) e [REM-001E](../../transactions/REM-001E.md). Entradas HTTP em reais BRL; persistência e reconciliação em centavos. Não alterar percentuais, base bruta, gorjeta ou política de estorno para acomodar teste.
