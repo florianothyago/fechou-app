@@ -15,9 +15,9 @@ project: Fechou
 - **Branch:** `codex/repository-cleanup-20261105`, criada de `codex/v3-stream` em `b2d3071`. `main` local continua em `3d9d29f`; `origin/main`, conferida por fetch, em `0a972fc`. Sem merge/push nesta sessão.
 - **Diagnóstico e ordem de retomada:** [REPOSITORY-CLEANUP-2026-11-05.md](REPOSITORY-CLEANUP-2026-11-05.md). Os cursores abaixo e as filas de outubro preservam histórico; não despachar M1 ou waves antigas novamente.
 - **Limpeza:** quatro resíduos arquivados com conteúdo idêntico; erros/avisos de lint corrigidos; expectativa de convite e data civil de teste atualizadas. Docker iniciado e banco 55434 conferido, com 37 migrations alinhadas. Servidor principal respondeu `health: ok`, `database: ok`.
-- **Worktrees:** 15 antigas dentro de Fechou, todas integradas por ancestralidade ou equivalência de patches; remoção física aguarda resposta de Thyago, com proposta de arquivo de recuperação privado. Alterações e credenciais preservadas.
-- **Validação:** consultar resultados consolidados no diagnóstico e HANDOFF #057; não usar tentativas com timeout como aprovação.
-- **Próxima ação:** concluir a limpeza física após resposta; depois auditoria do HANDOFF #056 antes de novas features. Fotos/WhatsApp/piloto seguem pendentes.
+- **Worktrees:** as 15 antigas dentro de Fechou foram removidas com autorização de Thyago em 2026-11-05; backups privados reconferidos, branches/commits preservados e servidor antigo 3001 encerrado. Restam `app` e o checkout externo do Orca.
+- **Validação:** consultar resultados consolidados no diagnóstico e HANDOFF #058; não usar tentativas com timeout como aprovação.
+- **Próxima ação:** auditoria do HANDOFF #056 antes de novas features; reconciliar filas antigas com as entregas v3. Fotos/WhatsApp/piloto seguem pendentes.
 
 ## 0. Cursor anterior — decisões aplicadas, auditoria por script a construir — 2026-11-04
 

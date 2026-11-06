@@ -45,6 +45,14 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#058` — `2026-11-05` — Remoção autorizada das worktrees antigas (Codex)
+
+- **Autorização:** Thyago respondeu “pode apagar essas worktrees”. Removidas as 15 worktrees antigas dentro de `Fechou/worktrees/`, com `git worktree remove --force`. Todas as branches e seus commits foram preservados (referências comparadas antes/depois).
+- **Recuperação:** arquivos privados reconferidos, com SHA-256 e conteúdo atual, antes de qualquer remoção, em `/Users/thyago/Documents/Projects/Fechou-recovery/2026-11-05/`. Credenciais, alterações locais e evidências preservadas; apenas dependências/cache gerado (`node_modules`, `.next`) excluídos. Manifesto e resultado privados nesse diretório.
+- **Ambiente:** servidor antigo 3001 encerrado com processo/diretório conferidos; app principal 3000 respondeu com banco saudável. Restam `app` e o checkout externo do Orca (`amphipod`), que não fazia parte da remoção. `worktrees/assets` não é worktree Git e foi preservado.
+- **Verificação posterior:** arquitetura 21 PASS, Vitest 1.093 PASS/81 SKIP de integração, tipos e diff-check PASS. Nenhuma mudança de código nesta etapa; PostgreSQL/E2E não repetidos. `app/CLAUDE.md` não rastreado preexistente permanece preservado.
+- **Próxima ação:** auditoria do HANDOFF #056 e reconciliação das filas v3; consultar o diagnóstico atualizado. Sem merge/push/deploy.
+
 ### Handoff `#057` — `2026-11-05` — Limpeza e diagnóstico de retomada (Codex)
 
 - **Pedido:** entender documentação/Git e limpar pendências da refatoração antes de continuar o MVP. Branch `codex/repository-cleanup-20261105`, base `b2d3071`; sem merge/push.

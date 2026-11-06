@@ -24,15 +24,21 @@ As decisões de 2026-11-03 estão em [DECISIONS](mvp-finalization/DECISIONS.md):
 - README, INDEX, STATUS, Current-State e filas de despacho agora indicam explicitamente quais trechos são históricos. A fila JSON continua estruturalmente válida, mas seus 39 concluídos não refletem todas as entregas v3; não usá-la para disparar novamente M1.
 - Docker estava desligado; iniciado. Instância local de integração existente iniciada e identidade conferida em `127.0.0.1:55434/fechou_waves`, PostgreSQL 16.15. Nenhum reset de banco nem nova carga demo executados.
 
-## Preservado e pendente de limpeza física
+## Limpeza física concluída — autorização de Thyago em 2026-11-05
 
-A remoção das 15 worktrees foi apresentada a Thyago e aguarda resposta. Arquivos de recuperação das 15 worktrees foram preparados e conferidos por SHA-256, arquivo por arquivo, em `/Users/thyago/Documents/Projects/Fechou-recovery/2026-11-05/`, fora do repositório, excluindo somente dependências e cache gerado (`node_modules`, `.next`). Antes da remoção, reconferir os hashes contra o conteúdo atual (pode haver alterações posteriores ao backup), preservar branches e commits e parar o servidor de 3001. O manifesto privado registra branch, HEAD e hash de cada arquivo compactado. Não usar `git clean`, reset ou prune de volumes.
+As 15 worktrees antigas dentro de `Fechou/worktrees/` foram desregistradas e removidas por `git worktree remove --force`, após autorização explícita de Thyago. O servidor antigo em 3001 foi encerrado após conferir processo e diretório de execução. O servidor principal em 3000 continua saudável.
+
+Os arquivos de recuperação foram reconferidos contra o conteúdo atual antes de qualquer remoção. Arquivos locais, credenciais, alterações não commitadas e evidências foram preservados em `/Users/thyago/Documents/Projects/Fechou-recovery/2026-11-05/`; só `node_modules` e `.next` ficaram fora dos arquivos compactados. O manifesto privado registra branch, HEAD e SHA-256 de cada arquivo compactado; `removal-result.json` registra a conclusão. Todas as referências de branches mantêm exatamente os mesmos commits de antes da remoção.
+
+Restam dois checkouts registrados: `Fechou/app` e `/Users/thyago/orca/workspaces/app/amphipod` (externo, preservado). O inventário JSON deste diagnóstico é o snapshot anterior à remoção, conservado como evidência histórica. O diretório `worktrees/assets`, que não é uma worktree Git, foi preservado.
+
+Após a remoção: arquitetura 21/21 PASS, Vitest 1.093 PASS/81 SKIP (integração não selecionada nesta execução), TypeScript PASS. A integração 84/84 e as oito jornadas de navegador aprovadas acima pertencem à validação anterior da mesma base de código; não foram repetidas nesta remoção de pastas.
 
 `bun.lock` é anterior à stack atual; CI usa `package-lock.json`/`npm ci`. Preservado, pois Bun ainda executa scripts de operação. Wrappers em `src/lib` e `src/domain` com consumidores, inclusive testes, também foram preservados. Componentes do kit UI sem uso não foram removidos por simples ausência de importação.
 
 ## Ordem para terminar o MVP
 
-1. Concluir esta limpeza física e reconciliar o estado da fila v3 com evidências por pacote; isso não reautoriza execução de features antigas.
+1. Reconciliar o estado da fila v3 com evidências por pacote; a limpeza física já foi concluída e não reautoriza execução de features antigas.
 2. Retomar a auditoria do HANDOFF #056: extrair achados da tentativa anterior por script; salão novo até primeira comanda/repasse; permissões de tela/API por papel, conferindo dinheiro no JSON; valores em centavos por SQL; comparação com o lab. Mostrar as falhas a Thyago antes de corrigir, conforme a orientação registrada naquele handoff. A suíte existente não substitui essa auditoria.
 3. Resolver as três perguntas de fluxo restantes: retomada de onboarding incompleto, ação “Fechar comanda” do Início e lista de equipe no passo 4. Acabamento das telas escolhidas por Thyago após a auditoria.
 4. Implementar o adaptador de fotos do Storage aprovado. A escolha está feita; upload real não está comprovado.
