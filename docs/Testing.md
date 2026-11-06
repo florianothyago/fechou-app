@@ -7,6 +7,17 @@ status: vigente
 
 # Testing.md — Estratégia de Testes e Fitness Functions Arquiteturais
 
+## Complementos implementados — 2026-11-06
+
+As quatro [specs QAX](specs/mvp-v3/corrections/README.md#complementos-qa-detalhados-e-implementados) foram detalhadas e implementadas conforme autorização de Thyago. [Evidência por cenário e baseline](quality/QA-EXTENSIONS-2026-11-06.md): consentimento, histórico após inativação, recorrências/CSV e proveniência/cobertura. Novos17 casos PostgreSQL e3 de proveniência; corrigida a falta do registro de operação pai do evento de despesa, na mesma transação.
+
+- `npm run test:integration:e2e`: integração na instância exclusiva55435, identidade e migrations verificadas sem aplicação/reset. Execução final101 PASS/0 SKIP. O runner habitual `test:integration` continua em55434 e não deve ser confundido com este destino.
+- Seleção focal por nome: `npm run test:integration:e2e -- -t 'CON-'` (ou HIS-/REC-/CSV-). Caminho adicional ao runner é união com a pasta inteira, não filtro exclusivo de arquivo; limitação menor registrada.
+- `npm run test:coverage -- --maxWorkers=2`: suíte comum1104 PASS/98 SKIP, medindo todo src TS/TSX, incluindo features/proxy/pages e excluindo testes/declarações. Baseline70,18% linhas,61,02% branches. Integração e Playwright ficam fora dessa instrumentação; não interpretar os percentuais como adequação ou prontidão.
+- Auditoria E2E agora registra SHA real, dirty e hash do script. Execução nova13 PASS/5 FAIL pelos mesmos cenários conhecidos; não foram ocultados ou reclassificados. Build, arquitetura21, tipos e lint aprovados nesta rodada.
+
+Os resultados abaixo preservam a história das revisões anteriores; o estado atual é STATE e o relatório QAX acima. Nenhum dos nove achados do produto foi encerrado por estes complementos.
+
 ## Revisão de cobertura por jornada — 2026-11-06
 
 O [diagnóstico independente de QA](quality/QA-COVERAGE-2026-11-06.md) avalia a força das asserções e a ligação entre regra, API, banco e tela. O [pacote COR-01..07](specs/mvp-v3/corrections/README.md) recebe as precisões recomendadas. Quantidade de testes e cobertura de linhas não comprovam, sozinhas, a jornada.

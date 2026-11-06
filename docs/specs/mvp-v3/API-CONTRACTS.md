@@ -369,6 +369,8 @@ Leituras administrativas somente para gestora, preservando campos antigos:
 
 ### M5.BE-DESPESAS (2026-10-30)
 
+Validação adicional de 2026-11-06 em [QAX-03](corrections/QAX-03-RECORRENCIAS-E-CSV.md): criar despesa grava reconhecimento interno versionado e evento `despesa.lancada` na mesma transação, respeitando a relação obrigatória da outbox com sua operação. Não muda o DTO público nem acrescenta garantia de replay HTTP ao POST; concorrência mensal, rollback e exportação vigente comprovados no [relatório QAX](../../quality/QA-EXTENSIONS-2026-11-06.md).
+
 Rotas de despesas e recorrentes conforme DTO acima; validação monetária em centavos e competência explícita. POST de recorrente cria, PUT com id atualiza. Recorrência do dia 29–31 em mês curto vence no último dia; fixa é lançada uma vez por competência, variável só aparece em lembretes. `POST /api/financeiro/despesas/recorrentes/processar` processa o salão autenticado; `npm run worker:despesas` processa salões pelo dia local, para execução diária pelo operador (agendamento externo não instalado). Rotina não envia nem transfere dinheiro.
 
 `GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]` reconcilia faturamento por data civil do atendimento, comissões líquidas de gorjetas, aluguel mensal configurado de sublocadas e despesas por competência. Repasses pagos seguem data do movimento; saldo pendente é o atual. CSV UTF-8 com BOM, separador `;`. Despesas novas têm `criadaEm` e chave de caixa para preservar fechamento anterior; não duplicam escrita no ledger antigo. Novos eventos `despesa.lancada` na mesma transação.

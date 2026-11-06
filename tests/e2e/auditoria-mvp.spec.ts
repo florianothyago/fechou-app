@@ -1,11 +1,12 @@
-import { createHash, randomUUID } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import bcrypt from 'bcryptjs'
 import { PrismaClient } from '@prisma/client'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { cleanupSalon } from '../helpers/postgres-fixtures'
 import { db } from '@/lib/db'
+import { auditProvenance } from '../helpers/audit-provenance'
 
 // Audit data belongs exclusively to the verified disposable E2E database.
 const runId = process.env.FECHOU_E2E_RUN_ID
@@ -15,7 +16,7 @@ const prisma = new PrismaClient()
 const password = 'Audit-local-only-2026!'
 const root = resolve('..', 'auditoria-20261104', `execucao-${runId}`, `worker-${process.pid}`)
 mkdirSync(root, { recursive: true })
-const scriptHash = createHash('sha256').update(readFileSync(resolve('tests/e2e/auditoria-mvp.spec.ts'))).digest('hex')
+const provenance = auditProvenance(process.cwd(), resolve('tests/e2e/auditoria-mvp.spec.ts'))
 const observations: Array<Record<string, unknown>> = []
 const ids: string[] = []
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
@@ -72,7 +73,7 @@ test.beforeAll(async () => {
     await prisma.usuario.create({ data: { salonId: salon.id, nome: `Auditoria ${role}`, email: emails[role], senha: hash, papel: role, ...(role === 'profissional' ? { profissionalId: prof.id } : {}) } })
   }
   f = { salonId: salon.id, slug: salon.slug, professionalId: prof.id, otherProfessionalId: other.id, appointmentId: appointment.id, otherAppointmentId: otherAppointment.id, openAppointmentId: open.id, clientId: client.id, otherClientId: otherClient.id, serviceId: service.id, emails }
-  note({ kind: 'fixture', ...f, database: '127.0.0.1:55435/fechou_e2e', sourceCommit: 'd2eff81', scriptHash, day })
+  note({ kind: 'fixture', ...f, database: '127.0.0.1:55435/fechou_e2e', ...provenance, day })
 })
 test.afterAll(async () => {
   try { for (const id of ids) await cleanupSalon(id) }

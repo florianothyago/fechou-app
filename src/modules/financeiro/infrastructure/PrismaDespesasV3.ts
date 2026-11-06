@@ -1,4 +1,5 @@
-import { appendEvents } from '@/shared/events/transactional-outbox'
+import { createHash } from 'node:crypto'
+import { appendEvents, canonicalJSON } from '@/shared/events/transactional-outbox'
 import { db } from '@/lib/db'
 import { assertActiveIdentity } from '@/modules/identidade'
 import { NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
@@ -22,7 +23,11 @@ export class PrismaDespesasV3 implements DespesasRepo{
     const closings=await tx.fechamentoCaixa.findMany({where:{salonId,data:{gte:new Date(d.pagaEm+'T00:00Z')}},select:{data:true,fechadoEm:true,createdAt:true}})
     const caixaData=diaCaixa(now,salon.timeZone,closings.map(c=>({data:c.data.toISOString().slice(0,10),fechadoEm:c.fechadoEm??c.createdAt})),d.pagaEm)
     const row=await tx.despesa.create({data:{...d,salonId,pagaEm:new Date(d.pagaEm+'T00:00Z'),criadaEm:now,caixaData}})
-    await appendEvents(tx,{salonId,actorId:ctx?.userId??'system:recorrentes'},'despesa:lancar',row.id,[{eventType:'despesa.lancada',schemaVersion:1,salonId,aggregateType:'Despesa',aggregateId:row.id,occurredAt:now,payload:{salonId,despesaId:row.id,competencia:row.competencia,valorCentavos:row.valorCentavos}}])
+    const actor={salonId,actorId:ctx?.userId??'system:recorrentes'}
+    // The outbox references its operation. Keep this internal acknowledgement in the same tx;
+    // it does not introduce HTTP replay/idempotency for the expense endpoint.
+    await tx.idempotentOperation.create({data:{salonId,actorId:actor.actorId,operationScope:'despesa:lancar',operationId:row.id,requestFingerprint:createHash('sha256').update(canonicalJSON({despesaId:row.id,...d})).digest('hex'),result:{version:1,despesaId:row.id}}})
+    await appendEvents(tx,actor,'despesa:lancar',row.id,[{eventType:'despesa.lancada',schemaVersion:1,salonId,aggregateType:'Despesa',aggregateId:row.id,occurredAt:now,payload:{salonId,despesaId:row.id,competencia:row.competencia,valorCentavos:row.valorCentavos}}])
     return row
    },
    listar:async mes=>{

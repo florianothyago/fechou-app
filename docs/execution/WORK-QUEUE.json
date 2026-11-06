@@ -36,18 +36,87 @@
     {
       "id": "QA-EXTENSIONS",
       "title": "Definir complementos de privacidade, histórico, recorrências e manutenção de QA",
-      "status": "needs_definition",
-      "spec": "docs/specs/mvp-v3/corrections/README.md",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QA-EXTENSIONS-IMPLEMENTATION.md",
+      "dependsOn": [
+        "QAX-01",
+        "QAX-02",
+        "QAX-03",
+        "QAX-04"
+      ],
+      "acceptance": [
+        "Complementos QAX-01..04 detalhados e implementados conforme autorização de Thyago, com testes executados, evidência e limites por cenário."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md"
+      ]
+    },
+    {
+      "id": "QAX-01",
+      "title": "Consentimento persistido e isolamento da ficha",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-01-CONSENTIMENTO-PERSISTIDO.md",
       "dependsOn": [
         "QA-COVERAGE"
       ],
       "acceptance": [
-        "QA-09/10/13/14 com escopo e responsável definidos antes de executar; casos selecionados vinculados a teste, resultado HTTP e efeitos persistidos quando aplicável."
+        "CON-01..06 comprovados por handlers/fachadas reais e SQL no PostgreSQL exclusivo."
       ],
       "evidence": [
-        "docs/quality/QA-COVERAGE-2026-11-06.md"
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/integration/qa-consentimento.test.ts"
+      ]
+    },
+    {
+      "id": "QAX-02",
+      "title": "Histórico pós-inativação e corrida com reserva",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-02-HISTORICO-E-INATIVACAO.md",
+      "dependsOn": [
+        "QA-COVERAGE"
       ],
-      "blocker": "Recomendações adicionais do diagnóstico: consentimento persistido, histórico após inativação, recorrências/CSV e métricas/proveniência dos testes. Não ampliar CORs nem mudar regra de produto sem delimitar o complemento."
+      "acceptance": [
+        "HIS-01..04 comprovados; cliente inativa é estado de fixture, sem alegar comando inexistente."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/integration/qa-historico-inativacao.test.ts"
+      ]
+    },
+    {
+      "id": "QAX-03",
+      "title": "Recorrências concorrentes e CSV mensal completo",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-03-RECORRENCIAS-E-CSV.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "REC-01..03/CSV-01..02 comprovados com concorrência, rollback e todas as células; fix somente da divergência reproduzida."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/integration/qa-recorrencias-csv.test.ts"
+      ]
+    },
+    {
+      "id": "QAX-04",
+      "title": "Cobertura integral de src e proveniência dos testes",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-04-COBERTURA-E-PROVENIENCIA.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "MET-01..03 comprovados: baseline integral, SHA/dirty/hash e integração guardada no destino55435."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/audit-provenance.test.ts",
+        "tests/helpers/audit-provenance.ts",
+        "vitest.config.ts",
+        "scripts/e2e-postgres.mjs"
+      ]
     },
     {
       "id": "COR-01",

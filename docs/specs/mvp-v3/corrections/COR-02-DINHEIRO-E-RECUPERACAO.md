@@ -43,6 +43,6 @@ São classes obrigatórias, não produto cartesiano completo. Cada linha deve ga
 
 ## Precisão recomendada pela revisão QA
 
-Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-05, QA-06 e QA-13. Recomendações ainda não implementadas.
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-05, QA-06 e QA-13. Recomendações desta COR continuam pendentes; complementos QAX têm evidência própria no README.
 
-Há provas reais de fechamento, repasse, estorno e recibos, e testes de arredondamento já existentes; preservá-los. Falta levar as combinações fracionárias selecionadas até ledger/saldo/recibo no PostgreSQL e conciliar caixa por forma no corte real. Recorrência com dois workers e CSV completo são complementos propostos em QA-EXTENSIONS, não escopo ampliado silenciosamente.
+Há provas reais de fechamento, repasse, estorno e recibos, e testes de arredondamento já existentes; preservá-los. Falta levar as combinações fracionárias selecionadas até ledger/saldo/recibo no PostgreSQL e conciliar caixa por forma no corte real. Recorrência com dois workers e CSV completo são complementos detalhados em QAX-01..03 (ver README), não escopo ampliado silenciosamente.

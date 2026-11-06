@@ -9,54 +9,45 @@ project: Fechou
 
 # Estado operacional do MVP
 
-> **Objetivo:** apresentar a base atual e as pendências reais; o relatório de auditoria preserva as evidências detalhadas.
+> **Objetivo:** apresentar a base atual, evidências e pendências reais; relatórios detalhados ficam fora da leitura de boot.
 
-## Base
+## Base e ambiente
 
-- Checkout: `Fechou/app`; branch `codex/auditoria-mvp-20261106`, originada em `d2eff81`. A auditoria não corrigiu código de produto, schema ou migrations. Sem merge/push/deploy.
-- Limpeza anterior: código/arquivos em `9f227c3`, remoção autorizada das 15 worktrees em `e1eb4af`, consolidação documental em `d2eff81`. Branches/commits e backups privados preservados; restam `app` e o checkout externo Orca `amphipod`. `CLAUDE.md` não rastreado preexistente preservado.
-- `codex/v3-stream` em `b2d3071`, `main` local em `3d9d29f`, `origin/main` conferida em `0a972fc` em 2026-11-05. São snapshots; confirmar Git antes de trabalhar.
-- Ambiente local: desenvolvimento em 3000 / PostgreSQL 55434; E2E exclusivo em 3101 / PostgreSQL 55435. O runner verificou identidade do container/banco e 37 migrations alinhadas. Entrega externa desligada; `.env` remoto não é destino automático.
+- Checkout Git: `Fechou/app`, branch `codex/auditoria-mvp-20261106`. Base inicial do produto `d2eff81`; diagnóstico QA em `0119150`. A implementação QAX subsequente alterou o adaptador de despesas e a infraestrutura de testes, conforme relatório abaixo. Sem schema/migrations, merge/push/deploy.
+- Limpeza preservada: código/arquivos em9f227c3, remoção autorizada de15 worktrees eme1eb4af e consolidação documental emd2eff81. Branches/backups privados preservados; checkouts app e Orca amphipod. CLAUDE.md não rastreado preexistente preservado.
+- Snapshots de outras branches em2026-11-05: codex/v3-stream b2d3071, main local3d9d29f, origin/main0a972fc; conferir antes de integrar.
+- Desenvolvimento em3000/PG55434. Testes exclusivos em3101/PG55435, container/banco validados e37 migrations alinhadas. Novo `npm run test:integration:e2e` executa integração em55435 sem aplicar migrations; comando habitual `test:integration` aponta55434. Sem seed global, dados demo, banco remoto ou entrega externa nesta rodada.
 
-## Implementado e auditado, sem inferir aceite
+## Implementado e verificado
 
-Seis módulos e base v3 de sessão, papéis, fuso, eventos e telas integradas localmente. [Contratos por área](../specs/mvp-v3/README.md). A implementação ainda tem falhas operacionais reproduzidas: não está aceita para piloto.
+Seis módulos e base v3 com sessão, papéis, fuso, eventos e telas integradas localmente. [Contratos por área](../specs/mvp-v3/README.md). Ainda sem aceite do MVP/piloto.
 
-[Auditoria de 2026-11-06](../archive/AUDIT-MVP-2026-11-06.md): rodada original com **11 PASS / 7 FAIL** e 11 achados. Após a decisão da recepção, a rodada final registrou **13 PASS / 5 FAIL** nos 18 testes de navegador. Os oito anteriores, a matriz de permissões e a prévia de cobrança passaram; os cinco cenários vermelhos detectam os nove achados restantes. A mudança de critério não é correção de produto. Foram registradas 116 respostas API (29 rotas × 4 papéis), 39 superfícies desktop/celular, SQL em centavos, fluxo de salão novo até repasse e reserva pública com equipe habilitada.
+Thyago autorizou detalhar e implementar os quatro complementos do diagnóstico QA. [QAX-01..04](../specs/mvp-v3/corrections/README.md#complementos-qa-detalhados-e-implementados) concluídas com [evidência por cenário](../quality/QA-EXTENSIONS-2026-11-06.md):17 novos casos na pasta de integração e3 de proveniência. Consentimento persistido/isolamento; histórico pós-inativação e corrida com nova reserva; recorrências/CSV; coverage integral src e SHA/dirty/hash dos testes.
 
-Passaram os casos testados de concorrência sem duplicação, repetição com mesma chave/corpo, rejeição de mesma chave com corpo alterado, entradas inválidas, isolamento de escrita e redefinição de senha/inativação. A matriz explicita lacunas; isso não cobre todas as combinações de dinheiro/calendário, todos os estados do lab nem operação externa.
+Defeito novo reproduzido: despesas publicavam evento sem operação pai exigida pela FK. Corrigido em PrismaDespesasV3, com reconhecimento interno e evento na mesma transação. Concorrência, rollback e retentativa comprovados; sem nova garantia de replay HTTP. Não equivale a concluir todo Financeiro/COR-02.
 
-Verificações após a decisão: arquitetura **21 PASS**; Vitest **1.101 PASS / 81 SKIP** de integração, executado separadamente com dois workers; tipos, lint, build, `check:plan` e `git diff --check` PASS. A tentativa de Vitest simultânea ao build/lint teve timeouts e foi interrompida antes da repetição isolada. O E2E continua vermelho pelos achados e não deve ser apresentado como aprovado. O auxiliar de login teve **5 PASS** na entrega original; não foi alterado nem repetido nesta atualização. A suíte PostgreSQL separada não foi repetida; o E2E usou PostgreSQL real.
+Verificação final QAX: arquitetura21 PASS; suíte comum com coverage1.104 PASS/98 SKIP; integração separada101 PASS/0 SKIP em14 arquivos; tipos, lint e build PASS. Os101 incluem98 opt-in e3 já coletados na comum; não somar como testes únicos. Coverage da suíte comum:70,18% linhas e61,02% branches; PG/Playwright não entram nessa métrica. [Baseline por área e limites](../quality/QA-EXTENSIONS-2026-11-06.md#baseline-de-cobertura).
 
-Evidências privadas finais após a decisão: `Fechou/auditoria-20261104/execucao-mw56jw5b-c65dad04`, com JSON por worker, capturas, hash/cópia do script, logs e traces. Rodada original preservada em `execucao-mw55ehtg-8d11df1a`. Houve um timeout de carregamento público em `execucao-mw56bg03-f37dd8c4`, não reproduzido na rodada final; causa não determinada, sem inferir aceite de desempenho. [Conferência manual da API](../reference/API-MANUAL.md).
+Nova execução E2E: **13 PASS/5 FAIL**, mesmos cenários AUD-TELAS, AUD-RECEPCAO, AUD-DETALHE, AUD-NOVO-SALAO e AUD-VERDADE. Os oito anteriores passaram. Os nove achados permanecem abertos; não ocultar detectores para obter verde. A auditoria original11/7 e a mudança de critério da recepção estão preservadas no [relatório histórico](../archive/AUDIT-MVP-2026-11-06.md).
 
-## Pendências e decisões
+Evidências privadas QAX em `Fechou/auditoria-20261104/qax-0119150-20261106`; E2E em `execucao-mw5fso13-2aa62cff`. Artefatos registram SHA0119150 + dirty=true durante implementação e hash do script conferido, sem fingir checkout limpo. Revisão final independente: zero Critical/Important; Minor conhecido de filtro de caminho do runner, seleção focal via -t documentada.
 
-[Fila vigente](WORK-QUEUE.json): `AUD-MVP` concluiu a entrega do relatório. Após o pedido de Thyago em 2026-11-06, as correções/cobertura foram separadas nas [specs COR-01..07](../specs/mvp-v3/corrections/README.md). `AUD-FOLLOWUP` é o aceite conjunto das entregas; não é mais uma tarefa genérica para definir o pacote. Permanecem Storage, WhatsApp/n8n, recuperação operacional da gestora e preparação do piloto em tarefas próprias.
+## Decisões preservadas e limites
 
-Prioridades restantes: prontidão pública sem profissional habilitada, ganhos fixos da profissional e confirmação de fechamento por timer. AUD-01 foi reclassificado e AUD-09 esclarecido pela decisão abaixo; os preços e totais operacionais não são, por si só, vazamento. Também há dados fictícios no detalhe, cancelamento sem ação, busca de cliente desabilitada e desvios de layout.
+Recepção vê itens/preços/total/desconto/gorjeta necessários à cobrança. Gestão financeira permanece com a gestora; recepção sem divisão/comissões/lucro/saldos/repasses/despesas/caixa/relatórios/total gasto da cliente. Profissional mantém próprios ganhos. [Decisão literal](../specs/mvp-v3/DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção). AUD-01 reclassificado/AUD-09 esclarecido, sem novo bloqueio por data na agenda.
 
-Decisão de Thyago em 2026-11-06: a recepção vê os valores necessários para cobrar as comandas dos atendimentos do dia (itens, total, desconto/gorjeta); gestão financeira permanece com a gestora. Sem divisão, comissões, lucro, saldos, repasses, despesas, caixa, relatórios ou total gasto da cliente. A profissional mantém seus próprios ganhos. [Decisão e origem literal](../specs/mvp-v3/DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção). BR-AUT-007, PRD, DEC-027, contratos e auditoria alinhados. Habilitação de serviços no onboarding continua precisando de contrato explícito; não presumir que toda profissional faz todo serviço.
+Gestora redefine senha da equipe;360dialog para piloto; assistente fora do MVP; Mensagens/Campanhas depois do MVP. Conta/contratação e envio real não comprovados. Lista de espera pode prender vaga30min sem avisar com entrega externa desligada; não foi escolhida política alternativa.
 
-As [decisões de 2026-11-03](../specs/mvp-v3/DECISIONS.md#atualização-de-2026-11-03--respostas-de-thyago-na-página-de-desvios) continuam: gestora redefine senha da equipe; 360dialog para piloto; assistente fora do MVP; Mensagens/Campanhas após MVP. Conta/contratação e envio real não comprovados.
-
-Lista de espera pode prender horário por 30 minutos sem avisar enquanto o envio externo estiver desligado. A auditoria local não validou entrega externa nem escolheu política alternativa.
+Cliente inativa foi preparada diretamente nos testes: não existe comando de inativação da cliente. CSV vigente contém resumo/série diária, sem nomes/descrições. QAX não entrega esses fluxos ausentes nem redefine regras.
 
 ## Próxima atividade
 
-A [revisão independente de QA](../quality/QA-COVERAGE-2026-11-06.md), solicitada explicitamente por Thyago após separar as specs, concluiu o diagnóstico de precisão dos testes. Há proteção relevante de transações, concorrência, isolamento e recuperação, mas a suíte verde não demonstra todas as jornadas. As CORs receberam recomendações por ID; complementos de privacidade, histórico pós-inativação, recorrências/CSV e manutenção do conjunto de testes permanecem em `QA-EXTENSIONS`, a definir. Nenhum teste/código de produto foi alterado pelo diagnóstico.
+[Fila vigente](WORK-QUEUE.json): QA-EXTENSIONS/QAX-01..04 concluídas; CORs continuam próprias. Backend/contratos primeiro, integração funcional depois, UI/UX por último.
 
-Verificação nova da revisão: arquitetura 21 PASS; suíte comum 1.101 PASS / 81 SKIP; execução separada da pasta de integração 84 PASS / 0 SKIP (81 opt-in e três já coletados na comum, sem soma artificial); tipos PASS. PostgreSQL E2E 55435 validado e 37 migrations alinhadas, sem aplicação/reset/seed. O banco demo 55434 não foi usado. Alguns casos na pasta integration usam fakes; prova de banco é identificada por caso no relatório. E2E/build/lint não repetidos; último navegador continua 13 PASS / 5 FAIL.
+- COR-01: definir seleção de habilitações e se prontidão exige todos os serviços ou um caminho válido. Não presumir que toda profissional faz todo serviço.
+- COR-02/03/05: executar cobertura restante de dinheiro, calendário/gestão pública/lista de espera e eventos conforme precisões QA. A regressão PG de caixa continua necessária; provar despesas não prova todo caixa.
+- COR-04: caracterizar revogação no mesmo segundo e fechar mecanismo/políticas de legado/cache/erro. Não alterar regra de segurança por palpite.
+- COR-06: AUD-03/04/05/06/10/11; COR-07/UI-POLISH: AUD-07/08, respostas de fluxo e seleção de telas. AUD-02 pertence à COR-01.
+- Storage, WhatsApp/n8n, recuperação operacional da própria gestora e piloto permanecem separados. Sem aceite externo por associação a testes locais.
 
-A continuação segue esta ordem: backend/contratos (COR-01..05), integração funcional (COR-06) e UI/UX (COR-07, tarefa UI-POLISH). As specs trazem escopo, arquivos, casos e critérios; não equivalem a implementação nem aprovação de decisões abertas.
-
-- COR-01 depende de definir como selecionar habilitações e o alcance da prontidão global. Não presumir toda profissional habilitada em todo serviço.
-- COR-02/03/05 estão prontas para detalhar/executar a cobertura dos contratos vigentes no escopo autorizado. Não há novo defeito de cálculo, calendário ou eventos comprovado apenas por criar a spec.
-- COR-04 exige caracterizar a revogação no mesmo segundo e fechar mecanismo/políticas sem comprometer novo login. O teste atual aceita o mesmo segundo; a auditoria não exercitou essa borda.
-- COR-06 trata AUD-03/04/05/06/10/11; COR-07 trata AUD-07/08 e aguarda respostas de fluxo, seleção de telas e decisão sobre o cartão da gestora. AUD-02 pertence à COR-01.
-
-Verificação da organização documental em 2026-11-06: arquitetura 21 PASS; Vitest 1.101 PASS / 81 SKIP (dois workers); tipos PASS; fila e links válidos. Sem repetição de build/lint/E2E ou integração separada; o resultado E2E acima continua sendo o último observado. Nenhum achado foi encerrado nesta entrega.
-
-Não disparar filas históricas; sem implementação paralela. A autorização de um agente QA valeu para este diagnóstico independente. O [contrato da auditoria entregue](../specs/mvp-v3/ACCEPTANCE-AUDIT.md) fica como referência; a fila e o pacote de correções orientam o próximo trabalho.
-
-[Estado anterior](../archive/execution-2026-11-05/STATE-through-2026-11-05.md) · [Consolidação documental](../archive/execution-2026-11-05/CONSOLIDATION.md).
+Não disparar filas históricas. Implementação sequencial; agentes delegados apenas para diagnóstico/revisão somente leitura autorizados nesta atividade. [Verificação manual da API](../reference/API-MANUAL.md).

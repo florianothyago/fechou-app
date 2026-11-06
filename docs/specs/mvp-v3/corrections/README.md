@@ -11,7 +11,7 @@ project: Fechou
 
 > **Objetivo deste documento:** separar os achados e as lacunas da auditoria em especificações executáveis, com backend primeiro, integração funcional depois e alinhamento de UI/UX por último.
 
-Origem: pedido de Thyago em 2026-11-06 para separar as specs, atualizá-las e listar seus conteúdos antes dos ajustes. Esta entrega organiza o trabalho; não implementa correções nem aprova decisões pendentes. A [fila](../../../execution/WORK-QUEUE.json) é a única fonte de estados e dependências.
+Origem: pedido de Thyago em 2026-11-06 para separar as specs, atualizá-las e listar seus conteúdos antes dos ajustes. A primeira entrega organizou o trabalho; em seguida Thyago autorizou detalhar e implementar os quatro complementos QA. Isso não aprova decisões de produto ainda pendentes. A [fila](../../../execution/WORK-QUEUE.json) é a única fonte de estados e dependências.
 
 ## Ordem e responsabilidade
 
@@ -35,7 +35,7 @@ As cinco primeiras specs pertencem à etapa de backend/contratos. A maioria dos 
 - Banco exclusivo local validado pelo runner, dados sintéticos por execução e limpeza por IDs exatos. Sem seed global, banco remoto, mensagens reais, credenciais em logs ou alteração do demo. Sem agentes paralelos neste pacote.
 - Primeiro reproduzir/identificar o teste existente; depois corrigir apenas a falha demonstrada no escopo autorizado. Preservar asserções úteis e os oito E2E anteriores. Não mudar expectativa para esconder um achado.
 - Por entrega: testes focais pertinentes; arquitetura, Vitest e tipos conforme AGENTS; `npm run check:plan` e `git diff --check`. PostgreSQL real quando houver escrita, concorrência ou reconciliação; Playwright para jornada/tela. Registrar ambiente, commit, comando, resultado e limites.
-- `ready` permite detalhar/executar apenas o escopo autorizado. O pedido atual autoriza organização documental; iniciar correções requer a instrução seguinte. Decisão pendente bloqueia somente sua parte.
+- `ready` permite detalhar/executar apenas o escopo autorizado. A autorização posterior de Thyago cobre os complementos QAX-01..04 detalhados abaixo; não autoriza inventar decisões pendentes de outras CORs. Decisão pendente bloqueia somente sua parte.
 
 ## Rastreabilidade e conclusão
 
@@ -64,4 +64,15 @@ O [diagnóstico de QA](../../../quality/QA-COVERAGE-2026-11-06.md) cruza jornada
 
 Prioridade proposta: QA-01..04 reforçam revogação, prontidão e verdade das operações/telas já afetadas pelos achados; QA-05..08/11 aprofundam dinheiro, calendário, espera, eventos e gestão pública pelo link. Cada COR recebeu a precisão pertinente, preservando IDs e dependências. A revisão não aprova o MVP nem encerra achados.
 
-`QA-COVERAGE` registra a entrega do diagnóstico. `QA-EXTENSIONS` mantém em definição os complementos que não cabem integralmente no escopo atual: QA-09 (consentimento persistido), QA-10 (histórico pós-inativação e corrida com nova reserva), QA-13 (recorrências concorrentes e CSV completo) e QA-14 (universo de coverage e proveniência dos artefatos). A recomendação é detalhar esses complementos antes do aceite de suas áreas; a prioridade final e eventuais mudanças de contrato não são decisões automáticas deste relatório.
+`QA-COVERAGE` registra a entrega do diagnóstico. Após autorização de Thyago, `QA-EXTENSIONS` foi detalhada e implementada nas quatro specs abaixo. O diagnóstico histórico continua preservado; a conclusão destes complementos não encerra os nove achados nem as demais CORs.
+
+## Complementos QA detalhados e implementados
+
+| Spec | Origem | Entrega |
+| --- | --- | --- |
+| [QAX-01](QAX-01-CONSENTIMENTO-PERSISTIDO.md) | QA-09 | Consentimento e privacidade persistidos; seis casos PG |
+| [QAX-02](QAX-02-HISTORICO-E-INATIVACAO.md) | QA-10 | Preservação histórica e disputa de inativação; sete casos PG |
+| [QAX-03](QAX-03-RECORRENCIAS-E-CSV.md) | QA-13 | Concorrência, rollback, mês e CSV; quatro casos PG; fix de despesa/evento |
+| [QAX-04](QAX-04-COBERTURA-E-PROVENIENCIA.md) | QA-14 | Coverage integral src, SHA/dirty/hash e runner de integração55435 |
+
+[Plano encerrado](QA-EXTENSIONS-IMPLEMENTATION.md) e [evidências/limites](../../../quality/QA-EXTENSIONS-2026-11-06.md). Revisão final delegada somente leitura conforme skills de execução/revisão; não houve implementação paralela.
