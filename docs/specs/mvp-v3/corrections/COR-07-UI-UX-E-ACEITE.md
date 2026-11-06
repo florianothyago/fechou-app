@@ -42,3 +42,9 @@ As três primeiras respostas continuam em `UX-DECISIONS`; as duas últimas perte
 Executar Playwright para AUD-TELAS e jornadas selecionadas, preservar capturas comparáveis por papel/largura e rodar o E2E completo no fechamento do pacote. Gates locais não substituem aceite das usuárias reais do piloto.
 
 Saída: AUD-07/08 tratados, decisões de fluxo registradas, telas selecionadas aceitas e regressões pertinentes aprovadas. Estados não selecionados permanecem declarados como não verificados.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-12 e QA-15. Recomendações ainda não implementadas.
+
+Capturas/viewport no Chromium e axe na autenticação não comprovam todos os modais nem outras engines. Nas telas selecionadas, UX-01/03/04/05 precisam de foco/retorno, teclado, mensagens de erro e reflow. Definir navegadores suportados antes de exigir nova matriz. Cobertura de código atualmente exclui src/features; isso não significa ausência de testes das telas.

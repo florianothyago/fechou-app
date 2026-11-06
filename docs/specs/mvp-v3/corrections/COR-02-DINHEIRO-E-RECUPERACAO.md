@@ -40,3 +40,9 @@ São classes obrigatórias, não produto cartesiano completo. Cada linha deve ga
 - Preparar casos faltantes, provar no PostgreSQL os efeitos e a ausência de novas escritas nos erros/replays, confrontar as respostas HTTP com consulta independente e registrar centavos esperados/observados.
 - Se um teste revelar defeito, corrigir somente sua causa dentro do contrato vigente e registrar a mudança. Ambiguidade de negócio bloqueia o caso; não escolher nova regra.
 - Saída: matriz FIN-01..10 vinculada a testes/resultados e contratos consumíveis por COR-06. AUD-04/10/11 só encerram quando a tela também satisfizer COR-06.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-05, QA-06 e QA-13. Recomendações ainda não implementadas.
+
+Há provas reais de fechamento, repasse, estorno e recibos, e testes de arredondamento já existentes; preservá-los. Falta levar as combinações fracionárias selecionadas até ledger/saldo/recibo no PostgreSQL e conciliar caixa por forma no corte real. Recorrência com dois workers e CSV completo são complementos propostos em QA-EXTENSIONS, não escopo ampliado silenciosamente.

@@ -19,6 +19,37 @@
       ]
     },
     {
+      "id": "QA-COVERAGE",
+      "title": "Diagnóstico independente da precisão dos testes por jornada",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/README.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "Jornadas e regras cruzadas com asserções, tipo de prova e lacunas priorizadas; distinguir existência de teste, execução e aceite."
+      ],
+      "evidence": [
+        "docs/quality/QA-COVERAGE-2026-11-06.md"
+      ]
+    },
+    {
+      "id": "QA-EXTENSIONS",
+      "title": "Definir complementos de privacidade, histórico, recorrências e manutenção de QA",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/corrections/README.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "QA-09/10/13/14 com escopo e responsável definidos antes de executar; casos selecionados vinculados a teste, resultado HTTP e efeitos persistidos quando aplicável."
+      ],
+      "evidence": [
+        "docs/quality/QA-COVERAGE-2026-11-06.md"
+      ],
+      "blocker": "Recomendações adicionais do diagnóstico: consentimento persistido, histórico após inativação, recorrências/CSV e métricas/proveniência dos testes. Não ampliar CORs nem mudar regra de produto sem delimitar o complemento."
+    },
+    {
       "id": "COR-01",
       "title": "Prontidão e habilitações para reserva pública",
       "status": "needs_definition",
@@ -122,7 +153,8 @@
         "Matrizes de dinheiro, calendário, sessões e eventos vinculadas a evidência; resultados E2E completos registrados, sem ocultar falhas nem inferir aceite externo."
       ],
       "evidence": [
-        "docs/specs/mvp-v3/DECISIONS.md"
+        "docs/specs/mvp-v3/DECISIONS.md",
+        "docs/quality/QA-COVERAGE-2026-11-06.md"
       ],
       "blocker": "Pacote separado em COR-01..07; depende das decisões explicitadas e das entregas verificadas. Organização documental não corrige produto nem encerra achados."
     },

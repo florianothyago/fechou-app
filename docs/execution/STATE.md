@@ -44,7 +44,11 @@ Lista de espera pode prender horário por 30 minutos sem avisar enquanto o envio
 
 ## Próxima atividade
 
-O pedido atual foi organizar/listar as specs, sem corrigir produto. A continuação segue esta ordem: backend/contratos (COR-01..05), integração funcional (COR-06) e UI/UX (COR-07, tarefa UI-POLISH). As specs trazem escopo, arquivos, casos e critérios; não equivalem a implementação nem aprovação de decisões abertas.
+A [revisão independente de QA](../quality/QA-COVERAGE-2026-11-06.md), solicitada explicitamente por Thyago após separar as specs, concluiu o diagnóstico de precisão dos testes. Há proteção relevante de transações, concorrência, isolamento e recuperação, mas a suíte verde não demonstra todas as jornadas. As CORs receberam recomendações por ID; complementos de privacidade, histórico pós-inativação, recorrências/CSV e manutenção do conjunto de testes permanecem em `QA-EXTENSIONS`, a definir. Nenhum teste/código de produto foi alterado pelo diagnóstico.
+
+Verificação nova da revisão: arquitetura 21 PASS; suíte comum 1.101 PASS / 81 SKIP; execução separada da pasta de integração 84 PASS / 0 SKIP (81 opt-in e três já coletados na comum, sem soma artificial); tipos PASS. PostgreSQL E2E 55435 validado e 37 migrations alinhadas, sem aplicação/reset/seed. O banco demo 55434 não foi usado. Alguns casos na pasta integration usam fakes; prova de banco é identificada por caso no relatório. E2E/build/lint não repetidos; último navegador continua 13 PASS / 5 FAIL.
+
+A continuação segue esta ordem: backend/contratos (COR-01..05), integração funcional (COR-06) e UI/UX (COR-07, tarefa UI-POLISH). As specs trazem escopo, arquivos, casos e critérios; não equivalem a implementação nem aprovação de decisões abertas.
 
 - COR-01 depende de definir como selecionar habilitações e o alcance da prontidão global. Não presumir toda profissional habilitada em todo serviço.
 - COR-02/03/05 estão prontas para detalhar/executar a cobertura dos contratos vigentes no escopo autorizado. Não há novo defeito de cálculo, calendário ou eventos comprovado apenas por criar a spec.
@@ -53,6 +57,6 @@ O pedido atual foi organizar/listar as specs, sem corrigir produto. A continuaç
 
 Verificação da organização documental em 2026-11-06: arquitetura 21 PASS; Vitest 1.101 PASS / 81 SKIP (dois workers); tipos PASS; fila e links válidos. Sem repetição de build/lint/E2E ou integração separada; o resultado E2E acima continua sendo o último observado. Nenhum achado foi encerrado nesta entrega.
 
-Não disparar filas históricas; sem agentes paralelos. O [contrato da auditoria entregue](../specs/mvp-v3/ACCEPTANCE-AUDIT.md) fica como referência; a fila e o pacote de correções orientam o próximo trabalho.
+Não disparar filas históricas; sem implementação paralela. A autorização de um agente QA valeu para este diagnóstico independente. O [contrato da auditoria entregue](../specs/mvp-v3/ACCEPTANCE-AUDIT.md) fica como referência; a fila e o pacote de correções orientam o próximo trabalho.
 
 [Estado anterior](../archive/execution-2026-11-05/STATE-through-2026-11-05.md) · [Consolidação documental](../archive/execution-2026-11-05/CONSOLIDATION.md).

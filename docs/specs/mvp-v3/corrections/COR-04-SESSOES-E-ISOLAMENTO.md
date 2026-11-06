@@ -40,3 +40,9 @@ O mecanismo e os pontos sem política explícita mantêm a correção em `needs_
 Testes-base: `tests/session-revocation.test.ts`, `tests/redefinir-senha.test.ts`, `tests/identity-active-session.test.ts`, `tests/financial-active-session.test.ts`, `tests/integration/financial-active-session.test.ts`, `tests/e2e/auth-tenant.spec.ts` e AUD-ESCOPO na auditoria.
 
 Saída: reprodução da borda, decisão técnica registrada, regressões aprovadas no banco real e sessão/recibo sem novo acesso indevido. Não alterar contratos de credenciais ou publicar detalhes sensíveis em evidências.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-01, QA-09, QA-10 e QA-12. Recomendações ainda não implementadas.
+
+O teste atual aceita o mesmo segundo e a auditoria separa segundos; caracterizar a jornada real antes da correção. AUT-03/04/06 devem usar atores persistidos, projeções fechadas e estado determinístico, evitando aceitar vários status quando a fixture permite um resultado único. Persistência de consentimento e histórico após inativação são complementos propostos em QA-EXTENSIONS; os testes de opt-out não comprovam consentimento de cuidados.

@@ -21,6 +21,7 @@ project: Fechou
 - [Contratos e critérios do MVP v3](specs/mvp-v3/README.md): API, decisões, UI/backend, integração e operação.
 - [Correções COR-01..07](specs/mvp-v3/corrections/README.md): escopo, ordem e rastreabilidade da continuação após a auditoria.
 - [Verificação manual da API](reference/API-MANUAL.md): navegador, login por cookie, cURL e resultados esperados por papel.
+- [Diagnóstico de cobertura QA](quality/QA-COVERAGE-2026-11-06.md): jornadas, asserções, provas e lacunas priorizadas; recomendações vinculadas às CORs.
 - [Arquitetura](Architecture.md), [diretrizes](Technical-Guidelines.md), [testes](Testing.md), [banco local](Local-Database.md), [privacidade](Repository-Privacy.md).
 - Módulos: [shared](modules/shared.md), [identidade](modules/identidade.md), [catálogo](modules/catalogo.md), [clientes](modules/clientes.md), [agenda](modules/agenda.md), [financeiro](modules/financeiro.md), [comunicação](modules/comunicacao.md).
 - [Lab e inventário de UI](prototypes/ui-exploration-20261028/INVENTORY-V3.md), [cartões de stack](reference/ui-stack-v3/README.md).

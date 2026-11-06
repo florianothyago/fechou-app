@@ -37,3 +37,9 @@ Não criar endpoint de verificação se a recuperação existente já resolve. `
 - Provar por Playwright/API/SQL os cenários AUD-DETALHE, AUD-RECEPCAO e AUD-VERDADE, preservando asserções que detectaram os defeitos. Fixtures vazias e com pagamento real devem produzir telas distintas coerentes com o banco.
 
 Saída: seis achados encerrados individualmente por evidência; nenhuma consulta/ação fictícia em suas jornadas. Não encerra AUD-07/08 nem escolhe o destino de “Fechar comanda” no Início, que segue em UX-DECISIONS.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-03, QA-04, QA-11 e QA-12. Recomendações ainda não implementadas.
+
+Os detectores de R$ 170, Marina e serviço fixo continuam úteis, mas não bastam como aceite. INT-01..06 precisam de fixtures distintas do lab e provas positivas de UI = API/banco, inclusive erro, retentativa e resposta atrasada de outro atendimento. INT-03 deve concluir/desistir do cancelamento e medir escrita; INT-04 deve buscar/selecionar/agendar sem duplicar cliente. INT-06 exige recibo válido, não qualquer chamada de rede. Separar regressão por achado e evitar dependência do teste anterior.

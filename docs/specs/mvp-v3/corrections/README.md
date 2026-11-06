@@ -55,3 +55,13 @@ As cinco primeiras specs pertencem à etapa de backend/contratos. A maioria dos 
 - `PILOT`: implantação, backup/restore, rollback e aceite de usuárias, [OPS-03](../operations/OPS-03-IMPLANTACAO-NO-SALAO.md). Testes locais não encerram esta tarefa.
 
 Evidência anterior: [auditoria e adendo](../../../archive/AUDIT-MVP-2026-11-06.md). A última execução foi 13 PASS / 5 FAIL; separar specs não altera esse resultado.
+
+## Revisão independente da cobertura — 2026-11-06
+
+Thyago pediu explicitamente um agente QA para avaliar a precisão dos testes por área e jornada. Essa autorização permite um revisor delegado para o diagnóstico; não autoriza implementação paralela nem altera decisões de produto. A restrição geral de agentes acima continua para a execução das correções.
+
+O [diagnóstico de QA](../../../quality/QA-COVERAGE-2026-11-06.md) cruza jornadas, testes, asserções e limites. Recomendações de cobertura não são defeitos automaticamente comprovados nem cenários já implementados. A fila continua única; os critérios adicionais pertinentes ficam vinculados às respectivas CORs.
+
+Prioridade proposta: QA-01..04 reforçam revogação, prontidão e verdade das operações/telas já afetadas pelos achados; QA-05..08/11 aprofundam dinheiro, calendário, espera, eventos e gestão pública pelo link. Cada COR recebeu a precisão pertinente, preservando IDs e dependências. A revisão não aprova o MVP nem encerra achados.
+
+`QA-COVERAGE` registra a entrega do diagnóstico. `QA-EXTENSIONS` mantém em definição os complementos que não cabem integralmente no escopo atual: QA-09 (consentimento persistido), QA-10 (histórico pós-inativação e corrida com nova reserva), QA-13 (recorrências concorrentes e CSV completo) e QA-14 (universo de coverage e proveniência dos artefatos). A recomendação é detalhar esses complementos antes do aceite de suas áreas; a prioridade final e eventuais mudanças de contrato não são decisões automáticas deste relatório.

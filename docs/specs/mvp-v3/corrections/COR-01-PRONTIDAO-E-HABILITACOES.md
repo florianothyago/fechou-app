@@ -44,3 +44,9 @@ Proposta técnica: reutilizar o cadastro de habilitações existente, derivar a 
 Testes-base: `src/modules/identidade/infrastructure/__tests__/onboarding-time-zone.test.ts`, `src/features/onboarding/__tests__/onboarding-v3.test.tsx`, `tests/integration/identity-catalog.test.ts` e `tests/e2e/auditoria-mvp.spec.ts` (AUD-NOVO-SALAO). Provar PR-05 com HTTP real e consulta independente do vínculo/reserva no PostgreSQL.
 
 Saída: contrato atualizado, habilitações comprovadas e detector de AUD-02 aprovado. Continua `needs_definition` até fechar as duas decisões; testes de caracterização podem ser preparados antes. Sem alteração de schema presumida.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-02 e QA-10. Recomendações ainda não implementadas.
+
+O teste unitário de fuso usa contagens simuladas e não prova os vínculos. PR-05 precisa partir do onboarding real, sem habilitações inseridas diretamente na fixture. PR-02 cobre entidades inativas; preservação de histórico e corrida de inativação continuam como complemento proposto em QA-EXTENSIONS.

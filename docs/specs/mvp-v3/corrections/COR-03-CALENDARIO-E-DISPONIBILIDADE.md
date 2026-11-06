@@ -35,3 +35,9 @@ Usar relógio controlado para bordas, com fixtures independentes e consultas HTT
 Testes-base: `src/shared/civil-time/iana-time-v3.test.ts`, `tests/agenda-timezone.test.ts`, `tests/civil-context.test.ts`, `tests/agenda-disponibilidade.test.ts`, `tests/agenda-disponibilidade-api.test.ts`, `tests/financial-cutoff-v3.test.ts` e `tests/integration/agenda.test.ts`.
 
 Saída: TMP-01..08 mapeados para evidência ou bloqueio específico; correções só para divergências demonstradas. Não migrar nem reinterpretar dados históricos sem contrato e destino aprovados.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-06, QA-07 e QA-11. Recomendações ainda não implementadas.
+
+TMP-07 deve separar mês do atendimento e do pagamento, com antes/exato/depois do corte. TMP-08 precisa de disputa real oferta × terceira cliente × expiração no PostgreSQL. O E2E AUD-CLIENTE atual cria e resume a reserva, mas não prova gestão pelo link: acrescentar novo contexto, remarcação/cancelamento, recarga com asserção e conferência HTTP/SQL nas bordas de TMP-04/05.

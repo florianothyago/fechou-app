@@ -31,3 +31,9 @@ project: Fechou
 Reutilizar `src/shared/events/__tests__/outbox.test.ts`, `src/app/api/eventos/__tests__/route.test.ts`, `src/features/shared/live/__tests__/live-events-provider.test.ts` e `tests/integration/outbox.test.ts`. Acrescentar integração HTTP/PostgreSQL e jornada de reconexão real onde mocks não provam cursor/commit. Usar relógio controlado nos casos longos; tempos reais apenas para comprovar a integração necessária.
 
 Saída: EVT-01..06 vinculados a testes/resultados e limites de entrega documentados. Defeito reproduzido permite correção dentro da DEC-030; mudar retenção, garantia de entrega ou desenho da outbox exige definição própria. COR-04 decide revogação; esta spec verifica sua integração.
+
+## Precisão recomendada pela revisão QA
+
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-08. Recomendações ainda não implementadas.
+
+O mock de findMany do teste HTTP só filtra salão/data e ignora take/orderBy/OR. Manter esse teste para projeção e acrescentar prova HTTP/PostgreSQL de EVT-02/03/05/06: 101 ou mais eventos, timestamps iguais, mais de 500 IDs, reconexão e convergência da página. Testar outbox real isoladamente não demonstra o canal SSE completo.

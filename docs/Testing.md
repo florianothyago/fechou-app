@@ -1,11 +1,21 @@
 ---
 tags: [fechou, testing, architecture-tests, fitness-functions, vitest, dec-024]
 created: 2026-07-21
-updated: 2026-10-20
+updated: 2026-11-06
 status: vigente
 ---
 
 # Testing.md — Estratégia de Testes e Fitness Functions Arquiteturais
+
+## Revisão de cobertura por jornada — 2026-11-06
+
+O [diagnóstico independente de QA](quality/QA-COVERAGE-2026-11-06.md) avalia a força das asserções e a ligação entre regra, API, banco e tela. O [pacote COR-01..07](specs/mvp-v3/corrections/README.md) recebe as precisões recomendadas. Quantidade de testes e cobertura de linhas não comprovam, sozinhas, a jornada.
+
+Execução desta revisão sobre `b69d970`, sem alterar código/testes: suíte comum com 1.101 PASS / 81 SKIP; execução separada de `tests/integration` com 84 PASS / 0 SKIP, no alvo E2E `127.0.0.1:55435/fechou_e2e` validado, com 37 migrations alinhadas. Os 84 incluem os 81 opt-in e três casos já coletados na suíte comum; não somar as contagens como testes únicos. A classificação de prova real ou simulada deve ser feita por caso, inclusive dentro de `tests/integration`.
+
+A integração foi executada com ambiente E2E explícito após `npm run db:e2e:verify`, sem usar o banco demo de desenvolvimento em 55434. O comando habitual `npm run test:integration` continua apontando ao destino 55434: conferir uso/identidade antes de chamá-lo. Não foram aplicadas migrations, seed global ou mensagens externas nesta revisão. E2E não repetido; último resultado permanece 13 PASS / 5 FAIL da auditoria.
+
+O CI versionado tem jobs separados de qualidade, integração PostgreSQL e E2E; conferir configuração não demonstra que uma execução remota passou. A revisão não consultou o histórico remoto dos jobs.
 
 ## Auditoria atual — 2026-11-06
 
