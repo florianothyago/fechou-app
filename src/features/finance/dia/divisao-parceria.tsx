@@ -48,14 +48,12 @@ function fatiasDe(p: Parcerias): Fatia[] {
 
 function Arco({ fatias, total }: { fatias: Fatia[]; total: number }) {
   const d = 'M 20 100 A 80 80 0 0 1 180 100'
-  let acc = 0
   const destaque = fatias.find((f) => f.destaque)
   return (
     <svg width="260" height="146" viewBox="0 0 200 112" role="img" aria-label={`Divisão de ${formatBRL(total)}`}>
-      {fatias.map((f) => {
+      {fatias.map((f, index) => {
         const len = (f.valor / total) * 100
-        const inicio = acc
-        acc += len
+        const inicio = fatias.slice(0, index).reduce((soma, anterior) => soma + (anterior.valor / total) * 100, 0)
         return (
           <path
             key={f.chave}

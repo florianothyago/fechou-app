@@ -161,6 +161,7 @@ describe('signToken / verifyToken', () => {
 
     // AC-P0-04: verifyInviteToken aceita token de convite novo
     expect(await verifyInviteToken(inviteToken)).toEqual({
+      iat: expect.any(Number),
       salonId: 'salon-1',
       email: 'bia@salao.com',
       profissionalId: 'prof-1',

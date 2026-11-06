@@ -26,8 +26,11 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('MVP first batch P
   })
   it('FIN-A reconciles BRL series with persisted closure and excludes the exclusive endpoint and foreign salon', async () => {
     const f = await fixture(), other = await fixture()
-    // Use real current civil dates without faking timers around Prisma.
-    const today = new Date().toISOString().slice(0, 10)
+    // The reporting period follows the salon's civil day, including after 21h
+    // in São Paulo when the UTC calendar is already on the following day.
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: f.salon.timeZone ?? 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date())
     const start = new Date(`${today}T00:00:00Z`); start.setUTCDate(start.getUTCDate() - 6)
     const end = new Date(`${today}T00:00:00Z`); end.setUTCDate(end.getUTCDate() + 1)
     await db.agendamento.update({ where: { id: f.agendamento.id }, data: { dataHora: start } })

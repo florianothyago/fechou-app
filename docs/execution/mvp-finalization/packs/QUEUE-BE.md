@@ -1,5 +1,7 @@
 # Fila do backend — Codex único (desde 2026-10-30)
 
+> **Aviso de retomada — 2026-11-05:** fila histórica de despacho. As instruções de integrar branches e os bloqueios abaixo podem estar superados. Consulte primeiro [STATE](../../STATE.md), o último [HANDOFF](../../HANDOFF.md) e [DECISIONS](../DECISIONS.md) § 2026-11-03. D-03 e D-05 foram decididas; contratação/configuração externa permanecem pendentes. Não repetir pacotes apenas por estarem desmarcados aqui.
+
 Modelo de trabalho (Thyago, 2026-10-30): **1 Codex só backend** + **1 Claude Opus 5.5 só telas**, sem orquestrador acompanhando. Ver [QUEUE-UI](QUEUE-UI.md) e DISPATCH § Economia de tokens.
 
 ## Regras do executor

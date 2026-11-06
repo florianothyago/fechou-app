@@ -1,0 +1,184 @@
+[
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/app",
+    "branch": "refs/heads/codex/repository-cleanup-20261105",
+    "head": "b2d3071c24999a90f9070e42c8e66efc0512636d",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": [
+      " M README.md",
+      " M docs/Current-State.md",
+      " M docs/INDEX.md",
+      " M docs/execution/mvp-finalization/README.md",
+      " M docs/execution/mvp-finalization/STATUS.md",
+      " M docs/execution/mvp-finalization/packs/QUEUE-BE.md",
+      " M docs/execution/mvp-finalization/packs/QUEUE-UI.md",
+      " M eslint.config.mjs",
+      " M next-env.d.ts",
+      " D result.json",
+      " D scripts/bootstrap.sql",
+      " D scripts/seed-demo.ts",
+      " M src/app/login/page.tsx",
+      " M src/components/config-drawer.tsx",
+      " D src/components/crm-workspace.tsx",
+      " M src/features/agenda/painel-atendimento.tsx",
+      " M src/features/finance/dia/divisao-parceria.tsx",
+      " M src/features/gestora-mobile/gestora-agenda.tsx",
+      " M src/features/inicio/detalhe-atendimento.tsx",
+      " M src/features/onboarding/onboarding-gestora.tsx",
+      " M src/features/profissional/perfil-profissional.tsx",
+      " M src/features/shell/account-menu.tsx",
+      " M src/features/shell/desktop-sidebar.tsx",
+      " M tests/auth.test.ts",
+      "?? CLAUDE.md",
+      "?? docs/archive/"
+    ]
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-arc-00a-20261027",
+    "branch": "refs/heads/codex/mvp-arc-00a-20261027",
+    "head": "3a091321369de86a0b025d965e30ff0062539bdd",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 3a091321369de86a0b025d965e30ff0062539bdd"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-cid-a-20261027",
+    "branch": "refs/heads/codex/mvp-cid-a-20261027",
+    "head": "1e6941e63986c0a8d098b618a7b257a4b9448026",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 1e6941e63986c0a8d098b618a7b257a4b9448026"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-cid-b-20261027",
+    "branch": "refs/heads/codex/mvp-cid-b-20261027",
+    "head": "5dd1f45f424d0ec5b9a66202fafe65e4145e6814",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 2950378d41b4d4f51f858a92ef664b2d3377c241",
+      "- 5dd1f45f424d0ec5b9a66202fafe65e4145e6814"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-fin-a-20261027",
+    "branch": "refs/heads/codex/mvp-fin-a-20261027",
+    "head": "6d7ee02d499220943ad783c0167de319956fe877",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 6d7ee02d499220943ad783c0167de319956fe877"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-tmp-a-20261027",
+    "branch": "refs/heads/codex/mvp-tmp-a-20261027",
+    "head": "6d319a193d6d249cf6796aeff1500359e79db484",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-ui-00b-20261027",
+    "branch": "refs/heads/codex/mvp-ui-00b-20261027",
+    "head": "0e82016d35ae890416c09f7d1da5e37ad93ac603",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 0e82016d35ae890416c09f7d1da5e37ad93ac603"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-ui-00c-20261027",
+    "branch": "refs/heads/codex/mvp-ui-00c-20261027",
+    "head": "09fd8475228ee36427f7ffe4b60e4d774147d666",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 09fd8475228ee36427f7ffe4b60e4d774147d666"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-ui-05a-20261027",
+    "branch": "refs/heads/codex/mvp-ui-05a-20261027",
+    "head": "cafbcc3627874ca3c25b509554f4db1e76143203",
+    "integrated_ancestry": false,
+    "patches": [
+      "- cafbcc3627874ca3c25b509554f4db1e76143203"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/mvp-ui-06a-20261027",
+    "branch": "refs/heads/codex/mvp-ui-06a-20261027",
+    "head": "0d5e5d9a286ad19587b5a39f91c66cd732b4069f",
+    "integrated_ancestry": false,
+    "patches": [
+      "- 0d5e5d9a286ad19587b5a39f91c66cd732b4069f"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/review-time-e2e-20261020",
+    "branch": "refs/heads/codex/fechou-time-e2e-spec-20261020",
+    "head": "f8dca2f9987177252bec5bc3f133be711b7320a7",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/ui-agenda",
+    "branch": "refs/heads/gemini/ui-agenda",
+    "head": "c056536f7bdcb56f326017ba725ef34272b705d4",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/ui-base",
+    "branch": "refs/heads/gemini/ui-base",
+    "head": "1907984d34cf81d8ff6d449439da0f8ddb03aeda",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/ui-gestora-desk",
+    "branch": "refs/heads/gemini/ui-gestora-desk",
+    "head": "1907984d34cf81d8ff6d449439da0f8ddb03aeda",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": [
+      " M next-env.d.ts"
+    ]
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/v3-codex-a",
+    "branch": "refs/heads/codex/v3-codex-a",
+    "head": "59636d04d1251b9dd2da3de280550757bc8873fd",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/Documents/Projects/Fechou/worktrees/waves-20261019",
+    "branch": "refs/heads/codex/fechou-waves-20261019",
+    "head": "ab3fd169f994e9b8fdcf36e4998b9279dbd7792f",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  },
+  {
+    "path": "/Users/thyago/orca/workspaces/app/amphipod",
+    "branch": "refs/heads/florianothyago/analise-arquitetura-repositorio-fechou",
+    "head": "a18b0c4f3d1cfec4d0b9aedced1d18f42853b92d",
+    "integrated_ancestry": true,
+    "patches": [],
+    "changes": []
+  }
+]

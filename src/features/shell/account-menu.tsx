@@ -58,6 +58,8 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
       try {
         clearSessionCommands({ salonId: salaoId, userId })
       } finally {
+        // Recarregar descarta caches em memória da sessão encerrada.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = '/login'
       }
     } catch (e) {

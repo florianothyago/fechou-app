@@ -1,5 +1,7 @@
 # Onde estamos — fechamento avançado em 2026-10-28
 
+> **Retomada em 2026-11-05:** este documento preserva os marcos anteriores ao v3. Para estado operacional vigente, use [STATE](../STATE.md), [HANDOFF](../HANDOFF.md) e o [diagnóstico atual](../REPOSITORY-CLEANUP-2026-11-05.md). A contagem 39/61 abaixo não mede o MVP atual.
+
 ## Marco 8 publicado; levantamento de jornadas em revisão
 
 **39/61 pacotes** validados localmente. Marco7 integrado em `1732f78`, [PR #4](https://github.com/florianothyago/fechou-app/pull/4), cinco jobs remotos aprovados no head `472506b`. Marco8: `b3968eb` conecta fornecedor/assistente/taxa no fechamento da gestora e prova a matriz base no navegador + banco real.

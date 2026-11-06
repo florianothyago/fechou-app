@@ -45,6 +45,16 @@ Antes de encerrar seu turno ou entregar uma Wave / Work Package ao usuário, o a
 
 ## 3. Log de Handoffs (Mais Recente no Topo)
 
+### Handoff `#057` — `2026-11-05` — Limpeza e diagnóstico de retomada (Codex)
+
+- **Pedido:** entender documentação/Git e limpar pendências da refatoração antes de continuar o MVP. Branch `codex/repository-cleanup-20261105`, base `b2d3071`; sem merge/push.
+- **Entregue:** [diagnóstico com sequência para concluir o MVP](REPOSITORY-CLEANUP-2026-11-05.md), [inventário das worktrees](WORKTREE-INVENTORY-2026-11-05.json), quatro referências aposentadas preservadas em `docs/archive/pre-v3/`; documentos de entrada distinguem estados antigos do cursor atual.
+- **Correções mecânicas:** lint sem erros/avisos; convite espera `iat`; teste financeiro usa dia do salão em vez de UTC. Nenhuma nova regra de produto nem migração criada.
+- **Ambiente:** Docker estava desligado. PostgreSQL 55434 iniciado, identidade validada, 37 migrations alinhadas. Health do app 3000 respondeu com banco `ok`. E2E usa exclusivamente 55435. Nenhum reset nem seed demo.
+- **Preservado:** `app/CLAUDE.md` não rastreado já existia; worktree `ui-gestora-desk` tinha `next-env.d.ts` alterado e servidor 3001 ativo. Branches antigas têm histórico preservado. A pergunta para desregistrar/remover 15 worktrees, guardando arquivos privados fora do projeto, continua pendente; não apagar enquanto não houver resposta.
+- **Verificações:** arquitetura 21/21, Vitest 1.093 PASS/81 SKIP, integração local 84/84, navegador 8/8, tipos, lint sem avisos, build e diff-check PASS. Resultados/limites consolidados no diagnóstico. Houve timeouts de bcrypt nas tentativas com suíte/build/integração simultâneos; repetir com poucos workers e conferir o resultado, sem aumentar timeout ou reduzir custo de senha.
+- **Next Action Prompt:** "Leia STATE e REPOSITORY-CLEANUP-2026-11-05. Confira Git e resultados finais. Conclua só a limpeza física autorizada, guardando arquivos privados e verificando integridade antes de remover worktrees; preserve branches/commits e o checkout externo do Orca. Depois retome a auditoria indicada no HANDOFF #056, sem agentes paralelos, e apresente falhas antes de corrigir regras ou telas. Não executar pacotes antigos apenas porque ainda aparecem abertos na fila."
+
 ### Handoff `#056` — `2026-11-04` — Decisões aplicadas; auditoria interrompida por limite de uso (orquestrador)
 
 - **Branch `codex/v3-stream` em `bafe7b1`** + commit deste handoff. Sem push. A `main` ficou em `3d9d29f`. Testes focais, tipos e arquitetura PASS em `bafe7b1`; suíte completa, build e E2E **não** rodaram desde o `#055`.

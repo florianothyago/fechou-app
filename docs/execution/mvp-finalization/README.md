@@ -1,5 +1,7 @@
 # Fechou — plano executável para concluir o MVP e chegar ao primeiro salão pagante
 
+> **Retomada vigente:** este plano nasceu em 2026-10-27 e foi ampliado pelo v3. A estrutura da fila ainda passa no validador, mas seus estados não foram reconciliados com todas as entregas posteriores. Não despachar automaticamente os pacotes que ele imprime como prontos. Use [STATE](../STATE.md), [HANDOFF](../HANDOFF.md) e o [diagnóstico atual](../REPOSITORY-CLEANUP-2026-11-05.md).
+
 Data: 2026-10-27. Base técnica auditada: **ee09ad4**, main publicada e CI aprovado na rodada anterior. Branch desta entrega: `codex/mvp-specs-20261027`. Objetivo dado por Thyago nesta conversa: terminar o MVP, organizar tarefas para executores menores e preparar implantação no salão com foco em receita. Não é mais uma migração genérica das seis waves; elas já estão entregues.
 
 [Resumo do estado atual e das specs implementadas/pendentes](STATUS.md).

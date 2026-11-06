@@ -813,7 +813,6 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     <div data-slot="onboarding-gestora" className="flex min-h-dvh bg-background">
       <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-hair bg-white/50 px-3.5 py-[18px] md:flex">
         <div className="mb-1 flex h-11 items-center gap-3 font-bold text-ink">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/fechou-logo-transparent.png"
             alt=""

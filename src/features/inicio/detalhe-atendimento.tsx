@@ -173,11 +173,14 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
   const desfazer = useDesfazerNaoVeio(scope)
   const [comanda, setComanda] = React.useState<ClosingAppointment | null>(null)
 
+  const [comandaAtendimentoId, setComandaAtendimentoId] = React.useState(item?.id)
+  if (comandaAtendimentoId !== item?.id) {
+    setComandaAtendimentoId(item?.id)
+    setComanda(null)
+  }
+
   React.useEffect(() => {
-    if (!item?.id) {
-      setComanda(null)
-      return
-    }
+    if (!item?.id) return
     let ativo = true
     getClosingRecoveryAppointment(item.id)
       .then((c) => {

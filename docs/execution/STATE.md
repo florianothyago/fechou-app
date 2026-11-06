@@ -1,6 +1,6 @@
 ---
 title: Fechou - Estado operacional de retomada
-updated: 2026-11-04
+updated: 2026-11-05
 status: current
 knowledge_kind: fact
 project: Fechou
@@ -10,7 +10,16 @@ project: Fechou
 
 > **Objetivo:** Dar ao próximo agente um ponto de partida recuperável de um checkout Git, com trabalho entregue, pendências e limites da validação.
 
-## 0. Cursor atual — decisões aplicadas, auditoria por script a construir — 2026-11-04
+## 0. Cursor atual — limpeza da base e retomada — 2026-11-05
+
+- **Branch:** `codex/repository-cleanup-20261105`, criada de `codex/v3-stream` em `b2d3071`. `main` local continua em `3d9d29f`; `origin/main`, conferida por fetch, em `0a972fc`. Sem merge/push nesta sessão.
+- **Diagnóstico e ordem de retomada:** [REPOSITORY-CLEANUP-2026-11-05.md](REPOSITORY-CLEANUP-2026-11-05.md). Os cursores abaixo e as filas de outubro preservam histórico; não despachar M1 ou waves antigas novamente.
+- **Limpeza:** quatro resíduos arquivados com conteúdo idêntico; erros/avisos de lint corrigidos; expectativa de convite e data civil de teste atualizadas. Docker iniciado e banco 55434 conferido, com 37 migrations alinhadas. Servidor principal respondeu `health: ok`, `database: ok`.
+- **Worktrees:** 15 antigas dentro de Fechou, todas integradas por ancestralidade ou equivalência de patches; remoção física aguarda resposta de Thyago, com proposta de arquivo de recuperação privado. Alterações e credenciais preservadas.
+- **Validação:** consultar resultados consolidados no diagnóstico e HANDOFF #057; não usar tentativas com timeout como aprovação.
+- **Próxima ação:** concluir a limpeza física após resposta; depois auditoria do HANDOFF #056 antes de novas features. Fotos/WhatsApp/piloto seguem pendentes.
+
+## 0. Cursor anterior — decisões aplicadas, auditoria por script a construir — 2026-11-04
 
 - **Branch de trabalho:** `codex/v3-stream`, à frente da `main` (`3d9d29f`), sem push. Testes focais, tipos e arquitetura PASS; suíte completa, build e E2E pendentes.
 - **Falta:** script de auditoria e lista de modificações; correções; conta da 360dialog e fluxos no n8n; Supabase Storage das fotos; 3 respostas de Thyago do HANDOFF `#055`.

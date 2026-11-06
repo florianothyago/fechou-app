@@ -7,6 +7,12 @@ status: vigente
 
 # INDEX.md — Roteador Mestre da Documentação (Fechou)
 
+## Retomada vigente — 2026-11-05
+
+Comece por [STATE](execution/STATE.md), pelo último [HANDOFF](execution/HANDOFF.md) e pelo [diagnóstico de limpeza e retomada](execution/REPOSITORY-CLEANUP-2026-11-05.md). A base v3 inclui as telas operacionais do MVP; a auditoria de jornadas continua pendente. Os números 23 specs / 61 pacotes e as próximas ações das seções datadas abaixo são históricos e não definem a próxima tarefa. `WORK-PACKAGES.md` registra as waves estruturais já entregues. As decisões de 2026-11-03 em [DECISIONS](execution/mvp-finalization/DECISIONS.md) prevalecem sobre as tabelas anteriores do mesmo arquivo.
+
+As seções seguintes preservam o roteiro histórico; confira sua data antes de usar estados ou comandos de retomada.
+
 > **Objetivo deste documento:** Servir como mapa central e roteador de contexto mínimo para agentes de IA e desenvolvedores, conectando o **PRD**, as **ADRs (`DEC-001..025`)**, as **Specs Executáveis dos 6 Subdomínios (`docs/modules/*`)**, a **Camada de Estado Operacional e Handoff (`docs/execution/*`)** e o **Vault Brain**.
 
 ---

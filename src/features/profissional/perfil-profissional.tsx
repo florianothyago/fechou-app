@@ -227,6 +227,8 @@ function SairDaConta({ me }: { me: ShellMe }) {
       try {
         clearSessionCommands({ salonId: me.salonId, userId: me.id })
       } finally {
+        // Recarregar descarta caches em memória da sessão encerrada.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = '/login'
       }
     } catch {
