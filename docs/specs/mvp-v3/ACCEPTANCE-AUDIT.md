@@ -1,6 +1,6 @@
 ---
 title: Contrato da auditoria de aceitação do MVP
-updated: 2026-11-05
+updated: 2026-11-06
 status: current
 lifecycle: active
 knowledge_kind: reusable
@@ -31,3 +31,11 @@ Construir scripts em `tests/e2e/auditoria-*.spec.ts` e registrar as falhas em `F
 ## Decisões preservadas
 
 Assistente e telas de Mensagens/Campanhas estão fora da rodada atual. Relatar dependências quebradas dentro do escopo, inclusive lista de espera sem notificação. Não reabrir decisões já aprovadas. Dúvidas de onboarding e ação do Início continuam pendentes na fila; não escolher respostas para conseguir passar o teste.
+
+## Resultado e continuidade — 2026-11-06
+
+Relatório reproduzível: [AUD-01 a AUD-11 e matriz de cobertura](../../archive/AUDIT-MVP-2026-11-06.md). Script: [auditoria-mvp.spec.ts](../../../tests/e2e/auditoria-mvp.spec.ts). Conferência pelo terminal/navegador: [API manual](../../reference/API-MANUAL.md).
+
+`AUD-MVP` encerra a entrega deste relatório, sem converter implementação em aceite nem declarar cobertura exaustiva. Os oito testes anteriores permanecem; dez cenários de auditoria acrescentam leitura por papel, jornadas reais, SQL, concorrência, idempotência, entradas inválidas, escopo e sessão. Detectores de achados permanecem vermelhos até correção; AUD-09 registra conflito entre BR-AUT-007 e o DTO C de M4, sem escolher nova regra.
+
+A tarefa `AUD-FOLLOWUP` exige apresentar os achados, esclarecer contratos e definir o próximo pacote antes das correções. A matriz registra lacunas: combinações monetárias restantes, calendário, reconexão de eventos, troca de senha no mesmo segundo, estados/modais do lab e integrações externas. Priorizar e provar esses casos conforme o pacote; não marcar todos como cobertos por associação com a jornada principal.

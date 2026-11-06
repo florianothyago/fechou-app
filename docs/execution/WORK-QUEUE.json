@@ -1,18 +1,37 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-05",
+  "updated": "2026-11-06",
   "scope": "Pendências atuais; não representa percentual de conclusão nem autorização automática.",
   "tasks": [
     {
       "id": "AUD-MVP",
       "title": "Auditoria de jornadas, permissões e dinheiro",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/ACCEPTANCE-AUDIT.md",
       "dependsOn": [],
       "acceptance": [
         "Relatório reproduzível com evidências por papel, tela/API e valores em centavos; mostrar falhas antes de corrigir."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/archive/AUDIT-MVP-2026-11-06.md",
+        "tests/e2e/auditoria-mvp.spec.ts",
+        "docs/reference/API-MANUAL.md"
+      ]
+    },
+    {
+      "id": "AUD-FOLLOWUP",
+      "title": "Tratar achados e ampliar a matriz de casos de borda",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/ACCEPTANCE-AUDIT.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "Achados apresentados; regra financeira da recepção e habilitação de serviços esclarecidas antes de alterar os respectivos contratos.",
+        "Pacote de correções e lacunas de cobertura definido; cada correção vinculada ao achado, critério e teste reproduzível; nenhuma falha ocultada para obter resultado verde."
+      ],
+      "evidence": [],
+      "blocker": "Relatório AUD-01 a AUD-11 pronto para revisão. Apresentar antes de corrigir; decidir conflitos de contrato e selecionar os próximos casos da matriz. Conclusão de AUD-MVP significa entrega do relatório, não aceite do produto."
     },
     {
       "id": "UX-DECISIONS",
@@ -33,7 +52,8 @@
       "spec": "docs/specs/mvp-v3/ui/UI-STACK-V3.md",
       "dependsOn": [
         "AUD-MVP",
-        "UX-DECISIONS"
+        "UX-DECISIONS",
+        "AUD-FOLLOWUP"
       ],
       "acceptance": [
         "Telas escolhidas comparadas com lab e critérios; desvios aprovados; regressões pertinentes aprovadas."
@@ -87,7 +107,8 @@
         "UI-POLISH",
         "STORAGE",
         "WA-PILOT",
-        "GESTORA-RECOVERY"
+        "GESTORA-RECOVERY",
+        "AUD-FOLLOWUP"
       ],
       "acceptance": [
         "Migrations, backup/restore e rollback ensaiados; tarefas reais aceitas pelas usuárias; registrar limites. Receita somente quando recebida/conferida."

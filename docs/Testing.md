@@ -7,6 +7,14 @@ status: vigente
 
 # Testing.md — Estratégia de Testes e Fitness Functions Arquiteturais
 
+## Auditoria atual — 2026-11-06
+
+[Como conferir a API manualmente](reference/API-MANUAL.md): inspecionar requisições no navegador ou autenticar via cookie e usar cURL. O auxiliar `scripts/auditoria-api-login.py` só faz login local; senha e cookie não são impressos.
+
+A auditoria reproduzível está em `tests/e2e/auditoria-mvp.spec.ts`, executada por `npm run test:e2e` no destino exclusivo 55435 com massa própria. Inclui jornadas UI, matriz API, comparação com SQL e casos de concorrência/repetição/sessão. Testes novos podem ficar vermelhos por falhas reproduzidas do produto: consultar o [relatório](archive/AUDIT-MVP-2026-11-06.md) antes de interpretar uma falha como defeito do teste ou reduzir sua exigência. Isso não autoriza corrigir o produto antes da apresentação dos achados.
+
+As contagens e tempos das seções datadas abaixo são históricos; o estado vigente está em [STATE](execution/STATE.md).
+
 > **Objetivo deste documento:** Especificar a pirâmide de testes nas 4 camadas da `DEC-024` e as **6 Fitness Functions de Arquitetura (`ARCH-001` a `ARCH-006`)** executadas via `npm run test:arch` para garantir que nenhum agente ou modelo viole os padrões arquiteturais do **Fechou**.
 
 ---

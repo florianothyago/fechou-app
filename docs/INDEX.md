@@ -19,6 +19,7 @@ project: Fechou
 
 - [PRD](product/PRD.md), [regras de negócio](product/Business-Rules.md), [ADRs](adr/README.md).
 - [Contratos e critérios do MVP v3](specs/mvp-v3/README.md): API, decisões, UI/backend, integração e operação.
+- [Verificação manual da API](reference/API-MANUAL.md): navegador, login por cookie, cURL e resultados esperados por papel.
 - [Arquitetura](Architecture.md), [diretrizes](Technical-Guidelines.md), [testes](Testing.md), [banco local](Local-Database.md), [privacidade](Repository-Privacy.md).
 - Módulos: [shared](modules/shared.md), [identidade](modules/identidade.md), [catálogo](modules/catalogo.md), [clientes](modules/clientes.md), [agenda](modules/agenda.md), [financeiro](modules/financeiro.md), [comunicação](modules/comunicacao.md).
 - [Lab e inventário de UI](prototypes/ui-exploration-20261028/INVENTORY-V3.md), [cartões de stack](reference/ui-stack-v3/README.md).
