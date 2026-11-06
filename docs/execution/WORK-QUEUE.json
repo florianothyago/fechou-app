@@ -27,11 +27,13 @@
         "AUD-MVP"
       ],
       "acceptance": [
-        "Achados apresentados; regra financeira da recepção e habilitação de serviços esclarecidas antes de alterar os respectivos contratos.",
+        "Decisão da recepção registrada (cobrança permitida, gestão financeira vedada); achados restantes apresentados e habilitação de serviços esclarecida antes de alterar seu contrato.",
         "Pacote de correções e lacunas de cobertura definido; cada correção vinculada ao achado, critério e teste reproduzível; nenhuma falha ocultada para obter resultado verde."
       ],
-      "evidence": [],
-      "blocker": "Relatório AUD-01 a AUD-11 pronto para revisão. Apresentar antes de corrigir; decidir conflitos de contrato e selecionar os próximos casos da matriz. Conclusão de AUD-MVP significa entrega do relatório, não aceite do produto."
+      "evidence": [
+        "docs/specs/mvp-v3/DECISIONS.md"
+      ],
+      "blocker": "AUD-01 reclassificado e AUD-09 esclarecido por Thyago em 2026-11-06: recepção vê valores necessários à cobrança. Restam definir habilitação de serviços, pacote dos demais achados e cobertura adicional. Entrega do relatório não significa aceite do produto."
     },
     {
       "id": "UX-DECISIONS",

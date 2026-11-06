@@ -57,7 +57,7 @@ curl -sS -b /tmp/fechou-recepcao.cookies \
   http://localhost:3000/api/agenda | python3 -m json.tool
 ```
 
-Esperado: HTTP 200 e dados apenas do próprio salão. Conferir os campos, não só o status. A auditoria encontrou `preco` em respostas privadas da agenda para recepção. A regra de quais totais ela poderá ver no fechamento está em esclarecimento; isso não é prova de autorização para qualquer dado financeiro.
+Esperado: HTTP 200 e dados apenas do próprio salão. Conferir os campos, não só o status. A recepção pode receber preços/itens e totais necessários para cobrar as comandas dos atendimentos do dia, conforme decisão de Thyago em 2026-11-06. Conferir que não recebe divisão, comissões, lucro, saldos, repasses, caixa, despesas ou relatórios financeiros; Clientes também não deve expor total gasto.
 
 Financeiro, exibindo cabeçalhos e status:
 

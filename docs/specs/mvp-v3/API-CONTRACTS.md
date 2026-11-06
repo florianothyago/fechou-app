@@ -229,6 +229,8 @@ interface PerfilPublicoInput { aniversario?: { dia: number; mes: number } | null
 
 ### M4 — fechamento por papel, ganhos, notificações
 
+**Esclarecimento de Thyago em 2026-11-06 / BR-AUT-007:** C (recepção) vê os valores necessários à cobrança das comandas do dia, sem gestão financeira. O DTO C abaixo permite total, desconto e gorjeta; contexto de comanda permite preço e valor dos itens, e agenda permite o preço do atendimento para a cobrança. Isso não permite distribuição, comissão, lucro, saldo, repasse, caixa, despesas, total gasto da cliente ou relatório financeiro. As permissões da profissional para seus próprios ganhos continuam vigentes. [Decisão](DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção).
+
 ```ts
 // POST /api/atendimentos/previa e /fechar: contrato FIN-PREVIEW + { anotacaoTecnica?: string } no comando.
 // Projeção da resposta:

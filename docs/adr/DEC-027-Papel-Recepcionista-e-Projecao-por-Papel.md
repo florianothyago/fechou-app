@@ -1,7 +1,7 @@
 ---
 tags: [fechou, adr, dec-027, identidade, rbac, recepcionista, financeiro]
 created: 2026-10-29
-updated: 2026-10-29
+updated: 2026-11-06
 status: vigente
 ---
 
@@ -26,7 +26,7 @@ status: vigente
 2. **Projeção por papel no servidor.** Cada leitura com dinheiro passa por uma função pura de projeção (`projetarPara(papel, dado)`) na camada `application` do módulo dono:
    - `gestor`: tudo.
    - `profissional`: só o próprio valor (comissão + gorjeta) nos próprios atendimentos; nunca a divisão nem a parte do salão.
-   - `recepcionista`: nenhum valor de comissão, saldo, total gasto ou caixa; vê o total a cobrar da cliente no fechamento.
+   - `recepcionista`: nenhum valor de comissão, divisão, lucro, saldo, repasse, despesa, total gasto ou caixa; vê itens e totais necessários para cobrar as comandas dos atendimentos do dia (incluindo desconto/gorjeta na composição). Esclarecimento de Thyago em 2026-11-06, registrado em [DECISIONS](../specs/mvp-v3/DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção).
    - O campo omitido **não vai na resposta** (nem como `null` com outro significado).
 3. **Fechamento pela recepcionista** executa o mesmo caso de uso (`BR-AGE-008`, `Serializable`); só a resposta é projetada.
 4. **Gestora no celular** (`BR-AUT-008`) não é papel novo: é a mesma sessão `gestor`; o corte de telas é de interface.

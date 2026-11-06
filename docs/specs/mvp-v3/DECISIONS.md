@@ -61,3 +61,13 @@ Registradas na coleção `respostas` da [página de desvios](https://claude.ai/a
 - **"Sua reserva"** mostra só o primeiro nome da cliente; ajustar o contrato BKG-SUMMARY.
 - **WhatsApp oficial no piloto:** envio automático desde o início. As telas de Mensagens e Campanhas seguem depois do MVP.
 - **D-05 encerrada:** provedor 360dialog para o piloto, com adaptador trocável. Pendências: Thyago contratar a conta, confirmar com a 360dialog a coexistência no Brasil e reconfirmar o preço (cerca de € 49 por número/mês em 2026-10-29).
+
+## Atualização de 2026-11-06 — cobrança pela recepção
+
+Thyago esclareceu: “totais necessarios para cobrar, questao de financeiro fica somente com a gestora. ela ve o que precisa cobrar no dia certo”.
+
+A recepção pode ver os itens e totais necessários à cobrança das comandas dos atendimentos do dia, incluindo desconto/gorjeta na composição do total. Gestão financeira (divisão, comissões, lucro, saldos, repasses, despesas, caixa e relatórios) permanece exclusiva da gestora; o acesso da profissional aos próprios ganhos continua conforme seu contrato. Sem acesso ao total gasto da cliente.
+
+Encerra a divergência AUD-09 entre BR-AUT-007 e o DTO C de M4. Os preços e totais operacionais observados em AUD-01 não são, por si só, vazamento; reclassificar o achado com esta decisão, preservando o relatório original. Isso não autoriza todas as chaves monetárias nem acrescenta relatórios financeiros à recepção. A referência ao dia descreve a cobrança operacional; não cria um bloqueio novo por data nas rotas da agenda.
+
+Contratos e testes passam a distinguir cobrança de gestão financeira. Nenhuma mudança em cálculo, caixa, habilitação de serviços ou outros achados foi decidida por esta resposta.

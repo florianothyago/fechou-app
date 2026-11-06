@@ -36,8 +36,20 @@ function moneyKeys(value: unknown, path = ''): string[] {
   return Object.entries(value).flatMap(([key, item]) => {
     const name = `${path}.${key}`
     const numeric = typeof item === 'number' || (typeof item === 'string' && /^-?\d+(\.\d+)?$/.test(item))
-    return [...(numeric && /valor|preco|price|amount|discount|tip|faturamento|saldo|comiss|gorjeta|fatia|lucro|percentual|aluguel|custo|taxa/i.test(key) ? [name] : []), ...moneyKeys(item, name)]
+    return [...(numeric && /valor|preco|price|amount|discount|desconto|tip|faturamento|saldo|comiss|gorjeta|fatia|lucro|percentual|aluguel|custo|taxa/i.test(key) ? [name] : []), ...moneyKeys(item, name)]
   })
+}
+// BR-AUT-007 clarified by Thyago: collection amounts are allowed; financial management is not.
+function receptionForbiddenMoney(path: string, fields: string[]): string[] {
+  const route = path.split('?')[0]
+  const allowed = route === '/api/agenda' || route === '/api/agenda/dia'
+    ? /^\.agendamentos\.\d+\.preco$/
+    : route === '/api/agenda-grid'
+      ? /^\.profissionais\.\d+\.agendamentos\.\d+\.preco$/
+      : /^\/api\/atendimentos\/[^/]+\/fechamento$/.test(route)
+        ? /^(?:\.price|\.itens\.\d+\.valor)$/
+        : /(?!)^/
+  return fields.filter(field => !allowed.test(field))
 }
 test.beforeAll(async () => {
   const salon = await prisma.salon.create({ data: { nome: 'Salão da Auditoria', slug: `e2e-audit-${tag}`, whatsapp: '11999990000', timeZone: 'America/Sao_Paulo' } }); ids.push(salon.id)
@@ -67,7 +79,7 @@ test.afterAll(async () => {
   finally { await Promise.all([prisma.$disconnect(), db.$disconnect()]); console.log(`AUDITORIA: evidências em ${root}`) }
 })
 
-test('AUD-API: matriz independente de acesso e ausência de dinheiro na recepção', async ({ browser }) => {
+test('AUD-API: matriz de acesso e recepção limitada aos valores de cobrança', async ({ browser }) => {
   test.setTimeout(180_000)
   const read = ['gestor', 'recepcionista']
   const entries: Array<[string, string[]]> = [
@@ -90,10 +102,11 @@ test('AUD-API: matriz independente de acesso e ausência de dinheiro na recepç�
     for (const [path, allowed] of entries) {
       const res = await context.request.get(path, { maxRedirects: 0 }); const body = await res.json().catch(() => null)
       const fields = role === 'recepcionista' && res.ok() ? moneyKeys(body) : []
-      note({ kind: 'api', role, path, status: res.status(), allowed: allowed.includes(role), monetaryFields: fields, ...(fields.length ? { body } : {}) })
+      const forbidden = receptionForbiddenMoney(path, fields)
+      note({ kind: 'api', role, path, status: res.status(), allowed: allowed.includes(role), monetaryFields: fields, forbiddenMonetaryFields: forbidden, ...(fields.length ? { body } : {}) })
       const statuses = role === 'profissional' && path === `/api/clientes/${f.clientId}` ? [200, 404] : [allowed.includes(role) ? 200 : role === 'anonimo' ? 401 : 403]
       expect.soft(statuses, `${role} ${path}`).toContain(res.status())
-      if (role === 'recepcionista') expect.soft(fields, `BR-AUT-007: ${path}`).toEqual([])
+      if (role === 'recepcionista') expect.soft(forbidden, `BR-AUT-007: só cobrança, sem gestão financeira: ${path}`).toEqual([])
     }
     await context.close()
   }
@@ -227,7 +240,9 @@ test('AUD-ESCOPO: profissional, recepção e outro salão, com dinheiro conferid
   expect(commissions.flatMap(c => c.beneficiarios).reduce((sum, b) => sum + b.valor, 0)).toBe(20000)
   const preview = await reception.request.post('/api/atendimentos/previa', { data: { agendamentoId: f.otherAppointmentId, formaPagamento: 'pix' } })
   const previewBody = await preview.json(); note({ kind: 'reception-preview', status: preview.status(), monetaryFields: moneyKeys(previewBody), body: previewBody })
-  expect.soft(preview.status()).toBe(200); expect.soft(moneyKeys(previewBody), 'Recepção também não recebe dinheiro na prévia').toEqual([])
+  expect.soft(preview.status()).toBe(200)
+  expect.soft(previewBody).toMatchObject({ agendamentoId: f.otherAppointmentId, unit: 'BRL', valorTotal: 200, descontoAplicado: 0, valorGorjeta: 0 })
+  expect.soft(Object.keys(previewBody).sort(), 'DTO C permite cobrança, sem divisão, comissão ou saldo').toEqual(['agendamentoId', 'unit', 'valorTotal', 'descontoAplicado', 'valorGorjeta', 'previewVersion'].sort())
   await Promise.all([pro.close(), manager.close(), reception.close()])
 })
 

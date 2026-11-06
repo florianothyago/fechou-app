@@ -52,7 +52,7 @@ Marco **M2**; executor Claude Sonnet 5.5 (esforço alto). Regras comuns em [UI-0
 - **Telas de referência:** `desk-01-inicio` … `desk-10-agenda-semana`, `desk-49-recepcionista-inicio`, `gm-01-inicio`, `gm-02-agenda` ([INVENTORY-V3](../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)).
 - **Depende de:** BE-01, BE-02 e UI-00.D.
 
-1. **M2.UI-DESK-INICIO:** Início como rotina do dia (abrir, durante, fechar), Na espera com minutos, próximas chegadas, oportunidades (lacunas), amanhã; notificações; busca "/"; detalhe do atendimento com Chegou e faltas; versão da recepcionista sem dinheiro. AC: "Chegou" em outro aparelho aparece sem recarregar (canal ao vivo); bloco com erro não esconde os outros.
+1. **M2.UI-DESK-INICIO:** Início como rotina do dia (abrir, durante, fechar), Na espera com minutos, próximas chegadas, oportunidades (lacunas), amanhã; notificações; busca "/"; detalhe do atendimento com Chegou e faltas; versão da recepcionista sem gestão financeira, com valores operacionais de cobrança conforme BR-AUT-007 (2026-11-06). AC: "Chegou" em outro aparelho aparece sem recarregar (canal ao vivo); bloco com erro não esconde os outros.
 2. **M2.UI-DESK-AGENDA:** agenda do balcão em colunas por profissional, encaixe na lacuna, chegou sem horário, remarcar arrastando (também por teclado) com troca de profissional e confirmação, semana com ocupação. AC: soltar nunca grava sem confirmar; conflito `409` volta o bloco e explica.
 3. **M2.UI-GM:** Início e Agenda da gestora no celular (uma profissional por vez). AC: igual a `gm-01`/`gm-02`; ações de computador aparecem como aviso, não como botão quebrado.
 

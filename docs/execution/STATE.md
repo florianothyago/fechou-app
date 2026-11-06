@@ -22,21 +22,21 @@ project: Fechou
 
 Seis módulos e base v3 de sessão, papéis, fuso, eventos e telas integradas localmente. [Contratos por área](../specs/mvp-v3/README.md). A implementação ainda tem falhas operacionais reproduzidas: não está aceita para piloto.
 
-[Auditoria de 2026-11-06](../archive/AUDIT-MVP-2026-11-06.md): 18 testes de navegador, **11 PASS / 7 FAIL**. Os oito anteriores passaram; sete cenários novos detectam os 11 achados do relatório, incluindo uma divergência de contrato. Foram registradas 116 respostas API (29 rotas × 4 papéis), 39 superfícies desktop/celular, SQL em centavos, fluxo de salão novo até repasse e reserva pública com equipe habilitada.
+[Auditoria de 2026-11-06](../archive/AUDIT-MVP-2026-11-06.md): rodada original com **11 PASS / 7 FAIL** e 11 achados. Após a decisão da recepção, a rodada final registrou **13 PASS / 5 FAIL** nos 18 testes de navegador. Os oito anteriores, a matriz de permissões e a prévia de cobrança passaram; os cinco cenários vermelhos detectam os nove achados restantes. A mudança de critério não é correção de produto. Foram registradas 116 respostas API (29 rotas × 4 papéis), 39 superfícies desktop/celular, SQL em centavos, fluxo de salão novo até repasse e reserva pública com equipe habilitada.
 
 Passaram os casos testados de concorrência sem duplicação, repetição com mesma chave/corpo, rejeição de mesma chave com corpo alterado, entradas inválidas, isolamento de escrita e redefinição de senha/inativação. A matriz explicita lacunas; isso não cobre todas as combinações de dinheiro/calendário, todos os estados do lab nem operação externa.
 
-Verificações da entrega: arquitetura **21 PASS**; Vitest **1.101 PASS / 81 SKIP** de integração; tipos, lint e build PASS; auxiliar de login **5 PASS**. O lint passou a ignorar somente os relatórios gerados do Playwright; nenhuma regra foi desativada. O novo E2E está vermelho pelos achados e não deve ser apresentado como aprovado. A suíte PostgreSQL separada não foi repetida nesta rodada; o E2E usou PostgreSQL real.
+Verificações após a decisão: arquitetura **21 PASS**; Vitest **1.101 PASS / 81 SKIP** de integração, executado separadamente com dois workers; tipos, lint, build, `check:plan` e `git diff --check` PASS. A tentativa de Vitest simultânea ao build/lint teve timeouts e foi interrompida antes da repetição isolada. O E2E continua vermelho pelos achados e não deve ser apresentado como aprovado. O auxiliar de login teve **5 PASS** na entrega original; não foi alterado nem repetido nesta atualização. A suíte PostgreSQL separada não foi repetida; o E2E usou PostgreSQL real.
 
-Evidências privadas finais: `Fechou/auditoria-20261104/execucao-mw55ehtg-8d11df1a`, com JSON por worker, capturas, hash/cópia do script, log e traces. [Conferência manual da API](../reference/API-MANUAL.md).
+Evidências privadas finais após a decisão: `Fechou/auditoria-20261104/execucao-mw56jw5b-c65dad04`, com JSON por worker, capturas, hash/cópia do script, logs e traces. Rodada original preservada em `execucao-mw55ehtg-8d11df1a`. Houve um timeout de carregamento público em `execucao-mw56bg03-f37dd8c4`, não reproduzido na rodada final; causa não determinada, sem inferir aceite de desempenho. [Conferência manual da API](../reference/API-MANUAL.md).
 
 ## Pendências e decisões
 
 [Fila vigente](WORK-QUEUE.json): `AUD-MVP` concluiu a entrega do relatório; `AUD-FOLLOWUP` aguarda apresentação dos achados e definição de correções/cobertura. Permanecem respostas de fluxo, acabamento, Storage, WhatsApp/n8n, recuperação operacional da gestora e preparação do piloto.
 
-Prioridades do relatório: preços financeiros na resposta da recepção (alcance depende da decisão abaixo), prontidão pública sem profissional habilitada, ganhos fixos da profissional e confirmação de fechamento por timer. Também há dados fictícios no detalhe, cancelamento sem ação, busca de cliente desabilitada e desvios de layout.
+Prioridades restantes: prontidão pública sem profissional habilitada, ganhos fixos da profissional e confirmação de fechamento por timer. AUD-01 foi reclassificado e AUD-09 esclarecido pela decisão abaixo; os preços e totais operacionais não são, por si só, vazamento. Também há dados fictícios no detalhe, cancelamento sem ação, busca de cliente desabilitada e desvios de layout.
 
-Conflito pendente: BR-AUT-007 define recepção sem dinheiro; DTO C de M4 permite total/gorjeta na prévia. Thyago precisa esclarecer se a recepção vê nenhum valor ou somente os totais necessários à cobrança. Não foi escolhida nova regra. Habilitação de serviços no onboarding também precisa de contrato explícito; não presumir que toda profissional faz todo serviço.
+Decisão de Thyago em 2026-11-06: a recepção vê os valores necessários para cobrar as comandas dos atendimentos do dia (itens, total, desconto/gorjeta); gestão financeira permanece com a gestora. Sem divisão, comissões, lucro, saldos, repasses, despesas, caixa, relatórios ou total gasto da cliente. A profissional mantém seus próprios ganhos. [Decisão e origem literal](../specs/mvp-v3/DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção). BR-AUT-007, PRD, DEC-027, contratos e auditoria alinhados. Habilitação de serviços no onboarding continua precisando de contrato explícito; não presumir que toda profissional faz todo serviço.
 
 As [decisões de 2026-11-03](../specs/mvp-v3/DECISIONS.md#atualização-de-2026-11-03--respostas-de-thyago-na-página-de-desvios) continuam: gestora redefine senha da equipe; 360dialog para piloto; assistente fora do MVP; Mensagens/Campanhas após MVP. Conta/contratação e envio real não comprovados.
 
@@ -44,6 +44,6 @@ Lista de espera pode prender horário por 30 minutos sem avisar enquanto o envio
 
 ## Próxima atividade
 
-Apresentar AUD-01 a AUD-11 e esclarecer as decisões; definir o pacote `AUD-FOLLOWUP` no [contrato vigente](../specs/mvp-v3/ACCEPTANCE-AUDIT.md). Corrigir somente após a apresentação exigida, vinculando cada ajuste à falha e ao teste. Não disparar filas históricas; sem agentes paralelos.
+Tratar os nove achados restantes (AUD-02 a AUD-08, AUD-10 e AUD-11), esclarecer habilitação de serviços e definir o pacote `AUD-FOLLOWUP` no [contrato vigente](../specs/mvp-v3/ACCEPTANCE-AUDIT.md). Corrigir somente após a apresentação exigida, vinculando cada ajuste à falha e ao teste. Não disparar filas históricas; sem agentes paralelos.
 
 [Estado anterior](../archive/execution-2026-11-05/STATE-through-2026-11-05.md) · [Consolidação documental](../archive/execution-2026-11-05/CONSOLIDATION.md).
