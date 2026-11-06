@@ -9,9 +9,9 @@
 Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos de IA:
 
 ### 1.1. No Boot (Antes de Ler ou Editar Código)
-1. **Leia o Estado Operacional:** Abra [`docs/execution/STATE.md`](docs/execution/STATE.md) para ver o cursor atual, o status dos 6 módulos e a matriz de migração das rotas.
+1. **Leia o Estado Operacional:** Abra [`docs/execution/STATE.md`](docs/execution/STATE.md) para ver a base atual, evidências, limites e próxima atividade.
 2. **Leia o Último Handoff:** Abra [`docs/execution/HANDOFF.md`](docs/execution/HANDOFF.md) para ler o que o agente anterior fez, as armadilhas descobertas e o `Next Action Prompt`.
-3. **Carregue o Work Package (`WP-XXX`):** Abra [`docs/execution/WORK-PACKAGES.md`](docs/execution/WORK-PACKAGES.md) e leia **apenas** os arquivos listados no `Read Context` do pacote ativo.
+3. **Carregue a tarefa vigente:** Abra [`docs/execution/WORK-QUEUE.json`](docs/execution/WORK-QUEUE.json), confira estado/bloqueios e leia apenas a especificação indicada e as decisões aplicáveis. Waves e filas em `docs/archive/` são históricas; não despacham trabalho.
 4. **Valide a Integridade Inicial:** Rode `npm run test:arch` no terminal.
 
 ### 1.2. No Shutdown (Antes de Entregar a Resposta Final ao Usuário)
@@ -20,7 +20,7 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
    - `npx vitest run` (Suíte de testes unitários, casos de uso e rotas)
    - `npx tsc --noEmit` (Verificação estrita de tipos)
 2. **Trave a Catraca Arquitetural (*Ratchet*):** Se você migrou rotas para `src/modules/<subdominio>/`, remova-as da lista `LEGACY_ROUTES_PENDING_MIGRATION` em [`src/__tests__/architecture/dec-024-architecture.test.ts`](src/__tests__/architecture/dec-024-architecture.test.ts).
-3. **Atualize o Estado e o Handoff:** Atualize [`STATE.md`](docs/execution/STATE.md) e registre a passagem de bastão em [`HANDOFF.md`](docs/execution/HANDOFF.md).
+3. **Atualize especificação, fila, estado e handoff:** Registre mudanças de contrato/aceite na especificação aplicável, atualize a tarefa na fila (sem chamar implementado de aceito), confira `npm run check:plan` e arquive instruções substituídas. Atualize [`STATE.md`](docs/execution/STATE.md) e registre a passagem de bastão em [`HANDOFF.md`](docs/execution/HANDOFF.md).
 
 ---
 
@@ -77,7 +77,7 @@ Ao introduzir um termo técnico, explique seu significado entre parênteses na p
 - Em conflito entre fontes, registre a divergência e pergunte ao Thyago; não escolha sozinho.
 - Para consultar ou registrar no Brain, leia `_CLAUDE.md`, `AGENTS.md` e `index.md` do vault ativo `/Users/thyago/Documents/Brain`. Não use os protocolos aposentados de `00-AI-System` ou `99-AI-Memory`.
 - Preserve alterações concorrentes. Registre resultados técnicos no Git e nos documentos aplicáveis; não transforme propostas em decisões aprovadas.
-- Antes de avançar nas waves, respeite a prioridade e os impedimentos registrados em `docs/execution/STATE.md`.
+- Antes de avançar, respeite a fila e os bloqueios vigentes. Consulte `docs/Documentation-Model.md` para o ciclo de vida das especificações; não acumule histórico em STATE/HANDOFF.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -120,11 +120,11 @@ A fila calcula retenção em domínio puro e consulta somente mensagens realment
 
 ## Acabamento arquitetural — 2026-10-26
 
-PrismaClientesRepository.retentionCandidates carrega dados escopados; ClientesUseCases.queue aplica RetentionPolicy, separa elegíveis/bloqueados e ordena por atraso. DTOs de entrada e saída são explícitos. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+PrismaClientesRepository.retentionCandidates carrega dados escopados; ClientesUseCases.queue aplica RetentionPolicy, separa elegíveis/bloqueados e ordena por atraso. DTOs de entrada e saída são explícitos. Evidências e limites em [relatório](../archive/execution-2026-11-05/ARCHITECTURE-COMPLETION-2026-10-26.md).
 
 ## Extensão v3 (2026-10-29, proposta; ainda não implementada)
 
-Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../specs/mvp-v3/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
 
 ### Regras e requisitos
 `BR-CLI-006..010`, faltas na ficha (`BR-AGE-010`), `RF-CLI-005`, `RF-CLI-006`, projeção sem total gasto para recepcionista (`DEC-027`).

@@ -25,12 +25,12 @@ status: vigente
 2. **"O Fechou decide, o n8n entrega e conversa"** **(decidido)**:
    - **Fechou (núcleo, código):** quando enviar, para quem, com qual texto (renderização do modelo), travas (`BR-CRM-004`, opt-out, fuso `BR-AGE-013`), outbox idempotente (`BR-MSG-003`), status, medição de uso por salão, regras de agenda usadas pelo robô.
    - **n8n (borda):** recebe a outbox já renderizada, chama o provedor/Meta, devolve o status; roda o fluxo do chatbot usando as ferramentas do Fechou (API) e o nó de agente de IA. Nenhuma regra de negócio, preço ou disponibilidade é calculada no n8n.
-3. **Contratos novos** (detalhes em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) e [INT-01](../execution/mvp-finalization/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md)):
+3. **Contratos novos** (detalhes em [API-CONTRACTS](../specs/mvp-v3/API-CONTRACTS.md) e [INT-01](../specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md)):
    - Saída: evento da outbox para o webhook do n8n com `conteudo` renderizado, `categoria` Meta (`utility` | `marketing` | `service`), `modelo` e `variaveis` (o n8n não monta texto).
    - Retorno de status: `POST /api/integracoes/whatsapp/status` assinado (HMAC), idempotente por `mensagemId` + `status`; atualiza `ENVIADO` / `ENTREGUE` / `LIDO` / `FALHOU`.
    - Ferramentas do robô: `/api/integracoes/bot/*` (serviços, horários livres, marcar, remarcar, cancelar, minha reserva) autenticadas por **chave por salão** com escopo mínimo; reaproveitam os casos de uso da agenda (mesmas regras de `BR-AGE-002/003/011/014`).
    - Pausa do robô: mensagem enviada pela gestora no app (evento `smb_message_echoes`) ou pedido de "falar com uma pessoa" pausa o robô naquela conversa até a gestora liberar ou por 12 h.
-4. **Provedor como adaptador trocável.** A escolha entre provedor credenciado (BSP: 360dialog, Twilio, Blip, Zenvia) e o Fechou como *Tech Provider* da Meta está **em aberto** (`D-05` em [DECISIONS](../execution/mvp-finalization/DECISIONS.md)). O contrato Fechou ↔ n8n não muda com a escolha.
+4. **Provedor como adaptador trocável.** A escolha entre provedor credenciado (BSP: 360dialog, Twilio, Blip, Zenvia) e o Fechou como *Tech Provider* da Meta está **em aberto** (`D-05` em [DECISIONS](../specs/mvp-v3/DECISIONS.md)). O contrato Fechou ↔ n8n não muda com a escolha.
 5. **Medição de uso por salão:** cada envio pela API grava categoria e salão; a soma mensal alimenta franquia e excedente (valores comerciais em `PRICE-TERMS`).
 6. **Fallback `wa.me` continua:** sem integração ativa, ou com falha, a fila de 1 clique abre a conversa com o texto pronto e registra `ABERTA_WHATSAPP` (`BR-MSG-003`).
 

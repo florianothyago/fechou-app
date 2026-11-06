@@ -136,7 +136,7 @@ Decididas por Thyago durante o lab de UX ([PATTERNS](../prototypes/ui-exploratio
 
 ### 1.5. Decisões da Rodada de 2026-10-29 (Thyago)
 
-Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3. Encerram D-01, D-02 e D-04 do [plano pós-auditoria](../execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md). Ainda **não implementadas**.
+Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3. Encerram D-01, D-02 e D-04 do [plano pós-auditoria](../archive/execution-2026-11-05/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md). Ainda **não implementadas**.
 
 - **`BR-FIN-011` - Conferência do caixa por forma de pagamento (encerra D-02):**
   - No fim do dia, a gestora confere cada forma (dinheiro na gaveta, Pix, débito, crédito) com valor esperado, valor informado e diferença.

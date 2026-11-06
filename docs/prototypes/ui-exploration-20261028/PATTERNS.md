@@ -157,7 +157,7 @@ Registradas em [Business-Rules](../../product/Business-Rules.md) seções 1.4 e 
 
 ## 3. Catálogo de componentes
 
-Base técnica: `src/components/ui` (shadcn) para primitivos. Componentes do Fechou ficam em `features/shared/ui` ou na jornada dona, conforme [inventário](../../execution/REFACTOR-AND-JOURNEYS-2026-10-28.md#4-organização-de-componentes-e-utilidades).
+Base técnica: `src/components/ui` (shadcn) para primitivos. Componentes do Fechou ficam em `features/shared/ui` ou na jornada dona, conforme [inventário](../../archive/execution-2026-11-05/REFACTOR-AND-JOURNEYS-2026-10-28.md#4-organização-de-componentes-e-utilidades).
 
 | Componente | Uso | Regras |
 | --- | --- | --- |

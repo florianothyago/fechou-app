@@ -88,7 +88,7 @@ Login, registro, convites, configuração e onboarding delegam ao módulo de ide
 
 ## Extensão v3 (2026-10-29, proposta; ainda não implementada)
 
-Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../specs/mvp-v3/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
 
 ### Regras e requisitos
 `BR-AUT-007` (recepcionista), `BR-AUT-008` (gestora no celular: corte só de interface), `BR-AGE-011/013/014`, `BR-FIN-012/014`, `BR-MSG-005` (configurações), `RF-IDN-006`, `RF-IDN-007`, `DEC-027`.

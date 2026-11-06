@@ -1,0 +1,99 @@
+{
+  "formatVersion": 2,
+  "updated": "2026-11-05",
+  "scope": "Pendências atuais; não representa percentual de conclusão nem autorização automática.",
+  "tasks": [
+    {
+      "id": "AUD-MVP",
+      "title": "Auditoria de jornadas, permissões e dinheiro",
+      "status": "ready",
+      "spec": "docs/specs/mvp-v3/ACCEPTANCE-AUDIT.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Relatório reproduzível com evidências por papel, tela/API e valores em centavos; mostrar falhas antes de corrigir."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "UX-DECISIONS",
+      "title": "Três respostas de fluxo restantes",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Respostas explícitas registradas sem reabrir D-03/D-05 ou incluir o papel assistente no MVP."
+      ],
+      "evidence": [],
+      "blocker": "Thyago: onboarding incompleto sempre retorna ao assistente de configuração? Fechar comanda no Início abre detalhe? Passo 4 lista toda a equipe?"
+    },
+    {
+      "id": "UI-POLISH",
+      "title": "Acabamento das telas selecionadas",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/ui/UI-STACK-V3.md",
+      "dependsOn": [
+        "AUD-MVP",
+        "UX-DECISIONS"
+      ],
+      "acceptance": [
+        "Telas escolhidas comparadas com lab e critérios; desvios aprovados; regressões pertinentes aprovadas."
+      ],
+      "evidence": [],
+      "blocker": "Depende dos achados, das respostas e da seleção de telas por Thyago."
+    },
+    {
+      "id": "STORAGE",
+      "title": "Adaptador real para fotos",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/backend/BE-03-RESERVA-PUBLICA.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Contrato vigente de fotos comprovado com upload e leitura autorizados por salão no ambiente identificado; fallback respeitado."
+      ],
+      "evidence": [],
+      "blocker": "Storage escolhido; conferir configuração, credenciais locais e fechar escopo do adaptador antes de implementar."
+    },
+    {
+      "id": "WA-PILOT",
+      "title": "Conexão real 360dialog e fluxos n8n",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Provar mensagens operacionais, autenticação, repetição, status e comportamento da lista de espera; não confundir simulação com envio real."
+      ],
+      "evidence": [],
+      "blocker": "Conta, coexistência e preço precisam de confirmação de Thyago; depois configurar e validar adaptador e fluxos."
+    },
+    {
+      "id": "GESTORA-RECOVERY",
+      "title": "Recuperação operacional da própria gestora",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Procedimento aprovado e comprovado, com revogação de sessões e sem exposição de credenciais."
+      ],
+      "evidence": [],
+      "blocker": "O responsável redefine manualmente, segundo padrão registrado como revisável; falta fechar a ferramenta e validar o procedimento."
+    },
+    {
+      "id": "PILOT",
+      "title": "Preparação e aceite do salão piloto",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "dependsOn": [
+        "AUD-MVP",
+        "UI-POLISH",
+        "STORAGE",
+        "WA-PILOT",
+        "GESTORA-RECOVERY"
+      ],
+      "acceptance": [
+        "Migrations, backup/restore e rollback ensaiados; tarefas reais aceitas pelas usuárias; registrar limites. Receita somente quando recebida/conferida."
+      ],
+      "evidence": [],
+      "blocker": "Depende das correções aceitas, ambiente identificado, salão/termos confirmados e validação das usuárias."
+    }
+  ]
+}

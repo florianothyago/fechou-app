@@ -35,7 +35,7 @@ Não editar src/, schema, package/lock, .env, autenticação, regras, CI, AGENTS
 
 ## Leitura mínima
 
-AGENTS.md (já fornecido pelo checkout); topo STATE/HANDOFF; resumo do inventário `docs/execution/REFACTOR-AND-JOURNEYS-2026-10-28.md` seções2,3,4; spec `docs/execution/mvp-finalization/ui/UI-04-PORTAL-PROFISSIONAL.md`; `UI-05-FECHAMENTO-COMPARTILHADO.md`; consultar `src/app/profissional/page.tsx` e `src/features/closing/closing-flow.tsx` apenas para comportamento existente. Não carregar o repositório/Brain inteiro nem iniciar agentes adicionais.
+AGENTS.md (já fornecido pelo checkout); topo STATE/HANDOFF; resumo do inventário `docs/archive/execution-2026-11-05/REFACTOR-AND-JOURNEYS-2026-10-28.md` seções2,3,4; spec `docs/specs/mvp-v3/ui/UI-04-PORTAL-PROFISSIONAL.md`; `UI-05-FECHAMENTO-COMPARTILHADO.md`; consultar `src/app/profissional/page.tsx` e `src/features/closing/closing-flow.tsx` apenas para comportamento existente. Não carregar o repositório/Brain inteiro nem iniciar agentes adicionais.
 
 ## Critérios de comparação para Thyago
 

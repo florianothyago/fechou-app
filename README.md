@@ -6,8 +6,8 @@ Aplicação de agenda e gestão financeira para salões, com gestão, portal pro
 
 1. Leia [AGENTS.md](AGENTS.md).
 2. Leia [estado atual](docs/execution/STATE.md) e o [último handoff](docs/execution/HANDOFF.md).
-3. Consulte o [diagnóstico de limpeza e retomada](docs/execution/REPOSITORY-CLEANUP-2026-11-05.md) e o [índice](docs/INDEX.md).
-4. Leia os contratos e decisões da tarefa escolhida. As waves de `WORK-PACKAGES.md` já foram entregues; as filas antigas não são despacho automático.
+3. Consulte a [fila vigente](docs/execution/WORK-QUEUE.json) e o [catálogo de contratos](docs/specs/mvp-v3/README.md).
+4. Leia os contratos e decisões da tarefa escolhida. O [histórico](docs/archive/execution-2026-11-05/README.md) é consultado somente para evidência; não é despacho automático.
 
 O MVP v3 já tem as telas operacionais integradas na base local. A auditoria completa de jornadas, permissões e valores financeiros ainda é necessária, além de Storage das fotos, conexão real do WhatsApp do piloto e validação com Thyago. Consulte STATE/HANDOFF para limites e decisões; mensagens/campanhas e assistente têm escopo próprio.
 
@@ -41,7 +41,7 @@ tests/                        # testes de rotas, integração e navegador
 docs/                          # documentação técnica versionada
 ```
 
-As três camadas e a fachada existem em **cada um dos seis módulos**. A agenda também tem `application/queries/`; testes locais dos módulos ficam próximos ao código. [Revisão da estrutura](docs/execution/STRUCTURE-REVIEW-2026-10-26.md) e [entrega arquitetural](docs/execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+As três camadas e a fachada existem em **cada um dos seis módulos**. A agenda também tem `application/queries/`; testes locais dos módulos ficam próximos ao código. [Revisão da estrutura](docs/archive/execution-2026-11-05/STRUCTURE-REVIEW-2026-10-26.md) e [entrega arquitetural](docs/archive/execution-2026-11-05/ARCHITECTURE-COMPLETION-2026-10-26.md).
 
 ## Desenvolvimento e verificação
 

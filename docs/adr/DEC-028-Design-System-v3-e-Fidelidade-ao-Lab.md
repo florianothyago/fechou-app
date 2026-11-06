@@ -19,9 +19,9 @@ status: vigente
 - Sem regra explícita, cada executor tende a "simplificar" a tela e a interface se afasta do aprovado.
 
 ## 2. Decisão Técnica
-1. **Tokens v3** (cores, raios, sombras, vidro, Poppins, regras de gráfico) entram em `globals.css` via `@theme inline`, conforme o cartão [tailwind-4-e-tokens-v3](../execution/mvp-finalization/ui/stack/tailwind-4-e-tokens-v3.md).
+1. **Tokens v3** (cores, raios, sombras, vidro, Poppins, regras de gráfico) entram em `globals.css` via `@theme inline`, conforme o cartão [tailwind-4-e-tokens-v3](../reference/ui-stack-v3/tailwind-4-e-tokens-v3.md).
 2. **Kit de componentes único:** `src/components/ui` (shadcn/Radix) reestilizado por variantes (`class-variance-authority`); não se cria um segundo kit. Componentes compostos do v3 (folha, painel lateral, segmentado, estado de leitura, calendário, gráficos) ficam em `src/components/v3/` e usam o kit base.
-3. **Fidelidade ao lab como critério de aceite** (regra completa em [UI-STACK-V3](../execution/mvp-finalization/ui/UI-STACK-V3.md) § Fidelidade): cada tela é comparada à sua captura em `shots/` e ao [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md). Desvio só se for melhor, declarado no handoff com antes/depois e aprovado por Thyago.
+3. **Fidelidade ao lab como critério de aceite** (regra completa em [UI-STACK-V3](../specs/mvp-v3/ui/UI-STACK-V3.md) § Fidelidade): cada tela é comparada à sua captura em `shots/` e ao [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md). Desvio só se for melhor, declarado no handoff com antes/depois e aprovado por Thyago.
 4. **Vidro com moderação:** moldura, painel lateral, folha e destaque; tabelas, listas largas e cartões de gráfico opacos.
 5. **Gráficos:** uma série = uma cor (roxo `#7A62C7`, coral `#E5605E`), escala sequencial só roxo, nunca dois eixos, tooltip e tabela alternativa (PATTERNS 2.16).
 6. **Movimento** com `prefers-reduced-motion` respeitado; durações do PATTERNS.

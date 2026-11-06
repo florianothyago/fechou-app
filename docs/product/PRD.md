@@ -103,7 +103,7 @@ O **Fechou** é um SaaS multi-tenant para salões de beleza estruturado em **tr�
 
 ### 3.7. Requisitos do lab de UX v3 (2026-10-29, ainda não implementados)
 
-Todos entram no MVP ("ja quero tudo no mvp", Thyago, 2026-10-29). Regras em [Business-Rules](Business-Rules.md) 1.4–1.6; telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); specs em [`mvp-finalization/ui/`](../execution/mvp-finalization/ui/) e contratos em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md).
+Todos entram no MVP ("ja quero tudo no mvp", Thyago, 2026-10-29). Regras em [Business-Rules](Business-Rules.md) 1.4–1.6; telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); specs em [`mvp-finalization/ui/`](../specs/mvp-v3/ui) e contratos em [API-CONTRACTS](../specs/mvp-v3/API-CONTRACTS.md).
 
 | ID | Requisito Funcional | Módulo | Regras `BR-*` / `DEC-*` | Critério de Aceite Executável |
 | :--- | :--- | :--- | :--- | :--- |
