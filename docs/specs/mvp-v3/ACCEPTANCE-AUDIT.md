@@ -2,7 +2,7 @@
 title: Contrato da auditoria de aceitação do MVP
 updated: 2026-11-06
 status: current
-lifecycle: active
+lifecycle: reference
 knowledge_kind: reusable
 project: Fechou
 ---
@@ -38,4 +38,6 @@ Relatório reproduzível: [AUD-01 a AUD-11 e matriz de cobertura](../../archive/
 
 `AUD-MVP` encerra a entrega deste relatório, sem converter implementação em aceite nem declarar cobertura exaustiva. Os oito testes anteriores permanecem; dez cenários de auditoria acrescentam leitura por papel, jornadas reais, SQL, concorrência, idempotência, entradas inválidas, escopo e sessão. Detectores de achados permanecem vermelhos até correção; AUD-09 registrou conflito entre BR-AUT-007 e o DTO C de M4. Thyago esclareceu a regra em 2026-11-06: recepção pode ver os valores de cobrança, sem gestão financeira; testes devem refletir essa decisão, preservando a evidência histórica.
 
-A tarefa `AUD-FOLLOWUP` exige apresentar os achados restantes, esclarecer a habilitação de serviços e definir o próximo pacote antes das correções. A decisão da recepção já está registrada em [DECISIONS](DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção). A matriz registra lacunas: combinações monetárias restantes, calendário, reconexão de eventos, troca de senha no mesmo segundo, estados/modais do lab e integrações externas. Priorizar e provar esses casos conforme o pacote; não marcar todos como cobertos por associação com a jornada principal.
+Em 2026-11-06, após a apresentação dos backlogs, Thyago pediu separar e atualizar as specs antes dos ajustes. O trabalho está decomposto no [pacote COR-01..07](corrections/README.md), com rastreabilidade dos nove achados e das lacunas. `AUD-FOLLOWUP` passa a ser o aceite conjunto; não despacha correções diretamente por este roteiro de auditoria. A habilitação de serviços continua pendente em COR-01. A decisão da recepção já está registrada em [DECISIONS](DECISIONS.md#atualização-de-2026-11-06--cobrança-pela-recepção).
+
+A matriz registra lacunas: combinações monetárias restantes, calendário, reconexão de eventos, troca de senha no mesmo segundo, estados/modais do lab e integrações externas. As cinco primeiras specs validam backend/contratos; COR-06 integra funcionamento e COR-07 alinha UI/UX. Não marcar todos os casos como cobertos por associação com a jornada principal. As restrições acima descrevem a atividade de auditoria entregue; o escopo das correções futuras é definido na nova spec e pela autorização vigente.

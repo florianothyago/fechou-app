@@ -32,7 +32,7 @@ Evidências privadas finais após a decisão: `Fechou/auditoria-20261104/execuca
 
 ## Pendências e decisões
 
-[Fila vigente](WORK-QUEUE.json): `AUD-MVP` concluiu a entrega do relatório; `AUD-FOLLOWUP` aguarda apresentação dos achados e definição de correções/cobertura. Permanecem respostas de fluxo, acabamento, Storage, WhatsApp/n8n, recuperação operacional da gestora e preparação do piloto.
+[Fila vigente](WORK-QUEUE.json): `AUD-MVP` concluiu a entrega do relatório. Após o pedido de Thyago em 2026-11-06, as correções/cobertura foram separadas nas [specs COR-01..07](../specs/mvp-v3/corrections/README.md). `AUD-FOLLOWUP` é o aceite conjunto das entregas; não é mais uma tarefa genérica para definir o pacote. Permanecem Storage, WhatsApp/n8n, recuperação operacional da gestora e preparação do piloto em tarefas próprias.
 
 Prioridades restantes: prontidão pública sem profissional habilitada, ganhos fixos da profissional e confirmação de fechamento por timer. AUD-01 foi reclassificado e AUD-09 esclarecido pela decisão abaixo; os preços e totais operacionais não são, por si só, vazamento. Também há dados fictícios no detalhe, cancelamento sem ação, busca de cliente desabilitada e desvios de layout.
 
@@ -44,6 +44,15 @@ Lista de espera pode prender horário por 30 minutos sem avisar enquanto o envio
 
 ## Próxima atividade
 
-Tratar os nove achados restantes (AUD-02 a AUD-08, AUD-10 e AUD-11), esclarecer habilitação de serviços e definir o pacote `AUD-FOLLOWUP` no [contrato vigente](../specs/mvp-v3/ACCEPTANCE-AUDIT.md). Corrigir somente após a apresentação exigida, vinculando cada ajuste à falha e ao teste. Não disparar filas históricas; sem agentes paralelos.
+O pedido atual foi organizar/listar as specs, sem corrigir produto. A continuação segue esta ordem: backend/contratos (COR-01..05), integração funcional (COR-06) e UI/UX (COR-07, tarefa UI-POLISH). As specs trazem escopo, arquivos, casos e critérios; não equivalem a implementação nem aprovação de decisões abertas.
+
+- COR-01 depende de definir como selecionar habilitações e o alcance da prontidão global. Não presumir toda profissional habilitada em todo serviço.
+- COR-02/03/05 estão prontas para detalhar/executar a cobertura dos contratos vigentes no escopo autorizado. Não há novo defeito de cálculo, calendário ou eventos comprovado apenas por criar a spec.
+- COR-04 exige caracterizar a revogação no mesmo segundo e fechar mecanismo/políticas sem comprometer novo login. O teste atual aceita o mesmo segundo; a auditoria não exercitou essa borda.
+- COR-06 trata AUD-03/04/05/06/10/11; COR-07 trata AUD-07/08 e aguarda respostas de fluxo, seleção de telas e decisão sobre o cartão da gestora. AUD-02 pertence à COR-01.
+
+Verificação da organização documental em 2026-11-06: arquitetura 21 PASS; Vitest 1.101 PASS / 81 SKIP (dois workers); tipos PASS; fila e links válidos. Sem repetição de build/lint/E2E ou integração separada; o resultado E2E acima continua sendo o último observado. Nenhum achado foi encerrado nesta entrega.
+
+Não disparar filas históricas; sem agentes paralelos. O [contrato da auditoria entregue](../specs/mvp-v3/ACCEPTANCE-AUDIT.md) fica como referência; a fila e o pacote de correções orientam o próximo trabalho.
 
 [Estado anterior](../archive/execution-2026-11-05/STATE-through-2026-11-05.md) · [Consolidação documental](../archive/execution-2026-11-05/CONSOLIDATION.md).

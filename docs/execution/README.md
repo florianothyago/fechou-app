@@ -1,6 +1,6 @@
 ---
 title: Execução vigente
-updated: 2026-11-05
+updated: 2026-11-06
 status: current
 lifecycle: active
 knowledge_kind: reusable
@@ -26,4 +26,4 @@ project: Fechou
 - Planos antigos e evidências datadas: [arquivo histórico](../archive/execution-2026-11-05/README.md). Não é fila de trabalho.
 - Regra de manutenção: [ciclo de vida das especificações](../Documentation-Model.md#ciclo-de-vida-das-especificações-e-execução).
 
-A auditoria é a próxima atividade. Não reexecutar M1/waves porque aparecem abertos no snapshot antigo.
+O relatório de auditoria foi entregue; o [pacote COR-01..07](../specs/mvp-v3/corrections/README.md) organiza a continuação: backend/contratos, integração funcional e UI/UX. Consulte os bloqueios na fila. Não reexecutar M1/waves porque aparecem abertos no snapshot antigo.

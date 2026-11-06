@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "updated": "2026-11-06",
-  "scope": "Pendências atuais; não representa percentual de conclusão nem autorização automática.",
+  "scope": "Fila única de pendências e aceites. Correções: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
       "id": "AUD-MVP",
@@ -19,21 +19,112 @@
       ]
     },
     {
-      "id": "AUD-FOLLOWUP",
-      "title": "Tratar achados e ampliar a matriz de casos de borda",
+      "id": "COR-01",
+      "title": "Prontidão e habilitações para reserva pública",
       "status": "needs_definition",
-      "spec": "docs/specs/mvp-v3/ACCEPTANCE-AUDIT.md",
+      "spec": "docs/specs/mvp-v3/corrections/COR-01-PRONTIDAO-E-HABILITACOES.md",
       "dependsOn": [
         "AUD-MVP"
       ],
       "acceptance": [
-        "Decisão da recepção registrada (cobrança permitida, gestão financeira vedada); achados restantes apresentados e habilitação de serviços esclarecida antes de alterar seu contrato.",
-        "Pacote de correções e lacunas de cobertura definido; cada correção vinculada ao achado, critério e teste reproduzível; nenhuma falha ocultada para obter resultado verde."
+        "Regra de habilitação e alcance da prontidão definidos; PR-01..06 comprovados; AUD-02 tratado com reserva de salão recém-configurado."
+      ],
+      "evidence": [],
+      "blocker": "Definir onde a gestora escolhe serviços por profissional e se a prontidão global exige todos os serviços habilitados ou um caminho válido com pendências explícitas."
+    },
+    {
+      "id": "COR-02",
+      "title": "Validar dinheiro, fechamento, estorno, repasse e recuperação",
+      "status": "ready",
+      "spec": "docs/specs/mvp-v3/corrections/COR-02-DINHEIRO-E-RECUPERACAO.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "FIN-01..10 mapeados a testes e resultados; valores em centavos reconciliados por consulta independente; erros/replays sem nova escrita; contratos por papel preservados."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "COR-03",
+      "title": "Validar calendário, fusos e disponibilidade",
+      "status": "ready",
+      "spec": "docs/specs/mvp-v3/corrections/COR-03-CALENDARIO-E-DISPONIBILIDADE.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "TMP-01..08 comprovados ou com bloqueio explícito; bordas de calendário, concorrência e corte conciliadas com PostgreSQL real."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "COR-04",
+      "title": "Revogação de sessões e isolamento no mesmo segundo",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/corrections/COR-04-SESSOES-E-ISOLAMENTO.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "AUT-01..06 caracterizados e aprovados após definição do mecanismo; sessão antiga revogada sem bloquear novo login; leitura, comando, replay e eventos no escopo correto."
+      ],
+      "evidence": [],
+      "blocker": "Caracterizar emissão/troca no mesmo segundo e fechar mecanismo compatível; registrar política de tokens legados, falha de leitura e propagação antes de alterar o comportamento atual."
+    },
+    {
+      "id": "COR-05",
+      "title": "Validar eventos ao vivo e reconexão",
+      "status": "ready",
+      "spec": "docs/specs/mvp-v3/corrections/COR-05-EVENTOS-E-RECONEXAO.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "EVT-01..06 comprovados com cursor/paginação/reconexão e projeção por papel; consultas convergem para o banco sem prometer retenção ilimitada."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "COR-06",
+      "title": "Corrigir dados fictícios e ações sem operação nas telas",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/corrections/COR-06-INTEGRACAO-FUNCIONAL.md",
+      "dependsOn": [
+        "COR-01",
+        "COR-02",
+        "COR-03",
+        "COR-04",
+        "COR-05"
+      ],
+      "acceptance": [
+        "INT-01..06 e AUD-03/04/05/06/10/11 aprovados; tela reflete API/banco e confirmação vem de recibo autoritativo; recuperação preserva chave/corpo e escopo."
+      ],
+      "evidence": [],
+      "blocker": "Etapa posterior à validação dos contratos/backend, conforme sequência pedida; lacuna de DTO deve voltar ao módulo dono, sem fallback fictício."
+    },
+    {
+      "id": "AUD-FOLLOWUP",
+      "title": "Aceite conjunto das correções e cobertura da auditoria",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/corrections/README.md",
+      "dependsOn": [
+        "COR-01",
+        "COR-02",
+        "COR-03",
+        "COR-04",
+        "COR-05",
+        "COR-06",
+        "UI-POLISH"
+      ],
+      "acceptance": [
+        "Nove achados restantes tratados individualmente por COR-01, COR-06 e UI-POLISH; AUD-01/09 continuam esclarecidos pela decisão da recepção.",
+        "Matrizes de dinheiro, calendário, sessões e eventos vinculadas a evidência; resultados E2E completos registrados, sem ocultar falhas nem inferir aceite externo."
       ],
       "evidence": [
         "docs/specs/mvp-v3/DECISIONS.md"
       ],
-      "blocker": "AUD-01 reclassificado e AUD-09 esclarecido por Thyago em 2026-11-06: recepção vê valores necessários à cobrança. Restam definir habilitação de serviços, pacote dos demais achados e cobertura adicional. Entrega do relatório não significa aceite do produto."
+      "blocker": "Pacote separado em COR-01..07; depende das decisões explicitadas e das entregas verificadas. Organização documental não corrige produto nem encerra achados."
     },
     {
       "id": "UX-DECISIONS",
@@ -51,17 +142,16 @@
       "id": "UI-POLISH",
       "title": "Acabamento das telas selecionadas",
       "status": "blocked",
-      "spec": "docs/specs/mvp-v3/ui/UI-STACK-V3.md",
+      "spec": "docs/specs/mvp-v3/corrections/COR-07-UI-UX-E-ACEITE.md",
       "dependsOn": [
-        "AUD-MVP",
-        "UX-DECISIONS",
-        "AUD-FOLLOWUP"
+        "COR-06",
+        "UX-DECISIONS"
       ],
       "acceptance": [
-        "Telas escolhidas comparadas com lab e critérios; desvios aprovados; regressões pertinentes aprovadas."
+        "UX-01..05 no escopo de telas selecionado; AUD-07/08 tratados, desvio aprovado quando houver e regressões pertinentes aprovadas."
       ],
       "evidence": [],
-      "blocker": "Depende dos achados, das respostas e da seleção de telas por Thyago."
+      "blocker": "Após integração funcional e respostas de fluxo: escolher telas/estados e decidir Recebido hoje da gestora no celular (AUD-08)."
     },
     {
       "id": "STORAGE",

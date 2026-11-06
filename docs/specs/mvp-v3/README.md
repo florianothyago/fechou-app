@@ -1,6 +1,6 @@
 ---
 title: Catálogo de contratos e aceites do MVP v3
-updated: 2026-11-05
+updated: 2026-11-06
 status: current
 lifecycle: reference
 knowledge_kind: reusable
@@ -16,7 +16,8 @@ project: Fechou
 `lifecycle: reference` preserva um contrato/critério para manutenção e regressão. Não significa que todas as fatias foram implementadas ou aceitas. `lifecycle: active` identifica uma instrução em uso. Propostas e decisões dentro dos documentos mantêm seus estados originais; seções v3 e decisões datadas posteriores indicam alterações, sem converter propostas em aprovação.
 
 - [API](API-CONTRACTS.md), [decisões](DECISIONS.md), [árvore de desvios](DECISOES-ARVORE.md) e [rastreabilidade](TRACEABILITY.md): referências, com registros datados. A matriz de rastreabilidade anterior não substitui o estado da fila atual.
-- [Auditoria de aceitação](ACCEPTANCE-AUDIT.md): instrução ativa, próxima atividade.
+- [Correções e validação](corrections/README.md): pacote ativo COR-01..07, backend/contratos primeiro, integração funcional depois e UI/UX por último. A fila indica decisões e bloqueios.
+- [Auditoria de aceitação](ACCEPTANCE-AUDIT.md): contrato de referência da auditoria entregue, com evidências e limites preservados.
 - [Operações](operations/OPS-03-IMPLANTACAO-NO-SALAO.md) e [integração n8n](integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md): incluem trabalho ainda pendente. Decisão de fornecedor não comprova envio real.
 - [Contrato transacional REM-001E](../transactions/REM-001E.md): preservado como referência técnica.
 - [Cartões de tecnologia](../../reference/ui-stack-v3/README.md): apoio de consulta, sem exigir leitura em todo boot.

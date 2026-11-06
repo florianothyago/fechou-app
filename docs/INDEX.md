@@ -1,6 +1,6 @@
 ---
 title: Índice da documentação do Fechou
-updated: 2026-11-05
+updated: 2026-11-06
 status: current
 lifecycle: active
 knowledge_kind: reusable
@@ -19,6 +19,7 @@ project: Fechou
 
 - [PRD](product/PRD.md), [regras de negócio](product/Business-Rules.md), [ADRs](adr/README.md).
 - [Contratos e critérios do MVP v3](specs/mvp-v3/README.md): API, decisões, UI/backend, integração e operação.
+- [Correções COR-01..07](specs/mvp-v3/corrections/README.md): escopo, ordem e rastreabilidade da continuação após a auditoria.
 - [Verificação manual da API](reference/API-MANUAL.md): navegador, login por cookie, cURL e resultados esperados por papel.
 - [Arquitetura](Architecture.md), [diretrizes](Technical-Guidelines.md), [testes](Testing.md), [banco local](Local-Database.md), [privacidade](Repository-Privacy.md).
 - Módulos: [shared](modules/shared.md), [identidade](modules/identidade.md), [catálogo](modules/catalogo.md), [clientes](modules/clientes.md), [agenda](modules/agenda.md), [financeiro](modules/financeiro.md), [comunicação](modules/comunicacao.md).
