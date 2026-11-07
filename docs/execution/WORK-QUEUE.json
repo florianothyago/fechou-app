@@ -224,7 +224,7 @@
     {
       "id": "COR-06",
       "title": "Corrigir dados fictícios e ações sem operação nas telas",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-06-INTEGRACAO-FUNCIONAL.md",
       "dependsOn": [
         "COR-01",
@@ -236,7 +236,19 @@
       "acceptance": [
         "INT-01..06 e AUD-03/04/05/06/10/11 aprovados; tela reflete API/banco e confirmação vem de recibo autoritativo; recuperação preserva chave/corpo e escopo."
       ],
-      "evidence": [],
+      "evidence": [
+        "src/features/inicio/detalhe-atendimento.tsx",
+        "src/features/agenda/cliente-picker.tsx",
+        "src/features/agenda/use-agenda-dados.ts",
+        "src/features/profissional/inicio-profissional.tsx",
+        "src/features/profissional/ganhos-profissional.tsx",
+        "src/features/inicio/__tests__/inicio-desktop.test.tsx",
+        "src/features/agenda/__tests__/agenda-desktop.test.tsx",
+        "src/features/profissional/__tests__/profissional-agenda.test.tsx",
+        "src/features/profissional/__tests__/profissional-ganhos.test.tsx",
+        "tests/e2e/auditoria-mvp.spec.ts",
+        "docs/quality/COR-LOTE-3-2026-11-07.md"
+      ],
       "execution": {
         "batch": 3,
         "lane": "detalhe INT-01..03; recepcao INT-04; profissional INT-05..06"

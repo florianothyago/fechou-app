@@ -4,7 +4,7 @@ import { OCCUPIED_APPOINTMENT_STATUSES } from '@/lib/agenda-status'
 import { duracaoTotalAgendamento } from '@/lib/agenda-duration'
 
 type Pessoa = { id: string; nome: string }
-type Atendimento = { confirmadoEm?:Date|null; id: string; profissionalId: string; clienteId: string; servicoId: string; dataHora: Date; status: string; chegadaEm: Date | null; iniciadoEm: Date | null; duracaoMinutos: number | null; cliente: Pessoa & { telefone?: string }; profissional: Pessoa; servico: Pessoa & { duracaoMinutos: number }; adicionais: { adicional: { duracaoMinutos: number } }[] }
+type Atendimento = { confirmadoEm?:Date|null; observacoes?: string | null; id: string; profissionalId: string; clienteId: string; servicoId: string; dataHora: Date; status: string; chegadaEm: Date | null; iniciadoEm: Date | null; duracaoMinutos: number | null; cliente: Pessoa & { telefone?: string }; profissional: Pessoa; servico: Pessoa & { duracaoMinutos: number }; adicionais: { adicional: { duracaoMinutos: number } }[] }
 export type BalcaoDados = { reservasEspera?:{id:string;inicio:string;profissionalId:string;duracaoMin:number;reservadoAte:string;rotulo:string}[]; salon: { id: string; timeZone: string | null; horaAbertura: number; horaFechamento: number }; profissionais: Pessoa[]; ausencias?:Record<string,{inicio:string;fim:string}[]>; escalas?: Record<string, {diaSemana:number; abreMin:number|null; fechaMin:number|null}[]>; horarios: { diaSemana: number; abreMin: number | null; fechaMin: number | null }[]; feriados: { data: string; fechado: boolean; abreMin: number | null; fechaMin: number | null }[]; agendamentos: Atendimento[]; faltas: Record<string, number>; primeiraVisita?: Record<string, boolean>; cuidadosTextos?:Record<string,string>; cuidadosAtivos?: Record<string, boolean> }
 const diaMs = 86400000
 export function validarData(value: string): string { try { return toCivilDate(value) } catch { throw new ValidationError('Data invalida; use YYYY-MM-DD') } }
@@ -39,7 +39,7 @@ function ocupados(rows: Atendimento[], profissionalId: string, data: string, ini
  for (const [a,b] of intervals) { const last = merged.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else merged.push([a,b]) }
  return merged
 }
-const ident = (a: Atendimento, d: BalcaoDados, papel:string) => ({ agendamentoId: a.id, cliente: { ...a.cliente, ...(papel==='gestor'||papel==='recepcionista'?{cuidado:d.cuidadosTextos?.[a.clienteId]??null}:{}), faltasRecentes: d.faltas[a.clienteId] ?? 0, primeiraVisita: d.primeiraVisita?.[a.id] ?? d.primeiraVisita?.[a.clienteId] ?? true, temCuidado: d.cuidadosAtivos?.[a.clienteId] ?? false }, profissional: a.profissional, servico: { id: a.servico.id, nome: a.servico.nome } })
+const ident = (a: Atendimento, d: BalcaoDados, papel:string) => ({ agendamentoId: a.id, ...(a.observacoes ? { observacoes: a.observacoes } : {}), cliente: { ...a.cliente, ...(papel==='gestor'||papel==='recepcionista'?{cuidado:d.cuidadosTextos?.[a.clienteId]??null}:{}), faltasRecentes: d.faltas[a.clienteId] ?? 0, primeiraVisita: d.primeiraVisita?.[a.id] ?? d.primeiraVisita?.[a.clienteId] ?? true, temCuidado: d.cuidadosAtivos?.[a.clienteId] ?? false }, profissional: a.profissional, servico: { id: a.servico.id, nome: a.servico.nome } })
 export function montarHoje(d: BalcaoDados, data: string, now: Date, papel='gestor') {
  validarData(data)
  const agora = civilAgora(now, d.salon.timeZone), hoje = d.agendamentos.filter(a => emDia(a, data)), amanhaData = maisDias(data, 1)

@@ -16,7 +16,7 @@ import { ClosingFlow } from '@/features/closing/closing-flow'
 import { decodeClosingRecoveryAppointment, type ClosingAppointment } from '@/features/closing/closing-contract'
 import { ClosingRecoveryPanel } from '@/features/closing/closing-recovery-panel'
 import { Avatar } from '@/features/inicio/avatar'
-import { dataCurta, horaDe, minutosAgora, plural, primeiroNome, saudacao } from '@/features/inicio/hoje-model'
+import { dataCurta, horaDe, horaDoInstante, minutosAgora, plural, primeiroNome, saudacao } from '@/features/inicio/hoje-model'
 import { HttpError, requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
 import { useAtualizadoHa } from '@/features/shared/live'
@@ -25,6 +25,7 @@ import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'
 import { BloquearHorario } from './bloquear-horario'
 import { explicarRecusaDeComecar, useChegouComecar } from './comandos-profissional'
+import { useGanhos } from './ganhos-contract'
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -35,15 +36,23 @@ function WhatsAppIcon({ className }: { className?: string }) {
   )
 }
 
-function ProHero({ ganhosHoje = 40, concluidos = 1, total = 4, previsto = 220 }: {
-  ganhosHoje?: number
-  concluidos?: number
-  total?: number
-  previsto?: number
+function ProHero({
+  estadoGanhos,
+  onRetryGanhos,
+  concluidos,
+  total,
+}: {
+  estadoGanhos: ReturnType<typeof useGanhos>['estado']
+  onRetryGanhos: () => void
+  concluidos: number
+  total: number
 }) {
-  const partes = ganhosHoje.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(',')
-  const inteiro = partes[0]
-  const centavos = partes[1] || '00'
+  const ganhos = estadoGanhos.status === 'ready' || estadoGanhos.status === 'stale' ? estadoGanhos.value : null
+  const partes = ganhos
+    ? ganhos.total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(',')
+    : null
+  const inteiro = partes?.[0] ?? '0'
+  const centavos = partes?.[1] || '00'
 
   return (
     <div
@@ -63,36 +72,52 @@ function ProHero({ ganhosHoje = 40, concluidos = 1, total = 4, previsto = 220 }:
         </Link>
       </div>
 
-      <div className="mt-2.5 flex items-baseline gap-1">
-        <span className="text-[22px] font-medium opacity-80">R$</span>
-        <span className="text-[42px] font-light tracking-[-0.03em] tabular-nums leading-none">
-          {inteiro}
-        </span>
-        <span className="text-[24px] font-light opacity-75 tabular-nums leading-none">
-          ,{centavos}
-        </span>
-      </div>
+      {ganhos ? (
+        <div className="mt-2.5 flex items-baseline gap-1">
+          <span className="text-[22px] font-medium opacity-80">R$</span>
+          <span className="text-[42px] font-light tracking-[-0.03em] tabular-nums leading-none">
+            {inteiro}
+          </span>
+          <span className="text-[24px] font-light opacity-75 tabular-nums leading-none">
+            ,{centavos}
+          </span>
+        </div>
+      ) : estadoGanhos.status === 'error' ? (
+        <div role="alert" className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-white/95">
+          <span>Não foi possível carregar seus ganhos hoje.</span>
+          <button
+            type="button"
+            onClick={onRetryGanhos}
+            className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-semibold text-white hover:bg-white/30"
+          >
+            Tentar de novo
+          </button>
+        </div>
+      ) : (
+        <p role="status" aria-busy="true" className="mt-2.5 text-[14px] text-white/90">
+          Carregando ganhos de hoje…
+        </p>
+      )}
 
       {/* Barra de progresso segmentada */}
-      <div className="mt-3.5 flex gap-1.5" aria-label={`${concluidos} de ${total} atendimentos`}>
-        {Array.from({ length: total }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              'h-1.5 flex-1 rounded-full transition-all',
-              i < concluidos ? 'bg-white' : 'bg-white/25',
-            )}
-          />
-        ))}
-      </div>
+      {total > 0 ? (
+        <div className="mt-3.5 flex gap-1.5" aria-label={`${concluidos} de ${total} atendimentos`}>
+          {Array.from({ length: total }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                'h-1.5 flex-1 rounded-full transition-all',
+                i < concluidos ? 'bg-white' : 'bg-white/25',
+              )}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {/* Pílulas de resumo */}
       <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-medium">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm ring-1 ring-inset ring-white/30">
           {concluidos} de {total} atendimentos
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm ring-1 ring-inset ring-white/30">
-          Até 18h ≈ {formatBRL(previsto).replace(',00', '')}
         </span>
       </div>
     </div>
@@ -131,9 +156,9 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   const espera: BalcaoNaEspera | undefined = balcao.naEspera[0]
   const proxima: BalcaoProxima | undefined = [...balcao.proximas].sort((a, b) => a.horario.localeCompare(b.horario))[0]
   const item = espera
-    ? { id: espera.agendamentoId, cliente: espera.cliente, servico: espera.servico.nome, horario: espera.horario, duracao: null as number | null, jaChegou: true }
+    ? { id: espera.agendamentoId, cliente: espera.cliente, servico: espera.servico.nome, horario: espera.horario, duracao: null as number | null, jaChegou: true, observacoes: espera.observacoes ?? null }
     : proxima
-      ? { id: proxima.agendamentoId, cliente: proxima.cliente, servico: proxima.servico.nome, horario: proxima.horario, duracao: proxima.duracaoMin as number | null, jaChegou: false }
+      ? { id: proxima.agendamentoId, cliente: proxima.cliente, servico: proxima.servico.nome, horario: proxima.horario, duracao: proxima.duracaoMin as number | null, jaChegou: false, observacoes: proxima.observacoes ?? null }
       : null
 
   if (!item) {
@@ -148,6 +173,8 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   const faltam = inicio - agoraMin
   const quando = item.jaChegou ? 'já chegou' : faltam > 0 ? `em ${duracaoCurta(faltam)}` : faltam === 0 ? 'agora' : `atrasada ${duracaoCurta(-faltam)}`
   const c = item.cliente
+  const observacaoTexto = item.observacoes?.trim() || null
+  const telefoneDigitos = c.telefone?.replace(/\D/g, '') || ''
   return (
     <Tile as="section" aria-label="A seguir" data-slot="pro-proxima" className="p-4">
       <div className="flex items-center justify-between">
@@ -167,7 +194,8 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
           <b className="block truncate text-[18px] font-bold tracking-[-0.01em] text-ink">{c.nome}</b>
           <span className="block text-[12.5px] text-ink-2">
             {horaDe(item.horario)}
-            {item.duracao ? ` – ${hm(inicio + item.duracao)}` : ''} · 9ª visita · desde mar/2025
+            {item.duracao ? ` – ${hm(inicio + item.duracao)}` : ''}
+            {c.primeiraVisita ? ' · 1ª visita' : ''}
           </span>
         </div>
       </div>
@@ -181,42 +209,44 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
         ))}
       </div>
 
-      {/* Observação / anotação da cliente */}
-      <div className="mt-2.5 flex items-start gap-2 rounded-[14px] bg-tile-2/70 p-2.5 text-[12.5px] leading-snug text-ink-2">
-        <QuoteIcon className="size-3.5 shrink-0 text-purple mt-0.5" />
-        <span>Quer o tom um pouco mais claro que da última vez.</span>
-      </div>
-
-      {/* Cuidado e fórmula anterior */}
-      <div className="mt-2 flex flex-col gap-1.5">
-        {c.temCuidado ? (
-          <div className="flex items-center gap-2 rounded-[14px] bg-[#FEF6EC] px-3 py-1.5 text-[12px] text-[#A25F0B]">
-            <TriangleAlertIcon className="size-3.5 shrink-0 text-[#C47D14]" />
-            <span><b>Cuidado:</b> Couro cabeludo sensível<span className="sr-only"> · cuidado registrado</span></span>
-          </div>
-        ) : null}
-        {c.faltasRecentes ? (
-          <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-1.5 text-[12px] text-[#7A5310]">
-            <span>faltou {c.faltasRecentes} {plural(c.faltasRecentes, 'vez', 'vezes')} nos últimos 6 meses</span>
-          </div>
-        ) : null}
-        <div className="flex items-center gap-2 rounded-[14px] bg-purple-50 px-3 py-1.5 text-[12px] text-purple-d">
-          <ScissorsIcon className="size-3.5 shrink-0 text-purple" />
-          <span><b>Da última vez:</b> fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta</span>
+      {/* Observação do agendamento, somente quando presente */}
+      {observacaoTexto ? (
+        <div className="mt-2.5 flex items-start gap-2 rounded-[14px] bg-tile-2/70 p-2.5 text-[12.5px] leading-snug text-ink-2">
+          <QuoteIcon className="size-3.5 shrink-0 text-purple mt-0.5" />
+          <span>{observacaoTexto}</span>
         </div>
-      </div>
+      ) : null}
+
+      {/* Cuidado e faltas recentes */}
+      {c.temCuidado || c.faltasRecentes ? (
+        <div className="mt-2 flex flex-col gap-1.5">
+          {c.temCuidado ? (
+            <div className="flex items-center gap-2 rounded-[14px] bg-[#FEF6EC] px-3 py-1.5 text-[12px] text-[#A25F0B]">
+              <TriangleAlertIcon className="size-3.5 shrink-0 text-[#C47D14]" />
+              <span><b>Cuidado:</b> cuidado registrado na ficha</span>
+            </div>
+          ) : null}
+          {c.faltasRecentes ? (
+            <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-1.5 text-[12px] text-[#7A5310]">
+              <span>faltou {c.faltasRecentes} {plural(c.faltasRecentes, 'vez', 'vezes')} nos últimos 6 meses</span>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Botões de ação */}
       <div className="mt-3.5 flex items-center gap-2.5">
-        <a
-          href="https://wa.me/5547998124410"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
-          aria-label="WhatsApp"
-        >
-          <WhatsAppIcon className="size-5" />
-        </a>
+        {telefoneDigitos ? (
+          <a
+            href={`https://wa.me/55${telefoneDigitos}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
+            aria-label="WhatsApp"
+          >
+            <WhatsAppIcon className="size-5" />
+          </a>
+        ) : null}
         <div className="flex-1">
           <BotaoComecar me={me} id={item.id} jaChegou={item.jaChegou} rotulo={item.jaChegou ? 'Começar' : 'Chegou · começar'} />
         </div>
@@ -225,10 +255,26 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   )
 }
 
-function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento: BalcaoEmAtendimento; agoraMin: number; onFechar: (c: ClosingAppointment) => void }) {
+function CartaoEmAtendimento({
+  atendimento,
+  timeZone,
+  agoraMin,
+  onFechar,
+}: {
+  atendimento: BalcaoEmAtendimento
+  timeZone: string | null
+  agoraMin: number
+  onFechar: (c: ClosingAppointment) => void
+}) {
   const [carregando, setCarregando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
-  const previstoFim = paraMinutos(horaDe(atendimento.previstoFim))
+  const inicioTexto = horaDoInstante(atendimento.iniciadoEm, timeZone)
+  const fimTexto = horaDe(atendimento.previstoFim)
+  const inicioMin = paraMinutos(inicioTexto)
+  const previstoFim = paraMinutos(fimTexto)
+  const duracaoTotal = Math.max(1, previstoFim - inicioMin)
+  const progressoPct = Math.min(100, Math.max(3, Math.round(((agoraMin - inicioMin) / duracaoTotal) * 100)))
+  const telefoneDigitos = atendimento.cliente.telefone?.replace(/\D/g, '') || ''
 
   const abrirFechamento = async () => {
     setCarregando(true)
@@ -268,7 +314,7 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
         <div className="min-w-0">
           <b className="block truncate text-[18px] font-bold tracking-[-0.01em] text-ink">{atendimento.cliente.nome}</b>
           <span className="block text-[12.5px] text-ink-2">
-            Coloração + Hidratação
+            {atendimento.servico.nome}
           </span>
         </div>
       </div>
@@ -276,31 +322,33 @@ function CartaoEmAtendimento({ atendimento, agoraMin, onFechar }: { atendimento:
       {/* Linha de progresso do atendimento */}
       <div className="mt-3.5">
         <div className="h-1.5 rounded-full bg-tile-2 overflow-hidden">
-          <div className="h-full w-[3%] min-w-1.5 rounded-full bg-purple" />
+          <div className="h-full min-w-1.5 rounded-full bg-purple" style={{ width: `${progressoPct}%` }} />
         </div>
         <div className="mt-1.5 flex justify-between text-[12px] text-ink-3">
-          <span>10:30</span>
-          <span>termina ≈ 12:00</span>
+          <span>{inicioTexto}</span>
+          <span>termina ≈ {fimTexto}</span>
         </div>
       </div>
 
       {/* Alerta de impacto / status */}
       <div className="mt-3 flex items-start gap-2.5 rounded-[14px] bg-tile-2/80 p-3 text-[12.5px] leading-snug text-ink-2">
         <ClockIcon className="size-4 shrink-0 text-[#C47D14] mt-0.5" />
-        <span>Começou no horário. A gestora e a recepção veem que você está atendendo.</span>
+        <span>Em andamento. A gestora e a recepção veem que você está atendendo.</span>
       </div>
 
       {/* Botões de ação */}
       <div className="mt-3.5 flex items-center gap-2.5">
-        <a
-          href="https://wa.me/5547998124410"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
-          aria-label="WhatsApp"
-        >
-          <WhatsAppIcon className="size-5" />
-        </a>
+        {telefoneDigitos ? (
+          <a
+            href={`https://wa.me/55${telefoneDigitos}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
+            aria-label="WhatsApp"
+          >
+            <WhatsAppIcon className="size-5" />
+          </a>
+        ) : null}
         <button
           type="button"
           onClick={() => void abrirFechamento()}
@@ -383,6 +431,7 @@ function AgendaDoDia({ me, data }: { me: ShellMe; data: string }) {
 function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
   const atualizado = useAtualizadoHa()
   const sessao = useSessaoDaAgenda()
+  const ganhosHoje = useGanhos(me.salonId, 'dia', balcao.data)
   const [marcar, setMarcar] = React.useState<PedidoDeMarcar | null>(null)
   const [bloquear, setBloquear] = React.useState(false)
   const [notificacoesAberta, setNotificacoesAberta] = React.useState(false)
@@ -430,14 +479,14 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
 
       {/* Hero de ganhos hoje */}
       <ProHero
-        ganhosHoje={40}
-        concluidos={balcao.resumo?.concluidos ?? 1}
-        total={balcao.resumo?.total ?? 4}
-        previsto={220}
+        estadoGanhos={ganhosHoje.estado}
+        onRetryGanhos={() => void ganhosHoje.consulta.refetch()}
+        concluidos={balcao.resumo.concluidos}
+        total={balcao.resumo.total}
       />
 
       <div className="mt-4 flex flex-col gap-4">
-        {emAtendimento ? <CartaoEmAtendimento atendimento={emAtendimento} agoraMin={agoraMin} onFechar={abrirFechamento} /> : <CartaoDaProxima me={me} balcao={balcao} agoraMin={agoraMin} />}
+        {emAtendimento ? <CartaoEmAtendimento atendimento={emAtendimento} timeZone={balcao.timeZone} agoraMin={agoraMin} onFechar={abrirFechamento} /> : <CartaoDaProxima me={me} balcao={balcao} agoraMin={agoraMin} />}
       </div>
 
       {/* Linha com as 3 ações rápidas do lab */}
@@ -488,7 +537,11 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
           onOpenChange={setFechamentoAberto}
           onConfirmed={async () => {
             setRevisao((r) => r + 1)
-            await Promise.all([queryClient.invalidateQueries({ queryKey: qk.agenda.todas(me.salonId) }), queryClient.invalidateQueries({ queryKey: qk.inicio.todas(me.salonId) })])
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: qk.agenda.todas(me.salonId) }),
+              queryClient.invalidateQueries({ queryKey: qk.inicio.todas(me.salonId) }),
+              queryClient.invalidateQueries({ queryKey: qk.ganhos.todas(me.salonId) }),
+            ])
           }}
         />
       ) : null}

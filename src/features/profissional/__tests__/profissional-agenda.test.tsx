@@ -72,6 +72,49 @@ describe('Início da profissional', () => {
     expect(await screen.findByText('Não foi possível carregar o seu dia')).toBeTruthy()
     expect(screen.queryByText('Nada a seguir hoje')).toBeNull()
   })
+
+  it('INT-05: exibe ganhos reais do dia no ProHero e serviço/horários reais no CartaoEmAtendimento, sem textos fixos do lab', async () => {
+    const h = {
+      ...proprio(),
+      emAtendimento: [
+        {
+          agendamentoId: 'ag-atend',
+          cliente: { id: 'c-carla', nome: 'Carla Mendes', faltasRecentes: 0, primeiraVisita: false, temCuidado: false },
+          profissional: { id: 'p-bruna', nome: 'Bruna Lima' },
+          servico: { id: 's-aud', nome: 'Serviço de Auditoria' },
+          iniciadoEm: '2026-10-28T13:15:00.000Z',
+          previstoFim: '2026-10-28T11:45:00',
+        },
+      ],
+    }
+    instalarRede({
+      'GET /api/auth/me': { status: 200, body: eu },
+      'GET /api/agenda/hoje': { status: 200, body: h },
+      'GET /api/profissional/agenda?data=2026-10-28': { status: 200, body: dia },
+      'GET /api/profissional/ganhos?periodo=dia&ref=2026-10-28': {
+        status: 200,
+        body: {
+          periodo: { de: '2026-10-28', ate: '2026-10-28' },
+          total: 0,
+          comissoes: 0,
+          gorjetas: 0,
+          atendimentos: 0,
+          serie: [{ data: '2026-10-28', total: 0 }],
+          recibos: [],
+          saldoAPagar: 0,
+          proximoRepasse: null,
+        },
+      },
+    })
+    renderizar(<InicioProfissionalPage />)
+    const emAtend = await screen.findByRole('region', { name: 'Em atendimento' })
+    expect(within(emAtend).getByText('Serviço de Auditoria')).toBeTruthy()
+    expect(within(emAtend).getByText('10:15')).toBeTruthy()
+    expect(within(emAtend).getByText('termina ≈ 11:45')).toBeTruthy()
+    expect(screen.queryByText('Coloração + Hidratação')).toBeNull()
+    expect(document.body.textContent).not.toContain('40,00')
+    expect(document.body.textContent).not.toContain('Até 18h ≈')
+  })
 })
 
 describe('Agenda da profissional', () => {

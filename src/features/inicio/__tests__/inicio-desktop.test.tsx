@@ -261,6 +261,53 @@ describe('Detalhe do atendimento (painel lateral)', () => {
     expect(JSON.parse(envio.corpo ?? '{}')).toEqual({ agendamentoId: 'ag-3' })
   })
 
+  it('INT-01 e INT-02: falha 503 na comanda não inventa observação nem R$ 170,00 e recupera o valor real ao tentar de novo', async () => {
+    let falharComanda = true
+    instalarRede({
+      [HOJE]: { status: 200, body: hojeBase() },
+      'GET /api/atendimentos/ag-3/fechamento': () =>
+        falharComanda
+          ? { status: 503, body: { erro: 'Falha temporária' } }
+          : { status: 200, body: { id: 'ag-3', client: 'Débora Souza', service: 'Escova', serviceId: 's-esc', price: 200, additions: [], status: 'agendado' } },
+    })
+    renderizar(<InicioDesktop me={meDe()} />)
+    fireEvent.click(await screen.findByText('Débora Souza'))
+    const painel = await screen.findByRole('dialog')
+    const alerta = await within(painel).findByRole('alert')
+    expect(alerta.textContent).toContain('Não foi possível carregar o valor da comanda')
+    expect(painel.textContent).not.toContain('Quer o tom um pouco mais claro que da última vez.')
+    expect(painel.textContent).not.toContain('170,00')
+
+    falharComanda = false
+    fireEvent.click(within(alerta).getByRole('button', { name: 'Tentar de novo' }))
+    expect(await within(painel).findAllByText('R$ 200,00')).toHaveLength(2)
+  })
+
+  it('INT-03: "Cancelar" abre confirmação operacional; Voltar não escreve e Confirmar cancelamento envia PUT /api/agenda/cancelar', async () => {
+    const chamadas = instalarRede({
+      [HOJE]: { status: 200, body: hojeBase() },
+      'PUT /api/agenda/cancelar': { status: 200, body: { ok: true, status: 'cancelado' } },
+    })
+    renderizar(<InicioDesktop me={meDe()} />)
+    fireEvent.click(await screen.findByText('Débora Souza'))
+    const painel = await screen.findByRole('dialog')
+
+    fireEvent.click(within(painel).getByRole('button', { name: 'Cancelar' }))
+    expect(within(painel).getByText('Cancelar o atendimento de Débora?')).toBeTruthy()
+    expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')).toBe(false)
+
+    fireEvent.click(within(painel).getByRole('button', { name: 'Voltar' }))
+    expect(within(painel).queryByText('Cancelar o atendimento de Débora?')).toBeNull()
+    expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')).toBe(false)
+
+    fireEvent.click(within(painel).getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(within(painel).getByRole('button', { name: 'Confirmar cancelamento' }))
+    await waitFor(() => expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')).toBe(true))
+    const envio = chamadas.find((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')!
+    expect(JSON.parse(envio.corpo ?? '{}')).toEqual({ agendamentoId: 'ag-3' })
+    expect(envio.cabecalhos.get('Idempotency-Key')).toBeTruthy()
+  })
+
   it('"Chegou" recusado (409) explica e não some com a cliente', async () => {
     instalarRede({
       [HOJE]: { status: 200, body: hojeBase() },

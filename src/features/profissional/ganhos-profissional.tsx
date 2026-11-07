@@ -1,16 +1,23 @@
 'use client'
 
 import * as React from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { ClockIcon, HelpCircleIcon, Undo2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Money, PillTag, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { useBalcao } from '@/features/agenda/use-agenda-dados'
+import { getClosingRecoveryAppointment, submitClosing } from '@/features/closing/closing-client'
+import type { ClosingInput, ClosingRecoveryAppointment } from '@/features/closing/closing-contract'
+import { pendingClosingAppointmentIds } from '@/features/closing/closing-recovery-panel'
 import { Avatar } from '@/features/inicio/avatar'
 import { horaDe } from '@/features/inicio/hoje-model'
+import type { CommandScope } from '@/features/shared/commands/command-intent'
+import { getSessionCommandStore } from '@/features/shared/commands/session-command-storage'
+import { HttpError } from '@/features/shared/http/http-error'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
-import { toReadState } from '@/features/shared/query'
+import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import { useGanhos, type Ganhos, type ReciboDeGanhos } from './ganhos-contract'
 import { agruparPorDia, barrasDoPeriodo, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo, type BarraDeGanhos } from './ganhos-model'
@@ -128,31 +135,135 @@ function LinhaDoExtrato({ recibo, onAbrir }: { recibo: ReciboDeGanhos; onAbrir: 
   )
 }
 
-function BannerFechamentoPendente({ onVerificar }: { onVerificar: () => void }) {
+function BannerFechamentoPendente({
+  scope,
+  onConfirmado,
+}: {
+  scope: CommandScope
+  onConfirmado: () => void | Promise<void>
+}) {
+  const [ids, setIds] = React.useState<string[]>([])
+  const [comanda, setComanda] = React.useState<ClosingRecoveryAppointment | null>(null)
   const [verificando, setVerificando] = React.useState(false)
+  const [erro, setErro] = React.useState<string | null>(null)
+
+  const atualizarPendentes = React.useCallback(() => {
+    try {
+      const pendentes = pendingClosingAppointmentIds(scope)
+      setIds(pendentes)
+      return pendentes
+    } catch (e) {
+      setIds([])
+      setErro(e instanceof Error ? e.message : 'Há uma intenção de fechamento que precisa ser reconciliada.')
+      return []
+    }
+  }, [scope])
+
+  React.useEffect(() => {
+    const controller = new AbortController()
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return
+      const pendentes = atualizarPendentes()
+      const primeiroId = pendentes[0]
+      if (!primeiroId) {
+        setComanda(null)
+        return
+      }
+      void getClosingRecoveryAppointment(primeiroId, controller.signal)
+        .then((c) => {
+          if (!controller.signal.aborted) setComanda(c)
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setComanda(null)
+        })
+    })
+    return () => controller.abort()
+  }, [atualizarPendentes])
+
+  const primeiroId = ids[0]
+  if (!primeiroId && !erro) return null
+
+  const verificar = async () => {
+    if (!primeiroId) return
+    setVerificando(true)
+    setErro(null)
+    const store = getSessionCommandStore()
+    const lane = `closing:${primeiroId}`
+    try {
+      const intent = store.get(scope, lane)
+      if (!intent || !['prepared', 'sending', 'uncertain'].includes(intent.state)) {
+        atualizarPendentes()
+        return
+      }
+      const sending = store.markSending(scope, lane, intent.key)
+      try {
+        await submitClosing(sending.payload as unknown as ClosingInput, sending.key)
+      } catch (e) {
+        const incerto =
+          !(e instanceof HttpError) ||
+          e.kind === 'network' ||
+          e.kind === 'aborted' ||
+          e.kind === 'server' ||
+          e.kind === 'invalid-response' ||
+          e.kind === 'http'
+        if (incerto) {
+          try {
+            store.markUncertain(scope, lane, sending.key)
+          } catch {
+            // Mantém a incerteza em memória se o storage falhar.
+          }
+          setErro('Não foi possível confirmar no servidor agora. Tente verificar de novo.')
+        } else {
+          store.reject(scope, lane, sending.key)
+          atualizarPendentes()
+          setErro(e instanceof Error && e.message ? e.message : 'O servidor recusou este fechamento.')
+        }
+        return
+      }
+      store.confirm(scope, lane, sending.key)
+      atualizarPendentes()
+      await onConfirmado()
+      toast('Confirmado: o fechamento está gravado.')
+    } catch (e) {
+      setErro(e instanceof Error && e.message ? e.message : 'Não foi possível verificar o fechamento.')
+    } finally {
+      setVerificando(false)
+    }
+  }
+
   return (
-    <div className="relative mt-3 flex items-center gap-3 rounded-[22px] bg-tile/90 p-3 pl-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-600">
-        <HelpCircleIcon className="size-[18px]" strokeWidth={2} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <b className="block text-[13.5px] font-semibold leading-snug text-ink">1 fechamento sem confirmação</b>
-        <span className="block truncate text-[12px] text-ink-3">Marina Alves · Coloração · ontem · {formatBRL(95)}</span>
+    <div className="relative mt-3 flex flex-col gap-2 rounded-[22px] bg-tile/90 p-3 pl-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-600">
+          <HelpCircleIcon className="size-[18px]" strokeWidth={2} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <b className="block text-[13.5px] font-semibold leading-snug text-ink">
+            {ids.length > 1 ? `${ids.length} fechamentos sem confirmação` : '1 fechamento sem confirmação'}
+          </b>
+          <span className="block truncate text-[12px] text-ink-3">
+            {comanda && comanda.id === primeiroId
+              ? `${comanda.client} · ${comanda.service} · ${formatBRL(comanda.price)}`
+              : `Atendimento ${primeiroId} · aguardando confirmação`}
+          </span>
+        </div>
+        {primeiroId ? (
+          <button
+            type="button"
+            disabled={verificando}
+            aria-busy={verificando}
+            onClick={() => void verificar()}
+            className={cn('shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-lift disabled:opacity-50', focusRing)}
+          >
+            {verificando ? '...' : 'Verificar'}
+          </button>
+        ) : null}
       </div>
-      <button
-        type="button"
-        disabled={verificando}
-        onClick={() => {
-          setVerificando(true)
-          setTimeout(() => {
-            onVerificar()
-            toast('Confirmado: o fechamento da Marina está gravado.')
-          }, 400)
-        }}
-        className={cn('shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-lift disabled:opacity-50', focusRing)}
-      >
-        {verificando ? '...' : 'Verificar'}
-      </button>
+      {erro ? (
+        <p role="alert" className="text-[12px] text-red">
+          {erro}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -198,7 +309,8 @@ function GanhosDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
   const { consulta, estado } = useGanhos(me.salonId, periodo, hoje)
   const [recibo, setRecibo] = React.useState<ReciboDeGanhos | null>(null)
   const [reciboAberto, setReciboAberto] = React.useState(false)
-  const [fechamentoVerificado, setFechamentoVerificado] = React.useState(false)
+  const queryClient = useQueryClient()
+  const scope = React.useMemo(() => ({ salonId: me.salonId, userId: me.id }), [me.salonId, me.id])
   const ganhos = estado.status === 'ready' || estado.status === 'stale' ? estado.value : null
 
   return (
@@ -218,9 +330,16 @@ function GanhosDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
           <>
             <Destaque ganhos={g} hoje={hoje} />
             <GanhoNoPeriodo ganhos={g} periodo={periodo} hoje={hoje} onPeriodo={setPeriodo} />
-            {!fechamentoVerificado ? (
-              <BannerFechamentoPendente onVerificar={() => setFechamentoVerificado(true)} />
-            ) : null}
+            <BannerFechamentoPendente
+              scope={scope}
+              onConfirmado={async () => {
+                await Promise.all([
+                  queryClient.invalidateQueries({ queryKey: qk.ganhos.todas(me.salonId) }),
+                  queryClient.invalidateQueries({ queryKey: qk.agenda.todas(me.salonId) }),
+                  queryClient.invalidateQueries({ queryKey: qk.inicio.todas(me.salonId) }),
+                ])
+              }}
+            />
             <Extrato
               ganhos={g}
               hoje={hoje}

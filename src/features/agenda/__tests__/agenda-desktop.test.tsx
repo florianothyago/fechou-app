@@ -92,6 +92,48 @@ describe('Agenda do balcão no computador', () => {
     fireEvent.click(celula)
     expect(await screen.findByText('Carla Mendes')).toBeTruthy()
   })
+
+  it('INT-04: recepcionista busca cliente existente no balcão e agenda com clienteId sem duplicar cadastro', async () => {
+    const chamadas = instalarRede({
+      ...BASE,
+      'GET /api/auth/me': { status: 200, body: corpoMe('recepcionista') },
+      'GET /api/clientes': {
+        status: 200,
+        body: {
+          itens: [
+            { id: 'cli-existente', nome: 'Carla Mendes', telefone: '47999991111' },
+            { id: 'cli-outra', nome: 'Kátia Moura', telefone: '47999992222' },
+          ],
+          nextCursor: null,
+        },
+      },
+      'GET /api/agenda/disponibilidade?slug=salao-teste&profissionalId=p-camila&data=2026-10-28&duracaoServico=45': {
+        status: 200,
+        body: { slots: ['11:00'] },
+      },
+      'POST /api/agenda': { status: 201, body: { id: 'ag-novo', cliente: 'Carla Mendes', horario: '2026-10-28T11:00:00' } },
+    })
+    renderizar(<AgendaDesktop me={meDe('recepcionista')} />)
+    fireEvent.click(await screen.findByRole('button', { name: /Camila, livre das 11:00 às 14:00/ }))
+    const painel = await screen.findByRole('dialog')
+    const campoBusca = within(painel).getByRole('searchbox', { name: 'Buscar cliente' }) as HTMLInputElement
+    expect(campoBusca.disabled).toBe(false)
+
+    fireEvent.change(campoBusca, { target: { value: 'Carla' } })
+    fireEvent.click(await within(painel).findByRole('button', { name: /Carla Mendes/ }))
+    fireEvent.click(await within(painel).findByRole('button', { name: /Escova · 45 min/ }))
+    fireEvent.click(within(painel).getByRole('button', { name: 'Marcar · 11:00' }))
+
+    await waitFor(() => expect(chamadas.some((c) => c.metodo === 'POST' && c.url === '/api/agenda')).toBe(true))
+    const post = chamadas.find((c) => c.metodo === 'POST' && c.url === '/api/agenda')!
+    expect(JSON.parse(post.corpo!)).toMatchObject({
+      profissionalId: 'p-camila',
+      servicoId: 's-esc',
+      dataHora: '2026-10-28T11:00:00',
+      clienteId: 'cli-existente',
+    })
+    expect(JSON.parse(post.corpo!).clienteNovo).toBeUndefined()
+  })
 })
 
 describe('Remarcar com confirmação', () => {
