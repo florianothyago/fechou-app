@@ -537,7 +537,7 @@ function PassoEquipe({
           <b className="text-[14px] font-semibold text-purple-d">Adicionar profissional</b>
         </button>
       </CartaoBranco>
-      <p className="mt-2.5 text-[12px] text-ink-3">Vínculo (comissionada, sublocada, assistente) e repasse você ajusta depois em Cadastros › Equipe.</p>
+      <p className="mt-2.5 text-[12px] text-ink-3">Vínculo (comissionada ou sublocada) e repasse você ajusta depois em Cadastros › Equipe.</p>
     </>
   )
 }
@@ -797,8 +797,23 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     }
   }
 
+  function marcarPuladoNaSessao() {
+    try {
+      window.sessionStorage.setItem(`fechou:onboarding-pulado:${salonId}`, '1')
+    } catch {
+      // sessionStorage pode não estar disponível em ambientes restritos
+    }
+  }
+
   function irParaInicio() {
+    if (!estado.completo) marcarPuladoNaSessao()
     // `completo` vem do servidor: descarta a leitura antiga para o Início não voltar para cá com dado velho.
+    void queryClient.invalidateQueries({ queryKey: qk.inicio.onboarding(salonId) })
+    router.replace('/')
+  }
+
+  function pularPorAgora() {
+    marcarPuladoNaSessao()
     void queryClient.invalidateQueries({ queryKey: qk.inicio.onboarding(salonId) })
     router.replace('/')
   }
@@ -900,14 +915,27 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
               {erro}
             </p>
           ) : null}
-          <div className="flex items-center justify-between gap-2">
-            {passo > 0 ? (
-              <button type="button" className={botoes.suave} onClick={() => irPara((passo - 1) as Passo)} disabled={salvando}>
-                Voltar
-              </button>
-            ) : (
-              <span />
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {passo > 0 ? (
+                <button type="button" className={botoes.suave} onClick={() => irPara((passo - 1) as Passo)} disabled={salvando}>
+                  Voltar
+                </button>
+              ) : null}
+              {passo < 4 ? (
+                <button
+                  type="button"
+                  onClick={pularPorAgora}
+                  disabled={salvando}
+                  className={cn(
+                    'inline-flex h-11 items-center rounded-full px-3 text-[13.5px] font-medium text-ink-2 underline-offset-2 hover:text-ink hover:underline disabled:opacity-50',
+                    focusRing,
+                  )}
+                >
+                  Pular por agora
+                </button>
+              ) : null}
+            </div>
             <div className="flex gap-2">
               {passo < 4 ? (
                 <>

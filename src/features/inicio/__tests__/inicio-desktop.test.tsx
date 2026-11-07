@@ -7,11 +7,13 @@ import { InicioDesktop } from '../inicio-desktop'
 import { InicioPage } from '../inicio-page'
 import { cliente, corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from './apoio'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/' }))
+const replace = vi.fn()
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace }), usePathname: () => '/' }))
 
 beforeEach(() => {
   definirTela(true)
   sessionStorage.clear()
+  replace.mockReset()
 })
 
 afterEach(() => {
@@ -385,5 +387,25 @@ describe('InicioPage', () => {
     renderizar(<InicioPage />)
     await screen.findByRole('heading', { name: 'Bom dia, Rose' })
     expect(screen.queryByText('Servico')).toBeNull()
+    expect(replace).not.toHaveBeenCalled()
+  })
+
+  it('gestora com onboarding incompleto vai para /onboarding, exceto quando pulou na sessão atual', async () => {
+    const chamadas = instalarRede({
+      'GET /api/auth/me': { status: 200, body: corpoMe('gestor') },
+      [HOJE]: { status: 200, body: hojeBase() },
+      'GET /api/onboarding/status': { status: 200, body: { completo: false } },
+    })
+    const primeira = renderizar(<InicioPage />)
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/onboarding'))
+    primeira.unmount()
+
+    replace.mockReset()
+    sessionStorage.setItem('fechou:onboarding-pulado:salao-1', '1')
+    const antes = chamadas.filter((c) => c.url === '/api/onboarding/status').length
+    renderizar(<InicioPage />)
+    await screen.findByRole('heading', { name: 'Bom dia, Rose' })
+    expect(replace).not.toHaveBeenCalled()
+    expect(chamadas.filter((c) => c.url === '/api/onboarding/status').length).toBe(antes)
   })
 })

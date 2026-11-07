@@ -318,7 +318,8 @@ test('AUD-BORDAS: entradas inválidas, conflito concorrente, repetição e isola
   for (const data of ['invalida', '2026-13-01', '2026-02-30']) {
     const response = await context.request.get(`/api/agenda/hoje?data=${data}`); note({ kind: 'invalid-date', data, status: response.status() }); expect.soft(response.status()).toBe(400)
   }
-  await prisma.saldoProfissional.upsert({ where: { profissionalId: f.professionalId }, create: { profissionalId: f.professionalId, salonId: f.salonId, saldoAPagar: 0 }, update: {} })
+  // Isolamento: testes anteriores no mesmo worker creditam saldo; aqui o saldo precisa ser zero.
+  await prisma.saldoProfissional.upsert({ where: { profissionalId: f.professionalId }, create: { profissionalId: f.professionalId, salonId: f.salonId, saldoAPagar: 0 }, update: { saldoAPagar: 0 } })
   for (const valor of [-1, 0, 1]) {
     const response = await context.request.post('/api/saldos/pagar', { headers: { 'Idempotency-Key': randomUUID() }, data: { profissionalId: f.professionalId, valor } })
     note({ kind: 'invalid-payment', valor, currentBalance: 0, status: response.status() }); expect.soft(response.status()).toBe(400)
@@ -356,7 +357,8 @@ test('AUD-SESSAO: troca de senha revoga sessão anterior, link usado e profissio
   const oldPassword = await old.request.post('/api/auth/login', { data: { email: f.emails.profissional, senha: password } }); expect.soft(oldPassword.status()).toBe(401)
   const reused = await old.request.post('/api/auth/aceitar-convite', { data: { token, senha: 'Another-password-2026!' } }); expect.soft([400, 401]).toContain(reused.status())
   await prisma.profissional.update({ where: { id: f.professionalId }, data: { ativo: false } })
-  const inactive = await renewed.request.get('/api/profissional/agenda'); expect.soft([403, 404]).toContain(inactive.status())
+  // Decisão 2026-11-07 (Thyago): profissional inativada perde a sessão (401), coerente com COR-04.
+  const inactive = await renewed.request.get('/api/profissional/agenda'); expect.soft(inactive.status()).toBe(401)
   const inactiveLogin = await old.request.post('/api/auth/login', { data: { email: f.emails.profissional, senha: 'Audit-new-password-2026!' } }); expect.soft(inactiveLogin.status()).toBe(403)
   note({ kind: 'session-boundaries', reset: accepted.status(), oldPassword: oldPassword.status(), reusedLink: reused.status(), inactiveRead: inactive.status(), inactiveLogin: inactiveLogin.status(), revocationWindowSeconds: 20 })
   await Promise.all([old.close(), manager.close(), renewed.close()])

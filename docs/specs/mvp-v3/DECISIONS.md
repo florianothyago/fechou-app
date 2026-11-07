@@ -81,3 +81,13 @@ Thyago aprovou explicitamente as três recomendações para liberar o lote2:
 - Redefinir senha invalida acessos anteriores, inclusive emitidos no mesmo segundo, preservando o novo login. Sessões antigas incompatíveis exigem novo login. Se o banco não puder verificar a sessão, negar temporariamente o acesso protegido com erro e possibilidade de tentar novamente. A implementação técnica foi delegada ao agente; não se mantém janela intencional de15s por cache para revogação. Aplicar também ao canal de eventos antes de nova entrega; medir/documentar a janela operacional do canal.
 
 Não reabre recuperação autônoma/credenciais/canais da D-03, UX posterior nem autoriza implantação. Specs COR-01/COR-04 detalham aceite; autorização de comportamento não equivale a implementação comprovada.
+
+## Aprovação de 2026-11-07 — decisões de UX, card recebido e encerramento de sessão
+
+Thyago aprovou as definições operacionais para o Lote 4 (`UX-DECISIONS`, `UI-POLISH` / `COR-07` e desfecho da auditoria):
+
+1. **Onboarding incompleto e opção de pular (`UX-03`):** mantém o assistente completo de 5 passos quando incompleto, oferecendo a opção "Pular por agora" nos passos 1 a 4. O salto persiste `fechou:onboarding-pulado:${salonId} = '1'` em `sessionStorage`, liberando o acesso ao Início no computador durante a sessão ativa sem criar redirecionamento contínuo, preservando `localStorage` nulo para reabertura em novo acesso até conclusão formal.
+2. **Confirmação em duas etapas para fechar comanda no Início Desktop (`UX-04`):** clicar em "Fechar comanda" em `/inicio` abre primeiro o painel `DetalheAtendimento` para conferência dos itens e valor real antes de transicionar ao fluxo de pagamento (`ClosingFlow`), evitando fechamentos acidentais.
+3. **Passo 4 do Onboarding (Equipe):** lista todos os profissionais do salão; o papel "assistente" permanece fora do MVP conforme decidido em 2026-11-03, atualizando o texto de orientação para referenciar comissionada ou sublocada em Cadastros › Equipe.
+4. **Card "Recebido hoje" na Gestora Mobile (`AUD-08`):** restaurado como primeiro indicador em `GestoraInicio` para o papel `gestor` quando `hoje.dinheiro` estiver presente, exibindo o montante recebido e previsto com link para `/financeiro`. Para a recepção, mantém o card de espera e oculta seções financeiras e cadastrais restritas.
+5. **Encerramento de sessão para profissional inativa:** profissional inativada tem a sessão imediatamente revogada no servidor, recebendo status HTTP `401` em requisições protegidas posteriores em vez de permissão vazia.

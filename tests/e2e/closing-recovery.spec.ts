@@ -86,6 +86,8 @@ async function createFixture(label: string): Promise<Fixture> {
   })
   // Onboarding v3 só fecha com régua vinculada ao serviço e horário de funcionamento.
   await prisma.reguaServico.create({ data: { salonId: salon.id, reguaId: regua.id, servicoId: service.id } })
+  // COR-01: prontidão exige vínculo explícito profissional↔serviço.
+  await prisma.profissionalServico.create({ data: { salonId: salon.id, profissionalId: professional.id, servicoId: service.id } })
   await prisma.horarioFuncionamento.create({ data: { salonId: salon.id, diaSemana: 1, abreMin: 540, fechaMin: 1080 } })
   const client = await prisma.cliente.create({
     data: { salonId: salon.id, nome: `Cliente Fechamento ${tag}`, telefone: '5511990000222' },
@@ -341,13 +343,14 @@ test('profissional retoma fechamento com mesma chave e profissional inativo não
       })
       return { status: response.status, body: await response.json() }
     }, { appointmentId: fixture.appointmentId, key: attempts[0].key!, body: attempts[0].body })
-    expect(deniedRetry.status).toBe(403)
+    // Decisão 2026-11-07 (Thyago): profissional inativada perde a sessão (401), sem repetir nem ler recibo.
+    expect(deniedRetry.status).toBe(401)
 
     const deniedContext = await page.evaluate(async id => {
       const response = await fetch(`/api/atendimentos/${encodeURIComponent(id)}/fechamento`, { credentials: 'same-origin' })
       return { status: response.status, body: await response.json() }
     }, fixture.appointmentId)
-    expect(deniedContext.status).toBe(403)
+    expect(deniedContext.status).toBe(401)
     await assertCommittedEffects(fixture, attempts[0])
   } finally {
     await context.close()

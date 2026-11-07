@@ -12,20 +12,29 @@ import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'
 import { InicioDesktop } from './inicio-desktop'
 
+function onboardingPuladoNaSessao(salonId: string): boolean {
+  try {
+    return typeof window !== 'undefined' && window.sessionStorage.getItem(`fechou:onboarding-pulado:${salonId}`) === '1'
+  } catch {
+    return false
+  }
+}
+
 /**
- * Primeiro acesso (lab `onb-01` … `onb-05`): enquanto o servidor diz que o salão não está pronto (`completo`),
- * o Início leva para `/onboarding`. Erro na checagem nunca bloqueia o Início.
+ * Primeiro acesso (lab `onb-01` … `onb-05`): enquanto o servidor diz que o salão não está pronto (`completo`)
+ * e a gestora não optou por pular na sessão atual, o Início leva para `/onboarding`. Erro na checagem nunca bloqueia o Início.
  */
 function PortaDoOnboarding({ me }: { me: ShellMe }) {
   const router = useRouter()
+  const pulado = onboardingPuladoNaSessao(me.salonId)
   const consulta = useQuery({
     queryKey: qk.inicio.onboarding(me.salonId),
     queryFn: ({ signal }) =>
       requestJson('/api/onboarding/status', (entrada) => (entrada as { completo?: unknown } | null)?.completo === false, { signal, cache: 'no-store' }),
-    enabled: me.papel === 'gestor',
+    enabled: me.papel === 'gestor' && !pulado,
     retry: false,
   })
-  const pendente = consulta.data === true
+  const pendente = consulta.data === true && !pulado
   React.useEffect(() => {
     if (pendente) router.replace('/onboarding')
   }, [pendente, router])

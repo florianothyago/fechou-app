@@ -21,16 +21,20 @@ afterEach(() => {
 })
 
 describe('Início da gestora no celular', () => {
-  it('mostra saudação, indicadores, pendências, equipe e próximos como no lab, sem dinheiro', async () => {
+  it('mostra saudação, Recebido hoje da gestora, pendências, equipe e próximos como no lab gm-01', async () => {
     instalarRede({ [HOJE]: { status: 200, body: hojeBase() } })
     renderizar(<GestoraInicio me={meDe()} />)
 
     expect(await screen.findByRole('heading', { name: 'Bom dia, Rose' })).toBeTruthy()
     expect(screen.getByText(/Qua, 28 out/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Configurações' }).getAttribute('href')).toBe('/configuracoes')
+    expect(screen.getByRole('link', { name: 'Cadastros' }).getAttribute('href')).toBe('/cadastros')
 
     const indicadores = document.querySelector('[data-slot="gm-indicadores"]')!
-    expect(within(indicadores as HTMLElement).getByText('Na espera')).toBeTruthy()
-    expect(within(indicadores as HTMLElement).getByText('a mais antiga há 6 min')).toBeTruthy()
+    const recebido = within(indicadores as HTMLElement).getByRole('link', { name: /Recebido hoje/ })
+    expect(recebido.getAttribute('href')).toBe('/financeiro')
+    expect(within(recebido).getByText('R$ 124,57')).toBeTruthy()
+    expect(recebido.textContent).toMatch(/de R\$\s1\.070 previstos/)
     expect(within(indicadores as HTMLElement).getByText('Atendimentos fechados')).toBeTruthy()
     expect(within(indicadores as HTMLElement).getByText('1 atendendo · 2 livres')).toBeTruthy()
     // "Precisa de você": a cliente na espera + a cliente com faltas recentes.
@@ -51,6 +55,21 @@ describe('Início da gestora no celular', () => {
     expect(screen.getByText('em 40 min')).toBeTruthy()
 
     expect(screen.getByText('Dani livre 10:30–11:00')).toBeTruthy()
+  })
+
+  it('recepcionista no celular vê Na espera, sem valores financeiros e sem atalhos administrativos (BR-AUT-007)', async () => {
+    const semDinheiro = hojeBase()
+    delete semDinheiro.dinheiro
+    instalarRede({ [HOJE]: { status: 200, body: semDinheiro } })
+    renderizar(<GestoraInicio me={meDe('recepcionista', 'Ana Paula')} />)
+
+    expect(await screen.findByRole('heading', { name: 'Bom dia, Ana' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Configurações' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Cadastros' })).toBeNull()
+
+    const indicadores = document.querySelector('[data-slot="gm-indicadores"]')!
+    expect(within(indicadores as HTMLElement).getByText('Na espera')).toBeTruthy()
+    expect(within(indicadores as HTMLElement).getByText('a mais antiga há 6 min')).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/R\$|previstos|recebido/i)
   })
 

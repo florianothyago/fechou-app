@@ -62,10 +62,18 @@ vi.stubGlobal('localStorage', {
   removeItem: (k: string) => void guardado.delete(k),
   clear: () => guardado.clear(),
 })
+const sessaoGuardada = new Map<string, string>()
+vi.stubGlobal('sessionStorage', {
+  getItem: (k: string) => sessaoGuardada.get(k) ?? null,
+  setItem: (k: string, v: string) => void sessaoGuardada.set(k, v),
+  removeItem: (k: string) => void sessaoGuardada.delete(k),
+  clear: () => sessaoGuardada.clear(),
+})
 
 beforeEach(() => {
   replace.mockReset()
   guardado.clear()
+  sessaoGuardada.clear()
 })
 afterEach(() => cleanup())
 
@@ -224,6 +232,18 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
     await screen.findByRole('heading', { name: 'Quando o salão abre?' })
     const passos = screen.getByRole('navigation', { name: 'Passos do primeiro acesso' })
     expect(within(passos).getByRole('button', { current: 'step' }).textContent).toContain('Horário')
+    expect(escritas()).toHaveLength(0)
+  })
+
+  it('"Pular por agora" marca apenas na sessão e leva ao Início sem gravar no localStorage', async () => {
+    estadoServidor()
+    instalar()
+    montar(<OnboardingGestora salonId="salao-1" />)
+    await screen.findByRole('heading', { name: 'Como se chama o salão?' })
+    fireEvent.click(screen.getByRole('button', { name: 'Pular por agora' }))
+    expect(window.sessionStorage.getItem('fechou:onboarding-pulado:salao-1')).toBe('1')
+    expect(window.localStorage.getItem('fechou:onboarding-visto:salao-1')).toBeNull()
+    expect(replace).toHaveBeenCalledWith('/')
     expect(escritas()).toHaveLength(0)
   })
 })

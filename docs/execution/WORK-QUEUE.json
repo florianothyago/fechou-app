@@ -257,7 +257,7 @@
     {
       "id": "AUD-FOLLOWUP",
       "title": "Aceite conjunto das correções e cobertura da auditoria",
-      "status": "blocked",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/README.md",
       "dependsOn": [
         "COR-01",
@@ -274,26 +274,28 @@
       ],
       "evidence": [
         "docs/specs/mvp-v3/DECISIONS.md",
-        "docs/quality/QA-COVERAGE-2026-11-06.md"
-      ],
-      "blocker": "Pacote separado em COR-01..07; depende das decisões explicitadas e das entregas verificadas. Organização documental não corrige produto nem encerra achados."
+        "docs/quality/QA-COVERAGE-2026-11-06.md",
+        "docs/quality/COR-LOTE-4-2026-11-07.md",
+        "tests/e2e/auditoria-mvp.spec.ts"
+      ]
     },
     {
       "id": "UX-DECISIONS",
       "title": "Três respostas de fluxo restantes",
-      "status": "blocked",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
       "dependsOn": [],
       "acceptance": [
         "Respostas explícitas registradas sem reabrir D-03/D-05 ou incluir o papel assistente no MVP."
       ],
-      "evidence": [],
-      "blocker": "Thyago: onboarding incompleto sempre retorna ao assistente de configuração? Fechar comanda no Início abre detalhe? Passo 4 lista toda a equipe?"
+      "evidence": [
+        "docs/specs/mvp-v3/DECISIONS.md"
+      ]
     },
     {
       "id": "UI-POLISH",
       "title": "Acabamento das telas selecionadas",
-      "status": "blocked",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-07-UI-UX-E-ACEITE.md",
       "dependsOn": [
         "COR-06",
@@ -302,8 +304,15 @@
       "acceptance": [
         "UX-01..05 no escopo de telas selecionado; AUD-07/08 tratados, desvio aprovado quando houver e regressões pertinentes aprovadas."
       ],
-      "evidence": [],
-      "blocker": "Após integração funcional e respostas de fluxo: escolher telas/estados e decidir Recebido hoje da gestora no celular (AUD-08).",
+      "evidence": [
+        "src/components/v3/segmented.tsx",
+        "src/features/gestora-mobile/gestora-inicio.tsx",
+        "src/features/onboarding/onboarding-gestora.tsx",
+        "src/features/inicio/inicio-page.tsx",
+        "src/features/inicio/detalhe-atendimento.tsx",
+        "docs/quality/COR-LOTE-4-2026-11-07.md",
+        "tests/e2e/auditoria-mvp.spec.ts"
+      ],
       "execution": {
         "batch": 4,
         "lane": "telas e estados selecionados"

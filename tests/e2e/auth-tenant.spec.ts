@@ -96,6 +96,8 @@ async function seedOnboarding(salonId: string) {
   })
   // Onboarding v3 só fecha com régua vinculada ao serviço e horário de funcionamento.
   await prisma.reguaServico.create({ data: { salonId, reguaId: regua.id, servicoId: service.id } })
+  // COR-01: prontidão exige vínculo explícito profissional↔serviço.
+  await prisma.profissionalServico.create({ data: { salonId, profissionalId: professional.id, servicoId: service.id } })
   await prisma.horarioFuncionamento.create({ data: { salonId, diaSemana: 1, abreMin: 540, fechaMin: 1080 } })
   return professional
 }
@@ -119,6 +121,7 @@ test.afterAll(async () => {
         prisma.usuario.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.cliente.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.horarioFuncionamento.deleteMany({ where: { salonId: { in: salonIds } } }),
+        prisma.profissionalServico.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.reguaComissao.deleteMany({ where: { OR: [{ salonId: { in: salonIds } }, { servico: { salonId: { in: salonIds } } }] } }),
         prisma.servico.deleteMany({ where: { salonId: { in: salonIds } } }),
         prisma.profissional.deleteMany({ where: { salonId: { in: salonIds } } }),
