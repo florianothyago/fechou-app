@@ -30,4 +30,5 @@ project: Fechou
 
 ## Próximo Passo
 
-Consolidar o commit do Lote 4 na branch `codex/auditoria-mvp-20261106` e realizar o merge seguro na branch `main`.
+Merge na `main` concluído com sucesso via commit `0fc7b45`. Todas as suítes de teste de arquitetura, TypeScript, linter, testes unitários, integração e E2E Playwright foram validadas e estão verdes na branch principal.
+Os itens de infraestrutura externa (`STORAGE`, `WA-PILOT`, `GESTORA-RECOVERY` e `PILOT`) permanecem organizados no backlog aguardando ativação na fase do Salão Piloto.
