@@ -16,6 +16,8 @@ test('TMP-04/05: nova aba pelo link remarca, recarrega e cancela com persistênc
   const salon = await db.salon.create({data:{nome:'Calendário do link',slug:`e2e-link-${randomUUID()}`,timeZone:'America/Sao_Paulo'}});salons.push(salon.id)
   const pro = await db.profissional.create({data:{salonId:salon.id,nome:'Executora Calendário'}})
   const service = await db.servico.create({data:{salonId:salon.id,nome:'Serviço Calendário',precoBase:123.45,duracaoMinutos:60}})
+  const rule = await db.reguaComissao.create({data:{salonId:salon.id,servicoId:service.id,nome:'Regra do serviço',percentualA:30,percentualB:20,percentualC:50}})
+  await db.reguaServico.create({data:{salonId:salon.id,servicoId:service.id,reguaId:rule.id}})
   await db.profissionalServico.create({data:{salonId:salon.id,profissionalId:pro.id,servicoId:service.id}})
   await db.horarioFuncionamento.createMany({data:Array.from({length:7},(_,diaSemana)=>({salonId:salon.id,diaSemana,abreMin:480,fechaMin:1200}))})
   const initial = await browser.newContext({baseURL:process.env.APP_URL})

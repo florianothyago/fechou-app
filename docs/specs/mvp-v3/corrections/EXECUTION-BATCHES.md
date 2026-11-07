@@ -14,7 +14,7 @@ project: Fechou
 Este documento organiza o despacho aprovado em conversa, sem criar uma nova fila.
 [WORK-QUEUE](../../../execution/WORK-QUEUE.json) continua sendo a fonte de estados e `dependsOn`;
 [STATE](../../../execution/STATE.md), [HANDOFF](../../../execution/HANDOFF.md) e as specs registram o contexto e os critérios vigentes.
-A autorização de paralelismo posterior prevalece sobre a restrição anterior de execução sequencial neste pacote.
+A regra mais recente, aprovada em2026-11-07, limita a execução a um implementador por vez e revisão separada.
 Organizar lotes não implementa correções, não encerra achados e não aprova regras abertas.
 
 ## Protocolo de despacho
@@ -120,3 +120,7 @@ verificação local não equivale a aceite de usuárias ou prontidão para pilot
 Riscos centrais: conflito em arquivos e testes compartilhados, provas concorrentes no mesmo ambiente, política de segurança não definida,
 reconciliação de corte/fuso e dependência EVT-05. Um bloqueio suspende o caso afetado e é comunicado ao coordenador;
 não autoriza alterar regra de negócio, segurança ou retenção por palpite.
+
+## Retomada do lote2 em2026-11-07
+
+Decisões COR01/04 aprovadas no registro DECISIONS. Sequência: (1) habilitações explícitas e prontidão derivada, PR01..06; (2) versão da sessão e falha temporária fechada, AUT01..06, integrando revalidação do canal EVT05; (3) revisão separada dos diffs, bateria comum/PG/tipos/arquitetura e E2E pertinente, atualização da fila conforme evidência. O coordenador mantém documentos/fila e runner PG/E2E exclusivos. Não executar COR06 antes de provar COR01/04/05.

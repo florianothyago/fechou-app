@@ -1,5 +1,5 @@
 import { projetarPara } from '../projetar-para'
-import { ConviteExpiradoError,ConflictError,ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
+import { DomainError,ConviteExpiradoError,ConflictError,ForbiddenError,NotFoundError,UnauthorizedError,ValidationError } from '@/shared/errors/domain-errors'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { requireRole } from '@/shared/http/tenant-context'
 import { assertActiveIdentity, normalizeEmail, normalizeSalonChanges, RateLimitExceededError, validatePassword,validateSlug } from '../../domain/IdentityPolicy'
@@ -12,7 +12,7 @@ export class IdentidadeUseCases{
   private readonly crypto:IIdentityCrypto,
   private readonly rateLimiter?:IIdentityRateLimiter,
  ){}
- private async session(user:{id:string;salonId:string;email:string;papel:string;profissionalId:string|null}){if (!['gestor','profissional','recepcionista'].includes(user.papel) || (user.papel === 'profissional') !== Boolean(user.profissionalId)) throw new ForbiddenError('Papel ou vínculo inválido'); return this.crypto.signSession({userId:user.id,salonId:user.salonId,email:user.email,role:user.papel as 'gestor'|'profissional'|'recepcionista',profissionalId:user.profissionalId??null})}
+ private async session(user:{id:string;salonId:string;email:string;papel:string;profissionalId:string|null;sessoesValidasDesde?:Date|null}){if (!['gestor','profissional','recepcionista'].includes(user.papel) || (user.papel === 'profissional') !== Boolean(user.profissionalId)) throw new ForbiddenError('Papel ou vínculo inválido'); return this.crypto.signSession({userId:user.id,salonId:user.salonId,email:user.email,role:user.papel as 'gestor'|'profissional'|'recepcionista',profissionalId:user.profissionalId??null,sessionVersion:String(user.sessoesValidasDesde?.getTime()??0)})}
  private async enforceRateLimit(scope:string,key:string,maxAttempts=5,windowMs=15*60*1000){
   if(!this.rateLimiter)return
   const decision=await this.rateLimiter.consume({scope,key,maxAttempts,windowMs})
@@ -22,7 +22,8 @@ export class IdentidadeUseCases{
   if(!input.email||!input.senha)throw new ValidationError('Email e senha obrigatorios')
   const email=normalizeEmail(input.email)
   await this.enforceRateLimit('login',email)
-  const user=await this.repo.userByEmail(email)
+  let user
+  try { user=await this.repo.userByEmail(email) } catch { throw new DomainError('Serviço temporariamente indisponível','SERVICE_UNAVAILABLE',503) }
   if(!user||!await this.crypto.verify(input.senha,user.senha))throw new UnauthorizedError('Email ou senha incorretos')
   if(user.profissionalId&&(!user.profissional?.ativo||user.profissional.salonId!==user.salonId))throw new ForbiddenError('Profissional inativa ou de outro salão')
   if(this.rateLimiter)await this.rateLimiter.reset('login',email)
@@ -87,13 +88,13 @@ export class IdentidadeUseCases{
   requireRole(ctx,['gestor']);await this.authorizeActiveSession(ctx)
   const alvo=await this.repo.teamUser(ctx.salonId,input)
   if(!alvo||alvo.papel==='gestor')throw new NotFoundError('Pessoa da equipe não encontrada')
-  const token=await this.crypto.signInvite({salonId:ctx.salonId,email:alvo.email,redefinirUsuarioId:alvo.id,convidadoPorId:ctx.userId,...(alvo.profissionalId?{profissionalId:alvo.profissionalId,role:'profissional' as const}:{role:'recepcionista' as const})})
+  const token=await this.crypto.signInvite({salonId:ctx.salonId,email:alvo.email,redefinirUsuarioId:alvo.id,sessionVersion:String(alvo.sessoesValidasDesde?.getTime()??0),convidadoPorId:ctx.userId,...(alvo.profissionalId?{profissionalId:alvo.profissionalId,role:'profissional' as const}:{role:'recepcionista' as const})})
   return {ok:true,conviteUrl:`/aceitar-convite?token=${token}`,email:alvo.email}
  }
  /** Link já usado (emitido antes da última troca) ou de outra conta não vale. */
  private async resetTarget(payload:InviteClaims){
   const alvo=await this.repo.teamUser(payload.salonId,{usuarioId:payload.redefinirUsuarioId})
-  const usado=alvo?.sessoesValidasDesde&&(payload.iat??0)<Math.floor(alvo.sessoesValidasDesde.getTime()/1000)
+  const usado=payload.sessionVersion===undefined || payload.sessionVersion!==String(alvo?.sessoesValidasDesde?.getTime()??0)
   if(!alvo||alvo.papel==='gestor'||normalizeEmail(payload.email)!==alvo.email||usado)throw new ValidationError('Este link já foi usado ou não vale mais. Peça um novo à gestora.')
   return alvo
  }
@@ -128,7 +129,7 @@ export class IdentidadeUseCases{
   }
   if(payload.redefinirUsuarioId){
    const alvo=await this.resetTarget(payload)
-   const user=await this.repo.resetPassword(payload.salonId,alvo.id,await this.crypto.hash(input.senha),new Date())
+   const user=await this.repo.resetPassword(payload.salonId,alvo.id,alvo.email,await this.crypto.hash(input.senha),new Date(),alvo.sessoesValidasDesde)
    return {body:{ok:true,redirect:user.papel==='profissional'?'/profissional':'/',usuario:{id:user.id,email:user.email,nome:user.nome,role:user.papel}},sessionToken:await this.session(user)}
   }
   const email=normalizeEmail(payload.email)

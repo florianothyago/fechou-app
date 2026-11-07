@@ -124,6 +124,7 @@ export function mesmoNome(a: string, b: string): boolean {
 }
 
 export interface EstadoDoSalao {
+  completo?: boolean
   /** Pendências de `/api/onboarding/status` (`TIME_ZONE`, `SCHEDULE`). */
   pendencias: readonly string[]
   /** WhatsApp ou endereço já preenchidos: o passo "Salão" já foi visto. */
@@ -139,10 +140,11 @@ export interface EstadoDoSalao {
  * Usa o que o servidor tem, não o que a tela lembrava; por isso voltar depois de fechar a aba não duplica nada.
  */
 export function passoDeRetomada(e: EstadoDoSalao): Passo {
+  if (e.completo) return 4
   if (e.pendencias.includes('TIME_ZONE') || !e.salaoPreenchido) return 0
-  if (e.pendencias.includes('SCHEDULE')) return 1
+  if (e.pendencias.includes('SCHEDULE') || e.pendencias.includes('BUSINESS_HOURS')) return 1
   if (e.servicos === 0 || e.servicosComRegua === 0) return 2
-  if (e.profissionais === 0) return 3
+  if (e.profissionais === 0 || e.pendencias.includes('SERVICE_PROFESSIONAL')) return 3
   return 4
 }
 

@@ -25,8 +25,9 @@ export async function disponibilidadeV3(input:Input, now=new Date(),client:Prism
  }
  try { maisDias(inicio,0) } catch { throw new ValidationError('Data inválida') }
  const fim=maisDias(inicio,dias)
+ const regra=await client.reguaComissao.findFirst({where:{OR:[{servicoId:service.id,servico:{salonId:salon.id},OR:[{salonId:salon.id},{salonId:null}]},{salonId:salon.id,servicos:{some:{salonId:salon.id,servicoId:service.id}}}]},select:{id:true}})
  const [profs,horarios,feriados,appointments,ofertas]=await Promise.all([
-  client.profissional.findMany({where:{salonId:salon.id,ativo:true,...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
+  client.profissional.findMany({where:{salonId:salon.id,ativo:true,OR:[{tipoVinculo:'sublocada'},...(regra?[{geraFinanceiro:true}]:[])],...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
   client.horarioFuncionamento.findMany({where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
   client.feriado.findMany({where:{salonId:salon.id,data:{gte:inicio,lt:fim}},select:{data:true,fechado:true,abreMin:true,fechaMin:true}}),
   client.agendamento.findMany({where:{salonId:salon.id,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${fim}T00:00:00Z`)},status:{in:OCCUPIED_APPOINTMENT_STATUSES}},select:{profissionalId:true,dataHora:true,duracaoMinutos:true,servico:{select:{duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),

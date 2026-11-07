@@ -1,7 +1,7 @@
 ---
 title: COR-01 - Prontidão e habilitações
-updated: 2026-11-06
-status: proposed
+updated: 2026-11-07
+status: current
 lifecycle: active
 knowledge_kind: reusable
 project: Fechou
@@ -17,12 +17,11 @@ Execução: Lote 2, frente de prontidão, após as duas decisões abaixo. A defi
 
 Aplicam-se as [regras comuns](README.md), [CORE-01 CID-D](../core/CORE-01-IDENTIDADE-E-PRONTIDAO.md), [BE-03](../backend/BE-03-RESERVA-PUBLICA.md) e [UI-01](../ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md). O backend atual conta profissionais, serviços, réguas e horários separadamente; a disponibilidade pública exige `ProfissionalServico`. A auditoria encontrou `completo=true` e nenhum vínculo para os serviços criados.
 
-## Decisões ainda necessárias
+## Decisões aprovadas em 2026-11-07
 
-1. Como a gestora informa os serviços de cada profissional durante a configuração: seleção explícita no passo de equipe ou configuração posterior? Não vincular toda a equipe a todos os serviços automaticamente.
-2. A conclusão global exige todos os serviços oferecidos habilitados ou basta um caminho válido de reserva, mantendo os demais como pendências? Não confundir estar configurado com haver vaga hoje.
+[Registro de aprovação](../DECISIONS.md#aprovação-de-2026-11-07--habilitações-prontidão-e-sessões). A gestora seleciona explicitamente os serviços por profissional no passo de equipe e pode editar depois; não vincular automaticamente toda equipe. Prontidão global exige ao menos um caminho válido de reserva, com pendências dos demais serviços e sem oferecê-los antes da configuração. Agenda lotada não invalida configuração.
 
-Proposta técnica: reutilizar o cadastro de habilitações existente, derivar a prontidão no servidor e expor pendências acionáveis. O código de pendência e sua compatibilidade serão fechados com essas respostas; não inventar novo campo nesta reorganização.
+Reutilizar cadastro de habilitações existente e derivar prontidão no servidor, considerando entidades ativas, mesmo salão e regras aplicáveis. Exceção de sublocada preservada. Sem novo schema presumido. Respostas fechadas; tarefa pronta para implementação e provas PR-01..06.
 
 ## Escopo e caminhos
 
@@ -45,7 +44,7 @@ Proposta técnica: reutilizar o cadastro de habilitações existente, derivar a 
 
 Testes-base: `src/modules/identidade/infrastructure/__tests__/onboarding-time-zone.test.ts`, `src/features/onboarding/__tests__/onboarding-v3.test.tsx`, `tests/integration/identity-catalog.test.ts` e `tests/e2e/auditoria-mvp.spec.ts` (AUD-NOVO-SALAO). Provar PR-05 com HTTP real e consulta independente do vínculo/reserva no PostgreSQL.
 
-Saída: contrato atualizado, habilitações comprovadas e detector de AUD-02 aprovado. Continua `needs_definition` até fechar as duas decisões; testes de caracterização podem ser preparados antes. Sem alteração de schema presumida.
+Saída: contrato atualizado, habilitações comprovadas e detector de AUD-02 aprovado. Decisões fechadas em2026-11-07; conclusão depende da implementação e das provas. Sem alteração de schema presumida.
 
 ## Precisão recomendada pela revisão QA
 

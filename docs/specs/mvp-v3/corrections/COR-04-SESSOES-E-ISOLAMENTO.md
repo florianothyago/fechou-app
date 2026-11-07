@@ -1,7 +1,7 @@
 ---
 title: COR-04 - Sessões e isolamento
-updated: 2026-11-06
-status: proposed
+updated: 2026-11-07
+status: current
 lifecycle: active
 knowledge_kind: reusable
 project: Fechou
@@ -26,7 +26,7 @@ No código atual, `src/shared/http/session-revocation.ts` compara segundos intei
 3. Propor mecanismo que distinga sessões antigas/novas sem expulsar indefinidamente o novo login. Comparar precisão temporal e versão de sessão; avaliar compatibilidade de tokens e múltiplos processos. Não escolher schema/migration por antecipação.
 4. Registrar a política para tokens legados sem `iat`, indisponibilidade do banco e prazo de propagação/cache antes de alterar esses comportamentos. Não reduzir a regra vigente de revogar sessões após redefinição.
 
-O mecanismo e os pontos sem política explícita mantêm a correção em `needs_definition`. Preparar evidência não depende dessas escolhas. Recuperação operacional da própria gestora pertence a `GESTORA-RECOVERY`.
+As políticas abaixo foram aprovadas; implementação técnica delegada, sem schema novo por antecipação. Recuperação operacional da própria gestora pertence a `GESTORA-RECOVERY`.
 
 ## Casos e aceite
 
@@ -52,3 +52,9 @@ O teste atual aceita o mesmo segundo e a auditoria separa segundos; caracterizar
 ## Snapshot de execução de 2026-11-06
 
 A [caracterização real](../../../quality/COR-LOTE-1-2026-11-06.md#cor-04--caracterização-sem-correção-de-segurança) reproduziu a sessão antiga aceita no mesmo segundo, inclusive após expirar o cache. Proposta de mecanismo/políticas enviada a Thyago, ainda sem resposta. Nenhuma correção de segurança implementada.
+
+## Políticas aprovadas em 2026-11-07
+
+[Registro de aprovação](../DECISIONS.md#aprovação-de-2026-11-07--habilitações-prontidão-e-sessões). Sessões anteriores à redefinição são revogadas mesmo no mesmo segundo; novo login deve funcionar. Tokens antigos incompatíveis exigem novo login. Indisponibilidade de consulta resulta em acesso protegido temporariamente indisponível com retentativa, sem autorização por omissão nem transformar erro de banco em senha inválida. Sem cache intencional de15s entre processos.
+
+Direção técnica: reutilizar marcador sessoesValidasDesde existente como versão vinculada ao token de sessão; emitir a partir do mesmo estado de credencial validado, evitando corrida login/troca. Consultar identidade/versão atual em cada requisição protegida, conferindo salão/papel/vínculo ativo; erro temporário503, sessão antiga401. Canal longo deve revalidar antes de publicar novos dados e encerrar quando revogada/indisponível, inclusive em reconexão; medir/documentar intervalo do canal sem prometer instantaneidade absoluta entre escritas e entrega. Sem migração de autenticação nem enfraquecer validação dos casos de uso.

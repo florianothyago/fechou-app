@@ -28,7 +28,7 @@ async function seed(f: Awaited<ReturnType<typeof fixture>>, count: number, optio
 async function open(salonId: string, cursor: string, role: 'gestor' | 'recepcionista' | 'profissional' = 'gestor') {
   const actor = actors.get(salonId)!
   const abort = new AbortController()
-  const response = await GET(new Request('http://localhost/api/eventos', { headers: { 'x-salon-id': salonId, 'x-user-id': actor[role], 'x-user-role': role, ...(role === 'profissional' ? { 'x-profissional-id': actor.profissionalId } : {}), 'Last-Event-ID': cursor }, signal: abort.signal }))
+  const response = await GET(new Request('http://localhost/api/eventos', { headers: { 'x-salon-id': salonId, 'x-user-id': actor[role], 'x-user-role': role, 'x-session-version': '0', ...(role === 'profissional' ? { 'x-profissional-id': actor.profissionalId } : {}), 'Last-Event-ID': cursor }, signal: abort.signal }))
   expect(response.status).toBe(200)
   expect(response.headers.get('content-type')).toContain('text/event-stream')
   const reader = response.body!.getReader()

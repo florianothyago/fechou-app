@@ -2,8 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lerEventoAoVivo } from '@/features/shared/live/event-keys'
 import { isAllowed, requiredAccess } from '@/lib/authz'
 
-const db = vi.hoisted(() => ({ domainEventOutbox: { findFirst: vi.fn(), findMany: vi.fn() } }))
+const db = vi.hoisted(() => ({
+  domainEventOutbox: { findFirst: vi.fn(), findMany: vi.fn() },
+  usuario: { findUnique: vi.fn() },
+}))
 vi.mock('@/shared/db/client', () => ({ db }))
+vi.mock('@/lib/db', () => ({ db }))
 import { GET } from '../route'
 
 const row = (id: string, salonId: string, eventType: string, profissionalId = 'p1') => ({
@@ -12,10 +16,18 @@ const row = (id: string, salonId: string, eventType: string, profissionalId = 'p
   payload: { profissionalId, valorTotal: 5000, cliente: 'segredo' },
 })
 const rows = [row('1', 's1', 'agendamento.criado'), row('2', 's2', 'agendamento.criado'), row('3', 's1', 'atendimento.concluido', 'p2'), row('4', 's1', 'agendamento.alterado'), row('5', 's1', 'agendamento.lembrete')]
-const headers = (role = 'gestor') => ({ 'x-salon-id': 's1', 'x-user-id': 'u1', 'x-user-role': role, ...(role === 'profissional' ? { 'x-profissional-id': 'p1' } : {}) })
+const headers = (role = 'gestor') => ({ 'x-salon-id': 's1', 'x-user-id': 'u1', 'x-user-role': role, 'x-session-version': '0', ...(role === 'profissional' ? { 'x-profissional-id': 'p1' } : {}) })
 
 beforeEach(() => {
   vi.clearAllMocks()
+  db.usuario.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) => ({
+    id: where.id,
+    salonId: 's1',
+    papel: 'gestor',
+    profissionalId: null,
+    sessoesValidasDesde: null,
+    profissional: null,
+  }))
   db.domainEventOutbox.findFirst.mockImplementation(async ({ where }: { where: { salonId: string, eventId?: string } }) => {
     const found = rows.filter(r => r.salonId === where.salonId && (!where.eventId || r.eventId === where.eventId))
     return where.eventId ? found[0] ?? null : found.at(-1) ?? null
@@ -26,6 +38,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 async function read(role = 'gestor', cursor = '1') {
+  db.usuario.findUnique.mockResolvedValue({
+    id: 'u1',
+    salonId: 's1',
+    papel: role,
+    profissionalId: role === 'profissional' ? 'p1' : null,
+    sessoesValidasDesde: null,
+    profissional: role === 'profissional' ? { id: 'p1', salonId: 's1', ativo: true } : null,
+  })
   const abort = new AbortController()
   const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(role), 'Last-Event-ID': cursor }, signal: abort.signal }))
   const reader = res.body!.getReader()

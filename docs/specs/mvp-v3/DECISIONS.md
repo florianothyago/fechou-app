@@ -71,3 +71,13 @@ A recepção pode ver os itens e totais necessários à cobrança das comandas d
 Encerra a divergência AUD-09 entre BR-AUT-007 e o DTO C de M4. Os preços e totais operacionais observados em AUD-01 não são, por si só, vazamento; reclassificar o achado com esta decisão, preservando o relatório original. Isso não autoriza todas as chaves monetárias nem acrescenta relatórios financeiros à recepção. A referência ao dia descreve a cobrança operacional; não cria um bloqueio novo por data nas rotas da agenda.
 
 Contratos e testes passam a distinguir cobrança de gestão financeira. Nenhuma mudança em cálculo, caixa, habilitação de serviços ou outros achados foi decidida por esta resposta.
+
+## Aprovação de 2026-11-07 — habilitações, prontidão e sessões
+
+Thyago aprovou explicitamente as três recomendações para liberar o lote2:
+
+- Gestora seleciona serviços de cada profissional durante a configuração da equipe e pode editar depois. Sem vínculo automático de toda equipe a todos os serviços.
+- Reserva pública pode ser liberada com pelo menos um caminho válido serviço+profissional e demais configurações exigidas. Serviços restantes são pendências explícitas e não reserváveis até configuração; lotação temporária não desfaz prontidão.
+- Redefinir senha invalida acessos anteriores, inclusive emitidos no mesmo segundo, preservando o novo login. Sessões antigas incompatíveis exigem novo login. Se o banco não puder verificar a sessão, negar temporariamente o acesso protegido com erro e possibilidade de tentar novamente. A implementação técnica foi delegada ao agente; não se mantém janela intencional de15s por cache para revogação. Aplicar também ao canal de eventos antes de nova entrega; medir/documentar a janela operacional do canal.
+
+Não reabre recuperação autônoma/credenciais/canais da D-03, UX posterior nem autoriza implantação. Specs COR-01/COR-04 detalham aceite; autorização de comportamento não equivale a implementação comprovada.

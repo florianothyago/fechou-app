@@ -121,7 +121,7 @@
     {
       "id": "COR-01",
       "title": "Prontidão e habilitações para reserva pública",
-      "status": "needs_definition",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-01-PRONTIDAO-E-HABILITACOES.md",
       "dependsOn": [
         "AUD-MVP"
@@ -129,8 +129,11 @@
       "acceptance": [
         "Regra de habilitação e alcance da prontidão definidos; PR-01..06 comprovados; AUD-02 tratado com reserva de salão recém-configurado."
       ],
-      "evidence": [],
-      "blocker": "Definir onde a gestora escolhe serviços por profissional e se a prontidão global exige todos os serviços habilitados ou um caminho válido com pendências explícitas.",
+      "evidence": [
+        "docs/quality/COR-LOTE-2-2026-11-07.md",
+        "tests/integration/cor-prontidao.test.ts",
+        "tests/e2e/cor-prontidao.spec.ts"
+      ],
       "execution": {
         "batch": 2,
         "lane": "prontidao"
@@ -177,7 +180,7 @@
     {
       "id": "COR-04",
       "title": "Revogação de sessões e isolamento no mesmo segundo",
-      "status": "needs_definition",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-04-SESSOES-E-ISOLAMENTO.md",
       "dependsOn": [
         "AUD-MVP"
@@ -186,9 +189,10 @@
         "AUT-01..06 caracterizados e aprovados após definição do mecanismo; sessão antiga revogada sem bloquear novo login; leitura, comando, replay e eventos no escopo correto."
       ],
       "evidence": [
-        "docs/quality/COR-LOTE-1-2026-11-06.md"
+        "docs/quality/COR-LOTE-1-2026-11-06.md",
+        "docs/quality/COR-LOTE-2-2026-11-07.md",
+        "tests/integration/cor-sessoes-characterization.test.ts"
       ],
-      "blocker": "Caracterizar emissão/troca no mesmo segundo e fechar mecanismo compatível; registrar política de tokens legados, falha de leitura e propagação antes de alterar o comportamento atual.",
       "execution": {
         "batch": 2,
         "lane": "sessoes"
@@ -197,7 +201,7 @@
     {
       "id": "COR-05",
       "title": "Validar eventos ao vivo e reconexão",
-      "status": "blocked",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-05-EVENTOS-E-RECONEXAO.md",
       "dependsOn": [
         "AUD-MVP",
@@ -208,18 +212,19 @@
         "A parte de revogação de EVT-05 depende da definição e entrega de COR-04; execução parcial no lote 1 não encerra esta tarefa."
       ],
       "evidence": [
-        "docs/quality/COR-LOTE-1-2026-11-06.md"
+        "docs/quality/COR-LOTE-1-2026-11-06.md",
+        "docs/quality/COR-LOTE-2-2026-11-07.md",
+        "tests/integration/cor-eventos.test.ts"
       ],
       "execution": {
         "batch": 1,
         "lane": "eventos; integracao de revogacao no lote 2"
-      },
-      "blocker": "Parte independente comprovada e revisada; revogação EVT-05 depende da definição e implementação COR-04. Não encerrar por resultados de reconexão/troca de conta."
+      }
     },
     {
       "id": "COR-06",
       "title": "Corrigir dados fictícios e ações sem operação nas telas",
-      "status": "blocked",
+      "status": "ready",
       "spec": "docs/specs/mvp-v3/corrections/COR-06-INTEGRACAO-FUNCIONAL.md",
       "dependsOn": [
         "COR-01",
@@ -232,7 +237,6 @@
         "INT-01..06 e AUD-03/04/05/06/10/11 aprovados; tela reflete API/banco e confirmação vem de recibo autoritativo; recuperação preserva chave/corpo e escopo."
       ],
       "evidence": [],
-      "blocker": "Etapa posterior à validação dos contratos/backend, conforme sequência pedida; lacuna de DTO deve voltar ao módulo dono, sem fallback fictício.",
       "execution": {
         "batch": 3,
         "lane": "detalhe INT-01..03; recepcao INT-04; profissional INT-05..06"

@@ -1,4 +1,6 @@
 import { db } from '@/shared/db/client'
+import { sessaoRevogada } from '@/shared/http/session-revocation'
+import type { SessionPayload } from '@/lib/auth'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 
 // Only event types currently produced by the transactional outbox and present in the live contract.
@@ -37,7 +39,7 @@ export function eventoVisivelParaUsuario(tipo: string, aggregateType: string, pa
  return true
 }
 
-export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string | null, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
+export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string | null, signal: AbortSignal, session: SessionPayload): Promise<ReadableStream<Uint8Array>> {
   const anchor: Cursor | null = lastId
     ? await db.domainEventOutbox.findFirst({ where: { salonId: ctx.salonId, eventId: lastId }, select: { eventId: true, createdAt: true } })
     : null
@@ -74,6 +76,7 @@ export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string
       ping = setInterval(() => { if (!stopped) controller.enqueue(encoder.encode(': ping\n\n')) }, heartbeatMs)
       const poll = async () => {
         try {
+          if (await sessaoRevogada(session)) { stop(); return }
           const cutoff = new Date(Math.max(floor.getTime(), highWater.getTime() - overlapMs))
           let page: Cursor | null = null
           let output = ''
@@ -100,6 +103,8 @@ export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string
               output += `id: ${event.eventId}\ndata: ${JSON.stringify(data)}\n\n`
             }
             if (output) {
+              if (await sessaoRevogada(session)) { stop(); return }
+              if (stopped) return
               controller.enqueue(encoder.encode(output))
               output = ''
             }

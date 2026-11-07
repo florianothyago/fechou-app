@@ -49,9 +49,9 @@ describe('D-03: gestora redefine a senha da equipe', () => {
 
   it('troca a senha, marca o corte das sessões e entra', async () => {
     const { useCases, repo, crypto } = montar()
-    crypto.verifyInvite.mockResolvedValue({ salonId: 's1', email: 'bruna@x.test', redefinirUsuarioId: 'u-bruna', iat: 1000 })
+    crypto.verifyInvite.mockResolvedValue({ salonId: 's1', email: 'bruna@x.test', redefinirUsuarioId: 'u-bruna', sessionVersion: '0', iat: 1000 })
     const r = await useCases.acceptInvite({ token: 't', senha: 'NovaSenha123!' })
-    expect(repo.resetPassword).toHaveBeenCalledWith('s1', 'u-bruna', 'hash:NovaSenha123!', expect.any(Date))
+    expect(repo.resetPassword).toHaveBeenCalledWith('s1', 'u-bruna', 'bruna@x.test', 'hash:NovaSenha123!', expect.any(Date), null)
     expect(r.sessionToken).toBe('sessao')
     expect(r.body).toMatchObject({ redirect: '/profissional' })
   })

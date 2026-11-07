@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PrismaIdentidadeRepository } from '../PrismaIdentidadeRepository'
 
-const mocks = vi.hoisted(() => ({ salon: vi.fn(), professional: vi.fn(), service: vi.fn(), rule: vi.fn(), hours: vi.fn() }))
+const mocks = vi.hoisted(() => ({ salon: vi.fn(), professional: vi.fn(), service: vi.fn(), rule: vi.fn(), hours: vi.fn(), services: vi.fn() }))
 vi.mock('@/lib/db', () => ({ db: {
   salon: { findUnique: mocks.salon }, profissional: { count: mocks.professional },
-  servico: { count: mocks.service }, reguaServico: { count: mocks.rule }, horarioFuncionamento: { count: mocks.hours },
+  servico: { count: mocks.service, findMany: mocks.services }, reguaServico: { count: mocks.rule }, horarioFuncionamento: { findMany: mocks.hours },
 } }))
 const ctx = { salonId: 's1', userId: 'u1', role: 'gestor' as const, profissionalId: null }
 
@@ -14,7 +14,8 @@ describe('prontidão de fuso do salão', () => {
     mocks.professional.mockResolvedValue(1)
     mocks.service.mockResolvedValue(1)
     mocks.rule.mockResolvedValue(1)
-    mocks.hours.mockResolvedValue(1)
+    mocks.hours.mockResolvedValue([{abreMin:480,fechaMin:1080}])
+    mocks.services.mockResolvedValue([{id:'s',reguas:[{id:'r'}],reguasCompartilhadas:[],profissionaisHabilitados:[{profissional:{tipoVinculo:'comissionada',geraFinanceiro:true}}]}])
   })
   it.each([null, 'fuso-invalido'])('mantém pendência para fuso %s', async (timeZone) => {
     mocks.salon.mockResolvedValue({ timeZone })
@@ -33,12 +34,13 @@ describe('prontidão de fuso do salão', () => {
   })
   it('aponta SCHEDULE quando não há horários explícitos', async () => {
     mocks.salon.mockResolvedValue({ timeZone: 'America/Manaus' })
-    mocks.hours.mockResolvedValue(0)
+    mocks.hours.mockResolvedValue([])
     expect(await new PrismaIdentidadeRepository().onboarding(ctx)).toMatchObject({ completo: false, pendencias: [{code:'SCHEDULE',action:'configuration'}] })
   })
   it('não marca completo quando falta requisito anterior', async () => {
     mocks.salon.mockResolvedValue({ timeZone: 'America/Manaus' })
     mocks.service.mockResolvedValue(0)
+    mocks.services.mockResolvedValue([])
     expect((await new PrismaIdentidadeRepository().onboarding(ctx)).completo).toBe(false)
   })
 })

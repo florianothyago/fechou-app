@@ -181,7 +181,7 @@ export function carregarHistorico(signal?: AbortSignal): Promise<ConfigHistorico
 const pendenciaSchema = z.object({
   code: z.string(),
   action: z.string().optional(),
-  entityId: z.string().optional(),
+  entityId: z.string().optional(), entityName: z.string().optional(),
 })
 const onboardingSchema = z.object({
   completo: z.boolean(),
@@ -190,7 +190,7 @@ const onboardingSchema = z.object({
   reguas: z.number().int().nonnegative(),
   // O contrato atual devolve objetos `{ code, action }`; aceita também texto puro (cliente antigo) sem quebrar.
   pendencias: z
-    .array(z.union([pendenciaSchema, z.string().transform((code) => ({ code, action: undefined, entityId: undefined }))]))
+    .array(z.union([pendenciaSchema, z.string().transform((code) => ({ code, action: undefined, entityId: undefined, entityName: undefined }))]))
     .default([]),
 })
 export type ConfigPendencia = z.infer<typeof onboardingSchema>['pendencias'][number]

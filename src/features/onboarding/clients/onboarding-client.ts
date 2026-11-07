@@ -4,7 +4,7 @@ import { requestJson } from '@/features/shared/http/request-json'
 
 const nonNegativeCount = z.number().int().nonnegative()
 
-const pendenciaSchema = z.object({ code: z.string(), action: z.string().optional(), entityId: z.string().optional() })
+const pendenciaSchema = z.object({ code: z.string(), action: z.string().optional(), entityId: z.string().optional(), entityName: z.string().optional() })
 
 const onboardingStatusSchema = z.object({
   completo: z.boolean(),
@@ -50,6 +50,7 @@ const profissionalSchema = z.object({
   id: z.string().min(1),
   nome: z.string(),
   tipoVinculo: z.string(),
+  servicoIds: z.array(z.string()).default([]),
   whatsapp: z.string().nullable().optional(),
   acesso: z
     .object({ status: z.enum(['usa_app', 'convite_enviado', 'sem_acesso']), conviteExpiraEm: z.string().nullable() })
@@ -126,6 +127,10 @@ export function vincularRegua(id: string, servicoIds: string[]) {
 
 export function criarProfissional(dados: { nome: string; whatsapp: string | null }) {
   return enviar('/api/profissionais', 'POST', { ...dados, tipoVinculo: 'comissionada' }, (v) => comId.parse(v))
+}
+
+export function salvarHabilitacoes(id: string, servicoIds: string[]) {
+  return enviar(`/api/profissionais/${encodeURIComponent(id)}/servicos`, 'PUT', { servicoIds }, (v) => z.object({ servicoIds: z.array(z.string()) }).parse(v))
 }
 
 /** O corpo também traz `token` (segredo do convite); só o link pronto é lido. */

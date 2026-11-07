@@ -42,6 +42,8 @@ import { IdentidadeUseCases } from '@/modules/identidade/application/use-cases/I
 import { identityCrypto } from '@/modules/identidade/infrastructure/JosePasswordService'
 import { proxy } from '@/proxy'
 import { NextRequest } from 'next/server'
+import { db } from '@/lib/db'
+import { vi } from 'vitest'
 it('convite de recepcionista cria usuário com papel persistido e não serve como sessão', async () => {
  let created: Record<string, unknown> | undefined
  const tx = {
@@ -61,19 +63,26 @@ it('convite de recepcionista cria usuário com papel persistido e não serve com
  expect((await verifyToken(result.sessionToken))?.role).toBe('recepcionista')
 })
 it('proxy encaminha operações v3 da recepção e bloqueia dados financeiros e configurações', async () => {
- const token = await signToken({userId:'u',salonId:'s',email:'r@example.com',role:'recepcionista'})
- for (const path of ['/api/financeiro/movimentos','/api/configuracoes']) {
-  const req = new NextRequest(`http://localhost${path}`,{method:path.includes('/fechar')?'POST':'GET'})
+ const spy = vi.spyOn(db.usuario, 'findUnique').mockResolvedValue({
+  id: 'u', salonId: 's', papel: 'recepcionista', profissionalId: null, sessoesValidasDesde: null, profissional: null,
+ } as never)
+ try {
+  const token = await signToken({userId:'u',salonId:'s',email:'r@example.com',role:'recepcionista',sessionVersion:'0'})
+  for (const path of ['/api/financeiro/movimentos','/api/configuracoes']) {
+   const req = new NextRequest(`http://localhost${path}`,{method:path.includes('/fechar')?'POST':'GET'})
+   req.cookies.set('fechou-session',token)
+   expect((await proxy(req)).status).toBe(403)
+  }
+  for (const [path,method] of [['/api/clientes','GET'],['/api/atendimentos/fechar','POST'],['/api/crm/fila','GET']] as const) {
+   const req=new NextRequest(`http://localhost${path}`,{method});req.cookies.set('fechou-session',token)
+   const res=await proxy(req);expect(res.status).toBe(200);expect(res.headers.get('x-middleware-request-x-user-role')).toBe('recepcionista')
+  }
+  const req = new NextRequest('http://localhost/api/agenda-grid')
   req.cookies.set('fechou-session',token)
-  expect((await proxy(req)).status).toBe(403)
+  expect((await proxy(req)).status).toBe(200)
+ } finally {
+  spy.mockRestore()
  }
- for (const [path,method] of [['/api/clientes','GET'],['/api/atendimentos/fechar','POST'],['/api/crm/fila','GET']] as const) {
-  const req=new NextRequest(`http://localhost${path}`,{method});req.cookies.set('fechou-session',token)
-  const res=await proxy(req);expect(res.status).toBe(200);expect(res.headers.get('x-middleware-request-x-user-role')).toBe('recepcionista')
- }
- const req = new NextRequest('http://localhost/api/agenda-grid')
- req.cookies.set('fechou-session',token)
- expect((await proxy(req)).status).toBe(200)
 })
 
 import { AgendaUseCases } from '@/modules/agenda/application/use-cases/AgendaUseCases'

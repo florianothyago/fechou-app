@@ -91,11 +91,14 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   if(!alvo.usuarioId&&!alvo.profissionalId)return Promise.resolve(null)
   return db.usuario.findFirst({where:{salonId,...(alvo.usuarioId?{id:alvo.usuarioId}:{profissionalId:alvo.profissionalId})},select:this.teamSelect})
  }
- // Filtra por salão na própria escrita: o id vem de um link e nunca alcança outro salão.
- async resetPassword(salonId:string,usuarioId:string,senhaHash:string,now:Date){
-  const {count}=await db.usuario.updateMany({where:{id:usuarioId,salonId},data:{senha:senhaHash,sessoesValidasDesde:now}})
-  if(count!==1)throw new NotFoundError('Usuário não encontrado')
-  return db.usuario.findUniqueOrThrow({where:{id:usuarioId},select:this.teamSelect})
+ // Filtra por salão, email e papel na própria escrita: o id vem de um link e nunca alcança outro salão ou gestora.
+ async resetPassword(salonId:string,usuarioId:string,email:string,senhaHash:string,now:Date,expected:Date|null){
+  return withSerializableTx(db,async tx=>{
+   const next=new Date(Math.max(now.getTime(),(expected?.getTime()??0)+1))
+   const {count}=await tx.usuario.updateMany({where:{id:usuarioId,salonId,email:normalizeEmail(email),papel:{not:'gestor'},sessoesValidasDesde:expected},data:{senha:senhaHash,sessoesValidasDesde:next}})
+   if(count!==1)throw new ConflictError('Este link já foi usado ou não vale mais')
+   return tx.usuario.findUniqueOrThrow({where:{id:usuarioId},select:this.teamSelect})
+  })
  }
  async activeIdentity(ctx:TenantRequestContext){
   const user=await db.usuario.findUnique({
@@ -175,12 +178,29 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   })
  }
  async onboarding(ctx:TenantRequestContext){const salonId=ctx.salonId
-  const [profissionais,servicos,reguas,salon,horarios]=await Promise.all([db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),db.reguaServico.count({where:{salonId,servico:{salonId,ativo:true},regua:{salonId}}}),db.salon.findUnique({where:{id:salonId},select:{timeZone:true}}),db.horarioFuncionamento.count({where:{salonId}})])
+  const [profissionais,servicos,reguas,salon,horarios,activeServices]=await Promise.all([
+   db.profissional.count({where:{salonId,ativo:true}}),db.servico.count({where:{salonId,ativo:true}}),
+   db.reguaServico.count({where:{salonId,servico:{salonId,ativo:true},regua:{salonId}}}),
+   db.salon.findUnique({where:{id:salonId},select:{timeZone:true}}),
+   db.horarioFuncionamento.findMany({where:{salonId},select:{abreMin:true,fechaMin:true}}),
+   db.servico.findMany({where:{salonId,ativo:true},select:{id:true,nome:true,reguas:{where:{OR:[{salonId},{salonId:null}]},select:{id:true}},reguasCompartilhadas:{where:{salonId,regua:{salonId}},select:{reguaId:true}},profissionaisHabilitados:{where:{salonId,profissional:{salonId,ativo:true}},select:{profissional:{select:{tipoVinculo:true,geraFinanceiro:true}}}}}}),
+  ])
   if(!salon)throw new NotFoundError('Salao nao encontrado')
   let fusoValido=false
-  try { if(salon.timeZone) { toIanaTimeZone(salon.timeZone); fusoValido=true } } catch { /* Fuso desconhecido ou inválido permanece pendente. */ }
+  try { if(salon.timeZone) { toIanaTimeZone(salon.timeZone); fusoValido=true } } catch { /* Fuso inválido permanece pendente. */ }
+  const expedienteValido=horarios.some(h=>h.abreMin!==null&&h.fechaMin!==null&&Number.isInteger(h.abreMin)&&Number.isInteger(h.fechaMin)&&h.abreMin>=0&&h.fechaMin<=1440&&h.abreMin<h.fechaMin)
   const pendencias: OnboardingResult['pendencias'] = fusoValido ? [] : [{code:'TIME_ZONE',action:'configuration'}]
-  if(!horarios)pendencias.push({code:'SCHEDULE',action:'configuration'})
-  return {completo:profissionais>0&&servicos>0&&reguas>0&&fusoValido&&horarios>0,profissionais,servicos,reguas,pendencias}
+  if(!expedienteValido)pendencias.push({code:'SCHEDULE',action:'configuration'})
+  if(!profissionais)pendencias.push({code:'ACTIVE_PROFESSIONAL',action:'professionals'})
+  if(!servicos)pendencias.push({code:'ACTIVE_SERVICE',action:'services'})
+  let caminho=false
+  for(const servico of activeServices){
+   const regra=servico.reguas.length>0||servico.reguasCompartilhadas.length>0
+   const habilitadas=servico.profissionaisHabilitados
+   const valido=habilitadas.some(({profissional:p})=>p.tipoVinculo==='sublocada' || p.geraFinanceiro&&regra)
+   if(valido)caminho=true
+   else pendencias.push({code:habilitadas.length?'APPLICABLE_COMMISSION_RULE':'SERVICE_PROFESSIONAL',entityId:servico.id,entityName:servico.nome,action:habilitadas.length?'rules':'professionals'})
+  }
+  return {completo:caminho&&fusoValido&&expedienteValido,profissionais,servicos,reguas,pendencias}
  }
 }

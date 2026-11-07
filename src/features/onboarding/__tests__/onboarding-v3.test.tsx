@@ -75,9 +75,12 @@ describe('regras do primeiro acesso', () => {
     expect(passoDeRetomada({ ...base, salaoPreenchido: false })).toBe(0)
     expect(passoDeRetomada({ ...base, pendencias: ['TIME_ZONE'] })).toBe(0)
     expect(passoDeRetomada({ ...base, pendencias: ['SCHEDULE'] })).toBe(1)
+    expect(passoDeRetomada({ ...base, pendencias: ['BUSINESS_HOURS'] })).toBe(1)
     expect(passoDeRetomada({ ...base, servicosComRegua: 0 })).toBe(2)
     expect(passoDeRetomada({ ...base, profissionais: 0 })).toBe(3)
     expect(passoDeRetomada(base)).toBe(4)
+    expect(passoDeRetomada({ ...base, completo:true, servicosComRegua:0 })).toBe(4)
+    expect(passoDeRetomada({ ...base, completo:true, pendencias:['SERVICE_PROFESSIONAL'] })).toBe(4)
   })
 
   it('converte preço, telefone, semana e senha como o lab', () => {
@@ -92,6 +95,25 @@ describe('regras do primeiro acesso', () => {
 })
 
 describe('gestora cria o salão (onb-01 … onb-05)', () => {
+  it('permite escolher e salvar serviços da profissional existente', async () => {
+    estadoServidor({
+      '/api/onboarding/status': { completo: false, profissionais: 1, servicos: 1, reguas: 1, pendencias: [{code:'SERVICE_PROFESSIONAL',entityId:'s1',action:'professionals'}] },
+      '/api/configuracoes?secao=salao': { ...SALAO_NOVO, whatsapp: '4733331200' },
+      '/api/configuracoes?secao=horarios': { horarios: semanaInicial([]), feriados: [] },
+      '/api/servicos': [{ id: 's1', nome: 'Escova', categoria: 'Cabelo' }],
+      '/api/reguas': { servicos: [{ id: 'r1', nome: 'Padrão', servicos: [{id:'s1',nome:'Escova'}] }], adicionais: [] },
+      '/api/profissionais': [{id:'p1',nome:'Bruna',tipoVinculo:'comissionada',servicoIds:[]}],
+    })
+    instalar(c => c.method === 'PUT' && c.url === '/api/profissionais/p1/servicos' ? {status:200,body:{servicoIds:['s1']}} : undefined)
+    montar(<OnboardingGestora salonId="salao-1" />)
+    const escolha = await screen.findByRole('checkbox', {name:'Escova para Bruna'})
+    expect((escolha as HTMLInputElement).checked).toBe(false)
+    fireEvent.click(escolha)
+    fireEvent.click(screen.getByRole('button', {name:'Continuar'}))
+    await screen.findByRole('heading', {name:'Ainda faltam configurações'})
+    expect(escritas().find(c=>c.url==='/api/profissionais/p1/servicos')?.body).toEqual({servicoIds:['s1']})
+  })
+
   it('salão novo começa no passo 1 e salva nome, WhatsApp, endereço e fuso', async () => {
     estadoServidor()
     instalar((c) => (c.method === 'PUT' && c.url === '/api/configuracoes' ? { status: 200, body: { ...SALAO_NOVO, whatsapp: '4733331200', endereco: 'Rua A, 1' } } : undefined))
@@ -186,7 +208,7 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
       ['/api/profissionais/convite', { profissionalId: 'p9', email: 'bruna@x.test' }],
     ])
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
-    expect(await screen.findByRole('heading', { name: 'Pronto! Seu salão já recebe reservas' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Ainda faltam configurações' })).toBeTruthy()
     expect(escritas().filter((c) => c.url === '/api/profissionais')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Ir para o Início' }))
     expect(window.localStorage.getItem('fechou:onboarding-visto:salao-1')).toBeNull()
