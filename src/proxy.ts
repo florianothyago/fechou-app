@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/lib/auth'
+import { sessaoRevogada } from '@/shared/http/session-revocation'
 import { requiredAccess, isAllowed } from '@/lib/authz'
 
-const INTERNAL_HEADERS = ['x-salon-id', 'x-user-id', 'x-user-email', 'x-profissional-id', 'x-user-role']
+const INTERNAL_HEADERS = ['x-salon-id', 'x-user-id', 'x-user-email', 'x-profissional-id', 'x-user-role', 'x-session-version']
 
 function nextWithoutInternalHeaders(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
@@ -19,7 +20,9 @@ export async function proxy(request: NextRequest) {
       const token = request.cookies.get('fechou-session')?.value
       if (token) {
         const session = await verifyToken(token)
-        if (session) {
+        let active = false
+        try { active = !!session && !(await sessaoRevogada(session)) } catch { return NextResponse.json({ erro: 'Serviço temporariamente indisponível' }, { status: 503, headers: { 'Retry-After': '5' } }) }
+        if (session && active) {
           const destino = session.role === 'profissional' ? '/profissional' : '/'
           return NextResponse.redirect(new URL(destino, request.url))
         }
@@ -39,7 +42,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  const session = await verifyToken(token)
+  const verificada = await verifyToken(token)
+  // Sessão anterior à última troca de senha não vale mais (D-03).
+  let session: typeof verificada = null
+  try { session = verificada && !(await sessaoRevogada(verificada)) ? verificada : null }
+  catch { return NextResponse.json({ erro: 'Serviço temporariamente indisponível' }, { status: 503, headers: { 'Retry-After': '5' } }) }
   if (!session) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json({ erro: 'Sessao expirada' }, { status: 401 })
@@ -63,6 +70,7 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set('x-user-id', session.userId)
   requestHeaders.set('x-user-email', session.email)
   requestHeaders.set('x-user-role', session.role)
+  requestHeaders.set('x-session-version', session.sessionVersion!)
   if (session.profissionalId) {
     requestHeaders.set('x-profissional-id', session.profissionalId)
   }

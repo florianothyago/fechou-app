@@ -6,6 +6,7 @@ export interface IdentityUser {
  profissionalId: string | null
  email: string
  senha: string
+ sessoesValidasDesde?: Date | null
 }
 export interface IdentityProfessional {
  id: string
@@ -33,4 +34,4 @@ export interface ConfigResult {
  cicloRetornoPadraoDias?: number; cooldownPromoDias?: number; reativacaoAuto?: boolean
  webhookUrl?: string | null; webhookConfigurado?: boolean
 }
-export interface OnboardingResult { completo: boolean; profissionais: number; servicos: number; reguas: number; pendencias: Array<{code:'ACTIVE_PROFESSIONAL'|'ACTIVE_SERVICE'|'APPLICABLE_COMMISSION_RULE'|'BUSINESS_HOURS'|'TIME_ZONE'|'SCHEDULE'; entityId?:string; action:'professionals'|'services'|'rules'|'configuration'}> }
+export interface OnboardingResult { completo: boolean; profissionais: number; servicos: number; reguas: number; pendencias: Array<{code:'ACTIVE_PROFESSIONAL'|'ACTIVE_SERVICE'|'SERVICE_PROFESSIONAL'|'APPLICABLE_COMMISSION_RULE'|'BUSINESS_HOURS'|'TIME_ZONE'|'SCHEDULE'; entityId?:string; entityName?:string; action:'professionals'|'services'|'rules'|'configuration'}> }

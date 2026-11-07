@@ -13,9 +13,16 @@ export interface SessionPayload {
   role: Role
   profissionalId?: string | null
   purpose?: 'session'
+  /** Instante de emissão (segundos), para encerrar sessões depois de trocar a senha. */
+  iat?: number
+  sessionVersion?: string
 }
 
 export interface InviteTokenPayload {
+  /** Redefinição de senha pela gestora (D-03): o link troca a senha desse usuário, em vez de criar um novo. */
+  redefinirUsuarioId?: string
+  sessionVersion?: string
+  iat?: number
   convidadoPorId?:string
   salonId: string
   email: string
@@ -58,6 +65,7 @@ export async function signToken(payload: SessionPayload): Promise<string> {
   const normalizedEmail = normalizeAuthEmail(payload.email)
   const jwtPayload: Record<string, unknown> = {
     purpose: 'session',
+    sessionVersion: payload.sessionVersion ?? '0',
     userId: payload.userId,
     salonId: payload.salonId,
     email: normalizedEmail,
@@ -80,6 +88,7 @@ export async function signInviteToken(payload: InviteTokenPayload): Promise<stri
   const normalizedEmail = normalizeAuthEmail(payload.email)
   return new SignJWT({
     ...(payload.convidadoPorId?{convidadoPorId:payload.convidadoPorId}:{}),
+    ...(payload.redefinirUsuarioId?{redefinirUsuarioId:payload.redefinirUsuarioId,sessionVersion:payload.sessionVersion}:{}),
     purpose: 'invite',
     userId: 'convite',
     salonId: payload.salonId,
@@ -115,14 +124,16 @@ export async function verifyToken(
     const role: Role | null = explicitRole
     if (!role) return null
 
-    if (!salonId || !email) return null
+    if (!salonId || !email || typeof payload.sessionVersion !== 'string') return null
     if ((role === 'profissional') !== Boolean(profissionalId)) return null
     return {
       userId,
+      sessionVersion: payload.sessionVersion as string,
       salonId,
       email,
       role,
       profissionalId,
+      ...(typeof payload.iat === 'number' ? { iat: payload.iat } : {}),
     }
   } catch {
     return null
@@ -151,7 +162,10 @@ export async function verifyInviteToken(
     return {
       salonId,
       email,
+      ...(typeof payload.sessionVersion==='string'?{sessionVersion:payload.sessionVersion}:{}),
       ...(typeof payload.convidadoPorId==='string'?{convidadoPorId:payload.convidadoPorId}:{}),
+      ...(typeof payload.redefinirUsuarioId==='string'?{redefinirUsuarioId:payload.redefinirUsuarioId}:{}),
+      ...(typeof payload.iat==='number'?{iat:payload.iat}:{}),
       ...(payload.role === 'recepcionista' ? { role: 'recepcionista' as const } : { profissionalId }),
     }
   } catch {

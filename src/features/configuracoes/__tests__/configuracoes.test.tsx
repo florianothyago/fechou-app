@@ -121,13 +121,23 @@ afterEach(() => {
 })
 
 describe('Configurações no computador', () => {
+  it('mostra serviços pendentes mesmo com caminho reservável', async () => {
+    instalar(c => c.url === '/api/onboarding/status' ? {status:200,body:{completo:true,profissionais:1,servicos:3,reguas:1,pendencias:[{code:'SERVICE_PROFESSIONAL',entityId:'s2',entityName:'Escova'},{code:'APPLICABLE_COMMISSION_RULE',entityId:'s3',entityName:'Corte'}]}} : undefined)
+    montar()
+    await abrirSecao('O que falta')
+    expect(await screen.findByText('Escolher profissional para Escova')).toBeTruthy()
+    expect(screen.getByText('Definir a régua de comissão para Corte')).toBeTruthy()
+    expect(screen.getByText('Salão pronto para reservas')).toBeTruthy()
+    expect(screen.getByText('2 itens pendentes')).toBeTruthy()
+  })
+
   it('"O que falta" lista as pendências do servidor e Resolver abre a seção certa', async () => {
     instalar()
     montar()
     expect(await screen.findByText('Confirmar o fuso horário do salão')).toBeTruthy()
     expect(screen.getByText('Definir o horário de funcionamento por dia')).toBeTruthy()
+    expect(screen.getByText('Configuração em andamento')).toBeTruthy()
     expect(screen.getByText('2 itens pendentes')).toBeTruthy()
-    expect(screen.getByRole('img', { name: '67% configurado' })).toBeTruthy()
     expect(screen.getByLabelText('2 pendências')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Resolver: Confirmar o fuso horário do salão' }))

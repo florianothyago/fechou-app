@@ -25,7 +25,7 @@ Em 2026-10-27 (`ARC-00..05`), o acabamento dos contratos, fronteiras e orquestra
 
 A suíte estática e a conclusão arquitetural (`ARC-00..05`) não substituem os aceites de produto nem declaram piloto/produção prontos: decisões de produto abertas (`D-01..D-04`), decomposição completa de apresentação (`UI-01..07`) e gates operacionais continuam regidos pelo plano mestre.
 
-`src/app` continua sendo o roteamento/UI do Next e `components` continua sendo apresentação. Re-exports antigos em `lib`/`domain` são compatibilidade enquanto existirem consumidores; não representam duas implementações independentes. O [plano pós-auditoria](execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) organiza os próximos ajustes. Integração local na main é consolidação de versão, não publicação nem conclusão das melhorias.
+`src/app` continua sendo o roteamento/UI do Next e `components` continua sendo apresentação. Re-exports antigos em `lib`/`domain` são compatibilidade enquanto existirem consumidores; não representam duas implementações independentes. O [plano pós-auditoria](archive/execution-2026-11-05/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md) organiza os próximos ajustes. Integração local na main é consolidação de versão, não publicação nem conclusão das melhorias.
 
 ## Estado executável pós-waves
 

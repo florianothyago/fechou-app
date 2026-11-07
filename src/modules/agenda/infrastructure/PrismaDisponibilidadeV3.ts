@@ -25,8 +25,9 @@ export async function disponibilidadeV3(input:Input, now=new Date(),client:Prism
  }
  try { maisDias(inicio,0) } catch { throw new ValidationError('Data inválida') }
  const fim=maisDias(inicio,dias)
+ const regra=await client.reguaComissao.findFirst({where:{OR:[{servicoId:service.id,servico:{salonId:salon.id},OR:[{salonId:salon.id},{salonId:null}]},{salonId:salon.id,servicos:{some:{salonId:salon.id,servicoId:service.id}}}]},select:{id:true}})
  const [profs,horarios,feriados,appointments,ofertas]=await Promise.all([
-  client.profissional.findMany({where:{salonId:salon.id,ativo:true,...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
+  client.profissional.findMany({where:{salonId:salon.id,ativo:true,OR:[{tipoVinculo:'sublocada'},...(regra?[{geraFinanceiro:true}]:[])],...(input.profissionalId?{id:input.profissionalId}:{}),servicosHabilitados:{some:{salonId:salon.id,servicoId:service.id}}},select:{id:true,ausencias:{where:{salonId:salon.id,inicio:{lt:fim},fim:{gte:inicio}},select:{inicio:true,fim:true}},escalas:{where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}}}),
   client.horarioFuncionamento.findMany({where:{salonId:salon.id},select:{diaSemana:true,abreMin:true,fechaMin:true}}),
   client.feriado.findMany({where:{salonId:salon.id,data:{gte:inicio,lt:fim}},select:{data:true,fechado:true,abreMin:true,fechaMin:true}}),
   client.agendamento.findMany({where:{salonId:salon.id,dataHora:{gte:new Date(`${inicio}T00:00:00Z`),lt:new Date(`${fim}T00:00:00Z`)},status:{in:OCCUPIED_APPOINTMENT_STATUSES}},select:{profissionalId:true,dataHora:true,duracaoMinutos:true,servico:{select:{duracaoMinutos:true}},adicionais:{select:{adicional:{select:{duracaoMinutos:true}}}}}}),
@@ -40,7 +41,7 @@ export async function disponibilidadeV3(input:Input, now=new Date(),client:Prism
   const agendamentos=appointments.filter(a=>a.dataHora.toISOString().slice(0,10)===data).map(a=>({profissionalId:a.profissionalId,inicioMin:a.dataHora.getUTCHours()*60+a.dataHora.getUTCMinutes(),duracaoMin:duracaoTotalAgendamento(a)}))
   agendamentos.push(...bloqueiosEspera(ofertas,now,service.id,input.ofertaToken).filter(o=>o.inicioOferta!.startsWith(data)).map(o=>({profissionalId:o.profissionalOfertaId!,inicioMin:Number(o.inicioOferta!.slice(11,13))*60+Number(o.inicioOferta!.slice(14,16)),duracaoMin:o.duracaoOfertaMin!})))
   const regras={data,hoje,agora,timeZone:salon.timeZone,agoraInstant:now,janelaDias:salon.janelaReservaDias,antecedenciaMin:salon.antecedenciaReservaMin,funcionamento,feriado:feriados.find(f=>f.data===data)??null,duracaoMin,profissionais:profs.filter(p=>!p.ausencias?.some(a=>a.inicio<=data&&a.fim>=data)).map(p=>({id:p.id,escala:p.escalas})),agendamentos}
-  const r=calcularDiaDisponivel(regras),esperaPossivel=calcularDiaDisponivel({...regras,agendamentos:[]}).horarios.length>0
+  const r=calcularDiaDisponivel(regras),esperaPossivel=r.nivel==='lotado'&&calcularDiaDisponivel({...regras,agendamentos:[]}).horarios.length>0
   return {data,...r,esperaPossivel}
  })
  if(input.data) return {data:inicio,horarios:result[0].horarios,proximoLivre:result[0].horarios[0]?.inicio ?? null}

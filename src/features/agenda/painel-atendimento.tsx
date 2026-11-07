@@ -46,13 +46,17 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
   const desfazerNaoVeio = useDesfazerNaoVeio(scope)
   const liberar = useDesfazerBloqueio(scope)
   const [cancelando, setCancelando] = React.useState(false)
-  React.useEffect(() => setCancelando(false), [bloco?.id])
   const queryClient = useQueryClient()
   const [comanda, setComanda] = React.useState<ClosingAppointment | null>(null)
   const [comandaAberta, setComandaAberta] = React.useState(false)
   const [abrindo, setAbrindo] = React.useState(false)
   const [erroComanda, setErroComanda] = React.useState<string | null>(null)
-  React.useEffect(() => setErroComanda(null), [bloco?.id])
+  const [blocoAnteriorId, setBlocoAnteriorId] = React.useState(bloco?.id)
+  if (blocoAnteriorId !== bloco?.id) {
+    setBlocoAnteriorId(bloco?.id)
+    setCancelando(false)
+    setErroComanda(null)
+  }
   const abrirComanda = async (b: BlocoDoDia) => {
     setAbrindo(true)
     setErroComanda(null)

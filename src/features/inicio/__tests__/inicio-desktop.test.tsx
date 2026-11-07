@@ -7,11 +7,13 @@ import { InicioDesktop } from '../inicio-desktop'
 import { InicioPage } from '../inicio-page'
 import { cliente, corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from './apoio'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/' }))
+const replace = vi.fn()
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace }), usePathname: () => '/' }))
 
 beforeEach(() => {
   definirTela(true)
   sessionStorage.clear()
+  replace.mockReset()
 })
 
 afterEach(() => {
@@ -261,6 +263,53 @@ describe('Detalhe do atendimento (painel lateral)', () => {
     expect(JSON.parse(envio.corpo ?? '{}')).toEqual({ agendamentoId: 'ag-3' })
   })
 
+  it('INT-01 e INT-02: falha 503 na comanda não inventa observação nem R$ 170,00 e recupera o valor real ao tentar de novo', async () => {
+    let falharComanda = true
+    instalarRede({
+      [HOJE]: { status: 200, body: hojeBase() },
+      'GET /api/atendimentos/ag-3/fechamento': () =>
+        falharComanda
+          ? { status: 503, body: { erro: 'Falha temporária' } }
+          : { status: 200, body: { id: 'ag-3', client: 'Débora Souza', service: 'Escova', serviceId: 's-esc', price: 200, additions: [], status: 'agendado' } },
+    })
+    renderizar(<InicioDesktop me={meDe()} />)
+    fireEvent.click(await screen.findByText('Débora Souza'))
+    const painel = await screen.findByRole('dialog')
+    const alerta = await within(painel).findByRole('alert')
+    expect(alerta.textContent).toContain('Não foi possível carregar o valor da comanda')
+    expect(painel.textContent).not.toContain('Quer o tom um pouco mais claro que da última vez.')
+    expect(painel.textContent).not.toContain('170,00')
+
+    falharComanda = false
+    fireEvent.click(within(alerta).getByRole('button', { name: 'Tentar de novo' }))
+    expect(await within(painel).findAllByText('R$ 200,00')).toHaveLength(2)
+  })
+
+  it('INT-03: "Cancelar" abre confirmação operacional; Voltar não escreve e Confirmar cancelamento envia PUT /api/agenda/cancelar', async () => {
+    const chamadas = instalarRede({
+      [HOJE]: { status: 200, body: hojeBase() },
+      'PUT /api/agenda/cancelar': { status: 200, body: { ok: true, status: 'cancelado' } },
+    })
+    renderizar(<InicioDesktop me={meDe()} />)
+    fireEvent.click(await screen.findByText('Débora Souza'))
+    const painel = await screen.findByRole('dialog')
+
+    fireEvent.click(within(painel).getByRole('button', { name: 'Cancelar' }))
+    expect(within(painel).getByText('Cancelar o atendimento de Débora?')).toBeTruthy()
+    expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')).toBe(false)
+
+    fireEvent.click(within(painel).getByRole('button', { name: 'Voltar' }))
+    expect(within(painel).queryByText('Cancelar o atendimento de Débora?')).toBeNull()
+    expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')).toBe(false)
+
+    fireEvent.click(within(painel).getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(within(painel).getByRole('button', { name: 'Confirmar cancelamento' }))
+    await waitFor(() => expect(chamadas.some((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')).toBe(true))
+    const envio = chamadas.find((c) => c.metodo === 'PUT' && c.url === '/api/agenda/cancelar')!
+    expect(JSON.parse(envio.corpo ?? '{}')).toEqual({ agendamentoId: 'ag-3' })
+    expect(envio.cabecalhos.get('Idempotency-Key')).toBeTruthy()
+  })
+
   it('"Chegou" recusado (409) explica e não some com a cliente', async () => {
     instalarRede({
       [HOJE]: { status: 200, body: hojeBase() },
@@ -338,5 +387,25 @@ describe('InicioPage', () => {
     renderizar(<InicioPage />)
     await screen.findByRole('heading', { name: 'Bom dia, Rose' })
     expect(screen.queryByText('Servico')).toBeNull()
+    expect(replace).not.toHaveBeenCalled()
+  })
+
+  it('gestora com onboarding incompleto vai para /onboarding, exceto quando pulou na sessão atual', async () => {
+    const chamadas = instalarRede({
+      'GET /api/auth/me': { status: 200, body: corpoMe('gestor') },
+      [HOJE]: { status: 200, body: hojeBase() },
+      'GET /api/onboarding/status': { status: 200, body: { completo: false } },
+    })
+    const primeira = renderizar(<InicioPage />)
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/onboarding'))
+    primeira.unmount()
+
+    replace.mockReset()
+    sessionStorage.setItem('fechou:onboarding-pulado:salao-1', '1')
+    const antes = chamadas.filter((c) => c.url === '/api/onboarding/status').length
+    renderizar(<InicioPage />)
+    await screen.findByRole('heading', { name: 'Bom dia, Rose' })
+    expect(replace).not.toHaveBeenCalled()
+    expect(chamadas.filter((c) => c.url === '/api/onboarding/status').length).toBe(antes)
   })
 })

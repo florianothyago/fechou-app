@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { FinanceWorkspace } from '@/features/finance/components/finance-workspace'
@@ -65,6 +65,7 @@ describe('FinanceiroPage', () => {
 
     const input = await screen.findByLabelText(/valor do repasse/i)
     fireEvent.change(input, { target: { value: '999' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: /pagar/i })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: /pagar/i }))
 
     expect((await screen.findAllByText(/repasse parcial/i)).length).toBeGreaterThan(0)
@@ -89,6 +90,7 @@ describe('FinanceiroPage', () => {
     vi.stubGlobal('fetch', fetchMock)
     const first = render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     fireEvent.change(await screen.findByLabelText('Valor do repasse'), { target: { value: '20' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pagar' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Pagar' }))
     await screen.findByRole('button', { name: 'Retomar repasse' })
     first.unmount()
@@ -108,6 +110,7 @@ describe('FinanceiroPage', () => {
     vi.stubGlobal('fetch', fetchMock)
     render(<FinanceWorkspace scope={mockUseSession().scope} userName="Gestora" tema="day" toggleTema={mockToggleTema} isDay onOpenConfig={() => undefined} />)
     fireEvent.change(await screen.findByLabelText('Valor do repasse'), { target: { value: '20' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pagar' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Pagar' }))
     await screen.findByText(/Repasse confirmado:/)
     await screen.findByText(/O repasse foi confirmado, mas/)

@@ -279,3 +279,52 @@ export function mensagemDeErro(erro: unknown, padrao = 'Não foi possível salva
   if (erro instanceof HttpError && erro.kind === 'network') return 'Sem conexão. Confira a internet e tente de novo.'
   return padrao
 }
+
+// ---------- Adicionais (decisão de Thyago, 2026-11-03: Cadastros cria, edita e vincula) ----------
+
+const adicionalComReguaSchema = adicionalSchema.extend({
+  reguas: z.array(z.object({ id: z.string().min(1), percentualA: z.number(), percentualB: z.number(), percentualC: z.number() }).passthrough()).default([]),
+})
+export type AdicionalDoSalao = z.infer<typeof adicionalComReguaSchema>
+
+export interface DadosAdicional {
+  nome: string
+  preco: number
+  duracaoMinutos: number
+  modoComissao: 'herda' | 'proprio' | 'fixo'
+  valorFixo: number
+}
+
+export function carregarAdicionais(signal?: AbortSignal): Promise<AdicionalDoSalao[]> {
+  return requestJson('/api/adicionais', (v) => z.array(adicionalComReguaSchema).parse(v), { signal })
+}
+
+/** Cria o adicional já vinculado ao serviço, na mesma transação do servidor. */
+export function criarAdicionalNoServico(servicoId: string, dados: DadosAdicional, signal?: AbortSignal) {
+  return enviar('/api/servicos/upsell', 'POST', { servicoId, ...dados }, (v) => comId.parse(v).id, signal)
+}
+
+export function vincularAdicional(servicoId: string, adicionalId: string, signal?: AbortSignal) {
+  return enviar('/api/servicos/upsell', 'POST', { servicoId, adicionalId }, ok, signal)
+}
+
+export function desvincularAdicional(servicoId: string, adicionalId: string, signal?: AbortSignal) {
+  const q = new URLSearchParams({ servicoId, adicionalId })
+  return enviar(`/api/servicos/upsell?${q}`, 'DELETE', undefined, ok, signal)
+}
+
+export function atualizarAdicional(id: string, dados: DadosAdicional, signal?: AbortSignal) {
+  return enviar('/api/adicionais', 'PUT', { id, ...dados }, ok, signal)
+}
+
+/** Régua própria do adicional: cria ou troca os percentuais. Soma 100% validada no servidor. */
+export function salvarReguaDoAdicional(
+  adicional: { id: string; nome: string; reguaId: string | null },
+  p: { percentualA: number; percentualB: number; percentualC: number },
+  signal?: AbortSignal,
+) {
+  return adicional.reguaId
+    ? enviar('/api/reguas', 'PUT', { id: adicional.reguaId, tipo: 'adicional', nome: adicional.nome, ...p }, ok, signal)
+    : enviar('/api/reguas', 'POST', { tipo: 'adicional', tipoId: adicional.id, nome: adicional.nome, ...p }, ok, signal)
+}
+

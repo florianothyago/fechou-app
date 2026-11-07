@@ -29,6 +29,7 @@ const clienteDoDia = ref.extend({
 
 const naEspera = z.object({
   agendamentoId: z.string().min(1),
+  observacoes: z.string().nullable().optional(),
   cliente: clienteDoDia,
   profissional: ref,
   servico: ref,
@@ -39,6 +40,7 @@ const naEspera = z.object({
 
 const emAtendimento = z.object({
   agendamentoId: z.string().min(1),
+  observacoes: z.string().nullable().optional(),
   cliente: clienteDoDia,
   profissional: ref,
   servico: ref,
@@ -48,6 +50,7 @@ const emAtendimento = z.object({
 
 const proxima = z.object({
   agendamentoId: z.string().min(1),
+  observacoes: z.string().nullable().optional(),
   cliente: clienteDoDia,
   profissional: ref,
   servico: ref,

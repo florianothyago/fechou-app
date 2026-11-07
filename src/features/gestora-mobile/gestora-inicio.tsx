@@ -12,11 +12,12 @@ import {
   SettingsIcon,
   SparklesIcon,
   UsersIcon,
+  WalletIcon,
   ZapIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { PillTag, ReadStateView, SectionHeader, Segmented, Tile } from '@/components/v3'
+import { Money, PillTag, ReadStateView, SectionHeader, Segmented, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/features/inicio/avatar'
 import { BotaoComando } from '@/features/inicio/comandos-agenda'
@@ -79,7 +80,7 @@ function pendenciasDe(hoje: Hoje): Pendencia[] {
 }
 
 const caixaTile =
-  'relative flex min-h-[148px] flex-col overflow-hidden rounded-tile p-4 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none'
+  'relative flex min-h-[148px] min-w-0 flex-col overflow-hidden rounded-tile p-3.5 sm:p-4 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none'
 
 function Circulo({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -107,22 +108,59 @@ function Indicadores({
   const maisAntiga = hoje.naEspera.reduce((max, e) => Math.max(max, e.esperaMin), 0)
   const segmentos = 10
   const preenchidos = Math.round((concluidos / Math.max(1, esperadas)) * segmentos)
+  const destaqueRecebido = Boolean(hoje.dinheiro && pendencias.length === 0)
 
   return (
     <div data-slot="gm-indicadores" className="grid grid-cols-2 gap-2.5">
-      <button type="button" onClick={() => onFiltro('pend')} className={cn(caixaTile, 'bg-tile/90', focusRing)}>
-        <div className="flex w-full items-start justify-between">
-          <Circulo>
-            <ClockIcon aria-hidden="true" />
-          </Circulo>
-          <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
-        </div>
-        <div className="mt-auto text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">{hoje.naEspera.length}</div>
-        <div className="mt-1.5 text-[14px] font-medium text-ink">Na espera</div>
-        <div className="text-[12px] text-ink-2">
-          {hoje.naEspera.length ? `a mais antiga há ${maisAntiga} min` : `${chegaram} de ${esperadas} já chegaram`}
-        </div>
-      </button>
+      {hoje.dinheiro ? (
+        <Link
+          href="/financeiro"
+          className={cn(
+            caixaTile,
+            destaqueRecebido ? 'glass-accent text-white shadow-lift ring-1 ring-white/20' : 'bg-tile/90',
+            focusRing,
+          )}
+        >
+          <div className="flex w-full items-start justify-between">
+            {destaqueRecebido ? (
+              <span className="grid size-10 place-items-center rounded-full border border-white/40 bg-white/20 text-white [&_svg]:size-[18px]">
+                <WalletIcon aria-hidden="true" />
+              </span>
+            ) : (
+              <Circulo>
+                <WalletIcon aria-hidden="true" />
+              </Circulo>
+            )}
+            <ArrowUpRightIcon className={cn('size-[18px]', destaqueRecebido ? 'text-white/80' : 'text-ink-2/70')} aria-hidden="true" />
+          </div>
+          <div
+            className={cn(
+              'mt-auto text-[26px] sm:text-[34px] leading-none font-light tracking-[-0.04em] tabular-nums',
+              destaqueRecebido ? 'text-white' : 'text-ink',
+            )}
+          >
+            <Money value={hoje.dinheiro.recebido} />
+          </div>
+          <div className={cn('mt-1.5 text-[14px] font-medium', destaqueRecebido ? 'text-white' : 'text-ink')}>Recebido hoje</div>
+          <div className={cn('text-[12px]', destaqueRecebido ? 'text-white/80' : 'text-ink-2')}>
+            {pendencias.length > 0 ? `de ${formatBRL(hoje.dinheiro.previstoDia).replace(/,00$/, '')} previstos` : 'Dia em dia ✓'}
+          </div>
+        </Link>
+      ) : (
+        <button type="button" onClick={() => onFiltro('pend')} className={cn(caixaTile, 'bg-tile/90', focusRing)}>
+          <div className="flex w-full items-start justify-between">
+            <Circulo>
+              <ClockIcon aria-hidden="true" />
+            </Circulo>
+            <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
+          </div>
+          <div className="mt-auto text-[34px] sm:text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">{hoje.naEspera.length}</div>
+          <div className="mt-1.5 text-[14px] font-medium text-ink">Na espera</div>
+          <div className="text-[12px] text-ink-2">
+            {hoje.naEspera.length ? `a mais antiga há ${maisAntiga} min` : `${chegaram} de ${esperadas} já chegaram`}
+          </div>
+        </button>
+      )}
 
       <Link href="/agenda" className={cn(caixaTile, 'bg-tile/90', focusRing)}>
         <div className="flex w-full items-start justify-between">
@@ -131,9 +169,9 @@ function Indicadores({
           </Circulo>
           <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
         </div>
-        <div className="mt-auto text-[34px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">
+        <div className="mt-auto text-[28px] sm:text-[34px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">
           {concluidos}
-          <span className="text-[16px] font-normal text-ink/50"> de {esperadas}</span>
+          <span className="text-[15px] sm:text-[16px] font-normal text-ink/50"> de {esperadas}</span>
         </div>
         <div className="mt-1.5 text-[14px] font-medium text-ink">Atendimentos fechados</div>
         <div aria-hidden="true" className="mt-2.5 flex gap-[3px]">
@@ -172,7 +210,7 @@ function Indicadores({
             </span>
             <ArrowUpRightIcon className="size-[18px] text-white/80" aria-hidden="true" />
           </div>
-          <div className="mt-auto text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-white">{pendencias.length}</div>
+          <div className="mt-auto text-[34px] sm:text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-white">{pendencias.length}</div>
           <div className="mt-1.5 text-[14px] font-medium text-white">Precisa de você</div>
           <div className="text-[12px] text-white/80">toque para resolver</div>
         </button>
@@ -389,7 +427,7 @@ export function GestoraInicio({ me }: { me: ShellMe }) {
   const hoje = 'value' in estado ? estado.value : null
 
   return (
-    <main data-slot="gestora-inicio" data-papel={me.papel} className="mx-auto flex w-full max-w-md flex-col px-4 pt-2 pb-32">
+    <main data-slot="gestora-inicio" data-papel={me.papel} className="mx-auto flex w-full max-w-md flex-col px-0 pt-2 pb-32 sm:px-4">
       <style>{'[data-slot="shell-top-bar"]{display:none!important}'}</style>
       <header className="mb-3.5 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -405,22 +443,24 @@ export function GestoraInicio({ me }: { me: ShellMe }) {
             </h1>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/configuracoes"
-            className={cn('glass grid size-10 place-items-center rounded-full text-ink transition-transform active:scale-95', focusRing)}
-            aria-label="Configurações"
-          >
-            <SettingsIcon className="size-4.5" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/cadastros"
-            className={cn('glass grid size-10 place-items-center rounded-full text-ink transition-transform active:scale-95', focusRing)}
-            aria-label="Cadastros"
-          >
-            <UsersIcon className="size-4.5" aria-hidden="true" />
-          </Link>
-        </div>
+        {me.papel === 'gestor' ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/configuracoes"
+              className={cn('glass grid size-10 place-items-center rounded-full text-ink transition-transform active:scale-95', focusRing)}
+              aria-label="Configurações"
+            >
+              <SettingsIcon className="size-4.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/cadastros"
+              className={cn('glass grid size-10 place-items-center rounded-full text-ink transition-transform active:scale-95', focusRing)}
+              aria-label="Cadastros"
+            >
+              <UsersIcon className="size-4.5" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : null}
       </header>
 
       <ReadStateView

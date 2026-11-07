@@ -40,8 +40,8 @@ export interface ClientePickerProps {
 
 /**
  * "Cliente" de Marcar horário (lab `desk-07`, `pro-06`): busca por nome ou WhatsApp, "Nova cliente" só com nome e WhatsApp.
- * - gestora: lê `/api/clientes` e filtra aqui; - profissional: `/api/profissional/clientes?q=` (só nome, telefone e visitas);
- * - recepção: o contrato ainda não libera a busca, então a lista aparece como "em breve" e "Nova cliente" funciona.
+ * - gestora e recepção: leem `/api/clientes` e filtram aqui (sem campos financeiros);
+ * - profissional: `/api/profissional/clientes?q=` (só nome, telefone e visitas).
  */
 export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePickerProps) {
   const [termo, setTermo] = React.useState('')
@@ -119,8 +119,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
         <input
           type="search"
           autoComplete="off"
-          disabled={papel === 'recepcionista'}
-          placeholder={papel === 'recepcionista' ? 'Busca de clientes: em breve para a recepção' : papel === 'profissional' ? 'Buscar por nome ou WhatsApp' : 'Nome ou telefone de quem ligou'}
+          placeholder={papel === 'profissional' ? 'Buscar por nome ou WhatsApp' : 'Nome ou telefone de quem ligou'}
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
           className={cn(campo, 'pl-10 disabled:opacity-60')}
@@ -141,7 +140,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
         >
           {(clientes) => {
             const lista =
-              papel === 'gestor'
+              papel !== 'profissional'
                 ? clientes.filter((c) => !busca || c.nome.toLowerCase().includes(busca) || (digitos.length > 0 && c.telefone.replace(/\D/g, '').includes(digitos))).slice(0, busca ? 6 : 4)
                 : clientes
             return (

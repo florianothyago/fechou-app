@@ -143,6 +143,8 @@ export interface NovaReserva {
   clienteNome: string
   clienteTelefone: string
   origem: Origem | null
+  /** Link pessoal do "Marcar de novo": comprova a cliente no servidor (BR-CLI-010). */
+  grantCliente?: string | null
 }
 
 const reciboSchema = z.object({
@@ -172,6 +174,7 @@ export function criarReserva(slug: string, r: NovaReserva, chave: string): Promi
         clienteTelefone: r.clienteTelefone.trim(),
         upsellIds: r.adicionais.length ? r.adicionais : undefined,
         origem: r.origem ?? undefined,
+        grantCliente: r.grantCliente ?? undefined,
       }),
     },
     (v) => reciboSchema.parse(v),

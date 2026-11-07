@@ -87,11 +87,11 @@ Catálogo possui fronteiras domain/application/infrastructure e as rotas existen
 
 ## Acabamento arquitetural — 2026-10-26
 
-Ports e aplicação expõem 20 operações nomeadas com DTOs, sem resource/method/URLSearchParams. A política de entrada é pura e centralizada no domínio; ownership e checks do snapshot permanecem transacionais no adaptador. Evidências e limites em [relatório](../execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+Ports e aplicação expõem 20 operações nomeadas com DTOs, sem resource/method/URLSearchParams. A política de entrada é pura e centralizada no domínio; ownership e checks do snapshot permanecem transacionais no adaptador. Evidências e limites em [relatório](../archive/execution-2026-11-05/ARCHITECTURE-COMPLETION-2026-10-26.md).
 
 ## Extensão v3 (2026-10-29, proposta; ainda não implementada)
 
-Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
+Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../product/PRD.md) § 3.7, ADRs DEC-026..030 (propostas). Telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); rotas em [API-CONTRACTS](../specs/mvp-v3/API-CONTRACTS.md) § v3. Campos de schema abaixo são propostas para a spec de backend; migração só no pacote do marco.
 
 ### Regras e requisitos
 `BR-CAD-006` (fotos), vitrine pública, `RF-CAT-005`, `DEC-029`.

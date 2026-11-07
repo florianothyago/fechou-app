@@ -7,7 +7,7 @@ import { installDomStubs } from '@/components/v3/__tests__/harness'
 import { corpoMe, hojeBase } from '@/features/inicio/__tests__/apoio'
 import { definirTela } from '@/features/shell/__tests__/harness'
 import { FinanceiroPage } from '../financeiro-page'
-import { ficouComSalao, somarMes, type FinanceiroMes } from '../mes/aba-mes'
+import { somarMes, type FinanceiroMes } from '../mes/aba-mes'
 import { quandoCivil, textoDaRegra, valorDoExtrato } from '../repasses/repasses-contract'
 
 type Chamada = { url: string; method: string; body: unknown; headers: Headers }
@@ -79,6 +79,7 @@ const MES: FinanceiroMes = {
   mes: '2026-10',
   basis: 'appointment-civil',
   faturamento: 38420,
+  ficouComSalao: 16520,
   comissoes: 21900,
   gorjetas: 820,
   aluguelSublocadas: 800,
@@ -156,7 +157,6 @@ describe('textos e contas de apoio', () => {
     expect(quandoCivil('2026-10-30T18:00')).toBe('sex, 30 out · 18:00')
     expect(somarMes('2026-01', -1)).toBe('2025-12')
     expect(somarMes('2026-12', 1)).toBe('2027-01')
-    expect(ficouComSalao({ ...MES, faturamento: 0.3, comissoes: 0.1 })).toBe(0.2)
   })
 })
 

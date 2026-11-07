@@ -7,7 +7,7 @@ project: Fechou
 
 # Inventário de telas v3
 
-Liga cada tela do [lab v3](lab/v3.html) à captura de referência em [`shots/`](shots/), às regras de negócio ([Business-Rules](../../product/Business-Rules.md) 1.4–1.6 e anteriores), aos padrões ([PATTERNS](PATTERNS.md)) e à spec que vai implementá-la ([`mvp-finalization/ui/`](../../execution/mvp-finalization/ui/)). Regra de fidelidade: a tela implementada segue a captura; só muda para melhor, com desvio declarado ([UI-STACK-V3](../../execution/mvp-finalization/ui/UI-STACK-V3.md) § Fidelidade ao lab). Capturas sem fotos do salão (bloqueadas); dados fictícios.
+Liga cada tela do [lab v3](lab/v3.html) à captura de referência em [`shots/`](shots), às regras de negócio ([Business-Rules](../../product/Business-Rules.md) 1.4–1.6 e anteriores), aos padrões ([PATTERNS](PATTERNS.md)) e à spec que vai implementá-la ([`mvp-finalization/ui/`](../../specs/mvp-v3/ui)). Regra de fidelidade: a tela implementada segue a captura; só muda para melhor, com desvio declarado ([UI-STACK-V3](../../specs/mvp-v3/ui/UI-STACK-V3.md) § Fidelidade ao lab). Capturas sem fotos do salão (bloqueadas); dados fictícios.
 
 Lab congelado no commit desta branch (`docs/ux-v3-specs`). Mudança no lab daqui em diante só por pedido de Thyago, registrada aqui.
 

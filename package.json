@@ -26,6 +26,7 @@
     "test:arch": "vitest run src/__tests__/architecture/dec-024-architecture.test.ts",
     "test:integration": "node scripts/local-postgres.mjs test",
     "test:integration:ci": "node scripts/local-postgres.mjs test-ci",
+    "test:integration:e2e": "node scripts/e2e-postgres.mjs integration",
     "test:e2e": "node scripts/e2e-postgres.mjs test",
     "test:e2e:ui": "node scripts/e2e-postgres.mjs ui",
     "db:e2e:up": "node scripts/e2e-postgres.mjs up",

@@ -1,0 +1,35 @@
+---
+lifecycle: reference
+---
+
+> **Referência de contrato/aceite:** consulte a seção v3 e as decisões datadas mais recentes. Estar nesta pasta não significa implementação integral ou aceite. Trabalho pendente é definido exclusivamente pela [fila vigente](../../../execution/WORK-QUEUE.json).
+
+# OPS-03 — Ambiente, dados e implantação assistida no primeiro salão
+
+Base ee09ad4. Fonte DEC-001/002, IMP-12 e pedido atual de finalizar MVP para uso comercial. Status: preparação de runbook/ensaio local READY; produção WAIT_ENVIRONMENT. Escolha de provedor, domínio, orçamento, banco e janela não foi fornecida. Não comprar, migrar hosting, tocar banco real ou disparar mensagens como efeito de planejar.
+
+## Contratos de implantação
+
+- Uma ficha de ambiente por destino: owner, hostname/URL, aplicação/commit, DB/cluster/schema/versão, região, origem de APP_URL, segredos gerenciados, TLS, backup/restore, supervisão do worker e responsabilidades. Nunca incluir valores de segredo/URLs com senha na ficha. Credenciais ficam no mecanismo do ambiente; não em Git ou traces.
+- Banco inicial do salão: identificar se vazio ou legado; inventariar formato/volume de catálogo, profissionais/vínculos, regras, clientes/opt-out, reservas futuras e saldos/obrigações. Importação é dry-run com validação, duplicidades/erros e reconciliação assinada pela gestora antes de escrita real. Telefone não é identidade única para fundir pessoas.
+- Não inventar saldos iniciais, horários, fuso ou formas de pagamentos antigos. Saldo transportado/ajustes exigem regra e registro compensatório aprovado; nenhum UPDATE/DELETE no ledger para acertar número. D-01 define fuso/legado; D-02 caixa quando expandido.
+
+## Fatias e paths
+
+**ENV-A** cria somente `docs/specs/mvp-v3/operations/PILOT-ENVIRONMENT.md` com campos pendentes e comandos parametrizados; runtime/deploy config apenas após destino conhecido. Mapear versão Node/Bun, migrate deploy, HTTPS/cookie secure, readiness privado e gateway desabilitado. Manter reverseproxy já existente se atender ambiente escolhido; não migrar plataforma por preferência do agente.
+
+**DB-A** dono único `prisma/schema.prisma`, `prisma/migrations/**` e scripts de import/restore estritamente escopados. Aplicar migrations aditivas em banco descartável e staging identificado, verificar compatibilidade da aplicação anterior e constraints. Nunca executar bootstrap.sql legado nem reset/prune para resolver incompatibilidade. Cada plano de schema CORE/ARC entra em fila desse dono e declara ordem/compatibilidade.
+
+**BKP-A** ensaio local de backup→restore em **outro destino descartável** criado para o runId, com identidade/URL guardadas antes de qualquer escrita; origem nunca é restore target. Comparar contagens escopadas e invariantes de dinheiro/recibos/eventos/chaves, medir tempo de recuperação e registrar somente resumo sanitizado. Retenção/criptografia/acesso e RPO/RTO do ambiente real são definidos com owner; teste local não prova backup gerenciado de produção.
+
+**REL-A** ensaio de release em staging privado com build identificado, gates API/PG/browser e ensaio de rollback não destrutivo. Rodar agendar→atender→fechar→repassar→caixa→CRM com gestora/profissional/público. Integridade de todo o ledger reconciliada, links/grants/tenant/roles validados, sessões antigas inativadas negadas. Sem sandbox de PSP/pagamento online inventado: Fechou registra operações do salão; recebimento do SaaS é processo comercial separado.
+
+**PIL-A** implantação assistida em janela acordada: dados conferidos, usuários reais criados/convites aceitos, treinamento por tarefa, suporte/contato de incidente, checklist de abertura e fechamento do dia. Não abandonar controle anterior sem comparar resultados e definir procedimento de contingência. Mensagens reais só depois de selecionar/testar canal e configurar autorização/destino/consentimentos aplicáveis. Modo manual versus automação é escolha explícita do piloto, sem cortar o pilar DEC-025 silenciosamente.
+
+## Aceites
+
+AC-OPS3.1: destino autorizado e identidade conferida antes de migration/import/restore/deploy. AC-OPS3.2: restore em destino separado recupera dados/invariantes, plano de retorno executado sem apagar origem. AC-OPS3.3: gestora e profissional executam jornada real em staging e depois piloto, erros/assistência documentados, sem PII no relatório. AC-OPS3.4: release tem SHA, evidências, limites, responsáveis e suporte; nenhuma pendência crítica de segurança/financeiro/tenant/backup ocultada como entregue.
+
+Piloto aceito, receita recebida e arquitetura finalizada são estados diferentes. Se ambiente/dados/decisão humana não forem fornecidos, entregar configuração parametrizada e dry-run local; não declarar implantação concluída. Para rollback pausar worker, preservar dados/eventos e voltar aplicação compatível; perda de dados não é rollback.
+
+> Execute somente ENV-A/DB-A/BKP-A/REL-A/PIL-A atribuído, com destino explícito e gates satisfeitos. Preparação local é permitida; execução real exige autorização e identidade do destino já presentes. Se faltarem, detalhe campos/ações concretos pendentes e siga no trabalho independente. Não peça autorização genérica para ações já autorizadas e não invente conta/provedor/salão.

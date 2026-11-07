@@ -1,18 +1,23 @@
 'use client'
 
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { CheckIcon, CopyIcon, MailPlusIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PillTag, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
+import { RedefinirSenha } from '@/features/shared/equipe/redefinir-senha'
+import { qk } from '@/features/shared/query'
 import { useShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'
 import {
   ConfigApiError,
+  carregarAcessos,
   convidarProfissional,
   convidarRecepcionista,
+  type ConfigAcesso,
   type ConviteCriado,
 } from '../clients/configuracoes-client'
 import { useEquipe } from '../use-configuracoes'
@@ -140,7 +145,7 @@ function Pessoa({ nome, papel, apoio, acao }: { nome: string; papel: string; apo
   )
 }
 
-function LinhaProfissional({ id, nome }: { id: string; nome: string }) {
+function LinhaProfissional({ id, nome, acesso }: { id: string; nome: string; acesso?: ConfigAcesso }) {
   const [aberto, setAberto] = useState(false)
   return (
     <div className="border-b border-hair last:border-b-0">
@@ -149,6 +154,7 @@ function LinhaProfissional({ id, nome }: { id: string; nome: string }) {
         papel="Profissional"
         apoio="agenda dela, fechar as comandas dela, só a parte dela"
         acao={
+          acesso ? <RedefinirSenha alvo={{ usuarioId: acesso.id }} nome={nome} /> : (
           <button
             type="button"
             aria-expanded={aberto}
@@ -157,6 +163,7 @@ function LinhaProfissional({ id, nome }: { id: string; nome: string }) {
           >
             {aberto ? 'Fechar' : `Convidar ${nome.split(' ')[0]}`}
           </button>
+          )
         }
       />
       {aberto ? (
@@ -172,6 +179,12 @@ export function SecaoAcessos() {
   const { data: me } = useShellMe()
   const { consulta, estado } = useEquipe()
   const [recepcao, setRecepcao] = useState(false)
+  const acessos = useQuery({
+    queryKey: qk.configuracoes.acessos(me?.salonId ?? ''),
+    queryFn: ({ signal }) => carregarAcessos(signal),
+    enabled: !!me?.salonId,
+  })
+  const recepcionistas = acessos.data?.filter((a) => a.papel === 'recepcionista') ?? []
 
   return (
     <>
@@ -189,11 +202,16 @@ export function SecaoAcessos() {
           {(lista) => (
             <div>
               {lista.map((p) => (
-                <LinhaProfissional key={p.id} id={p.id} nome={p.nome} />
+                <LinhaProfissional key={p.id} id={p.id} nome={p.nome} acesso={acessos.data?.find((a) => a.profissionalId === p.id)} />
               ))}
             </div>
           )}
         </ReadStateView>
+        {recepcionistas.map((a) => (
+          <div key={a.id} className="border-t border-hair">
+            <Pessoa nome={a.nome} papel="Recepcionista" apoio="agenda e clientes, sem dinheiro" acao={<RedefinirSenha alvo={{ usuarioId: a.id }} nome={a.nome} />} />
+          </div>
+        ))}
         <div className="border-t border-hair pt-3">
           <button
             type="button"

@@ -29,6 +29,7 @@ import {
   criarProfissional,
   criarReguaPadrao,
   criarServico,
+  salvarHabilitacoes,
   loadOnboardingReadiness,
   OnboardingApiError,
   vincularRegua,
@@ -67,6 +68,8 @@ interface EstadoInicial {
   reguas: ReguaExistente[]
   profissionais: ProfissionalExistente[]
   retomada: Passo
+  completo: boolean
+  pendencias: {code:string;entityId?:string}[]
 }
 
 async function carregarEstado(signal: AbortSignal): Promise<EstadoInicial> {
@@ -85,12 +88,15 @@ async function carregarEstado(signal: AbortSignal): Promise<EstadoInicial> {
   }
   return {
     salao,
+    completo: status.completo,
+    pendencias: status.pendencias,
     horarios: horarios.horarios,
     feriados: horarios.feriados,
     servicos,
     reguas,
     profissionais,
     retomada: passoDeRetomada({
+      completo: status.completo,
       pendencias: status.pendencias.map((p) => p.code),
       salaoPreenchido: Boolean(salao.whatsapp || salao.endereco),
       servicos: servicos.length,
@@ -360,13 +366,15 @@ interface LinhaNova {
   whatsapp: string
   email: string
   profissionalId: string | null
+  servicoIds: string[]
+  selecaoAlterada: boolean
   conviteUrl: string | null
   enviando: boolean
   erro: string | null
 }
 
 function linhaVazia(chave: number): LinhaNova {
-  return { chave, nome: '', whatsapp: '', email: '', profissionalId: null, conviteUrl: null, enviando: false, erro: null }
+  return { chave, nome: '', whatsapp: '', email: '', profissionalId: null, servicoIds: [], selecaoAlterada: false, conviteUrl: null, enviando: false, erro: null }
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -402,6 +410,7 @@ function EnviarConvite({ url, whatsapp, nome }: { url: string; whatsapp: string;
 
 function PassoEquipe({
   existentes,
+  servicosDisponiveis, selecoes, mudarSelecao,
   emails,
   mudarEmail,
   convidarExistente,
@@ -412,6 +421,9 @@ function PassoEquipe({
   adicionar,
 }: {
   existentes: ProfissionalExistente[]
+  servicosDisponiveis: ServicoExistente[]
+  selecoes: Record<string, string[]>
+  mudarSelecao: (id: string, ids: string[]) => void
   emails: Record<string, string>
   mudarEmail: (id: string, email: string) => void
   convidarExistente: (p: ProfissionalExistente) => void
@@ -438,6 +450,7 @@ function PassoEquipe({
                 <b className="block truncate text-[14px] font-semibold text-ink">{p.nome}</b>
                 <span className="block text-[12px] text-ink-3">{telefoneEmTexto(p.whatsapp) || 'sem WhatsApp'}</span>
               </div>
+              <fieldset className="w-full"><legend>Serviços de {p.nome}</legend>{servicosDisponiveis.map(s => <label key={s.id} className="mr-3"><input type="checkbox" aria-label={`${s.nome} para ${p.nome}`} checked={(selecoes[p.id] ?? p.servicoIds).includes(s.id)} onChange={e => mudarSelecao(p.id, e.target.checked ? [...(selecoes[p.id] ?? p.servicoIds),s.id] : (selecoes[p.id] ?? p.servicoIds).filter(id=>id!==s.id))} /> {s.nome}</label>)}</fieldset>
               {status === 'sem_acesso' ? (
                 <input
                   aria-label={`E-mail de ${p.nome}`}
@@ -497,6 +510,7 @@ function PassoEquipe({
                 className={cn('h-10 rounded-[10px] bg-white px-3 text-[13px] ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
               />
             </div>
+            <fieldset className="w-full"><legend>Serviços de {l.nome || 'nova profissional'}</legend>{servicosDisponiveis.map(s => <label key={s.id} className="mr-3"><input type="checkbox" aria-label={`${s.nome} para ${l.nome || 'nova profissional'}`} checked={l.servicoIds.includes(s.id)} onChange={e=>mudarLinha(l.chave,{selecaoAlterada:true,servicoIds:e.target.checked?[...l.servicoIds,s.id]:l.servicoIds.filter(id=>id!==s.id)})} /> {s.nome}</label>)}</fieldset>
             <Etiqueta tom="espera">Comissionada</Etiqueta>
             {l.conviteUrl ? (
               <>
@@ -523,7 +537,7 @@ function PassoEquipe({
           <b className="text-[14px] font-semibold text-purple-d">Adicionar profissional</b>
         </button>
       </CartaoBranco>
-      <p className="mt-2.5 text-[12px] text-ink-3">Vínculo (comissionada, sublocada, assistente) e repasse você ajusta depois em Cadastros › Equipe.</p>
+      <p className="mt-2.5 text-[12px] text-ink-3">Vínculo (comissionada ou sublocada) e repasse você ajusta depois em Cadastros › Equipe.</p>
     </>
   )
 }
@@ -549,7 +563,7 @@ async function baixarQr(slug: string) {
   }
 }
 
-function PassoLink({ slug }: { slug: string }) {
+function PassoLink({ slug, completo, pendencias, servicos }: { slug: string; completo:boolean; pendencias:{code:string;entityId?:string}[]; servicos:ServicoExistente[] }) {
   const router = useRouter()
   const pilula = cn(
     'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-[12px] font-medium text-white ring-1 ring-inset ring-white/30 backdrop-blur-sm',
@@ -563,7 +577,8 @@ function PassoLink({ slug }: { slug: string }) {
   ]
   return (
     <>
-      <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">Pronto! Seu salão já recebe reservas</h2>
+      <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">{completo ? 'Pronto! Seu salão já recebe reservas' : 'Ainda faltam configurações'}</h2>
+      {pendencias.filter(p=>p.entityId).map(p=><p key={`${p.code}-${p.entityId}`} className="text-sm text-ink-2">{servicos.find(s=>s.id===p.entityId)?.nome ?? p.entityId}: {p.code==='APPLICABLE_COMMISSION_RULE'?'configure a regra de comissão':'escolha uma profissional habilitada'}</p>)}
       <p className="mb-5 text-[14px] text-ink-2">Coloque o link na bio do Instagram e no WhatsApp do salão.</p>
       <section aria-label="Link do salão" className="glass-accent rounded-tile p-[18px] text-white">
         <div className="text-[12.5px] text-white/80">Link do salão</div>
@@ -640,6 +655,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     return { area, ...marcacaoInicial(area) }
   })
   const [linhas, setLinhas] = React.useState<LinhaNova[]>(() => (inicial.profissionais.length ? [] : [linhaVazia(0)]))
+  const [selecoes, setSelecoes] = React.useState<Record<string,string[]>>({})
   const [emails, setEmails] = React.useState<Record<string, string>>({})
   const [convitesExistentes, setConvitesExistentes] = React.useState<
     Record<string, { url: string | null; enviando: boolean; erro: string | null }>
@@ -709,9 +725,16 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     for (const l of pendentes) {
       if (!whatsappValido(l.whatsapp)) throw new Error(`WhatsApp de ${l.nome.trim()}: use DDD e número.`)
     }
+    for (const p of estado.profissionais.filter(p=>!linhas.some(l=>l.profissionalId===p.id))) {
+      if (selecoes[p.id]) await salvarHabilitacoes(p.id, selecoes[p.id])
+    }
+    for (const l of linhas) {
+      if (l.profissionalId && l.selecaoAlterada) await salvarHabilitacoes(l.profissionalId, l.servicoIds)
+    }
     for (const l of pendentes) {
       const { id } = await criarProfissional({ nome: l.nome.trim(), whatsapp: soDigitos(l.whatsapp) || null })
       setLinhas((atual) => atual.map((x) => (x.chave === l.chave ? { ...x, profissionalId: id } : x)))
+      if (l.servicoIds.length) await salvarHabilitacoes(id,l.servicoIds)
     }
   }
 
@@ -774,8 +797,23 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     }
   }
 
+  function marcarPuladoNaSessao() {
+    try {
+      window.sessionStorage.setItem(`fechou:onboarding-pulado:${salonId}`, '1')
+    } catch {
+      // sessionStorage pode não estar disponível em ambientes restritos
+    }
+  }
+
   function irParaInicio() {
+    if (!estado.completo) marcarPuladoNaSessao()
     // `completo` vem do servidor: descarta a leitura antiga para o Início não voltar para cá com dado velho.
+    void queryClient.invalidateQueries({ queryKey: qk.inicio.onboarding(salonId) })
+    router.replace('/')
+  }
+
+  function pularPorAgora() {
+    marcarPuladoNaSessao()
     void queryClient.invalidateQueries({ queryKey: qk.inicio.onboarding(salonId) })
     router.replace('/')
   }
@@ -796,6 +834,9 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     <PassoServicos key="v" valor={servicos} mudar={setServicos} existentes={estado.servicos} />,
     <PassoEquipe
       key="e"
+      servicosDisponiveis={estado.servicos}
+      selecoes={selecoes}
+      mudarSelecao={(id, ids) => setSelecoes(a => ({...a,[id]:ids}))}
       existentes={estado.profissionais.filter((p) => !linhas.some((l) => l.profissionalId === p.id))}
       emails={emails}
       mudarEmail={(id, email) => setEmails((a) => ({ ...a, [id]: email }))}
@@ -806,14 +847,13 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
       convidarNova={(chave) => void convidarNova(chave)}
       adicionar={() => setLinhas((atual) => [...atual, linhaVazia(proximaChave.current++)])}
     />,
-    <PassoLink key="l" slug={estado.salao.slug} />,
+    <PassoLink key="l" slug={estado.salao.slug} completo={estado.completo} pendencias={estado.pendencias} servicos={estado.servicos} />,
   ][passo]
 
   return (
     <div data-slot="onboarding-gestora" className="flex min-h-dvh bg-background">
       <aside className="hidden w-[230px] flex-none flex-col gap-1 border-r border-hair bg-white/50 px-3.5 py-[18px] md:flex">
         <div className="mb-1 flex h-11 items-center gap-3 font-bold text-ink">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/fechou-logo-transparent.png"
             alt=""
@@ -875,14 +915,27 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
               {erro}
             </p>
           ) : null}
-          <div className="flex items-center justify-between gap-2">
-            {passo > 0 ? (
-              <button type="button" className={botoes.suave} onClick={() => irPara((passo - 1) as Passo)} disabled={salvando}>
-                Voltar
-              </button>
-            ) : (
-              <span />
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {passo > 0 ? (
+                <button type="button" className={botoes.suave} onClick={() => irPara((passo - 1) as Passo)} disabled={salvando}>
+                  Voltar
+                </button>
+              ) : null}
+              {passo < 4 ? (
+                <button
+                  type="button"
+                  onClick={pularPorAgora}
+                  disabled={salvando}
+                  className={cn(
+                    'inline-flex h-11 items-center rounded-full px-3 text-[13.5px] font-medium text-ink-2 underline-offset-2 hover:text-ink hover:underline disabled:opacity-50',
+                    focusRing,
+                  )}
+                >
+                  Pular por agora
+                </button>
+              ) : null}
+            </div>
             <div className="flex gap-2">
               {passo < 4 ? (
                 <>

@@ -227,6 +227,8 @@ function SairDaConta({ me }: { me: ShellMe }) {
       try {
         clearSessionCommands({ salonId: me.salonId, userId: me.id })
       } finally {
+        // Recarregar descarta caches em memória da sessão encerrada.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = '/login'
       }
     } catch {
@@ -298,7 +300,7 @@ function Conteudo({ me, perfil }: { me: ShellMe; perfil: PerfilDaProfissional })
         <LinhaDaConta icone={<ScissorsIcon />} titulo="Serviços que você faz" apoio={resumoDosServicos(nomes)} href="/profissional/servicos" />
         <LinhaDaConta icone={<ClockIcon />} titulo="Horários de trabalho" apoio={resumoDaEscala(perfil.escala)} />
         <LinhaDaConta icone={<BellIcon />} titulo="Notificações" apoio="Nova reserva, cancelamento, repasse" onClick={() => setNotificacoes(true)} />
-        <LinhaDaConta icone={<HelpCircleIcon />} titulo="Ajuda" onClick={() => toast('Central de ajuda')} />
+        <LinhaDaConta icone={<HelpCircleIcon />} titulo="Ajuda" onClick={() => toast('Dúvidas sobre o app ou sua agenda? Fale com a gestora do salão.')} />
       </ul>
       <SairDaConta me={me} />
       <NotificacoesEmFolha salaoId={me.salonId} open={notificacoes} onOpenChange={setNotificacoes} />

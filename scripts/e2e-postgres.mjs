@@ -13,7 +13,7 @@ const project = 'fechou-e2e-20261020'
 const port = 55435
 const appPort = 3101
 const action = process.argv[2]
-const actions = new Set(['up', 'verify', 'migrate', 'test', 'ui', 'serve'])
+const actions = new Set(['up', 'verify', 'migrate', 'test', 'integration', 'ui', 'serve'])
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -148,7 +148,7 @@ async function startServer(env) {
 }
 
 try {
-  assert(actions.has(action), 'Usage: e2e-postgres.mjs up|verify|migrate|test|ui|serve')
+  assert(actions.has(action), 'Usage: e2e-postgres.mjs up|verify|migrate|test|integration|ui|serve')
   const env = loadEnvironment(action === 'up')
   compose(['config', '--quiet'], env)
 
@@ -162,6 +162,13 @@ try {
   } else {
     await verify(env)
     if (action === 'verify') process.exit(0)
+    if (action === 'integration') {
+      // Check alignment without applying migrations or touching the development/demo database.
+      run(join(root, 'node_modules/.bin/prisma'), ['migrate', 'status'], env)
+      run(join(root, 'node_modules/.bin/vitest'), ['run', 'tests/integration', ...process.argv.slice(3)], {
+        ...env, RUN_POSTGRES_INTEGRATION: '1',
+      })
+    }
     if (action === 'migrate') {
       run(join(root, 'node_modules/.bin/prisma'), ['migrate', 'deploy'], env)
     }

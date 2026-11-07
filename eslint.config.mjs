@@ -44,7 +44,10 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     "no-useless-escape": "off",
   },
 }, {
-  ignores: ["node_modules/**", ".next/**", "coverage/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills"]
+  files: ["scripts/**/*.cjs"],
+  rules: { "@typescript-eslint/no-require-imports": "off" },
+}, {
+  ignores: ["node_modules/**", ".next/**", "coverage/**", "playwright-report/**", "test-results/**", "blob-report/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills"]
 }];
 
 export default eslintConfig;

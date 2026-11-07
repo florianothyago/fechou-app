@@ -135,13 +135,14 @@ describe('POST /api/auth/login', () => {
     expect(data.papel).toBe('profissional')
   })
 
-  // ── Erro interno ──
+  // ── Indisponibilidade temporária do banco (COR-04 AUT-05) ──
 
-  it('500 se DB lancar erro inesperado', async () => {
+  it('503 se DB lancar erro inesperado', async () => {
     mockFindUnique.mockRejectedValue(new Error('DB crash'))
     const res = await POST(makeRequest({ email: 'x@x.com', senha: 'x' }))
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(503)
+    expect(res.headers.get('retry-after')).toBe('5')
     const data = await res.json()
-    expect(data.erro).toContain('interno')
+    expect(data.erro).toContain('temporariamente indisponível')
   })
 })

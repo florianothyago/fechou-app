@@ -25,6 +25,7 @@ import {
   type Servico,
 } from '../clients/cadastros-client'
 import { DIAS_SEMANA_LONGOS, apelidoValido, lerPreco, normalizarApelido, soDigitos, telefoneEmTexto, whatsappValido } from '../model'
+import { RedefinirSenha } from '@/features/shared/equipe/redefinir-senha'
 import { useComandoCadastro } from '../use-cadastros'
 import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from './pecas'
 
@@ -109,6 +110,11 @@ function Acesso({ profissional }: { profissional: Profissional }) {
               </span>
             </div>
           </div>
+          {status === 'usa_app' ? (
+            <div className="mt-2.5">
+              <RedefinirSenha alvo={{ profissionalId: profissional.id }} nome={profissional.nome} />
+            </div>
+          ) : null}
           {status !== 'usa_app' ? (
             <div className="mt-2.5">
               <ErroDeEscrita erro={convite.erro} incerto={convite.incerto} onTentar={convite.tentarDeNovo} />

@@ -51,17 +51,12 @@ const mesSchema = z.object({
   resultado: z.number(),
   repassesPagos: z.number(),
   saldoPendente: z.number(),
+  ficouComSalao: z.number(),
   porProfissional: z.array(profissionalMesSchema).optional(),
   porDia: z.array(z.object({ data: z.string(), faturamento: z.number() })),
 })
 export type FinanceiroMes = z.infer<typeof mesSchema>
 export const decodificarMes = (v: unknown): FinanceiroMes => mesSchema.parse(v)
-
-/**
- * "Ficou com o salão" = faturamento − parte das profissionais. O contrato ainda não traz esse valor
- * (pergunta em PERGUNTAS.md); a conta é feita em centavos e sai quando o servidor devolver o campo.
- */
-export const ficouComSalao = (m: FinanceiroMes) => (centavos(m.faturamento) - centavos(m.comissoes)) / 100
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
@@ -170,7 +165,7 @@ function Resultado({ m }: { m: FinanceiroMes }) {
   const linhas: Array<[string, number, 'b' | 't' | null]> = [
     ['Faturamento bruto', m.faturamento, 'b'],
     ['Parte das profissionais e fornecedoras', -m.comissoes, null],
-    ['Ficou com o salão', ficouComSalao(m), 'b'],
+    ['Ficou com o salão', m.ficouComSalao, 'b'],
     ['Aluguel de sublocadas', m.aluguelSublocadas, null],
     ['Despesas fixas · aluguel, luz, internet, contador', -m.despesas.fixa, null],
     ['Despesas variáveis · produtos, café, limpeza', -m.despesas.variavel, null],
@@ -293,7 +288,7 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
                 valor={m.faturamento}
                 rotulo="Faturamento bruto"
               />
-              <Kpi icone={<HomeIcon aria-hidden="true" />} valor={ficouComSalao(m)} rotulo="Ficou com o salão" />
+              <Kpi icone={<HomeIcon aria-hidden="true" />} valor={m.ficouComSalao} rotulo="Ficou com o salão" />
               <Kpi
                 icone={<SendIcon aria-hidden="true" />}
                 valor={m.comissoes}

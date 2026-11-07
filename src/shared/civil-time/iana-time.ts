@@ -28,14 +28,20 @@ function assertDateParts(year: number, month: number, day: number): void {
   }
 }
 
+const validZones = new Set<string>()
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
 export function toIanaTimeZone(value: string): IanaTimeZone {
   if (!value || value.trim() !== value || /^[+-]\d/.test(value) || /^(?:UTC|GMT)[+-]/i.test(value)) {
     throw new RangeError('Fuso IANA inválido')
   }
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: value }).format(0)
-  } catch {
-    throw new RangeError(`Fuso IANA inválido: ${value}`)
+  if (!validZones.has(value)) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: value }).format(0)
+      validZones.add(value)
+    } catch {
+      throw new RangeError(`Fuso IANA inválido: ${value}`)
+    }
   }
   return value as IanaTimeZone
 }
@@ -63,10 +69,15 @@ export function toCivilDateTime(value: string): CivilDateTime {
 }
 
 function formatter(timeZone: IanaTimeZone): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
-    timeZone, year: 'numeric', era: 'short', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-  })
+  let fmt = formatters.get(timeZone)
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
+      timeZone, year: 'numeric', era: 'short', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    })
+    formatters.set(timeZone, fmt)
+  }
+  return fmt
 }
 
 function partsAt(epochMs: number, fmt: Intl.DateTimeFormat) {
@@ -77,6 +88,10 @@ function partsAt(epochMs: number, fmt: Intl.DateTimeFormat) {
 
 function localMillis(parts: ReturnType<typeof partsAt>): number {
   return utcMillis(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second)
+}
+
+function offsetAt(probe: number, fmt: Intl.DateTimeFormat): number {
+  return localMillis(partsAt(probe, fmt)) + ((probe % 1000 + 1000) % 1000) - probe
 }
 
 export function instantToCivilDateTime(instant: Instant, timeZone: IanaTimeZone): CivilDateTime {
@@ -100,9 +115,18 @@ export function civilDateTimeToInstant(value: CivilDateTime, timeZone: IanaTimeZ
   const desiredMs = utcMillis(year, month, day, +hour, +minute, +second, +milli)
   const fmt = formatter(timeZone)
   const offsets = new Set<number>()
-  for (let probe = desiredMs - SEARCH_RADIUS_MS; probe <= desiredMs + SEARCH_RADIUS_MS; probe += PROBE_STEP_MS) {
-    const p = partsAt(probe, fmt)
-    offsets.add(localMillis(p) + ((probe % 1000 + 1000) % 1000) - probe)
+  const baseOffset = offsetAt(desiredMs, fmt)
+  if (
+    offsetAt(desiredMs - SEARCH_RADIUS_MS, fmt) === baseOffset &&
+    offsetAt(desiredMs - MS_PER_DAY, fmt) === baseOffset &&
+    offsetAt(desiredMs + MS_PER_DAY, fmt) === baseOffset &&
+    offsetAt(desiredMs + SEARCH_RADIUS_MS, fmt) === baseOffset
+  ) {
+    offsets.add(baseOffset)
+  } else {
+    for (let probe = desiredMs - SEARCH_RADIUS_MS; probe <= desiredMs + SEARCH_RADIUS_MS; probe += PROBE_STEP_MS) {
+      offsets.add(offsetAt(probe, fmt))
+    }
   }
   const candidates = new Set<number>()
   for (const offset of offsets) {

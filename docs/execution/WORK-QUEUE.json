@@ -1,0 +1,384 @@
+{
+  "formatVersion": 2,
+  "updated": "2026-11-07",
+  "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
+  "tasks": [
+    {
+      "id": "AUD-MVP",
+      "title": "Auditoria de jornadas, permissões e dinheiro",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/ACCEPTANCE-AUDIT.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Relatório reproduzível com evidências por papel, tela/API e valores em centavos; mostrar falhas antes de corrigir."
+      ],
+      "evidence": [
+        "docs/archive/AUDIT-MVP-2026-11-06.md",
+        "tests/e2e/auditoria-mvp.spec.ts",
+        "docs/reference/API-MANUAL.md"
+      ]
+    },
+    {
+      "id": "QA-COVERAGE",
+      "title": "Diagnóstico independente da precisão dos testes por jornada",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/README.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "Jornadas e regras cruzadas com asserções, tipo de prova e lacunas priorizadas; distinguir existência de teste, execução e aceite."
+      ],
+      "evidence": [
+        "docs/quality/QA-COVERAGE-2026-11-06.md"
+      ]
+    },
+    {
+      "id": "QA-EXTENSIONS",
+      "title": "Definir complementos de privacidade, histórico, recorrências e manutenção de QA",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QA-EXTENSIONS-IMPLEMENTATION.md",
+      "dependsOn": [
+        "QAX-01",
+        "QAX-02",
+        "QAX-03",
+        "QAX-04"
+      ],
+      "acceptance": [
+        "Complementos QAX-01..04 detalhados e implementados conforme autorização de Thyago, com testes executados, evidência e limites por cenário."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md"
+      ]
+    },
+    {
+      "id": "QAX-01",
+      "title": "Consentimento persistido e isolamento da ficha",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-01-CONSENTIMENTO-PERSISTIDO.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "CON-01..06 comprovados por handlers/fachadas reais e SQL no PostgreSQL exclusivo."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/integration/qa-consentimento.test.ts"
+      ]
+    },
+    {
+      "id": "QAX-02",
+      "title": "Histórico pós-inativação e corrida com reserva",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-02-HISTORICO-E-INATIVACAO.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "HIS-01..04 comprovados; cliente inativa é estado de fixture, sem alegar comando inexistente."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/integration/qa-historico-inativacao.test.ts"
+      ]
+    },
+    {
+      "id": "QAX-03",
+      "title": "Recorrências concorrentes e CSV mensal completo",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-03-RECORRENCIAS-E-CSV.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "REC-01..03/CSV-01..02 comprovados com concorrência, rollback e todas as células; fix somente da divergência reproduzida."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/integration/qa-recorrencias-csv.test.ts"
+      ]
+    },
+    {
+      "id": "QAX-04",
+      "title": "Cobertura integral de src e proveniência dos testes",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/QAX-04-COBERTURA-E-PROVENIENCIA.md",
+      "dependsOn": [
+        "QA-COVERAGE"
+      ],
+      "acceptance": [
+        "MET-01..03 comprovados: baseline integral, SHA/dirty/hash e integração guardada no destino55435."
+      ],
+      "evidence": [
+        "docs/quality/QA-EXTENSIONS-2026-11-06.md",
+        "tests/audit-provenance.test.ts",
+        "tests/helpers/audit-provenance.ts",
+        "vitest.config.ts",
+        "scripts/e2e-postgres.mjs"
+      ]
+    },
+    {
+      "id": "COR-01",
+      "title": "Prontidão e habilitações para reserva pública",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-01-PRONTIDAO-E-HABILITACOES.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "Regra de habilitação e alcance da prontidão definidos; PR-01..06 comprovados; AUD-02 tratado com reserva de salão recém-configurado."
+      ],
+      "evidence": [
+        "docs/quality/COR-LOTE-2-2026-11-07.md",
+        "tests/integration/cor-prontidao.test.ts",
+        "tests/e2e/cor-prontidao.spec.ts"
+      ],
+      "execution": {
+        "batch": 2,
+        "lane": "prontidao"
+      }
+    },
+    {
+      "id": "COR-02",
+      "title": "Validar dinheiro, fechamento, estorno, repasse e recuperação",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-02-DINHEIRO-E-RECUPERACAO.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "FIN-01..10 mapeados a testes e resultados; valores em centavos reconciliados por consulta independente; erros/replays sem nova escrita; contratos por papel preservados."
+      ],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md"
+      ],
+      "execution": {
+        "batch": 1,
+        "lane": "financeiro"
+      }
+    },
+    {
+      "id": "COR-03",
+      "title": "Validar calendário, fusos e disponibilidade",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-03-CALENDARIO-E-DISPONIBILIDADE.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "TMP-01..08 comprovados ou com bloqueio explícito; bordas de calendário, concorrência e corte conciliadas com PostgreSQL real."
+      ],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md"
+      ],
+      "execution": {
+        "batch": 1,
+        "lane": "calendario"
+      }
+    },
+    {
+      "id": "COR-04",
+      "title": "Revogação de sessões e isolamento no mesmo segundo",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-04-SESSOES-E-ISOLAMENTO.md",
+      "dependsOn": [
+        "AUD-MVP"
+      ],
+      "acceptance": [
+        "AUT-01..06 caracterizados e aprovados após definição do mecanismo; sessão antiga revogada sem bloquear novo login; leitura, comando, replay e eventos no escopo correto."
+      ],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md",
+        "docs/quality/COR-LOTE-2-2026-11-07.md",
+        "tests/integration/cor-sessoes-characterization.test.ts"
+      ],
+      "execution": {
+        "batch": 2,
+        "lane": "sessoes"
+      }
+    },
+    {
+      "id": "COR-05",
+      "title": "Validar eventos ao vivo e reconexão",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-05-EVENTOS-E-RECONEXAO.md",
+      "dependsOn": [
+        "AUD-MVP",
+        "COR-04"
+      ],
+      "acceptance": [
+        "EVT-01..06 comprovados com cursor/paginação/reconexão e projeção por papel; consultas convergem para o banco sem prometer retenção ilimitada.",
+        "A parte de revogação de EVT-05 depende da definição e entrega de COR-04; execução parcial no lote 1 não encerra esta tarefa."
+      ],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md",
+        "docs/quality/COR-LOTE-2-2026-11-07.md",
+        "tests/integration/cor-eventos.test.ts"
+      ],
+      "execution": {
+        "batch": 1,
+        "lane": "eventos; integracao de revogacao no lote 2"
+      }
+    },
+    {
+      "id": "COR-06",
+      "title": "Corrigir dados fictícios e ações sem operação nas telas",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-06-INTEGRACAO-FUNCIONAL.md",
+      "dependsOn": [
+        "COR-01",
+        "COR-02",
+        "COR-03",
+        "COR-04",
+        "COR-05"
+      ],
+      "acceptance": [
+        "INT-01..06 e AUD-03/04/05/06/10/11 aprovados; tela reflete API/banco e confirmação vem de recibo autoritativo; recuperação preserva chave/corpo e escopo."
+      ],
+      "evidence": [
+        "src/features/inicio/detalhe-atendimento.tsx",
+        "src/features/agenda/cliente-picker.tsx",
+        "src/features/agenda/use-agenda-dados.ts",
+        "src/features/profissional/inicio-profissional.tsx",
+        "src/features/profissional/ganhos-profissional.tsx",
+        "src/features/inicio/__tests__/inicio-desktop.test.tsx",
+        "src/features/agenda/__tests__/agenda-desktop.test.tsx",
+        "src/features/profissional/__tests__/profissional-agenda.test.tsx",
+        "src/features/profissional/__tests__/profissional-ganhos.test.tsx",
+        "tests/e2e/auditoria-mvp.spec.ts",
+        "docs/quality/COR-LOTE-3-2026-11-07.md"
+      ],
+      "execution": {
+        "batch": 3,
+        "lane": "detalhe INT-01..03; recepcao INT-04; profissional INT-05..06"
+      }
+    },
+    {
+      "id": "AUD-FOLLOWUP",
+      "title": "Aceite conjunto das correções e cobertura da auditoria",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/README.md",
+      "dependsOn": [
+        "COR-01",
+        "COR-02",
+        "COR-03",
+        "COR-04",
+        "COR-05",
+        "COR-06",
+        "UI-POLISH"
+      ],
+      "acceptance": [
+        "Nove achados restantes tratados individualmente por COR-01, COR-06 e UI-POLISH; AUD-01/09 continuam esclarecidos pela decisão da recepção.",
+        "Matrizes de dinheiro, calendário, sessões e eventos vinculadas a evidência; resultados E2E completos registrados, sem ocultar falhas nem inferir aceite externo."
+      ],
+      "evidence": [
+        "docs/specs/mvp-v3/DECISIONS.md",
+        "docs/quality/QA-COVERAGE-2026-11-06.md",
+        "docs/quality/COR-LOTE-4-2026-11-07.md",
+        "tests/e2e/auditoria-mvp.spec.ts"
+      ]
+    },
+    {
+      "id": "UX-DECISIONS",
+      "title": "Três respostas de fluxo restantes",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/ui/UI-01-CONTA-ONBOARDING-E-CATALOGO.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Respostas explícitas registradas sem reabrir D-03/D-05 ou incluir o papel assistente no MVP."
+      ],
+      "evidence": [
+        "docs/specs/mvp-v3/DECISIONS.md"
+      ]
+    },
+    {
+      "id": "UI-POLISH",
+      "title": "Acabamento das telas selecionadas",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/corrections/COR-07-UI-UX-E-ACEITE.md",
+      "dependsOn": [
+        "COR-06",
+        "UX-DECISIONS"
+      ],
+      "acceptance": [
+        "UX-01..05 no escopo de telas selecionado; AUD-07/08 tratados, desvio aprovado quando houver e regressões pertinentes aprovadas."
+      ],
+      "evidence": [
+        "src/components/v3/segmented.tsx",
+        "src/features/gestora-mobile/gestora-inicio.tsx",
+        "src/features/onboarding/onboarding-gestora.tsx",
+        "src/features/inicio/inicio-page.tsx",
+        "src/features/inicio/detalhe-atendimento.tsx",
+        "docs/quality/COR-LOTE-4-2026-11-07.md",
+        "tests/e2e/auditoria-mvp.spec.ts"
+      ],
+      "execution": {
+        "batch": 4,
+        "lane": "telas e estados selecionados"
+      }
+    },
+    {
+      "id": "STORAGE",
+      "title": "Adaptador real para fotos",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/backend/BE-03-RESERVA-PUBLICA.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Contrato vigente de fotos comprovado com upload e leitura autorizados por salão no ambiente identificado; fallback respeitado."
+      ],
+      "evidence": [],
+      "blocker": "Storage escolhido; conferir configuração, credenciais locais e fechar escopo do adaptador antes de implementar."
+    },
+    {
+      "id": "WA-PILOT",
+      "title": "Conexão real 360dialog e fluxos n8n",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Provar mensagens operacionais, autenticação, repetição, status e comportamento da lista de espera; não confundir simulação com envio real."
+      ],
+      "evidence": [],
+      "blocker": "Conta, coexistência e preço precisam de confirmação de Thyago; depois configurar e validar adaptador e fluxos."
+    },
+    {
+      "id": "GESTORA-RECOVERY",
+      "title": "Recuperação operacional da própria gestora",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Procedimento aprovado e comprovado, com revogação de sessões e sem exposição de credenciais."
+      ],
+      "evidence": [],
+      "blocker": "O responsável redefine manualmente, segundo padrão registrado como revisável; falta fechar a ferramenta e validar o procedimento."
+    },
+    {
+      "id": "PILOT",
+      "title": "Preparação e aceite do salão piloto",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "dependsOn": [
+        "AUD-MVP",
+        "UI-POLISH",
+        "STORAGE",
+        "WA-PILOT",
+        "GESTORA-RECOVERY",
+        "AUD-FOLLOWUP"
+      ],
+      "acceptance": [
+        "Migrations, backup/restore e rollback ensaiados; tarefas reais aceitas pelas usuárias; registrar limites. Receita somente quando recebida/conferida."
+      ],
+      "evidence": [],
+      "blocker": "Depende das correções aceitas, ambiente identificado, salão/termos confirmados e validação das usuárias."
+    }
+  ],
+  "executionPolicy": {
+    "plan": "docs/specs/mvp-v3/corrections/EXECUTION-BATCHES.md",
+    "workerModel": "gpt-6.1-terra",
+    "reasoningEffort": "high",
+    "maxParallelImplementers": 1,
+    "coordination": "Retomada autorizada em 2026-11-07: um implementador por vez e uma revisão separada; fechar TMP-03, E2E e revisão do lote1 existente. Coordenação única de fila/estado/handoff; PostgreSQL55435/app3101 serializados. Não redesdobrar matrizes já comprovadas; lotes seguintes respeitam definições e dependências."
+  }
+}

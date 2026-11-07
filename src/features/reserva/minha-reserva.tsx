@@ -158,7 +158,9 @@ function TelaReserva({
   const servico = vitrine?.servicos.find((s) => s.id === r.servico.id) ?? null
   const fusoTexto = !salao?.timeZone || salao.timeZone === 'America/Sao_Paulo' ? 'horário de Brasília' : 'horário do salão'
   const endereco = r.endereco ?? salao?.endereco ?? null
-  const linkVisivel = typeof window !== 'undefined' ? `${window.location.host}${window.location.pathname}` : ''
+  // Entrou pelo link curto: mostra o endereço curto que a cliente guardou (o `/r/` repassa o código em `c`).
+  const codigoCurto = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('c') : null
+  const linkVisivel = typeof window !== 'undefined' ? `${window.location.host}${codigoCurto ? `/r/${codigoCurto}` : window.location.pathname}` : ''
   const iniciais = (salao?.nome ?? '')
     .split(/\s+/)
     .filter(Boolean)
@@ -222,7 +224,9 @@ function TelaReserva({
         </header>
       ) : null}
       <h1 className="mt-5 text-[26px] font-semibold tracking-[-0.025em] text-ink">Sua reserva</h1>
-      {linkVisivel ? <p className="mt-0.5 truncate text-[13px] text-ink-3">{linkVisivel}</p> : null}
+      {r.clientePrimeiroNome || linkVisivel ? (
+        <p className="mt-0.5 truncate text-[13px] text-ink-3">{[r.clientePrimeiroNome, linkVisivel].filter(Boolean).join(' · ')}</p>
+      ) : null}
 
       <section aria-label="Reserva" className="mt-4 rounded-tile bg-tile/90 px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
         <div className="flex items-center gap-3 border-b border-hair py-3">
@@ -461,7 +465,7 @@ function TelaRemarcar({
         </div>
       ) : null}
       <QuandoCliente
-        consulta={{ slug, servicoId: r.servico.id, adicionais: [], profissionalId: r.profissional.id }}
+        consulta={{ slug, servicoId: r.servico.id, adicionais: r.adicionais.map((a) => a.id), profissionalId: r.profissional.id }}
         hoje={hoje}
         dia={dia}
         horario={horario}

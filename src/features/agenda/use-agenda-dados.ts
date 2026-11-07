@@ -114,13 +114,12 @@ export function useHorariosLivres(salaoId: string, args: { slug: string | null; 
 
 /**
  * Clientes para marcar horário.
- * - gestora: `GET /api/clientes` (lista inteira; a busca por nome ou telefone é feita na tela);
- * - profissional: `GET /api/profissional/clientes?q=` (mínimo de 2 caracteres, até 10, só nome, telefone e visitas);
- * - recepção: sem rota liberada (M1), então a consulta fica desligada e a tela mostra "em breve".
+ * - gestora e recepção: `GET /api/clientes` (lista do salão sem dados financeiros para recepção; o filtro por nome/telefone é feito na tela);
+ * - profissional: `GET /api/profissional/clientes?q=` (mínimo de 2 caracteres, até 10, só nome, telefone e visitas).
  */
 export function useClientesParaMarcar(salaoId: string, papel: 'gestor' | 'recepcionista' | 'profissional', termo: string) {
   const busca = termo.trim()
-  const habilitado = papel === 'gestor' || (papel === 'profissional' && busca.length >= 2)
+  const habilitado = papel === 'gestor' || papel === 'recepcionista' || (papel === 'profissional' && busca.length >= 2)
   const consulta = useQuery<ClienteParaMarcar[]>({
     queryKey: qk.agenda.clientesParaMarcar(salaoId, papel === 'profissional' ? busca : 'todas'),
     queryFn: ({ signal }) =>
@@ -128,7 +127,7 @@ export function useClientesParaMarcar(salaoId: string, papel: 'gestor' | 'recepc
         ? requestJson(`/api/profissional/clientes?q=${encodeURIComponent(busca)}`, decodificarClientesDaProfissional, { signal, cache: 'no-store' })
         : requestJson('/api/clientes', decodificarClientesDaGestora, { signal, cache: 'no-store' }),
     enabled: habilitado,
-    staleTime: papel === 'gestor' ? STALE_TIME_CADASTRO_MS : 30_000,
+    staleTime: papel === 'profissional' ? 30_000 : STALE_TIME_CADASTRO_MS,
   })
   return { consulta, estado: toReadState(consulta), habilitado }
 }

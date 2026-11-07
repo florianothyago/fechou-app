@@ -11,9 +11,6 @@ import { useProntidao } from '../use-configuracoes'
 import { CabecalhoDaSecao, Cartao } from './pecas'
 import type { SecaoId } from './secoes'
 
-/** Quantos itens a prontidão do servidor confere hoje (`OnboardingResult.pendencias`). */
-const TOTAL_DE_ITENS = 6
-
 interface Descricao {
   icone: ReactNode
   titulo: string
@@ -55,10 +52,17 @@ function descrever(p: ConfigPendencia): Descricao {
         apoio: 'a cliente escolhe o serviço ao reservar',
         ir: { tipo: 'rota', href: '/cadastros' },
       }
+    case 'SERVICE_PROFESSIONAL':
+      return {
+        icone: <BriefcaseBusinessIcon className={ICONE} aria-hidden="true" />,
+        titulo: p.entityName ? `Escolher profissional para ${p.entityName}` : 'Escolher profissional para o serviço',
+        apoio: 'habilite uma profissional para receber reservas deste serviço',
+        ir: { tipo: 'rota', href: '/cadastros' },
+      }
     case 'APPLICABLE_COMMISSION_RULE':
       return {
         icone: <PercentIcon className={ICONE} aria-hidden="true" />,
-        titulo: 'Definir a régua de comissão',
+        titulo: p.entityName ? `Definir a régua de comissão para ${p.entityName}` : 'Definir a régua de comissão',
         apoio: 'sem régua não dá para calcular o repasse',
         ir: { tipo: 'rota', href: '/cadastros' },
       }
@@ -87,22 +91,13 @@ export function SecaoPendencias({ onIr }: { onIr: (secao: SecaoId) => void }) {
       >
         {(prontidao) => {
           const itens = prontidao.pendencias
-          const pct = Math.max(0, Math.min(100, Math.round((1 - itens.length / TOTAL_DE_ITENS) * 100)))
           return (
             <Cartao>
               <div className="flex items-center gap-3.5 border-b border-hair pb-2.5">
-                <span
-                  role="img"
-                  aria-label={`${pct}% configurado`}
-                  className="relative grid size-[54px] flex-none place-items-center rounded-full"
-                  style={{ background: `conic-gradient(var(--purple) ${pct}%, var(--tile-2) 0)` }}
-                >
-                  <span aria-hidden="true" className="absolute inset-1.5 rounded-full bg-white" />
-                  <b aria-hidden="true" className="relative text-[13px] font-semibold">{pct}%</b>
-                </span>
+                <span aria-hidden="true" className="grid size-[54px] flex-none place-items-center rounded-full bg-tile-2 text-[13px] font-semibold">{itens.length}</span>
                 <div>
                   <b className="block text-[15px] font-semibold text-ink">
-                    {itens.length === 0 ? 'Tudo configurado' : pct >= 80 ? 'Configuração quase completa' : 'Configuração em andamento'}
+                    {prontidao.completo ? 'Salão pronto para reservas' : 'Configuração em andamento'}
                   </b>
                   <span className="text-[11.5px] text-ink-3">
                     {itens.length === 0 ? 'Nenhum item pendente' : `${itens.length} ${itens.length === 1 ? 'item pendente' : 'itens pendentes'}`}

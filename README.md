@@ -6,12 +6,12 @@ Aplicação de agenda e gestão financeira para salões, com gestão, portal pro
 
 1. Leia [AGENTS.md](AGENTS.md).
 2. Leia [estado atual](docs/execution/STATE.md) e o [último handoff](docs/execution/HANDOFF.md).
-3. Consulte o [índice](docs/INDEX.md), os [contratos das waves](docs/execution/WORK-PACKAGES.md) e as [pendências da auditoria](docs/execution/AUDIT-2026-10-19.md).
-4. Consulte o [plano pós-auditoria](docs/execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md): as waves estão implementadas; as melhorias IMP-01..12 têm estados próprios.
+3. Consulte a [fila vigente](docs/execution/WORK-QUEUE.json) e o [catálogo de contratos](docs/specs/mvp-v3/README.md).
+4. Leia os contratos e decisões da tarefa escolhida. O [histórico](docs/archive/execution-2026-11-05/README.md) é consultado somente para evidência; não é despacho automático.
 
-`src/shared/` e os seis módulos em `src/modules/` estão implementados, com fachadas, domínio, aplicação e infraestrutura. A migração estrutural cumpriu os gates das waves. O acabamento de 2026-10-26 colocou contratos tipados nos seis módulos, operações nomeadas no catálogo e consultas da agenda na aplicação. Orquestração transacional ainda nos repositórios e UI concentrada permanecem como pontos de refinamento. IMP-10/11 têm uma primeira fatia E2E/autenticação entregue; isso não conclui as 12 specs nem comprova produção.
+O MVP v3 já tem as telas operacionais integradas na base local. A auditoria completa de jornadas, permissões e valores financeiros ainda é necessária, além de Storage das fotos, conexão real do WhatsApp do piloto e validação com Thyago. Consulte STATE/HANDOFF para limites e decisões; mensagens/campanhas e assistente têm escopo próprio.
 
-A consolidação local foi autorizada em 2026-10-20; em 2026-10-26, Thyago autorizou commit, merge na `main` e push da versão atual. O diretório principal é `Fechou/app`; `Fechou/docs` aponta para seu `docs/`. Confira `git branch --show-current`, `git log -3 --oneline` e `git status` ao retomar. Mudanças futuras usam branch própria; não editar diretamente na `main`.
+O diretório executável é `Fechou/app`; `Fechou/docs` aponta para seu `docs/`. Confira branch, commit e alterações ao retomar. Trabalhe em branch própria e preserve alterações concorrentes.
 
 ## Organização das pastas
 
@@ -41,7 +41,7 @@ tests/                        # testes de rotas, integração e navegador
 docs/                          # documentação técnica versionada
 ```
 
-As três camadas e a fachada existem em **cada um dos seis módulos**. A agenda também tem `application/queries/`; testes locais dos módulos ficam próximos ao código. [Revisão da estrutura](docs/execution/STRUCTURE-REVIEW-2026-10-26.md) e [entrega arquitetural](docs/execution/ARCHITECTURE-COMPLETION-2026-10-26.md).
+As três camadas e a fachada existem em **cada um dos seis módulos**. A agenda também tem `application/queries/`; testes locais dos módulos ficam próximos ao código. [Revisão da estrutura](docs/archive/execution-2026-11-05/STRUCTURE-REVIEW-2026-10-26.md) e [entrega arquitetural](docs/archive/execution-2026-11-05/ARCHITECTURE-COMPLETION-2026-10-26.md).
 
 ## Desenvolvimento e verificação
 
@@ -59,7 +59,7 @@ npm run build
 
 O runner de integração desta versão usa exclusivamente `127.0.0.1:55434/fechou_waves`; o harness E2E usa `127.0.0.1:55435/fechou_e2e`. A instância anterior 55433 foi preservada e não é destino dos runners atuais. Inicie com `npm run db:integration:up`, aplique a base existente com `npm run db:integration:migrate` e teste com `npm run test:integration`. O runner confere a identidade do destino antes de escrever; veja [Local-Database.md](docs/Local-Database.md) e [Testing.md](docs/Testing.md). Migrations e deploy têm autorização separada; não fazem parte da retomada automática.
 
-O harness E2E já está disponível: `npm run db:e2e:verify` e `npm run test:e2e` (quatro testes iniciais; demais jornadas pendentes). A suíte inclui build e migrations existentes no banco E2E exclusivo. Não iniciar ambiente ou aplicar migrations sem destino autorizado e verificado. Segredos locais não acompanham o merge; um `.env.integration.local` antigo pode pertencer à instância 55433 e não deve ser reutilizado para 55434.
+O harness E2E já está disponível: `npm run db:e2e:verify` e `npm run test:e2e` (jornadas atuais em `tests/e2e/`; auditoria completa ainda pendente). A suíte inclui build e migrations existentes no banco E2E exclusivo. Não iniciar ambiente ou aplicar migrations sem destino autorizado e verificado. Segredos locais não acompanham o merge; um `.env.integration.local` antigo pode pertencer à instância 55433 e não deve ser reutilizado para 55434.
 
 ## Documentação e privacidade
 
@@ -67,4 +67,4 @@ O harness E2E já está disponível: `npm run db:e2e:verify` e `npm run test:e2e
 - [Governança da documentação](docs/Documentation-Model.md) e [política de versionamento](docs/Repository-Privacy.md).
 - As referências de produto importadas preservam seu status histórico e proveniência em `docs/product/reference/`. Não são nova aprovação de produto nem prova de implementação.
 - O Brain é contexto complementar. Um checkout deste repositório contém o necessário para retomar o desenvolvimento.
-- `scripts/bootstrap.sql` é legado, diverge das migrations atuais e não deve ser executado para provisionar o banco.
+- [Referências aposentadas](docs/archive/pre-v3/README.md): SQL antigo, seed divergente, CRM antigo e resultado de entrega. Banco evolui por `prisma/migrations/`; a carga de demonstração oficial é `npm run db:seed:demo`.

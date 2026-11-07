@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '@/features/inicio/__tests__/apoio'
+import { getSessionCommandStore } from '@/features/shared/commands/session-command-storage'
 import { GanhosProfissionalPage } from '../ganhos-profissional'
 import { HistoricoProfissionalPage } from '../historico-profissional'
 import { PerfilProfissionalPage, horaCurta, linkPessoal, resumoDaEscala, resumoDosServicos } from '../perfil-profissional'
@@ -110,8 +111,8 @@ describe('Ganhos da profissional (pro-09)', () => {
     expect(screen.getByText('Nenhum atendimento fechado neste período.')).toBeTruthy()
   })
 
-  it('erro de leitura vira erro com Tentar de novo, nunca R$ 0,00', async () => {
-    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 500, body: { erro: 'x' } } })
+  it.each([500, 503])('resposta HTTP %s injetada mostra erro de ganhos, nunca R$ 0,00', async (status) => {
+    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status, body: { erro: 'x' } } })
     renderizar(<GanhosProfissionalPage />)
     const alerta = await screen.findByRole('alert')
     expect(alerta.textContent).toContain('Não foi possível carregar seus ganhos')
@@ -126,6 +127,68 @@ describe('Ganhos da profissional (pro-09)', () => {
     expect(within(folha).getByText('sua parte neste atendimento')).toBeTruthy()
     expect(within(folha).getByText('inclui R$ 10,00 de gorjeta')).toBeTruthy()
     expect(within(folha).getByText('Hoje às 17:00 · Pix')).toBeTruthy()
+  })
+
+  it('INT-06: não exibe banner fictício sem intenção real e Verificar consulta POST /api/atendimentos/fechar antes de confirmar', async () => {
+    const scope = { salonId: eu.salonId, userId: eu.id }
+    getSessionCommandStore().clearScope(scope)
+
+    // Sem intenção real no escopo: nenhum banner de fechamento pendente aparece.
+    const semMarina = ganhos({ recibos: [] })
+    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: semMarina } })
+    const primeira = renderizar(<GanhosProfissionalPage />)
+    await screen.findByRole('region', { name: 'A receber no próximo repasse' })
+    expect(screen.queryByText(/fechamento sem confirmação/)).toBeNull()
+    expect(screen.queryByText(/Marina Alves/)).toBeNull()
+    primeira.unmount()
+
+    // Com intenção real do escopo autenticado: Verificar envia POST /api/atendimentos/fechar com a mesma chave.
+    const intent = getSessionCommandStore().prepare(
+      scope,
+      'closing:ag-pendente-1',
+      { agendamentoId: 'ag-pendente-1', formaPagamento: 'pix' },
+      ['agendamentoId', 'formaPagamento'],
+    )
+    let falharFechamento = true
+    const chamadas = instalarRede({
+      ...base,
+      [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: semMarina },
+      'GET /api/atendimentos/ag-pendente-1/fechamento': {
+        status: 200,
+        body: { id: 'ag-pendente-1', client: 'Cliente Real', service: 'Corte', serviceId: 's1', price: 120, additions: [], status: 'em_atendimento' },
+      },
+      'POST /api/atendimentos/fechar': () =>
+        falharFechamento
+          ? { status: 503, body: { erro: 'Indisponível' } }
+          : {
+              status: 200,
+              body: {
+                agendamentoId: 'ag-pendente-1',
+                status: 'finalizado',
+                valorTotal: 120,
+                descontoAplicado: 0,
+                valorGorjeta: 0,
+                minhaParte: 60,
+              },
+            },
+    })
+    renderizar(<GanhosProfissionalPage />)
+    expect(await screen.findByText('1 fechamento sem confirmação')).toBeTruthy()
+    expect(await screen.findByText(/Cliente Real · Corte · R\$\s?120,00/)).toBeTruthy()
+
+    // Se o servidor falhar (503), mostra alerta e não confirma.
+    fireEvent.click(screen.getByRole('button', { name: 'Verificar' }))
+    expect(await screen.findByText(/Não foi possível confirmar no servidor agora/)).toBeTruthy()
+    expect(screen.getByText('1 fechamento sem confirmação')).toBeTruthy()
+
+    // Na nova tentativa com 200 e recibo válido, confirma com a mesma chave de idempotência e remove o banner.
+    falharFechamento = false
+    fireEvent.click(screen.getByRole('button', { name: 'Verificar' }))
+    await waitFor(() => expect(screen.queryByText('1 fechamento sem confirmação')).toBeNull())
+    const envios = chamadas.filter((c) => c.metodo === 'POST' && c.url === '/api/atendimentos/fechar')
+    expect(envios).toHaveLength(2)
+    expect(envios[0].cabecalhos.get('Idempotency-Key')).toBe(intent.key)
+    expect(envios[1].cabecalhos.get('Idempotency-Key')).toBe(intent.key)
   })
 })
 

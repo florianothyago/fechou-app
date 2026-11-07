@@ -387,10 +387,7 @@ function Corpo({
   }
   const doDia = prof.agendamentos.filter(ocupa).length
   const selecionado = aberto ? (prof.agendamentos.find((a) => a.id === aberto.id) ?? null) : null
-  const profissionaisRef: ProfissionalRef[] = React.useMemo(
-    () => grade.profissionais.map((p) => ({ id: p.profissionalId, nome: p.nome })),
-    [grade.profissionais],
-  )
+  const profissionaisRef: ProfissionalRef[] = grade.profissionais.map((p) => ({ id: p.profissionalId, nome: p.nome }))
 
   const pedidoRemarcar: PedidoDeRemarcar | null = remarcarItem
     ? {

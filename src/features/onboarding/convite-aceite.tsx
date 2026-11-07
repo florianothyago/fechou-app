@@ -162,7 +162,8 @@ function CriarSenha({
   const [enviando, setEnviando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
   const regras = regrasDaSenha(senha)
-  const precisaNome = convite.papel === 'recepcionista'
+  const redefinicao = !!convite.redefinicao
+  const precisaNome = convite.papel === 'recepcionista' && !redefinicao
   const podeEnviar = regras.tamanho && regras.naoSoNumero && (!precisaNome || nome.trim().length > 0) && !enviando
 
   async function enviar(e: React.FormEvent) {
@@ -188,16 +189,18 @@ function CriarSenha({
         rodape={
           <button type="submit" className={botaoCoral} disabled={!podeEnviar}>
             {enviando ? <LoaderCircleIcon className="size-4 animate-spin" aria-hidden="true" /> : null}
-            Criar senha e entrar
+            {redefinicao ? 'Salvar e entrar' : 'Criar senha e entrar'}
           </button>
         }
       >
+        {redefinicao ? null : (
         <div className="flex h-11 items-center">
           <button type="button" onClick={voltar} aria-label="Voltar" className={cn('grid size-11 place-items-center rounded-full bg-white/80 text-ink shadow-soft', focusRing)}>
             <ChevronLeftIcon className="size-5" strokeWidth={2} />
           </button>
         </div>
-        <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">Crie sua senha</h1>
+        )}
+        <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">{redefinicao ? 'Crie sua nova senha' : 'Crie sua senha'}</h1>
         <p className="mt-1 text-[14px] text-ink-2">{[convite.nome, convite.papel === 'profissional' && convite.whatsapp ? telefoneEmTexto(convite.whatsapp) : convite.email].filter(Boolean).join(' · ')}</p>
         {precisaNome ? (
           <label className="mt-5 flex flex-col gap-1.5">
@@ -407,7 +410,7 @@ type Etapa =
   | { tipo: 'fim'; leitura: Exclude<LeituraConvite, { estado: 'valido' }> }
 
 function Fluxo({ leitura, token }: { leitura: LeituraConvite; token: string }) {
-  const [etapa, setEtapa] = React.useState<Etapa>(() => (leitura.estado === 'valido' ? { tipo: 'boas-vindas' } : { tipo: 'fim', leitura }))
+  const [etapa, setEtapa] = React.useState<Etapa>(() => (leitura.estado === 'valido' ? { tipo: leitura.convite.redefinicao ? 'senha' : 'boas-vindas' } : { tipo: 'fim', leitura }))
   React.useEffect(() => {
     window.scrollTo?.(0, 0)
   }, [etapa.tipo])

@@ -154,7 +154,8 @@ export class PrismaAgendaTx implements AgendaTx {
   }
 
   async professionalCanDoService(profissionalId: string, servicoId: string): Promise<boolean> {
-    return Boolean(await this.tx.profissionalServico.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,profissional:{salonId:this.salonId,ativo:true},servico:{salonId:this.salonId,ativo:true}},select:{servicoId:true} }))
+    const regra=await this.tx.reguaComissao.findFirst({where:{OR:[{servicoId,servico:{salonId:this.salonId},OR:[{salonId:this.salonId},{salonId:null}]},{salonId:this.salonId,servicos:{some:{salonId:this.salonId,servicoId}}}]},select:{id:true}})
+    return Boolean(await this.tx.profissionalServico.findFirst({ where:{salonId:this.salonId,profissionalId,servicoId,profissional:{salonId:this.salonId,ativo:true,OR:[{tipoVinculo:'sublocada'},...(regra?[{geraFinanceiro:true}]:[])]},servico:{salonId:this.salonId,ativo:true}},select:{servicoId:true} }))
   }
 
   async publicPolicy() {

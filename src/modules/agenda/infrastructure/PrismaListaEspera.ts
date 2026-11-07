@@ -1,7 +1,8 @@
+import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
-import { appendEvents } from '@/shared/events/transactional-outbox'
+import { appendEvents, canonicalJSON } from '@/shared/events/transactional-outbox'
 import { ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/domain-errors'
 import type { EsperaRepository, EsperaTx } from '../application/ports/ListaEspera'
 import { disponibilidadeV3 } from './PrismaDisponibilidadeV3'
@@ -23,6 +24,8 @@ export class PrismaListaEspera implements EsperaRepository {
    atualizar:async(id,change)=>{await tx.listaEspera.update({where:{id},data:change})},
    avisar:async(item,h,now)=>{
     const actor={salonId:item.salonId,actorId:'system:lista-espera'}
+    // Reconhecimento interno da oferta, atômico com sua reserva e evento; não é recibo de envio externo.
+    await tx.idempotentOperation.create({data:{salonId:item.salonId,actorId:actor.actorId,operationScope:'lista-espera:avisar',operationId:item.id,requestFingerprint:createHash('sha256').update(canonicalJSON({listaEsperaId:item.id,ofertaToken:item.ofertaToken,inicio:h.inicio})).digest('hex'),result:{version:1,listaEsperaId:item.id}}})
     await appendEvents(tx,actor,'lista-espera:avisar',item.id,[{eventType:'lista-espera.vaga',schemaVersion:1,salonId:item.salonId,aggregateType:'ListaEspera',aggregateId:item.id,occurredAt:now,payload:{salonId:item.salonId,listaEsperaId:item.id,clienteId:item.clienteId,profissionalId:h.profissionalId,inicio:h.inicio,ofertaToken:item.ofertaToken,reservadoAte:item.reservadoAte?.toISOString(),link:`/${(await tx.salon.findUniqueOrThrow({where:{id:item.salonId},select:{slug:true}})).slug}/agendar?ofertaToken=${item.ofertaToken}`}}])
    },
    entrar:async(salonId,input,now)=>{

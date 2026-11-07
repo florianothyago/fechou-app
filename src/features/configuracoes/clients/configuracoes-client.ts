@@ -181,7 +181,7 @@ export function carregarHistorico(signal?: AbortSignal): Promise<ConfigHistorico
 const pendenciaSchema = z.object({
   code: z.string(),
   action: z.string().optional(),
-  entityId: z.string().optional(),
+  entityId: z.string().optional(), entityName: z.string().optional(),
 })
 const onboardingSchema = z.object({
   completo: z.boolean(),
@@ -190,7 +190,7 @@ const onboardingSchema = z.object({
   reguas: z.number().int().nonnegative(),
   // O contrato atual devolve objetos `{ code, action }`; aceita também texto puro (cliente antigo) sem quebrar.
   pendencias: z
-    .array(z.union([pendenciaSchema, z.string().transform((code) => ({ code, action: undefined, entityId: undefined }))]))
+    .array(z.union([pendenciaSchema, z.string().transform((code) => ({ code, action: undefined, entityId: undefined, entityName: undefined }))]))
     .default([]),
 })
 export type ConfigPendencia = z.infer<typeof onboardingSchema>['pendencias'][number]
@@ -293,6 +293,14 @@ function decodificarConvite(v: unknown): ConviteCriado {
 
 export function convidarProfissional(profissionalId: string, email: string, signal?: AbortSignal) {
   return enviarJson('/api/profissionais/convite', 'POST', { profissionalId, email }, decodificarConvite, signal)
+}
+
+const acessosSchema = z.array(z.object({ id: z.string(), nome: z.string(), email: z.string(), papel: z.string(), profissionalId: z.string().nullable() }))
+export type ConfigAcesso = z.infer<typeof acessosSchema>[number]
+
+/** Quem da equipe já entra no app. */
+export function carregarAcessos(signal?: AbortSignal): Promise<ConfigAcesso[]> {
+  return requestJson('/api/profissionais/acessos', (v) => acessosSchema.parse(v), { signal, cache: 'no-store' })
 }
 
 export function convidarRecepcionista(email: string, signal?: AbortSignal) {

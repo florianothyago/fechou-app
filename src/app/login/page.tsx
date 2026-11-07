@@ -96,7 +96,6 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center px-4">
       {/* Logo */}
       <div className="mb-8 flex flex-col items-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/fechou-logo-transparent.png"
           alt="Fechou"

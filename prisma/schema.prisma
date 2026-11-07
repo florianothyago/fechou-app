@@ -88,6 +88,7 @@ model Usuario {
   salonId        String   @map("salon_id")
   profissionalId String?  @map("profissional_id") // null = gestora, preenchido = profissional
   papel          String
+  sessoesValidasDesde DateTime? @map("sessoes_validas_desde") // D-03: trocar a senha encerra sessões emitidas antes disto
   createdAt      DateTime @default(now()) @map("created_at")
 
   salon       Salon          @relation(fields: [salonId], references: [id], onDelete: Cascade)

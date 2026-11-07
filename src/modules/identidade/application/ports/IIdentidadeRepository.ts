@@ -1,7 +1,8 @@
 export interface IdentityInput { nome?: string; email?: string; senha?: string; nomeSalao?: string; slug?: string; profissionalId?: string; token?: string }
 export interface SalonConfigInput { nome?: string; slug?: string; horaAbertura?: number; horaFechamento?: number; cicloRetornoPadraoDias?: number; cooldownPromoDias?: number; reativacaoAuto?: boolean; webhookUrl?: string | null; webhookSecret?: string | null }
-export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional' | 'recepcionista'; profissionalId: string | null }
-export interface InviteClaims { convidadoPorId?:string; salonId: string; profissionalId?: string; email: string; role?: 'profissional' | 'recepcionista' }
+export interface SessionClaims { userId: string; salonId: string; email: string; role: 'gestor' | 'profissional' | 'recepcionista'; profissionalId: string | null; sessionVersion: string }
+export interface TeamUser { id: string; salonId: string; email: string; nome: string; papel: string; profissionalId: string | null; sessoesValidasDesde: Date | null }
+export interface InviteClaims { redefinirUsuarioId?:string; sessionVersion?:string; iat?:number; convidadoPorId?:string; salonId: string; profissionalId?: string; email: string; role?: 'profissional' | 'recepcionista' }
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork';
 import type { TenantRequestContext } from '@/shared/http/tenant-context';
 import type { AcceptResult,ConfigResult,IdentityProfessional,IdentityUser,InviteTargetResult,MeResult,OnboardingResult,RegisterResult,SalonResult,SalonSummary,UserByEmailResult } from './IdentidadeResults';
@@ -34,6 +35,9 @@ export interface IIdentidadeRepository {
  inviteTarget(salonId:string,profissionalId:string,email:string):Promise<InviteTargetResult>
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<AcceptResult>
  me(ctx:TenantRequestContext):Promise<MeResult>
+ teamUsers(salonId:string):Promise<TeamUser[]>
+ teamUser(salonId:string,alvo:{usuarioId?:string;profissionalId?:string}):Promise<TeamUser|null>
+ resetPassword(salonId:string,usuarioId:string,email:string,senhaHash:string,now:Date,expected:Date|null):Promise<TeamUser>
  activeIdentity(ctx:TenantRequestContext):Promise<ActiveIdentitySnapshot | null>
  config(ctx:TenantRequestContext,input?:SalonConfigInput):Promise<ConfigResult>
  onboarding(ctx:TenantRequestContext):Promise<OnboardingResult>

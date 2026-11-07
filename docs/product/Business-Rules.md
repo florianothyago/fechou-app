@@ -1,6 +1,6 @@
 ---
 date: 2026-10-12
-updated: 2026-10-29
+updated: 2026-11-06
 type: note
 tags: ["note", "legacy-import", "fechou", "business-rules", "domain", "dec-024", "dec-025"]
 ai-first: true
@@ -136,7 +136,7 @@ Decididas por Thyago durante o lab de UX ([PATTERNS](../prototypes/ui-exploratio
 
 ### 1.5. Decisões da Rodada de 2026-10-29 (Thyago)
 
-Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3. Encerram D-01, D-02 e D-04 do [plano pós-auditoria](../execution/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md). Ainda **não implementadas**.
+Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3. Encerram D-01, D-02 e D-04 do [plano pós-auditoria](../archive/execution-2026-11-05/PLANO-IMPLEMENTACAO-POS-AUDITORIA.md). Ainda **não implementadas**.
 
 - **`BR-FIN-011` - Conferência do caixa por forma de pagamento (encerra D-02):**
   - No fim do dia, a gestora confere cada forma (dinheiro na gaveta, Pix, débito, crédito) com valor esperado, valor informado e diferença.
@@ -155,7 +155,8 @@ Respostas de Thyago em 2026-10-29, na rodada de decisões depois do lab de UX v3
   - A cliente recebe o aviso de alteração com a nova profissional (`BR-MSG-001`).
 
 - **`BR-AUT-007` - Papel de recepcionista (novo; amplia `BR-AUT-001`):**
-  - Login próprio com papel `recepcionista`, sem acesso a dinheiro.
+  - Login próprio com papel `recepcionista`. Vê os valores necessários para cobrar as comandas dos atendimentos do dia: itens e total, incluindo desconto/gorjeta que compõem a cobrança (esclarecimento de Thyago em 2026-11-06).
+  - Gestão financeira restrita à gestora: a recepção não vê divisão, comissões, lucro, saldos, repasses, despesas, caixa ou relatórios financeiros; Clientes continua sem total gasto. A profissional preserva o acesso aos próprios ganhos previsto nos demais contratos.
   - Vê Início, Agenda, Clientes (sem total gasto) e Mensagens (fila e mensagem direta, sem campanhas).
   - Marca, encaixa, remarca e fecha comanda **sem ver a divisão**; não vê Financeiro, Cadastros nem Configurações.
   - Exige testes de autorização por papel e tenant (`BR-PRO-006`).

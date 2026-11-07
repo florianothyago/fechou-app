@@ -1,7 +1,7 @@
 ---
 tags: [fechou, product, prd, requirements, dec-024, dec-025]
 created: 2026-10-19
-updated: 2026-10-29
+updated: 2026-11-06
 status: vigente
 source_reference: reference/PRD-source.md
 ---
@@ -103,11 +103,11 @@ O **Fechou** é um SaaS multi-tenant para salões de beleza estruturado em **tr�
 
 ### 3.7. Requisitos do lab de UX v3 (2026-10-29, ainda não implementados)
 
-Todos entram no MVP ("ja quero tudo no mvp", Thyago, 2026-10-29). Regras em [Business-Rules](Business-Rules.md) 1.4–1.6; telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); specs em [`mvp-finalization/ui/`](../execution/mvp-finalization/ui/) e contratos em [API-CONTRACTS](../execution/mvp-finalization/API-CONTRACTS.md).
+Todos entram no MVP ("ja quero tudo no mvp", Thyago, 2026-10-29). Regras em [Business-Rules](Business-Rules.md) 1.4–1.6; telas em [INVENTORY-V3](../prototypes/ui-exploration-20261028/INVENTORY-V3.md); specs em [`mvp-finalization/ui/`](../specs/mvp-v3/ui) e contratos em [API-CONTRACTS](../specs/mvp-v3/API-CONTRACTS.md).
 
 | ID | Requisito Funcional | Módulo | Regras `BR-*` / `DEC-*` | Critério de Aceite Executável |
 | :--- | :--- | :--- | :--- | :--- |
-| **`RF-IDN-006`** | Papel `recepcionista` com convite, allowlist e projeção sem dinheiro. | `identidade` | `BR-AUT-007`, `DEC-027` | Rotas financeiras → `403`; respostas sem chaves de dinheiro. |
+| **`RF-IDN-006`** | Papel `recepcionista` com convite, allowlist e projeção limitada à cobrança, sem gestão financeira. | `identidade` | `BR-AUT-007`, `DEC-027` | Rotas financeiras → `403`; agenda/comanda permitem valores de cobrança; sem divisão, comissões, saldos, repasses, caixa ou total gasto da cliente (Thyago, 2026-11-06). |
 | **`RF-IDN-007`** | Fuso IANA por salão e configurações v3 (janela 60 d, antecedência 2 h, cancelamento 24 h, troco inicial, aniversário, regras de repasse). | `identidade` | `BR-AGE-011/013/014`, `BR-FIN-012/014`, `BR-MSG-005` | `PUT /api/configuracoes` valida faixas; histórico de alterações registrado. |
 | **`RF-CAT-005`** | Fotos dos serviços (1 a 3) com autorização de imagem; foto opcional; todo serviço ativo aparece na vitrine (Thyago, 2026-10-30). | `catalogo` | `BR-CAD-006`, `DEC-029` | 4ª foto recusada; serviço sem foto fora da vitrine pública. |
 | **`RF-CLI-005`** | Cadastro em 3 momentos, cuidados com consentimento LGPD, anotação técnica e faltas na ficha. | `clientes` | `BR-CLI-006/007/009`, `BR-AGE-010` | Cuidado sem aceite não é gravado; aceite com data e origem. |

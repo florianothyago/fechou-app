@@ -101,6 +101,7 @@ export const qk = {
     historico: recurso('configuracoes', 'historico'),
     pendencias: recurso('configuracoes', 'pendencias'),
     equipe: recurso('configuracoes', 'equipe'),
+    acessos: recurso('configuracoes', 'acessos'),
     escala: recurso<'configuracoes', 'escala', readonly [profissionalId: string]>('configuracoes', 'escala'),
     /** Folgas e férias por data a partir de `desde` (FID-02). */
     ausencias: recurso<'configuracoes', 'ausencias', readonly [desde: string]>('configuracoes', 'ausencias'),
@@ -108,6 +109,7 @@ export const qk = {
   /** Cadastros da gestora (UI-01): serviços, réguas compartilhadas e equipe. */
   cadastros: {
     todas: todas('cadastros'),
+    adicionais: recurso('cadastros', 'adicionais'),
     servicos: recurso('cadastros', 'servicos'),
     reguas: recurso('cadastros', 'reguas'),
     profissionais: recurso('cadastros', 'profissionais'),

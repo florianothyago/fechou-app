@@ -104,7 +104,11 @@ export function ConfigDrawer({
         if (!value || typeof value !== 'object' || (value as {ok?: unknown}).ok !== true) throw new Error('Invalid logout response')
         return true
       }, { method: 'POST' })
-      try { if (scope) clearSessionCommands(scope) } finally { window.location.href = '/login' }
+      try { if (scope) clearSessionCommands(scope) } finally {
+        // Recarregar descarta caches em memória da sessão encerrada.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = '/login'
+      }
     } catch (error) {
       setLogoutError(error instanceof HttpError ? error.message : 'Não foi possível concluir a saída. Tente novamente.')
       setLogoutPending(false)

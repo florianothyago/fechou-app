@@ -11,4 +11,4 @@ Notas do Fechou importadas do Brain em 2026-10-19 por autorização do Thyago pa
 
 As [regras de negócio](../Business-Rules.md) também foram importadas. Os hashes SHA-256 dos arquivos de origem, antes da adaptação dos links, estão em [IMPORT-PROVENANCE.json](IMPORT-PROVENANCE.json). Metadados históricos e distinções entre proposta, decisão e implementação foram preservados. Wikilinks sem alvo neste repositório foram convertidos para texto, e links operacionais passaram a relativos.
 
-Não atualizar essas referências para fazê-las parecer código atual. Use [Current-State.md](../../Current-State.md) para fatos e [WORK-PACKAGES.md](../../execution/WORK-PACKAGES.md) para o plano. Divergências normativas devem ser apresentadas ao Thyago.
+Não atualizar essas referências para fazê-las parecer código atual. Use [Current-State.md](../../Current-State.md) para fatos e [WORK-PACKAGES.md](../../archive/execution-2026-11-05/WORK-PACKAGES.md) para o plano. Divergências normativas devem ser apresentadas ao Thyago.

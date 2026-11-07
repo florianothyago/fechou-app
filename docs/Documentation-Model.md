@@ -6,7 +6,7 @@ knowledge_kind: reusable
 project: Fechou
 area: documentation
 created: 2026-07-21
-updated: 2026-10-19
+updated: 2026-11-05
 source_of_truth: true
 tags: [fechou, documentation, governance]
 ---
@@ -74,3 +74,31 @@ Thyago pediu versionar a documentação do projeto e integrar o trabalho na main
 O PRD técnico em `product/PRD.md` e as regras em `product/Business-Rules.md` são as entradas versionadas para implementação. As quatro outras notas de produto importadas em `product/reference/` preservam contexto e histórico, com hashes das fontes. Em caso de divergência, registrar o conflito e consultar o Thyago; não promover automaticamente proposta histórica a decisão vigente.
 
 O estado de execução de referência é `execution/STATE.md`; logs antigos de handoff preservam o contexto da sua data e não sobrepõem o cursor atual. Segredos e dados pessoais reais ficam fora do Git conforme [Repository-Privacy.md](Repository-Privacy.md).
+
+
+## Ciclo de vida das especificações e execução
+
+Política adotada na consolidação autorizada por Thyago em 2026-11-05. Desenvolvimento guiado por especificações mantém requisito, contrato, implementação e evidência alinhados durante o trabalho; um plano antigo não é aprovação permanente para executar.
+
+### Lugares e autoridade
+
+- `docs/execution/`: somente README (entrada), STATE (fatos/limites atuais), HANDOFF (última passagem) e WORK-QUEUE.json (pendências). Mantenha uma única fila; não duplicar listas operacionais em outros documentos.
+- `docs/specs/`: especificações e critérios de aceite preservados por área. Contratos ainda necessários a manutenção/regressão continuam disponíveis após implementação.
+- `docs/reference/`: apoio técnico de consulta; não leitura obrigatória de boot.
+- `docs/archive/`: planos encerrados, evidências datadas, filas e handoffs anteriores. Referências históricas não despacham trabalho nem mudam decisões aprovadas.
+
+### Estado documental e estado de entrega são distintos
+
+`lifecycle: active` indica orientação vigente; `reference`, contrato/critério consultável; `historical`, registro sem autoridade de despacho. Esses campos não mudam o status de aprovação de propostas dentro de um documento.
+
+Na fila, `ready` significa sem bloqueio conhecido para a próxima atividade no escopo autorizado; `blocked` exige resolver dependência/decisão/ambiente; `needs_definition` pede fechar escopo/validação; `done` exige evidência explícita. Não confundir conclusão da tarefa com aceite do MVP, prontidão produtiva ou receita. A contagem de tarefas não é percentual de produto.
+
+### Rotina de cada alteração
+
+1. Antes de implementar, conferir a tarefa atual, contrato, aprovação e critérios de aceite. Se houver ambiguidade de negócio ou segurança, registrar a dúvida e pedir decisão; não inventar regra para destravar a fila.
+2. Mudou comportamento/contrato? Atualizar a especificação aplicável e testes relevantes no mesmo conjunto de alterações. Preservar IDs de critérios/decisões; uma mudança aprovada declara o que substitui.
+3. Ao entregar, registrar evidência e limite (commit, comando/resultado, ambiente, aceite quando houver), atualizar fila e STATE e substituir HANDOFF pela última passagem. Arquivar o handoff anterior quando tiver valor para continuidade; o Git também conserva a história.
+4. Ao encerrar/substituir um plano, retirar suas próximas ações da leitura ativa. Preservar critérios ainda válidos em specs e evidências em archive; corrigir todos os links e consumidores antes de mover.
+5. Rodar `npm run check:plan` e os gates exigidos pelo AGENTS. O validador impede especificação histórica como base de tarefa, dependências inválidas, conclusão sem evidência e links locais quebrados no conjunto ativo.
+
+Não criar novo arquivo de estado por sessão. Uma reorganização documental não autoriza features, alteração de regra, publicação ou compra de infraestrutura.
