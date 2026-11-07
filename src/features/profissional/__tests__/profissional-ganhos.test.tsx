@@ -110,8 +110,8 @@ describe('Ganhos da profissional (pro-09)', () => {
     expect(screen.getByText('Nenhum atendimento fechado neste período.')).toBeTruthy()
   })
 
-  it('erro de leitura vira erro com Tentar de novo, nunca R$ 0,00', async () => {
-    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 500, body: { erro: 'x' } } })
+  it.each([500, 503])('resposta HTTP %s injetada mostra erro de ganhos, nunca R$ 0,00', async (status) => {
+    instalarRede({ ...base, [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status, body: { erro: 'x' } } })
     renderizar(<GanhosProfissionalPage />)
     const alerta = await screen.findByRole('alert')
     expect(alerta.textContent).toContain('Não foi possível carregar seus ganhos')

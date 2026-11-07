@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-06",
+  "updated": "2026-11-07",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -139,7 +139,7 @@
     {
       "id": "COR-02",
       "title": "Validar dinheiro, fechamento, estorno, repasse e recuperação",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-02-DINHEIRO-E-RECUPERACAO.md",
       "dependsOn": [
         "AUD-MVP"
@@ -147,7 +147,9 @@
       "acceptance": [
         "FIN-01..10 mapeados a testes e resultados; valores em centavos reconciliados por consulta independente; erros/replays sem nova escrita; contratos por papel preservados."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md"
+      ],
       "execution": {
         "batch": 1,
         "lane": "financeiro"
@@ -156,7 +158,7 @@
     {
       "id": "COR-03",
       "title": "Validar calendário, fusos e disponibilidade",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/corrections/COR-03-CALENDARIO-E-DISPONIBILIDADE.md",
       "dependsOn": [
         "AUD-MVP"
@@ -164,7 +166,9 @@
       "acceptance": [
         "TMP-01..08 comprovados ou com bloqueio explícito; bordas de calendário, concorrência e corte conciliadas com PostgreSQL real."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md"
+      ],
       "execution": {
         "batch": 1,
         "lane": "calendario"
@@ -181,7 +185,9 @@
       "acceptance": [
         "AUT-01..06 caracterizados e aprovados após definição do mecanismo; sessão antiga revogada sem bloquear novo login; leitura, comando, replay e eventos no escopo correto."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md"
+      ],
       "blocker": "Caracterizar emissão/troca no mesmo segundo e fechar mecanismo compatível; registrar política de tokens legados, falha de leitura e propagação antes de alterar o comportamento atual.",
       "execution": {
         "batch": 2,
@@ -191,20 +197,24 @@
     {
       "id": "COR-05",
       "title": "Validar eventos ao vivo e reconexão",
-      "status": "ready",
+      "status": "blocked",
       "spec": "docs/specs/mvp-v3/corrections/COR-05-EVENTOS-E-RECONEXAO.md",
       "dependsOn": [
-        "AUD-MVP"
+        "AUD-MVP",
+        "COR-04"
       ],
       "acceptance": [
         "EVT-01..06 comprovados com cursor/paginação/reconexão e projeção por papel; consultas convergem para o banco sem prometer retenção ilimitada.",
         "A parte de revogação de EVT-05 depende da definição e entrega de COR-04; execução parcial no lote 1 não encerra esta tarefa."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/quality/COR-LOTE-1-2026-11-06.md"
+      ],
       "execution": {
         "batch": 1,
         "lane": "eventos; integracao de revogacao no lote 2"
-      }
+      },
+      "blocker": "Parte independente comprovada e revisada; revogação EVT-05 depende da definição e implementação COR-04. Não encerrar por resultados de reconexão/troca de conta."
     },
     {
       "id": "COR-06",
@@ -343,7 +353,7 @@
     "plan": "docs/specs/mvp-v3/corrections/EXECUTION-BATCHES.md",
     "workerModel": "gpt-6.1-terra",
     "reasoningEffort": "high",
-    "maxParallelImplementers": 3,
-    "coordination": "Autor único da fila/estado/handoff e integração de arquivos compartilhados; runners PostgreSQL/E2E55435/3101 serializados. Organização registrada, sem novo despacho de implementação nesta atualização."
+    "maxParallelImplementers": 1,
+    "coordination": "Retomada autorizada em 2026-11-07: um implementador por vez e uma revisão separada; fechar TMP-03, E2E e revisão do lote1 existente. Coordenação única de fila/estado/handoff; PostgreSQL55435/app3101 serializados. Não redesdobrar matrizes já comprovadas; lotes seguintes respeitam definições e dependências."
   }
 }

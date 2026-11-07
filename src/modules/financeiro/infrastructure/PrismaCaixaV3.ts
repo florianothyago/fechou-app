@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import { db } from '@/lib/db'
 import { assertActiveIdentity } from '@/modules/identidade'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
-import { appendEvents } from '@/shared/events/transactional-outbox'
+import { appendEvents, canonicalJSON } from '@/shared/events/transactional-outbox'
 import type { Prisma } from '@prisma/client'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { boundsCaixa,centavos,diaCaixa,reais,type CaixaRepo,type CaixaTx,type CaixaDia } from '../application/use-cases/CaixaV3'
@@ -45,7 +46,8 @@ export class PrismaCaixaV3 implements CaixaRepo {
     return {id:c.id,usuario:user}
    },
    salvarSnapshot:async(id,dia)=>{await tx.fechamentoCaixa.update({where:{id,salonId},data:{snapshot:dia as unknown as Prisma.InputJsonValue}})},
-   publicar:async(id,data,temDiferenca,now)=>{await appendEvents(tx,{salonId,actorId:ctx.userId},'caixa:fechar',id,[{eventType:'caixa.fechado',schemaVersion:1,salonId,aggregateType:'FechamentoCaixa',aggregateId:id,occurredAt:now,payload:{salonId,fechamentoCaixaId:id,data,temDiferenca}}])},
+   // Reconhecimento interno na mesma transação do snapshot; não acrescenta replay HTTP.
+   publicar:async(id,data,temDiferenca,now)=>{await tx.idempotentOperation.create({data:{salonId,actorId:ctx.userId,operationScope:'caixa:fechar',operationId:id,requestFingerprint:createHash('sha256').update(canonicalJSON({fechamentoCaixaId:id,data,temDiferenca})).digest('hex'),result:{version:1,fechamentoCaixaId:id}}});await appendEvents(tx,{salonId,actorId:ctx.userId},'caixa:fechar',id,[{eventType:'caixa.fechado',schemaVersion:1,salonId,aggregateType:'FechamentoCaixa',aggregateId:id,occurredAt:now,payload:{salonId,fechamentoCaixaId:id,data,temDiferenca}}])},
   }
  }
 }

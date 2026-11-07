@@ -1,6 +1,6 @@
 ---
 title: Lotes de execução do pacote COR
-updated: 2026-11-06
+updated: 2026-11-07
 status: current
 lifecycle: active
 knowledge_kind: reusable
@@ -19,7 +19,7 @@ Organizar lotes não implementa correções, não encerra achados e não aprova 
 
 ## Protocolo de despacho
 
-- Até três agentes implementadores simultâneos, além do coordenador; usar `gpt-6.1-terra` com `reasoning: high` nas tarefas despachadas.
+- Limite vigente aprovado em 2026-11-07: um implementador por vez, com revisão separada e escopo curto, usando `gpt-6.1-terra` com `reasoning: high`. Substitui o limite anterior de três para conter contexto e rodadas. Os lotes abaixo representam dependências e divisão lógica; não autorizam três despachos simultâneos.
 - QA e revisão independentes entram quando houver vaga, com escopo e versão identificados; não contar revisão como implementação ou aceite automático.
 - Antes de cada despacho, o coordenador confere fila e bloqueios, checkout, branch, estado Git, referência e SHA efetivos, baseline e alterações existentes.
 - Registrar no despacho a lista exata de arquivos permitidos, testes próprios, limites, dependências, critérios da spec e evidência esperada; caminhos abaixo são áreas iniciais, não listas fechadas.
@@ -43,7 +43,7 @@ Organizar lotes não implementa correções, não encerra achados e não aprova 
 ## Lote 1 — contratos e backend independentes
 
 **Entrada:** COR-02, COR-03 e COR-05 elegíveis na fila, escopos autorizados e arquivos exclusivos atribuídos.
-Despachar até três frentes; caracterização e preparação das definições de COR-01/04 podem avançar durante o lote sem ultrapassar o limite de agentes.
+Executar as três frentes uma por vez; caracterização e preparação das definições de COR-01/04 podem avançar durante o lote sem ultrapassar o limite de agentes.
 
 | Frente | Dono e limites | Prioridade e saída parcial |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ Só então COR-06 pode ser liberada: suas dependências abrangem todas as cinco 
 ## Lote 3 — integração funcional das telas
 
 **Entrada:** COR-01..05 concluídas, interfaces disponíveis e COR-06 desbloqueada na fila.
-Dividir em até três frentes com arquivos exatos e testes próprios definidos antes do despacho:
+Dividir nas três frentes abaixo, executadas uma por vez com arquivos exatos e testes próprios definidos antes do despacho:
 
 | Frente | Escopo inicial |
 | --- | --- |
@@ -101,7 +101,7 @@ com diferenças entre UI, API e banco investigadas. COR-06 só fecha conforme a 
 
 **Entrada:** COR-06 concluída, `UX-DECISIONS` respondida e telas/estados selecionados;
 AUD-08 também exige decisão sobre o cartão da gestora no celular. COR-07 orienta a tarefa `UI-POLISH`, sem criar outra tarefa.
-Paralelismo final é condicional a escopos e arquivos independentes, limite de três implementadores e decisão do coordenador;
+Qualquer retomada de paralelismo exige nova avaliação com Thyago; o limite vigente é um implementador por vez, com escopos e arquivos independentes;
 se houver sobreposição, serializar. Não presumir aprovação de desvios, telas ou regras de fluxo.
 
 **Saída:** critérios de `UI-POLISH` e COR-07 demonstrados nas telas selecionadas, com regressões pertinentes e estados não verificados declarados.
@@ -112,7 +112,7 @@ verificação local não equivale a aceite de usuárias ou prontidão para pilot
 
 1. Conferir `app/AGENTS.md`, fila, estado, handoff, specs COR-02/03/05 e decisões aplicáveis; resolver diferenças antes de iniciar.
 2. Capturar branch, SHA, dirty, baseline e testes existentes; definir listas exatas de arquivos e responsáveis sem escrita concorrente.
-3. Despachar COR-02, COR-03 e COR-05 com `gpt-6.1-terra`, `reasoning: high`, cada uma com escopo, limites e evidência por caso.
+3. Despachar sequencialmente COR-02, COR-03 e a parte independente de COR-05 com `gpt-6.1-terra`, `reasoning: high`, cada uma com escopo, limites e evidência por caso.
 4. Fixar a interface FIN-08/TMP-07, a propriedade de `PrismaDisponibilidadeV3.ts` e a interface outbox/produtores antes de alterações compartilhadas.
 5. Controlar a fila de acesso a `55435`/`3101`; reservar vaga para QA/revisão ao terminar uma frente e integrar por ordem coordenada.
 6. Registrar resultados, bloqueios e propostas de definição; manter EVT-05 pendente até COR-04 e verificar os gates antes de liberar o lote seguinte.

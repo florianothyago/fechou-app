@@ -48,3 +48,7 @@ Saída: reprodução da borda, decisão técnica registrada, regressões aprovad
 Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-01, QA-09, QA-10 e QA-12. Recomendações desta COR continuam pendentes; complementos QAX têm evidência própria no README.
 
 O teste atual aceita o mesmo segundo e a auditoria separa segundos; caracterizar a jornada real antes da correção. AUT-03/04/06 devem usar atores persistidos, projeções fechadas e estado determinístico, evitando aceitar vários status quando a fixture permite um resultado único. Persistência de consentimento e histórico após inativação são complementos detalhados em QAX-01..03 (ver README); os testes de opt-out não comprovam consentimento de cuidados.
+
+## Snapshot de execução de 2026-11-06
+
+A [caracterização real](../../../quality/COR-LOTE-1-2026-11-06.md#cor-04--caracterização-sem-correção-de-segurança) reproduziu a sessão antiga aceita no mesmo segundo, inclusive após expirar o cache. Proposta de mecanismo/políticas enviada a Thyago, ainda sem resposta. Nenhuma correção de segurança implementada.

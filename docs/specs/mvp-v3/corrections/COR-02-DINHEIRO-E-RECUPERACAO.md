@@ -1,6 +1,6 @@
 ---
 title: COR-02 - Dinheiro e recuperação
-updated: 2026-11-06
+updated: 2026-11-07
 status: current
 lifecycle: active
 knowledge_kind: reusable
@@ -48,3 +48,7 @@ São classes obrigatórias, não produto cartesiano completo. Cada linha deve ga
 Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-05, QA-06 e QA-13. Recomendações desta COR continuam pendentes; complementos QAX têm evidência própria no README.
 
 Há provas reais de fechamento, repasse, estorno e recibos, e testes de arredondamento já existentes; preservá-los. Falta levar as combinações fracionárias selecionadas até ledger/saldo/recibo no PostgreSQL e conciliar caixa por forma no corte real. Recorrência com dois workers e CSV completo são complementos detalhados em QAX-01..03 (ver README), não escopo ampliado silenciosamente.
+
+## Aceite técnico local em 2026-11-07
+
+FIN-01..10 mapeados e reconciliados no [relatório](../../../quality/COR-LOTE-1-2026-11-06.md), com limites por classe de prova. Correção transacional do caixa e provas de valores, cinco formas, rollback, replay, repasse, estorno, projeção por papel e corte verificadas; revisão separada sem achado bloqueante. Aceite desta COR não encerra AUD-04/10/11 de COR-06 nem representa aceite visual ou implantação. Bateria Chromium15 PASS/5 FAIL nas jornadas já registradas em COR-01/06/07; recuperação financeira passa.

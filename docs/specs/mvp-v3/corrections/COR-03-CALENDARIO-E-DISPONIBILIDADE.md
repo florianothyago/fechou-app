@@ -1,6 +1,6 @@
 ---
 title: COR-03 - Calendário e disponibilidade
-updated: 2026-11-06
+updated: 2026-11-07
 status: current
 lifecycle: active
 knowledge_kind: reusable
@@ -40,6 +40,10 @@ Saída: TMP-01..08 mapeados para evidência ou bloqueio específico; correções
 
 ## Precisão recomendada pela revisão QA
 
-Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-06, QA-07 e QA-11. Recomendações ainda não implementadas.
+Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-06, QA-07 e QA-11. Recomendações que orientaram as provas do lote1; resultados e limites no relatório abaixo.
 
 TMP-07 deve separar mês do atendimento e do pagamento, com antes/exato/depois do corte. TMP-08 precisa de disputa real oferta × terceira cliente × expiração no PostgreSQL. O E2E AUD-CLIENTE atual cria e resume a reserva, mas não prova gestão pelo link: acrescentar novo contexto, remarcação/cancelamento, recarga com asserção e conferência HTTP/SQL nas bordas de TMP-04/05.
+
+## Execução de 2026-11-07
+
+Provas por TMP-01..08 no [relatório](../../../quality/COR-LOTE-1-2026-11-06.md). TMP-03 ganhou caso HTTP/PostgreSQL real: serviço60+adicional30 altera vagas, reserva pública persiste o adicional e SQL independente confirma fim11:30; consulta posterior impede sobreposição às11:00. Duração deriva das relações vigentes; não é snapshot imutável. Casos de prazo, concorrência, corte e processador da espera preservados. Integração130 PASS; Chromium15 PASS/5 FAIL, com o novo fluxo público PASS e as cinco reprovações em COR-01/06/07. Revisão separada sem bloqueante; aceite técnico local desta COR concluído, sem inferir aceite global do MVP.

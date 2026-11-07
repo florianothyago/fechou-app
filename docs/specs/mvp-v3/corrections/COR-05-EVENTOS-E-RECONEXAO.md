@@ -39,3 +39,7 @@ Saída: EVT-01..06 vinculados a testes/resultados e limites de entrega documenta
 Origem: [diagnóstico independente](../../../quality/QA-COVERAGE-2026-11-06.md), QA-08. Recomendações ainda não implementadas.
 
 O mock de findMany do teste HTTP só filtra salão/data e ignora take/orderBy/OR. Manter esse teste para projeção e acrescentar prova HTTP/PostgreSQL de EVT-02/03/05/06: 101 ou mais eventos, timestamps iguais, mais de 500 IDs, reconexão e convergência da página. Testar outbox real isoladamente não demonstra o canal SSE completo.
+
+## Snapshot de execução de 2026-11-06
+
+Cenários independentes e limites no [relatório](../../../quality/COR-LOTE-1-2026-11-06.md), com paginação real, marcador após eventos vetados, commit atrasado, rajada/convergência e troca de conta. EVT-05/revogação permanece pendente de COR-04; tarefa blocked na fila. Sem ampliação de retenção ou mudança de outbox compartilhada.
