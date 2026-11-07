@@ -102,3 +102,15 @@ Toda alteração deve respeitar a pirâmide de testes alinhada às camadas da `D
 2. **Testes de Caso de Uso (`application/`):** Testam a orquestração de negócio, permissões de papel (`gestor` vs `profissional`) e validações injetando um Port em memória/mockado.
 3. **Testes de Integração Real (`tests/integration/`):** Executados contra PostgreSQL 16 real (`RUN_POSTGRES_INTEGRATION=1`) para validar migrations, constraints SQL, isolamento entre dois tenants e concorrência `Serializable`.
 4. **Testes de Guarda Arquitetural (*Fitness Functions*):** Garantem que `domain/` continue puro, que `src/app/api/**` não acesse o Prisma diretamente e que não surjam motores de cálculo paralelos.
+
+---
+
+## 5. Higiene Estrutural do Repositório e Prevenção de Resíduos
+
+Para preservar a arquitetura limpa e evitar a degradação do código por acúmulo de artefatos obsoletos ou diretórios órfãos:
+
+1. **Zero Arquitetura Horizontal Espalhada:** É estritamente proibido criar pastas `domain/`, `application/` ou `infrastructure/` soltas na raiz de `src/`. Todo código de domínio ou aplicação pertence verticalmente a um dos 6 módulos canônicos (`src/modules/<subdominio>/`) ou à infraestrutura pura em `src/shared/`.
+2. **Zero Features Zumbis/Duplicadas no Frontend:** Não criar nem manter diretórios legados em inglês (ex.: `src/features/booking/`, `src/features/catalog/`, `src/features/identity/`, `src/features/professional/`, `src/features/crm/`) concorrendo com as features ativas do Design System em português (`reserva/`, `cadastros/`, `login/`, `onboarding/`, `profissional/`, `customers/`, `finance/`).
+3. **Padrão de Gerenciador de Pacotes Único (`npm`):** O projeto utiliza estritamente `npm` e `package-lock.json`. É expressamente proibido commitar arquivos de lock concorrentes (`bun.lock`, `yarn.lock`, `pnpm-lock.yaml`).
+4. **Zero Arquivos Markdown Ponteiros:** Evitar criar documentos markdown de atalho redundantes (arquivos de poucas linhas que apenas apontam para outros). A documentação deve manter fontes canônicas de verdade em `docs/adr/` (decisões), `docs/execution/` (estado e fila) e `docs/modules/` (especificações de módulos).
+5. **Varredura e Limpeza de Diretórios Vazios:** Diretórios sem arquivos executáveis ou documentação devem ser removidos; não manter pastas de testes, usecases ou ports vazias como placeholders.

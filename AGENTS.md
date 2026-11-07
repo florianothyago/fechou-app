@@ -64,6 +64,7 @@ O Fechou adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por S
 - **Não commitar direto na `main`:** Todo trabalho deve ocorrer em branch/worktree própria.
 - **Preservar o worktree:** Não reverter, apagar ou sobrescrever mudanças existentes sem autorização explícita.
 - **Tolerância zero a quebra de testes de arquitetura:** Nenhum código pode ser entregue se `npm run test:arch` falhar.
+- **Higiene estrutural e prevenção de resíduos:** Proibido commitar locks concorrentes (ex.: `bun.lock`), criar pastas de domínio horizontais soltas fora de `src/modules/` ou reter features zumbis/pastas vazias sem uso comprovado no runtime.
 
 ## Comunicação com Thyago
 

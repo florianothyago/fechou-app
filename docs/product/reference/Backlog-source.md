@@ -20,11 +20,11 @@ migration_status: migrated-historical
 ---
 
 ## For future agent
-This note tracks the macro backlog for [Fechou](../../INDEX.md). On 2026-10-19, it was updated following the full architectural audit and approval of [DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md). Active technical execution waves live in `docs/TAREFAS.md`. The original 2026-08-09 snapshot is preserved below for historical provenance.
+This note tracks the macro backlog for [Fechou](../../INDEX.md). On 2026-10-19, it was updated following the full architectural audit and approval of [DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md). Active technical execution waves live in `docs/execution/WORK-QUEUE.json`. The original 2026-08-09 snapshot is preserved below for historical provenance.
 
 # Fechou - Backlog
 
-> **Objetivo deste documento:** Registrar as pendências macro de engenharia e produto do projeto **Fechou** no Vault, conectando-as às ondas priorizadas de execução técnica em `docs/TAREFAS.md` e aos gates de go-live ([DEC-001](../../adr/DEC-001-a-020-Fundacao.md) e [DEC-002](../../adr/DEC-001-a-020-Fundacao.md)).
+> **Objetivo deste documento:** Registrar as pendências macro de engenharia e produto do projeto **Fechou** no Vault, conectando-as às ondas priorizadas de execução técnica em `docs/execution/WORK-QUEUE.json` e aos gates de go-live ([DEC-001](../../adr/DEC-001-a-020-Fundacao.md) e [DEC-002](../../adr/DEC-001-a-020-Fundacao.md)).
 
 ---
 
@@ -37,7 +37,7 @@ This note tracks the macro backlog for [Fechou](../../INDEX.md). On 2026-10-19, 
 - Auditoria arquitetural completa do repositório e aprovação do padrão organizacional **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md)).
 - Sincronização de toda a documentação técnica (`docs/*`, `AGENTS.md`, `DEVSECOPS.md`) e de produto no Vault.
 
-### Pendências Priorizadas (Detalhadas em `docs/TAREFAS.md`)
+### Pendências Priorizadas (Detalhadas em `docs/execution/WORK-QUEUE.json`)
 1. **Onda 1 - Fundação `DEC-024` (`src/shared/` + Guardas Arquiteturais):** estruturar `src/shared/` e testes de fronteira modular (`tests/arquitetura-modular.test.ts`).
 2. **Onda 2 - Módulos Core (`financeiro` e `agenda`) e Concorrência `Serializable`:**
    - Passar `{ isolationLevel: Prisma.TransactionIsolationLevel.Serializable }` em `fecharAtendimento`, `pagarSaldoProfissional`, `reagendar` e `criarBloqueio`.

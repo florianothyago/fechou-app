@@ -24,7 +24,7 @@ migration_status: migrated-historical
 ---
 
 ## For future agent
-This note defines the outcome-oriented product roadmap for [Fechou](../../INDEX.md). On 2026-10-19, it was reviewed alongside the architectural decision [DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) and the technical decisions `DEC-021`, `DEC-022`, and `DEC-023` in `docs/Decisions.md`. Note that while the historical 2026-07-28 text below mentions a purely consultative professional portal, `DEC-021` subsequently approved scoped operational/financial autonomy for the professional role (closing own attendance, cancelling own appointment, and blocking own schedule).
+This note defines the outcome-oriented product roadmap for [Fechou](../../INDEX.md). On 2026-10-19, it was reviewed alongside the architectural decision [DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) and the technical decisions `DEC-021`, `DEC-022`, and `DEC-023` in `docs/adr/README.md`. Note that while the historical 2026-07-28 text below mentions a purely consultative professional portal, `DEC-021` subsequently approved scoped operational/financial autonomy for the professional role (closing own attendance, cancelling own appointment, and blocking own schedule).
 
 # Fechou - Roadmap
 
@@ -34,8 +34,8 @@ This note defines the outcome-oriented product roadmap for [Fechou](../../INDEX.
 
 ## Nota de Reconciliação (2026-10-19)
 
-1. **Padrão Organizacional (`DEC-024`):** O outcome *"Agora: tornar o core confiável"* é sustentado tecnicamente pela migração para **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md)), cujas ondas de execução estão em `docs/TAREFAS.md`.
-2. **Autonomia do Portal Profissional (`DEC-021` a `DEC-023`):** Em relação ao snapshot histórico abaixo, já foram aprovadas as decisões técnicas de autonomia escopada do portal profissional (`DEC-021`: fechar comanda própria, cancelar agendamento próprio e criar bloqueio próprio), Link Master vs. Link Pessoal (`DEC-022`) e Onboarding por Convite (`DEC-023`), registradas em `docs/Decisions.md`.
+1. **Padrão Organizacional (`DEC-024`):** O outcome *"Agora: tornar o core confiável"* é sustentado tecnicamente pela migração para **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** ([DEC-024](../../adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md)), cujas ondas de execução estão em `docs/execution/WORK-QUEUE.json`.
+2. **Autonomia do Portal Profissional (`DEC-021` a `DEC-023`):** Em relação ao snapshot histórico abaixo, já foram aprovadas as decisões técnicas de autonomia escopada do portal profissional (`DEC-021`: fechar comanda própria, cancelar agendamento próprio e criar bloqueio próprio), Link Master vs. Link Pessoal (`DEC-022`) e Onboarding por Convite (`DEC-023`), registradas em `docs/adr/README.md`.
 
 ---
 
@@ -43,7 +43,7 @@ This note defines the outcome-oriented product roadmap for [Fechou](../../INDEX.
 
 ## Como ler
 
-Este roadmap organiza resultados, evidencias e lacunas. Nao e uma promessa de datas, versoes ou funcionalidades. Solucoes citadas sao opcoes de discovery ate que uma decisao seja aprovada e registrada em [Decisions](../../Decisions.md).
+Este roadmap organiza resultados, evidencias e lacunas. Nao e uma promessa de datas, versoes ou funcionalidades. Solucoes citadas sao opcoes de discovery ate que uma decisao seja aprovada e registrada em [ADRs](../../adr/README.md).
 
 ## Agora: tornar o core confiavel
 
@@ -60,7 +60,7 @@ Este roadmap organiza resultados, evidencias e lacunas. Nao e uma promessa de da
 **Lacunas observadas**
 
 - Idempotencia/serializacao do fechamento e atomicidade do repasse.
-- Auditoria tenant em operacoes apontadas no [Current State](../../Current-State.md).
+- Auditoria tenant em operacoes apontadas no [STATE](../../execution/STATE.md).
 - Ausencia de migrations no snapshot e de teste integrado PostgreSQL.
 
 ## Agora: consolidar autonomia consultiva da profissional

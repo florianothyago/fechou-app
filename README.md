@@ -63,7 +63,7 @@ O harness E2E já está disponível: `npm run db:e2e:verify` e `npm run test:e2e
 
 ## Documentação e privacidade
 
-- [Arquitetura](docs/Architecture.md), [estado factual](docs/Current-State.md), [decisões](docs/adr/README.md), [PRD](docs/product/PRD.md) e [regras de negócio](docs/product/Business-Rules.md).
+- [Arquitetura](docs/Architecture.md), [estado factual](docs/execution/STATE.md), [decisões](docs/adr/README.md), [PRD](docs/product/PRD.md) e [regras de negócio](docs/product/Business-Rules.md).
 - [Governança da documentação](docs/Documentation-Model.md) e [política de versionamento](docs/Repository-Privacy.md).
 - As referências de produto importadas preservam seu status histórico e proveniência em `docs/product/reference/`. Não são nova aprovação de produto nem prova de implementação.
 - O Brain é contexto complementar. Um checkout deste repositório contém o necessário para retomar o desenvolvimento.

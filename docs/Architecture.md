@@ -34,7 +34,7 @@ A suíte estática e a conclusão arquitetural (`ARC-00..05`) não substituem os
 - Tráfego externo não ocorre dentro da transação de negócio. O gateway padrão permanece desabilitado; worker autenticado é acionável manualmente e ainda depende de configuração operacional para execução recorrente.
 - A prova de isolamento e concorrência foi comportamental no PostgreSQL descartável, além de testes estáticos; não houve teste em produção ou staging.
 
-> **Objetivo deste documento:** Descrever a arquitetura técnica do sistema **Fechou** em níveis C4, documentando de forma transparente tanto o **estado atual implementado no código (As-Is em 2026-10-19)** quanto o **padrão organizacional aprovado na [`DEC-024`](Decisions.md#dec-024--arquitetura-de-monolito-modular-com-camadas-cleanhexagonal-por-subdominio) (To-Be: Monolito Modular com Clean/Hexagonal por Subdomínio)**, além das fronteiras de segurança, persistência e riscos técnicos mapeados.
+> **Objetivo deste documento:** Descrever a arquitetura técnica do sistema **Fechou** em níveis C4, documentando de forma transparente tanto o **estado atual implementado no código (As-Is em 2026-10-19)** quanto o **padrão organizacional aprovado na [`DEC-024`](adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) (To-Be: Monolito Modular com Clean/Hexagonal por Subdomínio)**, além das fronteiras de segurança, persistência e riscos técnicos mapeados.
 >
 > *Leituras complementares:* Regras funcionais em [`Fechou - Business-Rules.md`](product/Business-Rules.md), contratos HTTP em [`API.md`](API.md), padrões de código em [`Technical-Guidelines.md`](Technical-Guidelines.md) e cobertura de testes em [`Testing.md`](Testing.md).
 
@@ -79,7 +79,7 @@ A fundação `src/shared/` foi implementada em `5e8ef2f`, com ajustes em `a18b0c
 
 O motor financeiro continua em `src/domain/comissao/ComissionEngine.ts`; ainda não existe `src/modules/`. Há 38 Route Handlers, dos quais 36 constam na allowlist de import direto do banco. As rotas `/api` e `/api/debug` foram removidas.
 
-O mapper usa `{ erro, code }`, e convites e sessões têm verificadores distintos. O barramento continua em memória; Outbox não está implementada. Veja [Current-State.md](Current-State.md) para inventário e [STATE.md](execution/STATE.md) para retomada e limites dos testes.
+O mapper usa `{ erro, code }`, e convites e sessões têm verificadores distintos. O barramento continua em memória; Outbox não está implementada. Veja [STATE.md](execution/STATE.md) para retomada, inventário e limites dos testes.
 
 ### 3.2. Arquitetura Alvo Aprovada (`DEC-024` & `DEC-025`: Monolito Modular + Clean/Hexagonal por Subdomínio)
 Para eliminar a duplicação de lógica entre rotas, blindar multi-tenancy/transações e suportar o motor de CRM Ativo e Hooks de Mensagem, as decisões [`DEC-024`](adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md) e [`DEC-025`](adr/DEC-025-CRM-Ativo-Hooks-Comunicacao-e-Regras-Financeiras.md) definem a organização do código em **6 Módulos de Domínio (`src/modules/`)** + **Infraestrutura Compartilhada (`src/shared/`)**:
@@ -165,7 +165,7 @@ Browser
 
 ## 6. Dívidas Técnicas e Divergências Mapeadas na Auditoria (2026-10-19)
 
-Os itens abaixo foram verificados no código atual e compõem o plano de convergência para a arquitetura `DEC-024` (listados em [`TAREFAS.md`](TAREFAS.md)):
+Os itens abaixo foram verificados no código atual e compõem o plano de convergência para a arquitetura `DEC-024` (rastreados em [`WORK-QUEUE.json`](execution/WORK-QUEUE.json)):
 
 1. **Transações `Serializable` incompletas:**
    - [`POST /api/atendimentos/fechar`](../src/app/api/atendimentos/fechar/route.ts#L152) e [`POST /api/saldos/pagar`](../src/app/api/saldos/pagar/route.ts#L43) usam `withSerializableRetry`, mas omitiram `{ isolationLevel: Prisma.TransactionIsolationLevel.Serializable }` em `db.$transaction`.

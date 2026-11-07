@@ -34,8 +34,8 @@ Todo documento em `docs/` declara no frontmatter sua natureza epistemológica pa
 
 | `knowledge_kind` | Significado | Linguagem Esperada | Exemplos em `docs/` |
 | :--- | :--- | :--- | :--- |
-| `fact` | Estado observado e verificável no código atual | *"implementa"*, *"observado em"*, *"retorna"* | `Current-State.md`, `API.md`, `Architecture.md` (seção As-Is) |
-| `decision` | Escolha arquitetural ou de negócio aprovada com data e consequências | *"decidido em"*, *"aprovado"*, *"substitui"* | `Decisions.md` (`DEC-001`..`DEC-024`) |
+| `fact` | Estado observado e verificável no código atual | *"implementa"*, *"observado em"*, *"retorna"* | `execution/STATE.md`, `API.md`, `Architecture.md` (seção As-Is) |
+| `decision` | Escolha arquitetural ou de negócio aprovada com data e consequências | *"decidido em"*, *"aprovado"*, *"substitui"* | `adr/README.md` (`DEC-001`..`DEC-030`) |
 | `reusable` | Padrão normativo, guia prático, índice ou glossário | *"deve usar"*, *"é proibido"*, *"convenção"* | `Technical-Guidelines.md`, `Testing.md`, `Glossary.md`, `INDEX.md` |
 | `hypothesis` | Tese ou proposta sujeita a validação | *"proposta"*, *"candidata"*, *"a validar"* | `Product-Vision-Proposal.md`, `Roadmap.md` |
 
@@ -61,11 +61,13 @@ Todo documento em `docs/` declara no frontmatter sua natureza epistemológica pa
 2. **Bloco de Objetivo Explícito:**
    Logo após o título `# Título`, todo documento deve conter um callout `> **Objetivo deste documento:** ...` declarando em uma frase clara qual problema ele resolve e o que não pertence a ele.
 3. **Referências Metodológicas:**
-   - **Diátaxis:** Separar documentos de referência (`API.md`, `Glossary.md`), explicação (`Architecture.md`), guias práticos (`Technical-Guidelines.md`, `Testing.md`) e registros decisórios (`Decisions.md`).
+   - **Diátaxis:** Separar documentos de referência (`API.md`, `Glossary.md`), explicação (`Architecture.md`), guias práticos (`Technical-Guidelines.md`, `Testing.md`) e registros decisórios (`adr/README.md`).
    - **C4 Model:** Descrever Contexto, Containers e Componentes/Módulos em `Architecture.md`.
-   - **ADR (Architecture Decision Records):** Registrar Contexto, Alternativas, Decisão, Status e Consequências em `Decisions.md` e no Vault.
+   - **ADR (Architecture Decision Records):** Registrar Contexto, Alternativas, Decisão, Status e Consequências em `adr/` e no Vault.
 4. **Regras do Vault Brain (`ai-first`):**
    - Notas no Vault (`/Users/thyago/Documents/Brain`) seguem obrigatoriamente `_CLAUDE.md` e `ai-first-rules.md` (incluindo seção `## For future agent`, `ai-first: true`, `[[wikilinks]]` e uso de hífen ASCII ` - ` em vez de travessão Unicode).
+5. **Princípio da Fonte Canônica Única (Sem Arquivos Ponteiros):**
+   - Não criar arquivos markdown de atalho ou ponteiros redundantes (arquivos de poucas linhas cujo único conteúdo é um link para outro arquivo). Referências a decisões, tarefas ou estado factual devem apontar diretamente para as fontes canônicas (`docs/adr/`, `docs/execution/WORK-QUEUE.json`, `docs/execution/STATE.md`).
 
 ## Consolidação autorizada em 2026-10-19
 
