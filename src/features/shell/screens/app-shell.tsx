@@ -9,12 +9,12 @@ import { HttpError } from '@/features/shared/http/request-json'
 import { LiveEventsProvider } from '@/features/shared/live'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { ehTelaComMoldura, papelPodeVer } from './access'
-import { BarraLateral } from './desktop-sidebar'
-import { BarraInferior, FaixaDoTopo } from './mobile-nav'
-import { SemAcesso } from './no-access'
-import { useShellMe, type ShellMe } from './shell-session'
-import { useIsDesktop } from './use-is-desktop'
+import { ehTelaComMoldura, papelPodeVer } from '../model/access'
+import { BarraLateral } from '../components/desktop-sidebar'
+import { BarraInferior, FaixaDoTopo } from '../components/mobile-nav'
+import { SemAcesso } from '../components/no-access'
+import { useShellMe, type ShellMe } from '../hooks/shell-session'
+import { useIsDesktop } from '../hooks/use-is-desktop'
 
 /**
  * A ProfissionalNav antiga (`components/profissional-nav`) ainda é montada pelas páginas do portal.

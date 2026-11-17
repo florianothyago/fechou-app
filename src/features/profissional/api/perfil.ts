@@ -1,7 +1,5 @@
 import { z } from 'zod'
 
-import { requestJson } from '@/features/shared/http/request-json'
-
 const minutoDoDia = z.number().int().min(0).max(1440)
 
 /**
@@ -22,16 +20,4 @@ export type PerfilDaProfissional = z.infer<typeof perfilSchema>
 
 export function decodificarPerfil(entrada: unknown): PerfilDaProfissional {
   return perfilSchema.parse(entrada)
-}
-
-/** `POST /api/auth/logout`; só resolve com `{ ok: true }`. */
-export function sairDaConta() {
-  return requestJson(
-    '/api/auth/logout',
-    (valor) => {
-      if (!valor || typeof valor !== 'object' || (valor as { ok?: unknown }).ok !== true) throw new Error('Resposta de saída inválida')
-      return true
-    },
-    { method: 'POST' },
-  )
 }

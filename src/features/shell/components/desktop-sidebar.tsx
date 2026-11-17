@@ -1,10 +1,10 @@
 'use client'
 
 import type { Role } from '@/lib/authz'
-import { barraLateral, rotaAtiva } from './access'
-import { AccountMenu } from './account-menu'
+import { barraLateral, rotaAtiva } from '../model/access'
+import { AccountMenu } from '../screens/account-menu'
 import { ItemLateral } from './nav-item'
-import { NotificationBell } from './notification-bell'
+import { NotificationBell } from '../screens/notification-bell'
 
 /**
  * Barra lateral estreita do computador (lab `side3`): 64 px com só ícones, 220 px com rótulos quando o mouse

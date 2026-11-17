@@ -17,8 +17,8 @@ import { ReadStateView, Sheet3 } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { formatarHa, useMarcarLidas, useNotificacoes, type Notificacao, type NotificacoesVisao } from './notifications'
-import { useIsDesktop } from './use-is-desktop'
+import { formatarHa, useMarcarLidas, useNotificacoes, type Notificacao, type NotificacoesVisao } from '../hooks/notifications'
+import { useIsDesktop } from '../hooks/use-is-desktop'
 
 const ICONE_POR_TIPO: Readonly<Record<string, LucideIcon>> = {
   // Tipos do contrato (API-CONTRACTS § M4).

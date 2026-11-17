@@ -6,7 +6,7 @@ import { LockKeyhole } from 'lucide-react'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
 import type { Role } from '@/lib/authz'
-import { inicioDoPapel } from './access'
+import { inicioDoPapel } from '../model/access'
 
 /**
  * Tela "sem acesso" da moldura: aparece no lugar da página quando o papel recebido do servidor não pode vê-la

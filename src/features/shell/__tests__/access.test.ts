@@ -8,7 +8,7 @@ import {
   papelPodeVer,
   rotaAtiva,
   ROTAS,
-} from '../access'
+} from '../model/access'
 
 const rotulos = (itens: readonly { label: string }[]) => itens.map((i) => i.label)
 

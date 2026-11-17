@@ -5,11 +5,11 @@ import Link from 'next/link'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
 import type { Role } from '@/lib/authz'
-import { AccountMenu } from './account-menu'
-import { atalhosTopoCelular, barraCelular, rotaAtiva } from './access'
-import { ICONES } from './nav-icons'
+import { AccountMenu } from '../screens/account-menu'
+import { atalhosTopoCelular, barraCelular, rotaAtiva } from '../model/access'
+import { ICONES } from '../model/nav-icons'
 import { BotaoCentral, ItemDaBarra } from './nav-item'
-import { NotificationBell } from './notification-bell'
+import { NotificationBell } from '../screens/notification-bell'
 
 /**
  * Barra inferior em vidro do celular: dois itens, botão central (Início) e mais um ou dois itens.

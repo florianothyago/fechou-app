@@ -6,9 +6,10 @@ import { LogOut } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { focusRing } from '@/components/v3/focus'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
-import { HttpError, requestJson } from '@/features/shared/http/request-json'
+import { HttpError } from '@/features/shared/http/request-json'
 import { cn } from '@/lib/utils'
 import type { Role } from '@/lib/authz'
+import { sairDaConta } from '../api/sessao'
 
 export const ROTULO_DO_PAPEL: Readonly<Record<Role, string>> = {
   gestor: 'gestora',
@@ -47,14 +48,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
     setSaindo(true)
     setErro(null)
     try {
-      await requestJson(
-        '/api/auth/logout',
-        (valor) => {
-          if (!valor || typeof valor !== 'object' || (valor as { ok?: unknown }).ok !== true) throw new Error('Resposta de saída inválida')
-          return true
-        },
-        { method: 'POST' },
-      )
+      await sairDaConta()
       try {
         clearSessionCommands({ salonId: salaoId, userId })
       } finally {

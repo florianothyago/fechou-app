@@ -248,17 +248,17 @@
       "UI-003": 6,
       "UI-004": 955
     },
-    "src/features/shell/account-menu.tsx": {
+    "src/features/shell/components/desktop-sidebar.tsx": {
       "UI-003": 1
     },
-    "src/features/shell/desktop-sidebar.tsx": {
-      "UI-003": 1
-    },
-    "src/features/shell/nav-item.tsx": {
+    "src/features/shell/components/nav-item.tsx": {
       "UI-001": 2,
       "UI-003": 1
     },
-    "src/features/shell/notification-bell.tsx": {
+    "src/features/shell/screens/account-menu.tsx": {
+      "UI-003": 1
+    },
+    "src/features/shell/screens/notification-bell.tsx": {
       "UI-003": 1
     }
   }

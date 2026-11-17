@@ -4,8 +4,8 @@ import Link from 'next/link'
 
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { ShellRoute } from './access'
-import { ICONES } from './nav-icons'
+import type { ShellRoute } from '../model/access'
+import { ICONES } from '../model/nav-icons'
 
 export const EM_BREVE = 'em breve'
 

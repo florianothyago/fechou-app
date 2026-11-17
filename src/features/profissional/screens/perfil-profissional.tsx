@@ -9,11 +9,11 @@ import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { NotificacoesEmFolha } from '@/features/shell'
-import { useShellMe, type ShellMe } from '@/features/shell'
+import { sairDaConta, useShellMe, type ShellMe } from '@/features/shell'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { sairDaConta, type PerfilDaProfissional } from '../api/perfil'
+import type { PerfilDaProfissional } from '../api/perfil'
 import { usePerfil } from '../hooks/use-perfil'
 
 /** `Corte, Escova, Coloração e mais 2`. */
