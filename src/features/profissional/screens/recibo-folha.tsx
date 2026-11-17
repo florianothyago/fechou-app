@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useGanhos } from '../hooks/use-ganhos'
 import { CheckIcon } from 'lucide-react'
 
 import { Money, ReadStateView, Sheet3, formatBRL } from '@/components/v3'
@@ -8,8 +9,8 @@ import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { dataCurta, horaDe } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
-import { useGanhos, type Ganhos, type ReciboDeGanhos } from './ganhos-contract'
-import { quandoDoRepasse } from './ganhos-model'
+import { type Ganhos, type ReciboDeGanhos } from '../api/ganhos-contract'
+import { quandoDoRepasse } from '../model/ganhos-model'
 
 function Etapa({ feita, titulo, apoio }: { feita: boolean; titulo: string; apoio: string }) {
   return (

@@ -13,8 +13,8 @@ import { somarDias } from '@/features/shared/formato'
 import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import { TelaDaProfissional } from './ganhos-profissional'
-import { agruparPorDia, dataCivilDeBr, tituloDoDia } from './ganhos-model'
-import { ReciboDoAtendimento, ReciboFolha } from './recibo-folha'
+import { agruparPorDia, dataCivilDeBr, tituloDoDia } from '../model/ganhos-model'
+import { ReciboDoAtendimento, ReciboFolha } from '../screens/recibo-folha'
 
 type Filtro = 'todos' | 'fechados' | 'faltas'
 type Item = DiaDaProfissional['agendamentos'][number] & { dataCivil: string }

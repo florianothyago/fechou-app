@@ -1,10 +1,5 @@
-'use client'
-
 import { z } from 'zod'
 
-import { requestJson } from '@/features/shared/http/request-json'
-import { useLiveQuery } from '@/features/shared/live'
-import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
 
 /**
  * `GET /api/profissional/ganhos?periodo=dia|semana|mes&ref=YYYY-MM-DD` (API-CONTRACTS § M4, papel R).
@@ -40,18 +35,3 @@ export function decodificarGanhos(entrada: unknown): Ganhos {
   return ganhosSchema.parse(entrada)
 }
 
-/** Ganhos da profissional logada. Ao vivo: `atendimento.concluido` e `repasse.registrado` invalidam a família `ganhos`. */
-export function useGanhos(salaoId: string, periodo: PeriodoDeGanhos, refData: string | null) {
-  const consulta = useLiveQuery({
-    queryKey: qk.ganhos.resumo(salaoId, { periodo, ref: refData ?? '' }),
-    queryFn: ({ signal }) =>
-      requestJson(
-        `/api/profissional/ganhos?periodo=${periodo}&ref=${encodeURIComponent(refData ?? '')}`,
-        decodificarGanhos,
-        { signal, cache: 'no-store' },
-      ),
-    enabled: refData !== null,
-    staleTime: STALE_TIME_PADRAO_MS,
-  })
-  return { consulta, estado: toReadState(consulta) }
-}

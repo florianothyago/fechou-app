@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useGanhos } from '../hooks/use-ganhos'
 import { useQueryClient } from '@tanstack/react-query'
 import { ClockIcon, HelpCircleIcon, Undo2Icon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -19,9 +20,9 @@ import { HttpError } from '@/features/shared/http/http-error'
 import { useShellMe, type ShellMe } from '@/features/shell'
 import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { useGanhos, type Ganhos, type ReciboDeGanhos } from './ganhos-contract'
-import { agruparPorDia, barrasDoPeriodo, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo, type BarraDeGanhos } from './ganhos-model'
-import { CorpoDoRecibo, ReciboFolha } from './recibo-folha'
+import { type Ganhos, type ReciboDeGanhos } from '../api/ganhos-contract'
+import { agruparPorDia, barrasDoPeriodo, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo, type BarraDeGanhos } from '../model/ganhos-model'
+import { CorpoDoRecibo, ReciboFolha } from '../screens/recibo-folha'
 
 type Periodo = 'semana' | 'mes'
 

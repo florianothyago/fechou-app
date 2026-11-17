@@ -240,21 +240,21 @@
       "UI-004": 986,
       "UI-006": 1
     },
-    "src/features/profissional/agenda-profissional.tsx": {
+    "src/features/profissional/screens/agenda-profissional.tsx": {
       "UI-001": 3,
       "UI-002": 1,
       "UI-003": 2
     },
-    "src/features/profissional/ganhos-profissional.tsx": {
+    "src/features/profissional/screens/ganhos-profissional.tsx": {
       "UI-003": 1
     },
-    "src/features/profissional/inicio-profissional.tsx": {
+    "src/features/profissional/screens/inicio-profissional.tsx": {
       "UI-001": 4,
       "UI-002": 15,
       "UI-003": 7,
-      "UI-004": 577
+      "UI-004": 573
     },
-    "src/features/profissional/recibo-folha.tsx": {
+    "src/features/profissional/screens/recibo-folha.tsx": {
       "UI-001": 1
     },
     "src/features/reserva/folhas.tsx": {

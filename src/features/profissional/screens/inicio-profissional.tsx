@@ -15,7 +15,7 @@ import { duracaoCurta, hm, paraMinutos, situacaoDe } from '@/features/agenda'
 import { PainelMarcar, type PedidoDeMarcar } from '@/features/agenda'
 import { useBalcao, useDiaDaProfissional, useSessaoDaAgenda } from '@/features/agenda'
 import { ClosingFlow } from '@/features/fechamento'
-import { decodeClosingRecoveryAppointment, type ClosingAppointment } from '@/features/fechamento'
+import { getClosingRecoveryAppointment, type ClosingAppointment } from '@/features/fechamento'
 import { ClosingRecoveryPanel } from '@/features/fechamento'
 import { Avatar } from '@/components/v3/avatar'
 import { saudacao } from '@/features/inicio'
@@ -26,8 +26,8 @@ import { NotificacoesEmFolha } from '@/features/shell'
 import { useShellMe, type ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import { BloquearHorario } from './bloquear-horario'
-import { explicarRecusaDeComecar, useChegouComecar } from './comandos-profissional'
-import { useGanhos } from './ganhos-contract'
+import { explicarRecusaDeComecar, useChegouComecar } from '../hooks/comandos-profissional'
+import { useGanhos } from '../hooks/use-ganhos'
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -282,11 +282,7 @@ function CartaoEmAtendimento({
     setCarregando(true)
     setErro(null)
     try {
-      const comanda = await requestJson(
-        `/api/atendimentos/${encodeURIComponent(atendimento.agendamentoId)}/fechamento`,
-        decodeClosingRecoveryAppointment,
-        { cache: 'no-store' },
-      )
+      const comanda = await getClosingRecoveryAppointment(atendimento.agendamentoId)
       onFechar({
         id: comanda.id, client: comanda.client, service: comanda.service, serviceId: comanda.serviceId, price: comanda.price,
         additions: comanda.additions, itens: comanda.itens, clienteId: atendimento.cliente.id, professional: atendimento.profissional,

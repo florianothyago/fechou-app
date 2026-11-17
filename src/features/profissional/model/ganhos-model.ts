@@ -1,6 +1,6 @@
 import { formatBRL } from '@/components/v3/money'
 import { dataCurta, diaDaSemanaENumero, horaDe, semanaCurta, somarDias } from '@/features/shared/formato'
-import type { Ganhos } from './ganhos-contract'
+import type { Ganhos } from '../api/ganhos-contract'
 
 /**
  * Textos de Ganhos e Histórico da profissional. Só formatação: nenhum valor de dinheiro é somado ou dividido aqui

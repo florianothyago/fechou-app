@@ -3,9 +3,9 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
-import { opcoesDeBloqueio } from '../bloquear-horario'
-import { AgendaProfissionalPage } from '../agenda-profissional'
-import { InicioProfissionalPage } from '../inicio-profissional'
+import { opcoesDeBloqueio } from '../screens/bloquear-horario'
+import { AgendaProfissionalPage } from '../screens/agenda-profissional'
+import { InicioProfissionalPage } from '../screens/inicio-profissional'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/profissional' }))
 

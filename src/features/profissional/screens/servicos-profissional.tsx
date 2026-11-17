@@ -11,7 +11,7 @@ import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import type { ServicosProfissional } from '../api/servicos'
 import { CartaoServico } from '../components/cartao-servico'
-import { TelaDaProfissional } from '../ganhos-profissional'
+import { TelaDaProfissional } from './ganhos-profissional'
 import { useServicosProfissional } from '../hooks/use-servicos-profissional'
 import { contagem } from '../model/servicos'
 
