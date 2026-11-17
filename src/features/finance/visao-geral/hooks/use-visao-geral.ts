@@ -1,7 +1,7 @@
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk } from '@/features/shared/query'
-import { decodificarVisaoGeral, type VisaoGeral } from './visao-geral-contract'
+import { decodificarVisaoGeral, type VisaoGeral } from '../api/visao-geral'
 
 export function useVisaoGeral(salaoId: string, periodo: 'mes' | 'ano', ref: string) {
   return useLiveQuery({

@@ -11,6 +11,15 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #072 — `UI-FUND-03` Visão geral só com dados reais
+
+- **Escopo:** [UI-FUND-03](../specs/mvp-v3/ui/fundacao/UI-FUND-03-VISAO-GERAL-REAL.md). `src/features/finance/visao-geral/` na estrutura de UI-FUND-01 (`api/`, `hooks/`, `model/`, `components/`, `screens/`, `index.ts`). Ficha: [FICHA-FINANCEIRO-VISAO-GERAL](../specs/mvp-v3/ui/fichas/FICHA-FINANCEIRO-VISAO-GERAL.md) com as pendências de backend.
+- **Antecipado de UI-FUND-04 §A.1:** escala `--text-*` em `globals.css` (só acréscimo) e `cn()` com `extendTailwindMerge` — sem isso o tailwind-merge descarta `text-label` ao lado de `text-ink`.
+- **Achado para lapidação:** `text-ink-3` (#8A8D96) reprova contraste AA (3,29:1) em todo o app; a Visão geral usa `text-ink-2`. A aba Dia tem contraste reprovado também (coral sobre coral-50).
+- **Gates:** `test:arch` 21, `test:ui` 49, `vitest` 1144, `tsc`, `lint`, `build`, E2E 22/22 (`AUD-VISAO-GERAL` novo). Baseline: UI-001 1128, UI-002 173, UI-003 140, UI-004 16, UI-006 143, UI-008 13.
+- **Armadilhas:** worktree sem `.env.e2e.local` (copiado do checkout principal); `next build` às vezes para com aviso de segurança do Next e passa na segunda tentativa; `/financeiro` remonta após hidratar, então E2E usa `?aba=painel`.
+- **Next Action Prompt:** Thyago aprova capturas (AC-03.5) → marcar `UI-FUND-03` done; depois `UI-FUND-02`.
+
 ## Handoff #071 — `UI-FUND-01` metodologia e catraca do front-end
 
 - **Escopo:** [UI-FUND-01](../specs/mvp-v3/ui/fundacao/UI-FUND-01-METODOLOGIA.md) na branch `florianothyago/ui-ux`. Nenhum arquivo de produto alterado (AC-01.5).

@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import bcrypt from 'bcryptjs'
 import { PrismaClient } from '@prisma/client'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { cleanupSalon } from '../helpers/postgres-fixtures'
 import { db } from '@/lib/db'
 import { auditProvenance } from '../helpers/audit-provenance'
@@ -372,4 +373,34 @@ test('AUD-SESSAO: troca de senha revoga sessão anterior, link usado e profissio
   const inactiveLogin = await old.request.post('/api/auth/login', { data: { email: f.emails.profissional, senha: 'Audit-new-password-2026!' } }); expect.soft(inactiveLogin.status()).toBe(403)
   note({ kind: 'session-boundaries', reset: accepted.status(), oldPassword: oldPassword.status(), reusedLink: reused.status(), inactiveRead: inactive.status(), inactiveLogin: inactiveLogin.status(), revocationWindowSeconds: 20 })
   await Promise.all([old.close(), manager.close(), renewed.close()])
+})
+
+test('AUD-VISAO-GERAL: faturamento igual ao Mês e tela só com dados da resposta (UI-FUND-03)', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: process.env.APP_URL, timezoneId: 'America/Sao_Paulo' }); await login(context.request, 'gestor')
+  const visao = await (await context.request.get(`/api/financeiro/visao-geral?periodo=mes&ref=${day}`)).json()
+  const mes = await (await context.request.get(`/api/financeiro/mes?mes=${month}`)).json()
+  const centavos = (v: number) => Math.round(v * 100)
+  note({ kind: 'visao-geral-vs-mes', visao: visao.indicadores.faturamento, mes: mes.faturamento })
+  expect(centavos(visao.indicadores.faturamento), 'AC-03.4: Visão geral = Mês, em centavos').toBe(centavos(mes.faturamento))
+  const page = await context.newPage()
+  for (const width of [1180, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/financeiro?aba=painel', { waitUntil: 'networkidle' })
+    await expect(page.getByRole('radiogroup', { name: 'Financeiro' }).getByRole('radio', { name: 'Visão geral' })).toBeChecked()
+    await expect(page.getByText('Faturamento', { exact: true }).first()).toBeVisible()
+    const texto = await page.locator('main').innerText()
+    const valor = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(visao.indicadores.faturamento)
+    expect(texto, 'faturamento da resposta na tela').toContain(`R$ ${valor}`)
+    for (const falso of ['45.000', '38.420', '11.140', 'Voltam no ritmo', 'Divulgar horários livres', 'Criar campanha']) expect.soft(texto).not.toContain(falso)
+    await screenshot(page, `visao-geral-mes-${width}`)
+    const ano = page.getByRole('radiogroup', { name: 'Período da visão geral' }).getByRole('radio', { name: 'Ano' })
+    await expect(async () => { await ano.click(); await expect(ano).toBeChecked({ timeout: 500 }) }).toPass({ timeout: 10_000 })
+    await expect(page.getByText(/Faturamento por mês/)).toBeVisible()
+    await expect(page.getByText(/^jan a dez \d{4}$/)).toBeVisible()
+    await screenshot(page, `visao-geral-ano-${width}`)
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).include('main').analyze()
+    const serious = axe.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')
+    expect.soft(serious, JSON.stringify(serious.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })))).toEqual([])
+  }
+  await context.close()
 })

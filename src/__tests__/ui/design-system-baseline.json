@@ -1,11 +1,11 @@
 {
   "versao": 1,
   "totals": {
-    "UI-001": 1200,
-    "UI-002": 207,
-    "UI-003": 189,
-    "UI-004": 17,
-    "UI-006": 144,
+    "UI-001": 1128,
+    "UI-002": 173,
+    "UI-003": 140,
+    "UI-004": 16,
+    "UI-006": 143,
     "UI-008": 13
   },
   "cycles": [
@@ -320,13 +320,6 @@
       "UI-001": 38,
       "UI-004": 459,
       "UI-006": 2
-    },
-    "src/features/finance/visao-geral/aba-visao-geral.tsx": {
-      "UI-001": 72,
-      "UI-002": 34,
-      "UI-003": 49,
-      "UI-004": 1366,
-      "UI-006": 1
     },
     "src/features/gestora-mobile/aviso-computador.tsx": {
       "UI-001": 2,

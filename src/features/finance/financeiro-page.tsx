@@ -14,7 +14,7 @@ import { FinanceiroCelular } from './dia/financeiro-celular'
 import { FinanceiroDiaAba } from './dia/financeiro-dia'
 import { AbaMes } from './mes/aba-mes'
 import { AbaRepasses } from './repasses/aba-repasses'
-import { AbaVisaoGeral } from './visao-geral/aba-visao-geral'
+import { AbaVisaoGeral } from './visao-geral'
 
 export type Aba = 'painel' | 'dia' | 'repasses' | 'despesas' | 'mes'
 

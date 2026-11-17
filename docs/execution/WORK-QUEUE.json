@@ -412,7 +412,12 @@
       "acceptance": [
         "AC-03.1..03.6"
       ],
-      "evidence": []
+      "evidence": [
+        "Implementado 2026-11-17: model puro + 4 componentes + tela; 23 testes (AC-03.2/03.3); AUD-VISAO-GERAL E2E: faturamento Visão geral = Mês em centavos, axe sem crítico/sério em 1180/1440 (AC-03.4/03.6)",
+        "test:ui: UI-001 1200→1128, UI-002 207→173, UI-003 189→140, UI-004 17→16, UI-006 144→143; arquivos novos sem ocorrência",
+        "Gates: test:arch 21, vitest 1144, tsc, lint, build, E2E 22/22 PASS",
+        "Pendente: aprovação das capturas por Thyago (AC-03.5)"
+      ]
     },
     {
       "id": "UI-FUND-04",

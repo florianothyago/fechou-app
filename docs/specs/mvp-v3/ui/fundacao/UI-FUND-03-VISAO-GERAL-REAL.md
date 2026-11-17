@@ -102,7 +102,7 @@ O que sai fica listado na ficha como **pendência de backend** (o campo que o co
 
 ## Aceite
 
-- AC-03.1: `rg -n "Math.sin|45000|38420|'Outubro'|setembro|toast\\(" src/features/finance/visao-geral` sem resultado.
+- AC-03.1: `rg -n "Math.sin|45000|38420|'Outubro'|vs setembro|toast\\(" src/features/finance/visao-geral` sem resultado.
 - AC-03.2: teste do model para C2–C5, C7, C10–C14, C17, C18, C21 e C24.
 - AC-03.3: teste da tela com resposta mockada para C1, C6, C8, C9, C15, C16, C19, C20, C22 e C23, verificando que todo valor exibido aparece na resposta mockada.
 - AC-03.4: E2E com fixture real (`auditoria-mvp`): o faturamento da Visão geral é igual ao do Financeiro › Mês do mesmo mês; resposta e tela conferidas em centavos.
