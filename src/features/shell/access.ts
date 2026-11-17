@@ -102,7 +102,6 @@ const TELAS: ReadonlyArray<{ prefixo: string; exato?: boolean; papeis: readonly 
   { prefixo: '/financeiro', papeis: PAPEIS_GESTAO },
   { prefixo: '/cadastros', papeis: PAPEIS_GESTAO },
   { prefixo: '/configuracoes', papeis: PAPEIS_GESTAO },
-  { prefixo: '/dashboard', papeis: PAPEIS_GESTAO },
   { prefixo: '/profissional', papeis: ['profissional'] },
 ]
 

@@ -1,12 +1,12 @@
 {
   "versao": 1,
   "totals": {
-    "UI-001": 1128,
-    "UI-002": 173,
+    "UI-001": 1118,
+    "UI-002": 147,
     "UI-003": 140,
     "UI-004": 16,
     "UI-006": 143,
-    "UI-008": 13
+    "UI-008": 10
   },
   "cycles": [
     "agenda ↔ closing ↔ gestora-mobile ↔ inicio"
@@ -90,10 +90,6 @@
       "UI-001": 14,
       "UI-003": 1,
       "UI-006": 2
-    },
-    "src/features/agenda/components/agenda-calendar-view.tsx": {
-      "UI-001": 4,
-      "UI-002": 19
     },
     "src/features/agenda/grade-do-dia.tsx": {
       "UI-001": 8,
@@ -271,15 +267,6 @@
     },
     "src/features/customers/components/painel-ficha-cliente.tsx": {
       "UI-001": 3
-    },
-    "src/features/finance/components/finance-workspace.tsx": {
-      "UI-001": 6,
-      "UI-002": 6,
-      "UI-008": 1
-    },
-    "src/features/finance/components/repasse-control.tsx": {
-      "UI-002": 1,
-      "UI-008": 2
     },
     "src/features/finance/despesas/aba-despesas.tsx": {
       "UI-001": 34
