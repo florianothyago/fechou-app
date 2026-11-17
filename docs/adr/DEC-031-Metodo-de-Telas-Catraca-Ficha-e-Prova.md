@@ -18,7 +18,7 @@ status: vigente
 ## 2. Decisão
 
 1. **Catraca visual (`npm run test:ui`)**, no padrão do `test:arch`: regras `UI-001..005` contam valores fora do design system por arquivo e só deixam o número cair. Gate obrigatório de shutdown.
-2. **Escala tipográfica, cores e raios como tokens** em `src/app/globals.css`, nomeando os valores do lab ([UI-FUND](../specs/mvp-v3/ui/UI-FUND-DESIGN-SYSTEM.md)).
+2. **Escala tipográfica, cores e raios como tokens** em `src/app/globals.css`, nomeando os valores do lab ([UI-FUND](../specs/mvp-v3/ui/fundacao/README.md)).
 3. **Ficha de tela** ([modelo](../specs/mvp-v3/ui/FICHA-TELA-TEMPLATE.md)) antes de construir ou alterar tela: referência do lab, estados, papéis, contrato, desvios aprovados e provas. Definition of Done = ficha comprovada.
 4. **Prova automática**: capturas Playwright comparadas por pixel e axe por tela/estado/largura. Começa local com `/dev/kit`; telas reais entram por ficha.
 5. **Executor único**: Claude Opus 5.5 executa e revisa telas (Thyago, 2026-11-17), substituindo o roteamento Sonnet/Opus de `UI-STACK-V3`.
