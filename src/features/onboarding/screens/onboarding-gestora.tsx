@@ -36,7 +36,7 @@ import {
   type ProfissionalExistente,
   type ReguaExistente,
   type ServicoExistente,
-} from './clients/onboarding-client'
+} from '../api/onboarding-client'
 import {
   AREAS,
   DIAS_CURTOS,
@@ -58,7 +58,7 @@ import {
   type Area,
   type DiaDoSalao,
   type Passo,
-} from './model'
+} from '../model/model'
 
 interface EstadoInicial {
   salao: ConfigSalao

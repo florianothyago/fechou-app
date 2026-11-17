@@ -191,13 +191,13 @@
     "src/features/inicio/screens/trilho-do-dia.tsx": {
       "UI-001": 1
     },
-    "src/features/onboarding/convite-aceite.tsx": {
+    "src/features/onboarding/screens/convite-aceite.tsx": {
       "UI-001": 6,
       "UI-002": 3,
       "UI-003": 2,
       "UI-004": 456
     },
-    "src/features/onboarding/onboarding-gestora.tsx": {
+    "src/features/onboarding/screens/onboarding-gestora.tsx": {
       "UI-001": 5,
       "UI-002": 2,
       "UI-003": 10,

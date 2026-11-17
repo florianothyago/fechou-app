@@ -3,9 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ConviteAceite } from '../convite-aceite'
-import { OnboardingGestora } from '../onboarding-gestora'
-import { lerPreco, passoDeRetomada, regrasDaSenha, semanaInicial, telefoneEmTexto } from '../model'
+import { ConviteAceite } from '../screens/convite-aceite'
+import { OnboardingGestora } from '../screens/onboarding-gestora'
+import { lerPreco, passoDeRetomada, regrasDaSenha, semanaInicial, telefoneEmTexto } from '../model/model'
 
 const replace = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace }), usePathname: () => '/onboarding' }))

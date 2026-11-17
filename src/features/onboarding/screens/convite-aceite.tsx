@@ -29,8 +29,8 @@ import {
   lerConvite,
   type LeituraConvite,
   type PreviaConvite,
-} from './clients/onboarding-client'
-import { linkWhatsApp, regrasDaSenha, telefoneEmTexto } from './model'
+} from '../api/onboarding-client'
+import { linkWhatsApp, regrasDaSenha, telefoneEmTexto } from '../model/model'
 
 const botaoCoral = cn(
   'inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[16px] font-semibold text-white shadow-[0_14px_28px_-12px_rgba(242,132,130,.9)] disabled:opacity-50',
