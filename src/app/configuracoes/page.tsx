@@ -1,4 +1,4 @@
-import { ConfiguracoesPage } from '@/features/configuracoes/configuracoes-page'
+import { ConfiguracoesPage } from '@/features/configuracoes'
 
 export default function Page() {
   return <ConfiguracoesPage />

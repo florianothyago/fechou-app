@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { ReadStateView } from '@/components/v3'
-import { OnboardingGestora } from '@/features/onboarding/onboarding-gestora'
+import { OnboardingGestora } from '@/features/onboarding'
 import { toReadState } from '@/features/shared/query'
 import { useShellMe, type ShellMe } from '@/features/shell'
 

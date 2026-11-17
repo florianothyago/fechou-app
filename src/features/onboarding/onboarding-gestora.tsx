@@ -18,7 +18,7 @@ import { toast } from 'sonner'
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { carregarSecao, salvarSecao, type ConfigFeriado, type ConfigSalao } from '@/features/configuracoes/clients/configuracoes-client'
+import { carregarSecao, salvarSecao, type ConfigFeriado, type ConfigSalao } from '@/features/configuracoes'
 import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {

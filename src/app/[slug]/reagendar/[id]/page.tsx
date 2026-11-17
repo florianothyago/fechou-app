@@ -4,8 +4,8 @@ import { Suspense } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 
 import { SkeletonRows } from '@/components/v3'
-import { lerLinkDaReserva } from '@/features/reserva/clients/minha-reserva-client'
-import { MinhaReserva } from '@/features/reserva/minha-reserva'
+import { lerLinkDaReserva } from '@/features/reserva'
+import { MinhaReserva } from '@/features/reserva'
 
 function ReservaDoLink() {
   const params = useParams<{ slug: string; id: string }>()

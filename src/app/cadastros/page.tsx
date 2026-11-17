@@ -1,4 +1,4 @@
-import { CadastrosPage } from '@/features/cadastros/cadastros-page'
+import { CadastrosPage } from '@/features/cadastros'
 
 export default function Page() {
   return <CadastrosPage />

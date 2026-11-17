@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { ReadStateView, SidePanel, Tile, formatBRL, splitMoney } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
-import { juntarLeituras } from '@/features/configuracoes/components/juntar-leituras'
+import { juntarLeituras } from '@/features/configuracoes'
 import { cn } from '@/lib/utils'
 import {
   explicarRecusaDoEstorno,

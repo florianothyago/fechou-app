@@ -4,7 +4,7 @@ import { Suspense } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 
 import { SkeletonRows } from '@/components/v3'
-import { ReservaPublica } from '@/features/reserva/reserva-publica'
+import { ReservaPublica } from '@/features/reserva'
 
 function ReservaDaUrl() {
   const slug = String(useParams().slug ?? '')
