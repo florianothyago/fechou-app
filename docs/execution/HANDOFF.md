@@ -11,6 +11,16 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #075 — `UI-FUND-04` concluída (etapa D)
+
+- **D, uma fatia por área** (`fechamento` → `agenda` → `inicio` → `profissional` → `financeiro` → `clientes` → `cadastros` → `configuracoes` → `reserva` → `onboarding` → `shell`): commit só de `git mv` e depois commit de imports/fachada, gates verdes em cada uma.
+- **Números finais `test:ui`:** UI-001 93, UI-002 108, UI-003 98, UI-004 16, UI-006 0, UI-007 0 ciclos, UI-008 0.
+- **Mudanças de lugar que não são só movimento:** `buscarHorarios` (agenda/hooks) usado pelo atalho "Próximo horário livre"; `useOnboardingPendente` (inicio/hooks); perfil e ganhos da profissional em `api/` + `hooks/`; parcerias e mês do financeiro em `api/` + `hooks/` (`urlCsvDoMes`); `SalvarSecao` em `configuracoes/model`; logout único `sairDaConta` em `shell/api` (antes duplicado em shell e profissional); `BotaoComando` e painéis com dados ficam em `screens/` (componente não usa hook, UI-008).
+- **Divergência a confirmar com Thyago:** dado do dia (`hoje-contract`, `use-hoje`) e comandos ficaram na `agenda`, porque a agenda celular lê o dia e o grafo põe `inicio` acima de `agenda`.
+- **Não feito (D4, sem corte seguro nesta sessão):** divisão dos 16 arquivos acima de 400 linhas. `closing-flow` (1.149 linhas, 29 estados) precisa de tarefa própria com o E2E `closing-recovery`.
+- **Gates finais:** `test:arch` 21, `test:ui` 55, `vitest` 1106, PG 145, `tsc`, `lint`, `build`, E2E 23/23, `test:visual` 3/3.
+- **Next Action Prompt:** 1) atualizar Next 16.4.3 → 16.4.6 em branch própria a partir da `main` (decisão de Thyago); 2) tarefa de divisão do `closing-flow`; 3) lapidação pela tabela do handoff #074.
+
 ## Handoff #074 — `UI-FUND-04` etapas A–C e lapidação pré-encaminhada
 
 - **Capturas de 02 e 03 aprovadas por Thyago (2026-11-17).** Ambas `done`.

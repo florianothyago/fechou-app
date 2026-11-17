@@ -427,7 +427,7 @@
     {
       "id": "UI-FUND-04",
       "title": "Tokens, nomes e estrutura das áreas",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-04-ESTRUTURA-E-TOKENS.md",
       "dependsOn": [
         "UI-FUND-01",
@@ -437,7 +437,14 @@
       "acceptance": [
         "Aceites A–D e fim da spec"
       ],
-      "evidence": []
+      "evidence": [
+        "A: codemod de tokens com 0 pixel de diferença (test:visual darwin 320/390/1180); UI-001 1117->93, UI-002 144->108, UI-003 140->98",
+        "B: closing->fechamento, customers->clientes, finance->financeiro",
+        "C: zero ciclos (UI-007), gestora-mobile removida, formatação em features/shared/formato",
+        "D: 11 áreas em api/model/hooks/screens/components, um commit de movimento + um de imports por área; UI-006 143->0, UI-008 10->0",
+        "Gates a cada fatia: test:arch 21, vitest 1106, tsc, lint, build, E2E 23/23, test:visual 3/3; PG 145",
+        "Pendente fora do aceite: dividir arquivos >400 linhas (UI-004, 16 arquivos) — closing-flow primeiro (D1)"
+      ]
     }
   ],
   "executionPolicy": {
