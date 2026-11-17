@@ -1,3 +1,3 @@
-export { InicioPage } from './inicio-page'
-export { InicioDesktop } from './inicio-desktop'
-export { saudacao } from './hoje-model'
+export { InicioPage } from './screens/inicio-page'
+export { InicioDesktop } from './screens/inicio-desktop'
+export { saudacao } from './model/hoje-model'

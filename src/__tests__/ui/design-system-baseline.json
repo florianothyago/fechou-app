@@ -208,23 +208,23 @@
       "UI-004": 459,
       "UI-006": 1
     },
-    "src/features/inicio/detalhe-atendimento.tsx": {
+    "src/features/inicio/screens/detalhe-atendimento.tsx": {
       "UI-001": 3,
       "UI-003": 2,
       "UI-004": 537
-    },
-    "src/features/inicio/inicio-desktop.tsx": {
-      "UI-001": 4
-    },
-    "src/features/inicio/rotina-do-dia.tsx": {
-      "UI-001": 1
     },
     "src/features/inicio/screens/inicio-celular.tsx": {
       "UI-001": 7,
       "UI-003": 1,
       "UI-004": 468
     },
-    "src/features/inicio/trilho-do-dia.tsx": {
+    "src/features/inicio/screens/inicio-desktop.tsx": {
+      "UI-001": 4
+    },
+    "src/features/inicio/screens/rotina-do-dia.tsx": {
+      "UI-001": 1
+    },
+    "src/features/inicio/screens/trilho-do-dia.tsx": {
       "UI-001": 1
     },
     "src/features/onboarding/convite-aceite.tsx": {

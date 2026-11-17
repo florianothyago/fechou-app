@@ -3,7 +3,7 @@ import { agoraCivil } from '@/features/shared/formato'
 import { dataExtensa, diasDaSemana, duracaoTexto, linkWhatsApp, somarDias, somarMinutos } from '@/features/shared/formato'
 
 import { decodificarHoje } from '@/features/agenda/api/hoje-contract'
-import { chegadas, equipeDoDia, montarRotina, saudacao } from '../hoje-model'
+import { chegadas, equipeDoDia, montarRotina, saudacao } from '../model/hoje-model'
 import { hojeBase } from '../../../../tests/helpers/ui/apoio'
 
 describe('datas civis do Início', () => {

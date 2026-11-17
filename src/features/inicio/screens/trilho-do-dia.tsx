@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/v3/avatar'
 import { BotaoComando } from '@/features/agenda'
 import type { Hoje } from '@/features/agenda'
-import { amanhaDetalhe, equipeDoDia, profissionalLivre } from './hoje-model'
+import { amanhaDetalhe, equipeDoDia, profissionalLivre } from '../model/hoje-model'
 
 const titulo = 'mb-2.5 flex items-baseline justify-between gap-3 px-0.5 text-title-sm font-semibold tracking-[-0.01em] text-ink'
 const linkPequeno = 'inline-flex min-h-11 items-center text-label font-semibold text-purple-d md:min-h-0'

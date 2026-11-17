@@ -1,15 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 
 import { ReadStateView } from '@/components/v3'
-import { requestJson } from '@/features/shared/http/request-json'
-import { qk, toReadState } from '@/features/shared/query'
-import { GestoraInicio } from '@/features/inicio/screens/inicio-celular'
-import { useShellMe, type ShellMe } from '@/features/shell'
-import { useIsDesktop } from '@/features/shell'
+import { toReadState } from '@/features/shared/query'
+import { GestoraInicio } from './inicio-celular'
+import { useIsDesktop, useShellMe, type ShellMe } from '@/features/shell'
+import { useOnboardingPendente } from '../hooks/use-onboarding-pendente'
 import { InicioDesktop } from './inicio-desktop'
 
 function onboardingPuladoNaSessao(salonId: string): boolean {
@@ -27,13 +25,7 @@ function onboardingPuladoNaSessao(salonId: string): boolean {
 function PortaDoOnboarding({ me }: { me: ShellMe }) {
   const router = useRouter()
   const pulado = onboardingPuladoNaSessao(me.salonId)
-  const consulta = useQuery({
-    queryKey: qk.inicio.onboarding(me.salonId),
-    queryFn: ({ signal }) =>
-      requestJson('/api/onboarding/status', (entrada) => (entrada as { completo?: unknown } | null)?.completo === false, { signal, cache: 'no-store' }),
-    enabled: me.papel === 'gestor' && !pulado,
-    retry: false,
-  })
+  const consulta = useOnboardingPendente(me.salonId, me.papel === 'gestor' && !pulado)
   const pendente = consulta.data === true && !pulado
   React.useEffect(() => {
     if (pendente) router.replace('/onboarding')

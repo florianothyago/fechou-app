@@ -9,7 +9,7 @@ import { focusRing } from '@/components/v3/focus'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
 import { BotaoComando } from '@/features/agenda'
-import { type IconeRotina, type ItemRotina, type Rotina, type SecaoRotina } from './hoje-model'
+import { type IconeRotina, type ItemRotina, type Rotina, type SecaoRotina } from '../model/hoje-model'
 
 const ICONES: Record<IconeRotina, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>> = {
   users: UsersIcon,

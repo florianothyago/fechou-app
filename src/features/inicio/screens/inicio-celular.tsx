@@ -23,7 +23,7 @@ import { Money, PillTag, ReadStateView, SectionHeader, Segmented, Tile, formatBR
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { BotaoComando } from '@/features/agenda'
-import { chegadas, equipeDoDia, proximasComFalta, saudacao, type MembroEquipe } from '@/features/inicio/hoje-model'
+import { chegadas, equipeDoDia, proximasComFalta, saudacao, type MembroEquipe } from '../model/hoje-model'
 import type { Hoje } from '@/features/agenda'
 import { useHoje } from '@/features/agenda'
 import type { ShellMe } from '@/features/shell'
