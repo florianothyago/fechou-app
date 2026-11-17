@@ -204,7 +204,7 @@
     "src/features/configuracoes/use-configuracoes.ts": {
       "UI-006": 1
     },
-    "src/features/fechamento/closing-flow.tsx": {
+    "src/features/fechamento/screens/closing-flow.tsx": {
       "UI-001": 4,
       "UI-002": 13,
       "UI-003": 6,

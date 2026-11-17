@@ -6,8 +6,8 @@ import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
 import { getSessionCommandStore } from '@/features/shared/commands/session-command-storage'
 import type { CommandScope, StoragePort } from '@/features/shared/commands/command-intent'
-import { getClosingRecoveryAppointment } from './closing-client'
-import type { ClosingAppointment, ClosingRecoveryAppointment } from './closing-contract'
+import { getClosingRecoveryAppointment } from '../api/closing-client'
+import type { ClosingAppointment, ClosingRecoveryAppointment } from '../api/closing-contract'
 
 const COMMAND_PREFIX = 'fechou:command-intent:v1:'
 

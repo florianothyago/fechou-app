@@ -4,8 +4,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { installDomStubs } from '@/components/v3/__tests__/harness'
 import { CommandIntentStore } from '@/features/shared/commands/command-intent'
-import { ClosingFlow, type ClosingAppointment } from './closing-flow'
-import { ClosingRecoveryPanel, pendingClosingAppointmentIds } from './closing-recovery-panel'
+import { ClosingFlow, type ClosingAppointment } from '../screens/closing-flow'
+import { ClosingRecoveryPanel, pendingClosingAppointmentIds } from '../screens/closing-recovery-panel'
 
 beforeAll(installDomStubs)
 
