@@ -2,6 +2,7 @@
 id: UI-FUND-04
 status: specified
 date: 2026-11-17
+updated: 2026-11-17
 lifecycle: active
 knowledge_kind: reusable
 project: Fechou
@@ -9,9 +10,9 @@ project: Fechou
 
 # UI-FUND-04 — Tokens, nomes e estrutura das áreas
 
-> **Objetivo deste documento:** trocar valores soltos por tokens sem mudar pixel e reorganizar cada área do front-end na estrutura de [UI-FUND-01](UI-FUND-01-METODOLOGIA.md), eliminando os ciclos e os imports internos entre áreas.
+> **Objetivo deste documento:** trocar valores soltos por tokens sem mudar nenhum pixel e reorganizar cada área do front-end na estrutura de [UI-FUND-01](UI-FUND-01-METODOLOGIA.md), eliminando os ciclos e os imports internos entre áreas.
 
-Depende de 01, 02 e 03. Executor: Claude Opus 5.5. Refatoração: estrutura muda, comportamento e visual não.
+Depende de 01, 02 e 03. Executor: Claude Opus 5.5. É refatoração: a estrutura muda, comportamento e visual não.
 
 ## Etapa A — Tokens com prova por pixel
 
@@ -38,22 +39,41 @@ A escala dá nome aos tamanhos que o lab já usa ([`lab/v3.css`](../../../../pro
 | `--text-display-lg` | 40px | título grande |
 | `--text-hero` | 46px | valor de destaque |
 
-Os tokens não definem `line-height`: a altura continua vindo de `leading-*` ou da herança, como acontece hoje com `text-[Npx]`. Nenhum nome pode coincidir com cor (`--color-*`). Valores fora da escala (9, 9.5, 10, 10.5, 16, 18, 20, 24, 26, 28, 34, 36, 42, 44) ficam na catraca e só mudam por ficha com desvio aprovado.
+Os tokens não definem `line-height`: a altura continua vindo de `leading-*` ou da herança, como hoje com `text-[Npx]`. Nenhum nome pode coincidir com cor (`--color-*`). Valores fora da escala (9, 9.5, 10, 10.5, 16, 18, 20, 24, 26, 28, 34, 36, 42, 44) ficam na catraca e só mudam por ficha com desvio aprovado, na fase de lapidação.
 
 ### A.2 Raios e cores
 
-- `rounded*-[12|18|24|26|32px]` viram `rounded*-chip|card|panel|tile|hero`, preservando prefixo de variante e lado.
-- Hex igual a um token de `:root`: em classe vira utility (`text-purple-d`); em `style`/SVG vira `var(--token)`. Hex sem token fica na catraca.
+- `rounded*-[12|18|24|26|32px]` viram `rounded*-chip|card|panel|tile|hero`, preservando o prefixo de variante e o lado.
+- Hex igual a um token de `:root` (comparação sem diferenciar maiúscula/minúscula, 6 dígitos): em classe vira utility (`text-purple-d`, `bg-coral-50`); em `style`/atributo SVG vira `var(--token)`. Hex com alfa (`/12`, `#RRGGBBAA`) ou sem token fica na catraca.
 
 ### A.3 Prova visual local
 
-`playwright.visual.config.ts` + `tests/visual/kit.visual.ts` contra `next dev` (`127.0.0.1:3000/dev/kit`), larguras 320/390/1180, `toHaveScreenshot` com `maxDiffPixels: 0`, `animations: 'disabled'`, `reducedMotion: 'reduce'`; script `test:visual`. A baseline (`darwin`) é gerada **antes** de qualquer codemod (troca automática de código). Fica fora do CI até existir baseline Linux.
+`playwright.visual.config.ts` + `tests/visual/*.visual.ts` contra `next dev` (`127.0.0.1:3000`), com:
+- `/dev/kit` em 320, 390 e 1180 px;
+- as capturas por papel de `auditoria-mvp` (AUD-TELAS), gravadas antes e comparadas depois, com dados de fixture fixos e o relógio congelado (`page.clock`) para não depender de "hoje".
+
+`toHaveScreenshot` com `maxDiffPixels: 0`, `animations: 'disabled'`, `reducedMotion: 'reduce'`; script `test:visual`. A baseline (`darwin`) é gerada **antes** de qualquer codemod (troca automática de código). Fica fora do CI até existir baseline Linux.
 
 ### A.4 Codemod
 
 `scripts/codemods/ui-tokens.mjs` com `rewriteTokens(source)`. Teste: `'sm:text-[12.5px] text-[9px] rounded-[18px] md:rounded-t-[24px] rounded-[14px]'` → `'sm:text-label text-[9px] rounded-card md:rounded-t-panel rounded-[14px]'`.
 
-**Aceite A:** `/dev/kit` com 0 pixel de diferença nas três larguras; E2E PASS; queda de UI-001 ≥ 1.000; CSS do build gera `.text-label{font-size:var(--text-label)}` sem `line-height` fixo.
+### Casos de borda — tokens
+
+| # | Caso | Comportamento esperado |
+| --- | --- | --- |
+| T1 | Elemento com `leading-*` + `text-[13px]` | Mesma altura de linha após a troca (prova por pixel) |
+| T2 | `text-[13px]` dentro de SVG `<text className>` | Troca normal; pixel igual |
+| T3 | Classe dentro de template string ou `cn()` condicional | Codemod troca; `tsc` e pixel iguais |
+| T4 | `text-[12.50px]` ou `text-[ 13px ]` | Não troca (fora do padrão); fica na catraca |
+| T5 | Hex em maiúscula/minúscula (`#907ad6`) | Troca igual a `#907AD6` |
+| T6 | `bg-[#2E9E6A]/12` | Vira `bg-green/12` (mesma opacidade) |
+| T7 | `stopColor="#7A62C7"` | Vira `style={{ stopColor: 'var(--purple-d)' }}`; pixel igual |
+| T8 | Hex de token usado em `rgba()` ou degradê inline | Não troca automaticamente; lista no handoff para a lapidação |
+| T9 | Token novo colide com utility existente (`text-body` × `text-base`) | Teste de tokens garante nomes únicos e sem colisão com cor |
+| T10 | Diferença de 1 px numa captura | Para a etapa; investigar antes de seguir (nada de aumentar a tolerância) |
+
+**Aceite A:** zero pixel de diferença em `/dev/kit` e nas capturas AUD-TELAS; E2E PASS; queda de UI-001 ≥ 1.000; CSS do build gera `.text-label{font-size:var(--text-label)}` sem `line-height` fixo; teste do codemod cobre T3–T7.
 
 ## Etapa B — Renomear áreas (só `git mv` + imports)
 
@@ -63,7 +83,15 @@ Os tokens não definem `line-height`: a altura continua vindo de `leading-*` ou 
 | `src/features/customers` | `src/features/clientes` |
 | `src/features/finance` | `src/features/financeiro` |
 
-Rotas (`src/app`), textos e contratos HTTP não mudam. **Aceite B:** `tsc`, `vitest`, E2E PASS; `rg "features/(closing|customers|finance)/"` vazio.
+Rotas (`src/app`), textos, chaves de cache (`qk`) e contratos HTTP não mudam.
+
+| # | Caso | Comportamento esperado |
+| --- | --- | --- |
+| R1 | Chave de `sessionStorage` com nome antigo (ex.: comando pendente de fechamento) | A chave **não muda**; comando pendente de antes do deploy continua recuperável |
+| R2 | `vi.mock('@/features/finance/...')` em testes | Atualizado junto; nenhum mock aponta para caminho inexistente (o teste falharia em silêncio) |
+| R3 | Caminho antigo citado em docs, specs ou E2E | Atualizado nos documentos vivos; arquivados ficam como estão |
+
+**Aceite B:** `tsc`, `vitest`, E2E PASS; `rg "features/(closing|customers|finance)/" src tests` vazio; teste prova R1.
 
 ## Etapa C — Propriedade e ciclos
 
@@ -82,9 +110,16 @@ Ciclos atuais: `inicio ↔ gestora-mobile` (`inicio-page.tsx:10` ↔ `gestora-in
 | `inicio/__tests__/apoio.tsx` | `tests/helpers/ui/apoio.tsx` | ajudante de teste |
 | `src/features/gestora-mobile/` | removida | conteúdo redistribuído |
 
-Grafo resultante, sem ciclo: `fechamento` ← `agenda` ← `inicio`; `profissional`, `financeiro` e `reserva` dependem de `agenda`/`fechamento`/`inicio` só pela fachada.
+Grafo resultante, sem ciclo: `fechamento` ← `agenda` ← `inicio`; `profissional`, `financeiro` e `reserva` consomem `agenda`/`fechamento`/`inicio` só pela fachada.
 
-**Aceite C:** UI-007 passa a ser absoluta (zero ciclos); UI-006 cai a zero nas áreas tocadas.
+| # | Caso | Comportamento esperado |
+| --- | --- | --- |
+| G1 | Função "genérica" de `hoje-model` que depende de tipo do Início | Fica em `inicio/model`; só vai para `shared/formato` o que não importa tipo de área |
+| G2 | Fuso em funções de data movidas | Mesma assinatura e mesmo resultado; testes existentes de data seguem passando sem alteração de expectativa |
+| G3 | Ciclo novo descoberto ao mover | UI-007 acusa; resolver pela tabela de propriedade, nunca por exceção |
+| G4 | `profissional` usando painel interno da agenda (`painel-marcar`) | Passa a importar pela fachada de `agenda`; o painel entra no `index.ts` com export explícito |
+
+**Aceite C:** UI-007 absoluta (zero ciclos); UI-006 em zero nas áreas tocadas; `src/features/gestora-mobile` não existe.
 
 ## Etapa D — Estrutura interna, uma área por fatia
 
@@ -92,20 +127,33 @@ Ordem (das áreas de que outras dependem para as que só consomem): `fechamento`
 
 Cada fatia:
 1. Registra no handoff o mapa arquivo atual → `api/ model/ hooks/ screens/ components/`.
-2. Faz `git mv` primeiro (commit só de movimento) e depois ajusta os imports, para o Git mostrar o histórico.
+2. Faz `git mv` primeiro (commit só de movimento) e depois ajusta os imports, para o Git manter o histórico.
 3. Atualiza a fachada `index.ts` com exports explícitos e troca os imports das outras áreas para a fachada.
-4. Divide arquivos acima de 400 linhas **só quando a divisão seguir uma responsabilidade** (ex.: `closing-flow.tsx` em seleção de itens, divisão financeira, pagamento e confirmação). Se não houver corte natural, o arquivo fica na baseline com justificativa.
+4. Divide arquivos acima de 400 linhas **só quando houver um corte por responsabilidade** (ex.: `closing-flow.tsx` em seleção de itens, divisão financeira, pagamento e confirmação). Sem corte natural, o arquivo fica na baseline com justificativa.
 5. Roda `vitest` da área, `tsc`, `test:ui`, `test:visual` e o E2E da jornada da área.
 
-Arquivos acima de 400 linhas hoje: `onboarding-gestora` 985, `reserva-publica` 954, `clientes-celular` 865, `inicio-profissional` 574, `gestora-agenda` 565, `detalhe-atendimento` 535, `painel-profissional` 505, `minha-reserva` 502, `folhas` 490, `gestora-inicio` 477, `secao-escala` 466, `aba-repasses` 458, `convite-aceite` 455, `financeiro-dia` 440, `painel-servico` 411. `closing-flow` 1.148 e `aba-visao-geral` 1.365 (esta tratada em 03).
+Arquivos acima de 400 linhas hoje: `closing-flow` 1.148, `onboarding-gestora` 985, `reserva-publica` 954, `clientes-celular` 865, `inicio-profissional` 574, `gestora-agenda` 565, `detalhe-atendimento` 535, `painel-profissional` 505, `minha-reserva` 502, `folhas` 490, `gestora-inicio` 477, `secao-escala` 466, `aba-repasses` 458, `convite-aceite` 455, `financeiro-dia` 440, `painel-servico` 411. `aba-visao-geral` (1.365) é tratada em 03.
 
-**Aceite D (por área):** estrutura de 01 aplicada; UI-006 e UI-008 em zero na área; jornada E2E da área PASS; nenhuma mudança visual (`test:visual` + capturas de `auditoria-mvp` comparadas).
+| # | Caso | Comportamento esperado |
+| --- | --- | --- |
+| D1 | Dividir componente com estado compartilhado (ex.: `closing-flow` com 29 `useState`) | Estado sobe para um hook da área (`hooks/use-fechamento.ts`) ou reducer; as peças recebem props; recuperação de comando (`command-intent`) intacta e provada pelo E2E `closing-recovery` |
+| D2 | Hook de dados usado por `components/` | Sobe para `screens/` e desce por props (UI-008) |
+| D3 | `screens/` com `fetch` | Vai para `api/` + `hooks/` |
+| D4 | Export usado só em teste | Não entra na fachada; o teste importa o caminho interno da própria área |
+| D5 | Fatia parcialmente feita (sessão interrompida) | Cada fatia termina com gates verdes e commit; nunca deixar área meio movida entre sessões |
+| D6 | Comportamento diferente notado durante a refatoração (bug) | Não corrigir na mesma fatia; registrar no handoff e virar tarefa própria |
+
+**Aceite D (por área):** estrutura de 01 aplicada; UI-006 e UI-008 em zero na área; jornada E2E da área PASS; nenhuma diferença visual (`test:visual`).
 
 ## Fim da spec
 
 - `test:ui`: UI-006, UI-007 e UI-008 em zero; UI-001..003 só com valores fora da escala e hex decorativo; números finais no handoff.
 - `docs/execution/WORK-QUEUE.json` com `UI-FUND-04` `done` e evidências; STATE/HANDOFF atualizados.
 
+## Depois desta spec: lapidação
+
+A lapidação visual começa só aqui, tela por tela, com ficha (UI-FUND-01 §4) e o lab como referência. Ela trata: valores fora da escala, hex decorativo (T8), fidelidade ao lab (`STATUS-TELAS.md` refeito com as capturas novas), estados de UX-04/05 e QA-15, e as telas pendentes (sub-visões do Financeiro, Mensagens).
+
 ## Não escopo
 
-Mudança visual, ajuste de valores fora da escala, baseline visual Linux/CI, telas novas (Mensagens, sub-visões do Financeiro).
+Mudança visual, ajuste de valores fora da escala, baseline visual Linux/CI, telas novas.

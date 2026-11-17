@@ -2,6 +2,7 @@
 id: UI-FUND-01
 status: specified
 date: 2026-11-17
+updated: 2026-11-17
 lifecycle: active
 knowledge_kind: reusable
 project: Fechou
@@ -26,17 +27,19 @@ src/features/<area>/            nome em português, igual ao vocabulário do neg
   __tests__/                    testes da área
 ```
 
-Uma área pequena pode omitir pastas vazias. Uma sub-área grande (ex.: `financeiro/visao-geral`) repete a mesma estrutura dentro de si.
+Uma área pequena pode omitir pastas vazias. Uma sub-área grande (ex.: `financeiro/visao-geral`) repete a mesma estrutura dentro de si e tem a própria fachada.
 
 | Camada | Pode importar | Não pode importar |
 | --- | --- | --- |
 | `api/` | `shared/http`, `zod` | React, `hooks/`, `screens/`, `components/` |
-| `model/` | `api/` (tipos), `shared/formato` | React, `hooks/`, `screens/`, `components/` |
-| `hooks/` | `api/`, `model/`, `shared/query`, `shared/live`, `shared/commands` | `screens/`, `components/` |
-| `components/` | `model/`, `components/v3`, `components/ui`, tipos de `api/` | `api/` (valores), `hooks/` da área, `shared/query` |
-| `screens/` | tudo acima da própria área; outras áreas só pela fachada | URL de API, `fetch` |
+| `model/` | tipos de `api/`, `shared/formato` | React, `hooks/`, `screens/`, `components/` |
+| `hooks/` | `api/`, `model/`, `shared/{query,live,commands,http}` | `screens/`, `components/` |
+| `components/` | `model/`, `components/v3`, `components/ui`, `import type` de `api/` | valores de `api/`, `hooks/`, `shared/{query,live,commands,http}` |
+| `screens/` | tudo acima na própria área; outras áreas só pela fachada | `fetch(`, literal `'/api/` |
 
-`src/app/**/page.tsx` só importa a fachada de uma área e devolve a tela. Nada de lógica na rota.
+`src/app/**/page.tsx` importa só fachadas e devolve a tela, sem lógica.
+
+Estado local de interface (`useState` de aba aberta, campo digitado) pode ficar em `components/`. O que vem do servidor, não.
 
 ## 2. Propriedade das peças (UI-008)
 
@@ -45,31 +48,42 @@ A pergunta é **qual responsabilidade a peça tem e quem é o dono dela**. Não 
 | Tipo de peça | Dono | Exemplo atual |
 | --- | --- | --- |
 | Visual sem regra de negócio | `src/components/v3` | `inicio/avatar.tsx` |
-| Formatação genérica pt-BR (data, plural, nome) | `src/features/shared/formato` | `primeiroNome`, `plural`, `dataExtensa`, `somarDias` de `inicio/hoje-model.ts` |
-| Conceito de negócio | área do conceito, exposta pela fachada | grade da agenda (`gestora-mobile/grade-contract.ts`) pertence a `agenda` |
-| Infraestrutura de dados do cliente | `src/features/shared/{http,query,live,commands}` | já existe |
+| Formatação genérica pt-BR (data, plural, nome) | `src/features/shared/formato` | `primeiroNome`, `plural`, `dataExtensa` de `inicio/hoje-model.ts` |
+| Conceito de negócio | área do conceito, exposto pela fachada | grade da agenda (`gestora-mobile/grade-contract.ts`) é de `agenda` |
+| Infraestrutura de dados no cliente | `src/features/shared/{http,query,live,commands}` | já existe |
 | Ajudante de teste | `tests/helpers/ui/` | `inicio/__tests__/apoio.tsx` |
 
-Mover para `shared` exige que a peça não tenha regra de negócio de uma área. Regra de negócio fica na área dona, mesmo que outras áreas a usem.
+Uma peça só vai para `shared` se não tiver regra de negócio de nenhuma área. Regra de negócio fica na área dona, mesmo que outras a usem.
 
 ## 3. Regras verificadas por `npm run test:ui`
 
-Mesmo modelo do `test:arch`: dívida atual congelada em `src/__tests__/ui/design-system-baseline.json`; número só pode cair; ao cair, a baseline é regravada (`node scripts/ui-ratchet.mjs --write`) e o diff entra no PR.
+Mesmo modelo do `test:arch`. A dívida atual fica congelada em `src/__tests__/ui/design-system-baseline.json` e o número só pode cair.
 
 | Regra | Verifica | Natureza |
 | --- | --- | --- |
-| UI-001 | `text-[<n>px]` por arquivo | catraca |
-| UI-002 | hex `#RGB`/`#RRGGBB` literal por arquivo | catraca |
-| UI-003 | `rounded*-[<n>px]` por arquivo | catraca |
-| UI-004 | arquivo `.tsx` > 400 linhas | **alerta operacional**: entra na baseline com o tamanho atual; não pode crescer; arquivo novo acima de 400 precisa de justificativa em `UI_004_JUSTIFICATIVAS` no próprio teste |
+| UI-001 | `text-[<n>(px\|rem\|em)]` | catraca por arquivo |
+| UI-002 | hex `#RGB`, `#RRGGBB` ou `#RRGGBBAA` dentro de literal de string ou template | catraca por arquivo |
+| UI-003 | `rounded(-<lado>)?-[<n>(px\|rem)]` | catraca por arquivo |
+| UI-004 | arquivo `.tsx` com mais de 400 linhas | **alerta operacional**: arquivo da baseline não pode crescer; arquivo novo acima de 400 só com justificativa em `UI_004_JUSTIFICATIVAS` (caminho, motivo, data) |
 | UI-005 | contagem abaixo da baseline sem regravar | trava o ganho |
-| UI-006 | import de outra área por caminho interno (`@/features/<outra>/<arquivo>`) | catraca; exceções técnicas listadas em `UI_006_EXCECOES` com motivo |
-| UI-007 | ciclo entre áreas no grafo de imports | absoluta após UI-FUND-04; até lá, catraca com os ciclos atuais listados |
-| UI-008 | `components/` importando `hooks/`, `api/` (valor) ou `shared/query`; `screens/` com `fetch(`/`'/api/`; área importando `__tests__` de outra | catraca |
+| UI-006 | import de outra área por caminho interno: `@/features/<outra>/<qualquer>`, caminho relativo que cruza área ou `import()` dinâmico | catraca por arquivo; exceções em `UI_006_EXCECOES` (de, para, motivo, data); a lista começa vazia |
+| UI-007 | ciclo entre áreas no grafo de imports (`import` e `import type`) | catraca com os ciclos atuais listados; vira absoluta ao fim de UI-FUND-04 |
+| UI-008 | violação da tabela de camadas (§1); `screens/` com `fetch(` ou `'/api/`; import de `__tests__` de outra área | catraca por arquivo |
 
-Exceções aceitas em UI-006 nesta rodada: nenhuma. A lista começa vazia e cada entrada precisa de motivo e data.
+### Comportamento da baseline
 
-Varredura: `src/features/**`, `src/components/v3/**`, `src/app/**` (`.ts`/`.tsx`, exceto `*.test.*` e `__tests__/`). `src/components/ui/**` (shadcn) fica fora.
+- `node scripts/ui-ratchet.mjs --write` regrava os números. Além dos números por arquivo, guarda o **total por regra**.
+- `--write` **recusa aumentar** o total de qualquer regra. Para aumentar, é preciso `--allow-increase "<motivo>"`; o motivo fica gravado no JSON e aparece no diff do PR.
+- Mover ou renomear arquivo com dívida (refatoração) é permitido: o teste por arquivo acusa, `--write` aceita porque o total não sobe.
+- Arquivo apagado some da baseline no próximo `--write`. Antes disso, UI-005 acusa.
+
+### Exceção por linha
+
+`// ui-ratchet-ignore UI-00N: <motivo>` na linha anterior exclui uma ocorrência. Usar só para falso positivo (ex.: âncora `#add` num `href`). O teste lista as exceções no relatório e falha se faltar motivo.
+
+### Varredura
+
+`src/features/**`, `src/components/v3/**`, `src/app/**` (`.ts`/`.tsx`), exceto `*.test.*`, `*.spec.*` e `__tests__/`. `src/components/ui/**` (shadcn) e `src/app/api/**` ficam fora. Imports com alias `@/` e relativos são resolvidos para caminho real antes de classificar a área.
 
 ## 4. Ficha de tela proporcional
 
@@ -79,20 +93,42 @@ Varredura: `src/features/**`, `src/components/v3/**`, `src/app/**` (`.ts`/`.tsx`
 | Ficha curta | estado novo, campo novo, ajuste de fluxo numa tela | seções Referência, Estados afetados e Desvios do [modelo](../FICHA-TELA-TEMPLATE.md) |
 | Ficha completa | tela nova, refazer tela, mudança de navegação ou de papel | [modelo](../FICHA-TELA-TEMPLATE.md) inteiro |
 
+Na dúvida entre dois níveis, usar o maior.
+
 ## 5. Entregas
 
-1. `docs/adr/DEC-031-...md` revisada com as seções 1–4 (resumo + link para esta spec) e o registro dos ajustes de Thyago.
+1. `docs/adr/DEC-031-...md` revisada: seções 1–4 resumidas com link para esta spec, regras UI-006..008 e ajustes de Thyago registrados.
 2. `docs/specs/mvp-v3/ui/FICHA-TELA-TEMPLATE.md` com a tabela de níveis.
-3. `scripts/ui-ratchet.mjs` (varredura, grafo de imports, `--write`) + `src/__tests__/ui/design-system-ratchet.test.ts` + baseline + script `test:ui` no `package.json`.
-4. `docs/Technical-Guidelines.md` seção "Front-end": estrutura, camadas, propriedade e regras.
-5. `AGENTS.md` §1.2 com `npm run test:ui` entre os gates obrigatórios; `docs/adr/README.md` com DEC-031.
+3. `scripts/ui-ratchet.mjs` (varredura, resolução de imports, grafo, `--write`, `--allow-increase`) + `src/__tests__/ui/design-system-ratchet.test.ts` + baseline + script `"test:ui"` no `package.json`.
+4. `docs/Technical-Guidelines.md`, seção "Front-end": estrutura, camadas, propriedade e regras.
+5. `AGENTS.md` §1.2 com `npm run test:ui` entre os gates; `docs/adr/README.md` com DEC-031; job de CI que roda `test:ui` junto com `test:arch`.
 
-## 6. Aceite
+## 6. Casos de borda
 
-- AC-01.1: `npm run test:ui` verde na `main` atual com a baseline gerada.
-- AC-01.2: prova negativa registrada no handoff, uma por regra. Exemplos: `text-[13px]` novo reprova UI-001; `import ... from '@/features/inicio/avatar'` num arquivo novo reprova UI-006; um ciclo novo reprova UI-007; `fetch(` numa tela reprova UI-008; remover uma ocorrência sem regravar reprova UI-005.
-- AC-01.3: os números da baseline estão no handoff, para que cada spec seguinte mostre a queda.
-- AC-01.4: nenhum arquivo de produto alterado nesta spec.
+| Caso | Comportamento esperado |
+| --- | --- |
+| `#fff` em comentário | não conta (só literal de string/template) |
+| `href="#add"` ou id de âncora com letras hex | conta; se for falso positivo, `ui-ratchet-ignore` com motivo |
+| `text-[length:var(--x)]`, `text-[clamp(...)]` | não conta em UI-001 (não é tamanho fixo) |
+| `md:text-[13px]`, `hover:rounded-[18px]`, `[&>p]:text-[12px]` | conta, com qualquer prefixo de variante |
+| `cn('a', cond && 'text-[13px]')` e template string | conta |
+| `import type { X } from '@/features/agenda/agenda-model'` | conta em UI-006 e UI-007 |
+| `import('../agenda/painel')` ou `next/dynamic` | conta em UI-006 |
+| `../../agenda/x` a partir de `features/inicio` | resolvido e conta como `inicio → agenda` |
+| import do próprio `index.ts` de outra área | permitido |
+| área importando `@/features/shared/...` ou `@/components/v3` | permitido |
+| arquivo renomeado com a mesma dívida | teste por arquivo acusa; `--write` aceita (total igual) |
+| PR que aumenta o total | `--write` recusa sem `--allow-increase "<motivo>"` |
+| baseline ausente ou JSON inválido | teste falha com mensagem "rode node scripts/ui-ratchet.mjs --write" |
+| arquivo `.tsx` vazio ou só tipos | não quebra a varredura |
+
+## 7. Aceite
+
+- AC-01.1: `npm run test:ui` verde na `main` atual com a baseline gerada; tempo menor que 10 s localmente.
+- AC-01.2: um teste automatizado por linha da §6, com fixtures de código-fonte em memória, sem tocar o repositório.
+- AC-01.3: prova negativa no repositório real, uma por regra, registrada no handoff e desfeita.
+- AC-01.4: números da baseline (total por regra) no handoff e na fila, para as specs seguintes mostrarem a queda.
+- AC-01.5: nenhum arquivo de produto alterado nesta spec; `test:arch`, `vitest`, `tsc`, `lint`, `check:plan` PASS.
 
 ## Não escopo
 

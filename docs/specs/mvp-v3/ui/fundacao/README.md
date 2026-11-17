@@ -9,7 +9,7 @@ updated: 2026-11-17
 
 > **Objetivo deste documento:** indicar a ordem, as dependências e o aceite das quatro specs que deixam o front-end com uma estrutura única antes do acabamento visual das telas.
 
-Decisões de Thyago em 2026-11-17: método aceito ("catraca, ficha de tela e prova automática"); estrutura de pastas por área aprovada; nomes de pastas em português; remover dados fictícios da Visão geral; apagar `/dashboard`; refazer `/profissional/servicos` no padrão v3; executor e revisor Claude Opus 5.5. Ajustes de Thyago às regras: UI-006 com exports explícitos e exceções documentadas; UI-008 por responsabilidade e propriedade; UI-004 como alerta operacional; ficha proporcional à alteração.
+Decisões de Thyago em 2026-11-17: método aceito ("catraca, ficha de tela e prova automática"); estrutura de pastas por área aprovada; nomes de pastas em português; remover dados fictícios da Visão geral; apagar `/dashboard`; refazer `/profissional/servicos` no padrão v3, listando os serviços habilitados (opção a, que muda a `BR-PRO-004`); lapidação visual só depois de 04; executor e revisor Claude Opus 5.5. Ajustes de Thyago às regras: UI-006 com exports explícitos e exceções documentadas; UI-008 por responsabilidade e propriedade; UI-004 como alerta operacional; ficha proporcional à alteração.
 
 ## Ordem
 
@@ -21,6 +21,8 @@ Decisões de Thyago em 2026-11-17: método aceito ("catraca, ficha de tela e pro
 | 4 | [UI-FUND-04 — Estrutura e tokens](UI-FUND-04-ESTRUTURA-E-TOKENS.md) | Tokens com prova por pixel; áreas renomeadas e reorganizadas; ciclos zerados | 01, 02, 03 |
 
 02 e 03 são independentes entre si. 04 vem por último porque move arquivos que 02 e 03 alteram.
+
+Depois de 04: lapidação visual tela por tela, com ficha e o lab como referência ([UI-FUND-04 § Depois desta spec](UI-FUND-04-ESTRUTURA-E-TOKENS.md#depois-desta-spec-lapidação)). Em 02 e 03 o visual muda só onde é necessário: tela nova (Serviços) e remoção de dado falso (Visão geral). Isso é correção, não acabamento.
 
 ## Regras comuns às quatro
 
