@@ -79,16 +79,16 @@ Os tokens não definem `line-height`: a altura continua vindo de `leading-*` ou 
 
 | De | Para |
 | --- | --- |
-| `src/features/closing` | `src/features/fechamento` |
-| `src/features/customers` | `src/features/clientes` |
-| `src/features/finance` | `src/features/financeiro` |
+| `src/features/fechamento` | `src/features/fechamento` |
+| `src/features/clientes` | `src/features/clientes` |
+| `src/features/financeiro` | `src/features/financeiro` |
 
 Rotas (`src/app`), textos, chaves de cache (`qk`) e contratos HTTP não mudam.
 
 | # | Caso | Comportamento esperado |
 | --- | --- | --- |
 | R1 | Chave de `sessionStorage` com nome antigo (ex.: comando pendente de fechamento) | A chave **não muda**; comando pendente de antes do deploy continua recuperável |
-| R2 | `vi.mock('@/features/finance/...')` em testes | Atualizado junto; nenhum mock aponta para caminho inexistente (o teste falharia em silêncio) |
+| R2 | `vi.mock('@/features/financeiro/...')` em testes | Atualizado junto; nenhum mock aponta para caminho inexistente (o teste falharia em silêncio) |
 | R3 | Caminho antigo citado em docs, specs ou E2E | Atualizado nos documentos vivos; arquivados ficam como estão |
 
 **Aceite B:** `tsc`, `vitest`, E2E PASS; `rg "features/(closing|customers|finance)/" src tests` vazio; teste prova R1.

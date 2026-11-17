@@ -9,9 +9,17 @@
     "UI-008": 10
   },
   "cycles": [
-    "agenda ↔ closing ↔ gestora-mobile ↔ inicio"
+    "agenda ↔ fechamento ↔ gestora-mobile ↔ inicio"
   ],
-  "aumentos": [],
+  "aumentos": [
+    {
+      "data": "2026-11-17",
+      "motivo": "UI-FUND-04 B: ciclo renomeado closing->fechamento, mesmo ciclo",
+      "regras": [
+        "UI-007: agenda ↔ fechamento ↔ gestora-mobile ↔ inicio"
+      ]
+    }
+  ],
   "files": {
     "src/app/[slug]/agendar/page.tsx": {
       "UI-006": 1
@@ -142,12 +150,16 @@
     "src/features/cadastros/use-cadastros.ts": {
       "UI-006": 1
     },
-    "src/features/closing/closing-flow.tsx": {
-      "UI-001": 4,
-      "UI-002": 13,
-      "UI-003": 6,
-      "UI-004": 1149,
-      "UI-006": 1
+    "src/features/clientes/clientes-page.tsx": {
+      "UI-006": 2
+    },
+    "src/features/clientes/components/clientes-celular.tsx": {
+      "UI-001": 1,
+      "UI-002": 11,
+      "UI-003": 7,
+      "UI-004": 866,
+      "UI-006": 1,
+      "UI-008": 1
     },
     "src/features/configuracoes/components/folgas-e-ferias.tsx": {
       "UI-006": 2,
@@ -187,45 +199,41 @@
     "src/features/configuracoes/use-configuracoes.ts": {
       "UI-006": 1
     },
-    "src/features/customers/clientes-page.tsx": {
-      "UI-006": 2
+    "src/features/fechamento/closing-flow.tsx": {
+      "UI-001": 4,
+      "UI-002": 13,
+      "UI-003": 6,
+      "UI-004": 1149,
+      "UI-006": 1
     },
-    "src/features/customers/components/clientes-celular.tsx": {
-      "UI-001": 1,
-      "UI-002": 11,
-      "UI-003": 7,
-      "UI-004": 866,
-      "UI-006": 1,
-      "UI-008": 1
-    },
-    "src/features/finance/despesas/aba-despesas.tsx": {
+    "src/features/financeiro/despesas/aba-despesas.tsx": {
       "UI-001": 2
     },
-    "src/features/finance/dia/divisao-parceria.tsx": {
+    "src/features/financeiro/dia/divisao-parceria.tsx": {
       "UI-002": 3
     },
-    "src/features/finance/dia/financeiro-celular.tsx": {
+    "src/features/financeiro/dia/financeiro-celular.tsx": {
       "UI-001": 2,
       "UI-002": 6,
       "UI-006": 1
     },
-    "src/features/finance/dia/financeiro-dia.tsx": {
+    "src/features/financeiro/dia/financeiro-dia.tsx": {
       "UI-001": 1,
       "UI-004": 441,
       "UI-006": 2
     },
-    "src/features/finance/dia/pecas.tsx": {
+    "src/features/financeiro/dia/pecas.tsx": {
       "UI-003": 1
     },
-    "src/features/finance/financeiro-page.tsx": {
+    "src/features/financeiro/financeiro-page.tsx": {
       "UI-006": 5
     },
-    "src/features/finance/mes/aba-mes.tsx": {
+    "src/features/financeiro/mes/aba-mes.tsx": {
       "UI-001": 3,
       "UI-002": 3,
       "UI-006": 1
     },
-    "src/features/finance/repasses/aba-repasses.tsx": {
+    "src/features/financeiro/repasses/aba-repasses.tsx": {
       "UI-001": 2,
       "UI-004": 459,
       "UI-006": 2

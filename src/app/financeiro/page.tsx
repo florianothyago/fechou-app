@@ -1,4 +1,4 @@
-import { FinanceiroPage, type Aba } from '@/features/finance/financeiro-page'
+import { FinanceiroPage, type Aba } from '@/features/financeiro/financeiro-page'
 
 export default async function Page({
   searchParams,

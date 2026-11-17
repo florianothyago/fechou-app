@@ -25,13 +25,13 @@ Levantamento de 2026-11-17 na `main` `50d21eb`. Antes de apagar cada item, a fat
 | `src/components/config-drawer.tsx`, `src/components/servico-form.tsx` | Nenhum import |
 | `src/hooks/useSession.ts` | Só `config-drawer` usa |
 | `src/lib/prisma-retry.ts` + exceção em `src/__tests__/architecture/dec-024-architecture.test.ts` (~508) | Nenhum import |
-| `src/features/finance/components/{finance-workspace,financial-overview,repasse-control}.tsx` | Cadeia v2 que só se usa entre si |
-| `src/features/finance/clients/{financial-client,finance-read-controller}.ts` | Idem |
+| `src/features/financeiro/components/{finance-workspace,financial-overview,repasse-control}.tsx` | Cadeia v2 que só se usa entre si |
+| `src/features/financeiro/clients/{financial-client,finance-read-controller}.ts` | Idem |
 | `src/features/agenda/components/agenda-calendar-view.tsx`, `src/features/agenda/clients/{agenda-client,agenda-read-controller}.ts` | Idem |
 | `src/features/shared/feedback/read-controller.ts` | Leitor antigo; sobra quando os dois acima saem. `read-state.ts` fica (usado por `shared/query` e pelo kit) |
 | `src/components/profissional-nav.tsx`, `src/components/profissional/portal-ui.tsx` | Só a Serviços v2 usa; saem com a parte B |
 | `src/components/ui/*` sem import, **exceto** os previstos em `UI-STACK-V3`: `calendar`, `carousel`, `chart`, `input-otp`, `table`, `tabs`, `toggle-group` | `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `breadcrumb`, `checkbox`, `collapsible`, `context-menu`, `dropdown-menu`, `form`, `hover-card`, `menubar`, `navigation-menu`, `pagination`, `progress`, `radio-group`, `resizable`, `scroll-area`, `select`, `sidebar`, `slider`, `switch`, `textarea`; `src/hooks/use-mobile.ts` se só `sidebar` usar |
-| Testes do código removido: `tests/prisma-retry.test.ts`, `tests/config-drawer-session.test.tsx`, `tests/use-session.test.tsx`, `tests/financeiro-page.test.tsx`, `src/features/finance/components/finance-workspace.test.ts`, `src/features/finance/clients/finance-read-controller.test.ts`, `src/features/agenda/agenda-read.test.ts`, `src/features/shared/feedback/__tests__/read-controller.test.ts` | Ver casos de borda A1–A2 |
+| Testes do código removido: `tests/prisma-retry.test.ts`, `tests/config-drawer-session.test.tsx`, `tests/use-session.test.tsx`, `tests/financeiro-page.test.tsx`, `src/features/financeiro/components/finance-workspace.test.ts`, `src/features/financeiro/clients/finance-read-controller.test.ts`, `src/features/agenda/agenda-read.test.ts`, `src/features/shared/feedback/__tests__/read-controller.test.ts` | Ver casos de borda A1–A2 |
 
 Fica fora: remover dependências do `package.json` (decisão 5 de `UI-STACK-V3`). Pacotes que ficarem sem uso vão para uma lista no handoff.
 

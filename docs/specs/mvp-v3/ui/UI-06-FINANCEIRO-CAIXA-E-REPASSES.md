@@ -18,7 +18,7 @@ Ler IMP-01/02/07/08/11, `src/app/financeiro/page.tsx`, `src/app/dashboard/page.t
 
 ## Ownership e contratos
 
-Dono de `src/features/finance/**`, `src/app/financeiro/page.tsx`, `src/app/dashboard/page.tsx`, `src/components/financial-overview.tsx`, testes próprios e `tests/e2e/finance*.spec.ts`. Não edita root/home, ConfigDrawer, shared helpers ou backend; UI-I adapta consumidores globais quando necessário.
+Dono de `src/features/financeiro/**`, `src/app/financeiro/page.tsx`, `src/app/dashboard/page.tsx`, `src/components/financial-overview.tsx`, testes próprios e `tests/e2e/finance*.spec.ts`. Não edita root/home, ConfigDrawer, shared helpers ou backend; UI-I adapta consumidores globais quando necessário.
 
 - Clients decodificam saldos/histórico/resumo individualmente. `FinanceOverviewView` recebe `ReadState` por bloco e callbacks; toolbar define o período/critério operacional explicitamente.
 - `PaymentDialog` recebe beneficiário, saldo confirmado, intenção e callbacks. Confirma alvo, valor, saldo anterior/restante; recibo persistido é autoridade. `ExpenseDialog`/`ReversalDialog` usam lane de comando estável e descrição/consequência. Estorno de linha não é “desfazer atendimento inteiro”.

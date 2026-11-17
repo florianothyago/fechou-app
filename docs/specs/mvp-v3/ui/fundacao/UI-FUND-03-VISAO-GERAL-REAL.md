@@ -14,7 +14,7 @@ project: Fechou
 
 Depende de [UI-FUND-01](UI-FUND-01-METODOLOGIA.md). Decisão de Thyago em 2026-11-17: "tira os dados falsos". Referência: lab `desk-21..24` ([inventário](../../../../prototypes/ui-exploration-20261028/INVENTORY-V3.md)); contrato em [API-CONTRACTS](../../API-CONTRACTS.md) (~linha 268). A tela existe só no computador (`FinanceiroComputador`); no celular, o Financeiro usa `FinanceiroCelular`, que não muda.
 
-## Diagnóstico (`src/features/finance/visao-geral/aba-visao-geral.tsx`, 1.365 linhas)
+## Diagnóstico (`src/features/financeiro/visao-geral/aba-visao-geral.tsx`, 1.365 linhas)
 
 Só `ticketMedio` (valor e variação) e `profissionais` (nome, faturamento, atendimentos, ocupação) vêm da API. O resto é fixo ou sintético:
 
@@ -92,7 +92,7 @@ O que sai fica listado na ficha como **pendência de backend** (o campo que o co
 
 ## Estrutura (padrão de UI-FUND-01)
 
-`src/features/finance/visao-geral/` (renomeada para `financeiro` em UI-FUND-04):
+`src/features/financeiro/visao-geral/` (renomeada para `financeiro` em UI-FUND-04):
 
 - `api/` — contrato atual (`visao-geral-contract.ts`), movido sem mudança.
 - `hooks/use-visao-geral.ts` — movido sem mudança.
@@ -102,7 +102,7 @@ O que sai fica listado na ficha como **pendência de backend** (o campo que o co
 
 ## Aceite
 
-- AC-03.1: `rg -n "Math.sin|45000|38420|'Outubro'|vs setembro|toast\\(" src/features/finance/visao-geral` sem resultado.
+- AC-03.1: `rg -n "Math.sin|45000|38420|'Outubro'|vs setembro|toast\\(" src/features/financeiro/visao-geral` sem resultado.
 - AC-03.2: teste do model para C2–C5, C7, C10–C14, C17, C18, C21 e C24.
 - AC-03.3: teste da tela com resposta mockada para C1, C6, C8, C9, C15, C16, C19, C20, C22 e C23, verificando que todo valor exibido aparece na resposta mockada.
 - AC-03.4: E2E com fixture real (`auditoria-mvp`): o faturamento da Visão geral é igual ao do Financeiro › Mês do mesmo mês; resposta e tela conferidas em centavos.
