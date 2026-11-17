@@ -67,7 +67,7 @@ function Galeria({ servico: s, rotuloProximo, onEscolher }: { servico: ServicoVi
             const el = e.currentTarget
             if (el.clientWidth) setAtual(Math.round(el.scrollLeft / el.clientWidth))
           }}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-[24px] [scrollbar-width:none]"
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-panel [scrollbar-width:none]"
         >
           {fotos.map((f, i) => (
             <Capa key={i} categoria={s.categoria} foto={f} className="aspect-[4/5] w-full flex-[0_0_100%] snap-center" />
@@ -96,22 +96,22 @@ function Galeria({ servico: s, rotuloProximo, onEscolher }: { servico: ServicoVi
       </div>
       <div className="mt-3.5 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-ink">{s.nome}</h3>
-          <div className="mt-0.5 text-[12.5px] text-ink-3">
+          <h3 className="text-title-lg font-semibold tracking-[-0.015em] text-ink">{s.nome}</h3>
+          <div className="mt-0.5 text-label text-ink-3">
             {duracao(s.duracaoMin)}
             {s.profissionais.length ? ` · ${s.profissionais.map((p) => p.nome).join(' ou ')}` : ''}
           </div>
         </div>
         <Money value={s.preco} className="flex-none text-[24px]" />
       </div>
-      {s.descricao ? <p className="mt-2.5 mb-3 text-[14px] leading-normal text-ink-2">{s.descricao}</p> : <div className="h-3" />}
+      {s.descricao ? <p className="mt-2.5 mb-3 text-body-lg leading-normal text-ink-2">{s.descricao}</p> : <div className="h-3" />}
       <div className="mb-3.5 flex items-center gap-3 rounded-[20px] bg-tile/90 p-3 shadow-soft ring-1 ring-inset ring-ink/6">
         <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-green/14 text-green">
           <ClockIcon className="size-[17px]" strokeWidth={2} />
         </span>
         <span className="min-w-0">
-          <b className="block text-[14px] font-semibold text-ink">{rotuloProximo ? `Próximo horário: ${rotuloProximo}` : 'Sem horário livre nos próximos dias'}</b>
-          <span className="block text-[12.5px] text-ink-3">Sem criar conta · confirmação na hora</span>
+          <b className="block text-body-lg font-semibold text-ink">{rotuloProximo ? `Próximo horário: ${rotuloProximo}` : 'Sem horário livre nos próximos dias'}</b>
+          <span className="block text-label text-ink-3">Sem criar conta · confirmação na hora</span>
         </span>
       </div>
       <button type="button" onClick={onEscolher} className={cn(botaoCoral, 'w-full')}>
@@ -129,18 +129,18 @@ function Adicionais({ servico: s, escolhidos, onAlternar, onContinuar }: { servi
       <div className="flex items-center gap-3.5">
         <Capa categoria={s.categoria} foto={s.fotos[0]} className="size-16 rounded-[16px]" icone={24} />
         <div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[11.5px] font-semibold text-green">
+          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-caption font-semibold text-green">
             <CheckIcon className="size-3" strokeWidth={2.4} aria-hidden="true" />
             Escolhido
           </span>
-          <b className="mt-1 block text-[17px] font-semibold text-ink">{s.nome}</b>
-          <span className="text-[12.5px] text-ink-3">
+          <b className="mt-1 block text-title font-semibold text-ink">{s.nome}</b>
+          <span className="text-label text-ink-3">
             {duracao(s.duracaoMin)} · {formatBRL(s.preco)}
           </span>
         </div>
       </div>
-      <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.015em] text-ink">Combina com {s.nome.toLowerCase()}</h3>
-      <p className="mt-0.5 mb-2.5 text-[12.5px] text-ink-3">Feito pela mesma profissional, no mesmo horário</p>
+      <h3 className="mt-4 text-title font-semibold tracking-[-0.015em] text-ink">Combina com {s.nome.toLowerCase()}</h3>
+      <p className="mt-0.5 mb-2.5 text-label text-ink-3">Feito pela mesma profissional, no mesmo horário</p>
       <ul className="rounded-tile bg-tile/90 px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
         {s.adicionais.map((a) => {
           const on = escolhidos.includes(a.id)
@@ -155,8 +155,8 @@ function Adicionais({ servico: s, escolhidos, onAlternar, onContinuar }: { servi
               >
                 <Capa categoria={s.categoria} className="size-[52px] rounded-[14px]" icone={20} />
                 <span className="min-w-0 flex-1">
-                  <b className="block text-[14.5px] font-semibold text-ink">{a.nome}</b>
-                  <span className="block text-[12.5px] text-ink-3">
+                  <b className="block text-button font-semibold text-ink">{a.nome}</b>
+                  <span className="block text-label text-ink-3">
                     {a.preco ? `+ ${formatBRL(a.preco)}` : 'consulte no salão'}
                     {a.duracaoMin ? ` · +${duracao(a.duracaoMin)}` : ''}
                   </span>
@@ -178,7 +178,7 @@ function Adicionais({ servico: s, escolhidos, onAlternar, onContinuar }: { servi
       <button type="button" onClick={onContinuar} className={cn(botaoCoral, 'mt-4 w-full')}>
         Continuar · {formatBRL(totalEstimado(escolha))}
       </button>
-      <p className="mt-2 text-center text-[12.5px] text-ink-3">{duracao(duracaoTotal(escolha))} no total</p>
+      <p className="mt-2 text-center text-label text-ink-3">{duracao(duracaoTotal(escolha))} no total</p>
     </div>
   )
 }
@@ -252,7 +252,7 @@ function FormEspera({
 
   return (
     <>
-      <div className="mx-0.5 mb-2 text-[12.5px] font-medium text-ink-2">Qualquer horário serve?</div>
+      <div className="mx-0.5 mb-2 text-label font-medium text-ink-2">Qualquer horário serve?</div>
       <div role="radiogroup" aria-label="Período" className="flex flex-wrap gap-2">
         {PERIODOS.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={periodo === v} onClick={() => setPeriodo(v)} className={chip}>
@@ -262,18 +262,18 @@ function FormEspera({
       </div>
       {pedeNome ? (
         <label className="mt-3 block">
-          <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">Nome</span>
+          <span className="mx-1 mb-1.5 block text-label font-medium text-ink-2">Nome</span>
           <input className={campo} autoComplete="name" placeholder="Como podemos te chamar" value={n} onChange={(e) => setN(e.target.value)} />
         </label>
       ) : null}
       {pedeTelefone ? (
         <label className="mt-3 block">
-          <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">WhatsApp</span>
+          <span className="mx-1 mb-1.5 block text-label font-medium text-ink-2">WhatsApp</span>
           <input className={campo} inputMode="tel" autoComplete="tel" placeholder="(47) 90000-0000" value={t} onChange={(e) => setT(e.target.value)} />
         </label>
       ) : null}
       {erro ? (
-        <p role="alert" className="mt-3 text-[13px] font-medium text-red">
+        <p role="alert" className="mt-3 text-body-sm font-medium text-red">
           {erro}
         </p>
       ) : null}
@@ -405,7 +405,7 @@ export function FolhaPerfil({
       {etapa === 'codigo' ? (
         <>
           <label className="block">
-            <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">Código</span>
+            <span className="mx-1 mb-1.5 block text-label font-medium text-ink-2">Código</span>
             <input
               className={cn(campo, 'text-center text-[20px] tracking-[0.4em]')}
               inputMode="numeric"
@@ -417,34 +417,34 @@ export function FolhaPerfil({
             />
           </label>
           {erro ? (
-            <p role="alert" className="mt-3 text-[13px] font-medium text-red">
+            <p role="alert" className="mt-3 text-body-sm font-medium text-red">
               {erro}
             </p>
           ) : null}
           <button type="button" onClick={() => void confirmar()} disabled={enviando || codigo.length !== 6} className={cn(botaoRoxo, 'mt-3.5 w-full')}>
             {enviando ? 'Salvando…' : 'Confirmar e salvar'}
           </button>
-          <button type="button" onClick={() => setEtapa('perfil')} className={cn('mt-2 min-h-11 w-full text-[13px] font-medium text-purple-d', focusRing)}>
+          <button type="button" onClick={() => setEtapa('perfil')} className={cn('mt-2 min-h-11 w-full text-body-sm font-medium text-purple-d', focusRing)}>
             Voltar ao perfil
           </button>
         </>
       ) : (
         <>
           <fieldset>
-            <legend className="mx-1 mb-1.5 text-[12.5px] font-medium text-ink-2">Aniversário</legend>
+            <legend className="mx-1 mb-1.5 text-label font-medium text-ink-2">Aniversário</legend>
             <div className="flex gap-2">
               <input aria-label="Dia do aniversário" className={cn(campo, 'w-[90px]')} inputMode="numeric" maxLength={2} placeholder="Dia" value={dia} onChange={(e) => setDia(e.target.value.replace(/\D/g, ''))} aria-invalid={!aniversarioOk} />
               <input aria-label="Mês do aniversário" className={cn(campo, 'w-[90px]')} inputMode="numeric" maxLength={2} placeholder="Mês" value={mes} onChange={(e) => setMes(e.target.value.replace(/\D/g, ''))} aria-invalid={!aniversarioOk} />
             </div>
-            <small className="mx-1 mt-1.5 block text-[11.5px] text-ink-3">Para lembrarmos do seu dia. Não pedimos o ano.</small>
+            <small className="mx-1 mt-1.5 block text-caption text-ink-3">Para lembrarmos do seu dia. Não pedimos o ano.</small>
           </fieldset>
           <label className="mt-3 block">
-            <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">E-mail</span>
+            <span className="mx-1 mb-1.5 block text-label font-medium text-ink-2">E-mail</span>
             <input className={campo} type="email" autoComplete="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <small className="mx-1 mt-1.5 block text-[11.5px] text-ink-3">Para receber a confirmação e o recibo também por e-mail.</small>
+            <small className="mx-1 mt-1.5 block text-caption text-ink-3">Para receber a confirmação e o recibo também por e-mail.</small>
           </label>
           <fieldset className="mt-3">
-            <legend className="mx-1 mb-1.5 text-[12.5px] font-medium text-ink-2">Algum cuidado que devemos saber?</legend>
+            <legend className="mx-1 mb-1.5 text-label font-medium text-ink-2">Algum cuidado que devemos saber?</legend>
             <div className="flex flex-wrap gap-2">
               {CUIDADOS.map(([rotulo]) => (
                 <button
@@ -464,11 +464,11 @@ export function FolhaPerfil({
               placeholder="Outro cuidado ou preferência"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              className="mt-2 w-full resize-y rounded-[16px] border-0 bg-white/70 px-3.5 py-3 text-[14px] text-ink shadow-[inset_0_0_0_.5px_var(--hair)] outline-none placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--purple)]"
+              className="mt-2 w-full resize-y rounded-[16px] border-0 bg-white/70 px-3.5 py-3 text-body-lg text-ink shadow-[inset_0_0_0_.5px_var(--hair)] outline-none placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--purple)]"
             />
           </fieldset>
           {saude ? (
-            <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-[16px] bg-purple/8 px-3.5 py-3 text-[12.5px] leading-[1.45] text-ink-2">
+            <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-[16px] bg-purple/8 px-3.5 py-3 text-label leading-[1.45] text-ink-2">
               <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-px size-5 flex-none accent-purple" />
               <span>
                 Autorizo o {salaoNome} a guardar essas informações de saúde só para cuidar do meu atendimento. Posso pedir para apagar quando quiser.
@@ -476,7 +476,7 @@ export function FolhaPerfil({
             </label>
           ) : null}
           {erro ? (
-            <p role="alert" className="mt-3 text-[13px] font-medium text-red">
+            <p role="alert" className="mt-3 text-body-sm font-medium text-red">
               {erro}
             </p>
           ) : null}

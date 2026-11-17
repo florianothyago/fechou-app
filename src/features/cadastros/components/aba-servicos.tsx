@@ -11,7 +11,7 @@ import { agruparPorCategoria, duracaoCurta, plural, reguaDoServico } from '../mo
 import { useProfissionais, useReguas, useServicos } from '../use-cadastros'
 import { BarraABC, Inicial } from './pecas'
 
-const CABECALHO = 'px-3.5 py-3 text-left text-[11px] font-semibold tracking-[0.06em] text-ink-3 uppercase'
+const CABECALHO = 'px-3.5 py-3 text-left text-micro font-semibold tracking-[0.06em] text-ink-3 uppercase'
 
 /** Fotos da vitrine em miniatura 4:5 (`.ths3`). */
 export function Miniaturas({ servico }: { servico: Servico }) {
@@ -54,15 +54,15 @@ function Linha({
       aria-label={`Editar ${servico.nome}`}
       className={cn('cursor-pointer border-t border-hair transition-colors hover:bg-purple-50/40', inativo && 'opacity-50', focusRing)}
     >
-      <td className="px-3.5 py-3 text-[14px] font-semibold text-ink">{servico.nome}</td>
+      <td className="px-3.5 py-3 text-body-lg font-semibold text-ink">{servico.nome}</td>
       <td className="px-3.5 py-2">
         <Miniaturas servico={servico} />
       </td>
-      <td className="px-3.5 py-3 text-right text-[13.5px] text-ink tabular-nums">{formatBRL(servico.precoBase)}</td>
-      <td className="px-3.5 py-3 text-[13.5px] text-ink">{duracaoCurta(servico.duracaoMinutos)}</td>
+      <td className="px-3.5 py-3 text-right text-body text-ink tabular-nums">{formatBRL(servico.precoBase)}</td>
+      <td className="px-3.5 py-3 text-body text-ink">{duracaoCurta(servico.duracaoMinutos)}</td>
       <td className="px-3.5 py-3">
         {regua ? (
-          <div className="flex items-center gap-2 text-[13.5px] text-ink">
+          <div className="flex items-center gap-2 text-body text-ink">
             <BarraABC a={regua.percentualA} b={regua.percentualB} c={regua.percentualC} />
             <span>{regua.nome}</span>
           </div>
@@ -81,7 +81,7 @@ function Linha({
           <span className="text-ink-3">—</span>
         )}
       </td>
-      <td className="px-3.5 py-3 text-[13.5px] text-ink">
+      <td className="px-3.5 py-3 text-body text-ink">
         {servico.upsells.length ? servico.upsells.map((a) => a.nome).join(', ') : '—'}
       </td>
       <td className="px-3.5 py-3">
@@ -121,8 +121,8 @@ export function AbaServicos({ onAbrir }: { onAbrir: (id: string) => void }) {
                   <TriangleAlertIcon className="size-[18px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <b className="block text-[14px] font-semibold text-ink">{plural(semFoto, 'serviço sem foto', 'serviços sem foto')}</b>
-                  <span className="block text-[12.5px] text-ink-2">
+                  <b className="block text-body-lg font-semibold text-ink">{plural(semFoto, 'serviço sem foto', 'serviços sem foto')}</b>
+                  <span className="block text-label text-ink-2">
                     Serviço com foto vende mais na vitrine. Sem foto, a cliente vê só a cor da categoria.
                   </span>
                 </div>
@@ -145,7 +145,7 @@ export function AbaServicos({ onAbrir }: { onAbrir: (id: string) => void }) {
                 {agruparPorCategoria(servicos).map((g) => (
                   <tbody key={g.categoria}>
                     <tr className="border-t border-hair bg-tile-2/60">
-                      <th colSpan={8} scope="colgroup" className="px-3.5 py-2 text-left text-[11px] font-semibold tracking-[0.06em] text-ink-3 uppercase">
+                      <th colSpan={8} scope="colgroup" className="px-3.5 py-2 text-left text-micro font-semibold tracking-[0.06em] text-ink-3 uppercase">
                         {g.categoria}
                       </th>
                     </tr>

@@ -36,7 +36,7 @@ function Destaque({ ganhos, hoje }: { ganhos: Ganhos; hoje: string }) {
   return (
     <section aria-label="A receber no próximo repasse" data-slot="pro-ganhos-destaque" className="glass-accent rounded-hero p-5 pb-6 text-white">
       <div className="flex items-start justify-between gap-3">
-        <span className="text-[14px] font-medium text-white/90">A receber no próximo repasse</span>
+        <span className="text-body-lg font-medium text-white/90">A receber no próximo repasse</span>
         <button
           type="button"
           aria-label="Como é calculado"
@@ -48,20 +48,20 @@ function Destaque({ ganhos, hoje }: { ganhos: Ganhos; hoje: string }) {
           <HelpCircleIcon className="size-[19px]" aria-hidden="true" />
         </button>
       </div>
-      <div className="mt-1 text-[46px] leading-tight">
+      <div className="mt-1 text-hero leading-tight">
         <Money value={ganhos.saldoAPagar} />
       </div>
-      <p id={idAjuda} hidden={!ajuda} className="mt-1 text-[12.5px] text-white/90">
+      <p id={idAjuda} hidden={!ajuda} className="mt-1 text-label text-white/90">
         Soma das suas partes ainda não repassadas. O repasse sai por Pix e é registrado pelo salão.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {ganhos.proximoRepasse ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1.5 text-[12.5px] font-medium ring-1 ring-inset ring-white/35">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1.5 text-label font-medium ring-1 ring-inset ring-white/35">
             <ClockIcon className="size-[13px]" aria-hidden="true" />
             {quandoDoRepasse(ganhos.proximoRepasse.quando, hoje)}
           </span>
         ) : null}
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1.5 text-[12.5px] font-medium ring-1 ring-inset ring-white/35">Pix</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1.5 text-label font-medium ring-1 ring-inset ring-white/35">Pix</span>
       </div>
     </section>
   )
@@ -77,7 +77,7 @@ function Barras({ barras, porSemana, compacto }: { barras: BarraDeGanhos[]; porS
         return (
           <li key={b.chave} aria-label={b.descricao} data-hoje={b.hoje || undefined} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
             {compacto ? null : (
-              <span aria-hidden="true" className={cn('text-[11.5px] tabular-nums', b.hoje ? 'font-semibold text-ink' : 'text-ink-2')}>
+              <span aria-hidden="true" className={cn('text-caption tabular-nums', b.hoje ? 'font-semibold text-ink' : 'text-ink-2')}>
                 {b.futuro ? '' : rotuloDaBarra(b.valor)}
               </span>
             )}
@@ -86,7 +86,7 @@ function Barras({ barras, porSemana, compacto }: { barras: BarraDeGanhos[]; porS
               style={{ height: b.futuro ? 4 : altura }}
               className={cn('block w-full rounded-full', b.hoje ? 'bg-purple' : b.futuro ? 'bg-ink/8' : 'bg-ink/10')}
             />
-            <span aria-hidden="true" className={cn('text-[11.5px]', b.hoje ? 'font-semibold text-ink' : 'text-ink-2', compacto && i % 7 !== 0 && 'invisible')}>
+            <span aria-hidden="true" className={cn('text-caption', b.hoje ? 'font-semibold text-ink' : 'text-ink-2', compacto && i % 7 !== 0 && 'invisible')}>
               {b.rotulo}
             </span>
           </li>
@@ -102,8 +102,8 @@ function GanhoNoPeriodo({ ganhos, periodo, hoje, onPeriodo }: { ganhos: Ganhos; 
     <Tile as="section" aria-label="Ganho no período" className="relative z-10 -mt-5 p-4">
       <Segmented options={PERIODOS} value={periodo} onChange={onPeriodo} label="Período" />
       <div className="mx-0.5 mt-4 mb-3.5 flex items-baseline justify-between">
-        <span className="text-[13.5px] text-ink-2">{porSemana ? 'Ganho por semana' : 'Ganho por dia'}</span>
-        <b className="text-[15px] font-semibold text-ink tabular-nums">{formatBRL(ganhos.total)}</b>
+        <span className="text-body text-ink-2">{porSemana ? 'Ganho por semana' : 'Ganho por dia'}</span>
+        <b className="text-title-sm font-semibold text-ink tabular-nums">{formatBRL(ganhos.total)}</b>
       </div>
       <Barras barras={barras} porSemana={porSemana} compacto={periodo === 'mes' && !porSemana} />
     </Tile>
@@ -117,8 +117,8 @@ function LinhaDoExtrato({ recibo, onAbrir }: { recibo: ReciboDeGanhos; onAbrir: 
       <button type="button" onClick={onAbrir} className={cn('flex w-full items-center gap-3 px-4 py-3 text-left', focusRing)}>
         <Avatar nome={recibo.cliente.nome} tamanho={38} />
         <span className="min-w-0 flex-1">
-          <b className="block truncate text-[14.5px] font-semibold text-ink">{recibo.cliente.nome}</b>
-          <span className="block truncate text-[12.5px] text-ink-2">
+          <b className="block truncate text-button font-semibold text-ink">{recibo.cliente.nome}</b>
+          <span className="block truncate text-label text-ink-2">
             {horaDe(recibo.data)} · {recibo.servico.nome}
           </span>
           {estorno ? (
@@ -127,7 +127,7 @@ function LinhaDoExtrato({ recibo, onAbrir }: { recibo: ReciboDeGanhos; onAbrir: 
             </PillTag>
           ) : null}
         </span>
-        <span className={cn('shrink-0 text-[14.5px] font-semibold tabular-nums', estorno ? 'text-ink-2' : 'text-ink')}>
+        <span className={cn('shrink-0 text-button font-semibold tabular-nums', estorno ? 'text-ink-2' : 'text-ink')}>
           {estorno ? '−' : '+'} {formatBRL(Math.abs(recibo.minhaParte))}
         </span>
       </button>
@@ -238,10 +238,10 @@ function BannerFechamentoPendente({
           <HelpCircleIcon className="size-[18px]" strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
-          <b className="block text-[13.5px] font-semibold leading-snug text-ink">
+          <b className="block text-body font-semibold leading-snug text-ink">
             {ids.length > 1 ? `${ids.length} fechamentos sem confirmação` : '1 fechamento sem confirmação'}
           </b>
-          <span className="block truncate text-[12px] text-ink-3">
+          <span className="block truncate text-meta text-ink-3">
             {comanda && comanda.id === primeiroId
               ? `${comanda.client} · ${comanda.service} · ${formatBRL(comanda.price)}`
               : `Atendimento ${primeiroId} · aguardando confirmação`}
@@ -253,14 +253,14 @@ function BannerFechamentoPendente({
             disabled={verificando}
             aria-busy={verificando}
             onClick={() => void verificar()}
-            className={cn('shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-lift disabled:opacity-50', focusRing)}
+            className={cn('shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-label font-semibold text-white shadow-lift disabled:opacity-50', focusRing)}
           >
             {verificando ? '...' : 'Verificar'}
           </button>
         ) : null}
       </div>
       {erro ? (
-        <p role="alert" className="text-[12px] text-red">
+        <p role="alert" className="text-meta text-red">
           {erro}
         </p>
       ) : null}
@@ -273,25 +273,25 @@ function Extrato({ ganhos, hoje, onAbrir }: { ganhos: Ganhos; hoje: string; onAb
   return (
     <section aria-labelledby="pro-extrato" className="mt-6">
       <div className="mx-0.5 mb-3 flex items-center justify-between">
-        <h2 id="pro-extrato" className="text-[17px] font-medium tracking-[-0.015em] text-ink">
+        <h2 id="pro-extrato" className="text-title font-medium tracking-[-0.015em] text-ink">
           Extrato
         </h2>
         <button
           type="button"
           onClick={() => toast('Filtro por período e exportar (depois do MVP)')}
-          className={cn('rounded px-1.5 py-0.5 text-[13px] font-medium text-ink-2 hover:text-ink', focusRing)}
+          className={cn('rounded px-1.5 py-0.5 text-body-sm font-medium text-ink-2 hover:text-ink', focusRing)}
         >
           Filtrar
         </button>
       </div>
       {dias.length === 0 ? (
-        <p className="rounded-tile bg-tile/90 p-4 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
+        <p className="rounded-tile bg-tile/90 p-4 text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
           Nenhum atendimento fechado neste período.
         </p>
       ) : (
         dias.map((dia) => (
           <div key={dia.data} className="mb-4">
-            <h3 className="mx-0.5 mb-2 text-[12.5px] font-semibold text-ink-2">{tituloDoDia(dia.data, hoje)}</h3>
+            <h3 className="mx-0.5 mb-2 text-label font-semibold text-ink-2">{tituloDoDia(dia.data, hoje)}</h3>
             <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
               {dia.itens.map((r) => (
                 <LinhaDoExtrato key={r.agendamentoId} recibo={r} onAbrir={() => onAbrir(r)} />
@@ -316,8 +316,8 @@ function GanhosDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
   return (
     <>
       <header className="pt-1 pb-4">
-        <h1 className="text-[30px] font-semibold tracking-[-0.03em] text-ink">Ganhos</h1>
-        <p className="mt-0.5 text-[13.5px] text-ink-2">{ganhos ? tituloDoPeriodo(ganhos.periodo, periodo) : ' '}</p>
+        <h1 className="text-display-sm font-semibold tracking-[-0.03em] text-ink">Ganhos</h1>
+        <p className="mt-0.5 text-body text-ink-2">{ganhos ? tituloDoPeriodo(ganhos.periodo, periodo) : ' '}</p>
       </header>
       <ReadStateView
         state={estado}

@@ -49,7 +49,7 @@ export function ItemDaBarra({ item, ativo }: ItemProps) {
     <Link
       href={item.href}
       aria-current={ativo ? 'page' : undefined}
-      className={cn(base, ativo ? 'font-bold text-purple-d' : 'text-[#A3A6AE] hover:text-ink-2', focusRing)}
+      className={cn(base, ativo ? 'font-bold text-purple-d' : 'text-chart-muted hover:text-ink-2', focusRing)}
     >
       {conteudo}
     </Link>
@@ -83,7 +83,7 @@ export function BotaoCentral({ item, ativo }: ItemProps) {
 /** Item da barra lateral do computador: ícone sempre visível; rótulo aparece quando a barra expande (hover ou foco dentro). */
 export function ItemLateral({ item, ativo }: ItemProps) {
   const Icone = ICONES[item.id]
-  const base = 'flex h-11 w-full items-center gap-3.5 rounded-[14px] px-3 text-[13.5px] font-medium whitespace-nowrap transition-colors'
+  const base = 'flex h-11 w-full items-center gap-3.5 rounded-[14px] px-3 text-body font-medium whitespace-nowrap transition-colors'
   const conteudo = (
     <>
       <Icone className="size-[21px] shrink-0" aria-hidden="true" />

@@ -29,7 +29,7 @@ function formatarTelefone(bruto: string): string {
 }
 
 const campo =
-  'min-h-12 w-full rounded-[16px] bg-tile px-3.5 text-[15px] text-ink shadow-lift ring-1 ring-inset ring-ink/7 placeholder:text-ink-3 md:min-h-11 ' + focusRing
+  'min-h-12 w-full rounded-[16px] bg-tile px-3.5 text-title-sm text-ink shadow-lift ring-1 ring-inset ring-ink/7 placeholder:text-ink-3 md:min-h-11 ' + focusRing
 
 export interface ClientePickerProps {
   salaoId: string
@@ -54,13 +54,13 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
       <Tile className="flex items-center gap-3 p-3">
         <Avatar nome={c.nome} tamanho={38} />
         <div className="min-w-0 flex-1">
-          <b className="block truncate text-[14.5px] font-semibold text-ink">{c.nome}</b>
-          <span className="block text-[12.5px] text-ink-2">
+          <b className="block truncate text-button font-semibold text-ink">{c.nome}</b>
+          <span className="block text-label text-ink-2">
             {formatarTelefone(c.telefone)}
             {c.visitas !== null ? ` · ${c.visitas} ${plural(c.visitas, 'visita', 'visitas')}` : ''}
           </span>
         </div>
-        <button type="button" onClick={() => onChange(null)} className={cn('min-h-11 rounded-full bg-tile-2 px-3.5 text-[13px] font-semibold text-ink', focusRing)}>
+        <button type="button" onClick={() => onChange(null)} className={cn('min-h-11 rounded-full bg-tile-2 px-3.5 text-body-sm font-semibold text-ink', focusRing)}>
           Trocar
         </button>
       </Tile>
@@ -71,7 +71,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
     const atual = valor?.tipo === 'nova' ? valor : { tipo: 'nova' as const, nome: '', telefone: '' }
     return (
       <div className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1.5 text-body-sm font-medium text-ink-2">
           Nome
           <input
             autoFocus
@@ -82,7 +82,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
             className={campo}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1.5 text-body-sm font-medium text-ink-2">
           WhatsApp
           <input
             inputMode="tel"
@@ -92,7 +92,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
             onChange={(e) => onChange({ ...atual, telefone: e.target.value })}
             className={campo}
           />
-          <small className="text-[12px] font-normal text-ink-3">Ela recebe a confirmação por aqui.</small>
+          <small className="text-meta font-normal text-ink-3">Ela recebe a confirmação por aqui.</small>
         </label>
         <button
           type="button"
@@ -100,7 +100,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
             setNova(false)
             onChange(null)
           }}
-          className={cn('self-start rounded-full px-1 text-[13px] font-semibold text-purple-d', focusRing)}
+          className={cn('self-start rounded-full px-1 text-body-sm font-semibold text-purple-d', focusRing)}
         >
           Buscar cliente cadastrada
         </button>
@@ -127,7 +127,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
       </label>
 
       {papel === 'profissional' && !habilitado && busca.length > 0 ? (
-        <p className="px-1 text-[12.5px] text-ink-2">Digite pelo menos 2 letras do nome ou do WhatsApp.</p>
+        <p className="px-1 text-label text-ink-2">Digite pelo menos 2 letras do nome ou do WhatsApp.</p>
       ) : null}
 
       {habilitado ? (
@@ -146,14 +146,14 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
             return (
               <Tile className="p-0">
                 <ul>
-                  {lista.length === 0 ? <li className="px-4 py-3 text-[13px] text-ink-2">Ninguém com esse nome ou telefone.</li> : null}
+                  {lista.length === 0 ? <li className="px-4 py-3 text-body-sm text-ink-2">Ninguém com esse nome ou telefone.</li> : null}
                   {lista.map((c) => (
                     <li key={c.id} className="border-t border-hair first:border-t-0">
                       <button type="button" onClick={() => onChange({ tipo: 'existente', cliente: c })} className={cn('flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left', focusRing)}>
                         <Avatar nome={c.nome} tamanho={34} />
                         <span className="min-w-0 flex-1">
-                          <b className="block truncate text-[14.5px] font-semibold text-ink">{c.nome}</b>
-                          <span className="block text-[12.5px] text-ink-2">
+                          <b className="block truncate text-button font-semibold text-ink">{c.nome}</b>
+                          <span className="block text-label text-ink-2">
                             {formatarTelefone(c.telefone)}
                             {c.visitas !== null ? ` · ${c.visitas} ${plural(c.visitas, 'visita', 'visitas')}` : ''}
                           </span>
@@ -186,8 +186,8 @@ function NovaClienteLinha({ onClick }: { onClick: () => void }) {
         <PlusIcon className="size-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <b className="block text-[14.5px] font-semibold text-purple-d">Nova cliente</b>
-        <span className="block text-[12.5px] text-ink-2">só nome e WhatsApp</span>
+        <b className="block text-button font-semibold text-purple-d">Nova cliente</b>
+        <span className="block text-label text-ink-2">só nome e WhatsApp</span>
       </span>
     </button>
   )

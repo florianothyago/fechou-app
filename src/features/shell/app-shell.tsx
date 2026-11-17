@@ -64,11 +64,11 @@ function Moldura({ me, pathname, children }: { me: ShellMe; pathname: string; ch
 function SessaoExpirada() {
   return (
     <main data-slot="shell-session-expired" className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center gap-2 px-6 text-center">
-      <h1 className="text-[19px] font-semibold tracking-[-0.015em] text-ink">Sua sessão expirou</h1>
-      <p className="text-[13.5px] text-ink-2">Entre de novo para continuar.</p>
+      <h1 className="text-title-lg font-semibold tracking-[-0.015em] text-ink">Sua sessão expirou</h1>
+      <p className="text-body text-ink-2">Entre de novo para continuar.</p>
       <a
         href="/login"
-        className={cn('mt-3 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-[14px] font-semibold text-white', focusRing)}
+        className={cn('mt-3 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-body-lg font-semibold text-white', focusRing)}
       >
         Entrar
       </a>

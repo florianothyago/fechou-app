@@ -57,8 +57,8 @@ export function Faixa({
         {icone}
       </span>
       <div className="min-w-0 flex-1">
-        <b className="block text-[13.5px] leading-tight font-semibold text-ink">{titulo}</b>
-        {children ? <span className="mt-0.5 block text-[12px] text-ink-3">{children}</span> : null}
+        <b className="block text-body leading-tight font-semibold text-ink">{titulo}</b>
+        {children ? <span className="mt-0.5 block text-meta text-ink-3">{children}</span> : null}
       </div>
       {acao}
     </div>

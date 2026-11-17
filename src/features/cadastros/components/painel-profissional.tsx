@@ -91,17 +91,17 @@ function Acesso({ profissional }: { profissional: Profissional }) {
   return (
     <>
       <Rotulo>Acesso ao app</Rotulo>
-      <div className="overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-inset ring-ink/7">
+      <div className="overflow-hidden rounded-card bg-white shadow-soft ring-1 ring-inset ring-ink/7">
         <div className="border-b border-hair px-3.5 py-3">
           <div className="flex items-center gap-3">
             <span className="grid size-9 flex-none place-items-center rounded-full bg-tile-2 text-ink-2">
               <UserIcon className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <b className="block text-[14px] font-semibold text-ink">
+              <b className="block text-body-lg font-semibold text-ink">
                 {status === 'usa_app' ? 'Usa o app' : status === 'convite_enviado' || link ? 'Convite enviado · vale 48 horas' : 'Ainda sem acesso'}
               </b>
-              <span className="block text-[12px] text-ink-3">
+              <span className="block text-meta text-ink-3">
                 {status === 'usa_app'
                   ? 'vê a agenda dela, fecha as comandas dela e vê só a parte dela'
                   : status === 'convite_enviado' || link
@@ -119,8 +119,8 @@ function Acesso({ profissional }: { profissional: Profissional }) {
             <div className="mt-2.5">
               <ErroDeEscrita erro={convite.erro} incerto={convite.incerto} onTentar={convite.tentarDeNovo} />
               {link ? (
-                <div className="flex items-center gap-2 rounded-[12px] bg-green-50 px-3 py-2">
-                  <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink" title={link}>
+                <div className="flex items-center gap-2 rounded-chip bg-green-50 px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate text-label text-ink" title={link}>
                     {link}
                   </span>
                   <Botao tamanho="sm" variante="suave" onClick={() => void copiar(link, 'Link do convite copiado')}>
@@ -160,8 +160,8 @@ function Acesso({ profissional }: { profissional: Profissional }) {
               <LinkIcon className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <b className="block text-[14px] font-semibold text-ink">Link pessoal de agendamento</b>
-              <span className="block truncate text-[12px] text-ink-3">{urlCompleta(profissional.linkPessoal).replace(/^https?:\/\//, '')}</span>
+              <b className="block text-body-lg font-semibold text-ink">Link pessoal de agendamento</b>
+              <span className="block truncate text-meta text-ink-3">{urlCompleta(profissional.linkPessoal).replace(/^https?:\/\//, '')}</span>
             </div>
             <Botao tamanho="sm" variante="suave" onClick={() => void copiar(urlCompleta(profissional.linkPessoal!), 'Link pessoal copiado')}>
               Copiar
@@ -346,7 +346,7 @@ export function PainelProfissional({
       <ErroDeEscrita erro={inativar.erro} incerto={inativar.incerto} onTentar={inativar.tentarDeNovo} />
       <ErroDeEscrita erro={reativar.erro} incerto={reativar.incerto} onTentar={reativar.tentarDeNovo} />
       {confirmarInativar && !inativar.erro ? (
-        <p role="status" className="mb-3 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-ink-2">
+        <p role="status" className="mb-3 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-body-sm text-ink-2">
           Inativar {p?.nome}: some da agenda e do agendamento; histórico e saldo continuam. Com horário marcado, não dá para inativar.
         </p>
       ) : null}
@@ -394,7 +394,7 @@ export function PainelProfissional({
       </div>
 
       <Rotulo id="vinculo">Vínculo com o salão</Rotulo>
-      <div role="radiogroup" aria-labelledby="vinculo" className="overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-inset ring-ink/7">
+      <div role="radiogroup" aria-labelledby="vinculo" className="overflow-hidden rounded-card bg-white shadow-soft ring-1 ring-inset ring-ink/7">
         {VINCULOS.map(([v, rotulo, apoio]) => (
           <button
             key={v}
@@ -414,8 +414,8 @@ export function PainelProfissional({
               {vinculo === v ? <i className="block size-2.5 rounded-full bg-purple" /> : null}
             </span>
             <span className="min-w-0 flex-1">
-              <b className={cn('block text-[14px] font-semibold', vinculo === v ? 'text-purple-d' : 'text-ink')}>{rotulo}</b>
-              <span className="block text-[12.5px] text-ink-3">{apoio}</span>
+              <b className={cn('block text-body-lg font-semibold', vinculo === v ? 'text-purple-d' : 'text-ink')}>{rotulo}</b>
+              <span className="block text-label text-ink-3">{apoio}</span>
             </span>
           </button>
         ))}
@@ -458,11 +458,11 @@ export function PainelProfissional({
           <div className="mt-2.5 flex flex-wrap items-end gap-3">
             {frequencia === 'semanal' ? (
               <label className="flex flex-col gap-1.5">
-                <span className="mx-0.5 text-[13px] font-medium text-ink-2">Dia</span>
+                <span className="mx-0.5 text-body-sm font-medium text-ink-2">Dia</span>
                 <select
                   value={diaSemana}
                   onChange={(e) => setDiaSemana(Number(e.target.value))}
-                  className={cn('h-12 rounded-[14px] bg-white px-3 text-[15px] text-ink shadow-soft ring-1 ring-inset ring-ink/7', focusRing)}
+                  className={cn('h-12 rounded-[14px] bg-white px-3 text-title-sm text-ink shadow-soft ring-1 ring-inset ring-ink/7', focusRing)}
                 >
                   {DIAS_SEMANA_LONGOS.map((d, i) => (
                     <option key={d} value={i}>
@@ -474,7 +474,7 @@ export function PainelProfissional({
             ) : null}
             <CampoRotulado rotulo="Hora" type="time" value={hora} onChange={(e) => setHora(e.target.value)} className="w-[130px]" />
           </div>
-          <p className="mt-1.5 text-[12px] text-ink-3">
+          <p className="mt-1.5 text-meta text-ink-3">
             Quando o salão paga o saldo dela. O repasse é registrado por você, por PIX
             {frequencia === 'quinzenal' || frequencia === 'mensal' ? '; os dias do mês ficam em Configurações › Dinheiro' : ''}.
           </p>
@@ -488,7 +488,7 @@ export function PainelProfissional({
             <Opcao
               key={s.id}
               ativo={servicoIds.includes(s.id)}
-              className="min-h-10 rounded-full px-3 text-[13px]"
+              className="min-h-10 rounded-full px-3 text-body-sm"
               onClick={() => setServicoIds((l) => (l.includes(s.id) ? l.filter((x) => x !== s.id) : [...l, s.id]))}
             >
               {s.nome}
@@ -496,7 +496,7 @@ export function PainelProfissional({
           ))}
         </div>
       ) : (
-        <p className="text-[12.5px] text-ink-3">Cadastre os serviços na aba Serviços.</p>
+        <p className="text-label text-ink-3">Cadastre os serviços na aba Serviços.</p>
       )}
 
       {p ? <Acesso profissional={p} /> : null}

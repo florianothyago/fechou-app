@@ -54,9 +54,9 @@ export function AbaReguas({ onAbrir, onNova }: { onAbrir: (id: string) => void; 
                 )}
               >
                 <b className="text-[16px] font-semibold text-ink">{r.nome}</b>
-                <span className="text-[12.5px] text-ink-3">usada em {plural(r.servicos.length, 'serviço', 'serviços')}</span>
+                <span className="text-label text-ink-3">usada em {plural(r.servicos.length, 'serviço', 'serviços')}</span>
                 <BarraABC a={r.percentualA} b={r.percentualB} c={r.percentualC} grande className="mt-1" />
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-ink-2">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-label text-ink-2">
                   <Legenda cor={COR_A} texto={`Salão ${r.percentualA}%`} />
                   <Legenda cor={COR_B} texto={`Produto ${r.percentualB}%`} />
                   <Legenda className="bg-purple" texto={`Execução ${r.percentualC}%`} />
@@ -66,7 +66,7 @@ export function AbaReguas({ onAbrir, onNova }: { onAbrir: (id: string) => void; 
           </div>
         )}
       </ReadStateView>
-      <p className="mt-3 px-0.5 text-[12.5px] text-ink-3">
+      <p className="mt-3 px-0.5 text-label text-ink-3">
         Adicional pode herdar a régua do serviço, ter régua própria ou pagar um valor fixo para quem executa.
       </p>
     </>

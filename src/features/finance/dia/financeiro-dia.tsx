@@ -39,7 +39,7 @@ function Kpi({ icone, valor, rotulo, destaque = false }: { icone: React.ReactNod
       <div className={cn('mt-auto pt-2.5 text-[28px] leading-none', destaque ? 'text-white' : 'text-ink')}>
         <Money value={valor} />
       </div>
-      <div className={cn('mt-1.5 text-[13px]', destaque ? 'text-white/90' : 'text-ink-2')}>{rotulo}</div>
+      <div className={cn('mt-1.5 text-body-sm', destaque ? 'text-white/90' : 'text-ink-2')}>{rotulo}</div>
     </div>
   )
 }
@@ -71,7 +71,7 @@ function FaixaDoCaixa({ dia, timeZone, onFechar }: { dia: FinanceiroDia; timeZon
         <button
           type="button"
           onClick={onFechar}
-          className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-action px-4 text-[13.5px] font-semibold text-white hover:bg-action-h', focusRing)}
+          className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-action px-4 text-body font-semibold text-white hover:bg-action-h', focusRing)}
         >
           Fechar o caixa
         </button>
@@ -90,10 +90,10 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
   const fechadas = dia.fechamento?.formas ?? null
   return (
     <Tile className="p-0">
-      <table className="w-full text-[13.5px]">
+      <table className="w-full text-body">
         <caption className="sr-only">Entradas do dia por forma de pagamento</caption>
         <thead>
-          <tr className="text-left text-[11px] font-semibold tracking-[.06em] text-ink-3 uppercase">
+          <tr className="text-left text-micro font-semibold tracking-[.06em] text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Forma</th>
             <th scope="col" className="px-3 py-3 text-right">Comandas</th>
             <th scope="col" className="px-3 py-3 text-right">Recebido</th>
@@ -118,7 +118,7 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
                     {FORMA_ROTULO[forma]}
                   </span>
                   {forma === 'dinheiro' ? (
-                    <span className="block text-[12px] font-normal text-ink-3">troco inicial {formatBRL(dia.trocoInicial)}</span>
+                    <span className="block text-meta font-normal text-ink-3">troco inicial {formatBRL(dia.trocoInicial)}</span>
                   ) : null}
                 </th>
                 <td className="px-3 py-3.5 text-right text-ink-2 tabular-nums">{entrada?.quantidade ?? 0}</td>
@@ -164,10 +164,10 @@ function TabelaComandas({
   const pagamentos = [...(dia.pagamentos ?? [])].sort((a, b) => a.ocorridoEm.localeCompare(b.ocorridoEm))
   return (
     <Tile className="p-0">
-      <table className="w-full text-[13.5px]">
+      <table className="w-full text-body">
         <caption className="sr-only">Comandas do dia</caption>
         <thead>
-          <tr className="text-left text-[11px] font-semibold tracking-[.06em] text-ink-3 uppercase">
+          <tr className="text-left text-micro font-semibold tracking-[.06em] text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Hora</th>
             <th scope="col" className="px-3 py-3">Cliente</th>
             <th scope="col" className="px-3 py-3">Profissional</th>
@@ -182,7 +182,7 @@ function TabelaComandas({
               <td className="px-4 py-3 text-ink-2 tabular-nums">{horaNoFuso(p.ocorridoEm, timeZone)}</td>
               <td className="px-3 py-3">
                 <b className="block font-semibold text-ink">{p.cliente.nome}</b>
-                <span className="text-[12px] text-ink-3">{p.servico.nome}</span>
+                <span className="text-meta text-ink-3">{p.servico.nome}</span>
               </td>
               <td className="px-3 py-3 text-ink-2">{p.profissional.nome.split(' ')[0]}</td>
               <td className="px-3 py-3 text-ink-2">{FORMA_ROTULO[p.forma]}</td>
@@ -195,16 +195,16 @@ function TabelaComandas({
               <td className="px-4 py-3 text-ink-2 tabular-nums">{c.horario ? c.horario.slice(11, 16) : '—'}</td>
               <td className="px-3 py-3">
                 <b className="block font-semibold text-ink">{c.cliente.nome}</b>
-                {c.servico ? <span className="text-[12px] text-ink-3">{c.servico.nome}</span> : null}
+                {c.servico ? <span className="text-meta text-ink-3">{c.servico.nome}</span> : null}
               </td>
               <td className="px-3 py-3 text-ink-2">{c.profissional.nome.split(' ')[0]}</td>
               <td colSpan={3} className="px-4 py-3 text-right">
-                <span className="mr-2 rounded-full bg-coral-50 px-2.5 py-1 text-[11.5px] font-semibold text-coral-d">Sem fechamento</span>
+                <span className="mr-2 rounded-full bg-coral-50 px-2.5 py-1 text-caption font-semibold text-coral-d">Sem fechamento</span>
                 {c.servico && !dia.fechado ? (
                   <button
                     type="button"
                     onClick={() => onFecharAgora(c)}
-                    className={cn('inline-flex min-h-8 items-center rounded-full bg-tile-2 px-3 text-[12.5px] font-semibold text-ink', focusRing)}
+                    className={cn('inline-flex min-h-8 items-center rounded-full bg-tile-2 px-3 text-label font-semibold text-ink', focusRing)}
                   >
                     Fechar agora
                   </button>
@@ -214,7 +214,7 @@ function TabelaComandas({
           ))}
           {pagamentos.length === 0 && dia.comandasAbertas.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-4 py-8 text-center text-[13px] text-ink-3">Nenhuma comanda hoje ainda.</td>
+              <td colSpan={6} className="px-4 py-8 text-center text-body-sm text-ink-3">Nenhuma comanda hoje ainda.</td>
             </tr>
           ) : null}
         </tbody>
@@ -228,12 +228,12 @@ function PorForma({ dia }: { dia: FinanceiroDia }) {
   const total = recebidoDoDia(dia).valor
   return (
     <Tile className="py-3.5">
-      <div className="mb-2.5 text-[13px] font-medium text-ink-2">Por forma de pagamento</div>
+      <div className="mb-2.5 text-body-sm font-medium text-ink-2">Por forma de pagamento</div>
       <ul className="space-y-2.5">
         {FORMAS.map((forma) => {
           const valor = dia.entradas.find((e) => e.forma === forma)?.valor ?? 0
           return (
-            <li key={forma} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-[13.5px] [&_svg]:size-[15px] [&_svg]:text-ink-2">
+            <li key={forma} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-body [&_svg]:size-[15px] [&_svg]:text-ink-2">
               <span className="inline-flex items-center gap-2 text-ink">
                 <IconeForma forma={forma} />
                 {FORMA_ROTULO[forma]}
@@ -255,12 +255,12 @@ function DespesasDoDia({ dia, onLancar }: { dia: FinanceiroDia; onLancar: () => 
   return (
     <Tile className="py-3">
       <div className="flex items-center gap-2 pb-1.5">
-        <b className="flex-1 text-[14px] font-semibold text-ink">Despesas do dia</b>
+        <b className="flex-1 text-body-lg font-semibold text-ink">Despesas do dia</b>
         {!dia.fechado ? (
           <button
             type="button"
             onClick={onLancar}
-            className={cn('inline-flex min-h-8 items-center gap-1 rounded-full bg-tile-2 px-3 text-[12.5px] font-semibold text-ink [&_svg]:size-3.5', focusRing)}
+            className={cn('inline-flex min-h-8 items-center gap-1 rounded-full bg-tile-2 px-3 text-label font-semibold text-ink [&_svg]:size-3.5', focusRing)}
           >
             <PlusIcon aria-hidden="true" />
             Lançar
@@ -268,16 +268,16 @@ function DespesasDoDia({ dia, onLancar }: { dia: FinanceiroDia; onLancar: () => 
         ) : null}
       </div>
       {itens.length === 0 ? (
-        <p className="py-2 text-[12.5px] text-ink-3">Nenhuma despesa hoje. Gasto pago com o dinheiro da gaveta entra na conferência do caixa.</p>
+        <p className="py-2 text-label text-ink-3">Nenhuma despesa hoje. Gasto pago com o dinheiro da gaveta entra na conferência do caixa.</p>
       ) : (
         <ul className="divide-y divide-ink/8">
           {itens.map((d) => (
             <li key={d.id} className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
-                <b className="block truncate text-[13.5px] font-medium text-ink">{d.descricao}</b>
-                <span className="text-[12px] text-ink-3">{origemDaDespesa(d.origem)}</span>
+                <b className="block truncate text-body font-medium text-ink">{d.descricao}</b>
+                <span className="text-meta text-ink-3">{origemDaDespesa(d.origem)}</span>
               </div>
-              <span className="text-[14px] font-semibold text-ink tabular-nums">− {formatBRL(d.valor)}</span>
+              <span className="text-body-lg font-semibold text-ink tabular-nums">− {formatBRL(d.valor)}</span>
             </li>
           ))}
         </ul>
@@ -359,10 +359,10 @@ export function DiaConteudo({
             <Tile className="py-3">
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <b className="block text-[14px] font-semibold text-ink">Repasse pago hoje</b>
-                  <span className="text-[12px] text-ink-3">Pix · não sai da gaveta</span>
+                  <b className="block text-body-lg font-semibold text-ink">Repasse pago hoje</b>
+                  <span className="text-meta text-ink-3">Pix · não sai da gaveta</span>
                 </div>
-                <span className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(dia.repasses)}</span>
+                <span className="text-body-lg font-semibold text-ink tabular-nums">{formatBRL(dia.repasses)}</span>
               </div>
             </Tile>
           ) : null}

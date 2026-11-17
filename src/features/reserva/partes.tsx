@@ -49,15 +49,15 @@ export const botaoCoral = cn(
 )
 export const botaoSuave = cn('inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-ink/6 px-5 text-[16px] font-semibold text-ink', focusRing)
 export const botaoRoxo = cn(
-  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white shadow-[0_12px_24px_-12px_rgba(144,122,214,.9)] disabled:opacity-60',
+  'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-action px-5 text-title-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(144,122,214,.9)] disabled:opacity-60',
   focusRing,
 )
 export const chip = cn(
-  'inline-flex min-h-9 items-center rounded-full bg-tile/90 px-3.5 text-[13px] font-medium text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6 aria-pressed:font-semibold aria-pressed:text-purple-d aria-pressed:ring-2 aria-pressed:ring-purple aria-checked:font-semibold aria-checked:text-purple-d aria-checked:ring-2 aria-checked:ring-purple',
+  'inline-flex min-h-9 items-center rounded-full bg-tile/90 px-3.5 text-body-sm font-medium text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6 aria-pressed:font-semibold aria-pressed:text-purple-d aria-pressed:ring-2 aria-pressed:ring-purple aria-checked:font-semibold aria-checked:text-purple-d aria-checked:ring-2 aria-checked:ring-purple',
   focusRing,
 )
 export const campo =
-  'h-[50px] w-full rounded-[16px] border-0 bg-white/70 px-4 text-[15px] text-ink shadow-[inset_0_0_0_.5px_var(--hair),0_1px_2px_rgba(0,0,0,.03)] outline-none placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--purple)] aria-invalid:shadow-[inset_0_0_0_2px_var(--red)]'
+  'h-[50px] w-full rounded-[16px] border-0 bg-white/70 px-4 text-title-sm text-ink shadow-[inset_0_0_0_.5px_var(--hair),0_1px_2px_rgba(0,0,0,.03)] outline-none placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--purple)] aria-invalid:shadow-[inset_0_0_0_2px_var(--red)]'
 
 /** Moldura do celular do lab: conteúdo rolável e rodapé de vidro fixo embaixo (`.foot3`). */
 export function Tela({ children, rodape }: { children: React.ReactNode; rodape?: React.ReactNode }) {
@@ -91,10 +91,10 @@ export function Passo({ n, titulo, subtitulo, onVoltar }: { n: 1 | 2 | 3; titulo
             <i key={i} className={cn('h-1 flex-1 rounded-full', i <= n ? 'bg-purple' : 'bg-ink/8')} />
           ))}
         </div>
-        <span className="w-[42px] text-right text-[12px] text-ink-3">{n} de 3</span>
+        <span className="w-[42px] text-right text-meta text-ink-3">{n} de 3</span>
       </div>
       <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.025em] text-ink">{titulo}</h1>
-      <p className="mt-0.5 text-[13px] text-ink-3">{subtitulo}</p>
+      <p className="mt-0.5 text-body-sm text-ink-3">{subtitulo}</p>
     </header>
   )
 }
@@ -104,8 +104,8 @@ function Linha({ icone, titulo, apoio, valor }: { icone: React.ReactNode; titulo
     <li className="flex items-center gap-3 border-b border-hair py-3 last:border-b-0">
       {icone}
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-[14.5px] font-semibold text-ink">{titulo}</b>
-        {apoio ? <span className="block truncate text-[12.5px] text-ink-3">{apoio}</span> : null}
+        <b className="block truncate text-button font-semibold text-ink">{titulo}</b>
+        {apoio ? <span className="block truncate text-label text-ink-3">{apoio}</span> : null}
       </span>
       {valor}
     </li>
@@ -159,17 +159,17 @@ export function Resumo({ d }: { d: DadosDoResumo }) {
 
 /** "Como chegar" do lab: mapa ilustrado, endereço, orientação do salão e atalhos para Maps e Waze. */
 export function ComoChegar({ endereco, orientacao }: { endereco: string; orientacao: string | null }) {
-  const pilula = cn('inline-flex min-h-9 items-center rounded-full bg-ink/6 px-3.5 text-[12px] font-medium text-ink-2', focusRing)
+  const pilula = cn('inline-flex min-h-9 items-center rounded-full bg-ink/6 px-3.5 text-meta font-medium text-ink-2', focusRing)
   return (
     <section aria-label="Como chegar" className="mt-3 flex gap-3 rounded-tile bg-tile/90 p-3 shadow-lift ring-1 ring-inset ring-ink/7">
       <div aria-hidden="true" className="relative w-[88px] flex-none overflow-hidden rounded-[14px] bg-[linear-gradient(135deg,#E7EEE4_0_40%,#DDE6EF_40%_46%,#E7EEE4_46%_100%)]">
         <i className="absolute top-[46%] left-1/2 size-4 -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-[50%_50%_50%_0] bg-coral shadow-[0_4px_10px_rgba(242,132,130,.5)]" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <b className="text-[14px] font-semibold text-ink">Como chegar</b>
-        <span className="text-[12px] text-ink-3">{endereco}</span>
+        <b className="text-body-lg font-semibold text-ink">Como chegar</b>
+        <span className="text-meta text-ink-3">{endereco}</span>
         {orientacao ? (
-          <span className="flex items-start gap-1 text-[12px] text-ink-3">
+          <span className="flex items-start gap-1 text-meta text-ink-3">
             <CheckIcon className="mt-0.5 size-3 flex-none" strokeWidth={2.2} aria-hidden="true" />
             {orientacao}
           </span>

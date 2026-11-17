@@ -40,7 +40,7 @@ export function RedefinirSenha({ alvo, nome }: { alvo: { usuarioId: string } | {
       type="button"
       disabled={gerar.isPending}
       onClick={() => gerar.mutate()}
-      className={cn('inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink', focusRing)}
+      className={cn('inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink', focusRing)}
     >
       Redefinir senha
     </button>

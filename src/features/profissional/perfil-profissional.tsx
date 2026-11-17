@@ -100,7 +100,7 @@ export function resumoDaEscala(escala: PerfilDaProfissional['escala']): string {
 }
 
 const pilula = cn(
-  'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/18 px-3.5 text-[13px] font-medium text-white ring-1 ring-inset ring-white/35 active:scale-[.97]',
+  'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/18 px-3.5 text-body-sm font-medium text-white ring-1 ring-inset ring-white/35 active:scale-[.97]',
   focusRing,
 )
 
@@ -133,13 +133,13 @@ function CartaoDoLink({ link, caminho }: { link: string; caminho: string }) {
   return (
     <section aria-label="Seu link de reserva" data-slot="pro-perfil-link" className="glass-accent mt-5 rounded-hero p-5 text-white">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-medium text-white/90">Seu link de reserva</span>
+        <span className="text-body-sm font-medium text-white/90">Seu link de reserva</span>
         <LinkIcon className="size-[18px]" aria-hidden="true" />
       </div>
-      <p className="mt-3 truncate text-[17px] font-semibold tracking-[-0.01em]" title={linkLimpo}>
+      <p className="mt-3 truncate text-title font-semibold tracking-[-0.01em]" title={linkLimpo}>
         {linkLimpo}
       </p>
-      <p className="mt-1 text-[12.5px] text-white/90">Clientes reservam com você sem criar conta</p>
+      <p className="mt-1 text-label text-white/90">Clientes reservam com você sem criar conta</p>
       <div className="mt-3.5 flex flex-wrap gap-2">
         <button type="button" onClick={() => void copiar()} className={pilula}>
           <LinkIcon className="size-[13px]" aria-hidden="true" />
@@ -184,8 +184,8 @@ function LinhaDaConta({
         {icone}
       </span>
       <span className="min-w-0 flex-1">
-        <b className={cn('block text-[14.5px] font-semibold', perigo ? 'text-red' : 'text-ink')}>{titulo}</b>
-        {apoio ? <span className="block truncate text-[12.5px] text-ink-2">{apoio}</span> : null}
+        <b className={cn('block text-button font-semibold', perigo ? 'text-red' : 'text-ink')}>{titulo}</b>
+        {apoio ? <span className="block truncate text-label text-ink-2">{apoio}</span> : null}
       </span>
       {href || (onClick && !perigo) ? <ChevronRightIcon className="size-[18px] shrink-0 text-ink-3" aria-hidden="true" /> : null}
     </>
@@ -241,14 +241,14 @@ function SairDaConta({ me }: { me: ShellMe }) {
       <ul className="mt-3 overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
         {confirmar ? (
           <li className="flex flex-col gap-2 px-4 py-3">
-            <b className="text-[14.5px] font-semibold text-ink">Sair da conta neste aparelho?</b>
+            <b className="text-button font-semibold text-ink">Sair da conta neste aparelho?</b>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => void sair()}
                 disabled={saindo}
                 aria-busy={saindo}
-                className={cn('inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-red px-4 text-[14px] font-semibold text-white disabled:opacity-60', focusRing)}
+                className={cn('inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-red px-4 text-body-lg font-semibold text-white disabled:opacity-60', focusRing)}
               >
                 {saindo ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
                 Sair
@@ -257,7 +257,7 @@ function SairDaConta({ me }: { me: ShellMe }) {
                 type="button"
                 onClick={() => setConfirmar(false)}
                 disabled={saindo}
-                className={cn('min-h-11 flex-1 rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}
+                className={cn('min-h-11 flex-1 rounded-full bg-tile-2 px-4 text-body-lg font-semibold text-ink', focusRing)}
               >
                 Cancelar
               </button>
@@ -268,7 +268,7 @@ function SairDaConta({ me }: { me: ShellMe }) {
         )}
       </ul>
       {erro ? (
-        <p role="alert" className="mt-2 text-[12.5px] text-red">
+        <p role="alert" className="mt-2 text-label text-red">
           {erro}
         </p>
       ) : null}
@@ -291,11 +291,11 @@ function Conteudo({ me, perfil }: { me: ShellMe; perfil: PerfilDaProfissional })
         <span className="rounded-full p-[3px] ring-2 ring-purple/60">
           <Avatar nome={profissional.nome} tamanho={84} />
         </span>
-        <h1 className="mt-2.5 text-[22px] font-semibold tracking-[-0.02em] text-ink">{profissional.nome}</h1>
-        <p className="text-[13.5px] text-ink-2">{especialidade ? `${especialidade} · ${salao.nome}` : salao.nome}</p>
+        <h1 className="mt-2.5 text-heading font-semibold tracking-[-0.02em] text-ink">{profissional.nome}</h1>
+        <p className="text-body text-ink-2">{especialidade ? `${especialidade} · ${salao.nome}` : salao.nome}</p>
       </header>
       {origem ? <CartaoDoLink link={linkPessoal(origem, perfil.linkPessoal)} caminho={perfil.linkPessoal} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
-      <h2 className="mx-0.5 mt-6 mb-3 text-[17px] font-medium tracking-[-0.015em] text-ink">Sua conta</h2>
+      <h2 className="mx-0.5 mt-6 mb-3 text-title font-medium tracking-[-0.015em] text-ink">Sua conta</h2>
       <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
         <LinhaDaConta icone={<ScissorsIcon />} titulo="Serviços que você faz" apoio={resumoDosServicos(nomes)} href="/profissional/servicos" />
         <LinhaDaConta icone={<ClockIcon />} titulo="Horários de trabalho" apoio={resumoDaEscala(perfil.escala)} />

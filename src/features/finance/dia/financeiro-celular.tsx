@@ -25,14 +25,14 @@ function RecebidoDoPeriodo({ salaoId, periodo, data }: { salaoId: string; period
     <ReadStateView state={estado} rows={1}>
       {(p) => (
         <div
-          className="relative overflow-hidden rounded-[26px] p-5 text-white shadow-lift"
+          className="relative overflow-hidden rounded-tile p-5 text-white shadow-lift"
           style={{
             background:
               'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.34), transparent 55%), linear-gradient(150deg, #8C73D6 0%, #A68BE0 46%, #EC9097 100%)',
           }}
         >
-          <span className="text-[13px] font-medium opacity-95">{ROTULO_RECEBIDO[periodo]}</span>
-          <div className="mt-3 text-[46px] leading-none font-bold tracking-tight">
+          <span className="text-body-sm font-medium opacity-95">{ROTULO_RECEBIDO[periodo]}</span>
+          <div className="mt-3 text-hero leading-none font-bold tracking-tight">
             <Money value={p.faturamento} />
           </div>
         </div>
@@ -46,19 +46,19 @@ function ConteudoCelular({ dia, timeZone }: { dia: FinanceiroDia; timeZone: stri
   return (
     <div className="space-y-3">
       <div
-        className="relative overflow-hidden rounded-[26px] p-5 text-white shadow-lift"
+        className="relative overflow-hidden rounded-tile p-5 text-white shadow-lift"
         style={{
           background:
             'radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.34), transparent 55%), linear-gradient(150deg, #8C73D6 0%, #A68BE0 46%, #EC9097 100%)',
         }}
       >
         <div className="flex items-center justify-between">
-          <span className="text-[13px] font-medium opacity-95">Recebido hoje</span>
+          <span className="text-body-sm font-medium opacity-95">Recebido hoje</span>
         </div>
-        <div className="mt-3 text-[46px] leading-none font-bold tracking-tight">
+        <div className="mt-3 text-hero leading-none font-bold tracking-tight">
           <Money value={recebido.valor} />
         </div>
-        <div className="mt-3 text-[13px] text-white/90">
+        <div className="mt-3 text-body-sm text-white/90">
           {recebido.quantidade} {recebido.quantidade === 1 ? 'comanda' : 'comandas'}
         </div>
       </div>
@@ -71,16 +71,16 @@ function ConteudoCelular({ dia, timeZone }: { dia: FinanceiroDia; timeZone: stri
           <div className="mt-auto pt-2 text-[26px] leading-none font-bold text-ink">
             <Money value={esperadoDe(dia, 'dinheiro')} />
           </div>
-          <div className="mt-1 text-[13px] text-ink-2">Dinheiro esperado na gaveta</div>
+          <div className="mt-1 text-body-sm text-ink-2">Dinheiro esperado na gaveta</div>
         </Tile>
         <Tile className="flex min-h-[132px] flex-col">
           <CirculoIcone>
             <LockIcon aria-hidden="true" />
           </CirculoIcone>
-          <div className="mt-auto pt-2 text-[17px] font-semibold text-ink">
+          <div className="mt-auto pt-2 text-title font-semibold text-ink">
             {dia.fechado ? 'Caixa fechado' : 'Caixa aberto'}
           </div>
-          <div className="mt-1 text-[13px] text-ink-2">
+          <div className="mt-1 text-body-sm text-ink-2">
             {dia.fechado && dia.fechamento
               ? `às ${horaNoFuso(dia.fechamento.fechadoEm, timeZone)} por ${dia.fechamento.fechadoPor.nome}`
               : dia.comandasAbertas.length
@@ -91,15 +91,15 @@ function ConteudoCelular({ dia, timeZone }: { dia: FinanceiroDia; timeZone: stri
       </div>
 
       <Tile>
-        <div className="mb-1 text-[13px] font-medium text-ink-2">Por forma de pagamento</div>
+        <div className="mb-1 text-body-sm font-medium text-ink-2">Por forma de pagamento</div>
         <ul className="divide-y divide-ink/8">
           {FORMAS.map((forma) => {
             const entrada = dia.entradas.find((e) => e.forma === forma)
             return (
               <li key={forma} className="flex items-center gap-2.5 py-2.5 [&_svg]:size-[15px] [&_svg]:text-ink-2">
                 <IconeForma forma={forma} />
-                <span className="flex-1 text-[14px] text-ink">{FORMA_ROTULO[forma]}</span>
-                <b className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(entrada?.valor ?? 0)}</b>
+                <span className="flex-1 text-body-lg text-ink">{FORMA_ROTULO[forma]}</span>
+                <b className="text-body-lg font-semibold text-ink tabular-nums">{formatBRL(entrada?.valor ?? 0)}</b>
               </li>
             )
           })}
@@ -135,7 +135,7 @@ export function FinanceiroCelular({
     <main data-slot="financeiro-celular" className="mx-auto flex w-full max-w-md flex-col px-4 pt-1 pb-28">
       <header className="mb-4">
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-ink">Financeiro</h1>
-        <p className="text-[13.5px] text-ink-3">{salaoNome}</p>
+        <p className="text-body text-ink-3">{salaoNome}</p>
       </header>
 
       <Segmented options={PERIODOS} value={periodo} onChange={setPeriodo} label="Período" className="mb-3" />

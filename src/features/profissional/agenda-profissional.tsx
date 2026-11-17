@@ -50,10 +50,10 @@ function DiasDaSemana({ dia, hoje, onEscolher }: { dia: string; hoje: string; on
             aria-pressed={ativo}
             aria-label={`${dataExtensa(d)}${d === hoje ? ', hoje' : ''}`}
             onClick={() => onEscolher(d)}
-            className={cn('flex min-h-[62px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-[11.5px] transition-colors duration-200 ease-standard', ativo ? 'bg-ink text-white' : 'bg-tile/70 text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
+            className={cn('flex min-h-[62px] flex-col items-center justify-center gap-0.5 rounded-card px-1 text-caption transition-colors duration-200 ease-standard', ativo ? 'bg-ink text-white' : 'bg-tile/70 text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
           >
             <span>{semanaCurta(d)}</span>
-            <b className="text-[17px] leading-none font-semibold">{Number(d.slice(8, 10))}</b>
+            <b className="text-title leading-none font-semibold">{Number(d.slice(8, 10))}</b>
             <i aria-hidden="true" className={cn('size-1 rounded-full', d === hoje ? (ativo ? 'bg-white' : 'bg-purple') : 'bg-transparent')} />
           </button>
         )
@@ -72,7 +72,7 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
     <div data-slot="pro-linha-do-tempo" className="relative" style={{ height: (h1 - h0) * PX_POR_HORA }}>
       {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
         <div key={i} aria-hidden="true" className="absolute inset-x-0 flex items-start" style={{ top: i * PX_POR_HORA }}>
-          <span className="w-12 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-2">{String(h0 + i).padStart(2, '0')}:00</span>
+          <span className="w-12 -translate-y-1/2 text-caption tabular-nums text-ink-2">{String(h0 + i).padStart(2, '0')}:00</span>
           <i className="flex-1 h-px bg-hair" />
         </div>
       ))}
@@ -84,7 +84,7 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
             data-slot="pro-livre"
             onClick={() => onEncaixar(f)}
             aria-label={`Livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
-            className={cn('absolute inset-x-0 flex items-center rounded-[16px] border-[1.5px] border-dashed border-purple/35 bg-purple/5 px-3 text-[12px] font-semibold text-purple-d', focusRing)}
+            className={cn('absolute inset-x-0 flex items-center rounded-[16px] border-[1.5px] border-dashed border-purple/35 bg-purple/5 px-3 text-meta font-semibold text-purple-d', focusRing)}
             style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
           >
             <PlusIcon className="mr-1 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
@@ -129,10 +129,10 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
                   corBarra,
                 )}
               />
-              <b className="truncate text-[13px] font-semibold text-ink leading-tight">
+              <b className="truncate text-body-sm font-semibold text-ink leading-tight">
                 {bloqueado ? (b.observacoes && b.observacoes !== 'Bloqueio de Horario' ? b.observacoes : 'Almoço') : b.cliente}
               </b>
-              <span className="truncate text-[11.5px] text-ink-3 leading-tight">
+              <span className="truncate text-caption text-ink-3 leading-tight">
                 {faixaTexto(b.inicio, b.fim)}
                 {bloqueado ? '' : ` · ${[b.servico, ...b.adicionais].join(' + ')}`}
               </span>
@@ -181,7 +181,7 @@ function FolhaDoAtendimento({ bloco, me, ehHoje, onClose }: { bloco: BlocoDoDia 
               toast(ok ? 'Horário liberado.' : 'Não foi possível liberar agora. A agenda continua como estava.')
               if (ok) onClose()
             }}
-            className={cn('min-h-12 w-full rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}
+            className={cn('min-h-12 w-full rounded-full bg-tile-2 px-4 text-body-lg font-semibold text-ink', focusRing)}
           >
             Liberar horário
           </button>
@@ -193,7 +193,7 @@ function FolhaDoAtendimento({ bloco, me, ehHoje, onClose }: { bloco: BlocoDoDia 
                 {bloco.situacao === 'finalizado' ? 'Fechado' : bloco.situacao === 'em_atendimento' ? 'Em atendimento' : bloco.situacao === 'nao_compareceu' ? 'Não veio' : bloco.situacao === 'cancelado' ? 'Cancelado' : 'Agendado'}
               </PillTag>
             </div>
-            {bloco.observacoes ? <p className="rounded-tile bg-tile-2 p-3 text-[13px] text-ink-2">{bloco.observacoes}</p> : null}
+            {bloco.observacoes ? <p className="rounded-tile bg-tile-2 p-3 text-body-sm text-ink-2">{bloco.observacoes}</p> : null}
             {aberto && ehHoje ? (
               <BotaoComando
                 acao="no-show"
@@ -212,7 +212,7 @@ function FolhaDoAtendimento({ bloco, me, ehHoje, onClose }: { bloco: BlocoDoDia 
               />
             ) : null}
             {aberto && !ehHoje ? (
-              <p className="flex items-center gap-2 text-[12.5px] text-ink-2">
+              <p className="flex items-center gap-2 text-label text-ink-2">
                 <BanIcon className="size-4 shrink-0" aria-hidden="true" />
                 Chegou, começar e não compareceu aparecem no dia do atendimento.
               </p>
@@ -247,7 +247,7 @@ function Corpo({ me, profissionalId, dia, hoje }: { me: ShellMe; profissionalId:
         const selecionado = blocos.find((b) => b.id === aberto) ?? null
         return (
           <>
-            <div className="mt-3 flex items-baseline justify-between text-[13px] text-ink-2" data-slot="pro-resumo-dia">
+            <div className="mt-3 flex items-baseline justify-between text-body-sm text-ink-2" data-slot="pro-resumo-dia">
               <span>
                 <b className="font-semibold text-ink">
                   {ocupa} {plural(ocupa, 'atendimento', 'atendimentos')}
@@ -264,7 +264,7 @@ function Corpo({ me, profissionalId, dia, hoje }: { me: ShellMe; profissionalId:
                 onEncaixar={(f) => setMarcar({ profissionalId, data: dia, hora: hm(f.inicio), faixaMin: f.fim - f.inicio, rotulo: `encaixe às ${hm(f.inicio)}` })}
               />
             </div>
-            <button type="button" onClick={() => setBloquear(true)} disabled={!ehHoje} className={cn('mt-4 min-h-11 w-full rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink disabled:opacity-50', focusRing)}>
+            <button type="button" onClick={() => setBloquear(true)} disabled={!ehHoje} className={cn('mt-4 min-h-11 w-full rounded-full bg-tile-2 px-4 text-body font-semibold text-ink disabled:opacity-50', focusRing)}>
               Bloquear horário
             </button>
             <FolhaDoAtendimento bloco={selecionado} me={me} ehHoje={ehHoje} onClose={() => setAberto(null)} />
@@ -292,7 +292,7 @@ function AgendaDaProfissional({ me }: { me: ShellMe }) {
       <header className="mb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] text-ink">Agenda</h1>
-          <p className="text-[13.5px] text-ink-2">{dia ? dataExtensa(dia) : ' '}</p>
+          <p className="text-body text-ink-2">{dia ? dataExtensa(dia) : ' '}</p>
         </div>
         {dia ? (
           <button

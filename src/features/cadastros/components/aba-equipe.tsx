@@ -11,7 +11,7 @@ import { plural, regraEmTexto, vinculoEmTexto } from '../model'
 import { useProfissionais } from '../use-cadastros'
 import { Botao, CabecalhoDaAba, Inicial } from './pecas'
 
-const CABECALHO = 'px-3.5 py-3 text-left text-[11px] font-semibold tracking-[0.06em] text-ink-3 uppercase'
+const CABECALHO = 'px-3.5 py-3 text-left text-micro font-semibold tracking-[0.06em] text-ink-3 uppercase'
 
 export function TagDeAcesso({ profissional }: { profissional: Profissional }) {
   const status = profissional.acesso?.status ?? 'sem_acesso'
@@ -83,16 +83,16 @@ export function AbaEquipe({ onAbrir, onNova }: { onAbrir: (id: string) => void; 
                       <div className="flex items-center gap-2.5">
                         <Inicial nome={p.nome} tamanho={32} />
                         <div className="min-w-0">
-                          <b className="block text-[14px] font-semibold text-ink">{p.nome}</b>
-                          {p.especialidade ? <span className="block text-[12.5px] text-ink-3">{p.especialidade}</span> : null}
+                          <b className="block text-body-lg font-semibold text-ink">{p.nome}</b>
+                          {p.especialidade ? <span className="block text-label text-ink-3">{p.especialidade}</span> : null}
                         </div>
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-[13.5px] text-ink">{vinculoEmTexto(p.tipoVinculo)}</td>
-                    <td className="px-3.5 py-2.5 text-[13.5px] text-ink">
+                    <td className="px-3.5 py-2.5 text-body text-ink">{vinculoEmTexto(p.tipoVinculo)}</td>
+                    <td className="px-3.5 py-2.5 text-body text-ink">
                       {p.servicoIds.length ? plural(p.servicoIds.length, 'serviço', 'serviços') : '—'}
                     </td>
-                    <td className="px-3.5 py-2.5 text-[13.5px] text-ink">{repasseEmTexto(p)}</td>
+                    <td className="px-3.5 py-2.5 text-body text-ink">{repasseEmTexto(p)}</td>
                     <td className="px-3.5 py-2.5">
                       {p.ativo === false ? <PillTag>Inativa</PillTag> : <TagDeAcesso profissional={p} />}
                     </td>

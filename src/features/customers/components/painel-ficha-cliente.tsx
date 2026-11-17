@@ -182,7 +182,7 @@ export function PainelFichaCliente({
                 className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-purple"
                 required
               />
-              <label className="flex items-start gap-2 text-[11px] text-ink-2 cursor-pointer">
+              <label className="flex items-start gap-2 text-micro text-ink-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={consentimentoAceito}
@@ -218,7 +218,7 @@ export function PainelFichaCliente({
                   <AlertTriangle className="size-4 shrink-0 text-amber mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{c.texto}</p>
-                    <p className="text-[11px] text-amber-800/80 mt-0.5">
+                    <p className="text-micro text-amber-800/80 mt-0.5">
                       Autorizado pela cliente ({c.consentimentoOrigem === 'link' ? 'página de agendamento' : 'balcão'})
                     </p>
                   </div>
@@ -241,7 +241,7 @@ export function PainelFichaCliente({
                 <div key={a.agendamentoId} className="flex items-center justify-between p-3">
                   <div>
                     <p className="font-semibold text-ink">{a.servico.nome}</p>
-                    <p className="text-[11px] text-ink-3">
+                    <p className="text-micro text-ink-3">
                       com {a.profissional.nome} · {formatarUltimaVisita(a.data.slice(0, 10))}
                     </p>
                   </div>

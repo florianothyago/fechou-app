@@ -17,32 +17,32 @@ function PrevMensagem({ ritmo, aniversario }: { ritmo: RascunhoRitmo; aniversari
   const texto = aniversario.aniversarioTexto?.trim()
   return (
     <aside aria-label="Prévia: mensagem que a cliente recebe" data-slot="cfg-previa" className="lg:sticky lg:top-4">
-      <div className="mb-2 text-[12.5px] text-ink-2">Mensagem de aniversário que a cliente recebe</div>
-      <div className="overflow-hidden rounded-[18px] bg-[#EFE7DE] ring-1 ring-inset ring-ink/7">
-        <div className="flex items-center gap-2 bg-white/75 px-3 py-2 text-[12px]">
+      <div className="mb-2 text-label text-ink-2">Mensagem de aniversário que a cliente recebe</div>
+      <div className="overflow-hidden rounded-card bg-[#EFE7DE] ring-1 ring-inset ring-ink/7">
+        <div className="flex items-center gap-2 bg-white/75 px-3 py-2 text-meta">
           <b className="font-semibold">Nome da cliente</b>
         </div>
         <div className="px-3.5 pt-3.5 pb-4">
           {aniversario.aniversarioAtivo ? (
             <p
               data-slot="cfg-previa-texto"
-              className="max-w-[88%] whitespace-pre-wrap rounded-[4px_14px_14px_14px] bg-white px-3 py-2.5 text-[13px] leading-[1.45] shadow-soft"
+              className="max-w-[88%] whitespace-pre-wrap rounded-[4px_14px_14px_14px] bg-white px-3 py-2.5 text-body-sm leading-[1.45] shadow-soft"
             >
               {`Oi Carla, feliz aniversário!${texto ? `\n\n${texto}` : ''}`}
             </p>
           ) : (
-            <p className="rounded-2xl bg-white/80 px-3 py-2.5 text-[12.5px] text-ink-2">
+            <p className="rounded-2xl bg-white/80 px-3 py-2.5 text-label text-ink-2">
               Mensagem de aniversário desligada. Ligue para ver como fica.
             </p>
           )}
         </div>
       </div>
-      <p className="mt-2.5 text-[12px] text-ink-3">
+      <p className="mt-2.5 text-meta text-ink-3">
         {ritmo.cooldownPromoDias !== null && ritmo.cooldownPromoDias >= 0
           ? `Promoções para a mesma cliente: no máximo 1 a cada ${ritmo.cooldownPromoDias} dias.`
           : ''}
       </p>
-      <p className="mt-1 text-[12px] text-ink-3">O texto final de cada mensagem automática é editado em Mensagens.</p>
+      <p className="mt-1 text-meta text-ink-3">O texto final de cada mensagem automática é editado em Mensagens.</p>
     </aside>
   )
 }

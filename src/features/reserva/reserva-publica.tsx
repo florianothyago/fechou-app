@@ -384,7 +384,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
                 </button>
                 <Capa categoria={servico.categoria} foto={servico.fotos[0]} className="size-[52px] rounded-[14px]" icone={20} />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <small className="truncate text-[11.5px] text-ink-3">
+                  <small className="truncate text-caption text-ink-3">
                     {servico.nome}
                     {adicionais.length ? ` + ${adicionais.length}` : ''} · {duracao(duracaoTotal(escolha))}
                   </small>
@@ -425,11 +425,11 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
                     <Avatar nome={p.nome} tamanho={44} />
                   )}
                   <span className="min-w-0 flex-1">
-                    <b className="block text-[15px] font-semibold text-ink">{p.nome}</b>
+                    <b className="block text-title-sm font-semibold text-ink">{p.nome}</b>
                     {p.id === QUALQUER ? (
-                      <span className="block text-[12.5px] text-ink-3">o primeiro horário livre entre elas</span>
+                      <span className="block text-label text-ink-3">o primeiro horário livre entre elas</span>
                     ) : (
-                      <span className="block text-[12.5px] text-ink-3">
+                      <span className="block text-label text-ink-3">
                         {[
                           'especialidade' in p && p.especialidade ? p.especialidade : null,
                           'proximoHorario' in p && p.proximoHorario ? `próximo: ${rotuloProximo(p.proximoHorario as string, hoje).toLowerCase()}` : null,
@@ -466,8 +466,8 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
             <div className="mt-3.5 flex items-center gap-3 rounded-[20px] bg-tile/90 p-3 shadow-lift ring-1 ring-inset ring-ink/7">
               <Avatar nome={deNovo} tamanho={40} />
               <span className="min-w-0 flex-1">
-                <b className="block text-[14px] font-semibold text-ink">Oi, {primeiroNome(deNovo)}! Marcando de novo</b>
-                <span className="block text-[12.5px] text-ink-3">
+                <b className="block text-body-lg font-semibold text-ink">Oi, {primeiroNome(deNovo)}! Marcando de novo</b>
+                <span className="block text-label text-ink-3">
                   {servico.nome}
                   {r.profissional && r.profissional !== QUALQUER ? ` com ${profissionalNome(r.profissional)}` : ''}, como da última vez.
                 </span>
@@ -478,7 +478,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
                   setDeNovo(null)
                   ir(RASCUNHO_VAZIO)
                 }}
-                className={cn('inline-flex min-h-10 flex-none items-center rounded-full bg-ink/6 px-3.5 text-[13px] font-semibold text-ink', focusRing)}
+                className={cn('inline-flex min-h-10 flex-none items-center rounded-full bg-ink/6 px-3.5 text-body-sm font-semibold text-ink', focusRing)}
               >
                 Trocar
               </button>
@@ -532,7 +532,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
         rodape={
           <>
             <div className="flex flex-col">
-              <small className="text-[11.5px] text-ink-3">Total</small>
+              <small className="text-caption text-ink-3">Total</small>
               <Money value={resumo.total} className="text-[24px]" />
             </div>
             <button type="button" disabled={enviando} onClick={() => void confirmar()} className={cn(botaoCoral, 'flex-1')}>
@@ -553,22 +553,22 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
           <Resumo d={resumo} />
         </div>
         {grantCliente ? (
-          <p className="mt-3 text-[13px] text-ink-3">Reserva em nome de {primeiroNome(nome)}, com o WhatsApp que o salão já tem.</p>
+          <p className="mt-3 text-body-sm text-ink-3">Reserva em nome de {primeiroNome(nome)}, com o WhatsApp que o salão já tem.</p>
         ) : (
           <>
         <label className="mt-3 block">
-          <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">Nome</span>
+          <span className="mx-1 mb-1.5 block text-label font-medium text-ink-2">Nome</span>
           <input className={campo} autoComplete="name" placeholder="Como podemos te chamar" value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={nomeInvalido} />
         </label>
         <label className="mt-3 block">
-          <span className="mx-1 mb-1.5 block text-[12.5px] font-medium text-ink-2">WhatsApp</span>
+          <span className="mx-1 mb-1.5 block text-label font-medium text-ink-2">WhatsApp</span>
           <input className={campo} inputMode="tel" autoComplete="tel" placeholder="(47) 90000-0000" value={telefone} onChange={(e) => setTelefone(e.target.value)} aria-invalid={telInvalido} />
-          <small className="mx-1 mt-1.5 block text-[11.5px] text-ink-3">Usado só para falar sobre esta reserva.</small>
+          <small className="mx-1 mt-1.5 block text-caption text-ink-3">Usado só para falar sobre esta reserva.</small>
         </label>
           </>
         )}
         <fieldset className="mt-3">
-          <legend className="mx-1 mb-1.5 text-[12.5px] font-medium text-ink-2">
+          <legend className="mx-1 mb-1.5 text-label font-medium text-ink-2">
             Como conheceu o salão? <span className="font-normal text-ink-3">opcional</span>
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -580,7 +580,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
           </div>
         </fieldset>
         {erro ? (
-          <p role="alert" className="mt-4 rounded-[16px] bg-red/8 px-3.5 py-3 text-[13px] font-medium text-red">
+          <p role="alert" className="mt-4 rounded-[16px] bg-red/8 px-3.5 py-3 text-body-sm font-medium text-red">
             {erro}
           </p>
         ) : null}
@@ -610,8 +610,8 @@ function Aviso({ icone, titulo, texto, tom = 'info' }: { icone: React.ReactNode;
         {icone}
       </span>
       <span className="min-w-0">
-        <b className="block text-[14px] font-semibold text-ink">{titulo}</b>
-        <span className="block text-[12.5px] text-ink-3">{texto}</span>
+        <b className="block text-body-lg font-semibold text-ink">{titulo}</b>
+        <span className="block text-label text-ink-3">{texto}</span>
       </span>
     </div>
   )
@@ -685,22 +685,22 @@ function TelaVitrine({
           </span>
           <div className="min-w-0">
             <h1 className="text-[26px] font-semibold tracking-[-0.02em]">{salao.nome}</h1>
-            {salao.endereco ? <div className="truncate text-[12.5px] opacity-90">{salao.endereco}</div> : null}
+            {salao.endereco ? <div className="truncate text-label opacity-90">{salao.endereco}</div> : null}
           </div>
         </div>
         <div className="mt-3.5 flex flex-wrap gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-[7px] text-[12px] font-medium ring-1 ring-inset ring-white/30 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-[7px] text-meta font-medium ring-1 ring-inset ring-white/30 backdrop-blur-sm">
             <ClockIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
             {salao.abertoHoje ? `Aberto até ${horaCurta(salao.abertoHoje.fecha)}` : 'Fechado hoje'}
           </span>
           {salao.comodidades.map((c) => (
-            <span key={c} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-[7px] text-[12px] font-medium ring-1 ring-inset ring-white/30 backdrop-blur-sm">
+            <span key={c} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-[7px] text-meta font-medium ring-1 ring-inset ring-white/30 backdrop-blur-sm">
               {iconeComodidade(c)}
               {c}
             </span>
           ))}
         </div>
-        <div className="mt-2.5 flex items-center gap-1.5 text-[12px] opacity-90">
+        <div className="mt-2.5 flex items-center gap-1.5 text-meta opacity-90">
           <UsersIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
           Atendimento com hora marcada · confirmação na hora
         </div>
@@ -709,7 +709,7 @@ function TelaVitrine({
             href={linkWhatsappSalao(salao.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-[12px] font-medium text-white ring-1 ring-inset ring-white/30"
+            className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-meta font-medium text-white ring-1 ring-inset ring-white/30"
           >
             <MessageCircleIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
             Falar com o salão
@@ -718,7 +718,7 @@ function TelaVitrine({
       </section>
 
       {hojeHorarios.length ? (
-        <div className="mx-0.5 mt-3.5 flex items-center gap-2 overflow-x-auto text-[12.5px] whitespace-nowrap text-ink-2 [scrollbar-width:none]">
+        <div className="mx-0.5 mt-3.5 flex items-center gap-2 overflow-x-auto text-label whitespace-nowrap text-ink-2 [scrollbar-width:none]">
           <span className="inline-flex items-center gap-1.5 font-semibold text-green">
             <ZapIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
             Hoje ainda tem
@@ -741,7 +741,7 @@ function TelaVitrine({
               aria-pressed={ativo}
               onClick={() => onCategoria(c.id)}
               className={cn(
-                'h-[38px] flex-none rounded-full px-4 text-[13.5px] font-medium transition-all duration-150',
+                'h-[38px] flex-none rounded-full px-4 text-body font-medium transition-all duration-150',
                 ativo ? 'bg-ink text-white shadow-[0_8px_18px_-8px_rgba(26,28,35,.5)]' : 'bg-tile/90 text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6',
                 focusRing,
               )}
@@ -753,7 +753,7 @@ function TelaVitrine({
       </div>
 
       {lista.length === 0 ? (
-        <p className="rounded-tile bg-tile/80 px-5 py-8 text-center text-[13.5px] text-ink-2">Nenhum serviço disponível agora.</p>
+        <p className="rounded-tile bg-tile/80 px-5 py-8 text-center text-body text-ink-2">Nenhum serviço disponível agora.</p>
       ) : (
         <div className="grid grid-cols-2 gap-2.5">
           {lista.map((s) => (
@@ -774,7 +774,7 @@ function CartaoServico({ s, hoje, escolhido, onAbrir, selo, info }: { s: Servico
       onClick={onAbrir}
       aria-label={`${s.nome}, ${formatBRL(s.preco)}${escolhido ? ', escolhido' : ''}`}
       className={cn(
-        'relative aspect-[4/5] overflow-hidden rounded-[24px] text-left shadow-[0_10px_26px_-12px_rgba(60,40,120,.35)] transition-transform active:scale-[.97] motion-reduce:transition-none',
+        'relative aspect-[4/5] overflow-hidden rounded-panel text-left shadow-[0_10px_26px_-12px_rgba(60,40,120,.35)] transition-transform active:scale-[.97] motion-reduce:transition-none',
         escolhido && 'shadow-[0_0_0_3px_var(--purple),0_12px_28px_-10px_rgba(144,122,214,.6)]',
         focusRing,
       )}
@@ -797,9 +797,9 @@ function CartaoServico({ s, hoje, escolhido, onAbrir, selo, info }: { s: Servico
           <CheckIcon className="size-3.5" strokeWidth={3} />
         </span>
       ) : null}
-      <span className="absolute inset-x-1.5 bottom-1.5 z-[3] flex flex-col gap-px rounded-[18px] bg-ink/32 px-[11px] py-[9px] text-white shadow-[inset_0_.5px_0_rgba(255,255,255,.35)] backdrop-blur-lg">
-        <b className="text-[13.5px] leading-tight font-semibold">{s.nome}</b>
-        <span className="text-[11.5px] opacity-92">{info ?? `${precoCurto(s.preco)} · ${duracao(s.duracaoMin)}`}</span>
+      <span className="absolute inset-x-1.5 bottom-1.5 z-[3] flex flex-col gap-px rounded-card bg-ink/32 px-[11px] py-[9px] text-white shadow-[inset_0_.5px_0_rgba(255,255,255,.35)] backdrop-blur-lg">
+        <b className="text-body leading-tight font-semibold">{s.nome}</b>
+        <span className="text-caption opacity-92">{info ?? `${precoCurto(s.preco)} · ${duracao(s.duracaoMin)}`}</span>
       </span>
     </button>
   )
@@ -855,7 +855,7 @@ function TelaConfirmada({
     a.click()
     URL.revokeObjectURL(url)
   }
-  const pilula = cn('inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-[12px] font-medium text-white ring-1 ring-inset ring-white/30', focusRing)
+  const pilula = cn('inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-meta font-medium text-white ring-1 ring-inset ring-white/30', focusRing)
 
   return (
     <Tela
@@ -868,7 +868,7 @@ function TelaConfirmada({
       <div className="pt-[18px] text-center">
         <MarcaFeito />
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Reserva confirmada</h1>
-        <p className="mt-0.5 text-[13px] text-ink-3">Te esperamos, {primeiroNome(c.nome) || 'até lá'}!</p>
+        <p className="mt-0.5 text-body-sm text-ink-3">Te esperamos, {primeiroNome(c.nome) || 'até lá'}!</p>
       </div>
       <div aria-hidden="true" className="confetti">
         {Array.from({ length: 22 }, (_, i) => (
@@ -881,11 +881,11 @@ function TelaConfirmada({
 
       <section aria-label="Guarde este link" className="glass-accent mt-3 rounded-tile p-4">
         <div className="flex items-center justify-between">
-          <span className="text-[13px] font-medium opacity-92">Guarde este link</span>
+          <span className="text-body-sm font-medium opacity-92">Guarde este link</span>
           <LinkIcon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
         </div>
         <div className="mt-2.5 truncate text-[16px] font-semibold">{linkVisivel}</div>
-        <div className="mt-0.5 text-[12.5px] opacity-92">Para remarcar ou cancelar sem precisar ligar</div>
+        <div className="mt-0.5 text-label opacity-92">Para remarcar ou cancelar sem precisar ligar</div>
         <div className="mt-3.5 flex flex-wrap gap-1.5">
           <button type="button" onClick={() => void copiar()} className={pilula}>
             <LinkIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
@@ -906,8 +906,8 @@ function TelaConfirmada({
             <CheckIcon className="size-[18px]" strokeWidth={2.2} />
           </span>
           <span>
-            <b className="block text-[14px] font-semibold text-ink">Perfil completo</b>
-            <span className="block text-[12.5px] text-ink-3">
+            <b className="block text-body-lg font-semibold text-ink">Perfil completo</b>
+            <span className="block text-label text-ink-3">
               {[perfil.aniversario ? `aniversário ${perfil.aniversario}` : '', perfil.email ? 'e-mail' : '', perfil.cuidados ? `${perfil.cuidados} cuidado${perfil.cuidados > 1 ? 's' : ''}` : '']
                 .filter(Boolean)
                 .join(' · ') || 'salvo'}
@@ -920,10 +920,10 @@ function TelaConfirmada({
             <UserIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <div className="min-w-0 flex-1">
-            <b className="block text-[14px] font-semibold text-ink">Complete seu perfil</b>
-            <span className="block text-[12.5px] text-ink-3">Aniversário, e-mail e cuidados · 30 segundos</span>
+            <b className="block text-body-lg font-semibold text-ink">Complete seu perfil</b>
+            <span className="block text-label text-ink-3">Aniversário, e-mail e cuidados · 30 segundos</span>
           </div>
-          <button type="button" onClick={onPerfil} className={cn('inline-flex min-h-11 flex-none items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white', focusRing)}>
+          <button type="button" onClick={onPerfil} className={cn('inline-flex min-h-11 flex-none items-center rounded-full bg-action px-4 text-body-sm font-semibold text-white', focusRing)}>
             Completar
           </button>
         </div>
@@ -932,8 +932,8 @@ function TelaConfirmada({
       {!segunda && cruzadas.length ? (
         <section aria-label="Aproveite a ida" className="mt-5">
           <div className="mb-2.5 flex items-baseline justify-between px-0.5">
-            <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Aproveite a ida</h2>
-            <span className="text-[12px] text-ink-3">no mesmo dia</span>
+            <h2 className="text-title font-semibold tracking-[-0.015em] text-ink">Aproveite a ida</h2>
+            <span className="text-meta text-ink-3">no mesmo dia</span>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {cruzadas.map((s) => (

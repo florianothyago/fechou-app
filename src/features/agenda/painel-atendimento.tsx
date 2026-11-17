@@ -90,7 +90,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
       {bloco && st ? (
         bloco.situacao === 'bloqueado' ? (
           <div className="flex flex-col gap-3">
-            <p className="rounded-tile bg-tile-2 p-3 text-[13.5px] text-ink-2">{bloco.observacoes && bloco.observacoes !== 'Bloqueio de Horario' ? bloco.observacoes : 'Ninguém consegue reservar nesse intervalo.'}</p>
+            <p className="rounded-tile bg-tile-2 p-3 text-body text-ink-2">{bloco.observacoes && bloco.observacoes !== 'Bloqueio de Horario' ? bloco.observacoes : 'Ninguém consegue reservar nesse intervalo.'}</p>
             <button
               type="button"
               onClick={async () => {
@@ -98,7 +98,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
                 toast(ok ? 'Horário liberado.' : 'Não foi possível liberar agora. A agenda continua como estava.')
                 if (ok) onClose()
               }}
-              className={cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}
+              className={cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-tile-2 px-4 text-body-lg font-semibold text-ink', focusRing)}
             >
               <LockOpenIcon className="size-4" aria-hidden="true" />
               Liberar horário
@@ -106,9 +106,9 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
           </div>
         ) : cancelando ? (
           <div className="flex flex-col gap-2.5">
-            <p className="text-[13.5px] text-ink-2">O horário fica livre para outra cliente.</p>
+            <p className="text-body text-ink-2">O horário fica livre para outra cliente.</p>
             <BotaoComando acao="cancelar" agendamentoId={bloco.id} scope={scope} rotulo="Cancelar atendimento" className="min-h-12 w-full bg-red text-white" aoConfirmar={() => { toast(`Atendimento de ${primeiro} cancelado`); onClose() }} />
-            <button type="button" onClick={() => setCancelando(false)} className={cn('min-h-12 rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}>
+            <button type="button" onClick={() => setCancelando(false)} className={cn('min-h-12 rounded-full bg-tile-2 px-4 text-body-lg font-semibold text-ink', focusRing)}>
               Voltar
             </button>
           </div>
@@ -116,10 +116,10 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <Avatar nome={bloco.cliente} tamanho={48} />
-              <div className="min-w-0 flex-1 text-[13.5px] text-ink-2">{[bloco.servico, ...bloco.adicionais].join(' + ')}</div>
+              <div className="min-w-0 flex-1 text-body text-ink-2">{[bloco.servico, ...bloco.adicionais].join(' + ')}</div>
               <PillTag tone={st.tom}>{st.texto}</PillTag>
             </div>
-            {bloco.observacoes ? <p className="rounded-tile bg-tile-2 p-3 text-[13px] text-ink-2">{bloco.observacoes}</p> : null}
+            {bloco.observacoes ? <p className="rounded-tile bg-tile-2 p-3 text-body-sm text-ink-2">{bloco.observacoes}</p> : null}
             {bloco.situacao === 'em_atendimento' && me.papel !== 'profissional' ? (
               <div>
                 <button
@@ -127,12 +127,12 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
                   onClick={() => void abrirComanda(bloco)}
                   disabled={abrindo}
                   aria-busy={abrindo}
-                  className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white hover:bg-action-coral-h disabled:opacity-60', focusRing)}
+                  className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-title-sm font-semibold text-white hover:bg-action-coral-h disabled:opacity-60', focusRing)}
                 >
                   {abrindo ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ReceiptTextIcon className="size-4" aria-hidden="true" />}
                   Fechar comanda
                 </button>
-                {erroComanda ? <p role="alert" className="mt-2 text-[12.5px] text-red">{erroComanda}</p> : null}
+                {erroComanda ? <p role="alert" className="mt-2 text-label text-red">{erroComanda}</p> : null}
               </div>
             ) : null}
             {podeRemarcar(bloco.status) ? (
@@ -140,7 +140,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
                 {ehHoje ? (
                   <BotaoComando acao="chegada" agendamentoId={bloco.id} scope={scope} rotulo="Chegou" icone={<CheckIcon className="size-4" aria-hidden="true" />} className="min-h-12 w-full bg-action text-white" aoConfirmar={() => { toast(`${primeiro} está na espera.`); onClose() }} />
                 ) : null}
-                <button type="button" onClick={() => onRemarcar(bloco)} className={cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}>
+                <button type="button" onClick={() => onRemarcar(bloco)} className={cn('inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-tile-2 px-4 text-body-lg font-semibold text-ink', focusRing)}>
                   <CalendarClockIcon className="size-4" aria-hidden="true" />
                   Remarcar
                 </button>
@@ -159,7 +159,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
                       onClose()
                     }}
                   />
-                  <button type="button" onClick={() => setCancelando(true)} className={cn('inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-red', focusRing)}>
+                  <button type="button" onClick={() => setCancelando(true)} className={cn('inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-red', focusRing)}>
                     <BanIcon className="size-4" aria-hidden="true" />
                     Cancelar
                   </button>

@@ -45,7 +45,7 @@ function ItemDaLista({ notificacao }: { notificacao: Notificacao }) {
     <li className="flex items-center gap-2.5 py-[9px] border-t border-hair first:border-t-0">
       <span
         className={cn(
-          'grid size-8 shrink-0 place-items-center rounded-full text-[15px]',
+          'grid size-8 shrink-0 place-items-center rounded-full text-title-sm',
           naoLida ? 'bg-purple-50 text-purple-d' : 'bg-fill text-ink-2'
         )}
         aria-hidden="true"
@@ -53,7 +53,7 @@ function ItemDaLista({ notificacao }: { notificacao: Notificacao }) {
         <Icone className="size-[15px]" strokeWidth={2} />
       </span>
       <div className="min-w-0 flex-1 flex flex-col">
-        <b className={cn('text-[13px] text-ink leading-tight truncate', naoLida ? 'font-semibold' : 'font-medium')}>
+        <b className={cn('text-body-sm text-ink leading-tight truncate', naoLida ? 'font-semibold' : 'font-medium')}>
           {notificacao.titulo}
         </b>
         {notificacao.descricao ? <span className="text-xs text-ink-3 leading-tight mt-0.5 truncate">{notificacao.descricao}</span> : null}
@@ -93,7 +93,7 @@ function FolhaDeNotificacoes({ open, onOpenChange, visao }: { open: boolean; onO
       title="Notificações"
       description="O que mudou por aqui."
       footer={
-        <button type="button" onClick={() => onOpenChange(false)} className={cn('rounded-full bg-tile-2 text-[15px] font-semibold text-ink', focusRing)}>
+        <button type="button" onClick={() => onOpenChange(false)} className={cn('rounded-full bg-tile-2 text-title-sm font-semibold text-ink', focusRing)}>
           Fechar
         </button>
       }

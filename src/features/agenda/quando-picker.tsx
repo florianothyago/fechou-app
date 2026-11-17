@@ -117,8 +117,8 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
           {procurando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ZapIcon className="size-4" aria-hidden="true" />}
         </span>
         <span className="min-w-0 flex-1">
-          <small className="block text-[12px] text-ink-2">Próximo horário livre</small>
-          <b className="block text-[14.5px] font-semibold text-ink">
+          <small className="block text-meta text-ink-2">Próximo horário livre</small>
+          <b className="block text-button font-semibold text-ink">
             {pronto ? (semProximo ? 'Nenhum nos próximos dias' : 'Procurar agora') : 'Escolha a profissional e o serviço'}
           </b>
         </span>
@@ -127,7 +127,7 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
 
       <Tile className="p-3">
         <div className="flex items-center justify-between gap-2 px-1">
-          <b className="text-[15px] font-semibold text-ink">
+          <b className="text-title-sm font-semibold text-ink">
             {MESES[Number(meio.slice(5, 7)) - 1].replace(/^./, (c) => c.toUpperCase())} {meio.slice(0, 4)}
           </b>
           <div className="flex gap-1">
@@ -145,7 +145,7 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
             </button>
           </div>
         </div>
-        <div aria-hidden="true" className="mt-1 grid grid-cols-7 text-center text-[11.5px] text-ink-3">
+        <div aria-hidden="true" className="mt-1 grid grid-cols-7 text-center text-caption text-ink-3">
           {INICIAIS.map((l, i) => (
             <span key={i}>{l}</span>
           ))}
@@ -163,7 +163,7 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
                 aria-label={`${dataExtensa(d)}${d === hoje ? ', hoje' : ''}`}
                 onClick={() => escolherDia(d)}
                 className={cn(
-                  'flex min-h-12 flex-col items-center justify-center rounded-full text-[15px] font-semibold transition-colors motion-reduce:transition-none',
+                  'flex min-h-12 flex-col items-center justify-center rounded-full text-title-sm font-semibold transition-colors motion-reduce:transition-none',
                   ativo ? 'bg-ink text-white' : passado ? 'text-ink-3/60' : 'text-ink hover:bg-ink/6',
                   focusRing,
                 )}
@@ -177,12 +177,12 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
       </Tile>
 
       <div className="flex items-baseline justify-between px-0.5">
-        <b className="text-[15px] font-semibold text-ink">{valor.data === hoje ? `Hoje, ${dataCurta(valor.data).split(', ').pop()}` : dataCurta(valor.data)}</b>
+        <b className="text-title-sm font-semibold text-ink">{valor.data === hoje ? `Hoje, ${dataCurta(valor.data).split(', ').pop()}` : dataCurta(valor.data)}</b>
         <HorariosResumo estado={estado} hoje={hoje} data={valor.data} agoraMin={agoraMin} />
       </div>
 
       {!pronto ? (
-        <p className="rounded-tile bg-tile-2 p-3 text-[13px] text-ink-2">Escolha o serviço para ver os horários livres de {profissionalId ? 'quem vai atender' : 'cada profissional'}.</p>
+        <p className="rounded-tile bg-tile-2 p-3 text-body-sm text-ink-2">Escolha o serviço para ver os horários livres de {profissionalId ? 'quem vai atender' : 'cada profissional'}.</p>
       ) : (
         <ReadStateView
           state={estado}
@@ -209,7 +209,7 @@ function HorariosResumo({ estado, hoje, data, agoraMin }: { estado: ReturnType<t
   const n = futuros(estado.value, data, hoje, agoraMin).length
   if (n === 0) return null
   return (
-    <span className="text-[12.5px] text-ink-2">
+    <span className="text-label text-ink-2">
       {n} {plural(n, 'horário livre', 'horários livres')}
     </span>
   )
@@ -221,7 +221,7 @@ function ListaDeHorarios({ slots, escolhido, onEscolher }: { slots: string[]; es
     <div className="flex flex-col gap-2.5">
       {grupos.map(([nome, lista]) => (
         <section key={nome} aria-label={nome}>
-          <h4 className="mb-1.5 px-0.5 text-[12.5px] font-semibold text-ink-2">{nome}</h4>
+          <h4 className="mb-1.5 px-0.5 text-label font-semibold text-ink-2">{nome}</h4>
           <div className="grid grid-cols-4 gap-2">
             {lista.map((hora) => (
               <button
@@ -230,7 +230,7 @@ function ListaDeHorarios({ slots, escolhido, onEscolher }: { slots: string[]; es
                 aria-pressed={escolhido === hora}
                 onClick={() => onEscolher(hora)}
                 className={cn(
-                  'min-h-11 rounded-[16px] text-[14px] font-semibold tabular-nums shadow-lift ring-1 ring-inset ring-ink/7 transition-colors motion-reduce:transition-none',
+                  'min-h-11 rounded-[16px] text-body-lg font-semibold tabular-nums shadow-lift ring-1 ring-inset ring-ink/7 transition-colors motion-reduce:transition-none',
                   escolhido === hora ? 'bg-ink text-white' : 'bg-tile text-ink hover:bg-tile-2',
                   focusRing,
                 )}

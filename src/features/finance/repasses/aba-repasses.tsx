@@ -60,11 +60,11 @@ const diaHoraNoFuso = (iso: string, fuso: string | null): string => {
 }
 
 const botaoRoxo = cn(
-  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-purple-d px-4 text-[13.5px] font-semibold text-white shadow-lift transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
+  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-purple-d px-4 text-body font-semibold text-white shadow-lift transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
   focusRing,
 )
 
-const botaoSuave = cn('inline-flex min-h-10 items-center justify-center rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink', focusRing)
+const botaoSuave = cn('inline-flex min-h-10 items-center justify-center rounded-full bg-tile-2 px-4 text-body font-semibold text-ink', focusRing)
 
 const juntar = (repasses: RepasseDaProfissional[], saldos: Saldos): Linha[] =>
   repasses.map((r) => ({ ...r, vinculo: saldos.profissionais.find((s) => s.profissionalId === r.profissional.id)?.tipoVinculo ?? null }))
@@ -73,10 +73,10 @@ const juntar = (repasses: RepasseDaProfissional[], saldos: Saldos): Linha[] =>
 function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onPagar: (l: Linha) => void; onExtrato: (l: Linha) => void }) {
   return (
     <Tile className="p-0 overflow-hidden">
-      <table className="w-full text-[13.5px]">
+      <table className="w-full text-body">
         <caption className="sr-only">Repasses por profissional</caption>
         <thead>
-          <tr className="border-b border-ink/8 text-left text-[11px] font-semibold tracking-[.06em] text-ink-3 uppercase">
+          <tr className="border-b border-ink/8 text-left text-micro font-semibold tracking-[.06em] text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Profissional</th>
             <th scope="col" className="px-3 py-3">Vínculo</th>
             <th scope="col" className="px-3 py-3 text-right">A pagar</th>
@@ -108,12 +108,12 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
                 <td className="px-3 py-3 text-right font-semibold text-ink tabular-nums">
                   {sublocada ? '—' : formatBRL(saldoExibido)}
                 </td>
-                <td className="px-3 py-3 text-ink text-[13px]">{vemDe}</td>
-                <td className="px-3 py-3 text-ink text-[13px]">{ultimoRepasse}</td>
-                <td className="px-3 py-3 text-ink text-[13px]">{regra}</td>
+                <td className="px-3 py-3 text-ink text-body-sm">{vemDe}</td>
+                <td className="px-3 py-3 text-ink text-body-sm">{ultimoRepasse}</td>
+                <td className="px-3 py-3 text-ink text-body-sm">{regra}</td>
                 <td className="px-4 py-3 text-right">
                   {sublocada ? (
-                    <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-[11.5px] font-semibold text-green">
+                    <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-caption font-semibold text-green">
                       {l.aluguel ? (l.aluguel.pagoNoMes ? 'Aluguel do mês pago' : 'Aluguel do mês a receber') : 'Sublocação'}
                     </span>
                   ) : saldoExibido > 0 ? (
@@ -127,11 +127,11 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
                     </button>
                   ) : (
                     <span className="inline-flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[11.5px] font-semibold text-green [&_svg]:size-3">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-caption font-semibold text-green [&_svg]:size-3">
                         <CheckIcon aria-hidden="true" />
                         Em dia
                       </span>
-                      <button type="button" className={cn('text-[12.5px] font-semibold text-purple-d', focusRing)} onClick={() => onExtrato(l)}>
+                      <button type="button" className={cn('text-label font-semibold text-purple-d', focusRing)} onClick={() => onExtrato(l)}>
                         extrato
                       </button>
                     </span>
@@ -153,7 +153,7 @@ const diaMesCurto = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 function ValorGrande({ valor }: { valor: number }) {
   const { integer, cents, negative } = splitMoney(valor)
   return (
-    <b className="text-[30px] leading-none font-normal text-ink tabular-nums">
+    <b className="text-display-sm leading-none font-normal text-ink tabular-nums">
       {negative ? '−' : ''}R$ {integer}
       {cents !== '00' ? <span className="text-[18px]">,{cents}</span> : null}
     </b>
@@ -195,13 +195,13 @@ function PainelPagar({
       footer={
         <div className="space-y-2">
           {comando.error && !incerto ? (
-            <p role="alert" className="text-[13px] text-red">
+            <p role="alert" className="text-body-sm text-red">
               {explicarRecusaDoRepasse(comando.error)}
             </p>
           ) : null}
           {incerto ? (
             <div role="alert" className="space-y-2">
-              <p className="text-[13px] text-ink-2">A resposta se perdeu. O repasse pode ou não ter sido registrado; repetir não paga duas vezes.</p>
+              <p className="text-body-sm text-ink-2">A resposta se perdeu. O repasse pode ou não ter sido registrado; repetir não paga duas vezes.</p>
               <button type="button" onClick={() => void comando.retry()} className={cn(botaoSuave, 'min-h-[52px] w-full')}>
                 Tentar de novo
               </button>
@@ -215,7 +215,7 @@ function PainelPagar({
                 type="button"
                 disabled={!pode}
                 onClick={() => void comando.execute({ profissionalId: linha.profissional.id, valor: valor ?? 0 })}
-                className={cn(botaoRoxo, 'min-h-[52px] text-[15px] [&_svg]:size-[17px]')}
+                className={cn(botaoRoxo, 'min-h-[52px] text-title-sm [&_svg]:size-[17px]')}
               >
                 <CheckIcon aria-hidden="true" />
                 {ocupado ? 'Registrando…' : 'Registrar repasse'}
@@ -229,9 +229,9 @@ function PainelPagar({
         <Tile className="flex items-center gap-4 py-4">
           <div className="text-center pr-3 border-r border-ink/8">
             <ValorGrande valor={linha.saldoAPagar} />
-            <span className="block text-[12.5px] text-ink-3">a pagar</span>
+            <span className="block text-label text-ink-3">a pagar</span>
           </div>
-          <div className="min-w-0 flex-1 text-[12.5px] text-ink-3 space-y-0.5">
+          <div className="min-w-0 flex-1 text-label text-ink-3 space-y-0.5">
             {linha.origemSaldo ? <div>Vem de {linha.origemSaldo}</div> : null}
             {linha.ultimoRepasse ? <div>Último repasse {diaMesCurto(linha.ultimoRepasse.em)} · {formatBRL(linha.ultimoRepasse.valor)}</div> : null}
             <div>{linha.proximoRepasse ? `Próximo ${quandoCivil(linha.proximoRepasse.quando)}` : 'Repasse a realizar'}</div>
@@ -239,7 +239,7 @@ function PainelPagar({
         </Tile>
 
         <div>
-          <label htmlFor="repasse-valor" className="mx-1 mb-1.5 block text-[13px] text-ink-2">
+          <label htmlFor="repasse-valor" className="mx-1 mb-1.5 block text-body-sm text-ink-2">
             Valor do repasse
           </label>
           <input
@@ -249,9 +249,9 @@ function PainelPagar({
             aria-describedby="repasse-valor-dica"
             disabled={ocupado || incerto}
             onChange={(e) => setCampo(e.target.value)}
-            className={cn('h-12 w-full rounded-2xl bg-white px-4 text-[15px] text-ink tabular-nums shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
+            className={cn('h-12 w-full rounded-2xl bg-white px-4 text-title-sm text-ink tabular-nums shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
           />
-          <small id="repasse-valor-dica" className="mx-1 mt-1.5 block text-[12px] text-ink-3">
+          <small id="repasse-valor-dica" className="mx-1 mt-1.5 block text-meta text-ink-3">
             Pode pagar parte. O saldo nunca fica negativo.
           </small>
         </div>
@@ -261,8 +261,8 @@ function PainelPagar({
             <DiamondIcon className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <b className="block text-[14px] font-semibold text-ink leading-tight">Pix</b>
-            <span className="text-[12.5px] text-ink-3">{linha.chavePix ? `chave ${linha.chavePix}` : 'Transferência via Pix · chave não cadastrada'}</span>
+            <b className="block text-body-lg font-semibold text-ink leading-tight">Pix</b>
+            <span className="text-label text-ink-3">{linha.chavePix ? `chave ${linha.chavePix}` : 'Transferência via Pix · chave não cadastrada'}</span>
           </div>
           {linha.chavePix ? (
             <button
@@ -280,7 +280,7 @@ function PainelPagar({
           ) : null}
         </Tile>
 
-        <p className="mx-0.5 text-[12.5px] text-ink-3">O Fechou registra o repasse; o Pix você faz no app do banco.</p>
+        <p className="mx-0.5 text-label text-ink-3">O Fechou registra o repasse; o Pix você faz no app do banco.</p>
       </div>
     </SidePanel>
   )
@@ -299,28 +299,28 @@ function LinhaDoExtrato({ m, todos, timeZone, scope }: { m: Movimento; todos: re
     <li className={cn('py-2.5', m.reversed && 'opacity-55')}>
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <b className="block text-[14px] font-medium text-ink">{m.description}</b>
-          <span className="text-[12px] text-ink-3">
+          <b className="block text-body-lg font-medium text-ink">{m.description}</b>
+          <span className="text-meta text-ink-3">
             {diaHoraNoFuso(m.occurredAt, timeZone)} · {tipoDoMovimento(m)}
             {m.reversed ? ' · estornada' : ''}
           </span>
         </div>
-        <span className={cn('text-[14px] font-semibold tabular-nums', m.kind === 'estorno' ? 'text-red' : valor < 0 ? 'text-ink-2' : 'text-ink')}>
+        <span className={cn('text-body-lg font-semibold tabular-nums', m.kind === 'estorno' ? 'text-red' : valor < 0 ? 'text-ink-2' : 'text-ink')}>
           {valor < 0 ? '− ' : '+ '}{formatBRL(Math.abs(valor))}
         </span>
         {m.canReverse && !confirmando ? (
-          <button type="button" className={cn('text-[13px] font-semibold text-purple-d', focusRing)} onClick={() => setConfirmando(true)}>
+          <button type="button" className={cn('text-body-sm font-semibold text-purple-d', focusRing)} onClick={() => setConfirmando(true)}>
             estornar
           </button>
         ) : null}
       </div>
       {confirmando ? (
         <div role="group" aria-label="Confirmar estorno" className="mt-2 rounded-2xl bg-tile-2 p-3">
-          <p className="text-[12.5px] text-ink-2">
+          <p className="text-label text-ink-2">
             Estornar {formatBRL(Math.abs(m.amount))}? Uma linha nova compensa esta; nada é apagado.
           </p>
           {comando.error ? (
-            <p role="alert" className="mt-1 text-[12.5px] text-red">
+            <p role="alert" className="mt-1 text-label text-red">
               {explicarRecusaDoEstorno(comando.error)}
             </p>
           ) : null}
@@ -364,11 +364,11 @@ function PainelExtrato({
       description="cada linha é um registro; nada é apagado"
     >
       {consulta.isPending ? (
-        <p className="text-[13px] text-ink-3">Carregando o extrato…</p>
+        <p className="text-body-sm text-ink-3">Carregando o extrato…</p>
       ) : consulta.isError ? (
         <div role="alert" className="space-y-2">
-          <p className="text-[13.5px] font-semibold text-ink">Não foi possível carregar o extrato</p>
-          <p className="text-[12.5px] text-ink-3">Nada foi apagado. Tente de novo em instantes.</p>
+          <p className="text-body font-semibold text-ink">Não foi possível carregar o extrato</p>
+          <p className="text-label text-ink-3">Nada foi apagado. Tente de novo em instantes.</p>
           <button type="button" className={botaoSuave} onClick={() => void consulta.refetch()}>
             Tentar de novo
           </button>
@@ -385,12 +385,12 @@ function PainelExtrato({
               {consulta.isFetchingNextPage ? 'Carregando…' : 'Ver mais antigos'}
             </button>
           ) : null}
-          <p className="mx-0.5 text-[12.5px] text-ink-3">
+          <p className="mx-0.5 text-label text-ink-3">
             Estornar cria uma linha nova que compensa a original. O histórico continua completo.
           </p>
         </div>
       ) : (
-        <p className="py-6 text-center text-[13px] text-ink-3">Nenhum lançamento no extrato.</p>
+        <p className="py-6 text-center text-body-sm text-ink-3">Nenhum lançamento no extrato.</p>
       )}
     </SidePanel>
   )
@@ -423,11 +423,11 @@ export function AbaRepasses({ salaoId, timeZone, scope }: { salaoId: string; tim
             <div className="px-0.5">
               <h3 className="flex items-center gap-2 text-[16px] font-semibold text-ink">
                 A pagar às profissionais
-                <em className="rounded-full bg-ink/7 px-2 py-0.5 text-[11.5px] font-semibold not-italic text-ink-2 tabular-nums">
+                <em className="rounded-full bg-ink/7 px-2 py-0.5 text-caption font-semibold not-italic text-ink-2 tabular-nums">
                   {formatBRL(totalExibido)}
                 </em>
               </h3>
-              <span className="text-[12.5px] text-ink-3">
+              <span className="text-label text-ink-3">
                 Saldo de cada uma vem das comandas fechadas. Você registra o repasse depois de fazer o Pix.
               </span>
             </div>
@@ -436,7 +436,7 @@ export function AbaRepasses({ salaoId, timeZone, scope }: { salaoId: string; tim
               onPagar={(linha) => setPainel({ tipo: 'pagar', linha })}
               onExtrato={(linha) => setPainel({ tipo: 'extrato', linha })}
             />
-            <p className="px-0.5 text-[12.5px] text-ink-3">
+            <p className="px-0.5 text-label text-ink-3">
               Clique em Pagar para ver o extrato da profissional. Gorjeta é 100% de quem atendeu. Sublocada recebe direto da cliente e paga aluguel ao salão.
             </p>
             {painel?.tipo === 'pagar' ? (

@@ -84,7 +84,7 @@ export function Segmented<T extends string = string>({ options, value, onChange,
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(option.id)}
               className={cn(
-                'relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1.5 text-[12px] font-medium transition-colors duration-200 ease-standard sm:gap-1.5 sm:px-3 sm:text-[13px] md:min-h-9',
+                'relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1.5 text-meta font-medium transition-colors duration-200 ease-standard sm:gap-1.5 sm:px-3 sm:text-body-sm md:min-h-9',
                 active ? 'font-semibold text-ink' : 'text-ink-2',
                 focusRing,
               )}
@@ -101,7 +101,7 @@ export function Segmented<T extends string = string>({ options, value, onChange,
               {option.count != null ? (
                 <em
                   className={cn(
-                    'relative z-10 grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-[5px] text-[11px] font-bold not-italic',
+                    'relative z-10 grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-[5px] text-micro font-bold not-italic',
                     active ? 'bg-action text-white' : 'bg-ink/6 text-ink-2',
                   )}
                 >

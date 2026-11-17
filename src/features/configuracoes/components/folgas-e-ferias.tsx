@@ -94,15 +94,15 @@ export function FolgasEFerias({ equipe }: { equipe: readonly ConfigProfissional[
       <ReadStateView state={toReadState(consulta)} onRetry={() => void consulta.refetch()} rows={2}>
         {(lista) => (
           <ul>
-            {lista.length === 0 ? <li className="py-2 text-[13px] text-ink-2">Nenhuma folga ou férias marcada daqui pra frente.</li> : null}
+            {lista.length === 0 ? <li className="py-2 text-body-sm text-ink-2">Nenhuma folga ou férias marcada daqui pra frente.</li> : null}
             {lista.map((item) => (
               <li key={item.id} className="flex items-center gap-3 border-b border-hair py-2.5">
                 <Avatar nome={item.profissional.nome} tamanho={32} />
                 <div className="min-w-0 flex-1">
-                  <b className="block text-[14px] font-semibold text-ink">
+                  <b className="block text-body-lg font-semibold text-ink">
                     {item.profissional.nome.split(' ')[0]} · {TIPO[item.tipo]}
                   </b>
-                  <span className="block text-[12px] text-ink-2">
+                  <span className="block text-meta text-ink-2">
                     {periodoTexto(item.inicio, item.fim)} · {situacaoDasClientes(item)}
                   </span>
                 </div>
@@ -110,7 +110,7 @@ export function FolgasEFerias({ equipe }: { equipe: readonly ConfigProfissional[
                   type="button"
                   aria-label={`Editar ${TIPO[item.tipo].toLowerCase()} de ${item.profissional.nome}`}
                   onClick={() => setPainel({ tipo: 'editar', item })}
-                  className={cn('min-h-10 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink hover:bg-ink/10', focusRing)}
+                  className={cn('min-h-10 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink hover:bg-ink/10', focusRing)}
                 >
                   Editar
                 </button>
@@ -122,7 +122,7 @@ export function FolgasEFerias({ equipe }: { equipe: readonly ConfigProfissional[
       <button
         type="button"
         onClick={() => setPainel({ tipo: 'novo' })}
-        className={cn('mt-2 min-h-10 rounded-full px-1 text-[13px] font-semibold text-purple-d', focusRing)}
+        className={cn('mt-2 min-h-10 rounded-full px-1 text-body-sm font-semibold text-purple-d', focusRing)}
       >
         + Adicionar folga ou férias
       </button>
@@ -179,7 +179,7 @@ function NovaAusenciaForm({ equipe, hoje, onCriada }: { equipe: readonly ConfigP
         if (valido && !criar.isPending) criar.mutate()
       }}
     >
-      <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">
+      <label className="flex flex-col gap-1 text-label text-ink-2">
         Profissional
         <select value={profissionalId} onChange={(e) => setProfissionalId(e.target.value)} className={cn(campoClasses, 'w-full')}>
           {equipe.map((p) => (
@@ -199,27 +199,27 @@ function NovaAusenciaForm({ equipe, hoje, onCriada }: { equipe: readonly ConfigP
         onChange={setTipo}
       />
       <div className="grid grid-cols-2 gap-2">
-        <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">
+        <label className="flex flex-col gap-1 text-label text-ink-2">
           {tipo === 'folga' ? 'Dia' : 'De'}
           <input type="date" min={hoje} value={inicio} onChange={(e) => setInicio(e.target.value)} className={cn(campoClasses, 'w-full')} />
         </label>
         {tipo === 'ferias' ? (
-          <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">
+          <label className="flex flex-col gap-1 text-label text-ink-2">
             Até
             <input type="date" min={inicio} value={fim} onChange={(e) => setFim(e.target.value)} className={cn(campoClasses, 'w-full')} />
           </label>
         ) : null}
       </div>
-      <p className="text-[12px] text-ink-3">Nesse período a agenda online não oferece horário com ela. Quem já tem horário marcado aparece em seguida para você avisar.</p>
+      <p className="text-meta text-ink-3">Nesse período a agenda online não oferece horário com ela. Quem já tem horário marcado aparece em seguida para você avisar.</p>
       {criar.isError ? (
-        <p role="alert" className="text-[12.5px] text-red">
+        <p role="alert" className="text-label text-red">
           {mensagemDeErro(criar.error)}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={!valido || criar.isPending}
-        className={cn('min-h-11 rounded-full bg-action px-5 text-[14px] font-semibold text-white hover:bg-action-h disabled:opacity-50', focusRing)}
+        className={cn('min-h-11 rounded-full bg-action px-5 text-body-lg font-semibold text-white hover:bg-action-h disabled:opacity-50', focusRing)}
       >
         {criar.isPending ? 'Salvando…' : 'Salvar'}
       </button>
@@ -241,7 +241,7 @@ function AvisarClientes({ criada, onAvisou, onConcluir }: { criada: ConfigAusenc
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] text-ink-2">
+      <p className="text-body-sm text-ink-2">
         {criada.afetados.length === 1 ? '1 cliente tem' : `${criada.afetados.length} clientes têm`} horário com a {primeiro} em{' '}
         {periodoTexto(criada.inicio, criada.fim)}. Avise cada uma para remarcar.
       </p>
@@ -256,11 +256,11 @@ function AvisarClientes({ criada, onAvisou, onConcluir }: { criada: ConfigAusenc
           return (
             <li key={a.agendamentoId} className="flex items-center gap-3 border-t border-hair px-3.5 py-3 first:border-t-0">
               <div className="min-w-0 flex-1">
-                <b className="block truncate text-[14px] font-semibold text-ink">{a.clienteNome}</b>
-                <span className="text-[12px] text-ink-2">{quando}</span>
+                <b className="block truncate text-body-lg font-semibold text-ink">{a.clienteNome}</b>
+                <span className="text-meta text-ink-2">{quando}</span>
               </div>
               {feito ? (
-                <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-green">
+                <span className="inline-flex items-center gap-1 text-label font-semibold text-green">
                   <CheckIcon className="size-3.5" aria-hidden="true" />
                   Avisada
                 </span>
@@ -275,7 +275,7 @@ function AvisarClientes({ criada, onAvisou, onConcluir }: { criada: ConfigAusenc
                     if (!link) e.preventDefault()
                     if (!avisar.isPending) avisar.mutate(a.agendamentoId)
                   }}
-                  className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-action px-4 text-[13px] font-semibold text-white hover:bg-action-h', focusRing)}
+                  className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-action px-4 text-body-sm font-semibold text-white hover:bg-action-h', focusRing)}
                 >
                   <MessageCircleIcon className="size-3.5" aria-hidden="true" />
                   {link ? 'Avisar' : 'Marcar avisada'}
@@ -288,7 +288,7 @@ function AvisarClientes({ criada, onAvisou, onConcluir }: { criada: ConfigAusenc
       <button
         type="button"
         onClick={onConcluir}
-        className={cn('min-h-11 rounded-full bg-tile-2 px-5 text-[14px] font-semibold text-ink hover:bg-ink/10', focusRing)}
+        className={cn('min-h-11 rounded-full bg-tile-2 px-5 text-body-lg font-semibold text-ink hover:bg-ink/10', focusRing)}
       >
         Concluir
       </button>
@@ -300,12 +300,12 @@ function EditarAusencia({ item, onRemovida }: { item: ConfigAusencia; onRemovida
   const remover = useMutation({ mutationFn: () => removerAusencia(item.id), onSuccess: onRemovida })
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13.5px] text-ink">
+      <p className="text-body text-ink">
         {periodoTexto(item.inicio, item.fim)} · {situacaoDasClientes(item)}
       </p>
-      <p className="text-[12px] text-ink-3">Para mudar as datas, remova e adicione de novo. Remover volta a oferecer horários dela na agenda online.</p>
+      <p className="text-meta text-ink-3">Para mudar as datas, remova e adicione de novo. Remover volta a oferecer horários dela na agenda online.</p>
       {remover.isError ? (
-        <p role="alert" className="text-[12.5px] text-red">
+        <p role="alert" className="text-label text-red">
           {mensagemDeErro(remover.error)}
         </p>
       ) : null}
@@ -313,7 +313,7 @@ function EditarAusencia({ item, onRemovida }: { item: ConfigAusencia; onRemovida
         type="button"
         disabled={remover.isPending}
         onClick={() => remover.mutate()}
-        className={cn('min-h-11 rounded-full bg-tile-2 px-5 text-[14px] font-semibold text-red hover:bg-ink/10 disabled:opacity-50', focusRing)}
+        className={cn('min-h-11 rounded-full bg-tile-2 px-5 text-body-lg font-semibold text-red hover:bg-ink/10 disabled:opacity-50', focusRing)}
       >
         {remover.isPending ? 'Removendo…' : `Remover ${TIPO[item.tipo].toLowerCase()}`}
       </button>

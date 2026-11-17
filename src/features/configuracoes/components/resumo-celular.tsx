@@ -34,15 +34,15 @@ function Linha({ icone, titulo, apoio }: { icone: ReactNode; titulo: string; apo
         {icone}
       </span>
       <div className="min-w-0 flex-1">
-        <b className="block text-[14px] font-semibold text-ink">{titulo}</b>
-        <span className="block text-[12.5px] text-ink-3">{apoio}</span>
+        <b className="block text-body-lg font-semibold text-ink">{titulo}</b>
+        <span className="block text-label text-ink-3">{apoio}</span>
       </div>
     </div>
   )
 }
 
 function Titulo({ children }: { children: ReactNode }) {
-  return <h2 className="mx-0.5 mt-6 mb-3 text-[17px] font-medium tracking-[-0.015em] text-ink">{children}</h2>
+  return <h2 className="mx-0.5 mt-6 mb-3 text-title font-medium tracking-[-0.015em] text-ink">{children}</h2>
 }
 
 /**
@@ -64,15 +64,15 @@ export function ResumoCelular() {
   return (
     <main data-slot="cfg-resumo-celular" className="px-4 pt-4 pb-32">
       <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">Configurações</h1>
-      <p className="text-[13px] text-ink-3">Resumo do salão</p>
+      <p className="text-body-sm text-ink-3">Resumo do salão</p>
 
       <div role="note" className="mt-3 flex items-center gap-3 rounded-[22px] bg-tile/80 px-3.5 py-3 shadow-soft ring-1 ring-inset ring-ink/7">
         <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full bg-amber-50 text-amber">
           <LayersIcon className="size-[17px]" />
         </span>
         <div>
-          <b className="block text-[14px] font-semibold text-ink">Ajustes completos no computador</b>
-          <span className="text-[12.5px] text-ink-2">Horários, regras, equipe, acessos e mensagens automáticas.</span>
+          <b className="block text-body-lg font-semibold text-ink">Ajustes completos no computador</b>
+          <span className="text-label text-ink-2">Horários, regras, equipe, acessos e mensagens automáticas.</span>
         </div>
       </div>
 
@@ -93,10 +93,10 @@ export function ResumoCelular() {
             <>
               <section className="glass-accent rounded-tile p-[18px] text-white" aria-label="Link de reserva do salão">
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-medium text-white/90">Link de reserva do salão</span>
+                  <span className="text-body-sm font-medium text-white/90">Link de reserva do salão</span>
                   <LinkIcon className="size-[18px] text-white/80" aria-hidden="true" />
                 </div>
-                <div className="mt-3 text-[17px] font-semibold break-all text-white">{linkDoSalao(r.salao.slug)}</div>
+                <div className="mt-3 text-title font-semibold break-all text-white">{linkDoSalao(r.salao.slug)}</div>
                 <div className="mt-3.5 flex flex-wrap gap-2">
                   <BotaoCopiarLink
                     slug={r.salao.slug}
@@ -107,7 +107,7 @@ export function ResumoCelular() {
                     target="_blank"
                     rel="noreferrer"
                     className={cn(
-                      'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/20 px-4 text-[13px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] backdrop-blur-md hover:bg-white/30',
+                      'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/20 px-4 text-body-sm font-semibold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] backdrop-blur-md hover:bg-white/30',
                       focusRing,
                     )}
                   >

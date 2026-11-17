@@ -159,7 +159,7 @@ function BotaoFecharComanda({
         aria-busy={carregando}
         aria-label="Fechar comanda"
         className={cn(
-          'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white hover:bg-action-coral-h disabled:opacity-60 transition-[transform,background-color] active:scale-[.985] motion-reduce:transition-none',
+          'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-title-sm font-semibold text-white hover:bg-action-coral-h disabled:opacity-60 transition-[transform,background-color] active:scale-[.985] motion-reduce:transition-none',
           focusRing,
         )}
       >
@@ -170,7 +170,7 @@ function BotaoFecharComanda({
         )}
         <span>Fechar comanda{valorTotal !== null && valorTotal > 0 ? ` · ${formatBRL(valorTotal)}` : ''}</span>
       </button>
-      {erro ? <p role="alert" className="mt-2 text-[12.5px] text-red">{erro}</p> : null}
+      {erro ? <p role="alert" className="mt-2 text-label text-red">{erro}</p> : null}
     </div>
   )
 }
@@ -244,8 +244,8 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
     <div className="flex items-center gap-3.5 pr-1">
       <Avatar nome={item.cliente.nome} tamanho={56} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[19px] font-semibold tracking-[-0.015em] text-ink">{item.cliente.nome}</div>
-        <div className="mt-0.5 text-[13px] font-normal text-ink-2">
+        <div className="truncate text-title-lg font-semibold tracking-[-0.015em] text-ink">{item.cliente.nome}</div>
+        <div className="mt-0.5 text-body-sm font-normal text-ink-2">
           {item.inicio}{item.fim ? `–${item.fim}` : ''} · com {item.profissional.nome}
         </div>
       </div>
@@ -277,7 +277,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
       }
     >
       {!item ? (
-        <p className="text-[13.5px] text-ink-2">Este atendimento não está mais na lista de hoje. Ele pode ter sido concluído, cancelado ou remarcado.</p>
+        <p className="text-body text-ink-2">Este atendimento não está mais na lista de hoje. Ele pode ter sido concluído, cancelado ou remarcado.</p>
       ) : (
         <div className="flex flex-col gap-4">
           {item.situacao === 'proxima' ? (
@@ -288,7 +288,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 scope={scope}
                 rotulo="Chegou"
                 icone={<CheckIcon className="size-4" aria-hidden="true" />}
-                className="w-full bg-action text-white hover:bg-action-h min-h-11 text-[14.5px]"
+                className="w-full bg-action text-white hover:bg-action-h min-h-11 text-button"
                 aoConfirmar={() => toast(`${primeiroNome(item.cliente.nome)} chegou · ${primeiroNome(item.profissional.nome)} foi avisada`)}
               />
             </div>
@@ -300,10 +300,10 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 <ClockIcon className="size-[18px]" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <b className="block text-[14px] font-semibold text-ink">
+                <b className="block text-body-lg font-semibold text-ink">
                   {(item.esperaMin ?? 0) < 1 ? 'Chegou agora' : `Chegou há ${item.esperaMin} min`}
                 </b>
-                <span className="text-[12.5px] text-ink-2">esperando {primeiroNome(item.profissional.nome)}</span>
+                <span className="text-label text-ink-2">esperando {primeiroNome(item.profissional.nome)}</span>
               </div>
               <BotaoComando
                 acao="iniciar"
@@ -317,7 +317,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
           ) : null}
 
           {item.situacao === 'atendimento' ? (
-            <div className="rounded-[22px] bg-tile p-3 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
+            <div className="rounded-[22px] bg-tile p-3 text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
               Em atendimento{item.fim ? `, previsto até ${item.fim}` : ''}.
             </div>
           ) : null}
@@ -339,7 +339,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-ink group-hover:bg-ink/6 transition-colors">
                 <MessageCircleIcon className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-[11.5px] font-medium text-ink-2">WhatsApp</span>
+              <span className="text-caption font-medium text-ink-2">WhatsApp</span>
             </a>
 
             <Link
@@ -349,7 +349,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-ink group-hover:bg-ink/6 transition-colors">
                 <CalendarSyncIcon className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-[11.5px] font-medium text-ink-2">Reagendar</span>
+              <span className="text-caption font-medium text-ink-2">Reagendar</span>
             </Link>
 
             {item.situacao !== 'atendimento' ? (
@@ -357,7 +357,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 acao="no-show"
                 agendamentoId={item.id}
                 scope={scope}
-                rotulo={<span className="text-[11.5px] font-medium text-ink-2">Não veio</span>}
+                rotulo={<span className="text-caption font-medium text-ink-2">Não veio</span>}
                 icone={
                   <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-ink group-hover:bg-ink/6 transition-colors">
                     <UserXIcon className="size-5" aria-hidden="true" />
@@ -380,17 +380,17 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-coral-d group-hover:bg-coral-50 transition-colors">
                 <BanIcon className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-[11.5px] font-medium text-coral-d">Cancelar</span>
+              <span className="text-caption font-medium text-coral-d">Cancelar</span>
             </button>
           </div>
 
           {confirmandoCancelamento ? (
             <div className="flex flex-col gap-2.5 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-red/25">
               <div>
-                <b className="block text-[14px] font-semibold text-ink">
+                <b className="block text-body-lg font-semibold text-ink">
                   Cancelar o atendimento de {primeiroNome(item.cliente.nome)}?
                 </b>
-                <p className="mt-0.5 text-[12.5px] text-ink-2">
+                <p className="mt-0.5 text-label text-ink-2">
                   O horário das {item.inicio} ficará livre para outra cliente.
                 </p>
               </div>
@@ -403,7 +403,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                     void (cancelamento.incerto ? cancelamento.controlador.retry() : cancelamento.executar())
                   }
                   className={cn(
-                    'inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-red px-4 text-[13px] font-semibold text-white hover:bg-red/90 disabled:opacity-60',
+                    'inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-red px-4 text-body-sm font-semibold text-white hover:bg-red/90 disabled:opacity-60',
                     focusRing,
                   )}
                 >
@@ -413,14 +413,14 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                   {cancelamento.incerto ? 'Tentar de novo' : 'Confirmar cancelamento'}
                 </button>
                 {cancelamento.recusado || (cancelamento.incerto && cancelamento.controlador.error) ? (
-                  <span role="alert" className="text-[11.5px] text-red">
+                  <span role="alert" className="text-caption text-red">
                     {mensagemDeErro(cancelamento.recusado ?? cancelamento.controlador.error)}
                   </span>
                 ) : null}
                 <button
                   type="button"
                   onClick={() => setConfirmandoCancelamento(false)}
-                  className={cn('min-h-11 w-full rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink', focusRing)}
+                  className={cn('min-h-11 w-full rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink', focusRing)}
                 >
                   Voltar
                 </button>
@@ -437,32 +437,32 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                   {comanda.itens && comanda.itens.length > 0 ? (
                     comanda.itens.map((it) => (
                       <div key={it.id} className="flex items-center justify-between py-2.5 first:pt-0">
-                        <span className="text-[14px] font-medium text-ink">{it.nome}</span>
-                        <span className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(it.valor)}</span>
+                        <span className="text-body-lg font-medium text-ink">{it.nome}</span>
+                        <span className="text-body-lg font-semibold text-ink tabular-nums">{formatBRL(it.valor)}</span>
                       </div>
                     ))
                   ) : (
                     <>
                       <div className="flex items-center justify-between pb-2.5">
-                        <span className="text-[14px] font-medium text-ink">{item.servico.nome}</span>
-                        <span className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(comanda.price)}</span>
+                        <span className="text-body-lg font-medium text-ink">{item.servico.nome}</span>
+                        <span className="text-body-lg font-semibold text-ink tabular-nums">{formatBRL(comanda.price)}</span>
                       </div>
                       {comanda.additions?.map((ad, idx) => (
                         <div key={idx} className="flex items-center justify-between py-2.5">
-                          <span className="text-[14px] font-medium text-ink">{ad}</span>
+                          <span className="text-body-lg font-medium text-ink">{ad}</span>
                         </div>
                       ))}
                     </>
                   )}
                   <div className="flex items-center justify-between pt-2.5">
-                    <span className="text-[14px] font-bold text-ink">Total</span>
-                    <span className="text-[15px] font-bold text-ink tabular-nums">{formatBRL(comanda.price)}</span>
+                    <span className="text-body-lg font-bold text-ink">Total</span>
+                    <span className="text-title-sm font-bold text-ink tabular-nums">{formatBRL(comanda.price)}</span>
                   </div>
                 </>
               ) : carregandoComanda ? (
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[14px] font-medium text-ink">{item.servico.nome}</span>
-                  <span role="status" aria-busy="true" className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-2">
+                  <span className="text-body-lg font-medium text-ink">{item.servico.nome}</span>
+                  <span role="status" aria-busy="true" className="inline-flex items-center gap-1.5 text-label text-ink-2">
                     <Loader2Icon className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     Carregando comanda…
                   </span>
@@ -470,14 +470,14 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               ) : (
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[14px] font-medium text-ink">{item.servico.nome}</span>
+                    <span className="text-body-lg font-medium text-ink">{item.servico.nome}</span>
                   </div>
-                  <div role="alert" className="flex flex-wrap items-center justify-between gap-2 pt-2.5 text-[12.5px] text-red">
+                  <div role="alert" className="flex flex-wrap items-center justify-between gap-2 pt-2.5 text-label text-red">
                     <span>{erroComanda ?? 'Não foi possível carregar o valor da comanda.'}</span>
                     <button
                       type="button"
                       onClick={tentarCarregarComanda}
-                      className={cn('min-h-9 rounded-full bg-tile-2 px-3.5 text-[12.5px] font-semibold text-ink', focusRing)}
+                      className={cn('min-h-9 rounded-full bg-tile-2 px-3.5 text-label font-semibold text-ink', focusRing)}
                     >
                       Tentar de novo
                     </button>
@@ -493,7 +493,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               <h3 id="det-obs" className="mb-2 text-[16px] font-semibold tracking-[-0.015em] text-ink">Observação</h3>
               <div className="flex items-start gap-3 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
                 <QuoteIcon className="size-4 shrink-0 text-ink-3 mt-0.5" aria-hidden="true" />
-                <span className="text-[13px] text-ink-2 leading-relaxed">{observacaoTexto}</span>
+                <span className="text-body-sm text-ink-2 leading-relaxed">{observacaoTexto}</span>
               </div>
             </section>
           ) : null}
@@ -508,10 +508,10 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                 <AlertTriangleIcon className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <b className="block text-[14px] font-semibold text-ink">
+                <b className="block text-body-lg font-semibold text-ink">
                   {item.cliente.faltasRecentes > 0 ? faltasTexto(item.cliente.faltasRecentes) : 'Sem faltas recentes'}
                 </b>
-                <span className="text-[12.5px] text-ink-2">
+                <span className="text-label text-ink-2">
                   {item.cliente.faltasRecentes > 0 ? 'Vale confirmar a presença na véspera.' : 'Nenhuma falta recente registrada.'}
                 </span>
               </div>
@@ -522,8 +522,8 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                   <AlertTriangleIcon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <b className="block text-[14px] font-semibold text-ink">Cuidado</b>
-                  <span className="text-[12.5px] text-ink-2">{item.cliente.cuidado}</span>
+                  <b className="block text-body-lg font-semibold text-ink">Cuidado</b>
+                  <span className="text-label text-ink-2">{item.cliente.cuidado}</span>
                 </div>
               </div>
             ) : null}

@@ -46,7 +46,7 @@ export interface PainelMarcarProps {
   modo: 'side' | 'sheet'
 }
 
-const rotuloSecao = 'mt-5 mb-2 px-0.5 text-[13px] font-medium text-ink-2'
+const rotuloSecao = 'mt-5 mb-2 px-0.5 text-body-sm font-medium text-ink-2'
 
 function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<PainelMarcarProps, 'open' | 'modo'> & { pedido: PedidoDeMarcar }) {
   const sessao = useSessaoDaAgenda()
@@ -92,9 +92,9 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
   const unica = profissionais.length <= 1
   return (
     <div data-slot="painel-marcar" className="pb-4">
-      <div className="flex items-baseline justify-between px-0.5 text-[13px] font-medium text-ink-2">
+      <div className="flex items-baseline justify-between px-0.5 text-body-sm font-medium text-ink-2">
         <span>Cliente</span>
-        {me.papel === 'profissional' ? <span className="text-[12px] text-ink-3">recentes</span> : null}
+        {me.papel === 'profissional' ? <span className="text-meta text-ink-3">recentes</span> : null}
       </div>
       <div className="mt-2">
         <ClientePicker salaoId={me.salonId} papel={me.papel} valor={cliente} onChange={setCliente} />
@@ -146,23 +146,23 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
 
       <div className={rotuloSecao}>Quando</div>
       {!escolherOutro && pedido.hora && quando.hora ? (
-        <div className="flex items-center gap-3 rounded-[18px] bg-white/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-purple-50 text-purple-d">
+        <div className="flex items-center gap-3 rounded-card bg-white/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+          <span className="grid size-9 shrink-0 place-items-center rounded-chip bg-purple-50 text-purple-d">
             <CalendarDaysIcon className="size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <b className="block text-[14.5px] font-semibold text-ink">
+            <b className="block text-button font-semibold text-ink">
               {quando.data === hoje ? 'Hoje' : dataCurta(quando.data)} · {quando.hora}
               {duracao ? `–${hm(paraMinutos(quando.hora) + duracao)}` : ''}
             </b>
-            <span className="block text-[12px] text-ink-3">
+            <span className="block text-meta text-ink-3">
               com {profissionais.find((p) => p.id === profId)?.nome ?? 'Profissional'}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setEscolherOutro(true)}
-            className="text-[13px] font-semibold text-purple-d hover:underline"
+            className="text-body-sm font-semibold text-purple-d hover:underline"
           >
             Outro dia ou horário
           </button>
@@ -172,14 +172,14 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
       )}
 
       {recusa ? (
-        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-[13px] text-red">
+        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red">
           {explicarRecusa(recusa, 'marcar')}
         </p>
       ) : null}
 
-      <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-3 rounded-[24px] bg-white/95 p-3 shadow-lift ring-1 ring-inset ring-ink/7 backdrop-blur">
+      <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-3 rounded-panel bg-white/95 p-3 shadow-lift ring-1 ring-inset ring-ink/7 backdrop-blur">
         <div className="shrink-0 pl-2">
-          <small className="block text-[11.5px] text-ink-3">{servico ? servico.nome : 'Total'}</small>
+          <small className="block text-caption text-ink-3">{servico ? servico.nome : 'Total'}</small>
           <span className="text-[20px] font-semibold text-ink tabular-nums">
             {totalCentavos !== null ? formatBRL(totalCentavos) : '—'}
           </span>
@@ -190,7 +190,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
           aria-busy={enviando}
           onClick={comando.status === 'uncertain' ? () => void comando.retry() : marcar}
           className={cn(
-            'inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-action-coral px-6 text-[15px] font-semibold text-white shadow-lift hover:bg-action-coral-h disabled:opacity-50 transition',
+            'inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-action-coral px-6 text-title-sm font-semibold text-white shadow-lift hover:bg-action-coral-h disabled:opacity-50 transition',
             focusRing
           )}
         >

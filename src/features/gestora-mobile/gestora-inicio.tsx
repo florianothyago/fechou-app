@@ -141,8 +141,8 @@ function Indicadores({
           >
             <Money value={hoje.dinheiro.recebido} />
           </div>
-          <div className={cn('mt-1.5 text-[14px] font-medium', destaqueRecebido ? 'text-white' : 'text-ink')}>Recebido hoje</div>
-          <div className={cn('text-[12px]', destaqueRecebido ? 'text-white/80' : 'text-ink-2')}>
+          <div className={cn('mt-1.5 text-body-lg font-medium', destaqueRecebido ? 'text-white' : 'text-ink')}>Recebido hoje</div>
+          <div className={cn('text-meta', destaqueRecebido ? 'text-white/80' : 'text-ink-2')}>
             {pendencias.length > 0 ? `de ${formatBRL(hoje.dinheiro.previstoDia).replace(/,00$/, '')} previstos` : 'Dia em dia ✓'}
           </div>
         </Link>
@@ -154,9 +154,9 @@ function Indicadores({
             </Circulo>
             <ArrowUpRightIcon className="size-[18px] text-ink-2/70" aria-hidden="true" />
           </div>
-          <div className="mt-auto text-[34px] sm:text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">{hoje.naEspera.length}</div>
-          <div className="mt-1.5 text-[14px] font-medium text-ink">Na espera</div>
-          <div className="text-[12px] text-ink-2">
+          <div className="mt-auto text-[34px] sm:text-display-lg leading-none font-light tracking-[-0.04em] tabular-nums text-ink">{hoje.naEspera.length}</div>
+          <div className="mt-1.5 text-body-lg font-medium text-ink">Na espera</div>
+          <div className="text-meta text-ink-2">
             {hoje.naEspera.length ? `a mais antiga há ${maisAntiga} min` : `${chegaram} de ${esperadas} já chegaram`}
           </div>
         </button>
@@ -171,9 +171,9 @@ function Indicadores({
         </div>
         <div className="mt-auto text-[28px] sm:text-[34px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">
           {concluidos}
-          <span className="text-[15px] sm:text-[16px] font-normal text-ink/50"> de {esperadas}</span>
+          <span className="text-title-sm sm:text-[16px] font-normal text-ink/50"> de {esperadas}</span>
         </div>
-        <div className="mt-1.5 text-[14px] font-medium text-ink">Atendimentos fechados</div>
+        <div className="mt-1.5 text-body-lg font-medium text-ink">Atendimentos fechados</div>
         <div aria-hidden="true" className="mt-2.5 flex gap-[3px]">
           {Array.from({ length: segmentos }, (_, i) => (
             <i key={i} className={cn('h-1 flex-1 rounded-full', i < preenchidos ? 'bg-purple' : 'bg-ink/10')} />
@@ -196,8 +196,8 @@ function Indicadores({
             </span>
           ))}
         </div>
-        <div className="mt-2 text-[14px] font-medium text-ink">Equipe agora</div>
-        <div className="text-[12px] text-ink-2">
+        <div className="mt-2 text-body-lg font-medium text-ink">Equipe agora</div>
+        <div className="text-meta text-ink-2">
           {atendendo} atendendo · {livres} {plural(livres, 'livre', 'livres')}
         </div>
       </button>
@@ -210,9 +210,9 @@ function Indicadores({
             </span>
             <ArrowUpRightIcon className="size-[18px] text-white/80" aria-hidden="true" />
           </div>
-          <div className="mt-auto text-[34px] sm:text-[40px] leading-none font-light tracking-[-0.04em] tabular-nums text-white">{pendencias.length}</div>
-          <div className="mt-1.5 text-[14px] font-medium text-white">Precisa de você</div>
-          <div className="text-[12px] text-white/80">toque para resolver</div>
+          <div className="mt-auto text-[34px] sm:text-display-lg leading-none font-light tracking-[-0.04em] tabular-nums text-white">{pendencias.length}</div>
+          <div className="mt-1.5 text-body-lg font-medium text-white">Precisa de você</div>
+          <div className="text-meta text-white/80">toque para resolver</div>
         </button>
       ) : (
         <div className={cn(caixaTile, 'bg-tile/90')}>
@@ -221,8 +221,8 @@ function Indicadores({
               <CheckIcon aria-hidden="true" strokeWidth={2.2} />
             </Circulo>
           </div>
-          <div className="mt-auto text-[22px] leading-none font-normal tracking-[-0.02em] text-ink">Tudo em dia</div>
-          <div className="mt-1.5 text-[12px] text-ink-2">Nenhuma pendência</div>
+          <div className="mt-auto text-heading leading-none font-normal tracking-[-0.02em] text-ink">Tudo em dia</div>
+          <div className="mt-1.5 text-meta text-ink-2">Nenhuma pendência</div>
         </div>
       )}
     </div>
@@ -244,8 +244,8 @@ function ListaPendencias({
         <span className="mb-1 grid size-10 place-items-center rounded-full border border-green/35 text-green">
           <CheckIcon className="size-[18px]" aria-hidden="true" strokeWidth={2.2} />
         </span>
-        <b className="text-[15px] font-semibold text-ink">Tudo em dia</b>
-        <span className="text-[13px] text-ink-2">Nenhuma pendência no salão. Bom trabalho!</span>
+        <b className="text-title-sm font-semibold text-ink">Tudo em dia</b>
+        <span className="text-body-sm text-ink-2">Nenhuma pendência no salão. Bom trabalho!</span>
       </div>
     )
   }
@@ -263,8 +263,8 @@ function ListaPendencias({
               {p.tipo === 'espera' ? <ClockIcon className="size-[18px]" aria-hidden="true" /> : <AlertTriangleIcon className="size-[18px]" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
-              <b className="block text-[14px] leading-snug font-semibold text-ink">{p.titulo}</b>
-              <span className="block text-[12.5px] text-ink-2">{p.sub}</span>
+              <b className="block text-body-lg leading-snug font-semibold text-ink">{p.titulo}</b>
+              <span className="block text-label text-ink-2">{p.sub}</span>
             </div>
             {p.tipo === 'espera' ? (
               <BotaoComando
@@ -273,7 +273,7 @@ function ListaPendencias({
                 scope={scope}
                 rotulo="Começar"
                 rotuloAcessivel={`Começar atendimento de ${p.cliente}`}
-                className="rounded-full bg-purple px-4 py-1.5 text-[13px] font-medium text-white shadow-xs hover:bg-purple-d"
+                className="rounded-full bg-purple px-4 py-1.5 text-body-sm font-medium text-white shadow-xs hover:bg-purple-d"
                 aoConfirmar={() => toast(`${primeiroNome(p.cliente)} em atendimento com ${primeiroNome(p.profissional)}`)}
               />
             ) : null}
@@ -286,7 +286,7 @@ function ListaPendencias({
 
 function ListaEquipe({ equipe }: { equipe: MembroEquipe[] }) {
   if (equipe.length === 0) {
-    return <Tile className="text-[13.5px] text-ink-2">Ninguém com horário hoje.</Tile>
+    return <Tile className="text-body text-ink-2">Ninguém com horário hoje.</Tile>
   }
   return (
     <Tile className="p-0 overflow-hidden">
@@ -295,8 +295,8 @@ function ListaEquipe({ equipe }: { equipe: MembroEquipe[] }) {
           <li key={m.id} className={linha}>
             <Avatar nome={m.nome} tamanho={40} />
             <div className="min-w-0 flex-1">
-              <b className="block text-[14px] font-semibold text-ink">{m.nome}</b>
-              <span className="block text-[12.5px] text-ink-3">{m.texto}</span>
+              <b className="block text-body-lg font-semibold text-ink">{m.nome}</b>
+              <span className="block text-label text-ink-3">{m.texto}</span>
             </div>
             {m.estado === 'atendendo' ? (
               <PillTag tone="info">Em atendimento</PillTag>
@@ -320,7 +320,7 @@ function ListaProximos({ hoje }: { hoje: Hoje }) {
     .sort((a, b) => a.horario.localeCompare(b.horario))
     .slice(0, 4)
 
-  if (lista.length === 0) return <Tile className="text-[13.5px] text-ink-2">Ninguém mais chega hoje.</Tile>
+  if (lista.length === 0) return <Tile className="text-body text-ink-2">Ninguém mais chega hoje.</Tile>
 
   return (
     <Tile className="p-0">
@@ -330,12 +330,12 @@ function ListaProximos({ hoje }: { hoje: Hoje }) {
           return (
             <li key={p.agendamentoId} className={linha}>
               <div className="w-11 shrink-0 text-center">
-                <b className="block text-[15px] tabular-nums text-ink">{horaDe(p.horario)}</b>
-                <span className="block text-[11px] text-ink-2">{em > 0 && em < 60 ? `em ${em} min` : ''}</span>
+                <b className="block text-title-sm tabular-nums text-ink">{horaDe(p.horario)}</b>
+                <span className="block text-micro text-ink-2">{em > 0 && em < 60 ? `em ${em} min` : ''}</span>
               </div>
               <div className="min-w-0 flex-1">
-                <b className="block truncate text-[14px] font-semibold text-ink">{p.cliente.nome}</b>
-                <span className="block truncate text-[12.5px] text-ink-2">
+                <b className="block truncate text-body-lg font-semibold text-ink">{p.cliente.nome}</b>
+                <span className="block truncate text-label text-ink-2">
                   {p.servico.nome} · {primeiroNome(p.profissional.nome)}
                 </span>
               </div>
@@ -357,14 +357,14 @@ function Sugestoes({ hoje }: { hoje: Hoje }) {
     <div className="mt-4">
       <SectionHeader title="Sugestões" hint="calculadas da agenda" />
       <Tile as="article" aria-label="Horário livre" className="mt-1 bg-purple-50 shadow-none ring-0">
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-purple-d">
+        <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-purple-d">
           <SparklesIcon className="size-[14px]" aria-hidden="true" />
           {agoraLivre ? 'Horário livre agora' : 'Próximo horário livre'}
         </span>
-        <h3 className="mt-1.5 text-[14.5px] font-semibold text-ink">
+        <h3 className="mt-1.5 text-button font-semibold text-ink">
           {primeiroNome(proxima.profissional.nome)} livre {horaDe(proxima.inicio)}–{horaDe(proxima.fim)}
         </h3>
-        <p className="mt-0.5 text-[12.5px] text-ink-2">
+        <p className="mt-0.5 text-label text-ink-2">
           {proxima.minutos} minutos sem cliente marcada. Ideal para encaixe rápido.
         </p>
       </Tile>
@@ -433,12 +433,12 @@ export function GestoraInicio({ me }: { me: ShellMe }) {
         <div className="flex min-w-0 items-center gap-3">
           <Avatar nome={primeiroNome(me.nome)} tamanho={46} />
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] text-ink-3">
+            <div className="text-meta text-ink-3">
               {hoje ? dataCurta(hoje.data) : null}
               {hoje ? ' · ' : ''}
               {atualizado}
             </div>
-            <h1 className="truncate text-[22px] leading-tight font-bold tracking-[-0.025em] text-ink">
+            <h1 className="truncate text-heading leading-tight font-bold tracking-[-0.025em] text-ink">
               {hoje ? saudacao(hoje) : 'Olá'}, {primeiroNome(me.nome)}
             </h1>
           </div>

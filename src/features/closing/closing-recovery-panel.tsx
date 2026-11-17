@@ -103,15 +103,15 @@ export function ClosingRecoveryPanel({ scope, revision, onResume }: ClosingRecov
 
   const visible = view.scopeKey === scopeKey ? view : { scopeKey, items: [], error: null, loading: Boolean(scope) }
   if (!visible.items.length && !visible.error && !visible.loading) return null
-  const button = cn('inline-flex min-h-11 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink hover:bg-ink/10', focusRing)
+  const button = cn('inline-flex min-h-11 items-center rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink hover:bg-ink/10', focusRing)
   return <section aria-label="Fechamentos pendentes" aria-live="polite" className="mt-4 flex flex-col gap-3 rounded-tile bg-tile p-4 shadow-lift ring-1 ring-inset ring-amber/40">
     <div>
-      <h2 className="text-[15px] font-semibold text-ink">Fechamento pendente</h2>
-      <p className="text-[12.5px] text-ink-2">Uma tentativa anterior precisa ser conferida antes de iniciar outro fechamento desse atendimento.</p>
+      <h2 className="text-title-sm font-semibold text-ink">Fechamento pendente</h2>
+      <p className="text-label text-ink-2">Uma tentativa anterior precisa ser conferida antes de iniciar outro fechamento desse atendimento.</p>
     </div>
-    {visible.loading && <p role="status" className="flex items-center gap-2 text-[13px] text-ink-2"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Verificando atendimentos…</p>}
-    {visible.items.map(({ appointment }) => <div key={appointment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-tile-2 p-3">
-      <div className="min-w-0 text-[13px]">
+    {visible.loading && <p role="status" className="flex items-center gap-2 text-body-sm text-ink-2"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Verificando atendimentos…</p>}
+    {visible.items.map(({ appointment }) => <div key={appointment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-tile-2 p-3">
+      <div className="min-w-0 text-body-sm">
         <p className="font-semibold text-ink">{appointment.client} · {appointment.service}</p>
         <p className="text-ink-2">Status atual: {appointment.status}</p>
       </div>
@@ -120,7 +120,7 @@ export function ClosingRecoveryPanel({ scope, revision, onResume }: ClosingRecov
         serviceId: appointment.serviceId, price: appointment.price, additions: appointment.additions,
       })}>Retomar fechamento</button>
     </div>)}
-    {visible.error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-red">
+    {visible.error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-red">
       <p className="flex min-w-0 items-start gap-2"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{visible.error}</p>
       <button type="button" className={button} onClick={retry}>Tentar recuperar</button>
     </div>}

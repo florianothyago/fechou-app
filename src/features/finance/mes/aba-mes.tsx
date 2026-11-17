@@ -114,7 +114,7 @@ function Kpi({
       <div className={cn('mt-auto pt-2.5 text-[28px] leading-none', destaque ? 'text-white font-semibold' : 'text-ink')}>
         <Money value={valor} />
       </div>
-      <div className={cn('mt-1.5 text-[13px]', destaque ? 'text-white/90' : 'text-ink-2')}>{rotulo}</div>
+      <div className={cn('mt-1.5 text-body-sm', destaque ? 'text-white/90' : 'text-ink-2')}>{rotulo}</div>
     </div>
   )
 }
@@ -173,13 +173,13 @@ function Resultado({ m }: { m: FinanceiroMes }) {
   ]
   return (
     <Tile className="py-3.5">
-      <div className="mb-1.5 text-[13px] text-ink-2">Resultado do mês</div>
+      <div className="mb-1.5 text-body-sm text-ink-2">Resultado do mês</div>
       <dl>
         {linhas.map(([rotulo, valor, peso]) => (
           <div
             key={rotulo}
             className={cn(
-              'flex items-start justify-between gap-3 border-t border-ink/8 py-2.5 text-[13.5px] first-of-type:border-t-0',
+              'flex items-start justify-between gap-3 border-t border-ink/8 py-2.5 text-body first-of-type:border-t-0',
               peso === 't' && 'mt-1 border-t-2 border-ink pt-3.5 text-[16px]',
             )}
           >
@@ -191,7 +191,7 @@ function Resultado({ m }: { m: FinanceiroMes }) {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[12px] text-ink-3">Gorjetas ({formatBRL(m.gorjetas)}) são 100% das profissionais e não entram no faturamento.</p>
+      <p className="mt-3 text-meta text-ink-3">Gorjetas ({formatBRL(m.gorjetas)}) são 100% das profissionais e não entram no faturamento.</p>
     </Tile>
   )
 }
@@ -200,11 +200,11 @@ function TabelaPorProfissional({ itens }: { itens: Array<z.infer<typeof profissi
   if (!itens.length) return null
   return (
     <Tile className="py-3.5">
-      <div className="mb-3.5 text-[13px] font-medium text-ink-2">Por profissional</div>
+      <div className="mb-3.5 text-body-sm font-medium text-ink-2">Por profissional</div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px]">
+        <table className="w-full text-left text-body-sm">
           <thead>
-            <tr className="border-b border-ink/8 text-[11.5px] font-semibold text-ink-3">
+            <tr className="border-b border-ink/8 text-caption font-semibold text-ink-3">
               <th className="pb-2 font-medium">Profissional</th>
               <th className="pb-2 text-right font-medium">Atendimentos</th>
               <th className="pb-2 text-right font-medium">Faturamento</th>
@@ -248,14 +248,14 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
           <button type="button" className={cbtn} aria-label="Mês anterior" onClick={() => setMes((m) => somarMes(m, -1))}>
             <ChevronLeftIcon className="size-4.5" aria-hidden="true" />
           </button>
-          <b className="min-w-[130px] text-center text-[15px] font-semibold text-ink" aria-live="polite">
+          <b className="min-w-[130px] text-center text-title-sm font-semibold text-ink" aria-live="polite">
             {rotuloDoMes(mes)}
           </b>
           <button type="button" className={cbtn} aria-label="Próximo mês" disabled={mes >= atual} onClick={() => setMes((m) => somarMes(m, 1))}>
             <ChevronRightIcon className="size-4.5" aria-hidden="true" />
           </button>
         </div>
-        <span className="text-[12.5px] text-ink-3">
+        <span className="text-label text-ink-3">
           {mes === atual
             ? `até hoje, ${Number(hoje.slice(8, 10))} ${MESES_CURTOS[Number(hoje.slice(5, 7)) - 1]} · por data do atendimento`
             : 'mês fechado'}
@@ -264,7 +264,7 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
         <a
           href={`/api/financeiro/mes?mes=${mes}&formato=csv`}
           download={`financeiro-${mes}.csv`}
-          className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink [&_svg]:size-[15px]', focusRing)}
+          className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-body font-semibold text-ink [&_svg]:size-[15px]', focusRing)}
         >
           <ReceiptTextIcon aria-hidden="true" />
           Baixar para o contador
@@ -298,7 +298,7 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
             </div>
             <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
               <Tile className="py-3.5">
-                <div className="mb-3.5 text-[13px] text-ink-2 font-medium">Faturamento por dia</div>
+                <div className="mb-3.5 text-body-sm text-ink-2 font-medium">Faturamento por dia</div>
                 <BarrasDoMes porDia={m.porDia} hoje={hoje} />
               </Tile>
               <Resultado m={m} />

@@ -61,7 +61,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
         descricao="A agenda online só abre dentro do horário do salão. Datas especiais valem no lugar do horário do dia."
       />
       {servidor.legado ? (
-        <p className="mb-3 rounded-2xl bg-amber-50 px-4 py-3 text-[12.5px] text-ink-2" role="note">
+        <p className="mb-3 rounded-2xl bg-amber-50 px-4 py-3 text-label text-ink-2" role="note">
           O salão ainda usa o horário único antigo em todos os dias. Ao salvar, cada dia passa a ter o seu horário.
         </p>
       ) : null}
@@ -70,7 +70,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
           const aberto = d.abreMin !== null && d.fechaMin !== null
           const nome = DIAS_SEMANA[d.diaSemana]
           return (
-            <div key={d.diaSemana} className="flex min-h-12 flex-wrap items-center gap-3 py-1.5 text-[13px]">
+            <div key={d.diaSemana} className="flex min-h-12 flex-wrap items-center gap-3 py-1.5 text-body-sm">
               <Interruptor
                 ligado={aberto}
                 rotulo={`${nome} aberto`}
@@ -86,7 +86,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
                   <CampoHora valor={d.fechaMin as number} rotulo={`${nome}: fecha às`} onChange={(m) => trocarDia(d.diaSemana, { fechaMin: m })} />
                 </>
               ) : (
-                <span className="text-[12px] text-ink-3">fechado</span>
+                <span className="text-meta text-ink-3">fechado</span>
               )}
             </div>
           )
@@ -95,7 +95,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
 
       <Cartao titulo="Feriados e datas especiais" className="mt-3">
         {feriados.length === 0 ? (
-          <p className="py-2 text-[12.5px] text-ink-3">Nenhuma data cadastrada. Sem datas especiais, o salão segue o horário do dia.</p>
+          <p className="py-2 text-label text-ink-3">Nenhuma data cadastrada. Sem datas especiais, o salão segue o horário do dia.</p>
         ) : null}
         {feriados.map((f) => {
           const aberto = !f.fechado
@@ -105,7 +105,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
               titulo={
                 <span className="flex items-baseline gap-2">
                   <span className="tabular-nums">{dataCurta(f.data)}</span>
-                  <span className="text-[11.5px] font-normal text-ink-3">{diaDaSemanaCivil(f.data)}</span>
+                  <span className="text-caption font-normal text-ink-3">{diaDaSemanaCivil(f.data)}</span>
                   <span>{f.nome}</span>
                 </span>
               }
@@ -133,7 +133,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
                           )
                         }
                         className={cn(
-                          'min-h-8 rounded-full px-2.5 text-[12px] font-medium',
+                          'min-h-8 rounded-full px-2.5 text-meta font-medium',
                           ativo ? 'bg-action text-white' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
                           focusRing,
                         )}
@@ -172,11 +172,11 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
             setNovoNome('')
           }}
         >
-          <label className="flex flex-col gap-1 text-[11.5px] text-ink-3">
+          <label className="flex flex-col gap-1 text-caption text-ink-3">
             Data
             <input type="date" value={novaData} onChange={(e) => setNovaData(e.target.value)} className={cn(campoClasses, 'w-[150px]')} />
           </label>
-          <label className="flex flex-col gap-1 text-[11.5px] text-ink-3">
+          <label className="flex flex-col gap-1 text-caption text-ink-3">
             Nome
             <input
               type="text"
@@ -189,7 +189,7 @@ function FormHorarios({ servidor }: { servidor: ConfigHorarios }) {
           <button
             type="submit"
             disabled={!podeAdicionar}
-            className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink disabled:opacity-50', focusRing)}
+            className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink disabled:opacity-50', focusRing)}
           >
             <PlusIcon className="size-4" aria-hidden="true" />
             Adicionar data

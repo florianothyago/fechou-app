@@ -38,9 +38,9 @@ function FinanceiroComputador({ me, hoje, abaInicial }: { me: ShellMe; hoje: Hoj
   const scope = React.useMemo(() => ({ salonId: me.salonId, userId: me.id }), [me.salonId, me.id])
   return (
     <main data-slot="financeiro" className="px-5 pt-4 pb-10">
-      <div className="sticky top-0 z-20 -mx-5 px-5 py-2.5 backdrop-blur-xl bg-[#FAF9F6]/80 flex flex-wrap items-center gap-4">
+      <div className="sticky top-0 z-20 -mx-5 px-5 py-2.5 backdrop-blur-xl bg-background/80 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-[12.5px] whitespace-nowrap text-ink-3">
+          <div className="flex items-center gap-1.5 text-label whitespace-nowrap text-ink-3">
             Dinheiro do salão
             {atualizado ? (
               <>
@@ -50,7 +50,7 @@ function FinanceiroComputador({ me, hoje, abaInicial }: { me: ShellMe; hoje: Hoj
               </>
             ) : null}
           </div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">Financeiro</h1>
+          <h1 className="text-heading font-semibold tracking-[-0.02em] text-ink">Financeiro</h1>
         </div>
         <Segmented options={ABAS} value={aba} onChange={setAba} label="Financeiro" className="w-[560px] max-w-full" />
       </div>

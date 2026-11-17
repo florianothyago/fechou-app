@@ -66,25 +66,25 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
     <div data-slot="painel-remarcar" className="flex min-h-full flex-col">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-tile bg-tile p-4 shadow-lift ring-1 ring-inset ring-ink/7">
         <div>
-          <span className="text-[12px] text-ink-2">De</span>
-          <b className="block text-[17px] font-semibold text-ink">{faixaTexto(bloco.inicio, bloco.fim)}</b>
-          <span className="text-[12px] text-ink-2">
+          <span className="text-meta text-ink-2">De</span>
+          <b className="block text-title font-semibold text-ink">{faixaTexto(bloco.inicio, bloco.fim)}</b>
+          <span className="text-meta text-ink-2">
             {dataExtensa(dataAtual)} com {atual ? primeiroNome(atual.nome) : '—'}
           </span>
         </div>
         <ArrowRightIcon className="size-4 text-purple-d" aria-hidden="true" />
         <div>
-          <span className="text-[12px] text-ink-2">Para</span>
-          <b className="block text-[17px] font-semibold text-ink" data-slot="remarcar-para">
+          <span className="text-meta text-ink-2">Para</span>
+          <b className="block text-title font-semibold text-ink" data-slot="remarcar-para">
             {quando.hora ? faixaTexto(parseInt(quando.hora.slice(0, 2)) * 60 + parseInt(quando.hora.slice(3, 5)), parseInt(quando.hora.slice(0, 2)) * 60 + parseInt(quando.hora.slice(3, 5)) + duracao) : '—'}
           </b>
-          <span className="text-[12px] text-ink-2">{quando.hora ? `${dataExtensa(quando.data)} com ${novo ? primeiroNome(novo.nome) : '—'}` : 'escolha abaixo'}</span>
+          <span className="text-meta text-ink-2">{quando.hora ? `${dataExtensa(quando.data)} com ${novo ? primeiroNome(novo.nome) : '—'}` : 'escolha abaixo'}</span>
         </div>
       </div>
 
       {profissionais.length > 1 ? (
         <>
-          <div className="mt-5 mb-2 px-0.5 text-[13px] font-medium text-ink-2">Com quem</div>
+          <div className="mt-5 mb-2 px-0.5 text-body-sm font-medium text-ink-2">Com quem</div>
           <PillGroup label="Com quem">
             {profissionais.map((p) => (
               <Pill key={p.id} pressed={p.id === profId} icon={<Avatar nome={p.nome} tamanho={26} />} onClick={() => { setProfId(p.id); setQuando((q) => ({ ...q, hora: null })) }}>
@@ -95,25 +95,25 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
         </>
       ) : null}
 
-      <div className="mt-5 mb-2 px-0.5 text-[13px] font-medium text-ink-2">Quando</div>
+      <div className="mt-5 mb-2 px-0.5 text-body-sm font-medium text-ink-2">Quando</div>
       <QuandoPicker salaoId={me.salonId} slug={sessao.data?.slug ?? null} profissionalId={profId} duracaoMin={duracao} hoje={hoje} agoraMin={agoraMin} valor={quando} onChange={setQuando} />
 
-      <div className="mt-4 flex items-center gap-3 rounded-[18px] bg-white/90 p-3.5 shadow-sm ring-1 ring-ink/7">
-        <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-purple-50 text-purple-d">
+      <div className="mt-4 flex items-center gap-3 rounded-card bg-white/90 p-3.5 shadow-sm ring-1 ring-ink/7">
+        <span className="grid size-9 shrink-0 place-items-center rounded-chip bg-purple-50 text-purple-d">
           <MessageSquareIcon className="size-[18px]" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <b className="block text-[13.5px] font-semibold text-ink">
+          <b className="block text-body font-semibold text-ink">
             {primeiroNome(bloco.cliente)} recebe o aviso da mudança
           </b>
-          <span className="block text-[11.5px] text-ink-3">
+          <span className="block text-caption text-ink-3">
             Mensagem de remarcação com o novo dia, hora e profissional.
           </span>
         </div>
       </div>
 
       {recusa ? (
-        <p role="alert" data-slot="remarcar-recusa" className="mt-4 rounded-tile bg-red-50 p-3 text-[13px] text-red">
+        <p role="alert" data-slot="remarcar-recusa" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red">
           {explicarRecusa(recusa, 'remarcar')}
         </p>
       ) : null}
@@ -122,7 +122,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
         <button
           type="button"
           onClick={onClose}
-          className={cn('min-h-12 rounded-full bg-white/90 px-5 text-[14px] font-semibold text-ink shadow-sm ring-1 ring-ink/7 hover:bg-white transition', focusRing)}
+          className={cn('min-h-12 rounded-full bg-white/90 px-5 text-body-lg font-semibold text-ink shadow-sm ring-1 ring-ink/7 hover:bg-white transition', focusRing)}
         >
           Manter como está
         </button>
@@ -131,7 +131,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
           disabled={!mudou || enviando}
           aria-busy={enviando}
           onClick={comando.status === 'uncertain' ? () => void comando.retry() : confirmar}
-          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#907AD6] to-[#7B63C7] px-5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition', focusRing)}
+          className={cn('inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple to-[#7B63C7] px-5 text-title-sm font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition', focusRing)}
         >
           {enviando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <CalendarCheckIcon className="size-4" aria-hidden="true" />}
           {comando.status === 'uncertain' ? 'Tentar de novo' : 'Remarcar'}

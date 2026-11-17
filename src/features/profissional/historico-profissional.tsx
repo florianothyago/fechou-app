@@ -63,8 +63,8 @@ function Linha({ item, onAbrir }: { item: Item; onAbrir: (() => void) | null }) 
     <>
       <Avatar nome={item.cliente} tamanho={38} />
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-[14.5px] font-semibold text-ink">{item.cliente}</b>
-        <span className="block truncate text-[12.5px] text-ink-2">
+        <b className="block truncate text-button font-semibold text-ink">{item.cliente}</b>
+        <span className="block truncate text-label text-ink-2">
           {item.horario} · {servico}
         </span>
       </span>
@@ -98,7 +98,7 @@ function Lista({ dia, me, hoje, filtro, busca }: { dia: DiaDaProfissional; me: S
 
   if (dias.length === 0) {
     return (
-      <p className="rounded-tile bg-tile/90 p-4 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
+      <p className="rounded-tile bg-tile/90 p-4 text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
         {termo ? 'Nenhum atendimento encontrado para essa busca.' : `Nenhum atendimento nos últimos ${DIAS_DO_HISTORICO} dias.`}
       </p>
     )
@@ -107,7 +107,7 @@ function Lista({ dia, me, hoje, filtro, busca }: { dia: DiaDaProfissional; me: S
     <>
       {dias.map((d) => (
         <section key={d.data} aria-label={tituloDoDia(d.data, hoje)} className="mb-4">
-          <h2 className="mx-0.5 mb-2 text-[12.5px] font-semibold text-ink-2">{tituloDoDia(d.data, hoje)}</h2>
+          <h2 className="mx-0.5 mb-2 text-label font-semibold text-ink-2">{tituloDoDia(d.data, hoje)}</h2>
           <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
             {d.itens.map((item) => (
               <Linha
@@ -140,8 +140,8 @@ function HistoricoDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
   return (
     <>
       <header className="pt-1 pb-4">
-        <h1 className="text-[30px] font-semibold tracking-[-0.03em] text-ink">Histórico</h1>
-        <p className="mt-0.5 text-[13.5px] text-ink-2">Seus atendimentos e recibos</p>
+        <h1 className="text-display-sm font-semibold tracking-[-0.03em] text-ink">Histórico</h1>
+        <p className="mt-0.5 text-body text-ink-2">Seus atendimentos e recibos</p>
       </header>
       <label className="mb-3 flex min-h-12 items-center gap-2.5 rounded-full bg-tile/90 px-4 shadow-lift ring-1 ring-inset ring-ink/7 focus-within:ring-2 focus-within:ring-purple">
         <SearchIcon className="size-[18px] shrink-0 text-ink-2" aria-hidden="true" />
@@ -151,7 +151,7 @@ function HistoricoDaProfissional({ me, hoje }: { me: ShellMe; hoje: string }) {
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar cliente ou serviço"
           aria-label="Buscar cliente ou serviço"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-2"
+          className="min-w-0 flex-1 bg-transparent text-title-sm text-ink outline-none placeholder:text-ink-2"
         />
       </label>
       <Segmented options={FILTROS} value={filtro} onChange={setFiltro} label="Mostrar" className="mb-4" />

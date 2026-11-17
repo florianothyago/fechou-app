@@ -225,7 +225,7 @@ function EditorDoDia({
           aria-label={`${profissional.nome} ${preposicao} ${nomeDoDia}: ${celula.trabalha ? `trabalha ${rotulo}` : rotulo}. Alterar`}
           disabled={ocupado || opcoes.length === 0}
           className={cn(
-            'grid h-10 w-full min-w-16 place-items-center rounded-xl px-2 text-[12.5px] font-semibold whitespace-nowrap tabular-nums transition-colors disabled:opacity-60',
+            'grid h-10 w-full min-w-16 place-items-center rounded-xl px-2 text-label font-semibold whitespace-nowrap tabular-nums transition-colors disabled:opacity-60',
             celula.trabalha ? 'bg-purple-50 text-purple-d hover:bg-purple-100' : 'bg-tile-2 text-ink-2 hover:bg-ink/10',
             focusRing,
           )}
@@ -233,15 +233,15 @@ function EditorDoDia({
           {rotulo}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="center" className="w-64 rounded-[18px] border-0 bg-white p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-        <b className="block text-[14px] font-semibold text-ink">
+      <PopoverContent align="center" className="w-64 rounded-card border-0 bg-white p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
+        <b className="block text-body-lg font-semibold text-ink">
           {primeiro} · {nomeDoDia}
         </b>
-        <span className="block text-[11.5px] text-ink-3">
+        <span className="block text-caption text-ink-3">
           salão: {salao && salao.abreMin !== null && salao.fechaMin !== null ? `${horaCurta(salao.abreMin)}–${horaCurta(salao.fechaMin)}` : 'fechado'}
         </span>
         <div className="mt-2.5 grid grid-cols-2 gap-2">
-          <label className="text-[11.5px] text-ink-2">
+          <label className="text-caption text-ink-2">
             Entra
             <select
               aria-label={`Entrada de ${primeiro} ${preposicao} ${nomeDoDia}`}
@@ -256,7 +256,7 @@ function EditorDoDia({
               ))}
             </select>
           </label>
-          <label className="text-[11.5px] text-ink-2">
+          <label className="text-caption text-ink-2">
             Sai
             <select
               aria-label={`Saída de ${primeiro} ${preposicao} ${nomeDoDia}`}
@@ -272,7 +272,7 @@ function EditorDoDia({
             </select>
           </label>
         </div>
-        {!faixaOk ? <p className="mt-1.5 text-[11.5px] text-red">A saída precisa ser depois da entrada.</p> : null}
+        {!faixaOk ? <p className="mt-1.5 text-caption text-red">A saída precisa ser depois da entrada.</p> : null}
         <div className="mt-3 flex gap-2">
           <button
             type="button"
@@ -281,7 +281,7 @@ function EditorDoDia({
               setAberto(false)
               onSalvar(null)
             }}
-            className={cn('min-h-10 flex-1 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink hover:bg-ink/10 disabled:opacity-50', focusRing)}
+            className={cn('min-h-10 flex-1 rounded-full bg-tile-2 px-3 text-body-sm font-semibold text-ink hover:bg-ink/10 disabled:opacity-50', focusRing)}
           >
             Folga
           </button>
@@ -292,7 +292,7 @@ function EditorDoDia({
               setAberto(false)
               onSalvar({ abreMin: valorAbre!, fechaMin: valorFecha! })
             }}
-            className={cn('min-h-10 flex-1 rounded-full bg-action px-3 text-[13px] font-semibold text-white hover:bg-action-h disabled:opacity-50', focusRing)}
+            className={cn('min-h-10 flex-1 rounded-full bg-action px-3 text-body-sm font-semibold text-white hover:bg-action-h disabled:opacity-50', focusRing)}
           >
             Trabalha
           </button>
@@ -314,15 +314,15 @@ function LinhaDaEscala({ profissional, horarios, dias }: { profissional: ConfigP
         <span className="flex items-center gap-2.5">
           <Avatar nome={profissional.nome} tamanho={32} />
           <span className="min-w-0">
-            <b className="block truncate text-[14px] font-semibold text-ink">{profissional.nome.split(' ')[0]}</b>
-            {segueSalao ? <span className="block text-[11px] font-normal text-ink-2">segue o salão</span> : null}
+            <b className="block truncate text-body-lg font-semibold text-ink">{profissional.nome.split(' ')[0]}</b>
+            {segueSalao ? <span className="block text-micro font-normal text-ink-2">segue o salão</span> : null}
           </span>
         </span>
       </th>
       {escala === null ? (
         <td colSpan={dias.length}>
           {estado.status === 'error' ? (
-            <button type="button" onClick={() => void consulta.refetch()} className={cn('min-h-10 rounded-xl px-3 text-[12.5px] font-semibold text-purple-d', focusRing)}>
+            <button type="button" onClick={() => void consulta.refetch()} className={cn('min-h-10 rounded-xl px-3 text-label font-semibold text-purple-d', focusRing)}>
               Não carregou · tentar de novo
             </button>
           ) : (
@@ -345,7 +345,7 @@ function LinhaDaEscala({ profissional, horarios, dias }: { profissional: ConfigP
       )}
       {salvar.erro ? (
         <td className="pl-2">
-          <span role="alert" className="flex items-center gap-2 text-[12px] text-red">
+          <span role="alert" className="flex items-center gap-2 text-meta text-red">
             {salvar.erro}
             {salvar.incerto ? (
               <button type="button" onClick={salvar.tentarDeNovo} className={cn('font-semibold underline', focusRing)}>
@@ -388,10 +388,10 @@ function EfeitoNaAgenda({ equipe, horarios, dias }: { equipe: readonly ConfigPro
   if (!efeito) return null
   return (
     <aside aria-label="Efeito na agenda online" data-slot="cfg-previa" className="lg:sticky lg:top-4">
-      <div className="mb-2 text-[12.5px] text-ink-2">Efeito na agenda online</div>
+      <div className="mb-2 text-label text-ink-2">Efeito na agenda online</div>
       <div className="rounded-[22px] bg-white/80 p-3.5 shadow-soft ring-1 ring-inset ring-ink/7">
-        <b className="block text-[13.5px] font-semibold text-ink">{efeito.titulo}</b>
-        <p className="mt-1 text-[12px] leading-snug text-ink-2">{efeito.texto}</p>
+        <b className="block text-body font-semibold text-ink">{efeito.titulo}</b>
+        <p className="mt-1 text-meta leading-snug text-ink-2">{efeito.texto}</p>
       </div>
     </aside>
   )
@@ -430,18 +430,18 @@ export function SecaoEscala() {
             {([lista, config]) => {
               const dias = diasAbertos(config.horarios)
               if (dias.length === 0) {
-                return <p className="py-2 text-[13px] text-ink-2">O salão ainda não tem dia aberto. Defina os horários em Horários e feriados.</p>
+                return <p className="py-2 text-body-sm text-ink-2">O salão ainda não tem dia aberto. Defina os horários em Horários e feriados.</p>
               }
               return (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-separate border-spacing-1.5 text-[13px]" aria-label="Escala da equipe">
+                  <table className="w-full border-separate border-spacing-1.5 text-body-sm" aria-label="Escala da equipe">
                     <thead>
                       <tr>
                         <th scope="col" className="w-[150px]">
                           <span className="sr-only">Profissional</span>
                         </th>
                         {dias.map((d) => (
-                          <th key={d} scope="col" className="text-center text-[11px] font-semibold text-ink-2">
+                          <th key={d} scope="col" className="text-center text-micro font-semibold text-ink-2">
                             {DIAS_CURTOS[d]}
                           </th>
                         ))}

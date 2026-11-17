@@ -34,7 +34,7 @@ export function SecaoIntegracoes() {
               <button
                 type="button"
                 disabled
-                className="inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink opacity-50"
+                className="inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink opacity-50"
               >
                 Conectar WhatsApp
               </button>

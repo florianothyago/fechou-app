@@ -62,7 +62,7 @@ function ConfiguracoesComputador() {
 
   return (
     <main data-slot="cfg-computador" className="px-5 pt-4 pb-10">
-      <div className="text-[13px] text-ink-3">
+      <div className="text-body-sm text-ink-3">
         {me?.salaoNome ? `${me.salaoNome} · ` : ''}cada seção salva por conta própria e fica no histórico
       </div>
       <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-ink">Configurações</h1>
@@ -80,11 +80,11 @@ function ConfiguracoesComputador() {
               }}
               placeholder="Buscar ajuste"
               aria-label="Buscar ajuste"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-3"
+              className="min-w-0 flex-1 bg-transparent text-body-sm text-ink outline-none placeholder:text-ink-3"
             />
           </label>
           {visiveis.length === 0 ? (
-            <p role="status" className="px-3 py-2 text-[12.5px] text-ink-3">
+            <p role="status" className="px-3 py-2 text-label text-ink-3">
               Nenhum ajuste encontrado para “{busca}”.
             </p>
           ) : null}
@@ -98,7 +98,7 @@ function ConfiguracoesComputador() {
                 aria-current={atual ? 'page' : undefined}
                 onClick={() => abrir(s.id)}
                 className={cn(
-                  'flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-left text-[13.5px] font-medium transition-colors',
+                  'flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-left text-body font-medium transition-colors',
                   atual ? 'bg-purple/14 font-semibold text-purple-d' : 'text-ink-2 hover:bg-ink/6',
                   focusRing,
                 )}
@@ -108,7 +108,7 @@ function ConfiguracoesComputador() {
                 {s.id === 'pendencias' && pendentes > 0 ? (
                   <em
                     aria-label={`${pendentes} pendências`}
-                    className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action-coral px-1.5 text-[11px] font-bold text-white not-italic"
+                    className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action-coral px-1.5 text-micro font-bold text-white not-italic"
                   >
                     {pendentes}
                   </em>

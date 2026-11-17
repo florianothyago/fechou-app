@@ -377,7 +377,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
   const formFooter = isConfirmed || isUncertain ? null : (
     <div className="flex items-center gap-3">
       <div className="shrink-0">
-        <small className="block text-[12px] text-ink-2">Total</small>
+        <small className="block text-meta text-ink-2">Total</small>
         <Money value={freshPreview?.valorTotal ?? null} className="text-[26px] text-ink" />
       </div>
       <button
@@ -386,7 +386,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
         disabled={!command.hydrated || !scope || isBusy || needsRecovery || assignmentsUnavailable || !payment}
         aria-busy={isBusy}
         className={cn(
-          'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white transition-[transform,background-color] duration-200 ease-standard hover:bg-action-coral-h active:scale-[.98] disabled:opacity-45 motion-reduce:transition-none',
+          'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-title-sm font-semibold text-white transition-[transform,background-color] duration-200 ease-standard hover:bg-action-coral-h active:scale-[.98] disabled:opacity-45 motion-reduce:transition-none',
           focusRing,
         )}
       >
@@ -406,7 +406,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
     <button
       type="button"
       onClick={() => void command.retry()}
-      className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-white', focusRing)}
+      className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-title-sm font-semibold text-white', focusRing)}
     >
       <RefreshCwIcon className="size-4" aria-hidden="true" />Verificar agora
     </button>
@@ -416,7 +416,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
       onClick={() => void closeResult()}
       disabled={scheduling}
       className={cn(
-        'inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 disabled:opacity-60 text-[15px] font-semibold transition-colors',
+        'inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 disabled:opacity-60 text-title-sm font-semibold transition-colors',
         selectedReturnDate
           ? 'bg-purple text-white hover:bg-purple-d'
           : 'bg-tile-2 text-ink hover:bg-ink/10',
@@ -451,8 +451,8 @@ export function ClosingFlow(props: ClosingFlowProps) {
             <ChevronLeftIcon className="size-5" />
           </button>
           <div className="min-w-0 flex-1 text-center">
-            <b className="block truncate text-[17px] font-bold text-ink">Fechar comanda</b>
-            <span className="block truncate text-[12.5px] text-ink-2">{[appointment.client, appointment.time].filter(Boolean).join(' · ')}</span>
+            <b className="block truncate text-title font-bold text-ink">Fechar comanda</b>
+            <span className="block truncate text-label text-ink-2">{[appointment.client, appointment.time].filter(Boolean).join(' · ')}</span>
           </div>
           <span className="shrink-0"><Avatar nome={appointment.client} tamanho={40} /></span>
         </div>
@@ -470,7 +470,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
       {isPrepared ? (
         <Banner tone="warn" title="Há um fechamento preparado">
           Ele ainda não foi enviado. Continue com os dados e a chave salvos, sem iniciar outro.
-          <button type="button" onClick={() => void command.retry()} className={cn('mt-2 block min-h-11 rounded-full bg-ink px-4 text-[13px] font-semibold text-white', focusRing)}>Continuar envio</button>
+          <button type="button" onClick={() => void command.retry()} className={cn('mt-2 block min-h-11 rounded-full bg-ink px-4 text-body-sm font-semibold text-white', focusRing)}>Continuar envio</button>
         </Banner>
       ) : null}
 
@@ -481,7 +481,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
             type="button"
             aria-expanded={addOpen}
             onClick={() => setAddOpen(o => !o)}
-            className="text-[12.5px] font-semibold text-purple-d hover:underline"
+            className="text-label font-semibold text-purple-d hover:underline"
           >
             + Adicionar
           </button>
@@ -497,7 +497,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
                   setExtra(prev => [...prev, { id: addon.id, nome: addon.nome, tipo: 'adicional', valor: addon.preco }])
                   setAddOpen(false)
                 }}
-                className={cn('flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[14px]', focusRing)}
+                className={cn('flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-body-lg', focusRing)}
               >
                 <span className="font-medium text-ink">{addon.nome}</span>
                 <span className="font-semibold tabular-nums text-ink">{formatBRL(addon.preco)}</span>
@@ -511,7 +511,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
           itens.map((item, index) => {
             const on = item.tipo === 'servico' || !removed.has(item.id)
             return (
-              <div key={item.id} className={cn('flex items-center justify-between gap-3 px-4 py-3 text-[14px]', index ? 'border-t border-hair' : '', on ? '' : 'opacity-50')}>
+              <div key={item.id} className={cn('flex items-center justify-between gap-3 px-4 py-3 text-body-lg', index ? 'border-t border-hair' : '', on ? '' : 'opacity-50')}>
                 <div className="flex min-w-0 items-center gap-2.5">
                   {layout === 'sheet' ? (
                     <span className="grid size-8.5 place-items-center rounded-full bg-tile-2 text-ink-2">
@@ -522,7 +522,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
                   ) : null}
                   <div className="min-w-0">
                     <b className={cn('block truncate text-ink', layout === 'sheet' ? 'font-bold' : 'font-medium')}>{item.nome}</b>
-                    {layout === 'sheet' ? <span className="block text-[12px] text-ink-2">{item.tipo === 'servico' ? 'Serviço' : 'Adicional'}</span> : null}
+                    {layout === 'sheet' ? <span className="block text-meta text-ink-2">{item.tipo === 'servico' ? 'Serviço' : 'Adicional'}</span> : null}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -554,7 +554,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
         ) : (
           <>
             {layout === 'panel' ? (
-              <div className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-body-lg">
                 <span className="font-medium text-ink">{appointment.service}</span>
                 <span className="font-semibold tabular-nums text-ink">{formatBRL(appointment.price)}</span>
               </div>
@@ -563,7 +563,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
             )}
             {appointment.additions.map(addition => (
               layout === 'panel' ? (
-                <div key={addition} className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[14px]">
+                <div key={addition} className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-body-lg">
                   <span className="font-medium text-ink">{addition}</span>
                 </div>
               ) : (
@@ -573,7 +573,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
           </>
         )}
         {layout === 'sheet' ? (
-          <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-[13.5px]">
+          <div className="flex items-center justify-between gap-3 border-t border-hair px-4 py-3 text-body">
             <span className="text-ink-2">Valor de tabela</span>
             <span className="font-semibold tabular-nums text-ink">{formatBRL(tableTotal)}</span>
           </div>
@@ -626,8 +626,8 @@ export function ClosingFlow(props: ClosingFlowProps) {
                 <Icon aria-hidden="true" />
               </span>
               <span>
-                <b className="block text-[14.5px] font-semibold text-ink">{option.label}</b>
-                {layout === 'sheet' ? <span className="block text-[12px] text-ink-2">{option.hint}</span> : null}
+                <b className="block text-button font-semibold text-ink">{option.label}</b>
+                {layout === 'sheet' ? <span className="block text-meta text-ink-2">{option.hint}</span> : null}
               </span>
               {selected ? (
                 <span className="absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-purple text-white">
@@ -660,9 +660,9 @@ export function ClosingFlow(props: ClosingFlowProps) {
             disabled={locked}
             onChange={event => setNote(event.target.value)}
             placeholder="Ex.: fórmula 7.1 + 20 vol, 35 min de pausa · franja mais curta"
-            className={cn('w-full resize-none rounded-[20px] bg-tile px-4 py-3 text-[14px] text-ink shadow-lift ring-1 ring-inset ring-ink/7 placeholder:text-ink-3', focusRing)}
+            className={cn('w-full resize-none rounded-[20px] bg-tile px-4 py-3 text-body-lg text-ink shadow-lift ring-1 ring-inset ring-ink/7 placeholder:text-ink-3', focusRing)}
           />
-          <p className="mx-0.5 mt-1.5 text-[12.5px] text-ink-2">Aparece no cartão da próxima visita de {firstName(appointment.client)}, para quem for atender.</p>
+          <p className="mx-0.5 mt-1.5 text-label text-ink-2">Aparece no cartão da próxima visita de {firstName(appointment.client)}, para quem for atender.</p>
         </>
       ) : null}
 
@@ -681,7 +681,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
           />
         </>
       ) : previewError ? (
-        <p role="status" className="mt-3 text-[12.5px] text-ink-2">Não foi possível calcular o total no servidor. O fechamento usa o valor da comanda.</p>
+        <p role="status" className="mt-3 text-label text-ink-2">Não foi possível calcular o total no servidor. O fechamento usa o valor da comanda.</p>
       ) : null}
 
       {!isProfessional ? (
@@ -690,7 +690,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
           onToggle={event => setAdjustmentsOpen((event.currentTarget as HTMLDetailsElement).open)}
           className="mt-3 rounded-tile bg-tile-2 px-4 py-1"
         >
-          <summary className={cn('flex min-h-11 cursor-pointer items-center text-[13.5px] font-semibold text-ink', focusRing)}>
+          <summary className={cn('flex min-h-11 cursor-pointer items-center text-body font-semibold text-ink', focusRing)}>
             {isManager ? 'Gorjeta, desconto e divisão' : 'Gorjeta'}
           </summary>
           <div className="flex flex-col gap-3 pb-3">
@@ -713,15 +713,15 @@ export function ClosingFlow(props: ClosingFlowProps) {
           </div>
         </details>
       ) : null}
-      {ruleError ? <p role="status" className="mt-2 text-[12.5px] text-amber">{ruleError}</p> : null}
+      {ruleError ? <p role="status" className="mt-2 text-label text-amber">{ruleError}</p> : null}
       {assignmentsUnavailable ? (assignmentError ? (
-        <div role="alert" className="mt-3 text-[13px] text-red">
+        <div role="alert" className="mt-3 text-body-sm text-red">
           <p>{assignmentError}</p>
           <button type="button" onClick={() => setAssignmentError(null)} className={cn('mt-2 min-h-11 rounded-full bg-tile-2 px-4 font-semibold text-ink', focusRing)}>Recarregar profissionais</button>
         </div>
-      ) : <p role="status" className="mt-3 text-[13px] text-ink-2">Carregando fornecedor e assistente…</p>) : null}
+      ) : <p role="status" className="mt-3 text-body-sm text-ink-2">Carregando fornecedor e assistente…</p>) : null}
 
-      {fieldError ? <p role="alert" className="mt-3 text-[13px] text-red">{fieldError}</p> : null}
+      {fieldError ? <p role="alert" className="mt-3 text-body-sm text-red">{fieldError}</p> : null}
     </div>
   )
 
@@ -777,8 +777,8 @@ function tipChoiceFor(value: string): TipChoice {
 function SectionTitle({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) {
   return (
     <div className="mx-0.5 mt-5 mb-2.5 flex items-baseline justify-between gap-3 first:mt-1">
-      <h3 className="text-[17px] font-medium tracking-[-0.015em] text-ink">{title}</h3>
-      {action ?? (hint ? <span className="text-[12px] text-ink-3">{hint}</span> : null)}
+      <h3 className="text-title font-medium tracking-[-0.015em] text-ink">{title}</h3>
+      {action ?? (hint ? <span className="text-meta text-ink-3">{hint}</span> : null)}
     </div>
   )
 }
@@ -788,8 +788,8 @@ function ItemRow({ icon, name, kind }: { icon: React.ReactNode; name: string; ki
     <div className="flex items-center gap-3 px-4 py-3 [&+&]:border-t [&+&]:border-hair">
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink/6 text-ink-2">{icon}</span>
       <div className="min-w-0 flex-1">
-        <b className="block truncate text-[14.5px] font-semibold text-ink">{name}</b>
-        <span className="text-[12.5px] text-ink-2">{kind}</span>
+        <b className="block truncate text-button font-semibold text-ink">{name}</b>
+        <span className="text-label text-ink-2">{kind}</span>
       </div>
     </div>
   )
@@ -801,8 +801,8 @@ function Banner({ tone, title, children }: { tone: 'warn' | 'error'; title: stri
       <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', tone === 'warn' ? 'bg-amber-50 text-amber' : 'bg-red-50 text-red')}>
         {tone === 'warn' ? <CircleHelpIcon className="size-[18px]" aria-hidden="true" /> : <XIcon className="size-[18px]" aria-hidden="true" />}
       </span>
-      <div className="min-w-0 flex-1 text-[12.5px] text-ink-2">
-        <b className="block text-[14px] font-semibold text-ink">{title}</b>
+      <div className="min-w-0 flex-1 text-label text-ink-2">
+        <b className="block text-body-lg font-semibold text-ink">{title}</b>
         {children}
       </div>
     </div>
@@ -832,12 +832,12 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
   meId: string | null
 }) {
   const box = 'rounded-tile bg-tile p-4 shadow-lift ring-1 ring-inset ring-ink/7'
-  if (invalid) return <div className={cn(box, 'text-[13px] text-ink-2')}>Corrija os valores para ver a prévia.</div>
+  if (invalid) return <div className={cn(box, 'text-body-sm text-ink-2')}>Corrija os valores para ver a prévia.</div>
   if (error) {
     return (
-      <div role="alert" className={cn(box, 'text-[13px] text-ink-2')}>
+      <div role="alert" className={cn(box, 'text-body-sm text-ink-2')}>
         <p>Não foi possível calcular a prévia no servidor. {error}</p>
-        <button type="button" onClick={onRetry} className={cn('mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink', focusRing)}>
+        <button type="button" onClick={onRetry} className={cn('mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink', focusRing)}>
           <RefreshCwIcon className="size-3.5" aria-hidden="true" />Tentar de novo
         </button>
       </div>
@@ -845,7 +845,7 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
   }
   if (!preview) {
     return (
-      <div role="status" className={cn(box, 'flex items-center gap-2 text-[13px] text-ink-2')}>
+      <div role="status" className={cn(box, 'flex items-center gap-2 text-body-sm text-ink-2')}>
         {loading ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
         Calculando a prévia…
       </div>
@@ -863,7 +863,7 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
         </span>
         <div className="min-w-0 flex-1">
           <Money value={valor} className="text-[28px] text-ink" />
-          <div className="text-[12.5px] text-ink-2">
+          <div className="text-label text-ink-2">
             {gorjeta > 0 ? `inclui a gorjeta de ${formatBRL(gorjeta)} · ` : ''}{textoRepasse}
           </div>
         </div>
@@ -871,7 +871,7 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
     )
   }
   const dist = preview.distribuicao
-  if (!dist) return <div aria-label="Resumo da prévia" className={cn(box, 'text-[13px] text-ink-2')}>Total {formatBRL(preview.valorTotal)}</div>
+  if (!dist) return <div aria-label="Resumo da prévia" className={cn(box, 'text-body-sm text-ink-2')}>Total {formatBRL(preview.valorTotal)}</div>
   let other = 0
   const parts = [
     { key: 'salao', label: 'Salão', value: dist.salao, color: SALON_COLOR, me: false },
@@ -887,7 +887,7 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
       </div>
       <dl className="mt-3.5 flex flex-col gap-2.5">
         {parts.map(p => (
-          <div key={p.key} className={cn('flex items-center gap-2.5 text-[14px]', p.me ? 'font-semibold text-purple-d' : 'text-ink')}>
+          <div key={p.key} className={cn('flex items-center gap-2.5 text-body-lg', p.me ? 'font-semibold text-purple-d' : 'text-ink')}>
             <i aria-hidden="true" className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.color }} />
             <dt className="min-w-0 flex-1 truncate">{p.label}</dt>
             <dd className="font-semibold tabular-nums">{formatBRL(p.value)}</dd>
@@ -895,7 +895,7 @@ function PreviewView({ role, preview, loading, error, invalid, onRetry, names, m
         ))}
       </dl>
       {preview.valorGorjeta > 0 || preview.descontoAplicado > 0 ? (
-        <p className="mt-3 text-[12.5px] text-ink-2">
+        <p className="mt-3 text-label text-ink-2">
           {[preview.valorGorjeta > 0 ? `Gorjeta ${formatBRL(preview.valorGorjeta)}` : null, preview.descontoAplicado > 0 ? `desconto ${formatBRL(preview.descontoAplicado)}` : null].filter(Boolean).join(' · ')}
         </p>
       ) : null}
@@ -931,16 +931,16 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
           {ok ? <CheckIcon className="size-11" strokeWidth={2.6} aria-hidden="true" /> : <CircleHelpIcon className="size-10" strokeWidth={2.2} aria-hidden="true" />}
         </span>
         <h2 className="mt-5 text-[24px] font-semibold tracking-[-0.025em] text-ink">{ok ? 'Comanda fechada' : 'Não sabemos se gravou'}</h2>
-        <p className="mt-1 text-[13.5px] text-ink-2">
+        <p className="mt-1 text-body text-ink-2">
           {ok ? [appointment.client, methodLabel].filter(Boolean).join(' · ') : 'Não feche de novo. Verifique primeiro para não cobrar duas vezes.'}
         </p>
         {ok ? (
           <>
             <div className="mt-4 flex items-baseline gap-2 text-purple">
-              <span className="text-[30px] font-light">+</span>
-              <Money value={gain} className="text-[46px]" />
+              <span className="text-display-sm font-light">+</span>
+              <Money value={gain} className="text-hero" />
             </div>
-            <p className="text-[12.5px] text-ink-2">{isProfessional ? 'para você, já com a gorjeta' : 'recebidos no caixa de hoje'}</p>
+            <p className="text-label text-ink-2">{isProfessional ? 'para você, já com a gorjeta' : 'recebidos no caixa de hoje'}</p>
           </>
         ) : null}
       </div>
@@ -989,7 +989,7 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
           <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
             Já agendar o retorno da {clientFirstName}?
           </h3>
-          <p className="mt-0.5 mb-2.5 text-[12.5px] text-ink-3">
+          <p className="mt-0.5 mb-2.5 text-label text-ink-3">
             Ela costuma voltar a cada {suggestion.ritmoSemanas} {suggestion.ritmoSemanas === 1 ? 'semana' : 'semanas'}
           </p>
           <div className="flex gap-2" role="group" aria-label="Sugestões de retorno">
@@ -1003,14 +1003,14 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
                   aria-pressed={active}
                   onClick={() => onSelectReturn?.(active ? null : horario)}
                   className={cn(
-                    'flex-1 rounded-[18px] bg-tile py-2.5 px-1 text-center font-semibold transition-all shadow-lift',
+                    'flex-1 rounded-card bg-tile py-2.5 px-1 text-center font-semibold transition-all shadow-lift',
                     active
                       ? 'ring-2 ring-purple text-purple shadow-[0_8px_20px_-10px_rgba(144,122,214,0.6)]'
                       : 'text-ink ring-1 ring-inset ring-ink/8 hover:bg-tile-2',
                   )}
                 >
-                  <span className="block text-[13px]">{opt.date}</span>
-                  <small className={cn('block text-[11px] font-normal mt-0.5', active ? 'text-purple/80' : 'text-ink-3')}>
+                  <span className="block text-body-sm">{opt.date}</span>
+                  <small className={cn('block text-micro font-normal mt-0.5', active ? 'text-purple/80' : 'text-ink-3')}>
                     {opt.weekday} · {opt.time}
                   </small>
                 </button>
@@ -1021,7 +1021,7 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
       ) : null}
 
       {ok && role === 'gestor' ? (
-        <dl aria-label="Valores gravados" className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-tile bg-tile-2 p-4 text-[13px]">
+        <dl aria-label="Valores gravados" className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-tile bg-tile-2 p-4 text-body-sm">
           <ResultValue label="Total recebido" value={receipt.valorTotal} />
           <ResultValue label="Gorjeta" value={tip} />
           {receipt.descontoAplicado > 0 ? <ResultValue label="Desconto" value={receipt.descontoAplicado} /> : null}
@@ -1031,12 +1031,12 @@ function ClosingResult({ appointment, role, receipt, sentPayment, refreshFailed,
               <ResultValue label="Total profissional" value={receipt.comissao.totalProfissional} />
             </>
           ) : null}
-          {receipt.reguaUsada ? <div className="col-span-2 text-[12px] text-ink-2">Régua: {receipt.reguaUsada}</div> : null}
+          {receipt.reguaUsada ? <div className="col-span-2 text-meta text-ink-2">Régua: {receipt.reguaUsada}</div> : null}
         </dl>
       ) : null}
 
       {refreshFailed ? (
-        <p role="status" className="mt-3 text-[12.5px] text-amber">Fechamento confirmado. A agenda não atualizou; recarregue a tela. Não repita o fechamento.</p>
+        <p role="status" className="mt-3 text-label text-amber">Fechamento confirmado. A agenda não atualizou; recarregue a tela. Não repita o fechamento.</p>
       ) : null}
     </section>
   )
@@ -1067,13 +1067,13 @@ function Step({ state, title, detail, tag, last = false }: {
         {state === 'done' ? <CheckIcon className="size-3.5" strokeWidth={2.6} /> : null}
       </span>
       <div className="min-w-0 flex-1">
-        <b className="block text-[14.5px] font-semibold text-ink">{title}</b>
-        <span className="text-[12.5px] text-ink-2">{detail}</span>
+        <b className="block text-button font-semibold text-ink">{title}</b>
+        <span className="text-label text-ink-2">{detail}</span>
       </div>
       {tag ? (
         <span
           className={cn(
-            'h-fit shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold inline-flex items-center gap-1',
+            'h-fit shrink-0 rounded-full px-2.5 py-0.5 text-meta font-semibold inline-flex items-center gap-1',
             tag === 'Hoje'
               ? 'bg-[#FDF0ED] text-[#D4533C]'
               : tag === 'Fechado'
@@ -1106,7 +1106,7 @@ function MoneyField({ label, value, onChange, disabled = false, hint, className 
   const id = useId()
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-[13px] font-semibold text-ink">{label}</label>
+      <label htmlFor={id} className="text-body-sm font-semibold text-ink">{label}</label>
       <input
         id={id}
         type="text"
@@ -1115,9 +1115,9 @@ function MoneyField({ label, value, onChange, disabled = false, hint, className 
         disabled={disabled}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={event => onChange(event.target.value)}
-        className={cn('min-h-11 w-full rounded-[14px] bg-tile px-3.5 text-[14px] text-ink ring-1 ring-inset ring-ink/10 disabled:opacity-60', focusRing)}
+        className={cn('min-h-11 w-full rounded-[14px] bg-tile px-3.5 text-body-lg text-ink ring-1 ring-inset ring-ink/10 disabled:opacity-60', focusRing)}
       />
-      {hint ? <span id={`${id}-hint`} className="text-[12px] text-ink-2">{hint}</span> : null}
+      {hint ? <span id={`${id}-hint`} className="text-meta text-ink-2">{hint}</span> : null}
     </div>
   )
 }
@@ -1132,13 +1132,13 @@ function SelectField({ label, value, options, onChange, disabled = false, placeh
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-semibold text-ink">{label}</span>
+      <span className="text-body-sm font-semibold text-ink">{label}</span>
       <select
         aria-label={label}
         value={value}
         disabled={disabled}
         onChange={event => onChange(event.target.value)}
-        className={cn('min-h-11 w-full rounded-[14px] bg-tile px-3 text-[14px] text-ink ring-1 ring-inset ring-ink/10 disabled:opacity-60', focusRing)}
+        className={cn('min-h-11 w-full rounded-[14px] bg-tile px-3 text-body-lg text-ink ring-1 ring-inset ring-ink/10 disabled:opacity-60', focusRing)}
       >
         {placeholder ? <option value="">Selecione</option> : null}
         {options.map(option => <option value={option.id} key={option.id}>{option.nome}</option>)}

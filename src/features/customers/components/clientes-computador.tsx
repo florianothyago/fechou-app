@@ -72,7 +72,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
       {/* Topo / Cabeçalho desk-11 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">Clientes</h1>
+          <h1 className="text-heading font-semibold tracking-[-0.02em] text-ink">Clientes</h1>
           <p className="text-xs text-ink-3">
             186 clientes ativas · {itens.length} no exemplo
           </p>
@@ -159,13 +159,13 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-line bg-surface-subtle/80 font-medium text-ink-3">
-                <th className="py-3 px-4.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Cliente</th>
-                <th className="py-3 px-3.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Última visita</th>
-                <th className="py-3 px-3.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Ritmo</th>
-                <th className="py-3 px-3.5 font-semibold text-[11px] uppercase tracking-wider text-ink-3">Situação</th>
-                <th className="py-3 px-3.5 text-right font-semibold text-[11px] uppercase tracking-wider text-ink-3">Visitas</th>
-                {isGestora && <th className="py-3 px-4.5 text-right font-semibold text-[11px] uppercase tracking-wider text-ink-3">Total gasto</th>}
-                <th className="py-3 px-3.5 text-right font-semibold text-[11px] uppercase tracking-wider text-ink-3"></th>
+                <th className="py-3 px-4.5 font-semibold text-micro uppercase tracking-wider text-ink-3">Cliente</th>
+                <th className="py-3 px-3.5 font-semibold text-micro uppercase tracking-wider text-ink-3">Última visita</th>
+                <th className="py-3 px-3.5 font-semibold text-micro uppercase tracking-wider text-ink-3">Ritmo</th>
+                <th className="py-3 px-3.5 font-semibold text-micro uppercase tracking-wider text-ink-3">Situação</th>
+                <th className="py-3 px-3.5 text-right font-semibold text-micro uppercase tracking-wider text-ink-3">Visitas</th>
+                {isGestora && <th className="py-3 px-4.5 text-right font-semibold text-micro uppercase tracking-wider text-ink-3">Total gasto</th>}
+                <th className="py-3 px-3.5 text-right font-semibold text-micro uppercase tracking-wider text-ink-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/60">
@@ -195,20 +195,20 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
                             {c.nome.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-semibold text-ink text-[13px]">{c.nome}</p>
-                            <p className="text-[11.5px] text-ink-3">{formatarTelefone(c.telefone)}</p>
+                            <p className="font-semibold text-ink text-body-sm">{c.nome}</p>
+                            <p className="text-caption text-ink-3">{formatarTelefone(c.telefone)}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-3.5">
-                        <p className="font-medium text-ink text-[12.5px]">{formatarUltimaVisita(c.ultimaVisita)}</p>
+                        <p className="font-medium text-ink text-label">{formatarUltimaVisita(c.ultimaVisita)}</p>
                         {(c.ultimoServico || c.ultimoProfissional) && (
-                          <p className="text-[11px] text-ink-3">
+                          <p className="text-micro text-ink-3">
                             {c.ultimoServico ?? 'Serviço'}{c.ultimoProfissional ? ` · ${c.ultimoProfissional}` : ''}
                           </p>
                         )}
                       </td>
-                      <td className="py-3.5 px-3.5 text-ink-3 text-[12px]">
+                      <td className="py-3.5 px-3.5 text-ink-3 text-meta">
                         a cada ~{c.cicloDias} dias
                       </td>
                       <td className="py-3.5 px-3.5">
@@ -224,11 +224,11 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-3.5 text-right font-semibold text-ink text-[12.5px]">
+                      <td className="py-3.5 px-3.5 text-right font-semibold text-ink text-label">
                         {c.visitas}
                       </td>
                       {isGestora && (
-                        <td className="py-3.5 px-4.5 text-right font-semibold text-ink text-[12.5px]">
+                        <td className="py-3.5 px-4.5 text-right font-semibold text-ink text-label">
                           {c.totalGasto !== undefined ? formatarReais(c.totalGasto) : '—'}
                         </td>
                       )}

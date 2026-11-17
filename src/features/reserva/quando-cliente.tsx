@@ -130,12 +130,12 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
             focusRing,
           )}
         >
-          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-[12px] bg-purple-50 text-purple-d">
+          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-chip bg-purple-50 text-purple-d">
             <ZapIcon className="size-4" strokeWidth={2.2} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-px">
-            <small className="text-[12px] text-ink-3">Próximo horário livre</small>
-            <b className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+            <small className="text-meta text-ink-3">Próximo horário livre</small>
+            <b className="text-title-sm font-semibold tracking-[-0.01em] text-ink">
               {rotuloDoDia(proximo.data.inicio.slice(0, 10), hoje)} · {proximo.data.hora}
             </b>
           </span>
@@ -170,7 +170,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
             </button>
           </div>
         </div>
-        <div aria-hidden="true" className="grid grid-cols-7 pb-0.5 text-center text-[11px] font-semibold text-ink-3">
+        <div aria-hidden="true" className="grid grid-cols-7 pb-0.5 text-center text-micro font-semibold text-ink-3">
           {INICIAIS.map((l, i) => (
             <span key={i}>{l}</span>
           ))}
@@ -185,7 +185,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
           )}
         </div>
         {aberto ? (
-          <div className="mx-2 mt-1 flex items-center gap-3.5 border-t border-hair pt-2.5 pb-0.5 text-[11.5px] text-ink-3">
+          <div className="mx-2 mt-1 flex items-center gap-3.5 border-t border-hair pt-2.5 pb-0.5 text-caption text-ink-3">
             <span className="inline-flex items-center gap-1.5">
               <i aria-hidden="true" className="size-[5px] rounded-full bg-green" />
               muitos horários
@@ -200,9 +200,9 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
       </div>
 
       <div className="mt-5 flex items-baseline justify-between px-0.5">
-        <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{rotuloDoDia(dia, hoje)}</h3>
+        <h3 className="text-title font-semibold tracking-[-0.015em] text-ink">{rotuloDoDia(dia, hoje)}</h3>
         {consultaDia.data && livres(consultaDia.data).length > 0 ? (
-          <span className="text-[12.5px] text-ink-3">
+          <span className="text-label text-ink-3">
             {horariosUnicos(consultaDia.data).length} {horariosUnicos(consultaDia.data).length === 1 ? 'horário livre' : 'horários livres'}
           </span>
         ) : null}
@@ -278,11 +278,11 @@ function Dia({ data, hoje, info, escolhido, onEscolher }: { data: string; hoje: 
 function DiaSemHorario({ fechado, listaEspera, jaNaEspera, onEspera }: { fechado: boolean; listaEspera: boolean; jaNaEspera: boolean; onEspera: () => void }) {
   return (
     <div data-slot="dia-sem-horario" className="flex flex-col items-center gap-1 rounded-tile bg-tile/70 px-5 py-6 text-center shadow-soft ring-1 ring-inset ring-ink/6">
-      <b className="text-[15px] font-semibold text-ink">{fechado ? 'Fechado neste dia' : 'Dia lotado'}</b>
-      <span className="text-[13px] text-ink-2">Escolha outro dia no calendário.</span>
+      <b className="text-title-sm font-semibold text-ink">{fechado ? 'Fechado neste dia' : 'Dia lotado'}</b>
+      <span className="text-body-sm text-ink-2">Escolha outro dia no calendário.</span>
       {!fechado && listaEspera ? (
         jaNaEspera ? (
-          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[12px] font-semibold text-green">
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-meta font-semibold text-green">
             <CheckIcon className="size-3" strokeWidth={2.4} aria-hidden="true" />
             Você está na lista de espera deste dia
           </span>
@@ -290,7 +290,7 @@ function DiaSemHorario({ fechado, listaEspera, jaNaEspera, onEspera }: { fechado
           <button
             type="button"
             onClick={onEspera}
-            className={cn('mt-2.5 inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-4 text-[14px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(144,122,214,.8)]', focusRing)}
+            className={cn('mt-2.5 inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-4 text-body-lg font-semibold text-white shadow-[0_10px_22px_-10px_rgba(144,122,214,.8)]', focusRing)}
           >
             <BellIcon className="size-[15px]" strokeWidth={2} aria-hidden="true" />
             Me avise se abrir vaga
@@ -306,7 +306,7 @@ function Horarios({ horarios, escolhido, tomados, onEscolher }: { horarios: Hora
     <div className="flex flex-col gap-1">
       {porTurno(horarios).map(([turno, lista]) => (
         <section key={turno} aria-label={turno}>
-          <h4 className="mt-2 mb-2 px-0.5 text-[12.5px] font-medium text-ink-3">{turno}</h4>
+          <h4 className="mt-2 mb-2 px-0.5 text-label font-medium text-ink-3">{turno}</h4>
           <div className="grid grid-cols-4 gap-2">
             {lista.map((h) => {
               const tomado = tomados.has(h.inicio)
@@ -319,7 +319,7 @@ function Horarios({ horarios, escolhido, tomados, onEscolher }: { horarios: Hora
                   aria-label={tomado ? `${h.hora}, acabou de ser reservado` : h.hora}
                   onClick={() => onEscolher(h)}
                   className={cn(
-                    'min-h-11 rounded-[16px] text-[14.5px] font-semibold tabular-nums shadow-lift ring-1 ring-inset ring-ink/7 transition-colors motion-reduce:transition-none',
+                    'min-h-11 rounded-[16px] text-button font-semibold tabular-nums shadow-lift ring-1 ring-inset ring-ink/7 transition-colors motion-reduce:transition-none',
                     escolhido === h.inicio ? 'bg-ink text-white' : 'bg-tile/90 text-ink hover:bg-tile-2',
                     tomado && 'text-ink-3 line-through opacity-50 shadow-none',
                     focusRing,

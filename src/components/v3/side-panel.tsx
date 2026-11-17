@@ -58,9 +58,9 @@ export function SidePanel({
         >
           <header className="glass-strong sticky top-0 z-10 flex shrink-0 items-start gap-3 px-5 py-4 sm:rounded-tl-panel">
             <div className="min-w-0 flex-1">
-              <SheetTitle className="text-[19px] font-semibold tracking-[-0.015em] text-ink">{title}</SheetTitle>
+              <SheetTitle className="text-title-lg font-semibold tracking-[-0.015em] text-ink">{title}</SheetTitle>
               {description ? (
-                <SheetDescription className="mt-1 text-[13.5px] text-ink-2">{description}</SheetDescription>
+                <SheetDescription className="mt-1 text-body text-ink-2">{description}</SheetDescription>
               ) : null}
             </div>
             <SheetClose

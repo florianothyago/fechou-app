@@ -23,7 +23,7 @@ const ICONES: Record<IconeRotina, React.ComponentType<{ className?: string; 'ari
 }
 
 const botaoAcao =
-  'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[13px] font-semibold transition-[transform,background-color] duration-200 ease-standard active:scale-[.97] motion-reduce:transition-none md:min-h-9'
+  'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-body-sm font-semibold transition-[transform,background-color] duration-200 ease-standard active:scale-[.97] motion-reduce:transition-none md:min-h-9'
 
 function Item({ item, onAbrir, scope }: { item: ItemRotina; onAbrir: (agendamentoId: string) => void; scope: CommandScope | null }) {
   const Icone = ICONES[item.icone]
@@ -43,8 +43,8 @@ function Item({ item, onAbrir, scope }: { item: ItemRotina; onAbrir: (agendament
         <Icone className="size-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <b className={cn('block text-[14.5px] leading-snug font-semibold text-ink', feito && 'font-medium text-ink-2')}>{item.titulo}</b>
-        {item.sub ? <span className="block truncate text-[12.5px] text-ink-2">{item.sub}</span> : null}
+        <b className={cn('block text-button leading-snug font-semibold text-ink', feito && 'font-medium text-ink-2')}>{item.titulo}</b>
+        {item.sub ? <span className="block truncate text-label text-ink-2">{item.sub}</span> : null}
       </div>
       {item.acao?.tipo === 'confirmar' ? (
         <span className="flex shrink-0 items-start gap-2">
@@ -101,9 +101,9 @@ function Secao({ secao, onAbrir, scope }: { secao: SecaoRotina; onAbrir: (agenda
     >
       <header className="flex items-baseline gap-2 px-4 pt-4 pb-2.5">
         <h3 id={id} className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{secao.titulo}</h3>
-        <span className={cn('text-[12px]', secao.atual ? 'font-semibold text-purple-d' : 'text-ink-3')}>{secao.quando}</span>
+        <span className={cn('text-meta', secao.atual ? 'font-semibold text-purple-d' : 'text-ink-3')}>{secao.quando}</span>
         {secao.total > 0 ? (
-          <em className="ml-auto text-[12px] font-semibold text-ink-2 not-italic">
+          <em className="ml-auto text-meta font-semibold text-ink-2 not-italic">
             {secao.feitos} de {secao.total}
           </em>
         ) : null}

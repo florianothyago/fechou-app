@@ -29,15 +29,15 @@ type Filtro = string
 
 const chip = (ativo: boolean) =>
   cn(
-    'inline-flex min-h-9 items-center rounded-full bg-tile px-3.5 text-[13px] font-medium text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
+    'inline-flex min-h-9 items-center rounded-full bg-tile px-3.5 text-body-sm font-medium text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
     ativo && 'font-semibold text-purple-d ring-2 ring-purple',
     focusRing,
   )
 const botaoRoxo = cn(
-  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-action px-4 text-[13.5px] font-semibold text-white shadow-lift transition-colors hover:bg-action-h disabled:opacity-50 disabled:hover:bg-action [&_svg]:size-[15px]',
+  'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-action px-4 text-body font-semibold text-white shadow-lift transition-colors hover:bg-action-h disabled:opacity-50 disabled:hover:bg-action [&_svg]:size-[15px]',
   focusRing,
 )
-const botaoSuave = cn('inline-flex min-h-9 items-center gap-1 rounded-full bg-tile-2 px-3.5 text-[13px] font-semibold text-ink [&_svg]:size-[14px]', focusRing)
+const botaoSuave = cn('inline-flex min-h-9 items-center gap-1 rounded-full bg-tile-2 px-3.5 text-body-sm font-semibold text-ink [&_svg]:size-[14px]', focusRing)
 
 /** Mais recente primeiro (só ordena; os valores vêm prontos do servidor). */
 const porData = (a: DespesaDoMes, b: DespesaDoMes) => (b.pagaEm ?? '').localeCompare(a.pagaEm ?? '') || b.criadaEm.localeCompare(a.criadaEm)
@@ -45,10 +45,10 @@ const porData = (a: DespesaDoMes, b: DespesaDoMes) => (b.pagaEm ?? '').localeCom
 function TabelaDeDespesas({ itens, mes }: { itens: DespesaDoMes[]; mes: string }) {
   return (
     <Tile className="p-0">
-      <table className="w-full text-[13.5px]">
+      <table className="w-full text-body">
         <caption className="sr-only">Despesas de {nomeDoMes(mes)}</caption>
         <thead>
-          <tr className="text-left text-[11px] font-semibold tracking-[.06em] text-ink-3 uppercase">
+          <tr className="text-left text-micro font-semibold tracking-[.06em] text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Dia</th>
             <th scope="col" className="px-3 py-3">Descrição</th>
             <th scope="col" className="px-3 py-3">Categoria</th>
@@ -59,7 +59,7 @@ function TabelaDeDespesas({ itens, mes }: { itens: DespesaDoMes[]; mes: string }
         <tbody>
           {itens.length === 0 ? (
             <tr className="border-t border-ink/8">
-              <td colSpan={5} className="px-4 py-4 text-[12.5px] text-ink-3">
+              <td colSpan={5} className="px-4 py-4 text-label text-ink-3">
                 Nenhuma despesa nesta categoria em {nomeDoMes(mes)}.
               </td>
             </tr>
@@ -69,7 +69,7 @@ function TabelaDeDespesas({ itens, mes }: { itens: DespesaDoMes[]; mes: string }
                 <td className="px-4 py-3.5 text-ink tabular-nums">{diaMes(d.pagaEm)}</td>
                 <td className="px-3 py-3.5">
                   <b className="block font-semibold text-ink">{d.descricao}</b>
-                  <span className="text-[12px] text-ink-3">
+                  <span className="text-meta text-ink-3">
                     {d.tipo === 'fixa' ? 'Fixa' : 'Variável'}
                     {d.recorrenteId ? ' · lançada pela recorrente' : ''}
                   </span>
@@ -105,8 +105,8 @@ function Recorrentes({
     <Tile className="py-3">
       <div className="flex items-center gap-2 pb-1.5">
         <div className="min-w-0 flex-1">
-          <b className="block text-[14px] font-semibold text-ink">Recorrentes</b>
-          <span className="text-[12px] text-ink-3">lançadas sozinhas todo mês</span>
+          <b className="block text-body-lg font-semibold text-ink">Recorrentes</b>
+          <span className="text-meta text-ink-3">lançadas sozinhas todo mês</span>
         </div>
         <button type="button" className={botaoSuave} onClick={onNova}>
           <PlusIcon aria-hidden="true" />
@@ -130,21 +130,21 @@ function Recorrentes({
                 return (
                   <li key={r.id} className="flex items-center gap-3 py-2.5">
                     <span className="grid w-11 shrink-0 place-items-center rounded-xl bg-purple-50 py-1 text-purple-d">
-                      <b className="text-[15px] leading-tight font-semibold">{r.diaDoMes}</b>
+                      <b className="text-title-sm leading-tight font-semibold">{r.diaDoMes}</b>
                       <small className="text-[9.5px]">todo mês</small>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <b className="block text-[13.5px] font-medium text-ink">{r.descricao}</b>
-                      <span className="text-[12px] text-ink-3">
+                      <b className="block text-body font-medium text-ink">{r.descricao}</b>
+                      <span className="text-meta text-ink-3">
                         {r.valor === null
                           ? 'valor muda · lembrete no dia para lançar'
                           : `${formatBRL(r.valor)}${lancada ? ` · lançada em ${diaMes(lancada.pagaEm)}` : ` · lança no dia ${r.diaDoMes}`}`}
                       </span>
                     </div>
                     {r.valor === null ? (
-                      <span className="rounded-full bg-ink/7 px-2.5 py-1 text-[11px] font-semibold text-ink-2">lembrar</span>
+                      <span className="rounded-full bg-ink/7 px-2.5 py-1 text-micro font-semibold text-ink-2">lembrar</span>
                     ) : lancada ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold text-green [&_svg]:size-3">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-micro font-semibold text-green [&_svg]:size-3">
                         <CheckIcon aria-hidden="true" />
                         {abrev}
                       </span>
@@ -204,19 +204,19 @@ export function PainelLancarDespesa({
       footer={
         <div className="space-y-2">
           {comando.error && !incerto ? (
-            <p role="alert" className="text-[13px] text-red">
+            <p role="alert" className="text-body-sm text-red">
               {explicarRecusaDaDespesa(comando.error)}
             </p>
           ) : null}
           {incerto ? (
             <div role="alert" className="space-y-2">
-              <p className="text-[13px] text-ink-2">A resposta se perdeu. A despesa pode ou não ter sido lançada; repetir não lança duas vezes.</p>
-              <button type="button" onClick={() => void comando.retry()} className={cn(botaoSuave, 'min-h-[52px] w-full justify-center text-[15px]')}>
+              <p className="text-body-sm text-ink-2">A resposta se perdeu. A despesa pode ou não ter sido lançada; repetir não lança duas vezes.</p>
+              <button type="button" onClick={() => void comando.retry()} className={cn(botaoSuave, 'min-h-[52px] w-full justify-center text-title-sm')}>
                 Tentar de novo
               </button>
             </div>
           ) : (
-            <button type="button" onClick={lancar} disabled={!pode} className={cn(botaoRoxo, 'min-h-[52px] w-full text-[15px]')}>
+            <button type="button" onClick={lancar} disabled={!pode} className={cn(botaoRoxo, 'min-h-[52px] w-full text-title-sm')}>
               {ocupado ? 'Lançando…' : repete ? 'Lançar e repetir todo mês' : 'Lançar despesa'}
             </button>
           )}
@@ -225,28 +225,28 @@ export function PainelLancarDespesa({
     >
       <div className="space-y-3.5">
         <label className="block">
-          <span className="mx-1 mb-1.5 block text-[13px] text-ink-2">Descrição</span>
+          <span className="mx-1 mb-1.5 block text-body-sm text-ink-2">Descrição</span>
           <input
             value={descricao}
             placeholder="Ex.: produtos, café, conserto"
             disabled={ocupado || incerto}
             onChange={(e) => setDescricao(e.target.value)}
-            className={cn('h-12 w-full rounded-2xl bg-white px-4 text-[15px] text-ink shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
+            className={cn('h-12 w-full rounded-2xl bg-white px-4 text-title-sm text-ink shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
           />
         </label>
         <label className="block">
-          <span className="mx-1 mb-1.5 block text-[13px] text-ink-2">Valor</span>
+          <span className="mx-1 mb-1.5 block text-body-sm text-ink-2">Valor</span>
           <input
             inputMode="decimal"
             value={campo}
             placeholder="0,00"
             disabled={ocupado || incerto}
             onChange={(e) => setCampo(e.target.value)}
-            className={cn('h-12 w-full rounded-2xl bg-white px-4 text-[15px] text-ink tabular-nums shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
+            className={cn('h-12 w-full rounded-2xl bg-white px-4 text-title-sm text-ink tabular-nums shadow-lift ring-1 ring-inset ring-ink/7', focusRing)}
           />
         </label>
         <fieldset>
-          <legend className="mx-1 mb-2 text-[13px] text-ink-2">Saiu de onde</legend>
+          <legend className="mx-1 mb-2 text-body-sm text-ink-2">Saiu de onde</legend>
           <div className="flex flex-wrap gap-2">
             {ORIGENS.map((o) => (
               <button key={o} type="button" aria-pressed={origem === o} className={chip(origem === o)} onClick={() => setOrigem(o)}>
@@ -257,7 +257,7 @@ export function PainelLancarDespesa({
         </fieldset>
         {categorias.length > 0 ? (
           <fieldset>
-            <legend className="mx-1 mb-2 text-[13px] text-ink-2">Categoria</legend>
+            <legend className="mx-1 mb-2 text-body-sm text-ink-2">Categoria</legend>
             <div className="flex flex-wrap gap-2">
               {categorias.map((c) => (
                 <button key={c} type="button" aria-pressed={(categoria ?? 'Outros') === c} className={chip((categoria ?? 'Outros') === c)} onClick={() => setCategoria(c)}>
@@ -268,7 +268,7 @@ export function PainelLancarDespesa({
           </fieldset>
         ) : null}
         <fieldset>
-          <legend className="mx-1 mb-2 text-[13px] text-ink-2">Tipo</legend>
+          <legend className="mx-1 mb-2 text-body-sm text-ink-2">Tipo</legend>
           <div className="flex flex-wrap gap-2">
             {(
               [
@@ -288,12 +288,12 @@ export function PainelLancarDespesa({
               </button>
             ))}
           </div>
-          {origem === 'gaveta' ? <p className="mx-1 mt-2 text-[12px] text-ink-3">Sai do dinheiro esperado na gaveta no fechamento do caixa.</p> : null}
+          {origem === 'gaveta' ? <p className="mx-1 mt-2 text-meta text-ink-3">Sai do dinheiro esperado na gaveta no fechamento do caixa.</p> : null}
         </fieldset>
         <Tile className="flex items-center gap-3 px-3.5 py-3">
           <div className="min-w-0 flex-1">
-            <b className="block text-[14px] font-semibold text-ink">Repetir todo mês</b>
-            <span className="text-[12px] text-ink-3">
+            <b className="block text-body-lg font-semibold text-ink">Repetir todo mês</b>
+            <span className="text-meta text-ink-3">
               {repete
                 ? `lançada sozinha todo dia ${dia}; você pode mudar o valor quando variar`
                 : 'para aluguel, contador, internet e outras contas fixas'}
@@ -329,11 +329,11 @@ export function AbaDespesas({ salaoId, hoje, scope }: { salaoId: string; hoje: s
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-2 text-[16px] font-semibold text-ink">
             Despesas de {nomeDoMes(mes)}
-            <em className="rounded-full bg-ink/7 px-2 py-0.5 text-[11.5px] font-semibold not-italic text-ink-2 tabular-nums">
+            <em className="rounded-full bg-ink/7 px-2 py-0.5 text-caption font-semibold not-italic text-ink-2 tabular-nums">
               {estado.status !== 'error' && 'value' in estado ? formatBRL(estado.value.total) : ''}
             </em>
           </h3>
-          <span className="text-[12.5px] text-ink-3">
+          <span className="text-label text-ink-3">
             {'value' in estado
               ? `fixas ${formatBRL(estado.value.porTipo.fixa)} · variáveis ${formatBRL(estado.value.porTipo.variavel)} · entram no resultado do mês e na Visão geral`
               : ''}
@@ -367,8 +367,8 @@ export function AbaDespesas({ salaoId, hoje, scope }: { salaoId: string; hoje: s
             <div className="space-y-3">
               <Recorrentes salaoId={salaoId} despesas={despesas} mes={mes} onNova={() => setPainel({ recorrente: true })} />
               <Tile className="py-3.5">
-                <b className="text-[13.5px] font-semibold text-ink">Onde lançar cada despesa</b>
-                <p className="mt-1.5 text-[12.5px] leading-normal text-ink-3">
+                <b className="text-body font-semibold text-ink">Onde lançar cada despesa</b>
+                <p className="mt-1.5 text-label leading-normal text-ink-3">
                   Gasto do dia pago com o dinheiro da gaveta: Financeiro › Dia (entra na conferência do caixa). Conta fixa: cadastre como recorrente uma vez. Categorias: Configurações › Dinheiro.
                 </p>
               </Tile>

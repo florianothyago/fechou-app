@@ -9,7 +9,7 @@ export interface MoneyProps {
   value: number | null | undefined
   /** `stale` = dado antigo; `unsure` = sem confirmação (sublinhado tracejado); `error` = falha de leitura. */
   state?: MoneyState
-  /** Classe de tamanho, ex.: `text-[46px]`. O tamanho dos centavos e do R$ é relativo (em). */
+  /** Classe de tamanho, ex.: `text-hero`. O tamanho dos centavos e do R$ é relativo (em). */
   className?: string
 }
 

@@ -14,8 +14,8 @@ import { BotaoComando } from './comandos-agenda'
 import type { Hoje } from './hoje-contract'
 import { amanhaDetalhe, diaDaSemanaENumero, duracaoTexto, equipeDoDia, horaDe, plural, primeiroNome, profissionalLivre, somarDias } from './hoje-model'
 
-const titulo = 'mb-2.5 flex items-baseline justify-between gap-3 px-0.5 text-[15px] font-semibold tracking-[-0.01em] text-ink'
-const linkPequeno = 'inline-flex min-h-11 items-center text-[12.5px] font-semibold text-purple-d md:min-h-0'
+const titulo = 'mb-2.5 flex items-baseline justify-between gap-3 px-0.5 text-title-sm font-semibold tracking-[-0.01em] text-ink'
+const linkPequeno = 'inline-flex min-h-11 items-center text-label font-semibold text-purple-d md:min-h-0'
 
 interface TrilhoProps {
   hoje: Hoje
@@ -41,8 +41,8 @@ export function NaEspera({ hoje, scope, onAbrir }: TrilhoProps) {
                 >
                   <Avatar nome={espera.cliente.nome} tamanho={36} />
                   <span className="min-w-0 flex-1">
-                    <b className="block truncate text-[14px] font-semibold text-ink">{espera.cliente.nome}</b>
-                    <span className="block text-[12.5px] leading-snug text-ink-2">
+                    <b className="block truncate text-body-lg font-semibold text-ink">{espera.cliente.nome}</b>
+                    <span className="block text-label leading-snug text-ink-2">
                       {espera.esperaMin < 1 ? 'chegou agora' : `chegou há ${espera.esperaMin} min`} · {horaDe(espera.horario)} com{' '}
                       {primeiroNome(espera.profissional.nome)} · {ocupada ? 'ela está ocupada' : 'ela está livre'}
                     </span>
@@ -81,7 +81,7 @@ export function ProximasChegadas({ hoje, scope, onAbrir }: TrilhoProps) {
         <Link href="/agenda" className={linkPequeno}>Ver agenda</Link>
       </h3>
       {mostradas.length === 0 ? (
-        <Tile className="text-[13.5px] text-ink-2">Ninguém mais chega hoje.</Tile>
+        <Tile className="text-body text-ink-2">Ninguém mais chega hoje.</Tile>
       ) : (
         <Tile className="p-0">
           <ul>
@@ -95,10 +95,10 @@ export function ProximasChegadas({ hoje, scope, onAbrir }: TrilhoProps) {
                     onClick={() => onAbrir(p.agendamentoId)}
                     className={cn('flex min-w-0 flex-1 items-start gap-3 rounded-xl text-left', focusRing)}
                   >
-                    <span className="w-11 shrink-0 pt-0.5 text-[14px] font-semibold tabular-nums text-ink">{horaDe(p.horario)}</span>
+                    <span className="w-11 shrink-0 pt-0.5 text-body-lg font-semibold tabular-nums text-ink">{horaDe(p.horario)}</span>
                     <span className="min-w-0 flex-1">
-                      <b className="block truncate text-[14px] font-semibold text-ink">{p.cliente.nome}</b>
-                      <span className="block truncate text-[12.5px] text-ink-2">
+                      <b className="block truncate text-body-lg font-semibold text-ink">{p.cliente.nome}</b>
+                      <span className="block truncate text-label text-ink-2">
                         {p.servico.nome} · {primeiroNome(p.profissional.nome)}
                       </span>
                       <span className="mt-1 flex flex-wrap gap-1.5">
@@ -137,7 +137,7 @@ export function ProximasChegadas({ hoje, scope, onAbrir }: TrilhoProps) {
             })}
           </ul>
           {resto > 0 ? (
-            <Link href="/agenda" className={cn('block border-t border-hair px-4 py-3 text-[12.5px] font-semibold text-purple-d', focusRing)}>
+            <Link href="/agenda" className={cn('block border-t border-hair px-4 py-3 text-label font-semibold text-purple-d', focusRing)}>
               + {resto} {plural(resto, 'chegada', 'chegadas')} na agenda
             </Link>
           ) : null}
@@ -162,8 +162,8 @@ export function EquipeHoje({ hoje }: { hoje: Hoje }) {
                 <Avatar nome={m.nome} tamanho={36} />
               </span>
               <div className="min-w-0 flex-1">
-                <b className="block truncate text-[14px] font-semibold text-ink">{m.nome}</b>
-                <span className="block truncate text-[12.5px] text-ink-2">{m.texto}</span>
+                <b className="block truncate text-body-lg font-semibold text-ink">{m.nome}</b>
+                <span className="block truncate text-label text-ink-2">{m.texto}</span>
               </div>
             </li>
           ))}
@@ -181,7 +181,7 @@ export function Oportunidades({ hoje }: { hoje: Hoje }) {
     <section aria-labelledby="trilho-oportunidades">
       <h3 id="trilho-oportunidades" className={titulo}>Oportunidades</h3>
       {mostradas.length === 0 ? (
-        <Tile className="text-[13.5px] text-ink-2">Sem horários livres daqui pra frente.</Tile>
+        <Tile className="text-body text-ink-2">Sem horários livres daqui pra frente.</Tile>
       ) : (
         <Tile className="p-0">
           <ul>
@@ -191,15 +191,15 @@ export function Oportunidades({ hoje }: { hoje: Hoje }) {
                   <SparklesIcon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <b className="block truncate text-[14px] font-semibold text-ink">
+                  <b className="block truncate text-body-lg font-semibold text-ink">
                     {primeiroNome(l.profissional.nome)} · {horaDe(l.inicio)}–{horaDe(l.fim)}
                   </b>
-                  <span className="text-[12.5px] text-ink-2">{duracaoTexto(l.minutos)} livres</span>
+                  <span className="text-label text-ink-2">{duracaoTexto(l.minutos)} livres</span>
                 </div>
                 <Link
                   href="/agenda"
                   aria-label={`Encaixar com ${l.profissional.nome} às ${horaDe(l.inicio)}`}
-                  className={cn('inline-flex min-h-11 items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white hover:bg-action-h md:min-h-9', focusRing)}
+                  className={cn('inline-flex min-h-11 items-center rounded-full bg-action px-4 text-body-sm font-semibold text-white hover:bg-action-h md:min-h-9', focusRing)}
                 >
                   Encaixar
                 </Link>
@@ -220,11 +220,11 @@ export function Amanha({ hoje }: { hoje: Hoje }) {
       data-slot="inicio-amanha"
       className={cn('block rounded-tile bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[.985] motion-reduce:transition-none', focusRing)}
     >
-      <span className="block text-[12.5px] text-ink-2">Amanhã · {diaDaSemanaENumero(somarDias(hoje.data, 1))}</span>
+      <span className="block text-label text-ink-2">Amanhã · {diaDaSemanaENumero(somarDias(hoje.data, 1))}</span>
       <b className="mt-0.5 block text-[16px] font-semibold text-ink">
         {amanha.total} {plural(amanha.total, 'atendimento', 'atendimentos')} · {amanha.ocupacaoPct}% ocupado
       </b>
-      {amanha.total ? <span className="mt-0.5 block text-[12.5px] text-ink-2">{amanhaDetalhe(amanha)}</span> : null}
+      {amanha.total ? <span className="mt-0.5 block text-label text-ink-2">{amanhaDetalhe(amanha)}</span> : null}
     </Link>
   )
 }

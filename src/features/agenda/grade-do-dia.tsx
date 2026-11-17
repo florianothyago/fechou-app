@@ -99,15 +99,15 @@ function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaId
           aria-hidden="true"
         />
       )}
-      <b className="block truncate text-[13px] font-semibold text-ink leading-tight">
+      <b className="block truncate text-body-sm font-semibold text-ink leading-tight">
         {bloqueado ? (b.observacoes && b.observacoes !== 'Bloqueio de Horario' ? b.observacoes : 'Bloqueado') : b.cliente}
       </b>
-      <span className="block truncate text-[11.5px] text-ink-3">
+      <span className="block truncate text-caption text-ink-3">
         {faixaTexto(b.inicio, b.fim)}
         {bloqueado ? '' : ` · ${[b.servico, ...b.adicionais].join(' + ')}`}
       </span>
       {confirmado && !curto && altura >= 64 ? (
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-[#907AD6]/12 px-2 py-0.5 text-[11px] font-semibold text-[#7B63C7]">
+        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-purple/12 px-2 py-0.5 text-micro font-semibold text-[#7B63C7]">
           <CheckIcon className="size-3" aria-hidden="true" />
           Confirmado
         </span>
@@ -187,7 +187,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
         screenReaderInstructions: { draggable: 'Para remarcar, pegue o atendimento com Espaço, mova com as setas e solte com Espaço. Um painel pede a confirmação antes de gravar.' },
       }}
     >
-      <div data-slot="agenda-grade" className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-white/70 shadow-lift ring-1 ring-inset ring-white/60 backdrop-blur-md">
+      <div data-slot="agenda-grade" className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel bg-white/70 shadow-lift ring-1 ring-inset ring-white/60 backdrop-blur-md">
         <div className="w-full">
           <div className="grid border-b border-black/5 bg-white/30 backdrop-blur-sm shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.06)] gap-x-2 pr-3" style={{ gridTemplateColumns: `52px repeat(${profs.length}, minmax(0, 1fr))` }}>
             <span />
@@ -202,10 +202,10 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
                 <div key={p.profissionalId} className="flex items-center gap-2.5 px-3 py-2.5">
                   <Avatar nome={p.nome} tamanho={30} />
                   <div className="min-w-0">
-                    <b className="block truncate text-[13.5px] font-semibold text-ink leading-tight">{primeiroNome(p.nome)}</b>
-                    <span className="block truncate text-[11.5px] text-ink-3">
+                    <b className="block truncate text-body font-semibold text-ink leading-tight">{primeiroNome(p.nome)}</b>
+                    <span className="block truncate text-caption text-ink-3">
                       {papelProf} · {doDia} atend.{ehHoje ? (
-                        <> · <i className={cn('not-italic font-medium', livre ? 'text-[#2E9E6A]' : atendendo ? 'text-[#F28482]' : 'text-ink-3')}>{livre ? 'livre agora' : atendendo ? 'atendendo' : 'ocupada'}</i></>
+                        <> · <i className={cn('not-italic font-medium', livre ? 'text-green' : atendendo ? 'text-coral' : 'text-ink-3')}>{livre ? 'livre agora' : atendendo ? 'atendendo' : 'ocupada'}</i></>
                       ) : null}
                     </span>
                   </div>
@@ -218,7 +218,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
             <div className="relative grid gap-x-2" style={{ gridTemplateColumns: `52px repeat(${profs.length}, minmax(0, 1fr))`, height: (h1 - h0) * PX_POR_HORA }}>
               <div className="relative select-none" aria-hidden="true">
                 {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
-                  <span key={i} className="absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-ink-3" style={{ top: i * PX_POR_HORA }}>
+                  <span key={i} className="absolute right-2 -translate-y-1/2 text-micro tabular-nums text-ink-3" style={{ top: i * PX_POR_HORA }}>
                     {String(h0 + i).padStart(2, '0')}:00
                   </span>
                 ))}
@@ -239,7 +239,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
                         onClick={() => onEncaixar(f)}
                         aria-label={`${primeiroNome(p.nome)}, livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
                         className={cn(
-                          'absolute inset-x-1 flex items-start gap-1 rounded-[14px] border-[1.5px] border-dashed border-[#907AD6]/35 bg-[#907AD6]/4 px-2.5 py-1.5 text-left text-[12px] font-medium text-[#7B63C7] opacity-80 transition hover:bg-[#907AD6]/10 hover:opacity-100',
+                          'absolute inset-x-1 flex items-start gap-1 rounded-[14px] border-[1.5px] border-dashed border-purple/35 bg-purple/4 px-2.5 py-1.5 text-left text-meta font-medium text-[#7B63C7] opacity-80 transition hover:bg-purple/10 hover:opacity-100',
                           focusRing
                         )}
                         style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
@@ -255,11 +255,11 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
                 )
               })}
               {ehHoje && agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
-                <div data-slot="agenda-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute left-[46px] right-0 h-[2px] bg-[#F28482] z-20" style={{ top: y(agoraMin) }}>
+                <div data-slot="agenda-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute left-[46px] right-0 h-[2px] bg-coral z-20" style={{ top: y(agoraMin) }}>
                   <span className="absolute -left-11 -top-2 text-[10.5px] font-bold text-[#E06765] bg-white/90 px-1 rounded tabular-nums shadow-xs">
                     {hm(agoraMin)}
                   </span>
-                  <span className="absolute -left-1 -top-1 size-2.5 rounded-full bg-[#F28482] ring-4 ring-[#F28482]/25" />
+                  <span className="absolute -left-1 -top-1 size-2.5 rounded-full bg-coral ring-4 ring-coral/25" />
                 </div>
               ) : null}
             </div>

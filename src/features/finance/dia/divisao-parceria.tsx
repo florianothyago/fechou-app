@@ -67,11 +67,11 @@ function Arco({ fatias, total }: { fatias: Fatia[]; total: number }) {
           />
         )
       })}
-      <text x="100" y="86" textAnchor="middle" fontSize="9" fill="#8A8D96">
+      <text x="100" y="86" textAnchor="middle" fontSize="9" fill="var(--ink-3)">
         Divisão de {formatBRL(total)}
       </text>
       {destaque ? (
-        <text x="100" y="104" textAnchor="middle" fontSize="17" fontWeight="300" fill="#1A1C23">
+        <text x="100" y="104" textAnchor="middle" fontSize="17" fontWeight="300" fill="var(--ink)">
           salão {formatBRL(destaque.valor)}
         </text>
       ) : null}
@@ -84,8 +84,8 @@ export function DivisaoParceria({ salaoId, periodo, data }: { salaoId: string; p
   return (
     <section aria-label="Divisão por parceria" className="mt-1">
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Divisão {ROTULO_PERIODO[periodo]}</h2>
-        <span className="text-[12px] text-ink-3">por parceria</span>
+        <h2 className="text-title-sm font-semibold tracking-[-0.01em] text-ink">Divisão {ROTULO_PERIODO[periodo]}</h2>
+        <span className="text-meta text-ink-3">por parceria</span>
       </div>
       <ReadStateView<Parcerias>
         state={estado}
@@ -98,7 +98,7 @@ export function DivisaoParceria({ salaoId, periodo, data }: { salaoId: string; p
           if (p.faturamento <= 0 || fatias.length === 0) {
             return (
               <Tile>
-                <p className="py-3 text-center text-[13px] text-ink-3">Nada recebido {ROTULO_PERIODO[periodo]} ainda.</p>
+                <p className="py-3 text-center text-body-sm text-ink-3">Nada recebido {ROTULO_PERIODO[periodo]} ainda.</p>
               </Tile>
             )
           }
@@ -107,7 +107,7 @@ export function DivisaoParceria({ salaoId, periodo, data }: { salaoId: string; p
               <Arco fatias={fatias} total={p.faturamento} />
               <ul className="w-full space-y-1.5">
                 {fatias.map((f) => (
-                  <li key={f.chave} className="flex items-center gap-2 text-[13px] text-ink-2">
+                  <li key={f.chave} className="flex items-center gap-2 text-body-sm text-ink-2">
                     <i className="size-2.5 rounded-full" style={{ background: f.cor }} aria-hidden="true" />
                     <span className={f.destaque ? 'flex-1 font-semibold text-ink' : 'flex-1'}>{f.rotulo}</span>
                     <b className="font-semibold text-ink tabular-nums">{formatBRL(f.valor)}</b>

@@ -90,10 +90,10 @@ export default function LoginPage() {
     }
   }
 
-  const inputClass = 'w-full px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-900 text-base md:text-sm outline-none focus:border-[#F28482] focus:ring-2 focus:ring-[#F28482]/20 transition-all placeholder:text-gray-300'
+  const inputClass = 'w-full px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-900 text-base md:text-sm outline-none focus:border-coral focus:ring-2 focus:ring-coral/20 transition-all placeholder:text-gray-300'
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
       {/* Logo */}
       <div className="mb-8 flex flex-col items-center">
         <img
@@ -119,7 +119,7 @@ export default function LoginPage() {
             onKeyDown={event => handleTabKeyDown(event, 'register')}
             onClick={() => { setTab('login'); setErro(''); setSucesso('') }}
             className={`flex-1 py-3.5 text-sm font-semibold transition-all ${
-              tab === 'login' ? 'text-[#944b59] border-b-2 border-[#F28482]' : 'text-gray-600 hover:text-gray-700'
+              tab === 'login' ? 'text-[#944b59] border-b-2 border-coral' : 'text-gray-600 hover:text-gray-700'
             }`}
           >
             Entrar
@@ -134,7 +134,7 @@ export default function LoginPage() {
             onKeyDown={event => handleTabKeyDown(event, 'login')}
             onClick={() => { setTab('register'); setErro(''); setSucesso('') }}
             className={`flex-1 py-3.5 text-sm font-semibold transition-all ${
-              tab === 'register' ? 'text-[#944b59] border-b-2 border-[#F28482]' : 'text-gray-600 hover:text-gray-700'
+              tab === 'register' ? 'text-[#944b59] border-b-2 border-coral' : 'text-gray-600 hover:text-gray-700'
             }`}
           >
             Criar Conta
@@ -189,7 +189,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#F28482] to-[#B5838D] text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-coral to-[#B5838D] text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Entrar'}
               </button>
@@ -273,7 +273,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#F28482] to-[#B5838D] text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-coral to-[#B5838D] text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Criar minha conta'}
               </button>

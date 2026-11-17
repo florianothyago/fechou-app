@@ -24,8 +24,8 @@ function Etapa({ feita, titulo, apoio }: { feita: boolean; titulo: string; apoio
         {feita ? <CheckIcon className="size-3.5" strokeWidth={2.6} /> : null}
       </span>
       <div className="min-w-0">
-        <b className="block text-[13.5px] font-semibold text-ink">{titulo}</b>
-        <span className="block text-[12.5px] text-ink-2">{apoio}</span>
+        <b className="block text-body font-semibold text-ink">{titulo}</b>
+        <span className="block text-label text-ink-2">{apoio}</span>
       </div>
     </li>
   )
@@ -39,8 +39,8 @@ export function CorpoDoRecibo({ recibo, proximoRepasse, hoje }: { recibo: Recibo
       <div className="flex items-center gap-3">
         <Avatar nome={recibo.cliente.nome} tamanho={46} />
         <div className="min-w-0">
-          <b className="block truncate text-[17px] font-semibold text-ink">{recibo.cliente.nome}</b>
-          <span className="block text-[12.5px] text-ink-2">
+          <b className="block truncate text-title font-semibold text-ink">{recibo.cliente.nome}</b>
+          <span className="block text-label text-ink-2">
             {recibo.servico.nome} · {dataCurta(recibo.data.slice(0, 10))} · {horaDe(recibo.data)}
           </span>
         </div>
@@ -48,8 +48,8 @@ export function CorpoDoRecibo({ recibo, proximoRepasse, hoje }: { recibo: Recibo
       <div className="mt-4 text-[36px] text-ink">
         <Money value={recibo.minhaParte} />
       </div>
-      <p className="text-[13px] text-ink-2">{saida ? 'saída da sua conta (estorno)' : 'sua parte neste atendimento'}</p>
-      {recibo.gorjeta > 0 ? <p className="mt-0.5 text-[13px] text-ink-2">inclui {formatBRL(recibo.gorjeta)} de gorjeta</p> : null}
+      <p className="text-body-sm text-ink-2">{saida ? 'saída da sua conta (estorno)' : 'sua parte neste atendimento'}</p>
+      {recibo.gorjeta > 0 ? <p className="mt-0.5 text-body-sm text-ink-2">inclui {formatBRL(recibo.gorjeta)} de gorjeta</p> : null}
       <ol aria-label="Etapas do recibo" className="mt-4 flex flex-col gap-3.5 rounded-tile bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7">
         <Etapa feita titulo="Comanda fechada" apoio={`${dataCurta(recibo.data.slice(0, 10))} · ${horaDe(recibo.data)} · gravada uma vez`} />
         <Etapa feita titulo="Divisão gravada" apoio={`Sua parte ${formatBRL(recibo.minhaParte)}`} />
@@ -77,7 +77,7 @@ export function ReciboFolha({ open, onOpenChange, children }: ReciboFolhaProps) 
       title="Recibo"
       hideTitle
       footer={
-        <button type="button" onClick={() => onOpenChange(false)} className={cn('rounded-full bg-tile-2 text-[15px] font-semibold text-ink', focusRing)}>
+        <button type="button" onClick={() => onOpenChange(false)} className={cn('rounded-full bg-tile-2 text-title-sm font-semibold text-ink', focusRing)}>
           Fechar
         </button>
       }
@@ -99,7 +99,7 @@ export function ReciboDoAtendimento({ salaoId, agendamentoId, data, hoje }: { sa
         const recibo = ganhos.recibos.find((r) => r.agendamentoId === agendamentoId)
         if (!recibo) {
           return (
-            <p className="rounded-tile bg-tile/90 p-4 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
+            <p className="rounded-tile bg-tile/90 p-4 text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">
               Este atendimento não tem parte sua registrada no dia do pagamento.
             </p>
           )

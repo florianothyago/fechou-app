@@ -36,7 +36,7 @@ const botaoCoral = cn(
   'inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[16px] font-semibold text-white shadow-[0_14px_28px_-12px_rgba(242,132,130,.9)] disabled:opacity-50',
   focusRing,
 )
-const botaoPequeno = cn('inline-flex h-9 flex-none items-center rounded-full px-4 text-[13px] font-semibold', focusRing)
+const botaoPequeno = cn('inline-flex h-9 flex-none items-center rounded-full px-4 text-body-sm font-semibold', focusRing)
 
 /** Moldura de celular do lab (`.phone` + `.foot3`): conteúdo rolável e botão principal fixo embaixo. */
 function Tela({ children, rodape }: { children: React.ReactNode; rodape?: React.ReactNode }) {
@@ -71,8 +71,8 @@ function Item({ icone, titulo, apoio }: { icone: React.ReactNode; titulo: string
         {icone}
       </span>
       <span className="min-w-0">
-        <b className="block text-[14px] font-semibold text-ink">{titulo}</b>
-        <span className="block text-[12.5px] text-ink-3">{apoio}</span>
+        <b className="block text-body-lg font-semibold text-ink">{titulo}</b>
+        <span className="block text-label text-ink-3">{apoio}</span>
       </span>
     </li>
   )
@@ -123,7 +123,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
           />
         </div>
         <h1 className="mt-3.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">{convidante} te convidou</h1>
-        <p className="mt-1 text-[14px] text-ink-2">para usar o Fechou no {convite.salao}</p>
+        <p className="mt-1 text-body-lg text-ink-2">para usar o Fechou no {convite.salao}</p>
       </div>
       <ul className="mt-5 rounded-tile bg-white/90 px-3.5 shadow-soft ring-1 ring-inset ring-ink/6">
         {itens.map(([icone, titulo, apoio]) => (
@@ -136,7 +136,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
 
 function Regra({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[12.5px]', ok ? 'font-medium text-green' : 'text-ink-3')}>
+    <span className={cn('inline-flex items-center gap-1 text-label', ok ? 'font-medium text-green' : 'text-ink-3')}>
       <CheckIcon className="size-3" strokeWidth={2.6} aria-hidden="true" />
       {children}
       <span className="sr-only">{ok ? ' (ok)' : ' (falta)'}</span>
@@ -201,20 +201,20 @@ function CriarSenha({
         </div>
         )}
         <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-ink">{redefinicao ? 'Crie sua nova senha' : 'Crie sua senha'}</h1>
-        <p className="mt-1 text-[14px] text-ink-2">{[convite.nome, convite.papel === 'profissional' && convite.whatsapp ? telefoneEmTexto(convite.whatsapp) : convite.email].filter(Boolean).join(' · ')}</p>
+        <p className="mt-1 text-body-lg text-ink-2">{[convite.nome, convite.papel === 'profissional' && convite.whatsapp ? telefoneEmTexto(convite.whatsapp) : convite.email].filter(Boolean).join(' · ')}</p>
         {precisaNome ? (
           <label className="mt-5 flex flex-col gap-1.5">
-            <span className="pl-1 text-[13px] font-medium text-ink-2">Seu nome</span>
+            <span className="pl-1 text-body-sm font-medium text-ink-2">Seu nome</span>
             <input
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               autoComplete="name"
-              className={cn('h-12 rounded-[14px] bg-white px-4 text-[15px] text-ink shadow-soft ring-1 ring-inset ring-ink/8', focusRing)}
+              className={cn('h-12 rounded-[14px] bg-white px-4 text-title-sm text-ink shadow-soft ring-1 ring-inset ring-ink/8', focusRing)}
             />
           </label>
         ) : null}
         <label className="mt-5 flex flex-col gap-1.5">
-          <span className="pl-1 text-[13px] font-medium text-ink-2">Senha</span>
+          <span className="pl-1 text-body-sm font-medium text-ink-2">Senha</span>
           <input
             type="password"
             value={senha}
@@ -222,16 +222,16 @@ function CriarSenha({
             autoComplete="new-password"
             placeholder="Pelo menos 8 caracteres"
             aria-describedby="regras-senha"
-            className={cn('h-12 rounded-[14px] bg-white px-4 text-[15px] text-ink shadow-soft ring-1 ring-inset ring-ink/8 placeholder:text-ink-3', focusRing)}
+            className={cn('h-12 rounded-[14px] bg-white px-4 text-title-sm text-ink shadow-soft ring-1 ring-inset ring-ink/8 placeholder:text-ink-3', focusRing)}
           />
         </label>
         <div id="regras-senha" className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 pl-1">
           <Regra ok={regras.tamanho}>8 caracteres ou mais</Regra>
           <Regra ok={regras.naoSoNumero}>não é só número</Regra>
         </div>
-        <p className="mt-3.5 text-[12.5px] text-ink-3">Só você sabe essa senha. A gestora não vê.</p>
+        <p className="mt-3.5 text-label text-ink-3">Só você sabe essa senha. A gestora não vê.</p>
         {erro ? (
-          <p role="alert" className="mt-4 rounded-[12px] bg-red-50 px-3.5 py-2.5 text-[13px] text-red">
+          <p role="alert" className="mt-4 rounded-chip bg-red-50 px-3.5 py-2.5 text-body-sm text-red">
             {erro}
           </p>
         ) : null}
@@ -300,20 +300,20 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
           <CheckIcon className="size-11" strokeWidth={2.6} />
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Tudo pronto{nome ? `, ${nome.split(' ')[0]}` : ''}!</h1>
-        <p className="mt-0.5 text-[14px] text-ink-2">{subtitulo}</p>
+        <p className="mt-0.5 text-body-lg text-ink-2">{subtitulo}</p>
       </div>
       <div className="mt-[18px] flex items-center gap-3 rounded-tile bg-white/90 p-4 shadow-soft ring-1 ring-inset ring-ink/6">
         <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full ring-1 ring-inset ring-ink/12 text-ink-2">
           <BellIcon className="size-[18px]" />
         </span>
         <div className="min-w-0 flex-1">
-          <b className="block text-[14px] font-semibold text-ink">Ativar avisos</b>
-          <span className="block text-[12.5px] text-ink-3">
+          <b className="block text-body-lg font-semibold text-ink">Ativar avisos</b>
+          <span className="block text-label text-ink-3">
             {avisos === 'negados' ? 'Bloqueado no navegador; dá para liberar nas configurações dele' : 'Reserva nova, cancelamento e remarcação'}
           </span>
         </div>
         {avisos === 'ativos' ? (
-          <span className="text-[13px] font-semibold text-green">Ativos</span>
+          <span className="text-body-sm font-semibold text-green">Ativos</span>
         ) : (
           <button type="button" className={cn(botaoPequeno, 'bg-action text-white')} onClick={() => void ativarAvisos()} disabled={avisos === 'negados'}>
             Ativar
@@ -326,8 +326,8 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
             <LinkIcon className="size-[18px]" />
           </span>
           <div className="min-w-0 flex-1">
-            <b className="block text-[14px] font-semibold text-ink">Seu link pessoal</b>
-            <span className="block truncate text-[12.5px] text-ink-3">{linkCompleto.replace(/^https?:\/\//, '')}</span>
+            <b className="block text-body-lg font-semibold text-ink">Seu link pessoal</b>
+            <span className="block truncate text-label text-ink-3">{linkCompleto.replace(/^https?:\/\//, '')}</span>
           </div>
           <button
             type="button"
@@ -373,15 +373,15 @@ export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: st
     >
       <div className="pt-20 text-center">
         <Marca cor="ambar">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--tile)" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
             <path d="M12 7v6M12 17h.01" />
           </svg>
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Este convite expirou</h1>
-        <p className="mx-auto mt-1 max-w-[320px] text-[14px] text-ink-2">
+        <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">
           Convites valem 48 horas, por segurança. Peça um novo para {prefixo} e abra o link assim que chegar.
         </p>
-        {salao.whatsapp ? null : <p className="mx-auto mt-3 max-w-[320px] text-[13px] text-ink-3">Fale com a gestora do salão para receber outro link.</p>}
+        {salao.whatsapp ? null : <p className="mx-auto mt-3 max-w-[320px] text-body-sm text-ink-3">Fale com a gestora do salão para receber outro link.</p>}
       </div>
     </Tela>
   )
@@ -397,7 +397,7 @@ function ConviteInvalido({ mensagem }: { mensagem: string }) {
           </svg>
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Este link não funciona</h1>
-        <p className="mx-auto mt-1 max-w-[320px] text-[14px] text-ink-2">{mensagem} Peça à gestora do salão para enviar o convite de novo.</p>
+        <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">{mensagem} Peça à gestora do salão para enviar o convite de novo.</p>
       </div>
     </Tela>
   )

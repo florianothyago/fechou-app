@@ -86,9 +86,9 @@ export function SecaoHistorico() {
       >
         {(lista) => (
           <div className="overflow-x-auto rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
-            <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+            <table className="w-full min-w-[640px] border-collapse text-left text-body-sm">
               <thead>
-                <tr className="text-[11.5px] text-ink-3">
+                <tr className="text-caption text-ink-3">
                   <th scope="col" className="px-4 py-3 font-semibold">Quando</th>
                   <th scope="col" className="px-2 py-3 font-semibold">Quem</th>
                   <th scope="col" className="px-2 py-3 font-semibold">O que</th>

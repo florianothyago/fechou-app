@@ -59,7 +59,7 @@ function DinheiroDoDia({ dinheiro }: { dinheiro: NonNullable<Hoje['dinheiro']> }
       <Numero className="text-white">
         <Money value={dinheiro.recebido} />
       </Numero>
-      <div className="mt-2 text-[13px]">Recebido hoje · de {formatBRL(dinheiro.previstoDia).replace(/,00$/, '')} previstos</div>
+      <div className="mt-2 text-body-sm">Recebido hoje · de {formatBRL(dinheiro.previstoDia).replace(/,00$/, '')} previstos</div>
       <div aria-hidden="true" className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/25">
         <i className="block h-full rounded-full bg-white" style={{ width: `${Math.round(fracao * 100)}%` }} />
       </div>
@@ -83,7 +83,7 @@ function Indicadores({ hoje, abertas, onAbrirRotina }: { hoje: Hoje; abertas: nu
             {chegaram}
             <span className="text-[.5em] opacity-60"> de {esperadas}</span>
           </Numero>
-          <div className="mt-2 text-[13px] text-ink-2">Clientes que já chegaram hoje</div>
+          <div className="mt-2 text-body-sm text-ink-2">Clientes que já chegaram hoje</div>
         </Tile>
       )}
 
@@ -98,7 +98,7 @@ function Indicadores({ hoje, abertas, onAbrirRotina }: { hoje: Hoje; abertas: nu
           <ArrowUpRightIcon className="size-[18px] text-ink-2" aria-hidden="true" />
         </div>
         <Numero>{hoje.ocupacaoPct}%</Numero>
-        <div className="mt-2 text-[13px] text-ink-2">
+        <div className="mt-2 text-body-sm text-ink-2">
           Agenda ocupada hoje · {livres > 0 ? `${duracaoTexto(livres)} livres daqui pra frente` : 'cheia daqui pra frente'}
         </div>
       </Link>
@@ -108,7 +108,7 @@ function Indicadores({ hoje, abertas, onAbrirRotina }: { hoje: Hoje; abertas: nu
           {abertas === 0 ? <CheckIcon aria-hidden="true" strokeWidth={2.4} /> : <ZapIcon aria-hidden="true" />}
         </CirculoIcone>
         <Numero className={abertas === 0 ? 'text-[26px]' : undefined}>{abertas === 0 ? 'Tudo em dia' : abertas}</Numero>
-        <div className="mt-2 text-[13px] text-ink-2">
+        <div className="mt-2 text-body-sm text-ink-2">
           {abertas === 0 ? 'nada esperando por você' : (
             <>
               {plural(abertas, 'coisa precisa', 'coisas precisam')} de você hoje ·{' '}
@@ -128,7 +128,7 @@ function Cabecalho({ me, hoje, onBuscar }: { me: ShellMe; hoje: Hoje | null; onB
   return (
     <header className="flex flex-wrap items-center gap-3">
       <div className="min-w-[220px] flex-1">
-        <div className="text-[12.5px] text-ink-2">
+        <div className="text-label text-ink-2">
           {hoje ? dataExtensa(hoje.data) : null}
           {hoje && atualizado ? ' · ' : null}
           {atualizado}
@@ -142,26 +142,26 @@ function Cabecalho({ me, hoje, onBuscar }: { me: ShellMe; hoje: Hoje | null; onB
         type="button"
         onClick={onBuscar}
         className={cn(
-          'inline-flex min-h-11 w-[min(100%,300px)] items-center gap-2.5 rounded-full bg-tile/90 px-4 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 md:min-h-10',
+          'inline-flex min-h-11 w-[min(100%,300px)] items-center gap-2.5 rounded-full bg-tile/90 px-4 text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7 md:min-h-10',
           focusRing,
         )}
       >
         <SearchIcon className="size-[17px]" aria-hidden="true" />
         <span className="flex-1 text-left">Buscar cliente ou atendimento</span>
-        <kbd className="rounded-md bg-ink/6 px-1.5 text-[11px] font-semibold">/</kbd>
+        <kbd className="rounded-md bg-ink/6 px-1.5 text-micro font-semibold">/</kbd>
       </button>
       <button
         type="button"
         disabled
         title="Em breve na Agenda"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-tile-2 px-4 text-[13.5px] font-semibold text-ink opacity-60 md:min-h-10"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-tile-2 px-4 text-body font-semibold text-ink opacity-60 md:min-h-10"
       >
         <ZapIcon className="size-[17px]" aria-hidden="true" />
         Chegou sem horário
       </button>
       <Link
         href="/agenda"
-        className={cn('inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-5 text-[13.5px] font-semibold text-white hover:bg-action-h md:min-h-10', focusRing)}
+        className={cn('inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-5 text-body font-semibold text-white hover:bg-action-h md:min-h-10', focusRing)}
       >
         <CalendarPlusIcon className="size-[18px]" aria-hidden="true" />
         Marcar horário

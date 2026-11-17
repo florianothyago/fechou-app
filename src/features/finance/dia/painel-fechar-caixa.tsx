@@ -105,17 +105,17 @@ export function PainelFecharCaixa({
       footer={
         <div className="space-y-2">
           {comando.error && !incerto ? (
-            <p role="alert" className="text-[13px] text-red">
+            <p role="alert" className="text-body-sm text-red">
               {explicarRecusaDoCaixa(comando.error)}
             </p>
           ) : null}
           {incerto ? (
             <div role="alert" className="space-y-2">
-              <p className="text-[13px] text-ink-2">A resposta se perdeu. O caixa pode ou não ter sido fechado; repetir não fecha duas vezes.</p>
+              <p className="text-body-sm text-ink-2">A resposta se perdeu. O caixa pode ou não ter sido fechado; repetir não fecha duas vezes.</p>
               <button
                 type="button"
                 onClick={() => void comando.retry()}
-                className={cn('min-h-[52px] w-full rounded-full bg-tile-2 text-[15px] font-semibold text-ink', focusRing)}
+                className={cn('min-h-[52px] w-full rounded-full bg-tile-2 text-title-sm font-semibold text-ink', focusRing)}
               >
                 Tentar de novo
               </button>
@@ -126,7 +126,7 @@ export function PainelFecharCaixa({
               onClick={fechar}
               disabled={!pode}
               className={cn(
-                'min-h-[52px] w-full rounded-full bg-action text-[15px] font-semibold text-white transition-colors hover:bg-action-h disabled:opacity-50 disabled:hover:bg-action',
+                'min-h-[52px] w-full rounded-full bg-action text-title-sm font-semibold text-white transition-colors hover:bg-action-h disabled:opacity-50 disabled:hover:bg-action',
                 focusRing,
               )}
             >
@@ -146,7 +146,7 @@ export function PainelFecharCaixa({
               <button
                 type="button"
                 onClick={() => onFecharComanda?.(abertas[0].agendamentoId)}
-                className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink', focusRing)}
+                className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink', focusRing)}
               >
                 Fechar agora
               </button>
@@ -158,7 +158,7 @@ export function PainelFecharCaixa({
         ) : null}
 
         <div>
-          <div className="mx-0.5 mb-2 text-[13px] text-ink-2">Conferência por forma de pagamento</div>
+          <div className="mx-0.5 mb-2 text-body-sm text-ink-2">Conferência por forma de pagamento</div>
           <div className="divide-y divide-ink/8 rounded-tile bg-tile px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
             {valores.map(({ forma, informado, esperado }) => {
               const d = textoDaDiferenca(informado === null ? null : diferencaDe(forma))
@@ -169,18 +169,18 @@ export function PainelFecharCaixa({
                     <IconeForma forma={forma} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <b className="block text-[14px] font-semibold text-ink">{FORMA_ROTULO[forma]}</b>
-                    <span className="block text-[11.5px] leading-snug text-ink-3">
+                    <b className="block text-body-lg font-semibold text-ink">{FORMA_ROTULO[forma]}</b>
+                    <span className="block text-caption leading-snug text-ink-3">
                       {FORMA_DICA[forma]}
                       {forma === 'dinheiro' ? ` · troco inicial ${formatBRL(dia.trocoInicial)}` : null}
                     </span>
                   </div>
                   <div className="shrink-0 text-right">
-                    <small className="block text-[11px] text-ink-3">esperado</small>
-                    <b className="text-[14px] font-semibold text-ink tabular-nums">{formatBRL(esperado)}</b>
+                    <small className="block text-micro text-ink-3">esperado</small>
+                    <b className="text-body-lg font-semibold text-ink tabular-nums">{formatBRL(esperado)}</b>
                   </div>
                   <label htmlFor={id} className="w-[92px] shrink-0">
-                    <small className="block text-right text-[11px] text-ink-3">{forma === 'dinheiro' ? 'contado' : 'informado'}</small>
+                    <small className="block text-right text-micro text-ink-3">{forma === 'dinheiro' ? 'contado' : 'informado'}</small>
                     <input
                       id={id}
                       inputMode="decimal"
@@ -189,13 +189,13 @@ export function PainelFecharCaixa({
                       value={campos[forma]}
                       disabled={ocupado || incerto}
                       onChange={(e) => setCampos((c) => ({ ...c, [forma]: e.target.value }))}
-                      className={cn('h-10 w-full rounded-xl bg-white px-2.5 text-right text-[15px] text-ink tabular-nums ring-1 ring-inset ring-ink/12', focusRing)}
+                      className={cn('h-10 w-full rounded-xl bg-white px-2.5 text-right text-title-sm text-ink tabular-nums ring-1 ring-inset ring-ink/12', focusRing)}
                     />
                   </label>
                   <span
                     aria-live="polite"
                     className={cn(
-                      'w-[86px] shrink-0 text-right text-[12.5px] font-semibold',
+                      'w-[86px] shrink-0 text-right text-label font-semibold',
                       d.tom === 'ok' ? 'text-green' : d.tom === 'ruim' ? 'text-coral-d' : 'text-ink-3',
                     )}
                   >
@@ -209,7 +209,7 @@ export function PainelFecharCaixa({
 
         {temDiferenca ? (
           <fieldset>
-            <legend className="mx-0.5 mb-2 text-[13px] text-ink-2">Motivo da diferença</legend>
+            <legend className="mx-0.5 mb-2 text-body-sm text-ink-2">Motivo da diferença</legend>
             <div className="flex flex-wrap gap-2">
               {MOTIVOS.map((m) => (
                 <button
@@ -219,7 +219,7 @@ export function PainelFecharCaixa({
                   onClick={() => setMotivo(m)}
                   disabled={ocupado || incerto}
                   className={cn(
-                    'inline-flex min-h-9 items-center rounded-full bg-tile px-3.5 text-[13px] font-medium text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
+                    'inline-flex min-h-9 items-center rounded-full bg-tile px-3.5 text-body-sm font-medium text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
                     motivo === m && 'font-semibold text-purple-d ring-2 ring-purple',
                     focusRing,
                   )}
@@ -228,7 +228,7 @@ export function PainelFecharCaixa({
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-[12px] text-ink-3">A diferença fica registrada no fechamento com o motivo. Nada é corrigido escondido.</p>
+            <p className="mt-2 text-meta text-ink-3">A diferença fica registrada no fechamento com o motivo. Nada é corrigido escondido.</p>
           </fieldset>
         ) : null}
 

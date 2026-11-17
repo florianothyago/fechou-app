@@ -30,7 +30,7 @@ export function BotaoCopiarLink({ slug, className }: { slug: string; className?:
       type="button"
       onClick={() => void copiarLink(slug)}
       className={cn(
-        'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink',
+        'inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink',
         focusRing,
         className,
       )}
@@ -65,7 +65,7 @@ function Comodidades({ valor, onChange }: { valor: string[]; onChange: (valor: s
             disabled={cheio}
             onClick={() => onChange(ligado ? valor.filter((v) => v !== item) : [...valor, item])}
             className={cn(
-              'min-h-9 rounded-full px-3.5 text-[12.5px] font-medium transition-colors disabled:opacity-50',
+              'min-h-9 rounded-full px-3.5 text-label font-medium transition-colors disabled:opacity-50',
               ligado ? 'bg-purple-50 text-purple-d ring-1 ring-inset ring-purple/30' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
               focusRing,
             )}

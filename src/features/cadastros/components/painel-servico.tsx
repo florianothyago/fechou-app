@@ -236,14 +236,14 @@ export function PainelServico({
       <ErroDeEscrita erro={inativar.erro} incerto={inativar.incerto} onTentar={inativar.tentarDeNovo} />
       <ErroDeEscrita erro={reativar.erro} incerto={reativar.incerto} onTentar={reativar.tentarDeNovo} />
       {confirmarInativar && !inativar.erro ? (
-        <p role="status" className="mb-3 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-ink-2">
+        <p role="status" className="mb-3 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-body-sm text-ink-2">
           Inativar some o serviço da vitrine e da agenda; o histórico continua. Serviço com horário marcado não pode ser inativado.
         </p>
       ) : null}
 
       <div className="flex gap-4">
         <div
-          className="relative aspect-[4/5] w-[132px] flex-none overflow-hidden rounded-[18px] shadow-lift"
+          className="relative aspect-[4/5] w-[132px] flex-none overflow-hidden rounded-card shadow-lift"
           style={capa ? undefined : { background: corDaCategoria(categoria) }}
         >
           {capa ? (
@@ -251,25 +251,25 @@ export function PainelServico({
           ) : (
             <span className="absolute inset-x-0 top-6 flex flex-col items-center gap-1 text-white/90">
               <EyeIcon className="size-[22px]" aria-hidden="true" />
-              <small className="text-[11px] font-semibold">sem foto</small>
+              <small className="text-micro font-semibold">sem foto</small>
             </span>
           )}
-          <div className="absolute inset-x-1.5 bottom-1.5 rounded-[12px] bg-ink/45 px-2 py-1.5 text-white backdrop-blur-sm">
-            <b className="block truncate text-[12px] font-semibold">{nomePrevia}</b>
+          <div className="absolute inset-x-1.5 bottom-1.5 rounded-chip bg-ink/45 px-2 py-1.5 text-white backdrop-blur-sm">
+            <b className="block truncate text-meta font-semibold">{nomePrevia}</b>
             <span className="block text-[10.5px] opacity-85">
               {precoBase !== null ? precoCurto(precoBase) : 'R$ —'} · {duracaoMinutos !== null ? duracaoCurta(duracaoMinutos) : '—'}
             </span>
           </div>
         </div>
         <div className="min-w-0 flex-1 pt-1">
-          <div className="text-[12.5px] text-ink-3">Como aparece na vitrine da cliente</div>
+          <div className="text-label text-ink-3">Como aparece na vitrine da cliente</div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <b className="text-[15px] font-semibold text-ink">Aparece na vitrine</b>
+            <b className="text-title-sm font-semibold text-ink">Aparece na vitrine</b>
             <PillTag tone="ok" icon={<EyeIcon className="size-3" aria-hidden="true" />}>
               {fotos.length ? `${fotos.length} de ${MAX_FOTOS} fotos` : 'sem foto'}
             </PillTag>
           </div>
-          <p className="mt-1 text-[12.5px] text-ink-3">
+          <p className="mt-1 text-label text-ink-3">
             {fotos.length ? 'A primeira foto é a capa.' : 'Sem foto, a cliente vê só a cor da categoria. Com foto vende mais.'}
           </p>
         </div>
@@ -329,7 +329,7 @@ export function PainelServico({
                   disabled={!autorizado || subir.isPending}
                   onClick={() => arquivo.current?.click()}
                   className={cn(
-                    'flex aspect-[4/5] flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-purple/50 bg-purple-50/50 text-[12.5px] font-medium text-purple-d disabled:opacity-55',
+                    'flex aspect-[4/5] flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-purple/50 bg-purple-50/50 text-label font-medium text-purple-d disabled:opacity-55',
                     focusRing,
                   )}
                 >
@@ -352,11 +352,11 @@ export function PainelServico({
             }}
           />
           {erroDaFoto ? (
-            <p role="alert" className="mt-2 text-[12.5px] text-red">
+            <p role="alert" className="mt-2 text-label text-red">
               {erroDaFoto}
             </p>
           ) : null}
-          <label className="mt-2.5 flex items-start gap-2.5 rounded-[14px] bg-tile-2 px-3 py-2.5 text-[13px] text-ink-2">
+          <label className="mt-2.5 flex items-start gap-2.5 rounded-[14px] bg-tile-2 px-3 py-2.5 text-body-sm text-ink-2">
             <input
               type="checkbox"
               checked={autorizado}
@@ -365,10 +365,10 @@ export function PainelServico({
             />
             <span>Tenho autorização de quem aparece nas fotos para publicar na vitrine.</span>
           </label>
-          <p className="mt-1.5 text-[11.5px] text-ink-3">JPG, PNG ou WebP até 10 MB; a vitrine mostra em 4:5.</p>
+          <p className="mt-1.5 text-caption text-ink-3">JPG, PNG ou WebP até 10 MB; a vitrine mostra em 4:5.</p>
         </>
       ) : (
-        <p className="text-[12.5px] text-ink-3">Salve o serviço para adicionar fotos.</p>
+        <p className="text-label text-ink-3">Salve o serviço para adicionar fotos.</p>
       )}
 
       <Rotulo id="quem-faz">Quem faz</Rotulo>
@@ -386,7 +386,7 @@ export function PainelServico({
           ))}
         </div>
       ) : (
-        <p className="text-[12.5px] text-ink-3">Cadastre a equipe na aba Equipe.</p>
+        <p className="text-label text-ink-3">Cadastre a equipe na aba Equipe.</p>
       )}
 
       <Rotulo id="regua-servico">Régua de comissão</Rotulo>
@@ -399,11 +399,11 @@ export function PainelServico({
           ))}
         </div>
       ) : (
-        <p className="text-[12.5px] text-ink-3">Crie uma régua na aba Réguas.</p>
+        <p className="text-label text-ink-3">Crie uma régua na aba Réguas.</p>
       )}
 
       <SecaoAdicionais servico={servico} />
-      <p className="mt-2.5 text-[12.5px] text-ink-3">
+      <p className="mt-2.5 text-label text-ink-3">
         Mudanças de preço e régua valem para os próximos fechamentos; os já fechados guardam o valor da época.
       </p>
     </SidePanel>

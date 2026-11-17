@@ -76,7 +76,7 @@ function descrever(p: ConfigPendencia): Descricao {
   }
 }
 
-const botao = cn('inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink', focusRing)
+const botao = cn('inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink', focusRing)
 
 export function SecaoPendencias({ onIr }: { onIr: (secao: SecaoId) => void }) {
   const { consulta, estado } = useProntidao()
@@ -94,12 +94,12 @@ export function SecaoPendencias({ onIr }: { onIr: (secao: SecaoId) => void }) {
           return (
             <Cartao>
               <div className="flex items-center gap-3.5 border-b border-hair pb-2.5">
-                <span aria-hidden="true" className="grid size-[54px] flex-none place-items-center rounded-full bg-tile-2 text-[13px] font-semibold">{itens.length}</span>
+                <span aria-hidden="true" className="grid size-[54px] flex-none place-items-center rounded-full bg-tile-2 text-body-sm font-semibold">{itens.length}</span>
                 <div>
-                  <b className="block text-[15px] font-semibold text-ink">
+                  <b className="block text-title-sm font-semibold text-ink">
                     {prontidao.completo ? 'Salão pronto para reservas' : 'Configuração em andamento'}
                   </b>
-                  <span className="text-[11.5px] text-ink-3">
+                  <span className="text-caption text-ink-3">
                     {itens.length === 0 ? 'Nenhum item pendente' : `${itens.length} ${itens.length === 1 ? 'item pendente' : 'itens pendentes'}`}
                   </span>
                 </div>
@@ -112,8 +112,8 @@ export function SecaoPendencias({ onIr }: { onIr: (secao: SecaoId) => void }) {
                       {d.icone}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <b className="block text-[13.5px] font-semibold text-ink">{d.titulo}</b>
-                      <span className="block text-[11.5px] text-ink-3">{d.apoio}</span>
+                      <b className="block text-body font-semibold text-ink">{d.titulo}</b>
+                      <span className="block text-caption text-ink-3">{d.apoio}</span>
                     </div>
                     {d.ir.tipo === 'secao' ? (
                       <button type="button" onClick={() => onIr((d.ir as { id: SecaoId }).id)} className={botao} aria-label={`Resolver: ${d.titulo}`}>

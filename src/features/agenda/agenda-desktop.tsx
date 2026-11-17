@@ -71,12 +71,12 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
     <main data-slot="agenda-desktop" data-papel={me.papel} className="flex flex-1 min-w-0 flex-col gap-3.5 px-6 py-5">
       <header className="flex flex-wrap items-center gap-3">
         <div className="min-w-[200px] flex-1">
-          <div className="flex items-center gap-1.5 text-[12px] text-ink-3">
+          <div className="flex items-center gap-1.5 text-meta text-ink-3">
             {me.papel === 'recepcionista' ? `${me.nome} · recepção` : 'Agenda do salão'} ·
             <span className="inline-block size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             <span>Atualizado agora</span>
           </div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">{titulo}</h1>
+          <h1 className="text-heading font-semibold tracking-[-0.02em] text-ink">{titulo}</h1>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -92,7 +92,7 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
             type="button"
             onClick={irParaHoje}
             disabled={!irParaHoje || (escolhido === null)}
-            className="min-h-[38px] rounded-full bg-white/80 px-4 text-[13px] font-semibold text-ink shadow-lift ring-1 ring-inset ring-ink/7 disabled:opacity-35 transition hover:bg-white"
+            className="min-h-[38px] rounded-full bg-white/80 px-4 text-body-sm font-semibold text-ink shadow-lift ring-1 ring-inset ring-ink/7 disabled:opacity-35 transition hover:bg-white"
           >
             Hoje
           </button>
@@ -118,7 +118,7 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
           type="button"
           onClick={() => setChegou(true)}
           disabled={!hoje}
-          className="inline-flex h-[42px] items-center gap-2 rounded-full bg-white/80 px-4 text-[13.5px] font-semibold text-ink shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-white disabled:opacity-50 transition"
+          className="inline-flex h-[42px] items-center gap-2 rounded-full bg-white/80 px-4 text-body font-semibold text-ink shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-white disabled:opacity-50 transition"
         >
           <ZapIcon className="size-[17px] text-amber-500 fill-amber-500/20" aria-hidden="true" />
           Chegou sem horário
@@ -127,7 +127,7 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
           type="button"
           onClick={() => dia && setMarcar({ profissionalId: null, data: dia, hora: null, rotulo: 'cliente ligou ou chamou no WhatsApp' })}
           disabled={!dia || profissionais.length === 0}
-          className="inline-flex h-[42px] items-center gap-2 rounded-full bg-gradient-to-r from-[#907AD6] to-[#7B63C7] px-5 text-[13.5px] font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition"
+          className="inline-flex h-[42px] items-center gap-2 rounded-full bg-gradient-to-r from-purple to-[#7B63C7] px-5 text-body font-semibold text-white shadow-[0_4px_14px_rgba(144,122,214,.35)] hover:brightness-105 disabled:opacity-50 transition"
         >
           <PlusIcon className="size-[18px]" aria-hidden="true" />
           Marcar horário
@@ -144,7 +144,7 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
         >
           {(g) =>
             g.profissionais.length === 0 ? (
-              <p className="rounded-tile bg-tile/90 p-8 text-center text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhuma profissional cadastrada.</p>
+              <p className="rounded-tile bg-tile/90 p-8 text-center text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhuma profissional cadastrada.</p>
             ) : (
               <GradeDoDia
                 key={g.dataISO}

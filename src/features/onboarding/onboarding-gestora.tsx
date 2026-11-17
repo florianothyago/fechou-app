@@ -116,20 +116,20 @@ function mensagemDeErro(erro: unknown): string {
 // ---------- peças visuais (classes do lab: .field3, .tile, .pbtn) ----------
 
 const campo = cn(
-  'h-12 w-full rounded-[14px] border-0 bg-white px-4 text-[15px] text-ink shadow-soft ring-1 ring-inset ring-ink/8 placeholder:text-ink-3',
+  'h-12 w-full rounded-[14px] border-0 bg-white px-4 text-title-sm text-ink shadow-soft ring-1 ring-inset ring-ink/8 placeholder:text-ink-3',
   focusRing,
 )
 
 function Campo3({ rotulo, className, ...props }: React.ComponentProps<'input'> & { rotulo: string }) {
   return (
     <label className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <span className="pl-1 text-[13px] font-medium text-ink-2">{rotulo}</span>
+      <span className="pl-1 text-body-sm font-medium text-ink-2">{rotulo}</span>
       <input className={campo} {...props} />
     </label>
   )
 }
 
-const botaoBase = cn('inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold disabled:opacity-50', focusRing)
+const botaoBase = cn('inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-title-sm font-semibold disabled:opacity-50', focusRing)
 const botoes = {
   roxo: cn(botaoBase, 'bg-action text-white shadow-[0_10px_24px_-10px_rgba(144,122,214,.8)]'),
   linha: cn(botaoBase, 'bg-white/70 text-ink ring-1 ring-inset ring-ink/12'),
@@ -143,7 +143,7 @@ function CartaoBranco({ children, className }: { children: React.ReactNode; clas
 function Avatar({ nome }: { nome: string }) {
   const inicial = nome.trim().charAt(0).toUpperCase() || '?'
   return (
-    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-purple-50 text-[14px] font-semibold text-purple-d">
+    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-purple-50 text-body-lg font-semibold text-purple-d">
       {inicial}
     </span>
   )
@@ -153,7 +153,7 @@ function Etiqueta({ children, tom }: { children: React.ReactNode; tom: 'espera' 
   return (
     <span
       className={cn(
-        'inline-flex h-6 flex-none items-center rounded-full px-2.5 text-[11.5px] font-semibold',
+        'inline-flex h-6 flex-none items-center rounded-full px-2.5 text-caption font-semibold',
         tom === 'ok' ? 'bg-green-50 text-green' : 'bg-amber-50 text-amber',
       )}
     >
@@ -176,7 +176,7 @@ function PassoSalao({ valor, mudar }: { valor: Salao; mudar: (v: Partial<Salao>)
   return (
     <>
       <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">Como se chama o salão?</h2>
-      <p className="mb-5 text-[14px] text-ink-2">Esses dados aparecem na vitrine e nas mensagens para as clientes.</p>
+      <p className="mb-5 text-body-lg text-ink-2">Esses dados aparecem na vitrine e nas mensagens para as clientes.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo3 rotulo="Nome do salão" value={valor.nome} onChange={(e) => mudar({ nome: e.target.value })} autoComplete="organization" />
         <Campo3
@@ -196,13 +196,13 @@ function PassoSalao({ valor, mudar }: { valor: Salao; mudar: (v: Partial<Salao>)
         maxLength={200}
         placeholder="Rua, número · Cidade"
       />
-      <div className="mt-2.5 flex flex-wrap items-center gap-1 pl-0.5 text-[12px] text-ink-3">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1 pl-0.5 text-meta text-ink-3">
         <label htmlFor="onb-fuso">Fuso horário:</label>
         <select
           id="onb-fuso"
           value={valor.timeZone}
           onChange={(e) => mudar({ timeZone: e.target.value })}
-          className={cn('rounded-md bg-transparent pr-1 text-[12px] font-medium text-ink-2 underline decoration-dotted underline-offset-2', focusRing)}
+          className={cn('rounded-md bg-transparent pr-1 text-meta font-medium text-ink-2 underline decoration-dotted underline-offset-2', focusRing)}
         >
           {fusoConhecido ? null : <option value={valor.timeZone}>{valor.timeZone}</option>}
           {FUSOS.map(([id, rotulo]) => (
@@ -223,7 +223,7 @@ function PassoHorario({ dias, alternar }: { dias: DiaDoSalao[]; alternar: (dia: 
   return (
     <>
       <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">Quando o salão abre?</h2>
-      <p className="mb-5 text-[14px] text-ink-2">A agenda online só mostra horários dentro disso. Feriados você adiciona depois.</p>
+      <p className="mb-5 text-body-lg text-ink-2">A agenda online só mostra horários dentro disso. Feriados você adiciona depois.</p>
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {dias.map((d) => {
           const aberto = d.abreMin !== null && d.fechaMin !== null
@@ -239,8 +239,8 @@ function PassoHorario({ dias, alternar }: { dias: DiaDoSalao[]; alternar: (dia: 
                 focusRing,
               )}
             >
-              <b className={cn('text-[14px] font-semibold', aberto ? 'text-purple-d' : 'text-ink')}>{DIAS_CURTOS[d.diaSemana]}</b>
-              <span className="text-[12px]">{aberto ? `${hhmm(d.abreMin!)}–${hhmm(d.fechaMin!)}` : 'fechado'}</span>
+              <b className={cn('text-body-lg font-semibold', aberto ? 'text-purple-d' : 'text-ink')}>{DIAS_CURTOS[d.diaSemana]}</b>
+              <span className="text-meta">{aberto ? `${hhmm(d.abreMin!)}–${hhmm(d.fechaMin!)}` : 'fechado'}</span>
             </button>
           )
         })}
@@ -280,7 +280,7 @@ function PassoServicos({
   return (
     <>
       <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">O que o salão faz?</h2>
-      <p className="mb-5 text-[14px] text-ink-2">Comece com uma lista pronta e ajuste o preço. Dá para incluir fotos e mais serviços depois.</p>
+      <p className="mb-5 text-body-lg text-ink-2">Comece com uma lista pronta e ajuste o preço. Dá para incluir fotos e mais serviços depois.</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Área do salão">
         {AREAS.map((area) => (
           <button
@@ -289,7 +289,7 @@ function PassoServicos({
             aria-pressed={valor.area === area}
             onClick={() => mudar({ area, ...marcacaoInicial(area) })}
             className={cn(
-              'h-10 rounded-full bg-white/90 px-3.5 text-[13.5px] font-medium text-ink shadow-soft ring-1 ring-inset ring-ink/6',
+              'h-10 rounded-full bg-white/90 px-3.5 text-body font-medium text-ink shadow-soft ring-1 ring-inset ring-ink/6',
               valor.area === area && 'font-semibold text-purple-d ring-2 ring-purple',
               focusRing,
             )}
@@ -324,8 +324,8 @@ function PassoServicos({
                   {marcado ? <CheckIcon className="size-3" strokeWidth={2.8} /> : null}
                 </span>
                 <span className="min-w-0">
-                  <b className={cn('block text-[14px] font-semibold', marcado ? 'text-purple-d' : 'text-ink')}>{m.nome}</b>
-                  <span className="block text-[12px] text-ink-3">{cadastrado ? 'Já cadastrado' : duracaoCurta(m.duracaoMinutos)}</span>
+                  <b className={cn('block text-body-lg font-semibold', marcado ? 'text-purple-d' : 'text-ink')}>{m.nome}</b>
+                  <span className="block text-meta text-ink-3">{cadastrado ? 'Já cadastrado' : duracaoCurta(m.duracaoMinutos)}</span>
                 </span>
               </button>
               {cadastrado ? (
@@ -338,7 +338,7 @@ function PassoServicos({
                   value={valor.precos[m.nome] ?? ''}
                   onChange={(e) => mudar({ ...valor, precos: { ...valor.precos, [m.nome]: e.target.value } })}
                   className={cn(
-                    'h-10 w-24 rounded-[10px] bg-white px-2 text-center text-[13px] text-ink ring-1 ring-inset ring-ink/12',
+                    'h-10 w-24 rounded-[10px] bg-white px-2 text-center text-body-sm text-ink ring-1 ring-inset ring-ink/12',
                     precoInvalido && 'ring-red',
                     focusRing,
                   )}
@@ -349,8 +349,8 @@ function PassoServicos({
         })}
       </CartaoBranco>
       <CartaoBranco className="mt-3 p-3.5">
-        <b className="text-[13.5px] font-semibold text-ink">Divisão padrão: 30% salão · 20% produto · 50% quem executa</b>
-        <p className="mt-1 text-[12px] text-ink-3">
+        <b className="text-body font-semibold text-ink">Divisão padrão: 30% salão · 20% produto · 50% quem executa</b>
+        <p className="mt-1 text-meta text-ink-3">
           Num serviço de R$ 100: salão R$ 30, produto R$ 20, profissional R$ 50. Você ajusta em Cadastros › Réguas.
         </p>
       </CartaoBranco>
@@ -387,7 +387,7 @@ function EnviarConvite({ url, whatsapp, nome }: { url: string; whatsapp: string;
   const texto = `Oi${nome ? `, ${nome.split(' ')[0]}` : ''}! Este é o seu convite para usar o Fechou no salão. Ele vale 48 horas: ${url}`
   if (soDigitos(whatsapp).length >= 10) {
     return (
-      <a href={linkWhatsApp(whatsapp, texto)} target="_blank" rel="noreferrer" className={cn('text-[12.5px] font-semibold text-purple-d underline-offset-2 hover:underline', focusRing)}>
+      <a href={linkWhatsApp(whatsapp, texto)} target="_blank" rel="noreferrer" className={cn('text-label font-semibold text-purple-d underline-offset-2 hover:underline', focusRing)}>
         Enviar pelo WhatsApp
       </a>
     )
@@ -401,7 +401,7 @@ function EnviarConvite({ url, whatsapp, nome }: { url: string; whatsapp: string;
           () => toast('Não foi possível copiar o link do convite'),
         )
       }}
-      className={cn('text-[12.5px] font-semibold text-purple-d', focusRing)}
+      className={cn('text-label font-semibold text-purple-d', focusRing)}
     >
       Copiar convite
     </button>
@@ -436,7 +436,7 @@ function PassoEquipe({
   return (
     <>
       <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">Quem trabalha com você?</h2>
-      <p className="mb-5 text-[14px] text-ink-2">
+      <p className="mb-5 text-body-lg text-ink-2">
         Cada profissional recebe um convite para criar a própria senha. Você não precisa saber a senha de ninguém.
       </p>
       <CartaoBranco className="px-3.5">
@@ -447,8 +447,8 @@ function PassoEquipe({
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-hair py-2.5">
               <Avatar nome={p.nome} />
               <div className="min-w-0 flex-1 basis-40">
-                <b className="block truncate text-[14px] font-semibold text-ink">{p.nome}</b>
-                <span className="block text-[12px] text-ink-3">{telefoneEmTexto(p.whatsapp) || 'sem WhatsApp'}</span>
+                <b className="block truncate text-body-lg font-semibold text-ink">{p.nome}</b>
+                <span className="block text-meta text-ink-3">{telefoneEmTexto(p.whatsapp) || 'sem WhatsApp'}</span>
               </div>
               <fieldset className="w-full"><legend>Serviços de {p.nome}</legend>{servicosDisponiveis.map(s => <label key={s.id} className="mr-3"><input type="checkbox" aria-label={`${s.nome} para ${p.nome}`} checked={(selecoes[p.id] ?? p.servicoIds).includes(s.id)} onChange={e => mudarSelecao(p.id, e.target.checked ? [...(selecoes[p.id] ?? p.servicoIds),s.id] : (selecoes[p.id] ?? p.servicoIds).filter(id=>id!==s.id))} /> {s.nome}</label>)}</fieldset>
               {status === 'sem_acesso' ? (
@@ -458,21 +458,21 @@ function PassoEquipe({
                   placeholder="E-mail para entrar"
                   value={emails[p.id] ?? ''}
                   onChange={(e) => mudarEmail(p.id, e.target.value)}
-                  className={cn('h-10 w-52 max-w-full rounded-[10px] bg-white px-3 text-[13px] ring-1 ring-inset ring-ink/12', focusRing)}
+                  className={cn('h-10 w-52 max-w-full rounded-[10px] bg-white px-3 text-body-sm ring-1 ring-inset ring-ink/12', focusRing)}
                 />
               ) : null}
               <Etiqueta tom="espera">{vinculoEmTexto(p.tipoVinculo)}</Etiqueta>
               {status === 'usa_app' ? <Etiqueta tom="ok">Usa o app</Etiqueta> : null}
               {status === 'convite_enviado' ? <Etiqueta tom="ok">Convite enviado</Etiqueta> : null}
               {status === 'sem_acesso' ? (
-                <button type="button" disabled={convite?.enviando} onClick={() => convidarExistente(p)} className={cn(botoes.roxo, 'h-9 px-4 text-[13px]')}>
+                <button type="button" disabled={convite?.enviando} onClick={() => convidarExistente(p)} className={cn(botoes.roxo, 'h-9 px-4 text-body-sm')}>
                   {convite?.enviando ? <LoaderCircleIcon className="size-4 animate-spin" aria-hidden="true" /> : null}
                   Convidar
                 </button>
               ) : null}
               {convite?.url ? <EnviarConvite url={convite.url} whatsapp={p.whatsapp ?? ''} nome={p.nome} /> : null}
               {convite?.erro ? (
-                <p role="alert" className="w-full text-[12px] text-red">
+                <p role="alert" className="w-full text-meta text-red">
                   {convite.erro}
                 </p>
               ) : null}
@@ -489,7 +489,7 @@ function PassoEquipe({
                 value={l.nome}
                 disabled={Boolean(l.profissionalId)}
                 onChange={(e) => mudarLinha(l.chave, { nome: e.target.value, erro: null })}
-                className={cn('h-10 rounded-[10px] bg-white px-3 text-[13px] ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
+                className={cn('h-10 rounded-[10px] bg-white px-3 text-body-sm ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
               />
               <input
                 aria-label="WhatsApp"
@@ -498,7 +498,7 @@ function PassoEquipe({
                 value={l.whatsapp}
                 disabled={Boolean(l.profissionalId)}
                 onChange={(e) => mudarLinha(l.chave, { whatsapp: e.target.value, erro: null })}
-                className={cn('h-10 rounded-[10px] bg-white px-3 text-[13px] ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
+                className={cn('h-10 rounded-[10px] bg-white px-3 text-body-sm ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
               />
               <input
                 aria-label="E-mail"
@@ -507,7 +507,7 @@ function PassoEquipe({
                 value={l.email}
                 disabled={Boolean(l.conviteUrl)}
                 onChange={(e) => mudarLinha(l.chave, { email: e.target.value, erro: null })}
-                className={cn('h-10 rounded-[10px] bg-white px-3 text-[13px] ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
+                className={cn('h-10 rounded-[10px] bg-white px-3 text-body-sm ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
               />
             </div>
             <fieldset className="w-full"><legend>Serviços de {l.nome || 'nova profissional'}</legend>{servicosDisponiveis.map(s => <label key={s.id} className="mr-3"><input type="checkbox" aria-label={`${s.nome} para ${l.nome || 'nova profissional'}`} checked={l.servicoIds.includes(s.id)} onChange={e=>mudarLinha(l.chave,{selecaoAlterada:true,servicoIds:e.target.checked?[...l.servicoIds,s.id]:l.servicoIds.filter(id=>id!==s.id)})} /> {s.nome}</label>)}</fieldset>
@@ -518,26 +518,26 @@ function PassoEquipe({
                 <EnviarConvite url={l.conviteUrl} whatsapp={l.whatsapp} nome={l.nome} />
               </>
             ) : (
-              <button type="button" disabled={l.enviando} onClick={() => convidarNova(l.chave)} className={cn(botoes.roxo, 'h-9 px-4 text-[13px]')}>
+              <button type="button" disabled={l.enviando} onClick={() => convidarNova(l.chave)} className={cn(botoes.roxo, 'h-9 px-4 text-body-sm')}>
                 {l.enviando ? <LoaderCircleIcon className="size-4 animate-spin" aria-hidden="true" /> : null}
                 Convidar
               </button>
             )}
             {l.erro ? (
-              <p role="alert" className="w-full text-[12px] text-red">
+              <p role="alert" className="w-full text-meta text-red">
                 {l.erro}
               </p>
             ) : null}
           </div>
         ))}
-        <button type="button" onClick={adicionar} className={cn('flex min-h-14 w-full items-center gap-3 rounded-[12px] py-2.5 text-left', focusRing)}>
+        <button type="button" onClick={adicionar} className={cn('flex min-h-14 w-full items-center gap-3 rounded-chip py-2.5 text-left', focusRing)}>
           <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-purple-50 text-purple-d">
             <PlusIcon className="size-4" strokeWidth={2.2} />
           </span>
-          <b className="text-[14px] font-semibold text-purple-d">Adicionar profissional</b>
+          <b className="text-body-lg font-semibold text-purple-d">Adicionar profissional</b>
         </button>
       </CartaoBranco>
-      <p className="mt-2.5 text-[12px] text-ink-3">Vínculo (comissionada ou sublocada) e repasse você ajusta depois em Cadastros › Equipe.</p>
+      <p className="mt-2.5 text-meta text-ink-3">Vínculo (comissionada ou sublocada) e repasse você ajusta depois em Cadastros › Equipe.</p>
     </>
   )
 }
@@ -566,7 +566,7 @@ async function baixarQr(slug: string) {
 function PassoLink({ slug, completo, pendencias, servicos }: { slug: string; completo:boolean; pendencias:{code:string;entityId?:string}[]; servicos:ServicoExistente[] }) {
   const router = useRouter()
   const pilula = cn(
-    'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-[12px] font-medium text-white ring-1 ring-inset ring-white/30 backdrop-blur-sm',
+    'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-meta font-medium text-white ring-1 ring-inset ring-white/30 backdrop-blur-sm',
     focusRing,
   )
   const semProtocolo = linkPublico(slug).replace(/^https?:\/\//, '').replace(/\/agendar$/, '')
@@ -579,10 +579,10 @@ function PassoLink({ slug, completo, pendencias, servicos }: { slug: string; com
     <>
       <h2 className="mb-1.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">{completo ? 'Pronto! Seu salão já recebe reservas' : 'Ainda faltam configurações'}</h2>
       {pendencias.filter(p=>p.entityId).map(p=><p key={`${p.code}-${p.entityId}`} className="text-sm text-ink-2">{servicos.find(s=>s.id===p.entityId)?.nome ?? p.entityId}: {p.code==='APPLICABLE_COMMISSION_RULE'?'configure a regra de comissão':'escolha uma profissional habilitada'}</p>)}
-      <p className="mb-5 text-[14px] text-ink-2">Coloque o link na bio do Instagram e no WhatsApp do salão.</p>
+      <p className="mb-5 text-body-lg text-ink-2">Coloque o link na bio do Instagram e no WhatsApp do salão.</p>
       <section aria-label="Link do salão" className="glass-accent rounded-tile p-[18px] text-white">
-        <div className="text-[12.5px] text-white/80">Link do salão</div>
-        <div className="mt-1.5 text-[22px] font-semibold break-all">{semProtocolo}</div>
+        <div className="text-label text-white/80">Link do salão</div>
+        <div className="mt-1.5 text-heading font-semibold break-all">{semProtocolo}</div>
         <div className="mt-3.5 flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -607,7 +607,7 @@ function PassoLink({ slug, completo, pendencias, servicos }: { slug: string; com
           </a>
         </div>
       </section>
-      <div className="mx-0.5 mt-[18px] mb-2 text-[13px] text-ink-2">Próximos passos (quando der)</div>
+      <div className="mx-0.5 mt-[18px] mb-2 text-body-sm text-ink-2">Próximos passos (quando der)</div>
       <CartaoBranco className="px-3.5">
         {proximos.map(([icone, titulo, apoio, abrir]) => (
           <button
@@ -620,8 +620,8 @@ function PassoLink({ slug, completo, pendencias, servicos }: { slug: string; com
               {icone}
             </span>
             <span className="min-w-0 flex-1">
-              <b className="block text-[14px] font-semibold text-ink">{titulo}</b>
-              <span className="block text-[12px] text-ink-3">{apoio}</span>
+              <b className="block text-body-lg font-semibold text-ink">{titulo}</b>
+              <span className="block text-meta text-ink-3">{apoio}</span>
             </span>
             <ChevronRightIcon className="size-4 text-ink-3" aria-hidden="true" />
           </button>
@@ -862,7 +862,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
           />
           Fechou
         </div>
-        <p className="mx-1 mt-1 mb-4 text-[12px] text-ink-3">Vamos deixar seu salão pronto em 5 passos.</p>
+        <p className="mx-1 mt-1 mb-4 text-meta text-ink-3">Vamos deixar seu salão pronto em 5 passos.</p>
         <nav aria-label="Passos do primeiro acesso" className="flex flex-col gap-1">
           {PASSOS.map((rotulo, k) => {
             const atual = k === passo
@@ -874,7 +874,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
                 aria-current={atual ? 'step' : undefined}
                 onClick={() => irPara(k as Passo)}
                 className={cn(
-                  'flex h-[42px] items-center gap-3 rounded-[12px] px-2.5 text-left text-[13.5px] font-medium text-ink-2',
+                  'flex h-[42px] items-center gap-3 rounded-chip px-2.5 text-left text-body font-medium text-ink-2',
                   atual && 'bg-purple/14 font-semibold text-purple-d',
                   focusRing,
                 )}
@@ -882,7 +882,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold ring-[1.5px] ring-inset ring-ink/12',
+                    'grid size-6 flex-none place-items-center rounded-full text-meta font-semibold ring-[1.5px] ring-inset ring-ink/12',
                     atual && 'bg-purple text-white ring-0',
                     feito && 'bg-green text-white ring-0',
                   )}
@@ -896,12 +896,12 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
           })}
         </nav>
         <div className="flex-1" />
-        <p className="mx-1 text-[12px] text-ink-3">Tudo aqui dá para mudar depois.</p>
+        <p className="mx-1 text-meta text-ink-3">Tudo aqui dá para mudar depois.</p>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex-1 overflow-y-auto px-4 pt-8 pb-5 sm:px-14 sm:pt-10">
           <div className="max-w-[648px]">
-            <p className="mb-3 text-[12px] font-medium text-ink-3 md:hidden">
+            <p className="mb-3 text-meta font-medium text-ink-3 md:hidden">
               Passo {passo + 1} de 5 · {PASSOS[passo]}
             </p>
             <div ref={tituloRef} tabIndex={-1} className="outline-none">
@@ -911,7 +911,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
         </div>
         <div className="border-t border-hair px-4 pt-3.5 pb-[22px] sm:px-14">
           {erro ? (
-            <p role="alert" className="mb-3 rounded-[12px] bg-red-50 px-3.5 py-2.5 text-[13px] text-red">
+            <p role="alert" className="mb-3 rounded-chip bg-red-50 px-3.5 py-2.5 text-body-sm text-red">
               {erro}
             </p>
           ) : null}
@@ -928,7 +928,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
                   onClick={pularPorAgora}
                   disabled={salvando}
                   className={cn(
-                    'inline-flex h-11 items-center rounded-full px-3 text-[13.5px] font-medium text-ink-2 underline-offset-2 hover:text-ink hover:underline disabled:opacity-50',
+                    'inline-flex h-11 items-center rounded-full px-3 text-body font-medium text-ink-2 underline-offset-2 hover:text-ink hover:underline disabled:opacity-50',
                     focusRing,
                   )}
                 >

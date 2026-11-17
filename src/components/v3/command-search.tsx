@@ -100,7 +100,7 @@ export function CommandSearch({
       onOpenChange={onOpenChange}
       title={title}
       description="Digite para buscar. Use as setas para escolher e Enter para abrir."
-      className="top-[90px] translate-y-0 sm:max-w-[600px] rounded-[26px] border-0 bg-tile/95 p-2 shadow-float ring-1 ring-ink/7 backdrop-blur-md gap-0"
+      className="top-[90px] translate-y-0 sm:max-w-[600px] rounded-tile border-0 bg-tile/95 p-2 shadow-float ring-1 ring-ink/7 backdrop-blur-md gap-0"
       showCloseButton={false}
     >
       <div className="flex h-[52px] items-center gap-3 border-b border-hair px-3.5">
@@ -110,15 +110,15 @@ export function CommandSearch({
           onValueChange={onQueryChange}
           className="flex-1 border-0 bg-transparent text-[16px] text-ink placeholder:text-ink-3 outline-none"
         />
-        <kbd className="ml-auto rounded-lg bg-fill px-2.5 py-1 text-[11px] font-semibold text-ink-2">Esc</kbd>
+        <kbd className="ml-auto rounded-lg bg-fill px-2.5 py-1 text-micro font-semibold text-ink-2">Esc</kbd>
       </div>
       <CommandList className="max-h-[380px] overflow-y-auto px-1 py-1.5">
-        <CommandEmpty className="py-8 text-center text-[13px] text-ink-3">{emptyText}</CommandEmpty>
+        <CommandEmpty className="py-8 text-center text-body-sm text-ink-3">{emptyText}</CommandEmpty>
         {groups.map((group) => (
           <CommandGroup
             key={group.heading}
             heading={group.heading}
-            className="[&_[cmdk-group-heading]]:text-[11.5px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-ink-3 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 p-0"
+            className="[&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-ink-3 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 p-0"
           >
             {group.items.map((item) => (
               <CommandItem
@@ -129,19 +129,19 @@ export function CommandSearch({
                   onOpenChange(false)
                   item.onSelect()
                 }}
-                className="flex items-center gap-3 w-full px-2.5 py-2.25 rounded-[14px] text-[13.5px] font-medium text-ink transition-colors hover:bg-purple-50/70 data-[selected=true]:bg-purple-50/70 data-[selected=true]:text-ink text-ink cursor-pointer"
+                className="flex items-center gap-3 w-full px-2.5 py-2.25 rounded-[14px] text-body font-medium text-ink transition-colors hover:bg-purple-50/70 data-[selected=true]:bg-purple-50/70 data-[selected=true]:text-ink text-ink cursor-pointer"
               >
                 {item.icon ? (
                   <span className="shrink-0 text-ink-2 [&_svg]:size-[18px]">{item.icon}</span>
                 ) : (
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-purple-50 text-[11px] font-semibold text-purple-d" aria-hidden="true">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-purple-50 text-micro font-semibold text-purple-d" aria-hidden="true">
                     {item.label.slice(0, 2).toUpperCase()}
                   </span>
                 )}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {item.hint ? (
                   item.hint.length <= 2 ? (
-                    <kbd className="ml-auto rounded-md bg-fill px-2 py-0.5 text-[11px] font-semibold text-ink-2 tabular-nums">
+                    <kbd className="ml-auto rounded-md bg-fill px-2 py-0.5 text-micro font-semibold text-ink-2 tabular-nums">
                       {item.hint}
                     </kbd>
                   ) : (

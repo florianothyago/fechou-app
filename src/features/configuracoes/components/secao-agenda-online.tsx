@@ -37,36 +37,36 @@ export function PrevAgendaOnline({ dados, slug, fuso }: { dados: Rascunho; slug:
   const limite = janela !== null && janela >= 1 ? dataLimite(janela, fuso) : ''
   return (
     <aside aria-label="Prévia: como a cliente vê" data-slot="cfg-previa" className="lg:sticky lg:top-4">
-      <div className="mb-2 text-[12.5px] text-ink-2">Como a cliente vê</div>
+      <div className="mb-2 text-label text-ink-2">Como a cliente vê</div>
       <div className="flex flex-col gap-2.5 rounded-[28px] bg-white/70 p-3.5 shadow-soft ring-1 ring-inset ring-ink/7">
-        <div className="flex flex-col gap-1 rounded-[18px] bg-white p-3 ring-1 ring-inset ring-ink/7">
-          <b className="text-[15px] font-semibold text-ink">Quando?</b>
-          <span className="text-[12px] text-ink-3">
+        <div className="flex flex-col gap-1 rounded-card bg-white p-3 ring-1 ring-inset ring-ink/7">
+          <b className="text-title-sm font-semibold text-ink">Quando?</b>
+          <span className="text-meta text-ink-3">
             {limite ? `Agenda aberta até ${limite}` : 'Informe quantos dias à frente a agenda fica aberta'}
           </span>
           <div className="my-1.5 grid grid-cols-4 gap-1" aria-hidden="true">
             {['09:00', '09:30', '10:00', '10:30'].map((h, i) => (
-              <i key={h} className={i === 1 ? 'rounded-[9px] bg-action py-1.5 text-center text-[11.5px] font-semibold not-italic text-white' : 'rounded-[9px] bg-ink/6 py-1.5 text-center text-[11.5px] font-semibold not-italic'}>
+              <i key={h} className={i === 1 ? 'rounded-[9px] bg-action py-1.5 text-center text-caption font-semibold not-italic text-white' : 'rounded-[9px] bg-ink/6 py-1.5 text-center text-caption font-semibold not-italic'}>
                 {h}
               </i>
             ))}
           </div>
-          <small className="text-[12px] text-ink-3">
+          <small className="text-meta text-ink-3">
             {ant === null || ant < 0 ? '' : ant === 0 ? 'Reservas a qualquer momento' : `Reservas até ${formatarDuracao(ant)} antes`}
           </small>
         </div>
-        <div className="flex flex-col gap-1 rounded-[18px] bg-white p-3 ring-1 ring-inset ring-ink/7">
-          <b className="text-[15px] font-semibold text-ink">Sua reserva</b>
-          <span className="text-[12px] text-ink-3">
+        <div className="flex flex-col gap-1 rounded-card bg-white p-3 ring-1 ring-inset ring-ink/7">
+          <b className="text-title-sm font-semibold text-ink">Sua reserva</b>
+          <span className="text-meta text-ink-3">
             {canc === null || canc < 0
               ? ''
               : `Remarcar ou cancelar pelo link até ${formatarDuracao(canc)} antes. Depois disso, fale com o salão.`}
           </span>
         </div>
         {dados.listaEsperaAtiva ? (
-          <div className="flex flex-col gap-1 rounded-[18px] bg-white p-3 ring-1 ring-inset ring-ink/7">
-            <b className="text-[15px] font-semibold text-ink">Sem vaga?</b>
-            <span className="text-[12px] text-ink-3">
+          <div className="flex flex-col gap-1 rounded-card bg-white p-3 ring-1 ring-inset ring-ink/7">
+            <b className="text-title-sm font-semibold text-ink">Sem vaga?</b>
+            <span className="text-meta text-ink-3">
               A cliente entra na lista de espera
               {dados.listaEsperaPrazoMin !== null && dados.listaEsperaPrazoMin > 0
                 ? ` e tem ${formatarDuracao(dados.listaEsperaPrazoMin)} para aceitar a vaga.`
@@ -75,7 +75,7 @@ export function PrevAgendaOnline({ dados, slug, fuso }: { dados: Rascunho; slug:
           </div>
         ) : null}
       </div>
-      {slug ? <p className="mt-2 break-all text-[11.5px] text-ink-3">{linkDoSalao(slug)}</p> : null}
+      {slug ? <p className="mt-2 break-all text-caption text-ink-3">{linkDoSalao(slug)}</p> : null}
     </aside>
   )
 }

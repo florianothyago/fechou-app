@@ -140,7 +140,7 @@ export function BotaoComando({ acao, agendamentoId, scope, rotulo, aoConfirmar, 
         aria-label={rotuloAcessivel}
         onClick={() => void (incerto ? controlador.retry() : executar())}
         className={cn(
-          'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-[transform,background-color] duration-200 ease-standard active:scale-[.97] disabled:opacity-60 motion-reduce:transition-none md:min-h-9',
+          'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-body-sm font-semibold transition-[transform,background-color] duration-200 ease-standard active:scale-[.97] disabled:opacity-60 motion-reduce:transition-none md:min-h-9',
           focusRing,
           className,
         )}
@@ -149,7 +149,7 @@ export function BotaoComando({ acao, agendamentoId, scope, rotulo, aoConfirmar, 
         {incerto ? 'Tentar de novo' : rotulo}
       </button>
       {recusado || (incerto && controlador.error) ? (
-        <span role="alert" className="max-w-[26ch] text-right text-[11.5px] text-red">
+        <span role="alert" className="max-w-[26ch] text-right text-caption text-red">
           {mensagemDeErro(recusado ?? controlador.error)}
         </span>
       ) : null}

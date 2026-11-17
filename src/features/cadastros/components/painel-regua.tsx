@@ -85,10 +85,10 @@ export function PainelRegua({ regua, onFechar }: { regua: Regua | null; onFechar
         {PARTES.map(([k, rotulo, apoio]) => (
           <label key={k} className="flex items-center gap-3 rounded-[14px] bg-tile-2 px-3 py-2.5">
             <span className="min-w-0 flex-1">
-              <b className="block text-[14px] font-semibold text-ink">{rotulo}</b>
-              <small className="block text-[12px] text-ink-3">{apoio}</small>
+              <b className="block text-body-lg font-semibold text-ink">{rotulo}</b>
+              <small className="block text-meta text-ink-3">{apoio}</small>
             </span>
-            <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
+            <span className="flex items-center gap-1.5 text-body-lg font-semibold text-ink">
               <input
                 type="number"
                 inputMode="numeric"
@@ -106,16 +106,16 @@ export function PainelRegua({ regua, onFechar }: { regua: Regua | null; onFechar
       </div>
 
       <BarraABC a={a} b={b} c={c} grande className="mt-3" />
-      <p role="status" className={cn('mt-2 text-[13px] font-semibold', soma === 100 && !fora ? 'text-green' : 'text-red')}>
+      <p role="status" className={cn('mt-2 text-body-sm font-semibold', soma === 100 && !fora ? 'text-green' : 'text-red')}>
         {soma === 100 && !fora ? 'Soma 100% ✓' : `Soma ${soma}% · precisa dar 100%`}
       </p>
 
-      <div className="mt-3 rounded-[18px] bg-white px-3.5 py-3 shadow-soft ring-1 ring-inset ring-ink/7">
-        <p className="text-[12.5px] text-ink-3">
+      <div className="mt-3 rounded-card bg-white px-3.5 py-3 shadow-soft ring-1 ring-inset ring-ink/7">
+        <p className="text-label text-ink-3">
           Num serviço de R$ 200: salão <b className="text-ink-2">{formatBRL(2 * a)}</b> · produto{' '}
           <b className="text-ink-2">{formatBRL(2 * b)}</b> · quem executa <b className="text-ink-2">{formatBRL(2 * c)}</b>
         </p>
-        <ul className="mt-2 list-disc pl-5 text-[13px] text-ink-2">
+        <ul className="mt-2 list-disc pl-5 text-body-sm text-ink-2">
           <li>Sem fornecedora, a parte B fica com o salão.</li>
           <li>Se quem executa também fornece o produto, recebe B + C.</li>
           <li>Gorjeta não entra na régua: é 100% de quem atendeu.</li>
@@ -126,12 +126,12 @@ export function PainelRegua({ regua, onFechar }: { regua: Regua | null; onFechar
       <div className="flex flex-wrap gap-1.5">
         {regua?.servicos.length ? (
           regua.servicos.map((s) => (
-            <span key={s.id} className="rounded-full bg-tile-2 px-3 py-1.5 text-[13px] text-ink">
+            <span key={s.id} className="rounded-full bg-tile-2 px-3 py-1.5 text-body-sm text-ink">
               {s.nome}
             </span>
           ))
         ) : (
-          <span className="text-[12.5px] text-ink-3">nenhum ainda · escolha a régua no serviço</span>
+          <span className="text-label text-ink-3">nenhum ainda · escolha a régua no serviço</span>
         )}
       </div>
     </SidePanel>

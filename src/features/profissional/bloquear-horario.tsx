@@ -79,16 +79,16 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
             if (comando.status === 'uncertain') return void comando.retry()
             void comando.execute({ profissionalId, data: balcao.data, horaInicio: hm(atual.inicio), duracaoMinutos: atual.duracao, motivo })
           }}
-          className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-5 text-[15px] font-semibold text-white disabled:opacity-50', focusRing)}
+          className={cn('inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-5 text-title-sm font-semibold text-white disabled:opacity-50', focusRing)}
         >
           <LockIcon className="size-4" aria-hidden="true" />
           {comando.status === 'uncertain' ? 'Tentar de novo' : atual ? `Bloquear ${faixaTexto(atual.inicio, atual.inicio + atual.duracao).replace('–', ' – ')}` : 'Bloquear'}
         </button>
       }
     >
-      <div className="text-[13px] font-medium text-ink-2">Quando</div>
+      <div className="text-body-sm font-medium text-ink-2">Quando</div>
       {opcoes.length === 0 ? (
-        <p className="mt-2 rounded-tile bg-tile-2 p-3 text-[13.5px] text-ink-2">{balcao ? 'Não há horário livre hoje para bloquear.' : 'Não foi possível ver seus horários livres. Feche e tente de novo.'}</p>
+        <p className="mt-2 rounded-tile bg-tile-2 p-3 text-body text-ink-2">{balcao ? 'Não há horário livre hoje para bloquear.' : 'Não foi possível ver seus horários livres. Feche e tente de novo.'}</p>
       ) : (
         <div role="radiogroup" aria-label="Quando" className="mt-2 grid grid-cols-3 gap-2">
           {opcoes.map((o) => {
@@ -100,7 +100,7 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
                 role="radio"
                 aria-checked={ativa}
                 onClick={() => setEscolhida(o.id)}
-                className={cn('min-h-12 rounded-[18px] px-2 text-center text-[13px] font-medium shadow-lift ring-1 ring-inset', ativa ? 'bg-purple-50 text-purple-d ring-2 ring-purple font-semibold' : 'bg-tile text-ink ring-ink/7', focusRing)}
+                className={cn('min-h-12 rounded-card px-2 text-center text-body-sm font-medium shadow-lift ring-1 ring-inset', ativa ? 'bg-purple-50 text-purple-d ring-2 ring-purple font-semibold' : 'bg-tile text-ink ring-ink/7', focusRing)}
               >
                 {o.titulo}
               </button>
@@ -108,10 +108,10 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
           })}
         </div>
       )}
-      <div className="mt-5 mb-2 text-[13px] font-medium text-ink-2">Motivo</div>
+      <div className="mt-5 mb-2 text-body-sm font-medium text-ink-2">Motivo</div>
       <Segmented<Motivo> label="Motivo" value={motivo} onChange={setMotivo} options={[{ id: 'Almoço', label: 'Almoço' }, { id: 'Pessoal', label: 'Pessoal' }, { id: 'Curso', label: 'Curso' }]} />
       {recusa ? (
-        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-[13px] text-red">
+        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red">
           {explicarRecusa(recusa, 'bloquear')}
         </p>
       ) : null}

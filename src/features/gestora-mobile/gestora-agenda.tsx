@@ -69,7 +69,7 @@ function DiasDaSemana({ dia, hoje, onEscolher }: { dia: string; hoje: string; on
             aria-label={`${dataExtensa(d)}${d === hoje ? ', hoje' : ''}`}
             onClick={() => onEscolher(d)}
             className={cn(
-              'flex min-h-[62px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-[11.5px] transition-colors duration-200 ease-standard',
+              'flex min-h-[62px] flex-col items-center justify-center gap-0.5 rounded-card px-1 text-caption transition-colors duration-200 ease-standard',
               ativo
                 ? 'bg-ink text-white shadow-lift'
                 : isDom
@@ -78,8 +78,8 @@ function DiasDaSemana({ dia, hoje, onEscolher }: { dia: string; hoje: string; on
               focusRing,
             )}
           >
-            <span className={cn('text-[11px]', ativo ? 'text-white/80' : 'text-ink-3')}>{semanaCurta(d)}</span>
-            <b className="text-[17px] leading-none font-bold">{Number(d.slice(8, 10))}</b>
+            <span className={cn('text-micro', ativo ? 'text-white/80' : 'text-ink-3')}>{semanaCurta(d)}</span>
+            <b className="text-title leading-none font-bold">{Number(d.slice(8, 10))}</b>
             <i aria-hidden="true" className={cn('size-1 rounded-full', d === hoje ? (ativo ? 'bg-white' : 'bg-purple') : 'bg-transparent')} />
           </button>
         )
@@ -108,7 +108,7 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
     <div data-slot="gm-linha-do-tempo" className="relative" style={{ height: (h1 - h0) * PX_POR_HORA }}>
       {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
         <div key={i} aria-hidden="true" className="absolute inset-x-0 flex items-start" style={{ top: i * PX_POR_HORA }}>
-          <span className="w-12 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-2">{String(h0 + i).padStart(2, '0')}:00</span>
+          <span className="w-12 -translate-y-1/2 text-caption tabular-nums text-ink-2">{String(h0 + i).padStart(2, '0')}:00</span>
           <i className="mt-0 h-px flex-1 bg-hair" />
         </div>
       ))}
@@ -117,7 +117,7 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
           <div
             key={`livre-${ini}`}
             data-slot="gm-livre"
-            className="absolute inset-x-0 flex items-center rounded-[16px] bg-[#907AD6]/[0.05] pl-3.5 pr-2.5 text-[11.5px] font-semibold text-purple-d shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)]"
+            className="absolute inset-x-0 flex items-center rounded-[16px] bg-purple/[0.05] pl-3.5 pr-2.5 text-caption font-semibold text-purple-d shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)]"
             style={{ top: y(ini) + 2, height: y(fim) - y(ini) - 4 }}
           >
             <PlusIcon className="mr-1.5 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
@@ -142,8 +142,8 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
                   background: 'repeating-linear-gradient(135deg, rgba(120,120,128,.08) 0 6px, rgba(120,120,128,.03) 6px 12px)',
                 }}
               >
-                <b className="block text-[13px] font-semibold text-ink/80">{a.cliente}</b>
-                <span className="block text-[11.5px] text-ink-3">
+                <b className="block text-body-sm font-semibold text-ink/80">{a.cliente}</b>
+                <span className="block text-caption text-ink-3">
                   {a.hora}–{hm(a.slotFim)}
                 </span>
               </div>
@@ -169,14 +169,14 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
                 className={cn('absolute left-[5px] top-[7px] bottom-[7px] w-[3px] rounded-[3px]', st.cor)}
               />
               <div className={cn('flex items-center justify-between gap-2', !curto && 'w-full')}>
-                <b className="truncate text-[13px] font-semibold text-ink">{a.cliente}</b>
+                <b className="truncate text-body-sm font-semibold text-ink">{a.cliente}</b>
                 {!curto ? (
                   <span className="inline-flex">
                     <PillTag tone={st.tom}>{st.texto}</PillTag>
                   </span>
                 ) : null}
               </div>
-              <span className={cn('block truncate text-[11.5px] text-ink-3', curto && 'ml-0 shrink-0')}>
+              <span className={cn('block truncate text-caption text-ink-3', curto && 'ml-0 shrink-0')}>
                 {a.hora}–{hm(a.slotFim)}
                 {a.servico ? ` · ${[a.servico, ...a.adicionais].filter(Boolean).join(' + ')}` : ''}
               </span>
@@ -191,7 +191,7 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
             className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
             style={{ top: y(agoraMin) }}
           >
-            <span className="absolute -left-12 -translate-y-1/2 rounded bg-[#FAF9F6] px-0.5 text-[10.5px] font-bold tabular-nums text-coral">
+            <span className="absolute -left-12 -translate-y-1/2 rounded bg-background px-0.5 text-[10.5px] font-bold tabular-nums text-coral">
               {hm(agoraMin)}
             </span>
             <i className="-ml-1 size-2 rounded-full bg-coral ring-2 ring-coral/25" />
@@ -256,7 +256,7 @@ function FolhaDoAtendimento({
                 fechar()
               }}
             />
-            <button type="button" onClick={() => setModo('detalhe')} className={cn('min-h-12 rounded-full bg-tile-2 px-4 text-[14px] font-semibold text-ink', focusRing)}>
+            <button type="button" onClick={() => setModo('detalhe')} className={cn('min-h-12 rounded-full bg-tile-2 px-4 text-body-lg font-semibold text-ink', focusRing)}>
               Voltar
             </button>
           </div>
@@ -265,8 +265,8 @@ function FolhaDoAtendimento({
             <div className="flex items-center gap-3">
               <Avatar nome={item.cliente} tamanho={48} />
               <div className="min-w-0 flex-1">
-                <h3 className="text-[17px] font-semibold text-ink">{item.cliente}</h3>
-                <span className="text-[12.5px] text-ink-3">
+                <h3 className="text-title font-semibold text-ink">{item.cliente}</h3>
+                <span className="text-label text-ink-3">
                   {item.hora}–{hm(item.slotFim)} · com {prof ? primeiroNome(prof.nome) : ''}
                 </span>
               </div>
@@ -274,11 +274,11 @@ function FolhaDoAtendimento({
             </div>
 
             <div className="rounded-2xl bg-white p-3.5 shadow-lift ring-1 ring-inset ring-ink/7 space-y-2">
-              <div className="flex justify-between text-[14px]">
+              <div className="flex justify-between text-body-lg">
                 <span className="text-ink font-medium">{item.servico}</span>
               </div>
               {item.adicionais.length ? (
-                <div className="flex justify-between text-[14px]">
+                <div className="flex justify-between text-body-lg">
                   <span className="text-ink font-medium">{item.adicionais.join(' + ')}</span>
                 </div>
               ) : null}
@@ -292,7 +292,7 @@ function FolhaDoAtendimento({
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      'flex items-center justify-center min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink transition-transform active:scale-95',
+                      'flex items-center justify-center min-h-11 rounded-full bg-tile-2 px-3 text-body-sm font-semibold text-ink transition-transform active:scale-95',
                       focusRing,
                     )}
                   >
@@ -305,7 +305,7 @@ function FolhaDoAtendimento({
                     aria-disabled="true"
                     title="Telefone não informado na grade"
                     className={cn(
-                      'min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink opacity-40 cursor-not-allowed',
+                      'min-h-11 rounded-full bg-tile-2 px-3 text-body-sm font-semibold text-ink opacity-40 cursor-not-allowed',
                       focusRing,
                     )}
                   >
@@ -316,7 +316,7 @@ function FolhaDoAtendimento({
                   type="button"
                   onClick={() => onRemarcar(item)}
                   className={cn(
-                    'min-h-11 rounded-full bg-tile-2 px-3 text-[13px] font-semibold text-ink transition-transform active:scale-95',
+                    'min-h-11 rounded-full bg-tile-2 px-3 text-body-sm font-semibold text-ink transition-transform active:scale-95',
                     focusRing,
                   )}
                 >
@@ -343,7 +343,7 @@ function FolhaDoAtendimento({
                   <button
                     type="button"
                     onClick={() => setModo('cancelar')}
-                    className={cn('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-red', focusRing)}
+                    className={cn('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-red', focusRing)}
                   >
                     <BanIcon className="size-4" aria-hidden="true" />
                     Cancelar
@@ -383,7 +383,7 @@ function Corpo({
 
   const prof = grade.profissionais.find((p) => p.profissionalId === profId) ?? grade.profissionais[0] ?? null
   if (!prof) {
-    return <div className="rounded-tile bg-tile/90 p-6 text-center text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhuma profissional cadastrada.</div>
+    return <div className="rounded-tile bg-tile/90 p-6 text-center text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhuma profissional cadastrada.</div>
   }
   const doDia = prof.agendamentos.filter(ocupa).length
   const selecionado = aberto ? (prof.agendamentos.find((a) => a.id === aberto.id) ?? null) : null
@@ -421,7 +421,7 @@ function Corpo({
               aria-pressed={ativo}
               onClick={() => onProf(p.profissionalId)}
               className={cn(
-                'flex flex-1 items-center gap-2 rounded-full py-1.5 pr-2.5 pl-1.5 text-[13px] transition-all bg-tile shadow-lift ring-1 ring-inset ring-ink/7',
+                'flex flex-1 items-center gap-2 rounded-full py-1.5 pr-2.5 pl-1.5 text-body-sm transition-all bg-tile shadow-lift ring-1 ring-inset ring-ink/7',
                 ativo
                   ? 'font-semibold text-ink ring-2 ring-purple shadow-[0_8px_20px_-10px_rgba(144,122,214,0.6)]'
                   : 'font-medium text-ink-2 hover:text-ink',
@@ -435,7 +435,7 @@ function Corpo({
         })}
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-[13px] text-ink-2" data-slot="gm-resumo-dia">
+      <div className="mt-3 flex items-center justify-between text-body-sm text-ink-2" data-slot="gm-resumo-dia">
         <b className="font-semibold text-ink">
           {doDia} {plural(doDia, 'atendimento', 'atendimentos')}
         </b>
@@ -511,7 +511,7 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
       <header className="mb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-ink">Agenda</h1>
-          <p className="text-[13.5px] text-ink-3">{dia ? dataExtensa(dia) : ' '}</p>
+          <p className="text-body text-ink-3">{dia ? dataExtensa(dia) : ' '}</p>
         </div>
         <div className="flex items-center gap-2">
           {dia ? (

@@ -56,13 +56,13 @@ function ProHero({
 
   return (
     <div
-      className="relative overflow-hidden rounded-[26px] p-4 text-white shadow-lift"
+      className="relative overflow-hidden rounded-tile p-4 text-white shadow-lift"
       style={{
         background: 'linear-gradient(135deg, #8C73D6 0%, #A68BE0 50%, #B9A6EC 100%)',
       }}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[13.5px] font-medium opacity-95">Seus ganhos hoje</span>
+        <span className="text-body font-medium opacity-95">Seus ganhos hoje</span>
         <Link
           href="/profissional/ganhos"
           className="grid size-7 place-items-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
@@ -74,7 +74,7 @@ function ProHero({
 
       {ganhos ? (
         <div className="mt-2.5 flex items-baseline gap-1">
-          <span className="text-[22px] font-medium opacity-80">R$</span>
+          <span className="text-heading font-medium opacity-80">R$</span>
           <span className="text-[42px] font-light tracking-[-0.03em] tabular-nums leading-none">
             {inteiro}
           </span>
@@ -83,18 +83,18 @@ function ProHero({
           </span>
         </div>
       ) : estadoGanhos.status === 'error' ? (
-        <div role="alert" className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-white/95">
+        <div role="alert" className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-body-sm text-white/95">
           <span>Não foi possível carregar seus ganhos hoje.</span>
           <button
             type="button"
             onClick={onRetryGanhos}
-            className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-semibold text-white hover:bg-white/30"
+            className="rounded-full bg-white/20 px-3 py-1 text-meta font-semibold text-white hover:bg-white/30"
           >
             Tentar de novo
           </button>
         </div>
       ) : (
-        <p role="status" aria-busy="true" className="mt-2.5 text-[14px] text-white/90">
+        <p role="status" aria-busy="true" className="mt-2.5 text-body-lg text-white/90">
           Carregando ganhos de hoje…
         </p>
       )}
@@ -115,7 +115,7 @@ function ProHero({
       ) : null}
 
       {/* Pílulas de resumo */}
-      <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-medium">
+      <div className="mt-3 flex flex-wrap gap-2 text-meta font-medium">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm ring-1 ring-inset ring-white/30">
           {concluidos} de {total} atendimentos
         </span>
@@ -136,7 +136,7 @@ function BotaoComecar({ me, id, jaChegou, rotulo }: { me: ShellMe; id: string; j
         aria-busy={enviando}
         onClick={() => void (c.status === 'uncertain' ? c.retry() : c.execute({ agendamentoId: id }))}
         className={cn(
-          'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(144,122,214,0.8)] transition-all hover:bg-purple-d disabled:opacity-60',
+          'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-purple px-5 text-title-sm font-semibold text-white shadow-[0_10px_22px_-8px_rgba(144,122,214,0.8)] transition-all hover:bg-purple-d disabled:opacity-60',
           focusRing,
         )}
       >
@@ -144,7 +144,7 @@ function BotaoComecar({ me, id, jaChegou, rotulo }: { me: ShellMe; id: string; j
         {c.status === 'uncertain' ? 'Tentar de novo' : rotulo}
       </button>
       {c.status === 'rejected' ? (
-        <p role="alert" className="text-[12.5px] text-red">
+        <p role="alert" className="text-label text-red">
           {explicarRecusaDeComecar(c.error)}
         </p>
       ) : null}
@@ -164,8 +164,8 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   if (!item) {
     return (
       <Tile as="section" aria-label="A seguir" className="p-4">
-        <b className="text-[15px] font-semibold text-ink">Nada a seguir hoje</b>
-        <p className="mt-1 text-[13.5px] text-ink-2">Sua agenda de hoje está livre. Marque um horário ou aproveite a folga.</p>
+        <b className="text-title-sm font-semibold text-ink">Nada a seguir hoje</b>
+        <p className="mt-1 text-body text-ink-2">Sua agenda de hoje está livre. Marque um horário ou aproveite a folga.</p>
       </Tile>
     )
   }
@@ -178,12 +178,12 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   return (
     <Tile as="section" aria-label="A seguir" data-slot="pro-proxima" className="p-4">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink">
+        <span className="inline-flex items-center gap-1.5 text-body-lg font-semibold text-ink">
           <ClockIcon className="size-4" aria-hidden="true" />
           A seguir
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDE8E8] px-2.5 py-0.5 text-[12px] font-semibold text-[#D64545]">
-          <span className="size-1.5 rounded-full bg-[#D64545]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDE8E8] px-2.5 py-0.5 text-meta font-semibold text-red">
+          <span className="size-1.5 rounded-full bg-red" />
           {quando}
         </span>
       </div>
@@ -192,7 +192,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
         <Avatar nome={c.nome} tamanho={48} />
         <div className="min-w-0">
           <b className="block truncate text-[18px] font-bold tracking-[-0.01em] text-ink">{c.nome}</b>
-          <span className="block text-[12.5px] text-ink-2">
+          <span className="block text-label text-ink-2">
             {horaDe(item.horario)}
             {item.duracao ? ` – ${hm(inicio + item.duracao)}` : ''}
             {c.primeiraVisita ? ' · 1ª visita' : ''}
@@ -203,7 +203,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
       {/* Lista de itens do atendimento */}
       <div className="mt-3 divide-y divide-hair">
         {item.servico.split('+').map((s, idx) => (
-          <div key={idx} className="flex justify-between py-1.5 text-[13.5px] text-ink">
+          <div key={idx} className="flex justify-between py-1.5 text-body text-ink">
             <span>{s.trim()}</span>
           </div>
         ))}
@@ -211,7 +211,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
 
       {/* Observação do agendamento, somente quando presente */}
       {observacaoTexto ? (
-        <div className="mt-2.5 flex items-start gap-2 rounded-[14px] bg-tile-2/70 p-2.5 text-[12.5px] leading-snug text-ink-2">
+        <div className="mt-2.5 flex items-start gap-2 rounded-[14px] bg-tile-2/70 p-2.5 text-label leading-snug text-ink-2">
           <QuoteIcon className="size-3.5 shrink-0 text-purple mt-0.5" />
           <span>{observacaoTexto}</span>
         </div>
@@ -221,13 +221,13 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
       {c.temCuidado || c.faltasRecentes ? (
         <div className="mt-2 flex flex-col gap-1.5">
           {c.temCuidado ? (
-            <div className="flex items-center gap-2 rounded-[14px] bg-[#FEF6EC] px-3 py-1.5 text-[12px] text-[#A25F0B]">
+            <div className="flex items-center gap-2 rounded-[14px] bg-[#FEF6EC] px-3 py-1.5 text-meta text-[#A25F0B]">
               <TriangleAlertIcon className="size-3.5 shrink-0 text-[#C47D14]" />
               <span><b>Cuidado:</b> cuidado registrado na ficha</span>
             </div>
           ) : null}
           {c.faltasRecentes ? (
-            <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-1.5 text-[12px] text-[#7A5310]">
+            <div className="flex items-center gap-2 rounded-[14px] bg-amber-50 px-3 py-1.5 text-meta text-[#7A5310]">
               <span>faltou {c.faltasRecentes} {plural(c.faltasRecentes, 'vez', 'vezes')} nos últimos 6 meses</span>
             </div>
           ) : null}
@@ -299,12 +299,12 @@ function CartaoEmAtendimento({
   return (
     <Tile as="section" aria-label="Em atendimento" data-slot="pro-em-atendimento" className="p-4">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink">
+        <span className="inline-flex items-center gap-1.5 text-body-lg font-semibold text-ink">
           <ScissorsIcon className="size-4" aria-hidden="true" />
           Em atendimento
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EDFA] px-2.5 py-0.5 text-[12px] font-semibold text-[#7A62C7]">
-          <span className="size-1.5 rounded-full bg-[#7A62C7] animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EDFA] px-2.5 py-0.5 text-meta font-semibold text-purple-d">
+          <span className="size-1.5 rounded-full bg-purple-d animate-pulse" />
           agora
         </span>
       </div>
@@ -313,7 +313,7 @@ function CartaoEmAtendimento({
         <Avatar nome={atendimento.cliente.nome} tamanho={48} />
         <div className="min-w-0">
           <b className="block truncate text-[18px] font-bold tracking-[-0.01em] text-ink">{atendimento.cliente.nome}</b>
-          <span className="block text-[12.5px] text-ink-2">
+          <span className="block text-label text-ink-2">
             {atendimento.servico.nome}
           </span>
         </div>
@@ -324,14 +324,14 @@ function CartaoEmAtendimento({
         <div className="h-1.5 rounded-full bg-tile-2 overflow-hidden">
           <div className="h-full min-w-1.5 rounded-full bg-purple" style={{ width: `${progressoPct}%` }} />
         </div>
-        <div className="mt-1.5 flex justify-between text-[12px] text-ink-3">
+        <div className="mt-1.5 flex justify-between text-meta text-ink-3">
           <span>{inicioTexto}</span>
           <span>termina ≈ {fimTexto}</span>
         </div>
       </div>
 
       {/* Alerta de impacto / status */}
-      <div className="mt-3 flex items-start gap-2.5 rounded-[14px] bg-tile-2/80 p-3 text-[12.5px] leading-snug text-ink-2">
+      <div className="mt-3 flex items-start gap-2.5 rounded-[14px] bg-tile-2/80 p-3 text-label leading-snug text-ink-2">
         <ClockIcon className="size-4 shrink-0 text-[#C47D14] mt-0.5" />
         <span>Em andamento. A gestora e a recepção veem que você está atendendo.</span>
       </div>
@@ -355,7 +355,7 @@ function CartaoEmAtendimento({
           disabled={carregando}
           aria-busy={carregando}
           className={cn(
-            'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(242,132,130,0.8)] transition-all hover:bg-action-coral-h disabled:opacity-60',
+            'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-title-sm font-semibold text-white shadow-[0_10px_22px_-8px_rgba(242,132,130,0.8)] transition-all hover:bg-action-coral-h disabled:opacity-60',
             focusRing,
           )}
         >
@@ -365,7 +365,7 @@ function CartaoEmAtendimento({
       </div>
 
       {erro ? (
-        <p role="alert" className="mt-2 text-[12.5px] text-red">
+        <p role="alert" className="mt-2 text-label text-red">
           {erro}
         </p>
       ) : null}
@@ -378,7 +378,7 @@ function Acao({ icone, rotulo, onClick, href }: { icone: React.ReactNode; rotulo
   const conteudo = (
     <>
       <span className="grid size-9 place-items-center rounded-full bg-purple-50 text-purple-d">{icone}</span>
-      <b className="text-[13.5px] leading-tight font-semibold text-ink">{rotulo}</b>
+      <b className="text-body leading-tight font-semibold text-ink">{rotulo}</b>
     </>
   )
   return href ? (
@@ -397,23 +397,23 @@ function AgendaDoDia({ me, data }: { me: ShellMe; data: string }) {
   return (
     <section aria-label="Agenda de hoje" className="mt-6">
       <div className="mb-2 flex items-center justify-between px-0.5">
-        <h2 className="text-[15px] font-semibold text-ink">Agenda de hoje</h2>
-        <Link href="/profissional/agenda" className={cn('rounded text-[13px] font-semibold text-purple-d', focusRing)}>
+        <h2 className="text-title-sm font-semibold text-ink">Agenda de hoje</h2>
+        <Link href="/profissional/agenda" className={cn('rounded text-body-sm font-semibold text-purple-d', focusRing)}>
           Ver agenda
         </Link>
       </div>
       <ReadStateView state={dia.estado} onRetry={() => void dia.consulta.refetch()} errorTitle="Não foi possível carregar sua agenda" rows={3}>
         {(d) => {
           const lista = d.agendamentos.filter((a) => situacaoDe(a.status) !== 'bloqueado').sort((a, b) => a.horario.localeCompare(b.horario))
-          if (lista.length === 0) return <p className="rounded-tile bg-tile/90 p-4 text-[13.5px] text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhum atendimento hoje.</p>
+          if (lista.length === 0) return <p className="rounded-tile bg-tile/90 p-4 text-body text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7">Nenhum atendimento hoje.</p>
           return (
             <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
               {lista.map((a) => {
                 const apagada = ['cancelado', 'nao_compareceu'].includes(a.status)
                 return (
                   <li key={a.id} className="flex items-center gap-3 border-t border-hair px-4 py-3 first:border-t-0">
-                    <span className="w-12 text-[13px] font-semibold tabular-nums text-ink">{a.horario}</span>
-                    <span className={cn('min-w-0 flex-1 truncate text-[14px] text-ink', apagada && 'line-through opacity-55')}>
+                    <span className="w-12 text-body-sm font-semibold tabular-nums text-ink">{a.horario}</span>
+                    <span className={cn('min-w-0 flex-1 truncate text-body-lg text-ink', apagada && 'line-through opacity-55')}>
                       {a.cliente} <span className="text-ink-2">· {a.servico}</span>
                     </span>
                     {a.status === 'finalizado' ? <PillTag tone="ok">fechado</PillTag> : a.status === 'em_atendimento' ? <PillTag tone="info">agora</PillTag> : a.status === 'nao_compareceu' ? <PillTag tone="warn">não veio</PillTag> : null}
@@ -455,13 +455,13 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
             <Avatar nome={me.nome} tamanho={40} className="border-2 border-white" />
           </div>
           <div className="min-w-0">
-            <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+            <div className="flex min-w-0 items-center gap-1.5 text-label font-medium text-ink-2">
               <span className="shrink-0">{dataCurta(balcao.data)}</span>
               <span>·</span>
               <span className="size-1.5 shrink-0 rounded-full bg-[#2CB67D]" />
               <span className="truncate">{atualizado || 'Atualizado agora'}</span>
             </div>
-            <h1 className="truncate text-[22px] font-bold tracking-[-0.02em] text-ink">
+            <h1 className="truncate text-heading font-bold tracking-[-0.02em] text-ink">
               {saudacao(balcao)}, {primeiroNome(me.nome)}
             </h1>
           </div>
@@ -497,10 +497,10 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
           onClick={() => setMarcar({ profissionalId, data: balcao.data, hora: null })}
           className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
         >
-          <span className="grid size-[34px] place-items-center rounded-[12px] bg-purple-50 text-purple-d">
+          <span className="grid size-[34px] place-items-center rounded-chip bg-purple-50 text-purple-d">
             <CalendarPlusIcon className="size-[17px]" />
           </span>
-          <b className="text-[13px] font-semibold leading-tight text-ink">Marcar<br />horário</b>
+          <b className="text-body-sm font-semibold leading-tight text-ink">Marcar<br />horário</b>
         </button>
         <button
           type="button"
@@ -508,20 +508,20 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
           onClick={() => setBloquear(true)}
           className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
         >
-          <span className="grid size-[34px] place-items-center rounded-[12px] bg-tile-2 text-ink-2">
+          <span className="grid size-[34px] place-items-center rounded-chip bg-tile-2 text-ink-2">
             <LockIcon className="size-[17px]" />
           </span>
-          <b className="text-[13px] font-semibold leading-tight text-ink">Bloquear<br />horário</b>
+          <b className="text-body-sm font-semibold leading-tight text-ink">Bloquear<br />horário</b>
         </button>
         <button
           type="button"
           onClick={() => toast('Abriria o compartilhar com o seu link de reserva')}
           className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
         >
-          <span className="grid size-[34px] place-items-center rounded-[12px] bg-tile-2 text-ink-2">
+          <span className="grid size-[34px] place-items-center rounded-chip bg-tile-2 text-ink-2">
             <Share2Icon className="size-[17px]" />
           </span>
-          <b className="text-[13px] font-semibold leading-tight text-ink">Divulgar<br />horário livre</b>
+          <b className="text-body-sm font-semibold leading-tight text-ink">Divulgar<br />horário livre</b>
         </button>
       </div>
 

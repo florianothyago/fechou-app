@@ -18,8 +18,8 @@ export function AvisoComputador({ titulo, children, className }: { titulo: strin
         <MonitorIcon className="size-[17px]" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <b className="block text-[13.5px] leading-tight font-semibold text-ink">{titulo}</b>
-        {children ? <span className="mt-0.5 block text-[12.5px] text-ink-2">{children}</span> : null}
+        <b className="block text-body leading-tight font-semibold text-ink">{titulo}</b>
+        {children ? <span className="mt-0.5 block text-label text-ink-2">{children}</span> : null}
       </div>
     </div>
   )

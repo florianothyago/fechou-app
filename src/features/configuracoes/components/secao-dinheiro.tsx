@@ -30,7 +30,7 @@ function FormDinheiro({ servidor }: { servidor: ConfigDinheiro }) {
           apoio={`dinheiro que fica na gaveta · hoje ${formatBRL(servidor.trocoInicialCentavos / 100)}`}
         >
           <span className="inline-flex items-center gap-1.5">
-            <span className="text-[13px] text-ink-3">R$</span>
+            <span className="text-body-sm text-ink-3">R$</span>
             <input
               type="text"
               inputMode="decimal"
@@ -45,7 +45,7 @@ function FormDinheiro({ servidor }: { servidor: ConfigDinheiro }) {
           <EmBreve />
         </Linha>
         {texto !== null && centavos === null ? (
-          <p role="alert" className="pt-1 text-[12.5px] text-red">
+          <p role="alert" className="pt-1 text-label text-red">
             Informe um valor em reais, por exemplo 100,00.
           </p>
         ) : null}

@@ -53,14 +53,14 @@ export function Inicial({ nome, tamanho = 26, className }: { nome: string; taman
 /** Rótulo de grupo dentro do painel (`.t-l`). */
 export function Rotulo({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <div id={id} className="mx-0.5 mt-4 mb-2 text-[13px] font-medium text-ink-2">
+    <div id={id} className="mx-0.5 mt-4 mb-2 text-body-sm font-medium text-ink-2">
       {children}
     </div>
   )
 }
 
 const campoBase = cn(
-  'h-12 w-full rounded-[14px] bg-white px-4 text-[15px] text-ink shadow-soft ring-1 ring-inset ring-ink/7 placeholder:text-ink-3 disabled:opacity-60',
+  'h-12 w-full rounded-[14px] bg-white px-4 text-title-sm text-ink shadow-soft ring-1 ring-inset ring-ink/7 placeholder:text-ink-3 disabled:opacity-60',
   focusRing,
 )
 
@@ -74,7 +74,7 @@ export const CampoRotulado = React.forwardRef<
   const apoioId = `${campoId}-apoio`
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={campoId} className="mx-0.5 text-[13px] font-medium text-ink-2">
+      <label htmlFor={campoId} className="mx-0.5 text-body-sm font-medium text-ink-2">
         {rotulo}
       </label>
       <input
@@ -86,11 +86,11 @@ export const CampoRotulado = React.forwardRef<
         {...props}
       />
       {erro ? (
-        <small id={apoioId} className="mx-0.5 text-[12px] text-red">
+        <small id={apoioId} className="mx-0.5 text-meta text-red">
           {erro}
         </small>
       ) : apoio ? (
-        <small id={apoioId} className="mx-0.5 text-[12px] text-ink-3">
+        <small id={apoioId} className="mx-0.5 text-meta text-ink-3">
           {apoio}
         </small>
       ) : null}
@@ -114,7 +114,7 @@ export function Botao({
       disabled={disabled || carregando}
       className={cn(
         'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55',
-        tamanho === 'sm' ? 'min-h-10 px-4 text-[13px]' : 'min-h-[52px] px-6 text-[15px]',
+        tamanho === 'sm' ? 'min-h-10 px-4 text-body-sm' : 'min-h-[52px] px-6 text-title-sm',
         variante === 'roxo' ? 'bg-action text-white shadow-soft hover:bg-action-h' : 'bg-ink/6 text-ink hover:bg-ink/10',
         focusRing,
         className,
@@ -139,7 +139,7 @@ export function Opcao({
       type="button"
       aria-pressed={ativo}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-[14px] px-3 text-[13.5px] font-medium transition-colors',
+        'inline-flex min-h-11 items-center gap-2 rounded-[14px] px-3 text-body font-medium transition-colors',
         ativo ? 'bg-purple-50 text-purple-d ring-2 ring-inset ring-purple' : 'bg-white text-ink shadow-soft ring-1 ring-inset ring-ink/7 hover:bg-tile-2',
         focusRing,
         className,
@@ -163,7 +163,7 @@ export function ErroDeEscrita({
 }) {
   if (!erro && !incerto) return null
   return (
-    <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-red-50 px-3.5 py-2.5 text-[13px] text-red">
+    <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-red-50 px-3.5 py-2.5 text-body-sm text-red">
       <span className="min-w-0 flex-1">
         {incerto ? 'A conexão caiu antes da resposta. Pode ter salvo ou não.' : erro}
       </span>
@@ -182,7 +182,7 @@ export function CabecalhoDaAba({ titulo, apoio, acao }: { titulo: string; apoio:
     <div className="mb-3.5 flex items-start gap-3 px-0.5">
       <div className="min-w-0 flex-1">
         <h2 className="text-[16px] font-semibold text-ink">{titulo}</h2>
-        <p className="mt-0.5 text-[12.5px] text-ink-3">{apoio}</p>
+        <p className="mt-0.5 text-label text-ink-3">{apoio}</p>
       </div>
       {acao}
     </div>

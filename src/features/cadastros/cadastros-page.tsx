@@ -60,7 +60,7 @@ function CadastrosComputador() {
     <main data-slot="cadastros" className="px-5 pt-4 pb-10">
       <div className="flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] text-ink-3">O que o salão oferece e quem faz</div>
+          <div className="text-body-sm text-ink-3">O que o salão oferece e quem faz</div>
           <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-ink">Cadastros</h1>
         </div>
         <Segmented

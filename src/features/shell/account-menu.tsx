@@ -88,7 +88,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
           {comRotulo ? (
             <span
               aria-hidden="true"
-              className="text-[12.5px] font-medium opacity-0 transition-opacity duration-200 group-focus-within/lateral:opacity-100 group-hover/lateral:opacity-100 motion-reduce:transition-none"
+              className="text-label font-medium opacity-0 transition-opacity duration-200 group-focus-within/lateral:opacity-100 group-hover/lateral:opacity-100 motion-reduce:transition-none"
             >
               {nome} · {ROTULO_DO_PAPEL[papel]}
             </span>
@@ -102,7 +102,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
         aria-label="Conta"
         className="w-[min(260px,calc(100vw-2rem))] rounded-[22px] border-0 bg-tile p-4 shadow-float ring-1 ring-inset ring-ink/7"
       >
-        <p className="text-[13.5px] font-semibold text-ink">{nome}</p>
+        <p className="text-body font-semibold text-ink">{nome}</p>
         <p className="mb-3 text-xs text-ink-2">{ROTULO_DO_PAPEL[papel]}</p>
         {erro ? (
           <p role="alert" className="mb-2 text-xs text-coral-d">
@@ -114,7 +114,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
           onClick={() => void sair()}
           disabled={saindo}
           className={cn(
-            'flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-tile-2 text-[14px] font-semibold text-ink disabled:opacity-60',
+            'flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-tile-2 text-body-lg font-semibold text-ink disabled:opacity-60',
             focusRing,
           )}
         >

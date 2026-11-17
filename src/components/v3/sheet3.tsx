@@ -71,14 +71,14 @@ export function Sheet3({
               ref={titleRef}
               tabIndex={-1}
               className={cn(
-                'text-[19px] font-semibold tracking-[-0.015em] text-ink outline-none',
+                'text-title-lg font-semibold tracking-[-0.015em] text-ink outline-none',
                 hideTitle && 'sr-only',
               )}
             >
               {title}
             </DrawerTitle>
             {description ? (
-              <DrawerDescription className="mt-1.5 mb-4 text-[13.5px] leading-normal text-ink-2">
+              <DrawerDescription className="mt-1.5 mb-4 text-body leading-normal text-ink-2">
                 {description}
               </DrawerDescription>
             ) : null}

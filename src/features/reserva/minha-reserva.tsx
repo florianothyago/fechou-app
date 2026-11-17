@@ -214,26 +214,26 @@ function TelaReserva({
     <Tela rodape={rodape}>
       {salao ? (
         <header className="flex items-center gap-3">
-          <span aria-hidden="true" className="text-[14px] font-bold text-ink">
+          <span aria-hidden="true" className="text-body-lg font-bold text-ink">
             {iniciais}
           </span>
           <div className="min-w-0">
-            <b className="block truncate text-[15px] font-semibold text-ink">{salao.nome}</b>
-            {endereco ? <span className="block truncate text-[12.5px] text-ink-3">{endereco}</span> : null}
+            <b className="block truncate text-title-sm font-semibold text-ink">{salao.nome}</b>
+            {endereco ? <span className="block truncate text-label text-ink-3">{endereco}</span> : null}
           </div>
         </header>
       ) : null}
       <h1 className="mt-5 text-[26px] font-semibold tracking-[-0.025em] text-ink">Sua reserva</h1>
       {r.clientePrimeiroNome || linkVisivel ? (
-        <p className="mt-0.5 truncate text-[13px] text-ink-3">{[r.clientePrimeiroNome, linkVisivel].filter(Boolean).join(' · ')}</p>
+        <p className="mt-0.5 truncate text-body-sm text-ink-3">{[r.clientePrimeiroNome, linkVisivel].filter(Boolean).join(' · ')}</p>
       ) : null}
 
       <section aria-label="Reserva" className="mt-4 rounded-tile bg-tile/90 px-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
         <div className="flex items-center gap-3 border-b border-hair py-3">
           <Capa categoria={servico?.categoria ?? 'outro'} foto={servico?.fotos[0]} className="size-[52px] rounded-[14px]" icone={20} />
           <span className="min-w-0 flex-1">
-            <b className="block truncate text-[15px] font-semibold text-ink">{r.servico.nome}</b>
-            <span className="block truncate text-[12.5px] text-ink-3">
+            <b className="block truncate text-title-sm font-semibold text-ink">{r.servico.nome}</b>
+            <span className="block truncate text-label text-ink-3">
               com {r.profissional.nome} · {duracao(r.duracaoMinutos)}
             </span>
           </span>
@@ -244,16 +244,16 @@ function TelaReserva({
             <CalendarIcon className="size-[17px]" strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <b className={cn('block text-[14.5px] font-semibold text-ink', r.status === 'cancelado' && 'text-ink-3 line-through')}>
+            <b className={cn('block text-button font-semibold text-ink', r.status === 'cancelado' && 'text-ink-3 line-through')}>
               {rotuloDoDia(r.dataHoraCivil.slice(0, 10), hoje)} · {r.dataHoraCivil.slice(11, 16)}
             </b>
-            <span className="block text-[12.5px] text-ink-3">{fusoTexto} · pago no salão</span>
+            <span className="block text-label text-ink-3">{fusoTexto} · pago no salão</span>
           </span>
         </div>
       </section>
 
       {!ativa ? (
-        <p role="status" className="mt-3 rounded-[20px] bg-tile/90 p-3.5 text-[14px] font-semibold text-ink shadow-soft ring-1 ring-inset ring-ink/6">
+        <p role="status" className="mt-3 rounded-[20px] bg-tile/90 p-3.5 text-body-lg font-semibold text-ink shadow-soft ring-1 ring-inset ring-ink/6">
           {STATUS[r.status] ?? 'Reserva encerrada'}
         </p>
       ) : !noPrazo ? (
@@ -262,8 +262,8 @@ function TelaReserva({
             <ClockIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <span>
-            <b className="block text-[14.5px] font-semibold text-ink">Faltam menos de 24 horas</b>
-            <span className="block text-[12.5px] text-ink-3">
+            <b className="block text-button font-semibold text-ink">Faltam menos de 24 horas</b>
+            <span className="block text-label text-ink-3">
               Para remarcar ou cancelar agora, fale com o salão. Assim a {primeiroNome(r.profissional.nome)} consegue reorganizar o dia.
             </span>
           </span>
@@ -278,10 +278,10 @@ function TelaReserva({
             <CalendarPlusIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <span className="min-w-0 flex-1">
-            <b className="block text-[14.5px] font-semibold text-ink">Pôr na sua agenda</b>
-            <span className="block text-[12.5px] text-ink-3">Lembrete no celular 1 dia antes</span>
+            <b className="block text-button font-semibold text-ink">Pôr na sua agenda</b>
+            <span className="block text-label text-ink-3">Lembrete no celular 1 dia antes</span>
           </span>
-          <button type="button" onClick={porNaAgenda} className={cn('inline-flex min-h-11 flex-none items-center rounded-full bg-ink/6 px-4 text-[13px] font-semibold text-ink', focusRing)}>
+          <button type="button" onClick={porNaAgenda} className={cn('inline-flex min-h-11 flex-none items-center rounded-full bg-ink/6 px-4 text-body-sm font-semibold text-ink', focusRing)}>
             Adicionar
           </button>
         </div>
@@ -358,10 +358,10 @@ function TelaCancelar({
       <Barra titulo="Cancelar reserva" onVoltar={onVoltar} />
       <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">Prefere outro horário?</h2>
       {ofertas.isPending ? (
-        <p className="mt-1 text-[13px] text-ink-3">Procurando horários livres com a {nome}…</p>
+        <p className="mt-1 text-body-sm text-ink-3">Procurando horários livres com a {nome}…</p>
       ) : lista.length ? (
         <>
-          <p className="mt-1 text-[13px] text-ink-3">Esses estão livres com a {nome}. Um toque e sua reserva muda.</p>
+          <p className="mt-1 text-body-sm text-ink-3">Esses estão livres com a {nome}. Um toque e sua reserva muda.</p>
           <div role="group" aria-label="Outros horários" className="mt-4 grid grid-cols-3 gap-2">
             {lista.map((o) => (
               <button
@@ -370,9 +370,9 @@ function TelaCancelar({
                 disabled={ocupado !== null}
                 onClick={() => void escolher(o)}
                 aria-label={`Mudar para ${rotuloDoDia(o.inicio.slice(0, 10), hoje)} às ${o.inicio.slice(11, 16)}`}
-                className={cn('flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-[18px] bg-tile/90 px-1 shadow-lift ring-1 ring-inset ring-ink/7 disabled:opacity-60', focusRing)}
+                className={cn('flex min-h-[70px] flex-col items-center justify-center gap-1 rounded-card bg-tile/90 px-1 shadow-lift ring-1 ring-inset ring-ink/7 disabled:opacity-60', focusRing)}
               >
-                <span className="text-[12px] text-ink-2">{rotuloDoDia(o.inicio.slice(0, 10), hoje)}</span>
+                <span className="text-meta text-ink-2">{rotuloDoDia(o.inicio.slice(0, 10), hoje)}</span>
                 {ocupado === o.inicio ? (
                   <Loader2Icon className="size-5 animate-spin text-purple-d motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
@@ -383,14 +383,14 @@ function TelaCancelar({
           </div>
         </>
       ) : (
-        <p className="mt-1 text-[13px] text-ink-3">{ofertas.isError ? 'Não deu para buscar outros horários agora.' : `Sem outro horário livre com a ${nome} nos próximos dias.`}</p>
+        <p className="mt-1 text-body-sm text-ink-3">{ofertas.isError ? 'Não deu para buscar outros horários agora.' : `Sem outro horário livre com a ${nome} nos próximos dias.`}</p>
       )}
-      <button type="button" onClick={onTodos} className={cn('mt-3 min-h-11 text-[14px] font-medium text-purple-d', focusRing)}>
+      <button type="button" onClick={onTodos} className={cn('mt-3 min-h-11 text-body-lg font-medium text-purple-d', focusRing)}>
         Ver todos os horários
       </button>
 
       <fieldset className="mt-5">
-        <legend className="mx-0.5 mb-2 text-[13px] text-ink-2">Se for cancelar mesmo, conta pra gente o motivo (opcional)</legend>
+        <legend className="mx-0.5 mb-2 text-body-sm text-ink-2">Se for cancelar mesmo, conta pra gente o motivo (opcional)</legend>
         <div className="flex flex-wrap gap-2">
           {MOTIVOS.map((m) => (
             <button key={m} type="button" aria-pressed={motivo === m} onClick={() => setMotivo((a) => (a === m ? null : m))} className={chip}>
@@ -450,7 +450,7 @@ function TelaRemarcar({
       }
     >
       <Barra titulo="Remarcar" onVoltar={onVoltar} />
-      <p className="text-[13px] text-ink-3">
+      <p className="text-body-sm text-ink-3">
         {r.servico.nome} com {primeiroNome(r.profissional.nome)} · {duracao(r.duracaoMinutos)}
       </p>
       {tomadoAviso ? (
@@ -459,8 +459,8 @@ function TelaRemarcar({
             <AlertTriangleIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <span>
-            <b className="block text-[14px] font-semibold text-ink">Esse horário acabou de ser reservado</b>
-            <span className="block text-[12.5px] text-ink-3">Sua reserva continua no horário de antes.</span>
+            <b className="block text-body-lg font-semibold text-ink">Esse horário acabou de ser reservado</b>
+            <span className="block text-label text-ink-3">Sua reserva continua no horário de antes.</span>
           </span>
         </div>
       ) : null}
@@ -494,8 +494,8 @@ function LinkInvalido({ slug }: { slug: string }) {
       }
     >
       <div role="alert" className="mt-16 text-center">
-        <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">Link inválido ou expirado</h1>
-        <p className="mt-1.5 text-[13.5px] text-ink-2">Abra o link que chegou no seu WhatsApp ou fale com o salão.</p>
+        <h1 className="text-heading font-semibold tracking-[-0.02em] text-ink">Link inválido ou expirado</h1>
+        <p className="mt-1.5 text-body text-ink-2">Abra o link que chegou no seu WhatsApp ou fale com o salão.</p>
       </div>
     </Tela>
   )

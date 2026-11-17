@@ -63,7 +63,7 @@ export function SecaoAdicionais({ servico }: { servico: Servico | null }) {
     return (
       <>
         <Rotulo>Adicionais</Rotulo>
-        <p className="text-[12.5px] text-ink-3">Salve o serviço para vincular adicionais.</p>
+        <p className="text-label text-ink-3">Salve o serviço para vincular adicionais.</p>
       </>
     )
   }
@@ -75,9 +75,9 @@ export function SecaoAdicionais({ servico }: { servico: Servico | null }) {
   return (
     <>
       <Rotulo>Adicionais</Rotulo>
-      <div className="overflow-hidden rounded-[18px] bg-white shadow-soft ring-1 ring-inset ring-ink/7">
+      <div className="overflow-hidden rounded-card bg-white shadow-soft ring-1 ring-inset ring-ink/7">
         {vinculados.length === 0 ? (
-          <p className="border-b border-hair px-3.5 py-3 text-[12.5px] text-ink-3">
+          <p className="border-b border-hair px-3.5 py-3 text-label text-ink-3">
             Nenhum adicional. Eles aparecem para a cliente como “Combina com” depois de escolher o serviço.
           </p>
         ) : null}
@@ -86,8 +86,8 @@ export function SecaoAdicionais({ servico }: { servico: Servico | null }) {
           return (
             <div key={a.id} className="flex items-center gap-2 border-b border-hair px-3.5 py-2.5">
               <div className="min-w-0 flex-1">
-                <b className="block truncate text-[14px] font-semibold text-ink">{a.nome}</b>
-                <span className="block text-[12px] text-ink-3">
+                <b className="block truncate text-body-lg font-semibold text-ink">{a.nome}</b>
+                <span className="block text-meta text-ink-3">
                   + {formatBRL(a.preco)} · + {duracaoCurta(a.duracaoMinutos)}
                 </span>
               </div>
@@ -117,7 +117,7 @@ export function SecaoAdicionais({ servico }: { servico: Servico | null }) {
           <span className="grid size-8 place-items-center rounded-full bg-purple-50 text-purple-d">
             <PlusIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <b className="text-[14px] font-semibold text-purple-d">Vincular adicional</b>
+          <b className="text-body-lg font-semibold text-purple-d">Vincular adicional</b>
         </button>
       </div>
       <ErroDeEscrita erro={vinculo.erro} incerto={vinculo.incerto} onTentar={vinculo.tentarDeNovo} />
@@ -239,7 +239,7 @@ function FormAdicional({
   }
 
   return (
-    <div className="mt-2.5 flex flex-col gap-2.5 rounded-[18px] bg-tile p-3.5 ring-1 ring-inset ring-ink/7">
+    <div className="mt-2.5 flex flex-col gap-2.5 rounded-card bg-tile p-3.5 ring-1 ring-inset ring-ink/7">
       <CampoRotulado rotulo="Nome do adicional" value={nome} onChange={(e) => setNome(e.target.value)} erro={tentou ? erros.nome : null} />
       <div className="grid grid-cols-2 gap-2.5">
         <CampoRotulado rotulo="Preço do adicional" inputMode="decimal" placeholder="30,00" value={preco} onChange={(e) => setPreco(e.target.value)} erro={tentou ? erros.preco : null} />
@@ -262,7 +262,7 @@ function FormAdicional({
           <CampoRotulado rotulo="Execução %" inputMode="numeric" value={c} onChange={(e) => setC(e.target.value)} />
         </div>
       ) : null}
-      {tentou && erros.regua ? <p role="alert" className="text-[12.5px] font-medium text-red">{erros.regua}</p> : null}
+      {tentou && erros.regua ? <p role="alert" className="text-label font-medium text-red">{erros.regua}</p> : null}
       <ErroDeEscrita erro={salvar.erro} incerto={salvar.incerto} onTentar={salvar.tentarDeNovo} />
       <div className="flex gap-2">
         <Botao tamanho="sm" carregando={salvar.ocupado} onClick={enviar}>
