@@ -14,7 +14,7 @@ import { z } from 'zod'
 
 import { Money, ReadStateView, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
+import { Avatar } from '@/components/v3/avatar'
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'

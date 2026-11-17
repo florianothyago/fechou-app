@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { BotaoComando } from '@/features/agenda'
 import Link from 'next/link'
 import {
   AlertTriangleIcon,
@@ -18,14 +19,14 @@ import { toast } from 'sonner'
 
 import { PillTag, SidePanel, formatBRL, toastUndo } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { getClosingRecoveryAppointment } from '@/features/fechamento/closing-client'
-import type { ClosingAppointment } from '@/features/fechamento/closing-contract'
+import { getClosingRecoveryAppointment } from '@/features/fechamento'
+import type { ClosingAppointment } from '@/features/fechamento'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
-import { BotaoComando, mensagemDeErro, useComandoAgenda, useDesfazerNaoVeio } from './comandos-agenda'
-import { Avatar } from './avatar'
-import type { Hoje } from './hoje-contract'
-import { horaDe, horaDoInstante, plural, primeiroNome, somarMinutos } from './hoje-model'
+import { mensagemDeErro, useComandoAgenda, useDesfazerNaoVeio } from '@/features/agenda'
+import { Avatar } from '@/components/v3/avatar'
+import type { Hoje } from '@/features/agenda'
+import { horaDe, horaDoInstante, plural, primeiroNome, somarMinutos } from '@/features/shared/formato'
 
 export type SituacaoDoAtendimento = 'espera' | 'atendimento' | 'proxima'
 

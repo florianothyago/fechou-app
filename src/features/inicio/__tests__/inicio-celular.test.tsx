@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '@/features/inicio/__tests__/apoio'
+import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
 import { InicioPage } from '@/features/inicio/inicio-page'
-import { GestoraInicio } from '../gestora-inicio'
+import { GestoraInicio } from '../screens/inicio-celular'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/' }))
 

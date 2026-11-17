@@ -1,4 +1,4 @@
-import type { GradeAgendamento, GradeProfissional } from '@/features/gestora-mobile/grade-contract'
+import type { GradeAgendamento, GradeProfissional } from '@/features/agenda/api/grade-contract'
 import type { BalcaoLacuna } from './agenda-contract'
 
 /**

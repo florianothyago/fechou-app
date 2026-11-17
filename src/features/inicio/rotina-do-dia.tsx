@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { primeiroNome } from '@/features/shared/formato'
 import Link from 'next/link'
 import { AlertTriangleIcon, CalendarDaysIcon, CheckIcon, ClockIcon, MessageCircleIcon, ScissorsIcon, SparklesIcon, UserXIcon, UsersIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -7,8 +8,8 @@ import { Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
-import { BotaoComando } from './comandos-agenda'
-import { primeiroNome, type IconeRotina, type ItemRotina, type Rotina, type SecaoRotina } from './hoje-model'
+import { BotaoComando } from '@/features/agenda'
+import { type IconeRotina, type ItemRotina, type Rotina, type SecaoRotina } from './hoje-model'
 
 const ICONES: Record<IconeRotina, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>> = {
   users: UsersIcon,

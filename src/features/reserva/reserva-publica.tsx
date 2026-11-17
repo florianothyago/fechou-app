@@ -25,8 +25,8 @@ import { toast } from 'sonner'
 
 import { formatBRL, Money, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
-import { primeiroNome } from '@/features/inicio/hoje-model'
+import { Avatar } from '@/components/v3/avatar'
+import { primeiroNome } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {

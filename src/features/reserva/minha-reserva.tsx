@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 
 import { Money, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { primeiroNome } from '@/features/inicio/hoje-model'
+import { primeiroNome } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {

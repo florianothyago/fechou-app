@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { Money, Segmented, Sheet3, SidePanel, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
+import { Avatar } from '@/components/v3/avatar'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import type { CommandPayload, CommandScope } from '@/features/shared/commands/command-intent'
 import { HttpError } from '@/features/shared/http/http-error'

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { installDomStubs } from '@/components/v3/__tests__/harness'
-import { corpoMe, hojeBase } from '@/features/inicio/__tests__/apoio'
+import { corpoMe, hojeBase } from '../../../../tests/helpers/ui/apoio'
 import { definirTela } from '@/features/shell/__tests__/harness'
 import { FinanceiroPage } from '../financeiro-page'
 import { somarMes, type FinanceiroMes } from '../mes/aba-mes'

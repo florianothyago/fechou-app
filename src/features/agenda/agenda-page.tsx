@@ -1,7 +1,7 @@
 'use client'
 
 import { ReadStateView } from '@/components/v3'
-import { GestoraAgenda } from '@/features/gestora-mobile/gestora-agenda'
+import { GestoraAgenda } from '@/features/agenda/screens/agenda-celular'
 import { toReadState } from '@/features/shared/query'
 import { useShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'

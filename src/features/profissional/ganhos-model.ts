@@ -1,5 +1,5 @@
 import { formatBRL } from '@/components/v3/money'
-import { dataCurta, diaDaSemanaENumero, horaDe, semanaCurta, somarDias } from '@/features/inicio/hoje-model'
+import { dataCurta, diaDaSemanaENumero, horaDe, semanaCurta, somarDias } from '@/features/shared/formato'
 import type { Ganhos } from './ganhos-contract'
 
 /**

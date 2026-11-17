@@ -6,7 +6,7 @@ import { ChevronLeftIcon, ChevronRightIcon, Loader2Icon, ZapIcon } from 'lucide-
 
 import { ReadStateView, Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { dataCurta, dataExtensa, plural, somarDias } from '@/features/inicio/hoje-model'
+import { dataCurta, dataExtensa, plural, somarDias } from '@/features/shared/formato'
 import { requestJson } from '@/features/shared/http/request-json'
 import { qk } from '@/features/shared/query'
 import { cn } from '@/lib/utils'

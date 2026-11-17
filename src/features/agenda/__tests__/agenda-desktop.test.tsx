@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '@/features/inicio/__tests__/apoio'
+import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
 import { calcularDestino, faixasLivresLocais, blocosDa } from '../agenda-model'
 import { AgendaDesktop } from '../agenda-desktop'
 import { PainelRemarcar } from '../painel-remarcar'

@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { cn } from '@/lib/utils'
-import { iniciais } from './hoje-model'
+import { iniciais } from '@/features/shared/formato'
 
 const TONS = [
   'bg-purple-100 text-purple-d',

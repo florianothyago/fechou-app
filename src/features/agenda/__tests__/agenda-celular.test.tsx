@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { definirTela, hojeBase, instalarRede, meDe, renderizar } from '@/features/inicio/__tests__/apoio'
-import { GestoraAgenda } from '../gestora-agenda'
-import { decodificarGrade } from '../grade-contract'
+import { definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
+import { GestoraAgenda } from '../screens/agenda-celular'
+import { decodificarGrade } from '../api/grade-contract'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/agenda' }))
 

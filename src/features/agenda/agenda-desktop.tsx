@@ -1,12 +1,13 @@
 'use client'
 
 import * as React from 'react'
+import { dataCurta, somarDias } from '@/features/shared/formato'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, ZapIcon } from 'lucide-react'
 
 import { ReadStateView, Segmented } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { dataCurta, minutosAgora, somarDias } from '@/features/inicio/hoje-model'
-import { useGrade } from '@/features/gestora-mobile/use-grade'
+import { minutosAgora } from '@/features/shared/formato'
+import { useGrade } from '@/features/agenda/hooks/use-grade'
 import { useAtualizadoHa } from '@/features/shared/live'
 import type { ShellMe } from '@/features/shell/shell-session'
 import { cn } from '@/lib/utils'

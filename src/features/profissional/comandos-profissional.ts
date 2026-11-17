@@ -6,7 +6,7 @@ import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import { HttpError, requestJson } from '@/features/shared/http/request-json'
 import { qk } from '@/features/shared/query'
-import { decodificarRecibo } from '@/features/agenda/agenda-contract'
+import { decodificarRecibo } from '@/features/agenda'
 
 /**
  * "Chegou · começar" (lab `pro-01`): registra a chegada (idempotente) e começa o atendimento, nesta ordem.

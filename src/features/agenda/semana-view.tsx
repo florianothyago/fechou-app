@@ -3,8 +3,8 @@
 import * as React from 'react'
 
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
-import { dataCurta, plural, primeiroNome } from '@/features/inicio/hoje-model'
+import { Avatar } from '@/components/v3/avatar'
+import { dataCurta, plural, primeiroNome } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
 import type { Semana } from './agenda-contract'
 

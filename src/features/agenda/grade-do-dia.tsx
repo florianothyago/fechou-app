@@ -6,10 +6,10 @@ import { CSS } from '@dnd-kit/utilities'
 import { CheckIcon, PlusIcon } from 'lucide-react'
 
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
-import { primeiroNome } from '@/features/inicio/hoje-model'
+import { Avatar } from '@/components/v3/avatar'
+import { primeiroNome } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
-import type { Grade } from '@/features/gestora-mobile/grade-contract'
+import type { Grade } from '@/features/agenda/api/grade-contract'
 import type { Balcao } from './agenda-contract'
 import {
   PX_POR_HORA, PX_POR_PASSO, blocosDa, calcularDestino, duracaoCurta, faixaTexto, faixasLivresDe, faixasLivresLocais, hm, ocupaHorario, paraMinutos, podeRemarcar,

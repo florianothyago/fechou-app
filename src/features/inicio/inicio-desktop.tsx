@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { dataExtensa, duracaoTexto, horaDe, plural, primeiroNome } from '@/features/shared/formato'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,19 +10,19 @@ import { ArrowUpRightIcon, CalendarDaysIcon, CalendarPlusIcon, CheckIcon, ClockI
 import { CommandSearch, Money, ReadStateView, Tile, formatBRL, type CommandSearchGroup } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { NotificationBell } from '@/features/shell'
-import { ClosingFlow } from '@/features/fechamento/closing-flow'
-import type { ClosingAppointment } from '@/features/fechamento/closing-contract'
-import { ClosingRecoveryPanel } from '@/features/fechamento/closing-recovery-panel'
+import { ClosingFlow } from '@/features/fechamento'
+import type { ClosingAppointment } from '@/features/fechamento'
+import { ClosingRecoveryPanel } from '@/features/fechamento'
 import type { ShellMe } from '@/features/shell/shell-session'
 import { qk } from '@/features/shared/query'
 import { useAtualizadoHa } from '@/features/shared/live'
 import { cn } from '@/lib/utils'
 import { DetalheAtendimento } from './detalhe-atendimento'
-import type { Hoje } from './hoje-contract'
-import { chegadas, dataExtensa, duracaoTexto, horaDe, livresTotalMin, montarRotina, plural, primeiroNome, saudacao } from './hoje-model'
+import type { Hoje } from '@/features/agenda'
+import { chegadas, livresTotalMin, montarRotina, saudacao } from './hoje-model'
 import { RotinaDoDia } from './rotina-do-dia'
 import { Amanha, EquipeHoje, NaEspera, Oportunidades, ProximasChegadas } from './trilho-do-dia'
-import { useHoje } from './use-hoje'
+import { useHoje } from '@/features/agenda'
 
 function CirculoIcone({ children, tom = 'padrao' }: { children: React.ReactNode; tom?: 'padrao' | 'ok' | 'claro' }) {
   return (

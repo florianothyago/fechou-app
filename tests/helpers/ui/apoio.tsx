@@ -9,7 +9,7 @@ import { installDomStubs } from '@/components/v3/__tests__/harness'
 import { LiveEventsProvider } from '@/features/shared/live'
 import { QueryProvider } from '@/features/shared/query'
 import type { ShellMe } from '@/features/shell/shell-session'
-import type { Hoje } from '../hoje-contract'
+import type { Hoje } from '@/features/agenda/api/hoje-contract'
 
 export const SALAO = 'salao-1'
 

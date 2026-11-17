@@ -20,7 +20,7 @@ import { toast } from 'sonner'
 
 import { ReadStateView, Sheet3 } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
+import { Avatar } from '@/components/v3/avatar'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import type { ClienteLinha, FichaCliente } from '../clients/customers-client'

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '@/features/inicio/__tests__/apoio'
+import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '../../../../tests/helpers/ui/apoio'
 import { getSessionCommandStore } from '@/features/shared/commands/session-command-storage'
 import { GanhosProfissionalPage } from '../ganhos-profissional'
 import { HistoricoProfissionalPage } from '../historico-profissional'

@@ -6,7 +6,7 @@ import { BellIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { dataExtensa } from '@/features/inicio/hoje-model'
+import { dataExtensa } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import { carregarDia, carregarMes, type ConsultaDisponibilidade, type DisponibilidadeMes, type NivelDoDia } from './clients/reserva-client'

@@ -1,22 +1,24 @@
 'use client'
 
 import * as React from 'react'
+import { BotaoComando } from '@/features/agenda/components/botao-comando'
+import { dataExtensa, diasDaSemana, plural, primeiroNome, semanaCurta, somarDias } from '@/features/shared/formato'
 import { BanIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PillTag, ReadStateView, Sheet3, toastUndo, type PillTone } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
-import { BotaoComando, useDesfazerNaoVeio } from '@/features/inicio/comandos-agenda'
-import { dataExtensa, diasDaSemana, minutosAgora, plural, primeiroNome, semanaCurta, somarDias } from '@/features/inicio/hoje-model'
-import { useHoje } from '@/features/inicio/use-hoje'
-import type { ShellMe } from '@/features/shell/shell-session'
+import { Avatar } from '@/components/v3/avatar'
+import { useDesfazerNaoVeio } from '@/features/agenda/hooks/use-comando-agenda'
+import { minutosAgora } from '@/features/shared/formato'
+import { useHoje } from '@/features/agenda/hooks/use-hoje'
+import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import { situacaoDe } from '@/features/agenda/agenda-model'
 import { PainelMarcar, type PedidoDeMarcar, type ProfissionalRef } from '@/features/agenda/painel-marcar'
 import { PainelRemarcar, type PedidoDeRemarcar } from '@/features/agenda/painel-remarcar'
-import type { Grade, GradeAgendamento, GradeProfissional } from './grade-contract'
-import { useGrade } from './use-grade'
+import type { Grade, GradeAgendamento, GradeProfissional } from '@/features/agenda/api/grade-contract'
+import { useGrade } from '@/features/agenda/hooks/use-grade'
 
 /** Altura de uma hora na linha do tempo (lab `PX`). */
 const PX_POR_HORA = 62

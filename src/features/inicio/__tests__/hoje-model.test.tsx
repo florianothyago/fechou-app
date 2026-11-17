@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { agoraCivil } from '@/features/shared/formato'
+import { dataExtensa, diasDaSemana, duracaoTexto, linkWhatsApp, somarDias, somarMinutos } from '@/features/shared/formato'
 
-import { decodificarHoje } from '../hoje-contract'
-import { agoraCivil, chegadas, dataExtensa, diasDaSemana, duracaoTexto, equipeDoDia, linkWhatsApp, montarRotina, saudacao, somarDias, somarMinutos } from '../hoje-model'
-import { hojeBase } from './apoio'
+import { decodificarHoje } from '@/features/agenda/api/hoje-contract'
+import { chegadas, equipeDoDia, montarRotina, saudacao } from '../hoje-model'
+import { hojeBase } from '../../../../tests/helpers/ui/apoio'
 
 describe('datas civis do Início', () => {
   it('soma minutos e dias sem usar o relógio do navegador', () => {

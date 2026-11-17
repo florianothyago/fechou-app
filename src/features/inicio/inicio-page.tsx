@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { ReadStateView } from '@/components/v3'
 import { requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
-import { GestoraInicio } from '@/features/gestora-mobile/gestora-inicio'
+import { GestoraInicio } from '@/features/inicio/screens/inicio-celular'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'
 import { InicioDesktop } from './inicio-desktop'
@@ -41,7 +41,7 @@ function PortaDoOnboarding({ me }: { me: ShellMe }) {
   return null
 }
 
-/** Computador: rotina do dia com trilho lateral. Celular: o Início de bolso (`gestora-mobile`). Mesmo dado, mesma regra de papel. */
+/** Computador: rotina do dia com trilho lateral. Celular: o Início de bolso (`screens/inicio-celular`). Mesmo dado, mesma regra de papel. */
 function InicioDoPapel({ me }: { me: ShellMe }) {
   const computador = useIsDesktop()
   return (

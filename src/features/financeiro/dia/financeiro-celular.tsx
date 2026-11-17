@@ -4,7 +4,7 @@ import * as React from 'react'
 import { BanknoteIcon, LockIcon } from 'lucide-react'
 
 import { Money, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
-import { AvisoComputador } from '@/features/gestora-mobile/aviso-computador'
+import { AvisoComputador } from '@/components/v3/aviso-computador'
 import { FORMAS, FORMA_ROTULO, esperadoDe, recebidoDoDia, type FinanceiroDia } from './caixa-contract'
 import { CirculoIcone, IconeForma, horaNoFuso } from './pecas'
 import { DivisaoParceria, useParcerias, type PeriodoParceria } from './divisao-parceria'

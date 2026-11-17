@@ -1,6 +1,8 @@
 'use client'
 
 import * as React from 'react'
+import { minutosAgora } from '@/features/shared/formato'
+import { dataCurta, horaDe, minutosDoDia, plural, primeiroNome } from '@/features/shared/formato'
 import Link from 'next/link'
 import {
   AlertTriangleIcon,
@@ -19,27 +21,15 @@ import { toast } from 'sonner'
 
 import { Money, PillTag, ReadStateView, SectionHeader, Segmented, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
-import { BotaoComando } from '@/features/inicio/comandos-agenda'
-import {
-  chegadas,
-  dataCurta,
-  equipeDoDia,
-  horaDe,
-  minutosAgora,
-  minutosDoDia,
-  plural,
-  primeiroNome,
-  proximasComFalta,
-  saudacao,
-  type MembroEquipe,
-} from '@/features/inicio/hoje-model'
-import type { Hoje } from '@/features/inicio/hoje-contract'
-import { useHoje } from '@/features/inicio/use-hoje'
-import type { ShellMe } from '@/features/shell/shell-session'
+import { Avatar } from '@/components/v3/avatar'
+import { BotaoComando } from '@/features/agenda'
+import { chegadas, equipeDoDia, proximasComFalta, saudacao, type MembroEquipe } from '@/features/inicio/hoje-model'
+import type { Hoje } from '@/features/agenda'
+import { useHoje } from '@/features/agenda'
+import type { ShellMe } from '@/features/shell'
 import { useAtualizadoHa } from '@/features/shared/live'
 import { cn } from '@/lib/utils'
-import { AvisoComputador } from './aviso-computador'
+import { AvisoComputador } from '@/components/v3/aviso-computador'
 
 type Filtro = 'pend' | 'team' | 'next'
 

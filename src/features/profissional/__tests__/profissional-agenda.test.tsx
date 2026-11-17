@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '@/features/inicio/__tests__/apoio'
+import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
 import { opcoesDeBloqueio } from '../bloquear-horario'
 import { AgendaProfissionalPage } from '../agenda-profissional'
 import { InicioProfissionalPage } from '../inicio-profissional'

@@ -3,9 +3,9 @@
 import * as React from 'react'
 
 import { ReadStateView, Segmented } from '@/components/v3'
-import { useHoje } from '@/features/inicio/use-hoje'
-import { dataExtensa } from '@/features/inicio/hoje-model'
-import type { Hoje } from '@/features/inicio/hoje-contract'
+import { useHoje } from '@/features/agenda'
+import { dataExtensa } from '@/features/shared/formato'
+import type { Hoje } from '@/features/agenda'
 import { useAtualizadoHa } from '@/features/shared/live'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { useIsDesktop } from '@/features/shell/use-is-desktop'

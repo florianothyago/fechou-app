@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { Avatar } from '@/features/inicio/avatar'
+import { Avatar } from '@/components/v3/avatar'
 import { NotificacoesEmFolha } from '@/features/shell/notification-bell'
 import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
