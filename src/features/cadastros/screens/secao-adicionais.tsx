@@ -21,10 +21,10 @@ import {
   type Adicional,
   type DadosAdicional,
   type Servico,
-} from '../clients/cadastros-client'
-import { duracaoCurta, lerDuracao, lerPreco } from '../model'
-import { useComandoCadastro } from '../use-cadastros'
-import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from './pecas'
+} from '../api/cadastros-client'
+import { duracaoCurta, lerDuracao, lerPreco } from '../model/model'
+import { useComandoCadastro } from '../hooks/use-cadastros'
+import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from '../components/pecas'
 
 const MODO: Record<string, [string, 'neutral' | 'info']> = {
   herda: ['Herda a régua', 'neutral'],

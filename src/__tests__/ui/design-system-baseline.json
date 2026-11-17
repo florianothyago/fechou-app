@@ -5,8 +5,8 @@
     "UI-002": 108,
     "UI-003": 98,
     "UI-004": 16,
-    "UI-006": 1,
-    "UI-008": 9
+    "UI-006": 0,
+    "UI-008": 6
   },
   "cycles": [],
   "aumentos": [
@@ -80,42 +80,34 @@
     "src/features/agenda/screens/quando-picker.tsx": {
       "UI-003": 1
     },
-    "src/features/cadastros/cadastros-page.tsx": {
-      "UI-001": 2
-    },
-    "src/features/cadastros/components/aba-reguas.tsx": {
-      "UI-001": 1,
-      "UI-003": 1
-    },
-    "src/features/cadastros/components/aba-servicos.tsx": {
-      "UI-003": 2
-    },
-    "src/features/cadastros/components/painel-profissional.tsx": {
-      "UI-003": 1,
-      "UI-004": 506,
-      "UI-008": 1
-    },
-    "src/features/cadastros/components/painel-regua.tsx": {
-      "UI-001": 1,
-      "UI-003": 2
-    },
-    "src/features/cadastros/components/painel-servico.tsx": {
-      "UI-001": 1,
-      "UI-002": 4,
-      "UI-003": 4,
-      "UI-004": 412,
-      "UI-008": 1
-    },
     "src/features/cadastros/components/pecas.tsx": {
       "UI-001": 1,
       "UI-002": 2,
       "UI-003": 2
     },
-    "src/features/cadastros/components/secao-adicionais.tsx": {
-      "UI-008": 1
+    "src/features/cadastros/screens/aba-reguas.tsx": {
+      "UI-001": 1,
+      "UI-003": 1
     },
-    "src/features/cadastros/model.ts": {
-      "UI-006": 1
+    "src/features/cadastros/screens/aba-servicos.tsx": {
+      "UI-003": 2
+    },
+    "src/features/cadastros/screens/cadastros-page.tsx": {
+      "UI-001": 2
+    },
+    "src/features/cadastros/screens/painel-profissional.tsx": {
+      "UI-003": 1,
+      "UI-004": 506
+    },
+    "src/features/cadastros/screens/painel-regua.tsx": {
+      "UI-001": 1,
+      "UI-003": 2
+    },
+    "src/features/cadastros/screens/painel-servico.tsx": {
+      "UI-001": 1,
+      "UI-002": 4,
+      "UI-003": 4,
+      "UI-004": 412
     },
     "src/features/clientes/screens/clientes-celular.tsx": {
       "UI-001": 1,

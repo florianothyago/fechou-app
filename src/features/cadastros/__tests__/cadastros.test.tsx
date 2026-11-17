@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Toaster } from '@/components/ui/sonner'
 import { definirTela } from '@/features/shell/__tests__/harness'
-import { CadastrosPage } from '../cadastros-page'
-import { agruparPorCategoria, apelidoValido, habilitacoesAoEditarServico, lerDuracao, normalizarApelido, regraEmTexto, vinculosAoTrocarRegua } from '../model'
+import { CadastrosPage } from '../screens/cadastros-page'
+import { agruparPorCategoria, apelidoValido, habilitacoesAoEditarServico, lerDuracao, normalizarApelido, regraEmTexto, vinculosAoTrocarRegua } from '../model/model'
 
 type Chamada = { url: string; method: string; body: unknown }
 type Resposta = { status: number; body?: unknown }

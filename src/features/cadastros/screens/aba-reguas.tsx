@@ -5,9 +5,9 @@ import { PlusIcon } from 'lucide-react'
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import { plural } from '../model'
-import { useReguas } from '../use-cadastros'
-import { BarraABC, Botao, CabecalhoDaAba, COR_A, COR_B } from './pecas'
+import { plural } from '../model/model'
+import { useReguas } from '../hooks/use-cadastros'
+import { BarraABC, Botao, CabecalhoDaAba, COR_A, COR_B } from '../components/pecas'
 
 function Legenda({ cor, texto, className }: { cor?: string; texto: string; className?: string }) {
   return (

@@ -24,10 +24,10 @@ import {
   type Profissional,
   type Regua,
   type Servico,
-} from '../clients/cadastros-client'
-import { duracaoCurta, habilitacoesAoEditarServico, lerDuracao, lerPreco, reguaDoServico, vinculosAoTrocarRegua } from '../model'
-import { useComandoCadastro } from '../use-cadastros'
-import { Botao, CampoRotulado, ErroDeEscrita, Inicial, Opcao, Rotulo } from './pecas'
+} from '../api/cadastros-client'
+import { duracaoCurta, habilitacoesAoEditarServico, lerDuracao, lerPreco, reguaDoServico, vinculosAoTrocarRegua } from '../model/model'
+import { useComandoCadastro } from '../hooks/use-cadastros'
+import { Botao, CampoRotulado, ErroDeEscrita, Inicial, Opcao, Rotulo } from '../components/pecas'
 import { SecaoAdicionais } from './secao-adicionais'
 
 const CAMPOS = ['id', 'nome', 'categoria', 'precoBase', 'duracaoMinutos', 'quem', 'reguaId'] as const

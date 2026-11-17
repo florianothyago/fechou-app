@@ -1,1 +1,1 @@
-export { CadastrosPage } from './cadastros-page'
+export { CadastrosPage } from './screens/cadastros-page'

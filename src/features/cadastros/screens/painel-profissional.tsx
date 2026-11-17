@@ -23,11 +23,11 @@ import {
   type DadosRegraRepasse,
   type Profissional,
   type Servico,
-} from '../clients/cadastros-client'
-import { DIAS_SEMANA_LONGOS, apelidoValido, lerPreco, normalizarApelido, soDigitos, telefoneEmTexto, whatsappValido } from '../model'
+} from '../api/cadastros-client'
+import { DIAS_SEMANA_LONGOS, apelidoValido, lerPreco, normalizarApelido, soDigitos, telefoneEmTexto, whatsappValido } from '../model/model'
 import { RedefinirSenha } from '@/features/shared/equipe/redefinir-senha'
-import { useComandoCadastro } from '../use-cadastros'
-import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from './pecas'
+import { useComandoCadastro } from '../hooks/use-cadastros'
+import { Botao, CampoRotulado, ErroDeEscrita, Opcao, Rotulo } from '../components/pecas'
 
 const CAMPOS = ['id', 'nome', 'whatsapp', 'especialidade', 'chavePix', 'apelido', 'tipoVinculo', 'aluguelMensal', 'aluguelVencimentoDia', 'servicoIds', 'regra'] as const
 

@@ -7,7 +7,7 @@ import { useCommandController } from '@/features/shared/commands/use-command-con
 import type { CommandIntentStore, CommandPayload } from '@/features/shared/commands/command-intent'
 import { STALE_TIME_CADASTRO_MS, qk, toReadState } from '@/features/shared/query'
 import { useShellMe } from '@/features/shell'
-import { carregarProfissionais, carregarReguas, carregarServicos, mensagemDeErro } from './clients/cadastros-client'
+import { carregarProfissionais, carregarReguas, carregarServicos, mensagemDeErro } from '../api/cadastros-client'
 
 function useSalaoId(): string {
   const { data } = useShellMe()

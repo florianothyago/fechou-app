@@ -1,6 +1,6 @@
-import type { Profissional, RegraRepasse, Regua, Servico } from './clients/cadastros-client'
+import type { Profissional, RegraRepasse, Regua, Servico } from '../api/cadastros-client'
 
-export { duracaoCurta, lerPreco, soDigitos, telefoneEmTexto, whatsappValido } from '@/features/onboarding/model'
+export { duracaoCurta, lerPreco, soDigitos, telefoneEmTexto, whatsappValido } from '@/features/onboarding'
 
 export const SEM_CATEGORIA = 'Sem categoria'
 

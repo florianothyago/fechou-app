@@ -7,10 +7,10 @@ import { SidePanel } from '@/components/v3'
 import { formatBRL } from '@/components/v3/money'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import { salvarRegua, type Regua } from '../clients/cadastros-client'
-import { plural } from '../model'
-import { useComandoCadastro } from '../use-cadastros'
-import { BarraABC, Botao, CampoRotulado, ErroDeEscrita, Rotulo } from './pecas'
+import { salvarRegua, type Regua } from '../api/cadastros-client'
+import { plural } from '../model/model'
+import { useComandoCadastro } from '../hooks/use-cadastros'
+import { BarraABC, Botao, CampoRotulado, ErroDeEscrita, Rotulo } from '../components/pecas'
 
 const CAMPOS = ['id', 'nome', 'percentualA', 'percentualB', 'percentualC'] as const
 
