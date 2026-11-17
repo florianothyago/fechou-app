@@ -18,10 +18,10 @@ import {
   type LinkDaReserva,
   type OfertaHorario,
   type ResumoReserva,
-} from './clients/minha-reserva-client'
-import { carregarVitrine, ErroDaReserva, type Vitrine } from './clients/reserva-client'
-import { arquivoIcs, duracao, hojeNoFuso, rotuloDoDia, somarDias, type HorarioLivre } from './model'
-import { botaoCoral, botaoSuave, Capa, chip, ComoChegar, Tela } from './partes'
+} from '../api/minha-reserva-client'
+import { carregarVitrine, ErroDaReserva, type Vitrine } from '../api/reserva-client'
+import { arquivoIcs, duracao, hojeNoFuso, rotuloDoDia, somarDias, type HorarioLivre } from '../model/model'
+import { botaoCoral, botaoSuave, Capa, chip, ComoChegar, Tela } from '../components/partes'
 import { QuandoCliente } from './quando-cliente'
 
 type Vista = 'reserva' | 'cancelar' | 'remarcar'

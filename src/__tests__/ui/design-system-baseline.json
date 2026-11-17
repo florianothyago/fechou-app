@@ -220,29 +220,29 @@
     "src/features/profissional/screens/recibo-folha.tsx": {
       "UI-001": 1
     },
-    "src/features/reserva/folhas.tsx": {
-      "UI-001": 3,
-      "UI-003": 6,
-      "UI-004": 491
-    },
-    "src/features/reserva/minha-reserva.tsx": {
-      "UI-001": 5,
-      "UI-003": 3,
-      "UI-004": 503
-    },
-    "src/features/reserva/model.ts": {
-      "UI-002": 12
-    },
-    "src/features/reserva/partes.tsx": {
+    "src/features/reserva/components/partes.tsx": {
       "UI-001": 4,
       "UI-002": 2,
       "UI-003": 4
     },
-    "src/features/reserva/quando-cliente.tsx": {
+    "src/features/reserva/model/model.ts": {
+      "UI-002": 12
+    },
+    "src/features/reserva/screens/folhas.tsx": {
+      "UI-001": 3,
+      "UI-003": 6,
+      "UI-004": 491
+    },
+    "src/features/reserva/screens/minha-reserva.tsx": {
+      "UI-001": 5,
+      "UI-003": 3,
+      "UI-004": 503
+    },
+    "src/features/reserva/screens/quando-cliente.tsx": {
       "UI-001": 2,
       "UI-003": 2
     },
-    "src/features/reserva/reserva-publica.tsx": {
+    "src/features/reserva/screens/reserva-publica.tsx": {
       "UI-001": 8,
       "UI-002": 6,
       "UI-003": 6,

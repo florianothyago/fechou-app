@@ -5,9 +5,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { Toaster } from '@/components/ui/sonner'
 import { definirTela } from '@/features/shell/__tests__/harness'
-import { lerLinkDaReserva, type LinkDaReserva } from '../clients/minha-reserva-client'
-import { MinhaReserva } from '../minha-reserva'
-import { ReservaPublica } from '../reserva-publica'
+import { lerLinkDaReserva, type LinkDaReserva } from '../api/minha-reserva-client'
+import { MinhaReserva } from '../screens/minha-reserva'
+import { ReservaPublica } from '../screens/reserva-publica'
 
 type Chamada = { url: string; method: string; body: Record<string, unknown> | undefined; headers: Headers }
 type Resposta = { status: number; body?: unknown }

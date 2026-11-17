@@ -1,6 +1,6 @@
 import { formatBRL } from '@/components/v3'
 import { somarDias } from '@/features/shared/formato'
-import type { AdicionalVitrine, DisponibilidadeDia, NivelDoDia, Origem, ServicoVitrine, TipoCuidado } from './clients/reserva-client'
+import type { AdicionalVitrine, DisponibilidadeDia, NivelDoDia, Origem, ServicoVitrine, TipoCuidado } from '../api/reserva-client'
 
 export { somarDias }
 

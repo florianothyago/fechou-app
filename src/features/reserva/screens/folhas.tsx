@@ -15,9 +15,9 @@ import {
   type Periodo,
   type PerfilPublico,
   type ServicoVitrine,
-} from './clients/reserva-client'
-import { CUIDADOS, duracao, duracaoTotal, telefoneMascarado, telefoneValido, totalEstimado } from './model'
-import { botaoCoral, botaoRoxo, Capa, campo, chip } from './partes'
+} from '../api/reserva-client'
+import { CUIDADOS, duracao, duracaoTotal, telefoneMascarado, telefoneValido, totalEstimado } from '../model/model'
+import { botaoCoral, botaoRoxo, Capa, campo, chip } from '../components/partes'
 
 /** Folha do serviço (lab `SHEETS.ck`): galeria → escolher → "Combina com" (adicionais só depois de escolher). */
 export function FolhaServico({

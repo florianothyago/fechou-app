@@ -9,8 +9,8 @@ import { focusRing } from '@/components/v3/focus'
 import { dataExtensa } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { carregarDia, carregarMes, type ConsultaDisponibilidade, type DisponibilidadeMes, type NivelDoDia } from './clients/reserva-client'
-import { dataCurta, diaClicavel, domingoDa, horariosUnicos, mesDe, mesEAno, porTurno, rotuloDoDia, somarDias, type HorarioLivre } from './model'
+import { carregarDia, carregarMes, type ConsultaDisponibilidade, type DisponibilidadeMes, type NivelDoDia } from '../api/reserva-client'
+import { dataCurta, diaClicavel, domingoDa, horariosUnicos, mesDe, mesEAno, porTurno, rotuloDoDia, somarDias, type HorarioLivre } from '../model/model'
 
 const INICIAIS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 /** Meses que o atalho "Próximo horário livre" percorre (agenda aberta por até ~60 dias). */

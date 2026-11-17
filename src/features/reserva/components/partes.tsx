@@ -6,8 +6,8 @@ import { CalendarIcon, CheckIcon, ChevronLeftIcon, EyeIcon, HandIcon, ScissorsIc
 import { Money } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { ServicoVitrine } from './clients/reserva-client'
-import { duracao, gradienteDe, linkMaps, linkWaze } from './model'
+import type { ServicoVitrine } from '../api/reserva-client'
+import { duracao, gradienteDe, linkMaps, linkWaze } from '../model/model'
 
 const normalizarChave = (cat: string) =>
   cat

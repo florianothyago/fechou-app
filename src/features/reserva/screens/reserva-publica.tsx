@@ -38,9 +38,9 @@ import {
   type ReciboReserva,
   type ServicoVitrine,
   type Vitrine,
-} from './clients/reserva-client'
-import { resolverMarcarDeNovo } from './clients/minha-reserva-client'
-import { FolhaEspera, FolhaPerfil, FolhaServico, type PerfilSalvo } from './folhas'
+} from '../api/reserva-client'
+import { resolverMarcarDeNovo } from '../api/minha-reserva-client'
+import { FolhaEspera, FolhaPerfil, FolhaServico, type PerfilSalvo } from '../screens/folhas'
 import {
   arquivoIcs,
   duracao,
@@ -54,8 +54,8 @@ import {
   telefoneValido,
   totalEstimado,
   type HorarioLivre,
-} from './model'
-import { botaoCoral, botaoSuave, Capa, campo, chip, ComoChegar, MarcaFeito, Passo, Resumo, Tela, type DadosDoResumo } from './partes'
+} from '../model/model'
+import { botaoCoral, botaoSuave, Capa, campo, chip, ComoChegar, MarcaFeito, Passo, Resumo, Tela, type DadosDoResumo } from '../components/partes'
 import { QuandoCliente } from './quando-cliente'
 
 type Etapa = 'vitrine' | 'com-quem' | 'quando' | 'dados' | 'confirmada'
