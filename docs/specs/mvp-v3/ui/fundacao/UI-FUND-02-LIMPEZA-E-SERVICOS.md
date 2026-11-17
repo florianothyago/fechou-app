@@ -1,6 +1,6 @@
 ---
 id: UI-FUND-02
-status: implemented
+status: done
 date: 2026-11-17
 updated: 2026-11-17
 lifecycle: active

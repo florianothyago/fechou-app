@@ -391,7 +391,7 @@
     {
       "id": "UI-FUND-02",
       "title": "Limpeza de legado e Serviços da profissional v3",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-02-LIMPEZA-E-SERVICOS.md",
       "dependsOn": [
         "UI-FUND-01"
@@ -403,13 +403,13 @@
         "A: 19 arquivos legados + /dashboard + 32 primitivos shadcn sem uso removidos; 9 testes de código morto apagados (A1: cobertura viva em account-menu, finance-repasse-recovery E2E, shared-foundation 40001/P2034, to-read-state)",
         "B: BR-PRO-004 nova aplicada; /api/profissional/servicos e /me resumo usam habilitações ativas; integração PG B1–B7/B17; 9 testes de tela; E2E AUD-SERVICOS-PRO 320/390 com teclado, axe e gestora 403",
         "test:ui UI-001 1117, UI-002 144, UI-008 10; gates test:arch 21, vitest 1100, PG 145, tsc, lint, build, E2E 23/23",
-        "Pendente: aprovação da captura por Thyago (AC-02.5)"
+        "Capturas aprovadas por Thyago em 2026-11-17"
       ]
     },
     {
       "id": "UI-FUND-03",
       "title": "Visão geral só com dados reais",
-      "status": "ready",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-03-VISAO-GERAL-REAL.md",
       "dependsOn": [
         "UI-FUND-01"
@@ -421,13 +421,13 @@
         "Implementado 2026-11-17: model puro + 4 componentes + tela; 23 testes (AC-03.2/03.3); AUD-VISAO-GERAL E2E: faturamento Visão geral = Mês em centavos, axe sem crítico/sério em 1180/1440 (AC-03.4/03.6)",
         "test:ui: UI-001 1200→1128, UI-002 207→173, UI-003 189→140, UI-004 17→16, UI-006 144→143; arquivos novos sem ocorrência",
         "Gates: test:arch 21, vitest 1144, tsc, lint, build, E2E 22/22 PASS",
-        "Pendente: aprovação das capturas por Thyago (AC-03.5)"
+        "Capturas aprovadas por Thyago em 2026-11-17"
       ]
     },
     {
       "id": "UI-FUND-04",
       "title": "Tokens, nomes e estrutura das áreas",
-      "status": "blocked",
+      "status": "ready",
       "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-04-ESTRUTURA-E-TOKENS.md",
       "dependsOn": [
         "UI-FUND-01",
@@ -437,8 +437,7 @@
       "acceptance": [
         "Aceites A–D e fim da spec"
       ],
-      "evidence": [],
-      "blocker": "Depende de UI-FUND-02 e UI-FUND-03."
+      "evidence": []
     }
   ],
   "executionPolicy": {

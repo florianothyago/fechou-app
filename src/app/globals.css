@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Testes não são interface: textos de exemplo como `text-[length:var(--x)]` viram CSS inválido. */
+@source not "../**/__tests__";
+@source not "../**/*.test.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
 
