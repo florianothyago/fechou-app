@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { definirTela, instalarRede, renderizar, SALAO } from '../../../../../tests/helpers/ui/apoio'
-import { FinanceiroCelular } from '../financeiro-celular'
+import { FinanceiroCelular } from '../screens/financeiro-celular'
 
 const DIA = {
   data: '2026-10-28',

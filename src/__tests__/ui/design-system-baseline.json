@@ -161,28 +161,28 @@
       "UI-003": 6,
       "UI-004": 1149
     },
-    "src/features/financeiro/despesas/aba-despesas.tsx": {
+    "src/features/financeiro/despesas/screens/aba-despesas.tsx": {
       "UI-001": 2
     },
-    "src/features/financeiro/dia/divisao-parceria.tsx": {
+    "src/features/financeiro/dia/components/pecas.tsx": {
+      "UI-003": 1
+    },
+    "src/features/financeiro/dia/screens/divisao-parceria.tsx": {
       "UI-002": 3
     },
-    "src/features/financeiro/dia/financeiro-celular.tsx": {
+    "src/features/financeiro/dia/screens/financeiro-celular.tsx": {
       "UI-001": 2,
       "UI-002": 6
     },
-    "src/features/financeiro/dia/financeiro-dia.tsx": {
+    "src/features/financeiro/dia/screens/financeiro-dia.tsx": {
       "UI-001": 1,
       "UI-004": 441
     },
-    "src/features/financeiro/dia/pecas.tsx": {
-      "UI-003": 1
-    },
-    "src/features/financeiro/mes/aba-mes.tsx": {
+    "src/features/financeiro/mes/screens/aba-mes.tsx": {
       "UI-001": 3,
       "UI-002": 3
     },
-    "src/features/financeiro/repasses/aba-repasses.tsx": {
+    "src/features/financeiro/repasses/screens/aba-repasses.tsx": {
       "UI-001": 2,
       "UI-004": 459
     },

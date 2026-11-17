@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installDomStubs } from '@/components/v3/__tests__/harness'
 import { corpoMe, hojeBase } from '../../../../../tests/helpers/ui/apoio'
 import { definirTela } from '@/features/shell/__tests__/harness'
-import { FinanceiroPage } from '../../financeiro-page'
-import { diferenca, lerValor, recebidoDoDia, type FinanceiroDia } from '../caixa-contract'
+import { FinanceiroPage } from '../../screens/financeiro-page'
+import { diferenca, lerValor, recebidoDoDia, type FinanceiroDia } from '../api/caixa-contract'
 
 type Chamada = { url: string; method: string; body: unknown; headers: Headers }
 type Resposta = { status: number; body?: unknown }

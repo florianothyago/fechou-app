@@ -7,7 +7,7 @@ import { useCommandController } from '@/features/shared/commands/use-command-con
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
-import { decodificarDespesas, decodificarDia, fecharCaixa, previaConferencia, FORMAS, type FecharCaixaPedido, type Forma } from './caixa-contract'
+import { decodificarDespesas, decodificarDia, fecharCaixa, previaConferencia, FORMAS, type FecharCaixaPedido, type Forma } from '../api/caixa-contract'
 
 /**
  * Caixa do dia (`GET /api/financeiro/dia?data`). Ao vivo: `atendimento.concluido`, `despesa.lancada` e

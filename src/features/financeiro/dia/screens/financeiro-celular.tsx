@@ -5,10 +5,12 @@ import { BanknoteIcon, LockIcon } from 'lucide-react'
 
 import { Money, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
 import { AvisoComputador } from '@/components/v3/aviso-computador'
-import { FORMAS, FORMA_ROTULO, esperadoDe, recebidoDoDia, type FinanceiroDia } from './caixa-contract'
-import { CirculoIcone, IconeForma, horaNoFuso } from './pecas'
-import { DivisaoParceria, useParcerias, type PeriodoParceria } from './divisao-parceria'
-import { useCaixaDoDia } from './use-caixa'
+import { FORMAS, FORMA_ROTULO, esperadoDe, recebidoDoDia, type FinanceiroDia } from '../api/caixa-contract'
+import { CirculoIcone, IconeForma, horaNoFuso } from '../components/pecas'
+import type { PeriodoParceria } from '../api/parcerias'
+import { useParcerias } from '../hooks/use-parcerias'
+import { DivisaoParceria } from './divisao-parceria'
+import { useCaixaDoDia } from '../hooks/use-caixa'
 
 const PERIODOS = [
   { id: 'dia', label: 'Hoje' },

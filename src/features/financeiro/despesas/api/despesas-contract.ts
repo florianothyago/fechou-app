@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { enviarJson, FinanceiroApiError } from '../repasses/repasses-contract'
+import { enviarJson, FinanceiroApiError } from '../../repasses/api/repasses-contract'
 import { HttpError } from '@/features/shared/http/http-error'
 
 /**

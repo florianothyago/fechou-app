@@ -14,7 +14,7 @@ import {
   estornarMovimento,
   registrarRepasse,
   type ReciboRepasse,
-} from './repasses-contract'
+} from '../api/repasses-contract'
 
 /**
  * Repasses ao vivo: `repasse.registrado` invalida `financeiro.repasses` (lista, saldos e extratos, mapa em

@@ -18,9 +18,9 @@ import {
   valorDoCampo,
   type FinanceiroDia,
   type Forma,
-} from './caixa-contract'
-import { Faixa, IconeForma } from './pecas'
-import { useFecharCaixa, usePreviaConferencia } from './use-caixa'
+} from '../api/caixa-contract'
+import { Faixa, IconeForma } from '../components/pecas'
+import { useFecharCaixa, usePreviaConferencia } from '../hooks/use-caixa'
 
 /** Campos iniciais como no lab: Pix e cartões já vêm com o esperado; o dinheiro da gaveta é contado à mão. */
 function camposIniciais(dia: FinanceiroDia): Record<Forma, string> {

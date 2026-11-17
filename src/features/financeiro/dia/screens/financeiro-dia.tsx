@@ -9,7 +9,7 @@ import { focusRing } from '@/components/v3/focus'
 import { ClosingFlow } from '@/features/fechamento'
 import type { ClosingAppointment } from '@/features/fechamento'
 import { qk } from '@/features/shared/query'
-import { PainelLancarDespesa } from '../despesas/aba-despesas'
+import { PainelLancarDespesa } from '../../despesas/screens/aba-despesas'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
 import {
@@ -20,10 +20,10 @@ import {
   origemDaDespesa,
   recebidoDoDia,
   type FinanceiroDia,
-} from './caixa-contract'
+} from '../api/caixa-contract'
 import { PainelFecharCaixa } from './painel-fechar-caixa'
-import { CirculoIcone, Faixa, IconeForma, diaHoraNoFuso, horaNoFuso } from './pecas'
-import { useCaixaDoDia } from './use-caixa'
+import { CirculoIcone, Faixa, IconeForma, diaHoraNoFuso, horaNoFuso } from '../components/pecas'
+import { useCaixaDoDia } from '../hooks/use-caixa'
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 

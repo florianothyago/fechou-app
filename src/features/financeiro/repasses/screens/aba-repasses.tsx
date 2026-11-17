@@ -21,7 +21,7 @@ import {
   type RegraRepasse,
   type RepasseDaProfissional,
   type Saldos,
-} from './repasses-contract'
+} from '../api/repasses-contract'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import {
   useEstornar,
@@ -29,7 +29,7 @@ import {
   useRegistrarRepasse,
   useRepasses,
   useSaldos,
-} from './use-repasses'
+} from '../hooks/use-repasses'
 
 interface Linha extends RepasseDaProfissional {
   vinculo: string | null

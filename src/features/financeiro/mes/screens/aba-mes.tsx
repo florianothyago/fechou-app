@@ -10,53 +10,20 @@ import {
   SendIcon,
   WalletIcon,
 } from 'lucide-react'
-import { z } from 'zod'
 
 import { Money, ReadStateView, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
-import { requestJson } from '@/features/shared/http/request-json'
-import { useLiveQuery } from '@/features/shared/live'
-import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { centavos } from '../dia/caixa-contract'
-import { CirculoIcone } from '../dia/pecas'
+import { urlCsvDoMes, type FinanceiroMes } from '../api/mes'
+import { useMes } from '../hooks/use-mes'
+import { centavos } from '../../dia/api/caixa-contract'
+import { CirculoIcone } from '../../dia/components/pecas'
 
 /**
  * Financeiro › Mês (UI-06 § v3, M5.UI-REPASSES-DESPESAS; lab `desk-32`). Contrato `FinanceiroMes`
  * (`GET /api/financeiro/mes?mes=YYYY-MM[&formato=csv]`), por data civil do atendimento e competência das despesas.
  */
-
-const refSchema = z.object({ id: z.string().min(1), nome: z.string() })
-
-export const profissionalMesSchema = z.object({
-  profissional: refSchema,
-  atendimentos: z.number().int().nonnegative(),
-  faturou: z.number(),
-  ticketMedio: z.number(),
-  parteDela: z.number(),
-  faturouCentavos: z.number().optional(),
-  ticketMedioCentavos: z.number().optional(),
-  parteDelaCentavos: z.number().optional(),
-})
-
-const mesSchema = z.object({
-  mes: z.string(),
-  basis: z.literal('appointment-civil'),
-  faturamento: z.number(),
-  comissoes: z.number(),
-  gorjetas: z.number(),
-  aluguelSublocadas: z.number(),
-  despesas: z.object({ fixa: z.number(), variavel: z.number() }),
-  resultado: z.number(),
-  repassesPagos: z.number(),
-  saldoPendente: z.number(),
-  ficouComSalao: z.number(),
-  porProfissional: z.array(profissionalMesSchema).optional(),
-  porDia: z.array(z.object({ data: z.string(), faturamento: z.number() })),
-})
-export type FinanceiroMes = z.infer<typeof mesSchema>
-export const decodificarMes = (v: unknown): FinanceiroMes => mesSchema.parse(v)
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
@@ -67,16 +34,6 @@ export function somarMes(mes: string, n: number): string {
   const [a, m] = mes.split('-').map(Number)
   const t = a * 12 + (m - 1) + n
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`
-}
-
-function useMes(salaoId: string, mes: string) {
-  const consulta = useLiveQuery({
-    queryKey: qk.financeiro.mes(salaoId, mes),
-    queryFn: ({ signal }) => requestJson(`/api/financeiro/mes?mes=${encodeURIComponent(mes)}`, decodificarMes, { signal, cache: 'no-store' }),
-    enabled: salaoId !== '',
-    staleTime: STALE_TIME_PADRAO_MS,
-  })
-  return { consulta, estado: toReadState(consulta) }
 }
 
 function Kpi({
@@ -196,7 +153,7 @@ function Resultado({ m }: { m: FinanceiroMes }) {
   )
 }
 
-function TabelaPorProfissional({ itens }: { itens: Array<z.infer<typeof profissionalMesSchema>> }) {
+function TabelaPorProfissional({ itens }: { itens: NonNullable<FinanceiroMes['porProfissional']> }) {
   if (!itens.length) return null
   return (
     <Tile className="py-3.5">
@@ -262,7 +219,7 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
         </span>
         <div className="flex-1" />
         <a
-          href={`/api/financeiro/mes?mes=${mes}&formato=csv`}
+          href={urlCsvDoMes(mes)}
           download={`financeiro-${mes}.csv`}
           className={cn('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-tile-2 px-4 text-body font-semibold text-ink [&_svg]:size-[15px]', focusRing)}
         >

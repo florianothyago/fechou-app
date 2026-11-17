@@ -15,7 +15,7 @@ import {
   lancarRecorrente,
   type Origem,
   type TipoDespesa,
-} from './despesas-contract'
+} from '../api/despesas-contract'
 
 /**
  * Despesas do mês completas (itens, totais e lembretes). A chave usa `{ mes }` para não dividir o cache com a

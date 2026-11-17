@@ -2,7 +2,7 @@ import * as React from 'react'
 import { BanknoteIcon, CreditCardIcon, DiamondIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import type { Forma } from './caixa-contract'
+import type { Forma } from '../api/caixa-contract'
 
 /** Ícones do lab: cédula para dinheiro, losango para Pix, cartão para débito e crédito. */
 export function IconeForma({ forma }: { forma: Forma }) {

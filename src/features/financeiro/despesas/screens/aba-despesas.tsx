@@ -8,7 +8,7 @@ import { ReadStateView, SidePanel, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
-import { lerValor } from '../dia/caixa-contract'
+import { lerValor } from '../../dia/api/caixa-contract'
 import {
   ORIGENS,
   ORIGEM_ROTULO,
@@ -21,8 +21,8 @@ import {
   type Origem,
   type Recorrente,
   type TipoDespesa,
-} from './despesas-contract'
-import { useCategoriasDespesa, useDespesasCompletas, useLancarDespesa, useRecorrentes } from './use-despesas'
+} from '../api/despesas-contract'
+import { useCategoriasDespesa, useDespesasCompletas, useLancarDespesa, useRecorrentes } from '../hooks/use-despesas'
 
 /** `'todas'` ou o nome de uma categoria. */
 type Filtro = string

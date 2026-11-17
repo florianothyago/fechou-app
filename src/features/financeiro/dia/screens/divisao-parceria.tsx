@@ -1,38 +1,8 @@
 'use client'
 
-import { z } from 'zod'
-
 import { ReadStateView, Tile, formatBRL } from '@/components/v3'
-import { requestJson } from '@/features/shared/http/request-json'
-import { useLiveQuery } from '@/features/shared/live'
-import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
-
-export type PeriodoParceria = 'dia' | 'semana' | 'mes'
-
-const parceriasSchema = z.object({
-  periodo: z.object({ de: z.string(), ate: z.string() }).passthrough(),
-  faturamento: z.number(),
-  salao: z.number(),
-  comissionadas: z.number(),
-  sublocadas: z.number(),
-})
-export type Parcerias = z.infer<typeof parceriasSchema>
-
-/** Divisão por parceria (`GET /api/financeiro/parcerias?periodo=dia|semana|mes&ref=YYYY-MM-DD`). */
-export function useParcerias(salaoId: string, periodo: PeriodoParceria, ref: string | null) {
-  const consulta = useLiveQuery({
-    queryKey: qk.financeiro.painel(salaoId, `parcerias-${periodo}-${ref ?? ''}`),
-    queryFn: ({ signal }) =>
-      requestJson(
-        `/api/financeiro/parcerias?periodo=${periodo}&ref=${encodeURIComponent(ref ?? '')}`,
-        (v) => parceriasSchema.parse(v),
-        { signal, cache: 'no-store' },
-      ),
-    enabled: salaoId !== '' && ref !== null,
-    staleTime: STALE_TIME_PADRAO_MS,
-  })
-  return { consulta, estado: toReadState(consulta) }
-}
+import type { Parcerias, PeriodoParceria } from '../api/parcerias'
+import { useParcerias } from '../hooks/use-parcerias'
 
 const ROTULO_PERIODO: Record<PeriodoParceria, string> = { dia: 'de hoje', semana: 'da semana', mes: 'do mês' }
 
