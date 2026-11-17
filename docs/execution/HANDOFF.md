@@ -11,6 +11,28 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #074 — `UI-FUND-04` etapas A–C e lapidação pré-encaminhada
+
+- **Capturas de 02 e 03 aprovadas por Thyago (2026-11-17).** Ambas `done`.
+- **A (`e4cb604`, `9506cb2`):** prova por pixel `npm run test:visual` (kit `/dev/kit` 320/390/1180, baseline darwin, fora do CI); codemod `scripts/codemods/ui-tokens.mjs` (testes T3–T7); `globals.css` com `@source not` para testes (texto de exemplo virava CSS inválido). UI-001 1117 → 93, UI-002 144 → 108, UI-003 140 → 98, 0 pixel de diferença.
+- **B (`f82dc2d`, `d6fbb0d`):** `closing`→`fechamento`, `customers`→`clientes`, `finance`→`financeiro`. Chaves de comando `closing:` mantidas (R1).
+- **E2E independente da hora (`ce7afe3`):** depois das 19h não havia horário livre hoje; `escolherHorario` usa "Próximo horário livre" e AUD-NOVO-SALAO traz o atendimento para hoje.
+- **C (`330a36f`):** zero ciclos; `gestora-mobile` removida; UI-006 143 → 43. **Divergência a confirmar:** `hoje-contract`, `use-hoje` e comandos foram para `agenda` (a agenda celular lê o dia; o grafo da spec põe `inicio` acima de `agenda`). `BotaoComando` em `agenda/components` usa hook (UI-008 +2, aceito com motivo; separar apresentação na etapa D).
+- **Next.js:** 16.4.3 tem aviso moderado (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8; `unstable_cache` só na vitrine, sem root params). Thyago decidiu: atualizar para 16.4.6 em branch própria a partir da `main` depois da UI-FUND-04.
+
+### Lapidação pré-encaminhada (só depois da UI-FUND-04; uma ficha por tela)
+
+| Ordem | Tela | O que já se sabe | Próximo passo |
+| --- | --- | --- | --- |
+| 1 | Moldura da profissional (Perfil, Serviços) | Fundo animado desbota o topo do conteúdo nas capturas | Ficha da moldura; medir contraste com o fundo animado parado |
+| 2 | Financeiro › Visão geral (sub-visões Serviços, Clientes, Ocupação) | Nota 0 no STATUS-TELAS; backend parcial | Ficha por sub-visão; contrato antes da tela |
+| 3 | Início desktop (`desk-01`) e Agenda (`desk-06`, `desk-10`) | Nota 4; diferenças pequenas de tipografia e linha de hora atual | Ficha com captura nova; só tokens da escala |
+| 4 | Fechar comanda (`desk-05`) | Nota 4; pílulas de gorjeta/taxa | Junto com a divisão do `closing-flow` (etapa D) |
+| 5 | Reserva pública (`cli-01`…`cli-17`) | Nota 4; diferenças visuais finas | Uma ficha para o fluxo inteiro |
+| 6 | Clientes (`desk-11`, `desk-12`) | Nota 4 | Ficha com captura nova |
+| 7 | Mensagens (`desk-14`…`desk-20`, `gm-05`) | Nota 0; não existe backend | Fora da lapidação: precisa spec de produto antes |
+| — | Todas | `STATUS-TELAS.md` está desatualizado | Refazer com as capturas novas no início da lapidação |
+
 ## Handoff #073 — `UI-FUND-02` limpeza e Serviços da profissional v3
 
 - **A (remoções):** legado sem rota, `/dashboard` (fora de `access.ts`; `access.test` prova A5), `prisma-retry` e 32 primitivos `components/ui` sem uso (iterado até não sobrar órfão). Testes apagados e cobertura viva (A1): logout por escopo → `shell/__tests__/account-menu.test.ts` + E2E `auth-tenant`; repasse incerto → E2E `finance-repasse-recovery`; P2034/40001 → `shared-foundation.test.ts`; erro nunca vira zero → `to-read-state.test.ts`. `tests/servico-form.test.tsx` também saiu (componente sem uso). Pacotes sem uso não removidos do `package.json`.
