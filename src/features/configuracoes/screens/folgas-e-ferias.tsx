@@ -21,9 +21,9 @@ import {
   type ConfigAusencia,
   type ConfigAusenciaCriada,
   type ConfigProfissional,
-} from '../clients/configuracoes-client'
-import { useSalaoId, useSecao } from '../use-configuracoes'
-import { Cartao, campoClasses } from './pecas'
+} from '../api/configuracoes-client'
+import { useSalaoId, useSecao } from '../hooks/use-configuracoes'
+import { Cartao, campoClasses } from '../components/pecas'
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] as const
 const SEMANA_CURTA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] as const

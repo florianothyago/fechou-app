@@ -6,7 +6,7 @@ import { LoaderCircleIcon } from 'lucide-react'
 import { PillTag, Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { SalvarSecao } from '../use-configuracoes'
+import type { SalvarSecao } from '../model/salvar-secao'
 
 /** Cartão opaco de ajustes (`.cfgc3` do lab): vidro só na moldura, nunca em formulário. */
 export function Cartao({

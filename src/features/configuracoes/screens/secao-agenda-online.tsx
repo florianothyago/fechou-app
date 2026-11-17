@@ -1,11 +1,11 @@
 'use client'
 
 import { ReadStateView } from '@/components/v3'
-import { Interruptor, Atalhos, BarraSalvar, Cartao, CabecalhoDaSecao, CampoNumero, Linha, useRascunho } from './pecas'
-import type { ConfigAgendaOnline } from '../clients/configuracoes-client'
+import { Interruptor, Atalhos, BarraSalvar, Cartao, CabecalhoDaSecao, CampoNumero, Linha, useRascunho } from '../components/pecas'
+import type { ConfigAgendaOnline } from '../api/configuracoes-client'
 import { instantToCivilDate, toInstant, toIanaTimeZone } from '@/shared/civil-time'
-import { formatarDuracao } from '../format'
-import { useSalvarSecao, useSecao } from '../use-configuracoes'
+import { formatarDuracao } from '../model/format'
+import { useSalvarSecao, useSecao } from '../hooks/use-configuracoes'
 import { BotaoCopiarLink, linkDoSalao } from './secao-salao'
 
 /** Campo numérico vazio ou inválido vira `null` (e trava o Salvar); os interruptores nunca são `null`. */

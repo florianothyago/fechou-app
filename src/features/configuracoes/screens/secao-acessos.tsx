@@ -19,9 +19,9 @@ import {
   convidarRecepcionista,
   type ConfigAcesso,
   type ConviteCriado,
-} from '../clients/configuracoes-client'
-import { useEquipe } from '../use-configuracoes'
-import { CabecalhoDaSecao, Campo, Cartao } from './pecas'
+} from '../api/configuracoes-client'
+import { useEquipe } from '../hooks/use-configuracoes'
+import { CabecalhoDaSecao, Campo, Cartao } from '../components/pecas'
 
 const CAMPOS = ['email'] as const
 

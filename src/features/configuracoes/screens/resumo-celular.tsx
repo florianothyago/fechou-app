@@ -13,10 +13,10 @@ import type {
   ConfigHorarios,
   ConfigProfissional,
   ConfigSalao,
-} from '../clients/configuracoes-client'
-import { resumoHorario } from '../format'
-import { useEquipe, useSecao } from '../use-configuracoes'
-import { juntarLeituras } from './juntar-leituras'
+} from '../api/configuracoes-client'
+import { resumoHorario } from '../model/format'
+import { useEquipe, useSecao } from '../hooks/use-configuracoes'
+import { juntarLeituras } from '../model/juntar-leituras'
 import { BotaoCopiarLink, linkDoSalao } from './secao-salao'
 
 interface Resumo {

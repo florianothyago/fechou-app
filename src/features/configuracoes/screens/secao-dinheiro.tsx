@@ -4,10 +4,10 @@ import { useState } from 'react'
 
 import { ReadStateView, formatBRL } from '@/components/v3'
 import { cn } from '@/lib/utils'
-import type { ConfigDinheiro } from '../clients/configuracoes-client'
-import { centavosParaCampo, reaisParaCentavos } from '../format'
-import { useSalvarSecao, useSecao } from '../use-configuracoes'
-import { BarraSalvar, CabecalhoDaSecao, Cartao, EmBreve, Linha, campoClasses } from './pecas'
+import type { ConfigDinheiro } from '../api/configuracoes-client'
+import { centavosParaCampo, reaisParaCentavos } from '../model/format'
+import { useSalvarSecao, useSecao } from '../hooks/use-configuracoes'
+import { BarraSalvar, CabecalhoDaSecao, Cartao, EmBreve, Linha, campoClasses } from '../components/pecas'
 
 function FormDinheiro({ servidor }: { servidor: ConfigDinheiro }) {
   const [texto, setTexto] = useState<string | null>(null)

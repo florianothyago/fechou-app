@@ -6,10 +6,10 @@ import { BriefcaseBusinessIcon, CalendarClockIcon, GlobeIcon, PercentIcon, Sciss
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { ConfigPendencia } from '../clients/configuracoes-client'
-import { useProntidao } from '../use-configuracoes'
-import { CabecalhoDaSecao, Cartao } from './pecas'
-import type { SecaoId } from './secoes'
+import type { ConfigPendencia } from '../api/configuracoes-client'
+import { useProntidao } from '../hooks/use-configuracoes'
+import { CabecalhoDaSecao, Cartao } from '../components/pecas'
+import type { SecaoId } from '../model/secoes'
 
 interface Descricao {
   icone: ReactNode

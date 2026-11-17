@@ -21,12 +21,12 @@ import {
   type ConfigEscalaDia,
   type ConfigHorarioDia,
   type ConfigProfissional,
-} from '../clients/configuracoes-client'
-import { DIAS_CURTOS, DIAS_SEMANA, minutosParaHora } from '../format'
-import { useEquipe, useSalaoId, useSecao } from '../use-configuracoes'
-import { CabecalhoDaSecao, Cartao, campoClasses } from './pecas'
+} from '../api/configuracoes-client'
+import { DIAS_CURTOS, DIAS_SEMANA, minutosParaHora } from '../model/format'
+import { useEquipe, useSalaoId, useSecao } from '../hooks/use-configuracoes'
+import { CabecalhoDaSecao, Cartao, campoClasses } from '../components/pecas'
 import { FolgasEFerias } from './folgas-e-ferias'
-import { juntarLeituras } from './juntar-leituras'
+import { juntarLeituras } from '../model/juntar-leituras'
 
 /** `540` → `09`; `570` → `09:30` (como o lab: `09–18`). */
 function horaCurta(min: number): string {

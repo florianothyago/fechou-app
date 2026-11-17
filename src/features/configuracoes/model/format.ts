@@ -1,4 +1,4 @@
-import type { ConfigFeriado, ConfigHorarioDia } from './clients/configuracoes-client'
+import type { ConfigFeriado, ConfigHorarioDia } from '../api/configuracoes-client'
 
 /** Minutos desde 00:00 → `09:30`. */
 export function minutosParaHora(min: number): string {

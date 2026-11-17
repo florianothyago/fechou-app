@@ -6,9 +6,9 @@ import { toast } from 'sonner'
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { ConfigSalao } from '../clients/configuracoes-client'
-import { useSalvarSecao, useSecao } from '../use-configuracoes'
-import { BarraSalvar, Campo, Cartao, CabecalhoDaSecao, Linha, useRascunho } from './pecas'
+import type { ConfigSalao } from '../api/configuracoes-client'
+import { useSalvarSecao, useSecao } from '../hooks/use-configuracoes'
+import { BarraSalvar, Campo, Cartao, CabecalhoDaSecao, Linha, useRascunho } from '../components/pecas'
 
 export function linkDoSalao(slug: string): string {
   const origem = typeof window === 'undefined' ? '' : window.location.origin

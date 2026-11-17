@@ -4,9 +4,9 @@ import { MailIcon, MessageCircleIcon } from 'lucide-react'
 
 import { PillTag, ReadStateView } from '@/components/v3'
 import { cn } from '@/lib/utils'
-import { DIAS_CURTOS } from '../format'
-import { useEquipe } from '../use-configuracoes'
-import { CabecalhoDaSecao, Cartao, EmBreve, Linha } from './pecas'
+import { DIAS_CURTOS } from '../model/format'
+import { useEquipe } from '../hooks/use-configuracoes'
+import { CabecalhoDaSecao, Cartao, EmBreve, Linha } from '../components/pecas'
 
 /**
  * Integrações: o modo de 1 clique (`wa.me`) é o que funciona hoje e aparece como ativo.

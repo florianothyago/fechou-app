@@ -1,10 +1,10 @@
 'use client'
 
 import { ReadStateView, formatBRL } from '@/components/v3'
-import type { ConfigFeriado, ConfigHistoricoItem, ConfigHorarioDia } from '../clients/configuracoes-client'
-import { descreverFeriado, formatarDuracao, formatarQuando, resumoHorario } from '../format'
-import { useHistorico, useSecao } from '../use-configuracoes'
-import { CabecalhoDaSecao } from './pecas'
+import type { ConfigFeriado, ConfigHistoricoItem, ConfigHorarioDia } from '../api/configuracoes-client'
+import { descreverFeriado, formatarDuracao, formatarQuando, resumoHorario } from '../model/format'
+import { useHistorico, useSecao } from '../hooks/use-configuracoes'
+import { CabecalhoDaSecao } from '../components/pecas'
 
 /** Campos que o histórico nunca mostra: identificação interna e tudo que é segredo ou ligação externa. */
 const OCULTOS = new Set(['id', 'tema', 'webhookUrl', 'webhookConfigurado', 'webhookSecret', 'legado'])

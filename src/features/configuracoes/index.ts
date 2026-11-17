@@ -1,4 +1,4 @@
-export { ConfiguracoesPage } from './configuracoes-page'
-export { juntarLeituras } from './components/juntar-leituras'
-export { carregarSecao, salvarSecao } from './clients/configuracoes-client'
-export type { ConfigFeriado, ConfigSalao } from './clients/configuracoes-client'
+export { ConfiguracoesPage } from './screens/configuracoes-page'
+export { juntarLeituras } from './model/juntar-leituras'
+export { carregarSecao, salvarSecao } from './api/configuracoes-client'
+export type { ConfigFeriado, ConfigSalao } from './api/configuracoes-client'

@@ -19,7 +19,7 @@ import {
   type ConfigDados,
   type ConfigPorSecao,
   type ConfigSecao,
-} from './clients/configuracoes-client'
+} from '../api/configuracoes-client'
 
 /** Salão da sessão (primeiro item de toda chave `qk`). Só existe depois que a moldura confirmou o papel. */
 export function useSalaoId(): string {
@@ -86,17 +86,8 @@ export interface SalvarSecaoOpcoes {
   store?: CommandIntentStore
 }
 
-export interface SalvarSecao {
-  /** `true` enquanto a intenção está preparada, enviando ou incerta. */
-  ocupado: boolean
-  enviando: boolean
-  /** A resposta se perdeu: o servidor pode ou não ter salvo. `tentarDeNovo` repete a MESMA tentativa. */
-  incerto: boolean
-  /** Mensagem do servidor ("Valor fora da faixa") ou texto padrão; `null` sem erro. */
-  erro: string | null
-  salvar(dados: ConfigDados, anterior: ConfigDados): void
-  tentarDeNovo(): void
-}
+export type { SalvarSecao } from '../model/salvar-secao'
+import type { SalvarSecao } from '../model/salvar-secao'
 
 /**
  * Salva uma seção pela base de comandos (`useCommandController`) e confirma com "Desfazer" por 5 s,

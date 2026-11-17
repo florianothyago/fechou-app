@@ -6,10 +6,10 @@ import { PlusIcon, XIcon } from 'lucide-react'
 import { PillTag, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { ConfigFeriado, ConfigHorarioDia, ConfigHorarios } from '../clients/configuracoes-client'
-import { DIAS_SEMANA, dataCurta, diaDaSemanaCivil, horaParaMinutos, minutosParaHora } from '../format'
-import { useSalvarSecao, useSecao } from '../use-configuracoes'
-import { BarraSalvar, Cartao, CabecalhoDaSecao, Interruptor, Linha, campoClasses, useRascunho } from './pecas'
+import type { ConfigFeriado, ConfigHorarioDia, ConfigHorarios } from '../api/configuracoes-client'
+import { DIAS_SEMANA, dataCurta, diaDaSemanaCivil, horaParaMinutos, minutosParaHora } from '../model/format'
+import { useSalvarSecao, useSecao } from '../hooks/use-configuracoes'
+import { BarraSalvar, Cartao, CabecalhoDaSecao, Interruptor, Linha, campoClasses, useRascunho } from '../components/pecas'
 
 const PADRAO_ABRE = 9 * 60
 const PADRAO_FECHA = 19 * 60

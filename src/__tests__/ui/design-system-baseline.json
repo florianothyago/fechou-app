@@ -6,7 +6,7 @@
     "UI-003": 98,
     "UI-004": 16,
     "UI-006": 0,
-    "UI-008": 6
+    "UI-008": 0
   },
   "cycles": [],
   "aumentos": [
@@ -115,36 +115,31 @@
       "UI-003": 7,
       "UI-004": 866
     },
-    "src/features/configuracoes/components/folgas-e-ferias.tsx": {
-      "UI-008": 1
-    },
     "src/features/configuracoes/components/pecas.tsx": {
       "UI-003": 1
     },
-    "src/features/configuracoes/components/resumo-celular.tsx": {
+    "src/features/configuracoes/screens/configuracoes-page.tsx": {
+      "UI-001": 1
+    },
+    "src/features/configuracoes/screens/resumo-celular.tsx": {
       "UI-001": 1,
       "UI-003": 1
     },
-    "src/features/configuracoes/components/secao-acessos.tsx": {
-      "UI-003": 1,
-      "UI-008": 2
-    },
-    "src/features/configuracoes/components/secao-agenda-online.tsx": {
-      "UI-003": 3
-    },
-    "src/features/configuracoes/components/secao-escala.tsx": {
-      "UI-003": 1,
-      "UI-004": 467,
-      "UI-008": 3
-    },
-    "src/features/configuracoes/components/secao-mensagens.tsx": {
-      "UI-002": 1
-    },
-    "src/features/configuracoes/components/secao-pendencias.tsx": {
+    "src/features/configuracoes/screens/secao-acessos.tsx": {
       "UI-003": 1
     },
-    "src/features/configuracoes/configuracoes-page.tsx": {
-      "UI-001": 1
+    "src/features/configuracoes/screens/secao-agenda-online.tsx": {
+      "UI-003": 3
+    },
+    "src/features/configuracoes/screens/secao-escala.tsx": {
+      "UI-003": 1,
+      "UI-004": 467
+    },
+    "src/features/configuracoes/screens/secao-mensagens.tsx": {
+      "UI-002": 1
+    },
+    "src/features/configuracoes/screens/secao-pendencias.tsx": {
+      "UI-003": 1
     },
     "src/features/fechamento/screens/closing-flow.tsx": {
       "UI-001": 4,

@@ -2,10 +2,10 @@
 
 import { ReadStateView } from '@/components/v3'
 import { cn } from '@/lib/utils'
-import type { ConfigMensagens, ConfigSalao } from '../clients/configuracoes-client'
-import { useSalvarSecao, useSecao } from '../use-configuracoes'
-import { juntarLeituras } from './juntar-leituras'
-import { Atalhos, BarraSalvar, CabecalhoDaSecao, CampoNumero, Cartao, Interruptor, Linha, campoClasses, useRascunho } from './pecas'
+import type { ConfigMensagens, ConfigSalao } from '../api/configuracoes-client'
+import { useSalvarSecao, useSecao } from '../hooks/use-configuracoes'
+import { juntarLeituras } from '../model/juntar-leituras'
+import { Atalhos, BarraSalvar, CabecalhoDaSecao, CampoNumero, Cartao, Interruptor, Linha, campoClasses, useRascunho } from '../components/pecas'
 
 const RITMO: ReadonlyArray<readonly [number, string]> = [[30, '30 dias'], [45, '45 dias'], [60, '60 dias'], [90, '90 dias']]
 const TRAVA: ReadonlyArray<readonly [number, string]> = [[7, '7 dias'], [15, '15 dias'], [30, '30 dias']]
