@@ -4,8 +4,8 @@ import * as React from 'react'
 import { useShellMe } from '@/features/shell'
 import { useIsDesktop } from '@/features/shell'
 import { cn } from '@/lib/utils'
-import { ClientesComputador } from './components/clientes-computador'
-import { ClientesCelular } from './components/clientes-celular'
+import { ClientesComputador } from './clientes-computador'
+import { ClientesCelular } from './clientes-celular'
 
 export function ClientesPage() {
   const { data: me } = useShellMe()

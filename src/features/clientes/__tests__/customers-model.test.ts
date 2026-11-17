@@ -4,8 +4,8 @@ import {
   formatarTelefone,
   formatarUltimaVisita,
   isAniversarianteSemana,
-} from '../customers-model'
-import type { ClienteLinha } from '../clients/customers-client'
+} from '../model/customers-model'
+import type { ClienteLinha } from '../api/customers-client'
 
 describe('customers-model (regras do lab v3)', () => {
   const listaExemplo: ClienteLinha[] = [

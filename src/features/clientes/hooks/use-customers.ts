@@ -10,7 +10,7 @@ import {
   buscarReativacao,
   type SalvarClienteInput,
   type AdicionarCuidadoInput,
-} from './clients/customers-client'
+} from '../api/customers-client'
 
 export function useListaClientes(salaoId: string, params?: { q?: string; ritmo?: string }) {
   const query = useQuery({

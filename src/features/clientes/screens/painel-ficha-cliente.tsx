@@ -11,8 +11,8 @@ import {
   X,
 } from 'lucide-react'
 import { SidePanel, PillTag } from '@/components/v3'
-import { useFichaCliente, useMutacoesCliente } from '../use-customers'
-import { formatarTelefone, formatarUltimaVisita, formatarReais } from '../customers-model'
+import { useFichaCliente, useMutacoesCliente } from '../hooks/use-customers'
+import { formatarTelefone, formatarUltimaVisita, formatarReais } from '../model/customers-model'
 
 export interface PainelFichaClienteProps {
   salaoId: string

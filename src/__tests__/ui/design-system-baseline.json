@@ -6,7 +6,7 @@
     "UI-003": 98,
     "UI-004": 16,
     "UI-006": 1,
-    "UI-008": 10
+    "UI-008": 9
   },
   "cycles": [],
   "aumentos": [
@@ -117,12 +117,11 @@
     "src/features/cadastros/model.ts": {
       "UI-006": 1
     },
-    "src/features/clientes/components/clientes-celular.tsx": {
+    "src/features/clientes/screens/clientes-celular.tsx": {
       "UI-001": 1,
       "UI-002": 11,
       "UI-003": 7,
-      "UI-004": 866,
-      "UI-008": 1
+      "UI-004": 866
     },
     "src/features/configuracoes/components/folgas-e-ferias.tsx": {
       "UI-008": 1

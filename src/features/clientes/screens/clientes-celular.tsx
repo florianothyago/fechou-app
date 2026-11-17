@@ -23,9 +23,9 @@ import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import type { ClienteLinha, FichaCliente } from '../clients/customers-client'
-import { formatarReais, formatarTelefone, formatarUltimaVisita } from '../customers-model'
-import { useFichaCliente, useListaClientes, useMutacoesCliente, useOrigensClientes, useReativacaoClientes } from '../use-customers'
+import type { ClienteLinha, FichaCliente } from '../api/customers-client'
+import { formatarReais, formatarTelefone, formatarUltimaVisita } from '../model/customers-model'
+import { useFichaCliente, useListaClientes, useMutacoesCliente, useOrigensClientes, useReativacaoClientes } from '../hooks/use-customers'
 
 export interface ClientesCelularProps {
   salaoId: string

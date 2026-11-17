@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { definirTela, instalarRede, renderizar, SALAO } from '../../../../tests/helpers/ui/apoio'
-import { ClientesCelular } from '../components/clientes-celular'
+import { ClientesCelular } from '../screens/clientes-celular'
 
 const LISTA = 'GET /api/clientes'
 const ORIGENS = 'GET /api/clientes/origens'
