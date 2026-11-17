@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-07
+updated: 2026-11-17
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,16 @@ project: Fechou
 # Última passagem de bastão
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
+
+## Handoff #071 — `UI-FUND-01` metodologia e catraca do front-end
+
+- **Escopo:** [UI-FUND-01](../specs/mvp-v3/ui/fundacao/UI-FUND-01-METODOLOGIA.md) na branch `florianothyago/ui-ux`. Nenhum arquivo de produto alterado (AC-01.5).
+- **Entregas:** `scripts/ui-ratchet.mjs` (varredura, lexer de literais/comentários, resolução de `@/` e relativos, grafo de áreas com ciclos por SCC, `--write`, `--allow-increase`); `src/__tests__/ui/design-system-ratchet.test.ts` (18 casos da §6 + 3 contra o repo); baseline `src/__tests__/ui/design-system-baseline.json`; script `test:ui`; passo no job `architecture` do CI; DEC-031 revisada; índice de ADRs; `Technical-Guidelines` §3.3; níveis na ficha; gate em `AGENTS.md` §1.2.
+- **Baseline (AC-01.4):** UI-001 1200, UI-002 207, UI-003 189, UI-004 17 arquivos, UI-006 144, UI-008 13 (components importando hooks/`shared/query` em cadastros, configuracoes, customers, finance), ciclo `agenda ↔ closing ↔ gestora-mobile ↔ inicio`.
+- **Prova negativa (AC-01.3):** arquivo temporário em `inicio/components` acusou UI-001/002/003/004/006/008; export `agenda → profissional` acusou UI-007; remoção de um hex acusou UI-005. Tudo desfeito.
+- **Gates:** `test:arch` 21, `test:ui` 49 (<1 s), `vitest` 1123 PASS / 140 skip, `tsc`, `lint`, `check:plan` PASS.
+- **Armadilha:** a worktree estava sem `qrcode`/`svix` e com Prisma client antigo; `npm install` + `npm run db:generate` resolveram.
+- **Next Action Prompt:** executar `UI-FUND-02` (aplicar texto novo da `BR-PRO-004` já aprovado) ou `UI-FUND-03`; regravar baseline com `node scripts/ui-ratchet.mjs --write` quando a dívida cair.
 
 ## Handoff #070 — Lote 4 (`COR-07`) concluído; Lotes 1..4 entregues e validados
 

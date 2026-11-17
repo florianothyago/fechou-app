@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-07",
+  "updated": "2026-11-17",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -372,6 +372,63 @@
       ],
       "evidence": [],
       "blocker": "Depende das correções aceitas, ambiente identificado, salão/termos confirmados e validação das usuárias."
+    },
+    {
+      "id": "UI-FUND-01",
+      "title": "Metodologia do front-end e catraca test:ui",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-01-METODOLOGIA.md",
+      "dependsOn": [],
+      "acceptance": [
+        "AC-01.1..01.5"
+      ],
+      "evidence": [
+        "test:ui 49 PASS (<1 s); baseline UI-001 1200, UI-002 207, UI-003 189, UI-004 17, UI-006 144, UI-008 13, 1 ciclo (agenda ↔ closing ↔ gestora-mobile ↔ inicio)",
+        "Prova negativa por regra UI-001..008 no repo real, desfeita",
+        "test:arch 21, vitest 1123, tsc, lint, check:plan PASS"
+      ]
+    },
+    {
+      "id": "UI-FUND-02",
+      "title": "Limpeza de legado e Serviços da profissional v3",
+      "status": "ready",
+      "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-02-LIMPEZA-E-SERVICOS.md",
+      "dependsOn": [
+        "UI-FUND-01"
+      ],
+      "acceptance": [
+        "AC-02.1..02.6; BR-PRO-004 aprovada por Thyago em 2026-11-17"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "UI-FUND-03",
+      "title": "Visão geral só com dados reais",
+      "status": "ready",
+      "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-03-VISAO-GERAL-REAL.md",
+      "dependsOn": [
+        "UI-FUND-01"
+      ],
+      "acceptance": [
+        "AC-03.1..03.6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "UI-FUND-04",
+      "title": "Tokens, nomes e estrutura das áreas",
+      "status": "blocked",
+      "spec": "docs/specs/mvp-v3/ui/fundacao/UI-FUND-04-ESTRUTURA-E-TOKENS.md",
+      "dependsOn": [
+        "UI-FUND-01",
+        "UI-FUND-02",
+        "UI-FUND-03"
+      ],
+      "acceptance": [
+        "Aceites A–D e fim da spec"
+      ],
+      "evidence": [],
+      "blocker": "Depende de UI-FUND-02 e UI-FUND-03."
     }
   ],
   "executionPolicy": {

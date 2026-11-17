@@ -17,11 +17,14 @@ status: vigente
 
 ## 2. Decisão
 
-1. **Catraca visual (`npm run test:ui`)**, no padrão do `test:arch`: regras `UI-001..005` contam valores fora do design system por arquivo e só deixam o número cair. Gate obrigatório de shutdown.
+1. **Catraca visual (`npm run test:ui`)**, no padrão do `test:arch`: regras `UI-001..008` (tamanho, cor, raio, arquivo grande, ganho travado, import interno entre áreas, ciclo entre áreas, camada) só deixam o número cair. Gate obrigatório de shutdown. Detalhe em [UI-FUND-01](../specs/mvp-v3/ui/fundacao/UI-FUND-01-METODOLOGIA.md).
 2. **Escala tipográfica, cores e raios como tokens** em `src/app/globals.css`, nomeando os valores do lab ([UI-FUND](../specs/mvp-v3/ui/fundacao/README.md)).
-3. **Ficha de tela** ([modelo](../specs/mvp-v3/ui/FICHA-TELA-TEMPLATE.md)) antes de construir ou alterar tela: referência do lab, estados, papéis, contrato, desvios aprovados e provas. Definition of Done = ficha comprovada.
-4. **Prova automática**: capturas Playwright comparadas por pixel e axe por tela/estado/largura. Começa local com `/dev/kit`; telas reais entram por ficha.
-5. **Executor único**: Claude Opus 5.5 executa e revisa telas (Thyago, 2026-11-17), substituindo o roteamento Sonnet/Opus de `UI-STACK-V3`.
+3. **Estrutura por área e propriedade** (`index.ts`, `api/`, `model/`, `hooks/`, `screens/`, `components/`): peça fica com o dono da responsabilidade, não com quem a usa mais.
+4. **Ficha de tela proporcional** (checklist, ficha curta, ficha completa) ([modelo](../specs/mvp-v3/ui/FICHA-TELA-TEMPLATE.md)) antes de construir ou alterar tela: referência do lab, estados, papéis, contrato, desvios aprovados e provas. Definition of Done = ficha comprovada.
+5. **Prova automática**: capturas Playwright comparadas por pixel e axe por tela/estado/largura. Começa local com `/dev/kit`; telas reais entram por ficha.
+6. **Executor único**: Claude Opus 5.5 executa e revisa telas (Thyago, 2026-11-17), substituindo o roteamento Sonnet/Opus de `UI-STACK-V3`.
+
+Ajustes de Thyago (2026-11-17): UI-006 com exports explícitos e exceções documentadas (`UI_006_EXCECOES`); UI-008 por responsabilidade e propriedade; UI-004 é alerta operacional, não medida de qualidade; ficha proporcional à complexidade.
 
 ## 3. Consequências
 
@@ -31,4 +34,4 @@ status: vigente
 
 ## 4. Verificação
 
-`npm run test:ui` (regras `UI-001..005`), `src/__tests__/ui/tokens.test.ts`, `npm run test:visual`.
+`npm run test:ui` (`scripts/ui-ratchet.mjs`, baseline `src/__tests__/ui/design-system-baseline.json`, regras `UI-001..008`), `src/__tests__/ui/tokens.test.ts`, `npm run test:visual`.

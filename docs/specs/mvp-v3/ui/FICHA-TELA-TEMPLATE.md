@@ -17,6 +17,16 @@ status: rascunho | pronta | aceita
 
 # <Nome da tela>
 
+## Nível (proporcional à alteração)
+
+| Nível | Quando | O que preencher |
+| --- | --- | --- |
+| Checklist | texto, cor, espaçamento, ícone, bug visual localizado | só o PR: captura antes/depois e `test:ui` sem aumento |
+| Ficha curta | estado novo, campo novo, ajuste de fluxo numa tela | Referência, Estados afetados e Desvios |
+| Ficha completa | tela nova, refazer tela, mudança de navegação ou de papel | todas as seções |
+
+Na dúvida, usar o nível maior.
+
 ## Referência
 - Captura do lab: `docs/prototypes/ui-exploration-20261028/shots/<id>.jpg` (390 px celular / 1180 px computador)
 - Regras: <BR-..., RF-...>  Contrato: <API-CONTRACTS § ...>
