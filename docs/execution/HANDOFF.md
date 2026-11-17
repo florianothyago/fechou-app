@@ -11,6 +11,14 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #073 — `UI-FUND-02` limpeza e Serviços da profissional v3
+
+- **A (remoções):** legado sem rota, `/dashboard` (fora de `access.ts`; `access.test` prova A5), `prisma-retry` e 32 primitivos `components/ui` sem uso (iterado até não sobrar órfão). Testes apagados e cobertura viva (A1): logout por escopo → `shell/__tests__/account-menu.test.ts` + E2E `auth-tenant`; repasse incerto → E2E `finance-repasse-recovery`; P2034/40001 → `shared-foundation.test.ts`; erro nunca vira zero → `to-read-state.test.ts`. `tests/servico-form.test.tsx` também saiu (componente sem uso). Pacotes sem uso não removidos do `package.json`.
+- **B (Serviços):** `BR-PRO-004` reescrita; `servicosProfissional.ts` e `PrismaFinanceiroRepository.profissional` usam `ProfissionalServico` com serviço ativo; `features/profissional/{api,model,hooks,components,screens}`; `ShellMe` exportado pela fachada de `shell`; integração `tests/integration/servicos-profissional.test.ts`; E2E `AUD-SERVICOS-PRO` usa conta própria (AUD-SESSAO inativa a profissional principal).
+- **Achado para lapidação:** fundo animado da moldura da profissional desbota o conteúdo do topo (Perfil e Serviços).
+- **Gates:** `test:arch` 21, `test:ui` 49, `vitest` 1100, PG 145, `tsc`, `lint`, `build`, E2E 23/23.
+- **Next Action Prompt:** Thyago aprova capturas de 02 e 03; seguir `UI-FUND-04` etapa A.
+
 ## Handoff #072 — `UI-FUND-03` Visão geral só com dados reais
 
 - **Escopo:** [UI-FUND-03](../specs/mvp-v3/ui/fundacao/UI-FUND-03-VISAO-GERAL-REAL.md). `src/features/finance/visao-geral/` na estrutura de UI-FUND-01 (`api/`, `hooks/`, `model/`, `components/`, `screens/`, `index.ts`). Ficha: [FICHA-FINANCEIRO-VISAO-GERAL](../specs/mvp-v3/ui/fichas/FICHA-FINANCEIRO-VISAO-GERAL.md) com as pendências de backend.

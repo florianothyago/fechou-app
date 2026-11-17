@@ -21,6 +21,7 @@ const mockAgendamentoFindMany = vi.fn()
 const mockServicoFindMany = vi.fn()
 const mockAgendamentoGroupBy = vi.fn()
 const mockServicoCount = vi.fn()
+const mockHabilitacaoFindMany = vi.fn()
 const mockUsuarioFindUnique = vi.fn(async ({ where }: { where: { id: string; salonId: string } }) => ({
   id: where.id, salonId: where.salonId, papel: where.id === 'user-prof-1' ? 'profissional' : 'gestor', profissionalId: where.id === 'user-prof-1' ? 'prof-1' : null,
   profissional: where.id === 'user-prof-1' ? { salonId: where.salonId, ativo: true } : null,
@@ -40,6 +41,7 @@ vi.mock('@/lib/db', () => ({
     },
     saldoProfissional: { findUnique: (...a: unknown[]) => mockSaldoFindUnique(...a) },
     salon: { findUnique: (...a: unknown[]) => mockSalonFindUnique(...a) },
+    profissionalServico: { findMany: (...a: unknown[]) => mockHabilitacaoFindMany(...a) },
     servico: {
       findMany: (...a: unknown[]) => mockServicoFindMany(...a),
       count: (...a: unknown[]) => mockServicoCount(...a),
@@ -100,9 +102,9 @@ describe('GET /api/profissional/me', () => {
     mockSalonFindUnique.mockResolvedValue({
       nome: 'Salao da Maria', slug: 'salao-maria', horaAbertura: 480, horaFechamento: 1200,
     })
-    mockAgendamentoFindMany.mockResolvedValue([
-      { servico: { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60 } },
+    mockHabilitacaoFindMany.mockResolvedValue([
       { servico: { id: 's2', nome: 'Pintura', precoBase: 150, duracaoMinutos: 120 } },
+      { servico: { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60 } },
     ])
 
     const res = await ProfMeGet(makeRequest({
@@ -119,7 +121,8 @@ describe('GET /api/profissional/me', () => {
     expect(data.resumo.agendamentosHoje).toBe(3)
     expect(data.resumo.totalAtendidos).toBe(15)
     expect(data.resumo.saldoAPagar).toBe(250.50)
-    expect(data.resumo.servicosVinculados).toHaveLength(2)
+    expect(data.resumo.servicosVinculados.map((x: { nome: string }) => x.nome)).toEqual(['Corte', 'Pintura'])
+    expect(mockHabilitacaoFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: { salonId: 'salon-1', profissionalId: 'prof-1', servico: { salonId: 'salon-1', ativo: true } } }))
     expect(data.salao.nome).toBe('Salao da Maria')
   })
 })
@@ -243,16 +246,13 @@ describe('GET /api/profissional/servicos', () => {
     expect(res.status).toBe(403)
   })
 
-  it('200 — retorna servicos com contagem de execucoes', async () => {
-    mockAgendamentoGroupBy.mockResolvedValue([
-      { servicoId: 's1', _count: { id: 10 } },
-      { servicoId: 's2', _count: { id: 5 } },
+  it('200 — BR-PRO-004: lista habilitados ativos, com execuções finalizadas e ordem por nome', async () => {
+    mockHabilitacaoFindMany.mockResolvedValue([
+      { servico: { id: 's2', nome: 'Pintura', precoBase: 150, duracaoMinutos: 120 } },
+      { servico: { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60 } },
     ])
-    mockServicoFindMany.mockResolvedValue([
-      { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60 },
-      { id: 's2', nome: 'Pintura', precoBase: 150, duracaoMinutos: 120 },
-    ])
-    mockServicoCount.mockResolvedValue(5) // total servicos do salao
+    mockAgendamentoGroupBy.mockResolvedValue([{ servicoId: 's1', _count: { id: 10 } }])
+    mockServicoCount.mockResolvedValue(5)
 
     const res = await ProfServicosGet(makeRequest(
       { 'x-profissional-id': 'prof-1', 'x-salon-id': 'salon-1' },
@@ -261,15 +261,17 @@ describe('GET /api/profissional/servicos', () => {
 
     expect(res.status).toBe(200)
     const data = await res.json()
-    expect(data.servicos).toHaveLength(2)
-    expect(data.servicos[0].totalExecucoes).toBe(10)
-    expect(data.servicos[1].totalExecucoes).toBe(5)
+    expect(data.servicos).toEqual([
+      { id: 's1', nome: 'Corte', precoBase: 80, duracaoMinutos: 60, totalExecucoes: 10 },
+      { id: 's2', nome: 'Pintura', precoBase: 150, duracaoMinutos: 120, totalExecucoes: 0 },
+    ])
     expect(data.totalServicosSalao).toBe(5)
+    expect(mockHabilitacaoFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: { salonId: 'salon-1', profissionalId: 'prof-1', servico: { salonId: 'salon-1', ativo: true } } }))
+    expect(mockAgendamentoGroupBy).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ status: 'finalizado', servicoId: { in: ['s2', 's1'] } }) }))
   })
 
-  it('200 — profissional sem servicos executados', async () => {
-    mockAgendamentoGroupBy.mockResolvedValue([])
-    mockServicoFindMany.mockResolvedValue([])
+  it('200 — sem habilitação: lista vazia sem consultar execuções', async () => {
+    mockHabilitacaoFindMany.mockResolvedValue([])
     mockServicoCount.mockResolvedValue(10)
 
     const res = await ProfServicosGet(makeRequest(
@@ -281,5 +283,6 @@ describe('GET /api/profissional/servicos', () => {
     const data = await res.json()
     expect(data.servicos).toHaveLength(0)
     expect(data.totalServicosSalao).toBe(10)
+    expect(mockAgendamentoGroupBy).not.toHaveBeenCalled()
   })
 })

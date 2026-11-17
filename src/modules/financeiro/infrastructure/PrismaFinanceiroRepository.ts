@@ -168,10 +168,9 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
     }),
   ])
 
-  // Servicos que este profissional ja executou
-  const servicosExecutados = await this.client.agendamento.findMany({
-    where: { profissionalId, salonId, status: AGENDAMENTO_STATUS.FINALIZADO },
-    distinct: ['servicoId'],
+  // BR-PRO-004: mesmo critério de /api/profissional/servicos (habilitados e ativos), para Perfil e tela não divergirem.
+  const servicosHabilitados = await this.client.profissionalServico.findMany({
+    where: { salonId, profissionalId: profissionalId!, servico: { salonId, ativo: true } },
     select: { servico: { select: { id: true, nome: true, precoBase: true, duracaoMinutos: true } } },
   })
 
@@ -185,7 +184,7 @@ export class PrismaFinanceiroRepository implements IFinanceiroRepository {
       agendamentosHoje,
       totalAtendidos,
       saldoAPagar: saldoInfo?.saldoAPagar || 0,
-      servicosVinculados: servicosExecutados.map(s => s.servico),
+      servicosVinculados: servicosHabilitados.map(s => s.servico).sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
     },
   })
 

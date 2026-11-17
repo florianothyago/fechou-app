@@ -404,3 +404,38 @@ test('AUD-VISAO-GERAL: faturamento igual ao Mês e tela só com dados da respost
   }
   await context.close()
 })
+
+test('AUD-SERVICOS-PRO: serviços habilitados da profissional no v3 (UI-FUND-02)', async ({ browser }) => {
+  // Conta própria: AUD-SESSAO troca a senha e inativa a profissional principal.
+  const email = `servicos-${tag}@example.test`
+  await prisma.profissional.update({ where: { id: f.otherProfessionalId }, data: { ativo: true } })
+  await prisma.usuario.create({ data: { salonId: f.salonId, nome: 'Bia Serviços', email, senha: await bcrypt.hash(password, 10), papel: 'profissional', profissionalId: f.otherProfessionalId } })
+  const context = await browser.newContext({ baseURL: process.env.APP_URL, timezoneId: 'America/Sao_Paulo' })
+  expect((await context.request.post('/api/auth/login', { data: { email, senha: password } })).status(), 'login da profissional').toBe(200)
+  const api = await (await context.request.get('/api/profissional/servicos')).json()
+  const me = await (await context.request.get('/api/profissional/me')).json()
+  note({ kind: 'servicos-profissional', servicos: api.servicos.length, total: api.totalServicosSalao, perfil: me.resumo.servicosVinculados.length })
+  expect(me.resumo.servicosVinculados.map((s: { id: string }) => s.id), 'B17: Perfil = tela').toEqual(api.servicos.map((s: { id: string }) => s.id))
+  const page = await context.newPage()
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/profissional/perfil', { waitUntil: 'networkidle' })
+    await page.getByRole('link', { name: /Serviços que você faz/ }).focus(); await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Serviços que você faz' })).toBeVisible()
+    await expect(page.getByText(`${api.servicos.length} de ${api.totalServicosSalao}`)).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), `sem rolagem horizontal ${width}`).toBe(false)
+    await page.waitForLoadState("networkidle"); await page.waitForTimeout(400)
+    await screenshot(page, `servicos-profissional-${width}`)
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).include('main').analyze()
+    const serious = axe.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')
+    expect.soft(serious, JSON.stringify(serious.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })))).toEqual([])
+    await page.getByRole('link', { name: 'Voltar para o Perfil' }).focus(); await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/profissional\/perfil$/)
+  }
+  await context.close()
+  const gestora = await browser.newContext({ baseURL: process.env.APP_URL }); await login(gestora.request, 'gestor')
+  expect((await gestora.request.get('/api/profissional/servicos')).status(), 'B10: API nega gestora').toBe(403)
+  const res = await gestora.request.get('/profissional/servicos', { maxRedirects: 0 })
+  expect.soft([403, 307], 'B10: página nega gestora').toContain(res.status())
+  await gestora.close()
+})

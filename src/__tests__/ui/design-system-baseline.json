@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "totals": {
-    "UI-001": 1118,
-    "UI-002": 147,
+    "UI-001": 1117,
+    "UI-002": 144,
     "UI-003": 140,
     "UI-004": 16,
     "UI-006": 143,
@@ -39,10 +39,6 @@
     },
     "src/app/onboarding/page.tsx": {
       "UI-006": 2
-    },
-    "src/app/profissional/servicos/page.tsx": {
-      "UI-001": 1,
-      "UI-002": 3
     },
     "src/components/v3/command-search.tsx": {
       "UI-001": 7,

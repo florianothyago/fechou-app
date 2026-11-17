@@ -18,29 +18,23 @@ export async function servicosProfissional_GET(ctx:TenantRequestContext,db:Prism
   if (!profissional) return asDTO({ erro: 'Profissional inativa ou nao encontrada' }, { status: 404 })
   if (!salao) return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
 
-  // Busca servicos que este profissional ja executou (com contagem)
-  const servicosComHistorico = await db.agendamento.groupBy({
-    by: ['servicoId'],
-    where: { profissionalId, salonId, status: AGENDAMENTO_STATUS.FINALIZADO },
-    _count: { id: true },
+  // BR-PRO-004 (2026-11-17): serviços ativos em que a profissional está habilitada, com execuções finalizadas.
+  const habilitacoes = await db.profissionalServico.findMany({
+    where: { salonId, profissionalId, servico: { salonId, ativo: true } },
+    select: { servico: { select: { id: true, nome: true, precoBase: true, duracaoMinutos: true } } },
   })
-
-  const servicosIds = servicosComHistorico.map(s => s.servicoId)
-
-  // Busca dados dos servicos
-  const servicosDetalhe = servicosIds.length > 0
-    ? await db.servico.findMany({
-        where: { id: { in: servicosIds }, salonId, ativo: true },
-        select: { id: true, nome: true, precoBase: true, duracaoMinutos: true },
-        orderBy: { nome: 'asc' },
+  const servicosIds = habilitacoes.map(h => h.servico.id)
+  const execucoes = servicosIds.length > 0
+    ? await db.agendamento.groupBy({
+        by: ['servicoId'],
+        where: { profissionalId, salonId, status: AGENDAMENTO_STATUS.FINALIZADO, servicoId: { in: servicosIds } },
+        _count: { id: true },
       })
     : []
 
-  // Monta lista com contagem de execucoes
-  const servicosVinculados = servicosDetalhe.map(s => ({
-    ...s,
-    totalExecucoes: servicosComHistorico.find(sc => sc.servicoId === s.id)?._count.id || 0,
-  }))
+  const servicosVinculados = habilitacoes
+    .map(h => ({ ...h.servico, totalExecucoes: execucoes.find(e => e.servicoId === h.servico.id)?._count.id ?? 0 }))
+    .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'))
 
   // Total de servicos disponiveis no salao
   const totalServicosSalao = await db.servico.count({ where: { salonId, ativo: true } })

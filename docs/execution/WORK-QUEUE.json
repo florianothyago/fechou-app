@@ -399,7 +399,12 @@
       "acceptance": [
         "AC-02.1..02.6; BR-PRO-004 aprovada por Thyago em 2026-11-17"
       ],
-      "evidence": []
+      "evidence": [
+        "A: 19 arquivos legados + /dashboard + 32 primitivos shadcn sem uso removidos; 9 testes de código morto apagados (A1: cobertura viva em account-menu, finance-repasse-recovery E2E, shared-foundation 40001/P2034, to-read-state)",
+        "B: BR-PRO-004 nova aplicada; /api/profissional/servicos e /me resumo usam habilitações ativas; integração PG B1–B7/B17; 9 testes de tela; E2E AUD-SERVICOS-PRO 320/390 com teclado, axe e gestora 403",
+        "test:ui UI-001 1117, UI-002 144, UI-008 10; gates test:arch 21, vitest 1100, PG 145, tsc, lint, build, E2E 23/23",
+        "Pendente: aprovação da captura por Thyago (AC-02.5)"
+      ]
     },
     {
       "id": "UI-FUND-03",

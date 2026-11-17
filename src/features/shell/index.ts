@@ -4,3 +4,4 @@ export { NotificationBell, ListaDeNotificacoes, NotificacoesEmFolha } from './no
 export { SemAcesso } from './no-access'
 export { ehTelaComMoldura, papelPodeVer, barraCelular, barraLateral, rotaAtiva, ROTAS } from './access'
 export type { ShellRoute, ShellId } from './access'
+export type { ShellMe } from './shell-session'
