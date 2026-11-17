@@ -3,7 +3,7 @@
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
-import { decodificarHoje } from '@/features/agenda/api/hoje-contract'
+import { decodificarHoje } from '../api/hoje-contract'
 
 /**
  * Rotina do dia (`GET /api/agenda/hoje`). Sem `data`, o servidor escolhe "hoje" no fuso do salão.

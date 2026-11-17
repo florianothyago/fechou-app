@@ -7,7 +7,7 @@ import type { CommandPayload, CommandScope } from '@/features/shared/commands/co
 import { useCommandController, type CommandController } from '@/features/shared/commands/use-command-controller'
 import { HttpError, requestJson } from '@/features/shared/http/request-json'
 import { qk } from '@/features/shared/query'
-import { decodificarRecibo, decodificarReciboCriar } from './agenda-contract'
+import { decodificarRecibo, decodificarReciboCriar } from '../api/agenda-contract'
 
 /**
  * Escritas da Agenda pela base de comandos (`useCommandController`): intenção por aba, chave de idempotência e

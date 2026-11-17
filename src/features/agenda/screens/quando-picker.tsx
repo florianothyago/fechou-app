@@ -7,12 +7,10 @@ import { ChevronLeftIcon, ChevronRightIcon, Loader2Icon, ZapIcon } from 'lucide-
 import { ReadStateView, Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { dataCurta, dataExtensa, plural, somarDias } from '@/features/shared/formato'
-import { requestJson } from '@/features/shared/http/request-json'
 import { qk } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
-import { decodificarHorarios } from './agenda-contract'
-import { paraMinutos } from './agenda-model'
-import { useHorariosLivres } from './use-agenda-dados'
+import { paraMinutos } from '../model/agenda-model'
+import { buscarHorarios, useHorariosLivres } from '../hooks/use-agenda-dados'
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const INICIAIS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
@@ -79,12 +77,7 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
         const data = somarDias(hoje, i)
         const livres = await queryClient.fetchQuery({
           queryKey: qk.agenda.horarios(salaoId, profissionalId, data, duracaoMin),
-          queryFn: ({ signal }) =>
-            requestJson(
-              `/api/agenda/disponibilidade?slug=${encodeURIComponent(slug)}&profissionalId=${encodeURIComponent(profissionalId)}&data=${data}&duracaoServico=${duracaoMin}`,
-              decodificarHorarios,
-              { signal, cache: 'no-store' },
-            ),
+          queryFn: ({ signal }) => buscarHorarios(slug, profissionalId, data, duracaoMin, signal),
           staleTime: 15_000,
         })
         const futuros = data === hoje && agoraMin !== null ? livres.filter((h) => paraMinutos(h) >= agoraMin) : livres

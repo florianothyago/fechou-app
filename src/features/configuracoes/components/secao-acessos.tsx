@@ -10,7 +10,7 @@ import { focusRing } from '@/components/v3/focus'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import { RedefinirSenha } from '@/features/shared/equipe/redefinir-senha'
 import { qk } from '@/features/shared/query'
-import { useShellMe } from '@/features/shell/shell-session'
+import { useShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import {
   ConfigApiError,

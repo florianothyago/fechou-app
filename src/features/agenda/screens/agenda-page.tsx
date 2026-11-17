@@ -1,10 +1,10 @@
 'use client'
 
 import { ReadStateView } from '@/components/v3'
-import { GestoraAgenda } from '@/features/agenda/screens/agenda-celular'
+import { GestoraAgenda } from './agenda-celular'
 import { toReadState } from '@/features/shared/query'
-import { useShellMe } from '@/features/shell/shell-session'
-import { useIsDesktop } from '@/features/shell/use-is-desktop'
+import { useShellMe } from '@/features/shell'
+import { useIsDesktop } from '@/features/shell'
 import { AgendaDesktop } from './agenda-desktop'
 
 /** Conteúdo da rota `/agenda` (gestora e recepcionista): computador = grade em colunas; celular = a agenda de bolso. */

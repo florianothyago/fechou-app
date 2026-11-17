@@ -7,10 +7,10 @@ import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { horaDe, primeiroNome } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
-import { duracaoCurta, paraMinutos, arredondarParaCima, hm } from './agenda-model'
-import type { Balcao } from './agenda-contract'
+import { duracaoCurta, paraMinutos, arredondarParaCima, hm } from '../model/agenda-model'
+import type { Balcao } from '../api/agenda-contract'
 import type { PedidoDeMarcar, ProfissionalRef } from './painel-marcar'
-import { useCatalogoParaMarcar, useSessaoDaAgenda } from './use-agenda-dados'
+import { useCatalogoParaMarcar, useSessaoDaAgenda } from '../hooks/use-agenda-dados'
 
 interface Props {
   open: boolean

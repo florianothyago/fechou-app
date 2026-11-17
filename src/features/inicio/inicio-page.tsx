@@ -8,8 +8,8 @@ import { ReadStateView } from '@/components/v3'
 import { requestJson } from '@/features/shared/http/request-json'
 import { qk, toReadState } from '@/features/shared/query'
 import { GestoraInicio } from '@/features/inicio/screens/inicio-celular'
-import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
-import { useIsDesktop } from '@/features/shell/use-is-desktop'
+import { useShellMe, type ShellMe } from '@/features/shell'
+import { useIsDesktop } from '@/features/shell'
 import { InicioDesktop } from './inicio-desktop'
 
 function onboardingPuladoNaSessao(salonId: string): boolean {

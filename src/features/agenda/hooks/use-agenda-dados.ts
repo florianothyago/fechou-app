@@ -15,7 +15,7 @@ import {
   decodificarSemana,
   decodificarSessaoDaAgenda,
   type ClienteParaMarcar,
-} from './agenda-contract'
+} from '../api/agenda-contract'
 
 /** Chave própria: o `salonId` ainda não é conhecido, então ela não cabe na fábrica `qk` (mesmo motivo da moldura). */
 export const CHAVE_SESSAO_DA_AGENDA = ['moldura', 'sessao-da-agenda'] as const
@@ -94,18 +94,22 @@ export function useCatalogoParaMarcar(salaoId: string, slug: string | null, habi
   return { consulta, estado: toReadState(consulta) }
 }
 
+/** `GET /api/agenda/disponibilidade` cru; usado pelo hook e pelo atalho "Próximo horário livre". */
+export function buscarHorarios(slug: string, profissionalId: string, data: string, duracaoMin: number, signal?: AbortSignal) {
+  return requestJson(
+    `/api/agenda/disponibilidade?slug=${encodeURIComponent(slug)}&profissionalId=${encodeURIComponent(profissionalId)}&data=${encodeURIComponent(data)}&duracaoServico=${duracaoMin}`,
+    decodificarHorarios,
+    { signal, cache: 'no-store' },
+  )
+}
+
 /** Horários livres de uma profissional no dia para uma duração (`GET /api/agenda/disponibilidade`). O servidor decide. */
 export function useHorariosLivres(salaoId: string, args: { slug: string | null; profissionalId: string | null; data: string | null; duracaoMin: number | null; habilitado: boolean }) {
   const { slug, profissionalId, data, duracaoMin, habilitado } = args
   const pronto = habilitado && !!slug && !!profissionalId && !!data && !!duracaoMin
   const consulta = useQuery({
     queryKey: qk.agenda.horarios(salaoId, profissionalId ?? '', data ?? '', duracaoMin ?? 0),
-    queryFn: ({ signal }) =>
-      requestJson(
-        `/api/agenda/disponibilidade?slug=${encodeURIComponent(slug ?? '')}&profissionalId=${encodeURIComponent(profissionalId ?? '')}&data=${encodeURIComponent(data ?? '')}&duracaoServico=${duracaoMin ?? 0}`,
-        decodificarHorarios,
-        { signal, cache: 'no-store' },
-      ),
+    queryFn: ({ signal }) => buscarHorarios(slug ?? '', profissionalId ?? '', data ?? '', duracaoMin ?? 0, signal),
     enabled: pronto,
     staleTime: 15_000,
   })

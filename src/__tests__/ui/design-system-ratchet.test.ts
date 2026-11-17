@@ -37,7 +37,7 @@ describe('UI-FUND-01 §6 — casos de borda', () => {
   })
 
   it('import type interno conta em UI-006 e entra no grafo de UI-007', () => {
-    const r = analisar(F, "import type { X } from '@/features/agenda/agenda-model'")
+    const r = analisar(F, "import type { X } from '@/features/agenda/model/agenda-model'")
     expect(r.conta['UI-006']).toBe(1)
     expect(r.arestas).toEqual(['agenda'])
   })

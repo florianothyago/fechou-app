@@ -3,9 +3,9 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
-import { calcularDestino, faixasLivresLocais, blocosDa } from '../agenda-model'
-import { AgendaDesktop } from '../agenda-desktop'
-import { PainelRemarcar } from '../painel-remarcar'
+import { calcularDestino, faixasLivresLocais, blocosDa } from '../model/agenda-model'
+import { AgendaDesktop } from '../screens/agenda-desktop'
+import { PainelRemarcar } from '../screens/painel-remarcar'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/agenda' }))
 

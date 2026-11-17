@@ -11,7 +11,7 @@ import { Avatar } from '@/components/v3/avatar'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import type { CommandPayload } from '@/features/shared/commands/command-intent'
 import { STALE_TIME_CADASTRO_MS, qk, toReadState } from '@/features/shared/query'
-import { useShellMe } from '@/features/shell/shell-session'
+import { useShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import {
   carregarEscala,

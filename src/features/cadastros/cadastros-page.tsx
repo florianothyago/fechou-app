@@ -5,7 +5,7 @@ import { PlusIcon } from 'lucide-react'
 
 import { Segmented } from '@/components/v3'
 import { AvisoComputador } from '@/components/v3/aviso-computador'
-import { useIsDesktop } from '@/features/shell/use-is-desktop'
+import { useIsDesktop } from '@/features/shell'
 import { AbaEquipe } from './components/aba-equipe'
 import { AbaReguas } from './components/aba-reguas'
 import { AbaServicos } from './components/aba-servicos'

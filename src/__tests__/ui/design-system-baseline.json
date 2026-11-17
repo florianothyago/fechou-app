@@ -5,8 +5,8 @@
     "UI-002": 108,
     "UI-003": 98,
     "UI-004": 16,
-    "UI-006": 43,
-    "UI-008": 12
+    "UI-006": 11,
+    "UI-008": 10
   },
   "cycles": [],
   "aumentos": [
@@ -51,7 +51,7 @@
       "UI-002": 4
     },
     "src/app/onboarding/page.tsx": {
-      "UI-006": 2
+      "UI-006": 1
     },
     "src/components/v3/aviso-computador.tsx": {
       "UI-003": 1
@@ -72,36 +72,12 @@
     "src/components/v3/undo-toast.tsx": {
       "UI-003": 1
     },
-    "src/features/agenda/agenda-desktop.tsx": {
-      "UI-002": 1,
-      "UI-006": 1
-    },
-    "src/features/agenda/agenda-page.tsx": {
-      "UI-006": 2
-    },
-    "src/features/agenda/cliente-picker.tsx": {
-      "UI-003": 1
-    },
-    "src/features/agenda/components/botao-comando.tsx": {
-      "UI-008": 2
-    },
-    "src/features/agenda/grade-do-dia.tsx": {
+    "src/features/agenda/components/grade-do-dia.tsx": {
       "UI-001": 1,
       "UI-002": 17,
       "UI-003": 2
     },
-    "src/features/agenda/painel-atendimento.tsx": {
-      "UI-006": 1
-    },
-    "src/features/agenda/painel-marcar.tsx": {
-      "UI-001": 1,
-      "UI-006": 1
-    },
-    "src/features/agenda/painel-remarcar.tsx": {
-      "UI-002": 1,
-      "UI-006": 1
-    },
-    "src/features/agenda/quando-picker.tsx": {
+    "src/features/agenda/components/semana-view.tsx": {
       "UI-003": 1
     },
     "src/features/agenda/screens/agenda-celular.tsx": {
@@ -110,12 +86,23 @@
       "UI-003": 4,
       "UI-004": 568
     },
-    "src/features/agenda/semana-view.tsx": {
+    "src/features/agenda/screens/agenda-desktop.tsx": {
+      "UI-002": 1
+    },
+    "src/features/agenda/screens/cliente-picker.tsx": {
+      "UI-003": 1
+    },
+    "src/features/agenda/screens/painel-marcar.tsx": {
+      "UI-001": 1
+    },
+    "src/features/agenda/screens/painel-remarcar.tsx": {
+      "UI-002": 1
+    },
+    "src/features/agenda/screens/quando-picker.tsx": {
       "UI-003": 1
     },
     "src/features/cadastros/cadastros-page.tsx": {
-      "UI-001": 2,
-      "UI-006": 1
+      "UI-001": 2
     },
     "src/features/cadastros/components/aba-reguas.tsx": {
       "UI-001": 1,
@@ -127,7 +114,6 @@
     "src/features/cadastros/components/painel-profissional.tsx": {
       "UI-003": 1,
       "UI-004": 506,
-      "UI-006": 1,
       "UI-008": 1
     },
     "src/features/cadastros/components/painel-regua.tsx": {
@@ -139,7 +125,6 @@
       "UI-002": 4,
       "UI-003": 4,
       "UI-004": 412,
-      "UI-006": 1,
       "UI-008": 1
     },
     "src/features/cadastros/components/pecas.tsx": {
@@ -148,17 +133,10 @@
       "UI-003": 2
     },
     "src/features/cadastros/components/secao-adicionais.tsx": {
-      "UI-006": 1,
       "UI-008": 1
     },
     "src/features/cadastros/model.ts": {
       "UI-006": 1
-    },
-    "src/features/cadastros/use-cadastros.ts": {
-      "UI-006": 1
-    },
-    "src/features/clientes/clientes-page.tsx": {
-      "UI-006": 2
     },
     "src/features/clientes/components/clientes-celular.tsx": {
       "UI-001": 1,
@@ -179,7 +157,6 @@
     },
     "src/features/configuracoes/components/secao-acessos.tsx": {
       "UI-003": 1,
-      "UI-006": 1,
       "UI-008": 2
     },
     "src/features/configuracoes/components/secao-agenda-online.tsx": {
@@ -188,7 +165,6 @@
     "src/features/configuracoes/components/secao-escala.tsx": {
       "UI-003": 1,
       "UI-004": 467,
-      "UI-006": 1,
       "UI-008": 3
     },
     "src/features/configuracoes/components/secao-mensagens.tsx": {
@@ -198,11 +174,7 @@
       "UI-003": 1
     },
     "src/features/configuracoes/configuracoes-page.tsx": {
-      "UI-001": 1,
-      "UI-006": 2
-    },
-    "src/features/configuracoes/use-configuracoes.ts": {
-      "UI-006": 1
+      "UI-001": 1
     },
     "src/features/fechamento/screens/closing-flow.tsx": {
       "UI-001": 4,
@@ -227,9 +199,6 @@
     "src/features/financeiro/dia/pecas.tsx": {
       "UI-003": 1
     },
-    "src/features/financeiro/financeiro-page.tsx": {
-      "UI-006": 2
-    },
     "src/features/financeiro/mes/aba-mes.tsx": {
       "UI-001": 3,
       "UI-002": 3
@@ -245,11 +214,7 @@
       "UI-004": 537
     },
     "src/features/inicio/inicio-desktop.tsx": {
-      "UI-001": 4,
-      "UI-006": 1
-    },
-    "src/features/inicio/inicio-page.tsx": {
-      "UI-006": 2
+      "UI-001": 4
     },
     "src/features/inicio/rotina-do-dia.tsx": {
       "UI-001": 1
@@ -278,28 +243,16 @@
     "src/features/profissional/agenda-profissional.tsx": {
       "UI-001": 3,
       "UI-002": 1,
-      "UI-003": 2,
-      "UI-006": 1
-    },
-    "src/features/profissional/bloquear-horario.tsx": {
-      "UI-006": 1
+      "UI-003": 2
     },
     "src/features/profissional/ganhos-profissional.tsx": {
-      "UI-003": 1,
-      "UI-006": 1
-    },
-    "src/features/profissional/historico-profissional.tsx": {
-      "UI-006": 1
+      "UI-003": 1
     },
     "src/features/profissional/inicio-profissional.tsx": {
       "UI-001": 4,
       "UI-002": 15,
       "UI-003": 7,
-      "UI-004": 577,
-      "UI-006": 2
-    },
-    "src/features/profissional/perfil-profissional.tsx": {
-      "UI-006": 2
+      "UI-004": 577
     },
     "src/features/profissional/recibo-folha.tsx": {
       "UI-001": 1

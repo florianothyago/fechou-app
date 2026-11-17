@@ -17,7 +17,7 @@ import { Avatar } from '@/components/v3/avatar'
 import { useDesfazerNaoVeio } from '@/features/agenda'
 import { minutosAgora } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
-import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
+import { useShellMe, type ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import { BloquearHorario } from './bloquear-horario'
 

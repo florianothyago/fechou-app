@@ -3,7 +3,7 @@
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
-import { decodificarGrade } from '@/features/agenda/api/grade-contract'
+import { decodificarGrade } from '../api/grade-contract'
 
 /**
  * Grade do dia por profissional. `agendamento.*` e `atendimento.*` invalidam a família `agenda`

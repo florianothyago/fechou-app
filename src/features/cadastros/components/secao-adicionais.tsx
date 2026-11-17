@@ -9,7 +9,7 @@ import { PillTag } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { formatBRL } from '@/components/v3/money'
 import { STALE_TIME_CADASTRO_MS, qk } from '@/features/shared/query'
-import { useShellMe } from '@/features/shell/shell-session'
+import { useShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import {
   atualizarAdicional,

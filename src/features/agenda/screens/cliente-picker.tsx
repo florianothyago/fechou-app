@@ -8,8 +8,8 @@ import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { plural } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
-import type { ClienteParaMarcar } from './agenda-contract'
-import { useClientesParaMarcar } from './use-agenda-dados'
+import type { ClienteParaMarcar } from '../api/agenda-contract'
+import { useClientesParaMarcar } from '../hooks/use-agenda-dados'
 
 export type ClienteEscolhido =
   | { tipo: 'existente'; cliente: ClienteParaMarcar }

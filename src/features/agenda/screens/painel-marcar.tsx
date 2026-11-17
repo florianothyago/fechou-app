@@ -8,13 +8,13 @@ import { Pill, PillGroup, ReadStateView, Sheet3, SidePanel, formatBRL } from '@/
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { dataCurta, primeiroNome } from '@/features/shared/formato'
-import type { ShellMe } from '@/features/shell/shell-session'
+import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
-import { duracaoCurta, hm, paraMinutos } from './agenda-model'
+import { duracaoCurta, hm, paraMinutos } from '../model/agenda-model'
 import { ClientePicker, clienteCompleto, type ClienteEscolhido } from './cliente-picker'
-import { explicarRecusa, registrarChegada, useComandoCriar } from './comandos-balcao'
+import { explicarRecusa, registrarChegada, useComandoCriar } from '../hooks/comandos-balcao'
 import { QuandoPicker, type EscolhaDeHorario } from './quando-picker'
-import { useCatalogoParaMarcar, useSessaoDaAgenda } from './use-agenda-dados'
+import { useCatalogoParaMarcar, useSessaoDaAgenda } from '../hooks/use-agenda-dados'
 
 export interface ProfissionalRef {
   id: string

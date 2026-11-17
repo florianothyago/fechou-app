@@ -8,13 +8,13 @@ import { Pill, PillGroup, Sheet3, SidePanel } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { dataExtensa, primeiroNome } from '@/features/shared/formato'
-import type { ShellMe } from '@/features/shell/shell-session'
+import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
-import { faixaTexto, type BlocoDoDia } from './agenda-model'
-import { explicarRecusa, useComandoReagendar } from './comandos-balcao'
+import { faixaTexto, type BlocoDoDia } from '../model/agenda-model'
+import { explicarRecusa, useComandoReagendar } from '../hooks/comandos-balcao'
 import type { ProfissionalRef } from './painel-marcar'
 import { QuandoPicker, type EscolhaDeHorario } from './quando-picker'
-import { useSessaoDaAgenda } from './use-agenda-dados'
+import { useSessaoDaAgenda } from '../hooks/use-agenda-dados'
 
 export interface PedidoDeRemarcar {
   bloco: BlocoDoDia

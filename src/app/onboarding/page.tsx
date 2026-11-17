@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { ReadStateView } from '@/components/v3'
 import { OnboardingGestora } from '@/features/onboarding/onboarding-gestora'
 import { toReadState } from '@/features/shared/query'
-import { useShellMe, type ShellMe } from '@/features/shell/shell-session'
+import { useShellMe, type ShellMe } from '@/features/shell'
 
 /** Só a gestora cria o salão; outro papel volta para a própria tela inicial. */
 function SoGestora({ me }: { me: ShellMe }) {

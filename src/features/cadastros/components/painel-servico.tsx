@@ -9,7 +9,7 @@ import { PillTag, SidePanel } from '@/components/v3'
 import { formatBRL } from '@/components/v3/money'
 import { focusRing } from '@/components/v3/focus'
 import { qk } from '@/features/shared/query'
-import { useShellMe } from '@/features/shell/shell-session'
+import { useShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import {
   atualizarServico,

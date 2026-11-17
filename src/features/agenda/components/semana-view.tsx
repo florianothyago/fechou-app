@@ -6,7 +6,7 @@ import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { dataCurta, plural, primeiroNome } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
-import type { Semana } from './agenda-contract'
+import type { Semana } from '../api/agenda-contract'
 
 interface Props {
   semana: Semana

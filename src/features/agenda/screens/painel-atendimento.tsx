@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { BotaoComando } from '@/features/agenda/components/botao-comando'
+import { BotaoComando } from '../screens/botao-comando'
 import { BanIcon, CalendarClockIcon, CheckIcon, Loader2Icon, LockOpenIcon, ReceiptTextIcon, UserXIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -13,12 +13,12 @@ import type { ClosingAppointment } from '@/features/fechamento'
 import { ClosingFlow } from '@/features/fechamento'
 import { qk } from '@/features/shared/query'
 import { Avatar } from '@/components/v3/avatar'
-import { useDesfazerNaoVeio } from '@/features/agenda/hooks/use-comando-agenda'
+import { useDesfazerNaoVeio } from '../hooks/use-comando-agenda'
 import { dataExtensa, primeiroNome } from '@/features/shared/formato'
-import type { ShellMe } from '@/features/shell/shell-session'
+import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
-import { faixaTexto, podeRemarcar, type BlocoDoDia, type SituacaoDoBloco } from './agenda-model'
-import { useDesfazerBloqueio } from './comandos-balcao'
+import { faixaTexto, podeRemarcar, type BlocoDoDia, type SituacaoDoBloco } from '../model/agenda-model'
+import { useDesfazerBloqueio } from '../hooks/comandos-balcao'
 
 const ROTULO: Record<SituacaoDoBloco, { texto: string; tom: PillTone }> = {
   agendado: { texto: 'Agendado', tom: 'neutral' },

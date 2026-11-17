@@ -1,5 +1,5 @@
-import type { GradeAgendamento, GradeProfissional } from '@/features/agenda/api/grade-contract'
-import type { BalcaoLacuna } from './agenda-contract'
+import type { GradeAgendamento, GradeProfissional } from '../api/grade-contract'
+import type { BalcaoLacuna } from '../api/agenda-contract'
 
 /**
  * Funções puras da Agenda do balcão: horas, blocos, lacunas e a conta do "soltar". Nada aqui grava nem decide

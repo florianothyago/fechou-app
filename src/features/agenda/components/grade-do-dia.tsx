@@ -9,12 +9,12 @@ import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { primeiroNome } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
-import type { Grade } from '@/features/agenda/api/grade-contract'
-import type { Balcao } from './agenda-contract'
+import type { Grade } from '../api/grade-contract'
+import type { Balcao } from '../api/agenda-contract'
 import {
   PX_POR_HORA, PX_POR_PASSO, blocosDa, calcularDestino, duracaoCurta, faixaTexto, faixasLivresDe, faixasLivresLocais, hm, ocupaHorario, paraMinutos, podeRemarcar,
   type BlocoDoDia, type FaixaLivre,
-} from './agenda-model'
+} from '../model/agenda-model'
 
 export interface SoltarEm {
   bloco: BlocoDoDia

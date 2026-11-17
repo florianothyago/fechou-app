@@ -10,7 +10,7 @@ import { arredondarParaCima, duracaoCurta, faixaTexto, hm, paraMinutos } from '@
 import type { Balcao } from '@/features/agenda'
 import { explicarRecusa, useComandoBloquear, useDesfazerBloqueio } from '@/features/agenda'
 import { horaDe } from '@/features/shared/formato'
-import type { ShellMe } from '@/features/shell/shell-session'
+import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 
 type Motivo = 'Almoço' | 'Pessoal' | 'Curso'
