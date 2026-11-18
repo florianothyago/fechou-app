@@ -82,11 +82,23 @@ export function PainelFichaCliente({
       onOpenChange={(open) => !open && onFechar()}
       title="Ficha da cliente"
       className="max-w-[480px]"
+      // Rodapé do próprio painel (cartão branco): o `sticky` com `bg-tile` (token inexistente) ficava transparente.
+      footer={onMandarMensagem ? (
+        <button
+          type="button"
+          disabled={ficha.optOutComunicacao || !ficha.telefone}
+          onClick={() => onMandarMensagem({ id: ficha.id, nome: ficha.nome, telefone: ficha.telefone })}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-action px-4 text-body font-semibold text-white hover:bg-action-h disabled:opacity-50"
+        >
+          <MessageCircle className="size-4" />
+          {ficha.optOutComunicacao ? 'Não quer mensagens' : !ficha.telefone ? 'Sem WhatsApp' : 'Mandar mensagem'}
+        </button>
+      ) : undefined}
     >
-      <div className="space-y-5 pb-8">
+      <div className="space-y-5">
         {/* Cabeçalho de Perfil */}
         <div className="flex items-center gap-3.5">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-purple/10 text-xl font-bold text-purple-dark">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-purple/10 text-xl font-bold text-purple-d">
             {inicial}
           </div>
           <div className="min-w-0 flex-1">
@@ -111,12 +123,12 @@ export function PainelFichaCliente({
         </div>
 
         {/* Ritmo de Visitas */}
-        <div className="rounded-2xl border border-line bg-surface-subtle p-3.5">
+        <div className="rounded-2xl border border-hair bg-tile-2 p-3.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-ink-2">Ritmo de visitas</span>
             <span className="text-ink-3">média de {ficha.cicloDias} dias</span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-hair">
             <div
               className={`h-full rounded-full ${stSumida ? 'bg-amber' : 'bg-purple'}`}
               style={{
@@ -133,7 +145,7 @@ export function PainelFichaCliente({
         {/* Perfil & Origem */}
         <div className="space-y-1.5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-3">Perfil</h3>
-          <div className="rounded-2xl border border-line bg-surface divide-y divide-line text-xs">
+          <div className="rounded-2xl border border-hair bg-tile divide-y divide-hair text-xs">
             <div className="flex items-center gap-3 p-3">
               <User className="size-4 text-ink-3" />
               <span className="font-medium text-ink">Aniversário</span>
@@ -158,13 +170,13 @@ export function PainelFichaCliente({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-3">
-              Cuidados <span className="font-normal lowercase text-ink-4">(dado de saúde)</span>
+              Cuidados <span className="font-normal lowercase text-ink-3">(dado de saúde)</span>
             </h3>
             {!mostrarFormCuidado && (
               <button
                 type="button"
                 onClick={() => setMostrarFormCuidado(true)}
-                className="text-xs font-medium text-purple-dark hover:underline"
+                className="text-xs font-medium text-purple-d hover:underline"
               >
                 + Adicionar cuidado
               </button>
@@ -173,13 +185,13 @@ export function PainelFichaCliente({
 
           {mostrarFormCuidado && (
             <form onSubmit={handleSalvarCuidado} className="rounded-2xl border border-purple/30 bg-purple/5 p-3.5 space-y-3">
-              <div className="text-xs font-semibold text-purple-dark">Registrar cuidado ou alergia</div>
+              <div className="text-xs font-semibold text-purple-d">Registrar cuidado ou alergia</div>
               <input
                 type="text"
                 placeholder="Ex: Alergia a amônia, couro cabeludo sensível"
                 value={novoCuidadoTexto}
                 onChange={(e) => setNovoCuidadoTexto(e.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-purple"
+                className="w-full rounded-xl border border-hair bg-tile px-3 py-2 text-xs outline-none focus:border-purple"
                 required
               />
               <label className="flex items-start gap-2 text-micro text-ink-2 cursor-pointer">
@@ -187,7 +199,7 @@ export function PainelFichaCliente({
                   type="checkbox"
                   checked={consentimentoAceito}
                   onChange={(e) => setConsentimentoAceito(e.target.checked)}
-                  className="mt-0.5 rounded border-line text-purple focus:ring-0"
+                  className="mt-0.5 rounded border-hair text-purple focus:ring-0"
                   required
                 />
                 <span>A cliente autorizou o registro deste dado de saúde conforme a política de privacidade (LGPD).</span>
@@ -196,7 +208,7 @@ export function PainelFichaCliente({
                 <button
                   type="button"
                   onClick={() => setMostrarFormCuidado(false)}
-                  className="rounded-xl px-2.5 py-1 text-xs text-ink-3 hover:bg-surface"
+                  className="rounded-xl px-2.5 py-1 text-xs text-ink-3 hover:bg-tile"
                 >
                   Cancelar
                 </button>
@@ -226,7 +238,7 @@ export function PainelFichaCliente({
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-line p-3 text-center text-xs text-ink-3">
+            <div className="rounded-2xl border border-dashed border-hair p-3 text-center text-xs text-ink-3">
               Nenhum cuidado de saúde registrado
             </div>
           )}
@@ -236,7 +248,7 @@ export function PainelFichaCliente({
         <div className="space-y-1.5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-3">Histórico de Atendimentos</h3>
           {ficha.historico.length > 0 ? (
-            <div className="rounded-2xl border border-line bg-surface divide-y divide-line text-xs">
+            <div className="rounded-2xl border border-hair bg-tile divide-y divide-hair text-xs">
               {ficha.historico.slice(0, 5).map((a) => (
                 <div key={a.agendamentoId} className="flex items-center justify-between p-3">
                   <div>
@@ -252,26 +264,12 @@ export function PainelFichaCliente({
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-line bg-surface p-3 text-center text-xs text-ink-3">
+            <div className="rounded-2xl border border-hair bg-tile p-3 text-center text-xs text-ink-3">
               Nenhum atendimento finalizado ainda
             </div>
           )}
         </div>
 
-        {/* Ações de Rodapé */}
-        <div className="sticky bottom-0 -mx-6 -mb-8 border-t border-line bg-surface/90 p-4 backdrop-blur-md flex items-center gap-3">
-          {onMandarMensagem && (
-            <button
-              type="button"
-              disabled={ficha.optOutComunicacao || !ficha.telefone}
-              onClick={() => onMandarMensagem({ id: ficha.id, nome: ficha.nome, telefone: ficha.telefone })}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-purple px-4 py-2.5 text-xs font-medium text-white shadow-sm hover:bg-purple-dark disabled:opacity-50"
-            >
-              <MessageCircle className="size-4" />
-              {ficha.optOutComunicacao ? 'Não quer mensagens' : !ficha.telefone ? 'Sem WhatsApp' : 'Mandar mensagem'}
-            </button>
-          )}
-        </div>
       </div>
     </SidePanel>
   )
