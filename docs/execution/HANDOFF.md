@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-17
+updated: 2026-11-18
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,15 @@ project: Fechou
 # Última passagem de bastão
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
+
+## Handoff #077 — lapidação: passo 0 e moldura (tela 1)
+
+- **Causa do topo desbotado (tela 1 da lapidação):** `.amb` (fundo vivo, `absolute`, `z-index: 0`) era pintado por cima do conteúdo sem posição. O lab usa `.scroll > :not(.amb) { position: relative; z-index: 1 }`. Correção em `src/app/layout.tsx`: conteúdo numa camada `relative z-[1]`; janelas e avisos (portais no `body`) seguem por cima. Vale para todas as telas, não só a profissional.
+- **Contraste revelado:** com o fundo atrás, o axe passou a medir o `PillTag` `info` (`purple-d` sobre `purple-50`, 4,25:1) e o E2E `AUD-SERVICOS-PRO` falhou. Novo token `--purple-ink` (#6B52BB, 5,26:1) só nesse texto; `purple-d` dos botões não mudou.
+- **`text-ink-3` não alterado:** já existe decisão de Thyago (2026-10-30, comentário em `globals.css`) de manter o valor do lab abaixo de AA. O achado do handoff #072 contradiz essa decisão; pendente de Thyago confirmar se reabre.
+- **Passo 0:** 40 capturas novas em `app-shots/` (scripts `capture-shots`, `capture-gestora-desk` com porta 3003 e telas principais por perfil). 45 estados intermediários (janelas, passos de fluxo, sub-seções de configurações) ainda são capturas antigas: não há roteiro automático para eles. Galeria lab × app para Thyago avaliar (artefato privado). Notas do `STATUS-TELAS.md` não foram refeitas: aguardam a avaliação de Thyago na galeria.
+- **Gates:** `test:arch` 21, vitest 1106, `tsc`, `lint`, `build`, `test:ui` 55, E2E 23/23, visual 3/3.
+- **Next Action Prompt:** Thyago avalia a galeria; refazer as notas do `STATUS-TELAS.md` com a avaliação; decidir `text-ink-3`; seguir a ordem do handoff #074 (tela 2: Financeiro › Visão geral).
 
 ## Handoff #076 — limpeza pós-fundação
 
