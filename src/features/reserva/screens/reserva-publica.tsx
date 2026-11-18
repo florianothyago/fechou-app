@@ -116,7 +116,7 @@ export function ReservaPublica({ slug, profissionalDoLink = null, marcarDeNovo =
       errorTitle={vitrine.error && 'kind' in vitrine.error && vitrine.error.kind === 'not-found' ? 'Salão não encontrado' : 'Não foi possível abrir a vitrine'}
       errorDescription="Confira o link e a internet e tente de novo."
       rows={4}
-      className="mx-auto mt-16 max-w-[400px]"
+      className={vitrine.data ? undefined : 'mx-auto mt-16 max-w-[400px]'}
     >
       {(v) => <Fluxo slug={slug} vitrine={v} profissionalDoLink={profissionalDoLink} marcarDeNovo={marcarDeNovo} />}
     </ReadStateView>
