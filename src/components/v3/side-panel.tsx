@@ -25,6 +25,8 @@ export interface SidePanelProps {
 /**
  * Painel lateral do computador, sobre `ui/sheet` (Radix Dialog). Sobrepõe à direita sem empurrar a
  * tabela; largura entre 400 e 520 px; vidro forte só no cabeçalho e conteúdo opaco.
+ * Do `sm` para cima flutua como no lab (`desk-05`): margem da borda, cantos arredondados, fundo creme e rodapé
+ * em cartão branco (decisão de Thyago, 2026-11-18). No celular segue de borda a borda.
  * Abrir outro item: troque o `children` com o painel aberto (não empilha).
  */
 export function SidePanel({
@@ -50,13 +52,13 @@ export function SidePanel({
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
             'fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col bg-tile shadow-float outline-none',
-            'sm:w-[clamp(400px,40vw,520px)] sm:rounded-l-panel',
+            'sm:inset-y-2.5 sm:right-2.5 sm:h-auto sm:w-[clamp(400px,40vw,520px)] sm:overflow-hidden sm:rounded-panel sm:bg-background',
             'ease-sheet data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=closed]:slide-out-to-right',
             'data-[state=open]:animate-in data-[state=open]:duration-[400ms] data-[state=open]:slide-in-from-right',
             className,
           )}
         >
-          <header className="glass-strong sticky top-0 z-10 flex shrink-0 items-start gap-3 px-5 py-4 sm:rounded-tl-panel">
+          <header className="glass-strong sticky top-0 z-10 flex shrink-0 items-start gap-3 px-5 py-4 sm:rounded-t-panel">
             <div className="min-w-0 flex-1">
               <SheetTitle className="text-title-lg font-semibold tracking-[-0.015em] text-ink">{title}</SheetTitle>
               {description ? (
@@ -74,7 +76,7 @@ export function SidePanel({
             </SheetClose>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-          {footer ? <footer className="shrink-0 border-t border-hair px-5 py-4">{footer}</footer> : null}
+          {footer ? <footer className="shrink-0 border-t border-hair px-5 py-4 sm:mx-3 sm:mb-3 sm:rounded-tile sm:border-0 sm:bg-tile sm:shadow-lift">{footer}</footer> : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </Sheet>
