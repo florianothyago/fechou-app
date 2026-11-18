@@ -11,6 +11,16 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #076 — limpeza pós-fundação
+
+- **Decisão (Thyago, 2026-11-18):** dado do dia e comandos ficam na `agenda` (spec UI-FUND-04 §C).
+- **Removidos (nenhum import):** 9 componentes de `components/ui` (`button`, `calendar`, `carousel`, `chart`, `input-otp`, `table`, `tabs`, `toggle-group`, `toggle`), `shared/session/session-user.ts`, `financeiroReceiptCodecs.ts`, `components/v3/mobile-header.tsx`; pacotes `embla-carousel-react`, `input-otp`, `react-day-picker`, `recharts`.
+- **Renomeados:** `fechamento/` `closing-flow` → `fluxo-fechamento`, `closing-recovery-panel` → `painel-recuperacao`, `closing-contract`/`closing-client` → `fechamento-*`; `clientes/` `customers-*`/`use-customers` → `clientes-*`/`use-clientes`. Backend (`src/modules`) fora do escopo.
+- **Fotos das telas atuais:** 52 capturas (artefato privado de Thyago) com `db:seed:demo` em 55434; colunas "Bruna Convidada" na agenda são resíduo dos testes de integração no mesmo banco.
+- **Arquivos > 400 linhas:** divididos no início da ficha de cada tela, em commit só de reorganização antes do visual.
+- **Gates:** `test:arch` 21, vitest 1106, `tsc`, `lint`, `build`, `test:ui` 55, E2E 23/23, visual 3/3.
+- **Next Action Prompt:** passo 0 da lapidação (capturas novas + `STATUS-TELAS.md`), contraste de `text-ink-3`, depois moldura da profissional.
+
 ## Handoff #075 — `UI-FUND-04` concluída (etapa D)
 
 - **D, uma fatia por área** (`fechamento` → `agenda` → `inicio` → `profissional` → `financeiro` → `clientes` → `cadastros` → `configuracoes` → `reserva` → `onboarding` → `shell`): commit só de `git mv` e depois commit de imports/fachada, gates verdes em cada uma.
