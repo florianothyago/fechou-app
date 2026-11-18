@@ -325,7 +325,7 @@ function AgendaDaProfissional({ me }: { me: ShellMe }) {
 export function AgendaProfissionalPage() {
   const sessao = useShellMe()
   return (
-    <ReadStateView state={toReadState(sessao)} onRetry={() => void sessao.refetch()} errorTitle="Não foi possível abrir a agenda" rows={3} className="mx-auto mt-10 max-w-md">
+    <ReadStateView state={toReadState(sessao)} onRetry={() => void sessao.refetch()} errorTitle="Não foi possível abrir a agenda" rows={3} className={sessao.data ? undefined : 'mx-auto mt-10 max-w-md'}>
       {(me) => <AgendaDaProfissional me={me} />}
     </ReadStateView>
   )

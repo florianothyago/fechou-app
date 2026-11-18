@@ -565,7 +565,7 @@ function InicioDaProfissional({ me }: { me: ShellMe }) {
 export function InicioProfissionalPage() {
   const sessao = useShellMe()
   return (
-    <ReadStateView state={toReadState(sessao)} onRetry={() => void sessao.refetch()} errorTitle="Não foi possível abrir o início" rows={3} className="mx-auto mt-10 max-w-md">
+    <ReadStateView state={toReadState(sessao)} onRetry={() => void sessao.refetch()} errorTitle="Não foi possível abrir o início" rows={3} className={sessao.data ? undefined : 'mx-auto mt-10 max-w-md'}>
       {(me) => <InicioDaProfissional me={me} />}
     </ReadStateView>
   )

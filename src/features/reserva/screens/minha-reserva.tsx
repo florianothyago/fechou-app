@@ -64,7 +64,7 @@ export function MinhaReserva({ slug, link }: MinhaReservaProps) {
       errorTitle="Não foi possível abrir sua reserva"
       errorDescription="Confira a internet e tente de novo."
       rows={4}
-      className="mx-auto mt-16 max-w-[400px]"
+      className={resumo.data ? undefined : 'mx-auto mt-16 max-w-[400px]'}
     >
       {(r) => <Fluxo slug={slug} link={link} r={r} vitrine={vitrine.data ?? null} />}
     </ReadStateView>
