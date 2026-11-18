@@ -45,5 +45,5 @@ Nível: ficha completa (refazer tela). Referência: lab `desk-21..24`. Só gesto
 
 - **Corrigido:** "Resultado do salão" cortava o valor ("-R$ 2.527,..."). Indicador estreito usa reais inteiros (`moneyInteiro`), como o lab (`R$ 11.140`); o valor completo fica no `title`.
 - **Corrigido:** cartão da profissional cortava o nome ("Dani Mec...") e quebrava o ticket. Agora nome em cima, linha inteira; abaixo, anel da agenda com "Faturou" e "Ticket", como o lab `desk-22`.
-- **Para Thyago decidir:** o mapa de ocupação parece vazio no demo porque a ocupação real é 0–5% e a escala de cor vai de 0 a 100%. Opção: escala relativa ao maior valor do período (mostra onde há mais movimento, mas 5% pareceria "cheio").
+- **Decidido por Thyago (2026-11-18):** mapa de ocupação com escala de cor relativa ao maior valor do período; o rótulo da célula mostra o % real.
 - **Sub-visões (Serviços, Clientes, Ocupação):** as capturas `desk-22..24` em `app-shots/` são cópias do lab, não do app. As diferenças restantes dependem das pendências de backend acima (lucro por serviço, adicionais, origem e série de clientes, faltas).

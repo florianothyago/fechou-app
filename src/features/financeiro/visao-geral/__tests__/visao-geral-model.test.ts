@@ -94,6 +94,14 @@ describe('Visão geral — model', () => {
     expect(nivelRampa(100)).toBe(7)
   })
 
+  it('mapa de ocupação usa escala relativa ao maior valor do período', () => {
+    const g = gradeOcupacao([{ diaSemana: 1, hora: 9, pct: 5 }, { diaSemana: 1, hora: 10, pct: 0 }])
+    expect(g.maximo).toBe(5)
+    expect(nivelRampa(5, g.maximo)).toBe(7)
+    expect(nivelRampa(0, g.maximo)).toBe(1)
+    expect(nivelRampa(0, 0)).toBe(1)
+  })
+
   it('C21: valores grandes no eixo e no texto', () => {
     expect(compacto(1_234_567)).toBe('1,2 mi')
     expect(compacto(12_400)).toBe('12 mil')

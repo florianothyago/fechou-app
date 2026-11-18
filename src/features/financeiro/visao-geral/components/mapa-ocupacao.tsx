@@ -30,7 +30,7 @@ export function MapaOcupacao({ grade }: { grade: ReturnType<typeof gradeOcupacao
                     title={titulo}
                     aria-label={titulo}
                     className="h-6 min-w-6 rounded-md"
-                    style={{ background: v === null ? 'transparent' : `var(--chart-seq-${nivelRampa(v)})` }}
+                    style={{ background: v === null ? 'transparent' : `var(--chart-seq-${nivelRampa(v, grade.maximo)})` }}
                   />
                 )
               })}
