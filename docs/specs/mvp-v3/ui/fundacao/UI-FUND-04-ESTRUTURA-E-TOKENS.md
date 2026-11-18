@@ -101,12 +101,12 @@ Ciclos atuais: `inicio ↔ gestora-mobile` (`inicio-page.tsx:10` ↔ `gestora-in
 | --- | --- | --- |
 | `inicio/avatar.tsx` | `components/v3/avatar.tsx` | visual sem regra; usado por 9 áreas |
 | genéricos de `inicio/hoje-model.ts` (`primeiroNome`, `plural`, `dataCurta`, `dataExtensa`, `somarDias`, `diasDaSemana`, `semanaCurta`, `minutosAgora`, `horaDe`) | `features/shared/formato/` | formatação pt-BR sem regra de negócio |
-| o que é do dia em `hoje-model.ts` | `inicio/model/` | conceito do Início |
+| o que é do dia em `hoje-model.ts`, `hoje-contract`, `use-hoje` | `agenda/model/`, `agenda/api/`, `agenda/hooks/` | a agenda celular também lê o dia; em `inicio` criaria `agenda → inicio` e reabriria o ciclo (decisão de Thyago, 2026-11-18) |
 | `gestora-mobile/grade-contract.ts`, `use-grade.ts` | `agenda/api/`, `agenda/hooks/` | grade é conceito da agenda |
 | `gestora-mobile/gestora-agenda.tsx` | `agenda/screens/agenda-celular.tsx` | mesma área em outra largura |
 | `gestora-mobile/gestora-inicio.tsx` | `inicio/screens/inicio-celular.tsx` | idem |
 | `gestora-mobile/aviso-computador.tsx` | `components/v3/aviso-computador.tsx` | visual; usado por cadastros e financeiro |
-| `inicio/comandos-agenda.tsx` (`BotaoComando`, `useDesfazerNaoVeio`) | `agenda/hooks/` + `agenda/components/` | comando da agenda |
+| `inicio/comandos-agenda.tsx` (`BotaoComando`, `useDesfazerNaoVeio`) | `agenda/hooks/` + `agenda/screens/` | comando da agenda; `BotaoComando` usa hook, então fica em `screens/` (UI-008) |
 | `inicio/__tests__/apoio.tsx` | `tests/helpers/ui/apoio.tsx` | ajudante de teste |
 | `src/features/gestora-mobile/` | removida | conteúdo redistribuído |
 
