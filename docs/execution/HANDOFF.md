@@ -11,6 +11,19 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #078 — lapidação telas 2 a 6 e painel flutuante
+
+- **Merge:** PRs #10–#16 na `main` em ordem (CI do GitHub não roda: billing da conta; gates locais verdes antes de cada um). **Thyago decidiu (2026-11-18): sem PR daqui em diante** — commits na branch, gates locais, `git merge --no-ff` na `main` e push.
+- **Tela 2 (Visão geral):** "Resultado do salão" em reais inteiros (`moneyInteiro`), cartão da profissional com nome inteiro; mapa de ocupação com escala relativa ao maior valor do período (decisão de Thyago). Ficha atualizada.
+- **Tela 3 (Início/Agenda):** "Chegou sem horário" do Início abre o painel da Agenda (`/agenda?acao=chegou-sem-horario`); cabeçalho da coluna sem vínculo; hora cheia some perto da linha "agora"; cancelado/falta sobre horário livre vira faixa estreita listrada (decisão de Thyago).
+- **Tela 4 (Fechar comanda):** `fluxo-fechamento` dividido (1.148 → 719 linhas; D1 parcial, só movimento). Falta subir os 29 `useState` para `hooks/use-fechamento.ts`. Gorjeta da gestora segue campo de texto (lab do computador não mostra).
+- **Painel lateral:** `SidePanel` flutua do `sm` para cima, como `desk-05` (decisão de Thyago); vale para todos os painéis.
+- **Tela 5 (Reserva):** `ReadStateView` aplica `className` também com dados; a margem de carregamento empurrava 64 px a reserva, minha reserva e telas da profissional. Corrigido nas quatro.
+- **Tela 6 (Clientes):** removidos números fixos ("186 clientes ativas", `|| 31`, "9 depois de mensagem"); tokens inexistentes (`surface`, `line`, `purple-dark`, `ink-4`) trocados; botão da ficha no rodapé do painel. **Iniciais mantidas** (decisão de Thyago): `Avatar` envia o nome ao dicebear, o que não serve para dado de cliente.
+- **Achados abertos:** banco demo com 4 "Bruna Convidada" (sobra do `capture-gestora-desk`) aperta a Agenda; especialidade da profissional não existe no contrato; `text-ink-3` segue pendente.
+- **Gates:** `test:arch` 21, vitest 1110, `tsc`, `lint`, `build`, `test:ui` 55, E2E 23/23, visual 3/3.
+- **Next Action Prompt:** D1 do fechamento (estado em `hooks/use-fechamento.ts`, E2E `closing-recovery`); refazer notas do `STATUS-TELAS.md`; Mensagens só com spec de produto.
+
 ## Handoff #077 — lapidação: passo 0 e moldura (tela 1)
 
 - **Causa do topo desbotado (tela 1 da lapidação):** `.amb` (fundo vivo, `absolute`, `z-index: 0`) era pintado por cima do conteúdo sem posição. O lab usa `.scroll > :not(.amb) { position: relative; z-index: 1 }`. Correção em `src/app/layout.tsx`: conteúdo numa camada `relative z-[1]`; janelas e avisos (portais no `body`) seguem por cima. Vale para todas as telas, não só a profissional.
