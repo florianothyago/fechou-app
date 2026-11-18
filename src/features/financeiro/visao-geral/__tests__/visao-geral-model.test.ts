@@ -1,6 +1,7 @@
 // UI-FUND-03 AC-03.2: casos de borda do model da Visão geral.
 import { describe, expect, it } from 'vitest'
 import {
+  moneyInteiro,
   compacto, escalaEixo, formatarVariacao, gradeOcupacao, money, nivelRampa, pctDe,
   resumoPrevisao, rotuloPeriodo, serieDiaria, serieMensal, ticketDe, tipoDoPeriodo,
 } from '../model/visao-geral'
@@ -8,6 +9,12 @@ import {
 const p = (data: string, realizado: number | null, previsto: number | null = null) => ({ data, realizado, previsto })
 
 describe('Visão geral — model', () => {
+  it('moneyInteiro arredonda para reais inteiros, inclusive negativo', () => {
+    expect(moneyInteiro(-2527.76)).toBe(moneyInteiro(-2528))
+    expect(moneyInteiro(-2527.76)).not.toMatch(/,\d{2}$/)
+    expect(moneyInteiro(11140.4)).toMatch(/11\.140$/)
+  })
+
   it('C2: meta com valor mostra % real e barra limitada a 100', () => {
     const r = resumoPrevisao([p('2026-10-01', 600), p('2026-10-31', null, 1200)], 1000)
     expect(r.pctMeta).toBe(120)

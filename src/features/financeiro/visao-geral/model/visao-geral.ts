@@ -20,6 +20,11 @@ export function money(v: number): string {
   return formatBRL(Math.round(v * 100) / 100).replace(/,00$/, '')
 }
 
+/** Reais inteiros para indicador grande, como o lab (`R$ 11.140`): os centavos cortavam o cartão estreito. */
+export function moneyInteiro(v: number): string {
+  return money(Math.round(v))
+}
+
 /** Rótulo curto de eixo: 950, 1,5 mil, 12 mil, 1,2 mi (C21). */
 export function compacto(v: number): string {
   const s = v < 0 ? '−' : ''

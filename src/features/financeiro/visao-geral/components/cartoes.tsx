@@ -50,7 +50,7 @@ export function StatTile({
         <span className="grid size-7 flex-none place-items-center rounded-lg bg-purple-50 text-purple-d">{icone}</span>
         <span className="text-label font-medium text-ink-2">{label}</span>
       </div>
-      <b className={cn('mt-2 truncate text-display-sm leading-tight font-semibold tracking-tight', negativo ? 'text-red' : 'text-ink')}>
+      <b title={valor} className={cn('mt-2 truncate text-display-sm leading-tight font-semibold tracking-tight', negativo ? 'text-red' : 'text-ink')}>
         {valor}
       </b>
       {variacao && (

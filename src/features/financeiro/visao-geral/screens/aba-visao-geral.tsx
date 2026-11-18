@@ -23,7 +23,7 @@ import { GraficoAcumulado, GraficoMensal } from '../components/graficos'
 import { MapaOcupacao } from '../components/mapa-ocupacao'
 import { useVisaoGeral } from '../hooks/use-visao-geral'
 import {
-  formatarVariacao, gradeOcupacao, money, pctDe, rankingServicos, resumoPrevisao,
+  formatarVariacao, gradeOcupacao, money, moneyInteiro, pctDe, rankingServicos, resumoPrevisao,
   rotuloPeriodo, serieDiaria, serieMensal, ticketDe, tipoDoPeriodo, type Periodo,
 } from '../model/visao-geral'
 
@@ -144,7 +144,7 @@ function Conteudo({
         </div>
         <StatTile icone={<ReceiptTextIcon className="size-4" />} label="Ticket médio" valor={money(ind.ticketMedio)}
           variacao={formatarVariacao(ind.variacaoPct.ticketMedio)} comparacao={comparacao} />
-        <StatTile icone={<HomeIcon className="size-4" />} label="Resultado do salão" valor={money(ind.resultado)} negativo={ind.resultado < 0} />
+        <StatTile icone={<HomeIcon className="size-4" />} label="Resultado do salão" valor={moneyInteiro(ind.resultado)} negativo={ind.resultado < 0} />
         <StatTile icone={<CalendarIcon className="size-4" />} label="Agenda ocupada" valor={`${Math.round(ind.ocupacaoPct)}%`}
           variacao={formatarVariacao(ind.variacaoPct.ocupacaoPct)} comparacao={comparacao} />
         <StatTile icone={<UsersIcon className="size-4" />} label="Atendimentos" valor={String(ind.atendimentos)}
@@ -262,16 +262,20 @@ function Profissionais({ profissionais }: { profissionais: VisaoGeral['profissio
       {!profissionais.length ? (
         <Vazio>Nenhuma profissional atendeu neste período</Vazio>
       ) : (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 p-0">
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 p-0">
           {profissionais.map(p => {
             const ticket = ticketDe(p.faturamento, p.atendimentos)
             return (
-              <li key={p.profissional.id} className="flex items-center gap-3 rounded-card bg-tile-2 p-3">
-                <RingGauge pct={p.ocupacaoPct} label="agenda" sz={48} />
-                <div className="flex min-w-0 flex-col">
-                  <b className="truncate text-body font-semibold text-ink" title={p.profissional.nome}>{p.profissional.nome}</b>
-                  <span className="text-meta text-ink-2">{money(p.faturamento)}</span>
-                  <span className="text-micro text-ink-2">ticket {ticket === null ? '—' : money(ticket)}</span>
+              <li key={p.profissional.id} className="flex min-w-0 flex-col gap-2 rounded-card bg-tile-2 p-3">
+                <b className="truncate text-body font-semibold text-ink" title={p.profissional.nome}>{p.profissional.nome}</b>
+                <div className="flex items-center gap-3">
+                  <RingGauge pct={p.ocupacaoPct} label="agenda" sz={48} />
+                  <dl className="m-0 flex min-w-0 flex-col">
+                    <dt className="text-micro text-ink-2">Faturou</dt>
+                    <dd className="m-0 text-meta font-semibold text-ink tabular-nums">{money(p.faturamento)}</dd>
+                    <dt className="text-micro text-ink-2">Ticket</dt>
+                    <dd className="m-0 text-meta text-ink tabular-nums">{ticket === null ? '—' : money(ticket)}</dd>
+                  </dl>
                 </div>
               </li>
             )
