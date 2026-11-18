@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Testes não são interface: textos de exemplo como `text-[length:var(--x)]` viram CSS inválido. */
+@source not "../**/__tests__";
+@source not "../**/*.test.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -79,6 +82,23 @@
 /* Raios, sombras e curvas do lab v3. `static` emite as variáveis sempre, para
    as utilities (rounded-tile, shadow-soft, ease-sheet) e para CSS próprio (glass). */
 @theme static {
+  /* Escala tipográfica (UI-FUND-04 §A.1): nomes dos tamanhos do lab v3, sem line-height. */
+  --text-micro: 11px;
+  --text-caption: 11.5px;
+  --text-meta: 12px;
+  --text-label: 12.5px;
+  --text-body-sm: 13px;
+  --text-body: 13.5px;
+  --text-body-lg: 14px;
+  --text-button: 14.5px;
+  --text-title-sm: 15px;
+  --text-title: 17px;
+  --text-title-lg: 19px;
+  --text-heading: 22px;
+  --text-display-sm: 30px;
+  --text-display: 32px;
+  --text-display-lg: 40px;
+  --text-hero: 46px;
   --radius-chip: 12px;
   --radius-card: 18px;
   --radius-panel: 24px;

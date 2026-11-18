@@ -34,7 +34,7 @@ export function Pill({ icon, count, pressed = false, className, children, type =
       aria-pressed={pressed}
       data-slot="v3-pill"
       className={cn(
-        'inline-flex min-h-11 flex-none items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-[background-color,color,transform] duration-200 ease-standard active:scale-[.97] md:min-h-10',
+        'inline-flex min-h-11 flex-none items-center gap-2 rounded-full px-4 text-body font-medium transition-[background-color,color,transform] duration-200 ease-standard active:scale-[.97] md:min-h-10',
         pressed ? 'bg-ink text-white' : 'bg-tile/50 text-ink-2 ring-1 ring-inset ring-ink/14 hover:bg-tile/80',
         focusRing,
         className,
@@ -46,7 +46,7 @@ export function Pill({ icon, count, pressed = false, className, children, type =
       {count != null ? (
         <em
           className={cn(
-            'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11.5px] font-bold not-italic',
+            'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-caption font-bold not-italic',
             pressed ? 'bg-white/20 text-white' : 'bg-tile-2 text-ink-2',
           )}
         >
@@ -69,7 +69,7 @@ export function PillTag({ icon, count, tone = 'neutral', className, children, ..
       data-slot="v3-pill-tag"
       data-tone={tone}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold [&_svg]:size-3',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold [&_svg]:size-3',
         tones[tone],
         className,
       )}

@@ -42,7 +42,7 @@ As capturas de tela e vídeos em `auditoria-20261104/` **serão mantidos** a ped
    - `src/features/catalog/` (substituído por `src/features/cadastros/`)
    - `src/features/identity/` (substituído por `src/app/login/` e `src/features/onboarding/`)
    - `src/features/professional/` (substituído por `src/features/profissional/`)
-   - `src/features/crm/` (substituído por `src/features/customers/` e `src/modules/comunicacao/`)
+   - `src/features/crm/` (substituído por `src/features/clientes/` e `src/modules/comunicacao/`)
 4. **Documentos Markdown Redundantes:**
    - `app/docs/Decisions.md` (substituído integralmente pelo catálogo em `app/docs/adr/`)
    - `app/docs/Current-State.md` (ponteiro redundante para `docs/execution/STATE.md`)

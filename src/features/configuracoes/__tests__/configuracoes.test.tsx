@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Toaster } from '@/components/ui/sonner'
 import { definirTela } from '@/features/shell/__tests__/harness'
-import { ConfiguracoesPage } from '../configuracoes-page'
-import { descreverMudancas } from '../components/secao-historico'
-import { filtrarSecoes } from '../components/secoes'
+import { ConfiguracoesPage } from '../screens/configuracoes-page'
+import { descreverMudancas } from '../screens/secao-historico'
+import { filtrarSecoes } from '../model/secoes'
 
 type Chamada = { url: string; method: string; body: unknown }
 type Resposta = { status: number; body?: unknown }

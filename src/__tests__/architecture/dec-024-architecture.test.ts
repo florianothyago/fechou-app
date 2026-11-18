@@ -505,7 +505,7 @@ describe('DEC-024 & DEC-025 — Architectural Fitness Functions (Guardrails Agê
 
   it('ARCH-005: Toda transação deve usar withSerializableTx / declarar TransactionIsolationLevel.Serializable', () => {
     const allSrcFiles = listFilesRecursive(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f)).filter(
-      (f) => !f.endsWith('.test.ts') && !f.endsWith('prisma-retry.ts')
+      (f) => !f.endsWith('.test.ts')
     )
 
     const missingIsolationViolations: string[] = []

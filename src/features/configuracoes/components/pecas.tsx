@@ -6,7 +6,7 @@ import { LoaderCircleIcon } from 'lucide-react'
 import { PillTag, Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { cn } from '@/lib/utils'
-import type { SalvarSecao } from '../use-configuracoes'
+import type { SalvarSecao } from '../model/salvar-secao'
 
 /** Cartão opaco de ajustes (`.cfgc3` do lab): vidro só na moldura, nunca em formulário. */
 export function Cartao({
@@ -22,7 +22,7 @@ export function Cartao({
 }) {
   return (
     <Tile variant="solid" as="section" className={cn('px-[18px] py-4', className)}>
-      {titulo ? <h3 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold text-ink">{titulo}</h3> : null}
+      {titulo ? <h3 className="mb-1.5 flex items-center gap-2 text-title-sm font-semibold text-ink">{titulo}</h3> : null}
       {children}
       {rodape}
     </Tile>
@@ -44,10 +44,10 @@ export function Linha({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2 border-b border-hair py-2.5 last:border-b-0">
       <div className="min-w-0 flex-1 basis-48">
-        <b id={id} className="block text-[13.5px] font-semibold text-ink">
+        <b id={id} className="block text-body font-semibold text-ink">
           {titulo}
         </b>
-        {apoio ? <span className="block text-[11.5px] text-ink-3">{apoio}</span> : null}
+        {apoio ? <span className="block text-caption text-ink-3">{apoio}</span> : null}
       </div>
       {children}
     </div>
@@ -57,14 +57,14 @@ export function Linha({
 export function CabecalhoDaSecao({ titulo, descricao }: { titulo: string; descricao: string }) {
   return (
     <div className="mb-3">
-      <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-ink">{titulo}</h2>
-      <p className="mt-0.5 text-[13px] text-ink-2">{descricao}</p>
+      <h2 className="text-title-lg font-semibold tracking-[-0.015em] text-ink">{titulo}</h2>
+      <p className="mt-0.5 text-body-sm text-ink-2">{descricao}</p>
     </div>
   )
 }
 
 export const campoClasses = cn(
-  'h-10 rounded-[10px] border border-ink/14 bg-white px-2.5 text-[13px] text-ink placeholder:text-ink-3 disabled:opacity-60',
+  'h-10 rounded-[10px] border border-ink/14 bg-white px-2.5 text-body-sm text-ink placeholder:text-ink-3 disabled:opacity-60',
   focusRing,
 )
 
@@ -130,7 +130,7 @@ export function Atalhos<T extends number>({
           aria-pressed={valor === v}
           onClick={() => onChange(v)}
           className={cn(
-            'min-h-8 rounded-full px-2.5 text-[12px] font-medium transition-colors',
+            'min-h-8 rounded-full px-2.5 text-meta font-medium transition-colors',
             valor === v ? 'bg-action text-white' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
             focusRing,
           )}
@@ -171,7 +171,7 @@ export function CampoNumero({
         onBlur={() => setTexto(null)}
         className={cn(campoClasses, 'w-20 text-center')}
       />
-      <span className="text-[12px] text-ink-3">{unidade}</span>
+      <span className="text-meta text-ink-3">{unidade}</span>
     </span>
   )
 }
@@ -199,18 +199,18 @@ export function BarraSalvar({
     >
       <div className="min-w-0 flex-1 basis-56" aria-live="polite">
         {estado.erro ? (
-          <p role="alert" className="text-[13px] font-medium text-red">
+          <p role="alert" className="text-body-sm font-medium text-red">
             {estado.erro}
           </p>
         ) : null}
         {estado.incerto ? (
-          <p className="text-[12.5px] text-ink-2">
+          <p className="text-label text-ink-2">
             Não deu para confirmar se salvou. Tente de novo: é a mesma tentativa, nada será duplicado.
           </p>
         ) : estado.enviando ? (
-          <p className="text-[12.5px] text-ink-2">Salvando…</p>
+          <p className="text-label text-ink-2">Salvando…</p>
         ) : sujo && !estado.erro ? (
-          <p className="text-[12.5px] text-ink-2">Alterações ainda não salvas.</p>
+          <p className="text-label text-ink-2">Alterações ainda não salvas.</p>
         ) : null}
       </div>
       <div className="flex gap-2">
@@ -218,7 +218,7 @@ export function BarraSalvar({
           <button
             type="button"
             onClick={estado.tentarDeNovo}
-            className={cn('inline-flex min-h-10 items-center rounded-full bg-action px-4 text-[13px] font-semibold text-white', focusRing)}
+            className={cn('inline-flex min-h-10 items-center rounded-full bg-action px-4 text-body-sm font-semibold text-white', focusRing)}
           >
             Tentar de novo
           </button>
@@ -229,7 +229,7 @@ export function BarraSalvar({
               onClick={onDescartar}
               disabled={!sujo || estado.ocupado}
               className={cn(
-                'inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink disabled:opacity-50',
+                'inline-flex min-h-10 items-center rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink disabled:opacity-50',
                 focusRing,
               )}
             >
@@ -240,7 +240,7 @@ export function BarraSalvar({
               onClick={onSalvar}
               disabled={!sujo || !podeSalvar || estado.ocupado}
               className={cn(
-                'inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-4 text-[13px] font-semibold text-white disabled:opacity-50',
+                'inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-4 text-body-sm font-semibold text-white disabled:opacity-50',
                 focusRing,
               )}
             >

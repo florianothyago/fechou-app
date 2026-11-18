@@ -18,7 +18,7 @@ Ler IMP-02/08/09/11, `src/app/clientes/page.tsx`, `src/components/crm-workspace.
 
 ## Ownership e contratos
 
-Dono de `src/features/customers/**`, `src/features/crm/**`, `src/app/clientes/page.tsx`, `src/components/crm-workspace.tsx`, testes próprios e `tests/e2e/crm*.spec.ts`. Não edita ConfigDrawer/configuração backend, worker ou raízes de outras jornadas. Wrapper antigo de CrmWorkspace pode permanecer para consumidores existentes.
+Dono de `src/features/clientes/**`, `src/features/crm/**`, `src/app/clientes/page.tsx`, `src/components/crm-workspace.tsx`, testes próprios e `tests/e2e/crm*.spec.ts`. Não edita ConfigDrawer/configuração backend, worker ou raízes de outras jornadas. Wrapper antigo de CrmWorkspace pode permanecer para consumidores existentes.
 
 - `CustomerListView`/`CustomerForm` recebem dados/erro/ações. `useCustomers` separa leitura e mutação; nome/telefone normalizados pelo backend, sem fundir pessoas por número no cliente.
 - `RetentionView` recebe fila elegível e bloqueada com motivo/trilha de correção; não recalcula ciclo/cooldown no navegador. Valor ausente não vira “0 dias”.

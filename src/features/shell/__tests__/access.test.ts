@@ -8,7 +8,7 @@ import {
   papelPodeVer,
   rotaAtiva,
   ROTAS,
-} from '../access'
+} from '../model/access'
 
 const rotulos = (itens: readonly { label: string }[]) => itens.map((i) => i.label)
 
@@ -56,16 +56,16 @@ describe('navegação por papel', () => {
 
 describe('rotas da moldura', () => {
   it('só telas autenticadas ganham moldura', () => {
-    for (const p of ['/', '/agenda', '/clientes', '/financeiro', '/cadastros', '/configuracoes', '/profissional', '/profissional/perfil', '/dashboard']) {
+    for (const p of ['/', '/agenda', '/clientes', '/financeiro', '/cadastros', '/configuracoes', '/profissional', '/profissional/perfil']) {
       expect(ehTelaComMoldura(p), p).toBe(true)
     }
-    for (const p of ['/login', '/aceitar-convite', '/onboarding', '/dev/kit', '/salao-teste/agendar', '/salao-teste/reagendar/abc', '/agenda/agendar']) {
+    for (const p of ['/login', '/aceitar-convite', '/onboarding', '/dev/kit', '/salao-teste/agendar', '/salao-teste/reagendar/abc', '/agenda/agendar', '/dashboard']) {
       expect(ehTelaComMoldura(p), p).toBe(false)
     }
   })
 
   it('recepcionista não vê rota de dinheiro nem de cadastro', () => {
-    for (const p of ['/financeiro', '/cadastros', '/configuracoes', '/dashboard', '/profissional']) {
+    for (const p of ['/financeiro', '/cadastros', '/configuracoes', '/profissional']) {
       expect(papelPodeVer('recepcionista', p), p).toBe(false)
     }
     for (const p of ['/', '/agenda', '/clientes']) expect(papelPodeVer('recepcionista', p), p).toBe(true)

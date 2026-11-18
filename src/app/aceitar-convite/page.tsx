@@ -4,7 +4,7 @@ import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 import { SkeletonRows } from '@/components/v3'
-import { ConviteAceite } from '@/features/onboarding/convite-aceite'
+import { ConviteAceite } from '@/features/onboarding'
 
 function ConviteDaUrl() {
   const token = useSearchParams().get('token') ?? ''

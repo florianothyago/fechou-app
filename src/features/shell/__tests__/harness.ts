@@ -4,7 +4,7 @@ import { QueryClient } from '@tanstack/react-query'
 
 import { QueryProvider } from '@/features/shared/query'
 import { h, installDomStubs } from '@/components/v3/__tests__/harness'
-import { AppShell } from '../app-shell'
+import { AppShell } from '../screens/app-shell'
 
 export { h } from '@/components/v3/__tests__/harness'
 

@@ -7,7 +7,7 @@ status: vigente
 
 # Catálogo de ADRs — Architecture Decision Records (Fechou)
 
-> **Objetivo deste documento:** Servir como índice central e padrão MADR (*Markdown Architectural Decision Records*) para todas as decisões arquiteturais do **Fechou** (`DEC-001` a `DEC-030`), orientando agentes de IA a carregar apenas a ADR relevante para sua tarefa e fornecendo critérios de verificação automatizada (*Fitness Functions*).
+> **Objetivo deste documento:** Servir como índice central e padrão MADR (*Markdown Architectural Decision Records*) para todas as decisões arquiteturais do **Fechou** (`DEC-001` a `DEC-031`), orientando agentes de IA a carregar apenas a ADR relevante para sua tarefa e fornecendo critérios de verificação automatizada (*Fitness Functions*).
 
 ---
 
@@ -22,7 +22,7 @@ Toda ADR no Fechou segue 5 blocos obrigatórios para evitar ambiguidade em agent
 
 ---
 
-## 2. Índice Geral de Decisões (`DEC-001` a `DEC-030`)
+## 2. Índice Geral de Decisões (`DEC-001` a `DEC-031`)
 
 | ID | Título da Decisão | Status | Arquivo de Especificação | Verificação Principal |
 | :--- | :--- | :--- | :--- | :--- |
@@ -56,3 +56,4 @@ Toda ADR no Fechou segue 5 blocos obrigatórios para evitar ambiguidade em agent
 | **`DEC-028`** | Design system v3 e fidelidade ao lab | **Vigente** | [`DEC-028-Design-System-v3-e-Fidelidade-ao-Lab.md`](DEC-028-Design-System-v3-e-Fidelidade-ao-Lab.md) | Teste de tokens + capturas e axe por marco |
 | **`DEC-029`** | Fotos no Supabase Storage e e-mail pelo Resend antecipados | **Vigente** | [`DEC-029-Storage-de-Fotos-e-Email-Resend-Antecipados.md`](DEC-029-Storage-de-Fotos-e-Email-Resend-Antecipados.md) | Testes de porta com adaptador em memória |
 | **`DEC-030`** | Canal de eventos ao vivo por salão (SSE) e cache no cliente | **Vigente** | [`DEC-030-Canal-de-Eventos-ao-Vivo-por-Salao.md`](DEC-030-Canal-de-Eventos-ao-Vivo-por-Salao.md) | Testes da rota `/api/eventos` e do mapa evento → chaves |
+| **`DEC-031`** | Método de telas: catraca, ficha e prova automática | **Vigente** | [`DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md`](DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md) | `npm run test:ui` |

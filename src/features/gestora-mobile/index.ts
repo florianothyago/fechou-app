@@ -1,5 +1,0 @@
-export { GestoraInicio } from './gestora-inicio'
-export { GestoraAgenda } from './gestora-agenda'
-export { decodificarGrade, gradeSchema } from './grade-contract'
-export type { Grade, GradeAgendamento, GradeProfissional } from './grade-contract'
-export { useGrade } from './use-grade'

@@ -3,9 +3,9 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FakeEventSource, evento } from '@/features/shared/live/__tests__/fake-event-source'
-import { InicioDesktop } from '../inicio-desktop'
-import { InicioPage } from '../inicio-page'
-import { cliente, corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from './apoio'
+import { InicioDesktop } from '../screens/inicio-desktop'
+import { InicioPage } from '../screens/inicio-page'
+import { cliente, corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
 
 const replace = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace }), usePathname: () => '/' }))

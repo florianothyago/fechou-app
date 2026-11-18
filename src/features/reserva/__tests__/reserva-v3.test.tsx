@@ -5,9 +5,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { Toaster } from '@/components/ui/sonner'
 import { definirTela } from '@/features/shell/__tests__/harness'
-import { ReservaPublica } from '../reserva-publica'
-import { diaClicavel, duracao, horariosUnicos, rotuloDoDia, rotuloProximo, totalEstimado } from '../model'
-import type { ServicoVitrine } from '../clients/reserva-client'
+import { ReservaPublica } from '../screens/reserva-publica'
+import { diaClicavel, duracao, horariosUnicos, rotuloDoDia, rotuloProximo, totalEstimado } from '../model/model'
+import type { ServicoVitrine } from '../api/reserva-client'
 
 type Chamada = { url: string; method: string; body: Record<string, unknown> | undefined; headers: Headers }
 type Resposta = { status: number; body?: unknown }

@@ -92,6 +92,11 @@ Os Route Handlers do Next.js são exclusivamente **adaptadores HTTP (Thin Contro
 - **Evitar hexadecimais hardcoded e configs v3:** Não adicione novos ternários `isDay ? 'bg-[#FAF9F6]' : 'bg-[#1A1C23]'` nem estilos inline `style={{ background: ... }}`. O arquivo legado `tailwind.config.ts` (padrão v3) está marcado para remoção.
 - **Acessibilidade móvel:** Mantenha `font-size: 16px` nos controles de formulário móveis (`input`, `select`, `textarea`) para evitar zoom automático persistente no iOS Safari, sem bloquear o pinch-to-zoom do usuário (`maximum-scale` não deve ser usado).
 
+### 3.3. Estrutura e regras do front-end (`DEC-031`, [UI-FUND-01](specs/mvp-v3/ui/fundacao/UI-FUND-01-METODOLOGIA.md))
+- **Área por conceito de negócio, em português:** `src/features/<area>/` com `index.ts` (fachada com exports explícitos, sem `export *`), `api/` (HTTP + zod), `model/` (funções puras), `hooks/` (leitura e comando), `screens/` (composição, sem `fetch`), `components/` (props entram, JSX sai). `src/app/**/page.tsx` só importa fachadas.
+- **Propriedade:** visual sem regra → `src/components/v3`; formatação pt-BR genérica → `src/features/shared/formato`; conceito de negócio → área dona; infraestrutura de dados → `src/features/shared/{http,query,live,commands}`; ajudante de teste → `tests/helpers/ui/`.
+- **Catraca `npm run test:ui`:** `UI-001` `text-[Npx]`, `UI-002` hex literal, `UI-003` `rounded-[Npx]`, `UI-004` `.tsx` acima de 400 linhas (alerta), `UI-005` ganho travado, `UI-006` import interno de outra área, `UI-007` ciclo entre áreas, `UI-008` violação de camada. Dívida congelada em `src/__tests__/ui/design-system-baseline.json`; `node scripts/ui-ratchet.mjs --write` regrava e recusa aumento sem `--allow-increase "<motivo>"`. Falso positivo: `// ui-ratchet-ignore UI-00N: <motivo>` na linha anterior.
+
 ---
 
 ## 4. Qualidade, Testes e Guardas Arquiteturais (Vitest)

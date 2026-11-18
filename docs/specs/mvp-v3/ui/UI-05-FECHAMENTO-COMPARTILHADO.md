@@ -18,7 +18,7 @@ Ler IMP-02/06/11, DEC-025, `CloseInput`/`CloseResult` e comportamento de `/api/a
 
 ## Ownership e contratos
 
-Dono de `src/features/closing/**` e testes próprios/`tests/e2e/closing*.spec.ts`. **Nunca edita os dois roots**: UI-I compõe o mesmo `ClosingFlow` neles. Também não altera ports, regras financeiras ou rotas HTTP.
+Dono de `src/features/fechamento/**` e testes próprios/`tests/e2e/closing*.spec.ts`. **Nunca edita os dois roots**: UI-I compõe o mesmo `ClosingFlow` neles. Também não altera ports, regras financeiras ou rotas HTTP.
 
 - `ClosingFlow({appointment,actor,scope,open,onOpenChange,onConfirmed})` compõe view/controller. Actor vem da sessão validada; scope privado de UI-00. `onConfirmed(receipt)` é disparado uma vez por resultado terminal válido; refresh externo não reabre a comanda.
 - `ClosingDraft` espelha CloseInput (agendamento, forma, régua, valor cobrado opcional, gorjeta, fornecedor/assistente/taxa quando aplicáveis). Valores HTTP continuam reais BRL; JSON de recibo/evento no servidor permanece centavos. Nada de converter novamente o CloseResult recebido em reais.

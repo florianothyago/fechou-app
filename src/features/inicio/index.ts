@@ -1,5 +1,3 @@
-export { InicioPage } from './inicio-page'
-export { InicioDesktop } from './inicio-desktop'
-export { decodificarHoje, hojeSchema } from './hoje-contract'
-export type { Hoje, HojeEmAtendimento, HojeLacuna, HojeNaEspera, HojeProxima } from './hoje-contract'
-export { useHoje } from './use-hoje'
+export { InicioPage } from './screens/inicio-page'
+export { InicioDesktop } from './screens/inicio-desktop'
+export { saudacao } from './model/hoje-model'

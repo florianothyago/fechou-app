@@ -15,10 +15,11 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
 4. **Valide a Integridade Inicial:** Rode `npm run test:arch` no terminal.
 
 ### 1.2. No Shutdown (Antes de Entregar a Resposta Final ao Usuário)
-1. **Execute os 3 Gates Obrigatórios:**
+1. **Execute os 4 Gates Obrigatórios:**
    - `npm run test:arch` (6 regras `ARCH-001` a `ARCH-006` e seus casos negativos)
    - `npx vitest run` (Suíte de testes unitários, casos de uso e rotas)
    - `npx tsc --noEmit` (Verificação estrita de tipos)
+   - `npm run test:ui` (catraca do front-end `UI-001..008`, `DEC-031`; se o número caiu, rode `node scripts/ui-ratchet.mjs --write`)
 2. **Trave a Catraca Arquitetural (*Ratchet*):** Se você migrou rotas para `src/modules/<subdominio>/`, remova-as da lista `LEGACY_ROUTES_PENDING_MIGRATION` em [`src/__tests__/architecture/dec-024-architecture.test.ts`](src/__tests__/architecture/dec-024-architecture.test.ts).
 3. **Atualize especificação, fila, estado e handoff:** Registre mudanças de contrato/aceite na especificação aplicável, atualize a tarefa na fila (sem chamar implementado de aceito), confira `npm run check:plan` e arquive instruções substituídas. Atualize [`STATE.md`](docs/execution/STATE.md) e registre a passagem de bastão em [`HANDOFF.md`](docs/execution/HANDOFF.md).
 

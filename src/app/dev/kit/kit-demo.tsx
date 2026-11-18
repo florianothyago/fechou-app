@@ -112,8 +112,8 @@ export function KitDemo() {
   return (
     <main className="relative min-h-dvh overflow-x-clip pb-32 text-ink">
       <div className="relative mx-auto max-w-[1040px] px-4 pt-6 md:px-8">
-        <p className="text-[12.5px] text-ink-2">Fechou · kit v3 · só em desenvolvimento</p>
-        <h1 className="text-[40px] leading-none font-light tracking-[-0.035em]">
+        <p className="text-label text-ink-2">Fechou · kit v3 · só em desenvolvimento</p>
+        <h1 className="text-display-lg leading-none font-light tracking-[-0.035em]">
           Kit <b className="font-medium">visual</b>
         </h1>
         <p className="mt-3 max-w-[760px] text-sm text-ink-2">
@@ -127,7 +127,7 @@ export function KitDemo() {
             {swatches.map((s) => (
               <Tile key={s.name} className="p-2.5">
                 <i className={`block h-14 rounded-card ${s.cls}`} />
-                <b className="mt-2 block text-[13px] font-semibold">{s.name}</b>
+                <b className="mt-2 block text-body-sm font-semibold">{s.name}</b>
                 <span className="text-xs text-ink-2">{s.hint}</span>
               </Tile>
             ))}
@@ -138,15 +138,15 @@ export function KitDemo() {
           <SectionHeader title="Tipografia" hint="Poppins" description="Números grandes em peso leve (300). Os centavos ficam menores para ler o valor de relance." />
           <Tile className="grid max-w-[760px] gap-4">
             <Row label="Valor de destaque · 46/300">
-              <Money value={1250} className="text-[46px]" />
+              <Money value={1250} className="text-hero" />
             </Row>
             <Row label="Saudação · 32/300">
-              <span className="text-[32px] leading-tight font-light tracking-[-0.035em]">
+              <span className="text-display leading-tight font-light tracking-[-0.035em]">
                 Bom dia, <b className="font-medium">Bruna</b>
               </span>
             </Row>
             <Row label="Seção · 17/500">
-              <span className="text-[17px] font-medium">Agenda de hoje</span>
+              <span className="text-title font-medium">Agenda de hoje</span>
             </Row>
             <Row label="Detalhe · 12/400">
               <span className="text-xs text-ink-2">10:30 – 12:00 · 9ª visita</span>
@@ -181,20 +181,20 @@ export function KitDemo() {
             <Tile variant="glass">
               <small className="text-xs text-ink-2">Vidro · destaque</small>
               <div className="mt-2">
-                <Money value={1070} className="text-[30px]" />
+                <Money value={1070} className="text-display-sm" />
               </div>
               <span className="text-xs text-ink-2">Previsto hoje</span>
             </Tile>
             <Tile variant="solid">
               <small className="text-xs text-ink-2">Opaca · lista e gráfico</small>
-              <div className="mt-2 text-[30px] leading-none font-light tracking-[-0.04em]">
-                4<span className="text-[15px] text-ink-2"> de 12</span>
+              <div className="mt-2 text-display-sm leading-none font-light tracking-[-0.04em]">
+                4<span className="text-title-sm text-ink-2"> de 12</span>
               </div>
               <span className="text-xs text-ink-2">Fechados</span>
             </Tile>
             <Tile variant="muted">
               <small className="text-xs text-ink-2">Secundária</small>
-              <div className="mt-2 text-[30px] leading-none font-light tracking-[-0.04em]">75%</div>
+              <div className="mt-2 text-display-sm leading-none font-light tracking-[-0.04em]">75%</div>
               <span className="text-xs text-ink-2">Dia em dia</span>
             </Tile>
           </div>
@@ -278,7 +278,7 @@ export function KitDemo() {
               <kbd className="rounded-md bg-ink/6 px-1.5 text-xs">/</kbd>
             </button>
           </div>
-          {last ? <p className="mt-3 text-[13px] text-ink-2" role="status">Última escolha: {last}</p> : null}
+          {last ? <p className="mt-3 text-body-sm text-ink-2" role="status">Última escolha: {last}</p> : null}
         </Section>
 
         <Section>

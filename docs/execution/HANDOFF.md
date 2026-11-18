@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-07
+updated: 2026-11-17
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,65 @@ project: Fechou
 # Última passagem de bastão
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
+
+## Handoff #075 — `UI-FUND-04` concluída (etapa D)
+
+- **D, uma fatia por área** (`fechamento` → `agenda` → `inicio` → `profissional` → `financeiro` → `clientes` → `cadastros` → `configuracoes` → `reserva` → `onboarding` → `shell`): commit só de `git mv` e depois commit de imports/fachada, gates verdes em cada uma.
+- **Números finais `test:ui`:** UI-001 93, UI-002 108, UI-003 98, UI-004 16, UI-006 0, UI-007 0 ciclos, UI-008 0.
+- **Mudanças de lugar que não são só movimento:** `buscarHorarios` (agenda/hooks) usado pelo atalho "Próximo horário livre"; `useOnboardingPendente` (inicio/hooks); perfil e ganhos da profissional em `api/` + `hooks/`; parcerias e mês do financeiro em `api/` + `hooks/` (`urlCsvDoMes`); `SalvarSecao` em `configuracoes/model`; logout único `sairDaConta` em `shell/api` (antes duplicado em shell e profissional); `BotaoComando` e painéis com dados ficam em `screens/` (componente não usa hook, UI-008).
+- **Divergência a confirmar com Thyago:** dado do dia (`hoje-contract`, `use-hoje`) e comandos ficaram na `agenda`, porque a agenda celular lê o dia e o grafo põe `inicio` acima de `agenda`.
+- **Não feito (D4, sem corte seguro nesta sessão):** divisão dos 16 arquivos acima de 400 linhas. `closing-flow` (1.149 linhas, 29 estados) precisa de tarefa própria com o E2E `closing-recovery`.
+- **Gates finais:** `test:arch` 21, `test:ui` 55, `vitest` 1106, PG 145, `tsc`, `lint`, `build`, E2E 23/23, `test:visual` 3/3.
+- **Next Action Prompt:** 1) atualizar Next 16.4.3 → 16.4.6 em branch própria a partir da `main` (decisão de Thyago); 2) tarefa de divisão do `closing-flow`; 3) lapidação pela tabela do handoff #074.
+
+## Handoff #074 — `UI-FUND-04` etapas A–C e lapidação pré-encaminhada
+
+- **Capturas de 02 e 03 aprovadas por Thyago (2026-11-17).** Ambas `done`.
+- **A (`e4cb604`, `9506cb2`):** prova por pixel `npm run test:visual` (kit `/dev/kit` 320/390/1180, baseline darwin, fora do CI); codemod `scripts/codemods/ui-tokens.mjs` (testes T3–T7); `globals.css` com `@source not` para testes (texto de exemplo virava CSS inválido). UI-001 1117 → 93, UI-002 144 → 108, UI-003 140 → 98, 0 pixel de diferença.
+- **B (`f82dc2d`, `d6fbb0d`):** `closing`→`fechamento`, `customers`→`clientes`, `finance`→`financeiro`. Chaves de comando `closing:` mantidas (R1).
+- **E2E independente da hora (`ce7afe3`):** depois das 19h não havia horário livre hoje; `escolherHorario` usa "Próximo horário livre" e AUD-NOVO-SALAO traz o atendimento para hoje.
+- **C (`330a36f`):** zero ciclos; `gestora-mobile` removida; UI-006 143 → 43. **Divergência a confirmar:** `hoje-contract`, `use-hoje` e comandos foram para `agenda` (a agenda celular lê o dia; o grafo da spec põe `inicio` acima de `agenda`). `BotaoComando` em `agenda/components` usa hook (UI-008 +2, aceito com motivo; separar apresentação na etapa D).
+- **Next.js:** 16.4.3 tem aviso moderado (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8; `unstable_cache` só na vitrine, sem root params). Thyago decidiu: atualizar para 16.4.6 em branch própria a partir da `main` depois da UI-FUND-04.
+
+### Lapidação pré-encaminhada (só depois da UI-FUND-04; uma ficha por tela)
+
+| Ordem | Tela | O que já se sabe | Próximo passo |
+| --- | --- | --- | --- |
+| 1 | Moldura da profissional (Perfil, Serviços) | Fundo animado desbota o topo do conteúdo nas capturas | Ficha da moldura; medir contraste com o fundo animado parado |
+| 2 | Financeiro › Visão geral (sub-visões Serviços, Clientes, Ocupação) | Nota 0 no STATUS-TELAS; backend parcial | Ficha por sub-visão; contrato antes da tela |
+| 3 | Início desktop (`desk-01`) e Agenda (`desk-06`, `desk-10`) | Nota 4; diferenças pequenas de tipografia e linha de hora atual | Ficha com captura nova; só tokens da escala |
+| 4 | Fechar comanda (`desk-05`) | Nota 4; pílulas de gorjeta/taxa | Junto com a divisão do `closing-flow` (etapa D) |
+| 5 | Reserva pública (`cli-01`…`cli-17`) | Nota 4; diferenças visuais finas | Uma ficha para o fluxo inteiro |
+| 6 | Clientes (`desk-11`, `desk-12`) | Nota 4 | Ficha com captura nova |
+| 7 | Mensagens (`desk-14`…`desk-20`, `gm-05`) | Nota 0; não existe backend | Fora da lapidação: precisa spec de produto antes |
+| — | Todas | `STATUS-TELAS.md` está desatualizado | Refazer com as capturas novas no início da lapidação |
+
+## Handoff #073 — `UI-FUND-02` limpeza e Serviços da profissional v3
+
+- **A (remoções):** legado sem rota, `/dashboard` (fora de `access.ts`; `access.test` prova A5), `prisma-retry` e 32 primitivos `components/ui` sem uso (iterado até não sobrar órfão). Testes apagados e cobertura viva (A1): logout por escopo → `shell/__tests__/account-menu.test.ts` + E2E `auth-tenant`; repasse incerto → E2E `finance-repasse-recovery`; P2034/40001 → `shared-foundation.test.ts`; erro nunca vira zero → `to-read-state.test.ts`. `tests/servico-form.test.tsx` também saiu (componente sem uso). Pacotes sem uso não removidos do `package.json`.
+- **B (Serviços):** `BR-PRO-004` reescrita; `servicosProfissional.ts` e `PrismaFinanceiroRepository.profissional` usam `ProfissionalServico` com serviço ativo; `features/profissional/{api,model,hooks,components,screens}`; `ShellMe` exportado pela fachada de `shell`; integração `tests/integration/servicos-profissional.test.ts`; E2E `AUD-SERVICOS-PRO` usa conta própria (AUD-SESSAO inativa a profissional principal).
+- **Achado para lapidação:** fundo animado da moldura da profissional desbota o conteúdo do topo (Perfil e Serviços).
+- **Gates:** `test:arch` 21, `test:ui` 49, `vitest` 1100, PG 145, `tsc`, `lint`, `build`, E2E 23/23.
+- **Next Action Prompt:** Thyago aprova capturas de 02 e 03; seguir `UI-FUND-04` etapa A.
+
+## Handoff #072 — `UI-FUND-03` Visão geral só com dados reais
+
+- **Escopo:** [UI-FUND-03](../specs/mvp-v3/ui/fundacao/UI-FUND-03-VISAO-GERAL-REAL.md). `src/features/financeiro/visao-geral/` na estrutura de UI-FUND-01 (`api/`, `hooks/`, `model/`, `components/`, `screens/`, `index.ts`). Ficha: [FICHA-FINANCEIRO-VISAO-GERAL](../specs/mvp-v3/ui/fichas/FICHA-FINANCEIRO-VISAO-GERAL.md) com as pendências de backend.
+- **Antecipado de UI-FUND-04 §A.1:** escala `--text-*` em `globals.css` (só acréscimo) e `cn()` com `extendTailwindMerge` — sem isso o tailwind-merge descarta `text-label` ao lado de `text-ink`.
+- **Achado para lapidação:** `text-ink-3` (#8A8D96) reprova contraste AA (3,29:1) em todo o app; a Visão geral usa `text-ink-2`. A aba Dia tem contraste reprovado também (coral sobre coral-50).
+- **Gates:** `test:arch` 21, `test:ui` 49, `vitest` 1144, `tsc`, `lint`, `build`, E2E 22/22 (`AUD-VISAO-GERAL` novo). Baseline: UI-001 1128, UI-002 173, UI-003 140, UI-004 16, UI-006 143, UI-008 13.
+- **Armadilhas:** worktree sem `.env.e2e.local` (copiado do checkout principal); `next build` às vezes para com aviso de segurança do Next e passa na segunda tentativa; `/financeiro` remonta após hidratar, então E2E usa `?aba=painel`.
+- **Next Action Prompt:** Thyago aprova capturas (AC-03.5) → marcar `UI-FUND-03` done; depois `UI-FUND-02`.
+
+## Handoff #071 — `UI-FUND-01` metodologia e catraca do front-end
+
+- **Escopo:** [UI-FUND-01](../specs/mvp-v3/ui/fundacao/UI-FUND-01-METODOLOGIA.md) na branch `florianothyago/ui-ux`. Nenhum arquivo de produto alterado (AC-01.5).
+- **Entregas:** `scripts/ui-ratchet.mjs` (varredura, lexer de literais/comentários, resolução de `@/` e relativos, grafo de áreas com ciclos por SCC, `--write`, `--allow-increase`); `src/__tests__/ui/design-system-ratchet.test.ts` (18 casos da §6 + 3 contra o repo); baseline `src/__tests__/ui/design-system-baseline.json`; script `test:ui`; passo no job `architecture` do CI; DEC-031 revisada; índice de ADRs; `Technical-Guidelines` §3.3; níveis na ficha; gate em `AGENTS.md` §1.2.
+- **Baseline (AC-01.4):** UI-001 1200, UI-002 207, UI-003 189, UI-004 17 arquivos, UI-006 144, UI-008 13 (components importando hooks/`shared/query` em cadastros, configuracoes, customers, finance), ciclo `agenda ↔ closing ↔ gestora-mobile ↔ inicio`.
+- **Prova negativa (AC-01.3):** arquivo temporário em `inicio/components` acusou UI-001/002/003/004/006/008; export `agenda → profissional` acusou UI-007; remoção de um hex acusou UI-005. Tudo desfeito.
+- **Gates:** `test:arch` 21, `test:ui` 49 (<1 s), `vitest` 1123 PASS / 140 skip, `tsc`, `lint`, `check:plan` PASS.
+- **Armadilha:** a worktree estava sem `qrcode`/`svix` e com Prisma client antigo; `npm install` + `npm run db:generate` resolveram.
+- **Next Action Prompt:** executar `UI-FUND-02` (aplicar texto novo da `BR-PRO-004` já aprovado) ou `UI-FUND-03`; regravar baseline com `node scripts/ui-ratchet.mjs --write` quando a dívida cair.
 
 ## Handoff #070 — Lote 4 (`COR-07`) concluído; Lotes 1..4 entregues e validados
 

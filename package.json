@@ -24,6 +24,8 @@
     "check:plan": "node scripts/validate-mvp-plan.mjs",
     "check:arch": "node scripts/check-architecture.mjs",
     "test:arch": "vitest run src/__tests__/architecture/dec-024-architecture.test.ts",
+    "test:ui": "vitest run src/__tests__/ui",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:integration": "node scripts/local-postgres.mjs test",
     "test:integration:ci": "node scripts/local-postgres.mjs test-ci",
     "test:integration:e2e": "node scripts/e2e-postgres.mjs integration",

@@ -276,7 +276,7 @@ IDs sao estaveis e devem ser citados em testes, APIs e decisoes. Este documento 
 - **BR-PRO-001 - Agenda consultiva.** A profissional pode consultar seus agendamentos por dia ou intervalo de ate 366 dias.
 - **BR-PRO-002 - Dados exibidos.** A agenda dedicada atualmente retorna horario, data, cliente e telefone, servico, adicionais, preco e status do proprio atendimento.
 - **BR-PRO-003 - Perfil e resumo.** O portal consulta dados do vinculo, salao, contagens de atendimentos, saldo e servicos derivados de atendimentos finalizados.
-- **BR-PRO-004 - Servicos executados.** A lista individual deriva de servicos ativos que a profissional ja executou em atendimentos finalizados; nao e um cadastro de habilitacoes.
+- **BR-PRO-004 - Serviços da profissional.** A lista individual mostra os serviços ativos em que a profissional está habilitada (`ProfissionalServico`) no próprio salão, com a quantidade de atendimentos finalizados de cada um. A profissional não edita a lista; habilitação é feita pela gestora (COR-01). *(Texto aprovado por Thyago em 2026-11-17, UI-FUND-02; substitui "serviços executados".)*
 - **BR-PRO-005 - Sem poderes implicitos.** Visibilidade atual nao autoriza confirmar, iniciar, concluir, cancelar, reagendar, fechar, editar cliente ou movimentar saldo. *(Nota 2026-10-19: a DEC-021 concedeu poderes explícitos de fechar comanda própria, cancelar agendamento próprio e bloquear agenda própria).*
 - **BR-PRO-006 - Evolucao pendente.** Qualquer ampliacao de dados, acoes, notificacoes ou ciclo de conta exige decisao aprovada, criterios de tenant e testes de autorizacao.
 

@@ -2,12 +2,12 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '@/features/inicio/__tests__/apoio'
+import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '../../../../tests/helpers/ui/apoio'
 import { getSessionCommandStore } from '@/features/shared/commands/session-command-storage'
-import { GanhosProfissionalPage } from '../ganhos-profissional'
-import { HistoricoProfissionalPage } from '../historico-profissional'
-import { PerfilProfissionalPage, horaCurta, linkPessoal, resumoDaEscala, resumoDosServicos } from '../perfil-profissional'
-import { quandoDoRepasse, tituloDoDia, tituloDoPeriodo } from '../ganhos-model'
+import { GanhosProfissionalPage } from '../screens/ganhos-profissional'
+import { HistoricoProfissionalPage } from '../screens/historico-profissional'
+import { PerfilProfissionalPage, horaCurta, linkPessoal, resumoDaEscala, resumoDosServicos } from '../screens/perfil-profissional'
+import { quandoDoRepasse, tituloDoDia, tituloDoPeriodo } from '../model/ganhos-model'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/profissional/ganhos' }))
 

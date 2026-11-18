@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { formatarHa } from '../notifications'
+import { formatarHa } from '../hooks/notifications'
 import { definirTela, instalarFetch, me, moldura, novoCliente, type Rotas } from './harness'
 
 vi.mock('next/navigation', () => ({

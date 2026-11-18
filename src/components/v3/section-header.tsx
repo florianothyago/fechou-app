@@ -21,17 +21,17 @@ export function SectionHeader({ title, hint, description, action, level = 2, cla
   return (
     <header data-slot="v3-section-header" className={cn('mx-0.5 mt-6 mb-3', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <Heading id={id} className="flex flex-wrap items-baseline gap-x-2.5 text-[17px] font-medium tracking-[-0.015em] text-ink">
+        <Heading id={id} className="flex flex-wrap items-baseline gap-x-2.5 text-title font-medium tracking-[-0.015em] text-ink">
           {title}
           {hint ? <small className="text-xs font-normal text-ink-2">{hint}</small> : null}
         </Heading>
         {action ? (
-          <div className="shrink-0 text-[12.5px] font-semibold text-purple-d [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11 md:[&_a]:min-h-0 md:[&_button]:min-h-0">
+          <div className="shrink-0 text-label font-semibold text-purple-d [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11 md:[&_a]:min-h-0 md:[&_button]:min-h-0">
             {action}
           </div>
         ) : null}
       </div>
-      {description ? <p className="mt-1 max-w-[760px] text-[13px] text-ink-2">{description}</p> : null}
+      {description ? <p className="mt-1 max-w-[760px] text-body-sm text-ink-2">{description}</p> : null}
     </header>
   )
 }

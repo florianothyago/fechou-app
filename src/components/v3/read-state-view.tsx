@@ -77,7 +77,7 @@ export function StaleBanner({ updatedAt, className }: { updatedAt: string; class
         <CloudOffIcon className="size-[18px]" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <b className="block text-[13.5px] leading-tight font-semibold text-ink">
+        <b className="block text-body leading-tight font-semibold text-ink">
           {time ? `Mostrando dados de ${time}` : 'Mostrando dados antigos'}
         </b>
         <span className="text-xs text-ink-2">Sem conexão agora. Os números voltam a atualizar sozinhos.</span>
@@ -108,14 +108,14 @@ export function ReadStateView<T>({
         <span className={iconCircle}>
           <WifiOffIcon aria-hidden="true" />
         </span>
-        <b className="text-[15px] font-semibold text-ink">{errorTitle}</b>
-        <span className="max-w-[28ch] text-[13px] text-ink-2">{errorDescription}</span>
+        <b className="text-title-sm font-semibold text-ink">{errorTitle}</b>
+        <span className="max-w-[28ch] text-body-sm text-ink-2">{errorDescription}</span>
         {onRetry ? (
           <button
             type="button"
             onClick={onRetry}
             className={cn(
-              'mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-tile-2 px-4 text-[13px] font-semibold text-ink transition-transform active:scale-[.97]',
+              'mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-ink transition-transform active:scale-[.97]',
               focusRing,
             )}
           >
@@ -131,8 +131,8 @@ export function ReadStateView<T>({
     return (
       <div data-slot="v3-read-state" data-state="empty" className={cn(stateBox, className)}>
         <span className={iconCircle}>{empty.icon ?? <SparklesIcon aria-hidden="true" />}</span>
-        <b className="text-[15px] font-semibold text-ink">{empty.title}</b>
-        {empty.description ? <span className="max-w-[28ch] text-[13px] text-ink-2">{empty.description}</span> : null}
+        <b className="text-title-sm font-semibold text-ink">{empty.title}</b>
+        {empty.description ? <span className="max-w-[28ch] text-body-sm text-ink-2">{empty.description}</span> : null}
         {empty.action ? <div className="mt-2">{empty.action}</div> : null}
       </div>
     )
