@@ -46,6 +46,7 @@
   --color-ink-3: var(--ink-3);
   --color-purple: var(--purple);
   --color-purple-d: var(--purple-d);
+  --color-purple-ink: var(--purple-ink);
   --color-purple-50: var(--purple-50);
   --color-purple-100: var(--purple-100);
   --color-coral: var(--coral);
@@ -120,6 +121,7 @@
   --ink-3: #8A8D96; /* só texto grande ou decorativo: 3,15:1 sobre o fundo, abaixo de AA */
   --purple: #907AD6;
   --purple-d: #7A62C7;
+  --purple-ink: #6B52BB; /* texto pequeno sobre o lilás claro (purple-50): 5,26:1, AA; o purple-d dá só 4,25:1 */
   --purple-50: #F3F0FC;
   --purple-100: #E7E1F8;
   --coral: #F28482;
