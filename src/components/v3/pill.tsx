@@ -8,7 +8,7 @@ export type PillTone = 'neutral' | 'info' | 'ok' | 'warn' | 'bad'
 // Mapas completos: o Tailwind não detecta classes montadas por string.
 const tones: Record<PillTone, string> = {
   neutral: 'bg-tile-2 text-ink-2',
-  info: 'bg-purple-50 text-purple-d',
+  info: 'bg-purple-50 text-purple-ink',
   ok: 'bg-green-50 text-green',
   warn: 'bg-amber-50 text-amber',
   bad: 'bg-red-50 text-red',

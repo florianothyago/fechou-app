@@ -2,6 +2,8 @@
 
 Mapeamento completo e comparativo de fidelidade visual entre as 93 telas de referência do laboratório (`docs/prototypes/ui-exploration-20261028/shots/`) e as telas implementadas no aplicativo (`docs/prototypes/ui-exploration-20261028/app-shots/`).
 
+> **2026-11-18:** 40 capturas do app refeitas depois da correção do fundo vivo (handoff #077). As notas abaixo ainda são as antigas e serão refeitas com a avaliação de Thyago.
+
 Ordenado estritamente por nota de fidelidade (da pior nota 0 para a melhor nota 5).
 
 | Tela | Endereço/caminho no app | Pacote/commit que fez | Backend pronto? (sim/parcial/não + o que falta) | Foto do app (sim/não) | Nota 0-5 | Diferenças concretas (o que falta ou está diferente, olhando as duas imagens; proibido texto genérico repetido) |
