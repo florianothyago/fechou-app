@@ -159,7 +159,7 @@
     "src/features/fechamento/screens/fluxo-fechamento.tsx": {
       "UI-001": 1,
       "UI-003": 2,
-      "UI-004": 727
+      "UI-004": 420
     },
     "src/features/financeiro/despesas/screens/aba-despesas.tsx": {
       "UI-001": 2
