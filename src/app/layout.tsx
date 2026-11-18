@@ -38,9 +38,12 @@ export default function RootLayout({
         style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}
       >
         <FundoVivo />
-        <AppProviders>
-          <AppShell>{children}</AppShell>
-        </AppProviders>
+        {/* Conteúdo acima do fundo vivo, como `.scroll > :not(.amb)` do lab v3; sem isso as manchas desbotam o topo. */}
+        <div className="relative z-[1]">
+          <AppProviders>
+            <AppShell>{children}</AppShell>
+          </AppProviders>
+        </div>
         <Toaster />
       </body>
     </html>
