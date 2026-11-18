@@ -52,6 +52,14 @@ function receptionForbiddenMoney(path: string, fields: string[]): string[] {
         : /(?!)^/
   return fields.filter(field => !allowed.test(field))
 }
+// Não depende da hora do dia: à noite o dia de hoje não tem horário livre.
+async function escolherHorario(panel: import('@playwright/test').Locator) {
+  const horario = panel.getByRole('button', { name: /^\d{2}:\d{2}$/ }).first()
+  if (await horario.isVisible({ timeout: 3_000 }).catch(() => false)) return horario.click()
+  await panel.getByRole('button', { name: /Próximo horário livre/ }).click()
+  await expect(panel.getByRole('button', { name: /^Marcar ·/ })).toBeEnabled()
+}
+
 test.beforeAll(async () => {
   const salon = await prisma.salon.create({ data: { nome: 'Salão da Auditoria', slug: `e2e-audit-${tag}`, whatsapp: '11999990000', timeZone: 'America/Sao_Paulo' } }); ids.push(salon.id)
   const prof = await prisma.profissional.create({ data: { salonId: salon.id, nome: 'Ana Auditora' } })
@@ -158,7 +166,7 @@ test('AUD-RECEPCAO: busca de cliente existente deve estar disponível ao marcar'
   await search.fill('Cliente Auditada')
   await panel.getByRole('button', { name: /Cliente Auditada/ }).click()
   await panel.getByRole('button', { name: /Serviço de Auditoria/ }).click()
-  await panel.getByRole('button', { name: /^\d{2}:\d{2}$/ }).first().click()
+  await escolherHorario(panel)
   const create = page.waitForResponse(r => r.url().endsWith('/api/agenda') && r.request().method() === 'POST')
   await panel.getByRole('button', { name: /^Marcar ·/ }).click()
   expect((await create).status()).toBe(201)
@@ -224,9 +232,11 @@ test('AUD-NOVO-SALAO: cadastro e cinco passos até primeiro agendamento, comanda
   const panel = page.getByRole('dialog', { name: 'Marcar horário' }); await panel.getByRole('button', { name: /Nova cliente/ }).click()
   await panel.getByRole('textbox', { name: 'Nome', exact: true }).fill('Primeira Cliente'); await panel.getByPlaceholder('(47) 90000-0000').fill('11966660000')
   await panel.getByRole('button', { name: /Corte feminino/ }).click()
-  await panel.getByRole('button', { name: /^\d{2}:\d{2}$/ }).first().click()
+  await escolherHorario(panel)
   const create = page.waitForResponse(r => r.url().endsWith('/api/agenda') && r.request().method() === 'POST'); await panel.getByRole('button', { name: /^Marcar ·/ }).click(); expect((await create).status()).toBe(201)
   const appointment = await prisma.agendamento.findFirstOrThrow({ where: { salonId: salon.id }, include: { profissional: true } })
+  // À noite o horário livre cai noutro dia; o fluxo de comanda precisa do atendimento hoje.
+  if (appointment.dataHora.toISOString().slice(0, 10) !== day) { await prisma.agendamento.update({ where: { id: appointment.id }, data: { dataHora: new Date(Date.now() - 30 * 60_000) } }); await page.reload() }
   await page.getByRole('button', { name: /Primeira Cliente/ }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Chegou', exact: true }).click()
   await page.goto('/'); await page.getByRole('button', { name: 'Começar atendimento de Primeira Cliente', exact: true }).click()
