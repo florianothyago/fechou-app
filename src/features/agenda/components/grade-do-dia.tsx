@@ -197,14 +197,14 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
               const situacao = balcao?.equipe?.find((m) => m.profissional.id === p.profissionalId)?.status
               const livre = !emAtendimento && situacao !== 'atendendo'
               const atendendo = emAtendimento || situacao === 'atendendo'
-              const papelProf = p.tipoVinculo || 'Profissional'
               return (
                 <div key={p.profissionalId} className="flex items-center gap-2.5 px-3 py-2.5">
                   <Avatar nome={p.nome} tamanho={30} />
                   <div className="min-w-0">
                     <b className="block truncate text-body font-semibold text-ink leading-tight">{primeiroNome(p.nome)}</b>
                     <span className="block truncate text-caption text-ink-3">
-                      {papelProf} · {doDia} atend.{ehHoje ? (
+                      {/* Lab mostra a especialidade aqui; o vínculo (comissionada…) empurrava "livre agora" para fora. */}
+                      {doDia} atend.{ehHoje ? (
                         <> · <i className={cn('not-italic font-medium', livre ? 'text-green' : atendendo ? 'text-coral' : 'text-ink-3')}>{livre ? 'livre agora' : atendendo ? 'atendendo' : 'ocupada'}</i></>
                       ) : null}
                     </span>
@@ -218,6 +218,8 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
             <div className="relative grid gap-x-2" style={{ gridTemplateColumns: `52px repeat(${profs.length}, minmax(0, 1fr))`, height: (h1 - h0) * PX_POR_HORA }}>
               <div className="relative select-none" aria-hidden="true">
                 {Array.from({ length: h1 - h0 + 1 }, (_, i) => (
+                  // Some a hora cheia que encostaria no rótulo da linha "agora" (ex.: 13:00 sob 13:09).
+                  ehHoje && agoraMin !== null && Math.abs(agoraMin - (h0 + i) * 60) < 15 ? null :
                   <span key={i} className="absolute right-2 -translate-y-1/2 text-micro tabular-nums text-ink-3" style={{ top: i * PX_POR_HORA }}>
                     {String(h0 + i).padStart(2, '0')}:00
                   </span>

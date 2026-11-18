@@ -7,7 +7,8 @@ import { calcularDestino, faixasLivresLocais, blocosDa } from '../model/agenda-m
 import { AgendaDesktop } from '../screens/agenda-desktop'
 import { PainelRemarcar } from '../screens/painel-remarcar'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/agenda' }))
+let paramsDaUrl = new URLSearchParams()
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/agenda', useSearchParams: () => paramsDaUrl }))
 
 const ag = (id: string, cliente: string, hora: string, fim: string, status = 'agendado', servico = 'Corte') => {
   const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))
@@ -66,6 +67,14 @@ describe('Agenda do balcão no computador', () => {
     // lacuna do servidor da Camila 11:00–14:00
     expect(screen.getByRole('button', { name: /Camila, livre das 11:00 às 14:00/ })).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/R\$|80,00/)
+  })
+
+  it('Início manda ?acao=chegou-sem-horario e a Agenda já abre o painel', async () => {
+    paramsDaUrl = new URLSearchParams('acao=chegou-sem-horario')
+    instalarRede(BASE)
+    renderizar(<AgendaDesktop me={meDe('recepcionista')} />)
+    expect(await screen.findByRole('dialog', { name: 'Chegou sem horário' })).toBeTruthy()
+    paramsDaUrl = new URLSearchParams()
   })
 
   it('encaixe na lacuna abre Marcar horário com a hora e serviço que não cabe desabilitado', async () => {
