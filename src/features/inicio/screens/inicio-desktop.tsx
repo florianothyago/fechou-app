@@ -129,10 +129,15 @@ function Cabecalho({ me, hoje, onBuscar }: { me: ShellMe; hoje: Hoje | null; onB
   return (
     <header className="flex flex-wrap items-center gap-3">
       <div className="min-w-[220px] flex-1">
-        <div className="text-label text-ink-2">
+        <div className="flex items-center gap-1.5 text-label text-ink-2">
           {hoje ? dataExtensa(hoje.data) : null}
           {hoje && atualizado ? ' · ' : null}
-          {atualizado}
+          {atualizado ? (
+            <>
+              <span className="size-[7px] rounded-full bg-green shadow-[0_0_0_3px_rgba(46,158,106,.16)]" aria-hidden="true" />
+              {atualizado}
+            </>
+          ) : null}
         </div>
         <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-ink">
           {hoje ? saudacao(hoje) : 'Olá'}, {primeiroNome(me.nome)}
@@ -151,15 +156,13 @@ function Cabecalho({ me, hoje, onBuscar }: { me: ShellMe; hoje: Hoje | null; onB
         <span className="flex-1 text-left">Buscar cliente ou atendimento</span>
         <kbd className="rounded-md bg-ink/6 px-1.5 text-micro font-semibold">/</kbd>
       </button>
-      <button
-        type="button"
-        disabled
-        title="Em breve na Agenda"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-tile-2 px-4 text-body font-semibold text-ink opacity-60 md:min-h-10"
+      <Link
+        href="/agenda?acao=chegou-sem-horario"
+        className={cn('inline-flex min-h-11 items-center gap-2 rounded-full bg-tile-2 px-4 text-body font-semibold text-ink hover:bg-ink/8 md:min-h-10', focusRing)}
       >
         <ZapIcon className="size-[17px]" aria-hidden="true" />
         Chegou sem horário
-      </button>
+      </Link>
       <Link
         href="/agenda"
         className={cn('inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-5 text-body font-semibold text-white hover:bg-action-h md:min-h-10', focusRing)}

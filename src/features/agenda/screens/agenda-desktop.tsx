@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useSearchParams } from 'next/navigation'
 import { dataCurta, somarDias } from '@/features/shared/formato'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, ZapIcon } from 'lucide-react'
 
@@ -22,6 +23,8 @@ import { useBalcao, useSemana } from '../hooks/use-agenda-dados'
 
 type Vista = 'dia' | 'semana'
 
+export const ACAO_CHEGOU = 'chegou-sem-horario'
+
 const botaoRedondo = cn('grid size-10 place-items-center rounded-full bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7 disabled:opacity-40', focusRing)
 
 /**
@@ -35,8 +38,16 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
   const [aberto, setAberto] = React.useState<string | null>(null)
   const [marcar, setMarcar] = React.useState<PedidoDeMarcar | null>(null)
   const [remarcar, setRemarcar] = React.useState<PedidoDeRemarcar | null>(null)
-  const [chegou, setChegou] = React.useState(false)
+  // "Chegou sem horário" no Início abre este painel: `/agenda?acao=chegou-sem-horario`.
+  const pedidoDaUrl = useSearchParams().get('acao') === ACAO_CHEGOU
+  const [chegou, setChegou] = React.useState(pedidoDaUrl)
   const atualizado = useAtualizadoHa()
+  React.useEffect(() => {
+    if (!pedidoDaUrl) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete('acao')
+    window.history.replaceState(null, '', url.pathname + url.search)
+  }, [pedidoDaUrl])
 
   const hojeQ = useBalcao(me.salonId, null)
   const hoje = 'value' in hojeQ.estado ? hojeQ.estado.value : null
@@ -119,9 +130,9 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
           type="button"
           onClick={() => setChegou(true)}
           disabled={!hoje}
-          className="inline-flex h-[42px] items-center gap-2 rounded-full bg-white/80 px-4 text-body font-semibold text-ink shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-white disabled:opacity-50 transition"
+          className={cn('inline-flex h-[42px] items-center gap-2 rounded-full bg-tile-2 px-4 text-body font-semibold text-ink hover:bg-ink/8 disabled:opacity-50 transition', focusRing)}
         >
-          <ZapIcon className="size-[17px] text-amber-500 fill-amber-500/20" aria-hidden="true" />
+          <ZapIcon className="size-[17px]" aria-hidden="true" />
           Chegou sem horário
         </button>
         <button
