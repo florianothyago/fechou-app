@@ -53,7 +53,16 @@ const COLOR: Record<string, string> = {
   bloqueio: '#B9B6AF',
 }
 
-function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaIdx: number; y: (m: number) => number; onAbrir: (b: BlocoDoDia) => void }) {
+/**
+ * Cancelado ou falta sobre um horário livre vira faixa estreita na borda direita (decisão de Thyago, 2026-11-18):
+ * a recepção ainda vê o cancelado, e o "livres" fica legível. Sem livre embaixo, segue apagado na largura toda (lab).
+ */
+export function cancelamentoSobreLivre(b: Pick<BlocoDoDia, 'situacao' | 'inicio' | 'fim'>, faixas: readonly { inicio: number; fim: number }[]): boolean {
+  const apagado = b.situacao === 'cancelado' || b.situacao === 'nao_compareceu'
+  return apagado && faixas.some((f) => f.inicio < b.fim && b.inicio < f.fim)
+}
+
+function BlocoArrastavel({ b, colunaIdx, y, onAbrir, estreito = false }: { b: BlocoDoDia; colunaIdx: number; y: (m: number) => number; onAbrir: (b: BlocoDoDia) => void; estreito?: boolean }) {
   const arrasta = podeRemarcar(b.status)
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: b.id, data: { bloco: b, colunaIdx }, disabled: !arrasta })
   const altura = y(b.fim) - y(b.inicio) - 4
@@ -74,24 +83,31 @@ function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaId
       onClick={() => onAbrir(b)}
       data-slot="agenda-bloco"
       data-situacao={b.situacao}
+      data-estreito={estreito || undefined}
+      title={estreito ? `${b.cliente} · ${faixaTexto(b.inicio, b.fim)} · ${b.situacao === 'cancelado' ? 'cancelado' : 'não veio'}` : undefined}
       data-dragging={isDragging || undefined}
       style={{
         top: y(b.inicio) + 2,
         height: altura,
         transform: CSS.Translate.toString(transform),
-        width: 'calc(100% - 10px)',
+        width: estreito ? 14 : 'calc(100% - 10px)',
+        ...(estreito ? { background: `repeating-linear-gradient(135deg, ${cor} 0 4px, transparent 4px 8px)` } : {}),
       }}
       className={cn(
-        'absolute left-1.5 touch-none overflow-hidden rounded-[16px] text-left transition-all motion-reduce:transition-none',
-        bloqueado
+        estreito ? 'right-1.5 z-10 !px-0 !py-0' : 'left-1.5',
+        'absolute touch-none overflow-hidden rounded-[16px] text-left transition-all motion-reduce:transition-none',
+        estreito
+          ? 'ring-1 ring-inset ring-ink/15'
+          : bloqueado
           ? 'bg-[repeating-linear-gradient(135deg,rgba(120,120,128,0.08)_0_6px,rgba(120,120,128,0.03)_6px_12px)] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.08)] px-3.5 py-2'
           : 'bg-white/95 shadow-sm ring-1 ring-inset ring-black/5 hover:-translate-y-px hover:shadow-md pl-4 pr-3 py-2',
-        apagado && 'opacity-55 [&_b]:line-through',
+        apagado && !estreito && 'opacity-55 [&_b]:line-through',
         curto && 'flex items-center gap-2 py-1 [&>*]:truncate',
         isDragging && 'z-30 cursor-grabbing shadow-2xl ring-2 ring-purple',
         focusRing,
       )}
     >
+      {estreito ? null : (<>
       {!bloqueado && (
         <span
           className="absolute left-[5px] top-[7px] bottom-[7px] w-[3px] rounded-full"
@@ -112,6 +128,7 @@ function BlocoArrastavel({ b, colunaIdx, y, onAbrir }: { b: BlocoDoDia; colunaId
           Confirmado
         </span>
       ) : null}
+      </>)}
     </button>
   )
 }
@@ -241,7 +258,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
                         onClick={() => onEncaixar(f)}
                         aria-label={`${primeiroNome(p.nome)}, livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
                         className={cn(
-                          'absolute inset-x-1 flex items-start gap-1 rounded-[14px] border-[1.5px] border-dashed border-purple/35 bg-purple/4 px-2.5 py-1.5 text-left text-meta font-medium text-[#7B63C7] opacity-80 transition hover:bg-purple/10 hover:opacity-100',
+                          'absolute left-1 right-1 flex items-start gap-1 rounded-[14px] border-[1.5px] border-dashed border-purple/35 bg-purple/4 px-2.5 py-1.5 text-left text-meta font-medium text-[#7B63C7] opacity-80 transition hover:bg-purple/10 hover:opacity-100',
                           focusRing
                         )}
                         style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
@@ -251,7 +268,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
                       </button>
                     ))}
                     {blocos.map((b) => (
-                      <BlocoArrastavel key={b.id} b={b} colunaIdx={idx} y={y} onAbrir={onAbrir} />
+                      <BlocoArrastavel key={b.id} b={b} colunaIdx={idx} y={y} onAbrir={onAbrir} estreito={cancelamentoSobreLivre(b, faixas)} />
                     ))}
                   </div>
                 )

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { cancelamentoSobreLivre } from '../components/grade-do-dia'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -47,6 +48,14 @@ describe('modelo da Agenda do balcão', () => {
     expect(calcularDestino({ ...base, deltaX: 210, deltaY: 0 })).toEqual({ colunaIdx: 1, inicio: 600 })
     expect(calcularDestino({ ...base, deltaX: 9999, deltaY: -9999 })).toEqual({ colunaIdx: 2, inicio: 480 })
     expect(calcularDestino({ ...base, deltaX: 0, deltaY: 9999 }).inicio).toBe(1140)
+  })
+
+  it('cancelado sobre horário livre vira faixa estreita; sem livre embaixo, não', () => {
+    const faixas = [{ inicio: 930, fim: 1020 }]
+    expect(cancelamentoSobreLivre({ situacao: 'cancelado', inicio: 960, fim: 990 }, faixas)).toBe(true)
+    expect(cancelamentoSobreLivre({ situacao: 'nao_compareceu', inicio: 960, fim: 990 }, faixas)).toBe(true)
+    expect(cancelamentoSobreLivre({ situacao: 'cancelado', inicio: 1020, fim: 1050 }, faixas)).toBe(false)
+    expect(cancelamentoSobreLivre({ situacao: 'agendado', inicio: 960, fim: 990 }, faixas)).toBe(false)
   })
 
   it('faixas livres locais: mínimo de 30 min, nada antes de agora', () => {
