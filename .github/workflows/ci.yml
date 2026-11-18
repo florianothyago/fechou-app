@@ -3,7 +3,17 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,16 +24,6 @@ env:
   JWT_SECRET: ci-only-not-a-production-secret-0123456789
 
 jobs:
-  plan:
-    name: Specs and dependency graph
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm run check:plan
-
   architecture:
     name: Architecture rules and diagnostics
     runs-on: ubuntu-latest
