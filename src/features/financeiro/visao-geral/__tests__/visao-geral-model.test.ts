@@ -1,6 +1,7 @@
 // UI-FUND-03 AC-03.2: casos de borda do model da Visão geral.
 import { describe, expect, it } from 'vitest'
 import {
+  moneyInteiro,
   compacto, escalaEixo, formatarVariacao, gradeOcupacao, money, nivelRampa, pctDe,
   resumoPrevisao, rotuloPeriodo, serieDiaria, serieMensal, ticketDe, tipoDoPeriodo,
 } from '../model/visao-geral'
@@ -8,6 +9,12 @@ import {
 const p = (data: string, realizado: number | null, previsto: number | null = null) => ({ data, realizado, previsto })
 
 describe('Visão geral — model', () => {
+  it('moneyInteiro arredonda para reais inteiros, inclusive negativo', () => {
+    expect(moneyInteiro(-2527.76)).toBe(moneyInteiro(-2528))
+    expect(moneyInteiro(-2527.76)).not.toMatch(/,\d{2}$/)
+    expect(moneyInteiro(11140.4)).toMatch(/11\.140$/)
+  })
+
   it('C2: meta com valor mostra % real e barra limitada a 100', () => {
     const r = resumoPrevisao([p('2026-10-01', 600), p('2026-10-31', null, 1200)], 1000)
     expect(r.pctMeta).toBe(120)
@@ -85,6 +92,14 @@ describe('Visão geral — model', () => {
     expect(g.valor(0, 14)).toBeNull()
     expect(nivelRampa(0)).toBe(1)
     expect(nivelRampa(100)).toBe(7)
+  })
+
+  it('mapa de ocupação usa escala relativa ao maior valor do período', () => {
+    const g = gradeOcupacao([{ diaSemana: 1, hora: 9, pct: 5 }, { diaSemana: 1, hora: 10, pct: 0 }])
+    expect(g.maximo).toBe(5)
+    expect(nivelRampa(5, g.maximo)).toBe(7)
+    expect(nivelRampa(0, g.maximo)).toBe(1)
+    expect(nivelRampa(0, 0)).toBe(1)
   })
 
   it('C21: valores grandes no eixo e no texto', () => {

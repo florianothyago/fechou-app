@@ -20,6 +20,11 @@ export function money(v: number): string {
   return formatBRL(Math.round(v * 100) / 100).replace(/,00$/, '')
 }
 
+/** Reais inteiros para indicador grande, como o lab (`R$ 11.140`): os centavos cortavam o cartão estreito. */
+export function moneyInteiro(v: number): string {
+  return money(Math.round(v))
+}
+
 /** Rótulo curto de eixo: 950, 1,5 mil, 12 mil, 1,2 mi (C21). */
 export function compacto(v: number): string {
   const s = v < 0 ? '−' : ''
@@ -154,12 +159,17 @@ export function gradeOcupacao(itens: VisaoGeral['ocupacaoPorHora']) {
   const valores = new Map(itens.map(i => [`${i.diaSemana}:${i.hora}`, limitarPct(i.pct)]))
   const dias = ORDEM_DIAS.filter(d => itens.some(i => i.diaSemana === d)).map(d => ({ dia: d, nome: NOMES_DIAS[d] }))
   const horas = [...new Set(itens.map(i => i.hora))].sort((a, b) => a - b)
-  return { dias, horas, valor: (dia: number, hora: number) => valores.get(`${dia}:${hora}`) ?? null }
+  const maximo = Math.max(0, ...valores.values())
+  return { dias, horas, maximo, valor: (dia: number, hora: number) => valores.get(`${dia}:${hora}`) ?? null }
 }
 
-/** Índice 1..7 da rampa --chart-seq-n. */
-export function nivelRampa(pct: number): number {
-  return Math.min(7, 1 + Math.floor(limitarPct(pct) / (100 / 7)))
+/**
+ * Índice 1..7 da rampa --chart-seq-n, relativo ao maior valor do período (decisão de Thyago, 2026-11-18):
+ * com ocupação baixa o mapa ainda mostra onde há mais movimento. O texto da célula segue com o % real.
+ */
+export function nivelRampa(pct: number, maximo = 100): number {
+  if (maximo <= 0) return 1
+  return Math.min(7, 1 + Math.floor((limitarPct(pct) / maximo) * 100 / (100 / 7)))
 }
 
 /** Ticket por profissional; null sem atendimento (C13). */
