@@ -4,10 +4,10 @@ import {
   formatarTelefone,
   formatarUltimaVisita,
   isAniversarianteSemana,
-} from '../model/customers-model'
-import type { ClienteLinha } from '../api/customers-client'
+} from '../model/clientes-model'
+import type { ClienteLinha } from '../api/clientes-client'
 
-describe('customers-model (regras do lab v3)', () => {
+describe('clientes-model (regras do lab v3)', () => {
   const listaExemplo: ClienteLinha[] = [
     {
       id: 'c1',

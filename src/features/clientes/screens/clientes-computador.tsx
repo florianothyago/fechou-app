@@ -8,10 +8,10 @@ import {
   formatarUltimaVisita,
   formatarReais,
   type FiltroClientes,
-} from '../model/customers-model'
-import { useListaClientes, useMutacoesCliente } from '../hooks/use-customers'
+} from '../model/clientes-model'
+import { useListaClientes, useMutacoesCliente } from '../hooks/use-clientes'
 import { PainelFichaCliente } from './painel-ficha-cliente'
-import type { ClienteLinha } from '../api/customers-client'
+import type { ClienteLinha } from '../api/clientes-client'
 
 export interface ClientesComputadorProps {
   salaoId: string

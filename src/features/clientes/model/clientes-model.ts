@@ -1,4 +1,4 @@
-import type { ClienteLinha } from '../api/customers-client'
+import type { ClienteLinha } from '../api/clientes-client'
 
 export type FiltroClientes = 'todas' | 'chamar' | 'breve' | 'bday' | 'novas'
 
