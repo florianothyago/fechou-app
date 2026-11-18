@@ -6,6 +6,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { KpiTile } from '../kpi-tile'
 import { EarningsHeroTile } from '../earnings-hero-tile'
 import { ActionButton, WhatsAppCircleButton } from '../action-button'
+import { NextClientCard } from '../next-client-card'
+import { SuggestionCard } from '../suggestion-card'
+import { GroupedRowList, StepTimeline, StatusBanner } from '../grouped-list'
 
 afterEach(cleanup)
 
@@ -77,5 +80,112 @@ describe('KpiTile, EarningsHeroTile e ActionButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fechar comanda' }))
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('link', { name: 'WhatsApp de Carla' })).toBeInTheDocument()
+  })
+})
+
+describe('Blocos operacionais kit-01', () => {
+  it('renderiza NextClientCard nos 3 estados (normal, late e in_service)', () => {
+    const onPrimary = vi.fn()
+    const onSecondary = vi.fn()
+    const { rerender } = render(
+      <NextClientCard
+        state="normal"
+        timeBadge="em 10 min"
+        clientName="Carla Mendes"
+        scheduleLabel="10:30 – 12:00 · 9ª visita"
+        items={[
+          { label: 'Coloração raiz', value: 170 },
+          { label: 'Hidratação', value: 30 },
+        ]}
+        note="6.0 + 6.35 (20 vol, 35 min)"
+        careAlert="Sensibilidade a amônia"
+        whatsappHref="https://wa.me/5511999999999"
+        primaryActionLabel="Chegou · começar"
+        onPrimaryAction={onPrimary}
+      />,
+    )
+    expect(screen.getByText('Carla Mendes')).toBeInTheDocument()
+    expect(screen.getByText('Coloração raiz')).toBeInTheDocument()
+    expect(screen.getByText(/Sensibilidade a amônia/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Chegou · começar' }))
+    expect(onPrimary).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <NextClientCard
+        state="late"
+        timeBadge="+ 15 min de atraso"
+        clientName="Carla Mendes"
+        scheduleLabel="10:30 – 12:00"
+        items={[{ label: 'Coloração raiz' }]}
+        primaryActionLabel="Chegou"
+        secondaryActionLabel="Não veio"
+        onSecondaryAction={onSecondary}
+      />,
+    )
+    expect(screen.getByText('+ 15 min de atraso')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Não veio' }))
+    expect(onSecondary).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <NextClientCard
+        state="in_service"
+        timeBadge="agora"
+        clientName="Carla Mendes"
+        scheduleLabel="Coloração + Hidratação"
+        items={[]}
+        progressPct={65}
+        startLabel="começou 10:35"
+        endLabel="termina ≈ 12:05"
+        impactNotice="Começou 10 min depois. Seu almoço das 12:00 fica 15 min mais curto."
+        primaryActionLabel="Fechar comanda"
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Fechar comanda' })).toBeInTheDocument()
+    expect(screen.getByText(/Começou 10 min depois/)).toBeInTheDocument()
+  })
+
+  it('renderiza SuggestionCard, GroupedRowList (lista e vazio), StepTimeline e StatusBanner', () => {
+    const onVerify = vi.fn()
+    const { rerender } = render(
+      <div>
+        <SuggestionCard
+          tone="coral"
+          tag="Cliente sumida"
+          title="Paula e mais 3 passaram de 60 dias"
+          description="Elas costumam voltar a cada 40 dias."
+          potentialValue={640}
+          footerLabel="Ver lista para chamar"
+        />
+        <GroupedRowList
+          rows={[
+            { id: '1', tone: 'warn', title: '2 comandas abertas', subtitle: 'Beatriz · R$ 340', actionLabel: 'Fechar' },
+          ]}
+        />
+        <StepTimeline
+          steps={[
+            { id: 's1', title: 'Comanda fechada', subtitle: 'Pix · R$ 190,00', status: 'done' },
+            { id: 's2', title: 'Sua parte separada', subtitle: 'R$ 95,00', status: 'current' },
+            { id: 's3', title: 'Na gaveta do dia', status: 'pending' },
+            { id: 's4', title: 'Conferir conexão', status: 'unsure' },
+          ]}
+        />
+        <StatusBanner
+          tone="warn"
+          title="1 fechamento sem confirmação"
+          description="Marina Alves · Coloração · R$ 190"
+          actionLabel="Verificar"
+          onAction={onVerify}
+        />
+      </div>,
+    )
+    expect(screen.getByText('Paula e mais 3 passaram de 60 dias')).toBeInTheDocument()
+    expect(screen.getByText(/Potencial/)).toBeInTheDocument()
+    expect(screen.getByText('2 comandas abertas')).toBeInTheDocument()
+    expect(screen.getByText('Sua parte separada')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Verificar' }))
+    expect(onVerify).toHaveBeenCalledTimes(1)
+
+    rerender(<GroupedRowList rows={[]} emptyTitle="Tudo em dia" emptySubtitle="Nenhuma pendência no balcão." />)
+    expect(screen.getByText('Tudo em dia')).toBeInTheDocument()
   })
 })
