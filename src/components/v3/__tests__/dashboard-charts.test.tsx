@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { AreaTrajectoryChart } from '../charts/area-trajectory-chart'
 import { RevenueSplitArc } from '../charts/revenue-split-arc'
 import { DualBarList } from '../charts/dual-bar-list'
+import { CapsuleBarChart } from '../charts/capsule-bar-chart'
+import { ProfessionalPerfCard } from '../charts/professional-perf-card'
+import { OccupancyHeatmap } from '../charts/occupancy-heatmap'
 
 afterEach(cleanup)
 
@@ -96,5 +99,71 @@ describe('Gráficos Fintech Clean Editorial (Parte 1)', () => {
     expect(screen.getByText('R$ 2.960 salão (30%)')).toBeInTheDocument()
     expect(screen.getByText('R$ 9.860')).toBeInTheDocument()
     expect(screen.getByText('R$ 3.680')).toBeInTheDocument()
+  })
+})
+
+describe('Gráficos Fintech Clean Editorial (Parte 2)', () => {
+  it('renderiza CapsuleBarChart nos modos paired (6 meses) e single (30 dias) e tolera valores zero sem NaN', () => {
+    const { container, rerender } = render(
+      <CapsuleBarChart
+        mode="paired"
+        items={[
+          { id: 'set', label: 'Set', primaryValue: 130, secondaryValue: 32 },
+          { id: 'out', label: 'Out', primaryValue: 142, secondaryValue: 38, active: true },
+        ]}
+      />,
+    )
+    expect(screen.getAllByText('Out').length).toBeGreaterThan(0)
+    expect(container.innerHTML).not.toContain('NaN')
+
+    rerender(
+      <CapsuleBarChart
+        mode="single"
+        items={[
+          { id: '01', label: '1', primaryValue: 0 },
+          { id: '24', label: '24', primaryValue: 0, active: true },
+        ]}
+      />,
+    )
+    expect(screen.getAllByText('24').length).toBeGreaterThan(0)
+    expect(container.innerHTML).not.toContain('NaN')
+  })
+
+  it('renderiza ProfessionalPerfCard com nome completo, especialidade e 2 anéis (% ocupada e % voltam)', () => {
+    render(
+      <ProfessionalPerfCard
+        name="Bruna Alves"
+        specialty="Colorista"
+        deltaPct={14}
+        revenueFormatted="R$ 14.820"
+        ticketFormatted="R$ 239"
+        occupancyPct={84}
+        returnPct={79}
+      />,
+    )
+    expect(screen.getByText('Bruna Alves')).toBeInTheDocument()
+    expect(screen.getByText('Colorista')).toBeInTheDocument()
+    expect(screen.getByText('84%')).toBeInTheDocument()
+    expect(screen.getByText('79%')).toBeInTheDocument()
+    expect(screen.getByText('+14%')).toBeInTheDocument()
+  })
+
+  it('renderiza OccupancyHeatmap com janela ociosa destacada em coral e rodapé de ação', () => {
+    const { container } = render(
+      <OccupancyHeatmap
+        days={[{ dia: 2, nome: 'ter' }, { dia: 3, nome: 'qua' }]}
+        hours={[9, 10, 14, 15]}
+        maxPct={90}
+        getValue={(_d, h) => (h >= 14 ? 32 : 80)}
+        isIdleCell={(_d, h) => h >= 14}
+        idleWindow={{ label: 'Terça e Quarta · 14h às 17h (32% ocupada)', potentialFormatted: '+R$ 2.400/mês' }}
+        actionLabel="Criar campanha →"
+        onAction={() => {}}
+      />,
+    )
+    expect(screen.getByText(/Terça e Quarta · 14h às 17h/)).toBeInTheDocument()
+    expect(screen.getByText('+R$ 2.400/mês')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Criar campanha →' })).toBeInTheDocument()
+    expect(container.querySelectorAll('.ring-coral-d').length).toBe(4)
   })
 })
