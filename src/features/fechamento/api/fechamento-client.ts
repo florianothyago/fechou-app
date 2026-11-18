@@ -6,7 +6,7 @@ import {
   decodeClosingRecoveryAppointment,
   decodeClosingRules,
   decodeReturnSuggestion,
-} from './closing-contract'
+} from './fechamento-contract'
 import type {
   ClosingInput,
   ClosingPreview,
@@ -15,7 +15,7 @@ import type {
   ClosingReceipt,
   ClosingRecoveryAppointment,
   ClosingReturnSuggestion,
-} from './closing-contract'
+} from './fechamento-contract'
 
 export async function getClosingRules(serviceId: string, signal?: AbortSignal): Promise<ClosingRule[]> {
   return requestJson(`/api/servicos/${encodeURIComponent(serviceId)}/reguas`, decodeClosingRules, { signal, cache: 'no-store' })

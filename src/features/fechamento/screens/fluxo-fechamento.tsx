@@ -23,7 +23,7 @@ import { useCommandController } from '@/features/shared/commands/use-command-con
 import type { CommandPayload, CommandScope } from '@/features/shared/commands/command-intent'
 import { HttpError } from '@/features/shared/http/http-error'
 import { cn } from '@/lib/utils'
-import { getClosingPreview, getClosingProfessionals, getClosingRules, getReturnSuggestion, getServiceAddons, scheduleReturn, submitClosing } from '../api/closing-client'
+import { getClosingPreview, getClosingProfessionals, getClosingRules, getReturnSuggestion, getServiceAddons, scheduleReturn, submitClosing } from '../api/fechamento-client'
 import {
   moneyField,
   receiptTip,
@@ -36,9 +36,9 @@ import {
   type ClosingReceipt,
   type ClosingReturnSuggestion,
   type ClosingRule,
-} from '../api/closing-contract'
+} from '../api/fechamento-contract'
 
-export type { ClosingActor, ClosingAppointment, ClosingInput, ClosingPreview, ClosingReceipt } from '../api/closing-contract'
+export type { ClosingActor, ClosingAppointment, ClosingInput, ClosingPreview, ClosingReceipt } from '../api/fechamento-contract'
 
 export type ClosingFlowProps = {
   appointment: ClosingAppointment
