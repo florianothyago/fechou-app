@@ -40,4 +40,21 @@ describe('consulta de ganhos', () => {
   expect((await ganhosProfissional(ctx, 'dia', '2026-10-28')).proximoRepasse).toMatchObject({quando:expect.any(String),regra:'quinzenal'})
  })
 
+ it('inclui previsão dos atendimentos abertos do dia respeitando salonId e profissionalId', async () => {
+  database.salon.findFirst.mockResolvedValue({ timeZone: 'America/Sao_Paulo' })
+  database.ledger.findMany.mockResolvedValue([])
+  database.saldoProfissional.findFirst.mockResolvedValue(null)
+  database.regraRepasse.findFirst.mockResolvedValue(null)
+  ;(database as Record<string, unknown>).agendamento = {
+   findMany: vi.fn().mockResolvedValueOnce([
+    { servico: { precoBase: 200, reguas: [{ percentualA: 50 }], reguasCompartilhadas: [] }, adicionais: [{ adicional: { preco: 40 } }] },
+   ]),
+  }
+  const out = await ganhosProfissional(ctx, 'dia', '2026-10-28')
+  expect((database as unknown as { agendamento: { findMany: ReturnType<typeof vi.fn> } }).agendamento.findMany).toHaveBeenCalledWith(
+   expect.objectContaining({ where: expect.objectContaining({ salonId: 's1', profissionalId: 'p1' }) }),
+  )
+  expect(out).toMatchObject({ previstoRestanteHoje: 120, previsaoAteFimDoDia: 120, atendimentosTotaisDia: 1 })
+ })
+
 })
