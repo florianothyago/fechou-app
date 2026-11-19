@@ -50,16 +50,9 @@ function ProHero({
   total: number
 }) {
   const ganhos = estadoGanhos.status === 'ready' || estadoGanhos.status === 'stale' ? estadoGanhos.value : null
-  const heroState =
-    estadoGanhos.status === 'error'
-      ? 'error'
-      : !ganhos
-        ? 'loading'
-        : estadoGanhos.status === 'stale'
-          ? 'stale'
-          : 'ready'
-
-  const pills = [`${concluidos} de ${total} atendimentos`]
+  const heroState = estadoGanhos.status === 'error' ? 'error' : !ganhos ? 'loading' : estadoGanhos.status === 'stale' ? 'stale' : 'ready'
+  const [doneCount, totalCount] = ganhos?.atendimentosTotaisDia !== undefined ? [ganhos.atendimentos, ganhos.atendimentosTotaisDia] : [concluidos, total]
+  const pills = [`${doneCount} de ${totalCount} atendimentos`]
   if (ganhos?.previsaoAteFimDoDia && ganhos.previsaoAteFimDoDia > ganhos.total) {
     pills.push(`Até o fim do dia ≈ ${formatBRL(ganhos.previsaoAteFimDoDia)}`)
   }
@@ -69,8 +62,8 @@ function ProHero({
       title="Seus ganhos hoje"
       value={ganhos?.total ?? null}
       state={heroState}
-      doneCount={concluidos}
-      totalCount={total}
+      doneCount={doneCount}
+      totalCount={totalCount}
       pills={pills}
       errorMessage="Não foi possível carregar seus ganhos hoje."
       onRetry={onRetryGanhos}

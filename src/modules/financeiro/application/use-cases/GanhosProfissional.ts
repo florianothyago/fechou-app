@@ -96,10 +96,14 @@ export function serieSemanal(serie: { data: string; total: number }[], periodo: 
 export function calcularPrevisaoHoje(
   totalRealizado: number,
   atendimentosConcluidos: number,
-  abertos: Array<{ precoServico: number; percentualComissao: number }>,
+  abertos: Array<{ precoServico: number; percentualComissao: number; comissaoFixa?: number }>,
 ) {
   const previstoRestanteHoje = round(
-    abertos.reduce((sum, item) => sum + Math.max(0, item.precoServico) * (Math.max(0, item.percentualComissao) / 100), 0),
+    abertos.reduce(
+      (sum, item) =>
+        sum + Math.max(0, item.comissaoFixa ?? 0) + Math.max(0, item.precoServico) * (Math.max(0, item.percentualComissao) / 100),
+      0,
+    ),
   )
   return {
     previstoRestanteHoje,

@@ -141,6 +141,7 @@ describe('Início da profissional', () => {
     })
     renderizar(<InicioProfissionalPage />)
     expect(await screen.findByText(/Até o fim do dia ≈ R\$ 220,00/)).toBeTruthy()
+    expect(screen.getByText('2 de 5 atendimentos')).toBeTruthy()
   })
 })
 

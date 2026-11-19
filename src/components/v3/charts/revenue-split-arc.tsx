@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { cn } from '@/lib/utils'
-import { Money, formatBRL } from '../money'
+import { Money, formatBRL, splitMoney } from '../money'
 
 export type SplitArcTone = 'purple-light' | 'coral' | 'purple-dark'
 
@@ -11,6 +11,7 @@ export interface RevenueSplitItem {
   value: number
   pct: number
   tone: SplitArcTone
+  includeInArc?: boolean
 }
 
 export interface RevenueSplitArcProps {
@@ -19,7 +20,16 @@ export interface RevenueSplitArcProps {
   grossValue: number
   items: RevenueSplitItem[]
   centerLabel?: string
+  precision?: 'cents' | 'integer'
   className?: string
+}
+
+function formatSplitValue(value: number, precision: 'cents' | 'integer') {
+  if (precision === 'integer') {
+    const { negative, integer } = splitMoney(Math.round(value))
+    return `${negative ? '−' : ''}R$ ${integer}`
+  }
+  return formatBRL(value).replace(/,00$/, '')
 }
 
 const strokeVar: Record<SplitArcTone, string> = {
@@ -35,7 +45,7 @@ const dotClass: Record<SplitArcTone, string> = {
 }
 
 function buildSplitSegments(items: RevenueSplitItem[], grossValue: number, arcLen: number) {
-  const positiveItems = items.filter((item) => item.value > 0 && grossValue > 0)
+  const positiveItems = items.filter((item) => item.includeInArc !== false && item.value > 0 && grossValue > 0)
   const totalShown = positiveItems.reduce((sum, item) => sum + item.value, 0) || 1
   const gap = positiveItems.length > 1 ? 4 : 0
   return positiveItems.reduce<{ list: Array<RevenueSplitItem & { segLen: number; dashOffset: number }>; offset: number }>(
@@ -57,6 +67,7 @@ export function RevenueSplitArc({
   grossValue,
   items,
   centerLabel = 'Sobrou pro salão',
+  precision = 'cents',
   className,
 }: RevenueSplitArcProps) {
   const radius = 84
@@ -98,6 +109,7 @@ export function RevenueSplitArc({
           <span className="text-micro text-ink-3">{centerLabel}</span>
           <Money
             value={netValue}
+            precision={precision}
             className={cn('mt-0.5 text-display-sm leading-none', netValue < 0 ? 'text-red' : 'text-ink')}
           />
           {formattedMargin ? (
@@ -117,7 +129,7 @@ export function RevenueSplitArc({
                 <span className="truncate">{item.label}</span>
               </dt>
               <dd className="flex shrink-0 items-baseline gap-1.5 font-medium text-ink tabular-nums">
-                <span>{formatBRL(item.value).replace(/,00$/, '')}</span>
+                <span>{formatSplitValue(item.value, precision)}</span>
                 {grossValue > 0 && Number.isFinite(item.pct) ? (
                   <span className="text-micro text-ink-3">
                     {item.pct.toFixed(0)}%

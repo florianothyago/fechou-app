@@ -40,21 +40,48 @@ describe('consulta de ganhos', () => {
   expect((await ganhosProfissional(ctx, 'dia', '2026-10-28')).proximoRepasse).toMatchObject({quando:expect.any(String),regra:'quinzenal'})
  })
 
- it('inclui previsão dos atendimentos abertos do dia respeitando salonId e profissionalId', async () => {
+ it('inclui previsão dos atendimentos abertos do dia respeitando civil bounds, geraFinanceiro e percentualC da régua', async () => {
   database.salon.findFirst.mockResolvedValue({ timeZone: 'America/Sao_Paulo' })
   database.ledger.findMany.mockResolvedValue([])
   database.saldoProfissional.findFirst.mockResolvedValue(null)
   database.regraRepasse.findFirst.mockResolvedValue(null)
   ;(database as Record<string, unknown>).agendamento = {
    findMany: vi.fn().mockResolvedValueOnce([
-    { servico: { precoBase: 200, reguas: [{ percentualA: 50 }], reguasCompartilhadas: [] }, adicionais: [{ adicional: { preco: 40 } }] },
+    {
+     servico: { precoBase: 200, reguas: [{ percentualC: 60, percentualA: 20 }], reguasCompartilhadas: [] },
+     adicionais: [{ adicional: { preco: 40, modoComissao: 'herda', valorFixo: 0 } }],
+    },
    ]),
   }
   const out = await ganhosProfissional(ctx, 'dia', '2026-10-28')
   expect((database as unknown as { agendamento: { findMany: ReturnType<typeof vi.fn> } }).agendamento.findMany).toHaveBeenCalledWith(
-   expect.objectContaining({ where: expect.objectContaining({ salonId: 's1', profissionalId: 'p1' }) }),
+   expect.objectContaining({
+    where: expect.objectContaining({
+     salonId: 's1',
+     profissionalId: 'p1',
+     profissional: { salonId: 's1', geraFinanceiro: true },
+     dataHora: { gte: new Date('2026-10-28T00:00:00Z'), lt: new Date('2026-10-29T00:00:00Z') },
+    }),
+   }),
   )
-  expect(out).toMatchObject({ previstoRestanteHoje: 120, previsaoAteFimDoDia: 120, atendimentosTotaisDia: 1 })
+  expect(out).toMatchObject({ previstoRestanteHoje: 144, previsaoAteFimDoDia: 144, atendimentosTotaisDia: 1 })
+ })
+
+ it('calcula adicional com modoComissao fixo sem aplicar percentual do serviço', async () => {
+  database.salon.findFirst.mockResolvedValue({ timeZone: 'America/Sao_Paulo' })
+  database.ledger.findMany.mockResolvedValue([])
+  database.saldoProfissional.findFirst.mockResolvedValue(null)
+  database.regraRepasse.findFirst.mockResolvedValue(null)
+  ;(database as Record<string, unknown>).agendamento = {
+   findMany: vi.fn().mockResolvedValueOnce([
+    {
+     servico: { precoBase: 100, reguas: [{ percentualC: 50 }], reguasCompartilhadas: [] },
+     adicionais: [{ adicional: { preco: 80, modoComissao: 'fixo', valorFixo: 20 } }],
+    },
+   ]),
+  }
+  const out = await ganhosProfissional(ctx, 'dia', '2026-10-28')
+  expect(out).toMatchObject({ previstoRestanteHoje: 70, previsaoAteFimDoDia: 70, atendimentosTotaisDia: 1 })
  })
 
 })

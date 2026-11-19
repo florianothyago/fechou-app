@@ -169,7 +169,7 @@ export function calcularJanelaOciosa(
   if (!best || best.ocupacaoPct >= 80) return null
   const folgaPct = Math.max(10, 75 - best.ocupacaoPct)
   const atendimentosPossiveisMes = Math.max(2, Math.round((folgaPct / 100) * best.hoursCount * 4))
-  const ticketBase = ticketMedioReais > 0 ? ticketMedioReais : 120
+  const ticketBase = ticketMedioReais > 0 ? ticketMedioReais : 0
   return {
     diaSemana: best.diaSemana,
     horaInicio: best.horaInicio,

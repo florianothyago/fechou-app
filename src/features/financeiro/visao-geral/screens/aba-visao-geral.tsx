@@ -247,7 +247,7 @@ function Conteudo({
               totalDays={diaria.dias}
               current={diaria.realizado.map((p) => ({ day: p.dia, value: p.valor }))}
               forecast={diaria.previsto.map((p) => ({ day: p.dia, value: p.valor }))}
-              previous={prepararSerieAnterior(dados.acumuladoAnterior)}
+              previous={prepararSerieAnterior(dados.acumuladoAnterior, diaria.dias)}
               meta={dados.meta}
               todayBadgeLabel={ultimoRealizado ? moneyInteiro(ultimoRealizado.valor) : undefined}
               ariaLabel={ariaAcumulado}
@@ -279,10 +279,17 @@ function Conteudo({
               netValue={div.resultadoSalao}
               marginPct={gross > 0 ? div.margemPct : null}
               grossValue={gross}
+              precision="integer"
+              centerLabel={div.resultadoSalao < 0 ? 'Prejuízo líquido' : 'Sobrou pro salão'}
               items={[
                 { id: 'eq', label: 'Equipe e comissões', value: div.comissoesEquipe, pct: pctOfGross(div.comissoesEquipe), tone: 'purple-light' },
                 { id: 'de', label: 'Despesas fixas + variáveis', value: div.despesasFixas + div.despesasVariaveis, pct: pctOfGross(div.despesasFixas + div.despesasVariaveis), tone: 'coral' },
-                { id: 'lu', label: 'Lucro líquido do salão', value: Math.max(0, div.resultadoSalao), pct: pctOfGross(Math.max(0, div.resultadoSalao)), tone: 'purple-dark' },
+                ...(div.aluguelSublocadas > 0
+                  ? [{ id: 'al', label: 'Aluguel de sublocadas (+)', value: div.aluguelSublocadas, pct: pctOfGross(div.aluguelSublocadas), tone: 'purple-dark' as const, includeInArc: false }]
+                  : []),
+                div.resultadoSalao < 0
+                  ? { id: 'lu', label: 'Prejuízo líquido', value: div.resultadoSalao, pct: pctOfGross(Math.abs(div.resultadoSalao)), tone: 'coral', includeInArc: false }
+                  : { id: 'lu', label: 'Lucro líquido do salão', value: div.resultadoSalao, pct: pctOfGross(div.resultadoSalao), tone: 'purple-dark' },
               ]}
             />
           )}
@@ -319,7 +326,7 @@ function Conteudo({
                 : null
             }
             actionLabel={janela ? 'Criar campanha →' : undefined}
-            onAction={janela ? () => onNavegar?.('comunicacao') : undefined}
+            actionHref={janela ? '/clientes' : undefined}
           />
         </Tile>
         <BlocoDespesasCategoria

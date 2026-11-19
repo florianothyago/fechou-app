@@ -49,26 +49,42 @@ describe('Gráficos Fintech Clean Editorial (Parte 1)', () => {
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
-  it('renderiza AreaTrajectoryChart vazio/zerado sem NaN', () => {
-    const { container } = render(<AreaTrajectoryChart totalDays={30} current={[]} />)
+  it('renderiza AreaTrajectoryChart vazio/zerado sem NaN e não estoura borda direita quando mês anterior tem mais dias', () => {
+    const { container, rerender } = render(<AreaTrajectoryChart totalDays={30} current={[]} />)
     expect(container.innerHTML).not.toContain('NaN')
     expect(container.innerHTML).not.toContain('Infinity')
+
+    rerender(
+      <AreaTrajectoryChart
+        totalDays={30}
+        current={[{ day: 1, value: 100 }, { day: 30, value: 3000 }]}
+        previous={Array.from({ length: 31 }, (_, i) => ({ day: i + 1, value: (i + 1) * 100 }))}
+      />,
+    )
+    const paths = [...container.querySelectorAll('svg path')].map((p) => p.getAttribute('d') ?? '')
+    for (const d of paths) {
+      for (const match of d.matchAll(/[MLCQ]\s*([\d.]+)/g)) {
+        expect(Number(match[1])).toBeLessThanOrEqual(603)
+      }
+    }
   })
 
-  it('renderiza RevenueSplitArc com valor central e 3 linhas separadas por fio 0.5px e trata grossValue=0 sem NaN', () => {
+  it('renderiza RevenueSplitArc com precisão inteira quando solicitada, prejuízo sem 0% falso e trata grossValue=0 sem NaN', () => {
     const { container, rerender } = render(
       <RevenueSplitArc
-        netValue={11420}
+        netValue={11420.49}
         marginPct={29.7}
         grossValue={38420}
+        precision="integer"
         items={[
-          { id: 'eq', label: 'Equipe e comissões', value: 17150, pct: 44.6, tone: 'purple-light' },
+          { id: 'eq', label: 'Equipe e comissões', value: 17150.2, pct: 44.6, tone: 'purple-light' },
           { id: 'de', label: 'Despesas fixas + variáveis', value: 9850, pct: 25.6, tone: 'coral' },
-          { id: 'lu', label: 'Lucro líquido do salão', value: 11420, pct: 29.7, tone: 'purple-dark' },
+          { id: 'lu', label: 'Lucro líquido do salão', value: 11420.49, pct: 29.7, tone: 'purple-dark' },
         ]}
       />,
     )
     expect(screen.getByText('Equipe e comissões')).toBeInTheDocument()
+    expect(screen.getAllByText('R$ 11.420').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText(/29,7%/)).toBeInTheDocument()
     expect(container.querySelector('dl.divide-hair')).toBeInTheDocument()
 

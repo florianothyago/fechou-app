@@ -87,9 +87,10 @@ export async function visaoGeral(ctx: TenantRequestContext, periodo: string, ref
         select: { valor: true, tipoMovimento: true, agendamentoId: true, estornoDe: { select: { tipoMovimento: true } } },
       }),
       tx.cliente.findMany({
-        where: { salonId: ctx.salonId, ativo: true, nome: { not: 'Bloqueio de Horario' } },
+        where: { salonId: ctx.salonId, nome: { not: 'Bloqueio de Horario' } },
         select: {
           id: true,
+          ativo: true,
           telefone: true,
           optOutComunicacao: true,
           origem: true,
@@ -98,6 +99,7 @@ export async function visaoGeral(ctx: TenantRequestContext, periodo: string, ref
             select: {
               dataHora: true,
               status: true,
+              profissional: { select: { geraFinanceiro: true } },
               servico: { select: { precoBase: true } },
               adicionais: { select: { adicional: { select: { preco: true } } } },
             },
@@ -222,6 +224,7 @@ export async function visaoGeral(ctx: TenantRequestContext, periodo: string, ref
     const retornoPct = visited.size > 0 ? Math.round((retorno * 100) / visited.size) : 0
     const sumidas = clientes.filter(
       (c) =>
+        (c as { ativo?: boolean }).ativo !== false &&
         retention({
           ativo: true,
           optOutComunicacao: c.optOutComunicacao,
@@ -236,8 +239,10 @@ export async function visaoGeral(ctx: TenantRequestContext, periodo: string, ref
 
     const porOrigem = agruparOrigensClientes(novasClientes.map((c) => (c as { origem?: string | null }).origem ?? null))
     const allApptsForSeries = clientes.flatMap((c) => c.agendamentos.map((a) => ({ dataCivil: a.dataHora.toISOString().slice(0, 10), clienteId: c.id, status: a.status })))
-    const serieMensal = serieMensalClientes(w.ate, allApptsForSeries)
+    const serieAnchor = today < w.ate ? today : w.ate
+    const serieMensal = serieMensalClientes(serieAnchor, allApptsForSeries)
 
+    const isNoShowStatus = (status: string) => status === 'no_show' || status === 'nao_compareceu' || status === 'nao-compareceu'
     let faltasQtd = 0
     let faltasValorCents = 0
     let canceladosQtd = 0
@@ -245,15 +250,21 @@ export async function visaoGeral(ctx: TenantRequestContext, periodo: string, ref
     let clientesReincidentesQtd = 0
     let faltasReincidentesQtd = 0
     for (const c of clientes) {
-      const noShowsTotal = c.agendamentos.filter((a) => (a.status === 'no_show' || a.status === 'nao_compareceu') && a.dataHora.toISOString().slice(0, 10) <= w.ate)
+      const noShowsTotal = c.agendamentos.filter(
+        (a) =>
+          (a as { profissional?: { geraFinanceiro?: boolean } }).profissional?.geraFinanceiro !== false &&
+          isNoShowStatus(a.status) &&
+          a.dataHora.toISOString().slice(0, 10) <= w.ate,
+      )
       let missedInPeriod = false
       for (const a of c.agendamentos) {
+        if ((a as { profissional?: { geraFinanceiro?: boolean } }).profissional?.geraFinanceiro === false) continue
         const d = a.dataHora.toISOString().slice(0, 10)
         if (d < w.de || d > w.ate) continue
         const priceCents =
           centavos((a as { servico?: { precoBase?: number } }).servico?.precoBase ?? 0) +
           ((a as { adicionais?: Array<{ adicional?: { preco?: number } }> }).adicionais ?? []).reduce((s, ad) => s + centavos(ad.adicional?.preco ?? 0), 0)
-        if (a.status === 'no_show' || a.status === 'nao_compareceu') {
+        if (isNoShowStatus(a.status)) {
           faltasQtd++
           faltasValorCents += priceCents
           missedInPeriod = true

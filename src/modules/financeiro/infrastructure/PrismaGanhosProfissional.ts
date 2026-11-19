@@ -10,10 +10,10 @@ import { calcularPrevisaoHoje, janelaGanhos, montarGanhos, serieSemanal } from '
 type OpenApptRow = {
   servico?: {
     precoBase?: number
-    reguas?: Array<{ percentualA?: number }>
-    reguasCompartilhadas?: Array<{ regua?: { percentualA?: number } }>
+    reguas?: Array<{ percentualC?: number }>
+    reguasCompartilhadas?: Array<{ regua?: { percentualC?: number } }>
   }
-  adicionais?: Array<{ adicional?: { preco?: number } }>
+  adicionais?: Array<{ adicional?: { preco?: number; modoComissao?: string; valorFixo?: number } }>
 }
 
 export async function ganhosProfissional(ctx: TenantRequestContext, periodo: string, ref: string) {
@@ -27,7 +27,10 @@ export async function ganhosProfissional(ctx: TenantRequestContext, periodo: str
   const start = civilDayBounds(toCivilDate(window.de), zone).start
   const next = parseCivilDate(window.ate)
   next.setUTCDate(next.getUTCDate() + 1)
-  const end = civilDayBounds(toCivilDate(next.toISOString().slice(0, 10)), zone).start
+  const nextIso = next.toISOString().slice(0, 10)
+  const end = civilDayBounds(toCivilDate(nextIso), zone).start
+  const openStart = new Date(`${window.de}T00:00:00Z`)
+  const openEnd = new Date(`${nextIso}T00:00:00Z`)
 
   const openQuery =
     periodo === 'dia' && db.agendamento?.findMany
@@ -35,18 +38,29 @@ export async function ganhosProfissional(ctx: TenantRequestContext, periodo: str
           where: {
             salonId: ctx.salonId,
             profissionalId: ctx.profissionalId,
+            profissional: { salonId: ctx.salonId, geraFinanceiro: true },
             status: { in: ['agendado', 'confirmado', 'em_atendimento', 'em_andamento'] },
-            dataHora: { gte: start, lt: end },
+            dataHora: { gte: openStart, lt: openEnd },
           },
           select: {
             servico: {
               select: {
                 precoBase: true,
-                reguas: { select: { percentualA: true }, take: 1 },
-                reguasCompartilhadas: { select: { regua: { select: { percentualA: true } } }, take: 1 },
+                reguas: {
+                  where: { servico: { salonId: ctx.salonId } },
+                  orderBy: { nome: 'asc' },
+                  select: { percentualC: true },
+                  take: 1,
+                },
+                reguasCompartilhadas: {
+                  where: { salonId: ctx.salonId, regua: { salonId: ctx.salonId } },
+                  orderBy: { regua: { nome: 'asc' } },
+                  select: { regua: { select: { percentualC: true } } },
+                  take: 1,
+                },
               },
             },
-            adicionais: { select: { adicional: { select: { preco: true } } } },
+            adicionais: { select: { adicional: { select: { preco: true, modoComissao: true, valorFixo: true } } } },
           },
         })
       : Promise.resolve([])
@@ -87,9 +101,19 @@ export async function ganhosProfissional(ctx: TenantRequestContext, periodo: str
   const result = montarGanhos(window, salon.timeZone, ctx.profissionalId, entries, saldo?.saldoAPagar ?? 0)
   const abertos = ((openRows ?? []) as OpenApptRow[]).map((a) => {
     const precoBase = a.servico?.precoBase ?? 0
-    const precoAdds = (a.adicionais ?? []).reduce((sum, ad) => sum + (ad.adicional?.preco ?? 0), 0)
-    const percentualComissao = a.servico?.reguas?.[0]?.percentualA ?? a.servico?.reguasCompartilhadas?.[0]?.regua?.percentualA ?? 50
-    return { precoServico: precoBase + precoAdds, percentualComissao }
+    const precoAddsVariavel = (a.adicionais ?? []).reduce(
+      (sum, ad) => (ad.adicional?.modoComissao === 'fixo' ? sum : sum + (ad.adicional?.preco ?? 0)),
+      0,
+    )
+    const comissaoFixa = (a.adicionais ?? []).reduce(
+      (sum, ad) =>
+        ad.adicional?.modoComissao === 'fixo'
+          ? sum + Math.min(Math.max(0, ad.adicional?.valorFixo ?? 0), Math.max(0, ad.adicional?.preco ?? 0))
+          : sum,
+      0,
+    )
+    const percentualComissao = a.servico?.reguas?.[0]?.percentualC ?? a.servico?.reguasCompartilhadas?.[0]?.regua?.percentualC ?? 50
+    return { precoServico: precoBase + precoAddsVariavel, percentualComissao, comissaoFixa }
   })
   const previsaoDia = periodo === 'dia' ? calcularPrevisaoHoje(result.total, result.atendimentos, abertos) : {}
 

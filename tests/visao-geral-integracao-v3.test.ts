@@ -99,3 +99,71 @@ it('enriquece indicadores, divisaoReceita, liquidoSalao por servico, perdas e or
     vi.resetModules()
   }
 })
+
+it('reconhece alias nao-compareceu, ignora sublocada em perdas, inclui inativas em perdas e ancora serieMensal no mês atual no modo ano', async () => {
+  vi.resetModules()
+  const occ = {
+    minutos: 100,
+    ocupados: 0,
+    profissionais: [],
+    porHora: [],
+    diasUteis: [],
+  }
+  const tx = {
+    usuario: { findUnique: async () => ({ id: 'u', salonId: 's', papel: 'gestor', profissionalId: null, profissional: null }) },
+    salon: { findUnique: async () => ({ timeZone: 'UTC', cicloRetornoPadraoDias: 60 }) },
+    pagamento: { findMany: async () => [] },
+    ledger: { findMany: async () => [] },
+    cliente: {
+      findMany: async () => [
+        {
+          id: 'c-inativa',
+          ativo: false,
+          telefone: '11999999999',
+          optOutComunicacao: false,
+          origem: 'instagram',
+          agendamentos: [
+            {
+              dataHora: new Date('2026-11-10T10:00Z'),
+              status: 'nao-compareceu',
+              profissional: { geraFinanceiro: true },
+              servico: { precoBase: 180 },
+              adicionais: [],
+            },
+            {
+              dataHora: new Date('2026-11-11T10:00Z'),
+              status: 'no_show',
+              profissional: { geraFinanceiro: false },
+              servico: { precoBase: 200 },
+              adicionais: [],
+            },
+          ],
+        },
+      ],
+    },
+    despesa: { findMany: async () => [] },
+  }
+  vi.doMock('@/lib/db', () => ({ db: {} }))
+  vi.doMock('@/shared/serializable-retry/with-serializable-tx', () => ({ withSerializableTx: async (_db: unknown, fn: (t: typeof tx) => unknown) => fn(tx) }))
+  vi.doMock('@/modules/agenda', () => ({ ocupacaoFinanceira: async () => occ }))
+  vi.doMock('@/modules/financeiro/infrastructure/PrismaMesV3', () => ({
+    consultarMesNaTransacao: async (_tx: unknown, _ctx: unknown, mes: string) => ({
+      mes,
+      aluguelSublocadas: 0,
+      despesas: { fixa: 0, variavel: 0 },
+      porDia: [],
+    }),
+  }))
+  try {
+    const { visaoGeral } = await import('@/modules/financeiro/infrastructure/PrismaVisaoGeral')
+    const r = await visaoGeral({ salonId: 's', userId: 'u', role: 'gestor', profissionalId: null }, 'ano', '2026-11-15', new Date('2026-11-15T12:00Z'))
+    expect(r.clientes.sumidas).toBe(0)
+    expect(r.clientes.perdas).toMatchObject({ faltasQtd: 1, faltasValor: 180 })
+    expect(r.clientes.serieMensal[r.clientes.serieMensal.length - 1]?.mes).toBe('2026-11')
+  } finally {
+    for (const name of ['@/lib/db', '@/shared/serializable-retry/with-serializable-tx', '@/modules/agenda', '@/modules/financeiro/infrastructure/PrismaMesV3']) {
+      vi.doUnmock(name)
+    }
+    vi.resetModules()
+  }
+})

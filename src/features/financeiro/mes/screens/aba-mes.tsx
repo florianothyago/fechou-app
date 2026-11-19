@@ -206,10 +206,11 @@ export function AbaMes({ salaoId, hoje }: { salaoId: string; hoje: string }) {
         }
       >
         {(m) => {
+          const mesAberto = mes === hoje.slice(0, 7)
           const subtituloLucro =
-            m.faltaParaCobrirDespesas && m.faltaParaCobrirDespesas > 0
+            mesAberto && m.faltaParaCobrirDespesas && m.faltaParaCobrirDespesas > 0
               ? `Falta ${formatBRL(m.faltaParaCobrirDespesas)} p/ cobrir despesas`
-              : m.margemPct !== undefined
+              : m.margemPct !== undefined && (m.faturamento > 0 || m.resultado !== 0)
                 ? `Margem líquida de ${m.margemPct.toString().replace('.', ',')}%`
                 : undefined
 

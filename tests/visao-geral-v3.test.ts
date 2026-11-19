@@ -44,9 +44,13 @@ it('agruparOrigensClientes normaliza nulas, calcula % sem NaN e trata lista vazi
   ])
 })
 
-it('calcularJanelaOciosa encontra o horário mais ocioso com potencial estimado', async () => {
+it('calcularJanelaOciosa encontra o horário mais ocioso sem inventar ticket quando zerado', async () => {
   const { calcularJanelaOciosa } = await import('@/modules/financeiro/application/queries/visao-geral')
   expect(calcularJanelaOciosa([], 200)).toBeNull()
+  expect(calcularJanelaOciosa([{ diaSemana: 2, hora: 14, pct: 0 }], 0)).toMatchObject({
+    ocupacaoPct: 0,
+    potencialReais: 0,
+  })
   const j = calcularJanelaOciosa(
     [
       { diaSemana: 2, hora: 14, pct: 25 },

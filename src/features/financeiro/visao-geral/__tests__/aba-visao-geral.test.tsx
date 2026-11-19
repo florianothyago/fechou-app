@@ -86,7 +86,7 @@ describe('AbaVisaoGeral — só dados reais', () => {
     const d = base()
     d.indicadores.resultado = -420
     montar(d)
-    expect(screen.getByText('−R$ 420')).toBeDefined()
+    expect(screen.getAllByText('−R$ 420').length).toBeGreaterThanOrEqual(1)
   })
 
   it('C15, C16: sem despesa e sem horário de funcionamento', () => {
@@ -199,5 +199,27 @@ describe('AbaVisaoGeral — só dados reais', () => {
     expect(screen.getByText('Perdas · faltas e cancelamentos')).toBeInTheDocument()
     expect(screen.getByText('Aluguel')).toBeInTheDocument()
     expect(screen.getByText(/Terça · 14h às 16h/)).toBeInTheDocument()
+    const ctaCampanha = screen.getByRole('link', { name: 'Criar campanha →' })
+    expect(ctaCampanha).toHaveAttribute('href', '/clientes')
+  })
+
+  it('alinha precisão inteira no RevenueSplitArc, inclui aluguel de sublocadas e trata prejuízo líquido sem R$ 0 falso', () => {
+    const d: VisaoGeral = {
+      ...base(),
+      indicadores: { ...base().indicadores, resultado: -500.49 },
+      divisaoReceita: {
+        faturamentoBruto: 1000,
+        comissoesEquipe: 500,
+        aluguelSublocadas: 300,
+        despesasFixas: 900,
+        despesasVariaveis: 400.49,
+        resultadoSalao: -500.49,
+        margemPct: -50.1,
+      },
+    }
+    montar(d)
+    expect(screen.getByText('Aluguel de sublocadas (+)')).toBeInTheDocument()
+    expect(screen.getAllByText('Prejuízo líquido').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('−R$ 500').length).toBeGreaterThanOrEqual(2)
   })
 })

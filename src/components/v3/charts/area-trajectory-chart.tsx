@@ -88,10 +88,15 @@ export function AreaTrajectoryChart({
     return <p className="py-10 text-center text-body-sm text-ink-2">{emptyMessage}</p>
   }
 
+  const withinDays = <T extends { day: number }>(pts: T[]) => pts.filter((p) => p.day >= 1 && p.day <= totalDays)
+  const boundedCurrent = withinDays(current)
+  const boundedForecast = withinDays(forecast)
+  const boundedPrevious = withinDays(previous)
+
   const allValues = [
-    ...current.map((p) => p.value),
-    ...forecast.map((p) => p.value),
-    ...previous.map((p) => p.value),
+    ...boundedCurrent.map((p) => p.value),
+    ...boundedForecast.map((p) => p.value),
+    ...boundedPrevious.map((p) => p.value),
     meta ?? 0,
   ]
   const { min, max, ticks } = buildLinearScale(allValues)
@@ -99,9 +104,9 @@ export function AreaTrajectoryChart({
   const toX = (day: number) => PAD_L + ((Math.max(1, day) - 1) / spanDays) * (W - PAD_L - PAD_R)
   const toY = (val: number) => PAD_T + (1 - Math.max(0, (val - min) / (max - min || 1))) * (H - PAD_T - PAD_B)
 
-  const curCoords = current.map((p) => ({ ...p, x: toX(p.day), y: toY(p.value) }))
-  const prevCoords = previous.map((p) => ({ ...p, x: toX(p.day), y: toY(p.value) }))
-  const fcCoords = forecast.map((p) => ({ ...p, x: toX(p.day), y: toY(p.value) }))
+  const curCoords = boundedCurrent.map((p) => ({ ...p, x: toX(p.day), y: toY(p.value) }))
+  const prevCoords = boundedPrevious.map((p) => ({ ...p, x: toX(p.day), y: toY(p.value) }))
+  const fcCoords = boundedForecast.map((p) => ({ ...p, x: toX(p.day), y: toY(p.value) }))
 
   const curLine = buildSmoothPath(curCoords)
   const prevLine = buildSmoothPath(prevCoords)

@@ -215,7 +215,8 @@ export function formatarMesCurto(ym: string): string {
   return name ? name.charAt(0).toUpperCase() + name.slice(1) : ym
 }
 
-export function prepararSerieAnterior(serie?: VisaoGeral['acumuladoAnterior']) {
+export function prepararSerieAnterior(serie?: VisaoGeral['acumuladoAnterior'], maxDias?: number) {
   if (!serie?.length) return []
-  return serie.map((pt, idx) => ({ day: idx + 1, value: pt.realizado, dateLabel: pt.data }))
+  const recortada = maxDias ? serie.slice(0, maxDias) : serie
+  return recortada.map((pt, idx) => ({ day: idx + 1, value: pt.realizado, dateLabel: pt.data }))
 }
