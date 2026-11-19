@@ -22,3 +22,39 @@ it('projeção usa média dos dias úteis transcorridos e não inventa previsão
  const dias=['2026-10-26','2026-10-27','2026-10-28','2026-10-29'],uteis=['2026-10-26','2026-10-27','2026-10-28','2026-10-29']
  expect(acumuladoPrevisto(dias,uteis,'2026-10-27',{'2026-10-26':10000,'2026-10-27':30000})).toEqual([{data:'2026-10-26',realizado:100,previsto:null},{data:'2026-10-27',realizado:400,previsto:null},{data:'2026-10-28',realizado:null,previsto:600},{data:'2026-10-29',realizado:null,previsto:800}])
 })
+
+it('seriesSemanaisPeriodo divide o intervalo em 4 blocos com soma em reais', async () => {
+  const { seriesSemanaisPeriodo } = await import('@/modules/financeiro/application/queries/visao-geral')
+  const out = seriesSemanaisPeriodo('2026-10-01', '2026-10-28', {
+    '2026-10-02': 10000,
+    '2026-10-10': 20000,
+    '2026-10-18': 30000,
+    '2026-10-25': 40000,
+  })
+  expect(out).toEqual([100, 200, 300, 400])
+})
+
+it('agruparOrigensClientes normaliza nulas, calcula % sem NaN e trata lista vazia', async () => {
+  const { agruparOrigensClientes } = await import('@/modules/financeiro/application/queries/visao-geral')
+  expect(agruparOrigensClientes([])).toEqual([])
+  expect(agruparOrigensClientes(['instagram', null, '', 'instagram', 'indicacao'])).toEqual([
+    { origem: 'instagram', quantidade: 2, pct: 40 },
+    { origem: 'nao_informada', quantidade: 2, pct: 40 },
+    { origem: 'indicacao', quantidade: 1, pct: 20 },
+  ])
+})
+
+it('calcularJanelaOciosa encontra o horário mais ocioso com potencial estimado', async () => {
+  const { calcularJanelaOciosa } = await import('@/modules/financeiro/application/queries/visao-geral')
+  expect(calcularJanelaOciosa([], 200)).toBeNull()
+  const j = calcularJanelaOciosa(
+    [
+      { diaSemana: 2, hora: 14, pct: 25 },
+      { diaSemana: 2, hora: 15, pct: 35 },
+      { diaSemana: 5, hora: 10, pct: 90 },
+    ],
+    200,
+  )
+  expect(j).toMatchObject({ diaSemana: 2, horaInicio: 14, horaFim: 16, ocupacaoPct: 30 })
+  expect(j?.potencialReais).toBeGreaterThan(0)
+})
