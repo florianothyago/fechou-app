@@ -115,6 +115,33 @@ describe('Início da profissional', () => {
     expect(document.body.textContent).not.toContain('40,00')
     expect(document.body.textContent).not.toContain('Até 18h ≈')
   })
+
+  it('exibe pílula real "Até o fim do dia ≈" quando previsaoAteFimDoDia supera o total realizado', async () => {
+    instalarRede({
+      'GET /api/auth/me': { status: 200, body: eu },
+      'GET /api/agenda/hoje': { status: 200, body: proprio() },
+      'GET /api/profissional/agenda?data=2026-10-28': { status: 200, body: dia },
+      'GET /api/profissional/ganhos?periodo=dia&ref=2026-10-28': {
+        status: 200,
+        body: {
+          periodo: { de: '2026-10-28', ate: '2026-10-28' },
+          total: 95,
+          comissoes: 95,
+          gorjetas: 0,
+          atendimentos: 2,
+          previstoRestanteHoje: 125,
+          previsaoAteFimDoDia: 220,
+          atendimentosTotaisDia: 5,
+          serie: [{ data: '2026-10-28', total: 95 }],
+          recibos: [],
+          saldoAPagar: 95,
+          proximoRepasse: null,
+        },
+      },
+    })
+    renderizar(<InicioProfissionalPage />)
+    expect(await screen.findByText(/Até o fim do dia ≈ R\$ 220,00/)).toBeTruthy()
+  })
 })
 
 describe('Agenda da profissional', () => {

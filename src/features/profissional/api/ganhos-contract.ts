@@ -17,6 +17,9 @@ const ganhosSchema = z.object({
   comissoes: valor,
   gorjetas: valor,
   atendimentos: z.number().int().nonnegative(),
+  previstoRestanteHoje: valor.optional(),
+  previsaoAteFimDoDia: valor.optional(),
+  atendimentosTotaisDia: z.number().int().nonnegative().optional(),
   serie: z.array(z.object({ data: civilDate, total: valor })),
   /** Só em `periodo=mes`: dias 1–7, 8–14, 15–21, 22–28 e 29–fim, somados no servidor. */
   serieSemanal: z.array(z.object({ semana: z.number().int().min(1).max(5), inicio: civilDate, fim: civilDate, valor })).optional(),
