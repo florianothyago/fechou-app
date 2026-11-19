@@ -11,6 +11,19 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #079 — Design System v3 (Kit + Gráficos Editoriais + Dashboards Reais)
+
+- **Branch:** `feat/design-system-v3-kit-dashboards` (base `main` em `254d367`).
+- **Especificação e plano:** `docs/superpowers/specs/2026-11-18-design-system-v3-kit-e-dashboards-design.md` e `docs/superpowers/plans/2026-11-18-design-system-v3-kit-e-dashboards.md`.
+- **Fases entregues:**
+  - **Fase 1 (Kit e Gráficos v3 — `d129d31`, `fd61898`, `a694504`, `40c1538`, `69d9302`):** adicionados `KpiTile`, `IconCircle`, `DeltaBadge`, `EarningsHeroTile`, `ActionButton`, `WhatsAppCircleButton`, `NextClientCard`, `SuggestionCard`, `GroupedRowList`, `StepTimeline`, `StatusBanner` e os 6 gráficos em `src/components/v3/charts/` (`AreaTrajectoryChart`, `RevenueSplitArc`, `DualBarList`, `CapsuleBarChart`, `ProfessionalPerfCard`, `OccupancyHeatmap`), além de vitrine interativa em `/dev/kit` (`src/app/dev/kit/`). Correção adicional de imutabilidade no render em `src/components/v3/charts/revenue-split-arc.tsx` (`buildSplitSegments`).
+  - **Fase 2 (Consultas reais — `1f03eb7`, `f161324`):** enriquecimento de `PrismaVisaoGeral.ts`, `PrismaMesV3.ts` (inclusão de vínculo `sublocada` sem inflar receita bruta do salão) e `PrismaGanhosProfissional.ts` (`calcularPrevisaoHoje` com agendamentos abertos), sem alterar motores de comissão ou transações `Serializable`.
+  - **Fase 3 (Telas — `98f5e18`, `7a79f12`, `1e8f9fb`):** refatoração de `Visão Geral`, `Mês`, `Dia`, `Portal da Profissional` (`Início` e `Ganhos`) e `Clientes` para consumir `@/components/v3`, além de precisão inteira opcional em `Money`/`KpiTile`. Baseline da catraca `test:ui` (`src/__tests__/ui/design-system-baseline.json`) reduzida e travada em `UI-001: 87`, `UI-002: 102`, `UI-003: 98`, `UI-004: 15`, `UI-006: 0`, `UI-008: 0`, `0` ciclos.
+- **Next.js `16.4.6`:** `package.json` e `package-lock.json` na `main` já apontam para `next` / `eslint-config-next` `^16.4.6`; o `node_modules/next` local permaneceu em `16.4.3` no ambiente offline até a execução de `npm ci`.
+- **Verificações executadas antes do commit final de documentação:** `npm run test:arch` (21/21), `npm run test:ui` (55/55), `npm run lint` (0 erros), `npx tsc --noEmit` (0 erros) e `npx vitest run --project node --project jsdom --reporter=dot` (167 arquivos / 1137 testes aprovados).
+- **Não executado nesta rodada:** testes de integração PostgreSQL (`npm run test:integration`), `npm run build`, `npm run test:e2e`, `npm run test:visual` e `npm ci`.
+- **Próximo passo:** revisar visualmente `http://localhost:3000/dev/kit` e as telas refatoradas, rodar `npm ci`, `npm run test:integration`, `npm run build`, `npm run test:e2e` e `npm run test:visual`, e então integrar na `main` com `git merge --no-ff feat/design-system-v3-kit-dashboards`.
+
 ## Handoff #078 — lapidação telas 2 a 6 e painel flutuante
 
 - **Merge:** PRs #10–#16 na `main` em ordem (CI do GitHub não roda: billing da conta; gates locais verdes antes de cada um). **Thyago decidiu (2026-11-18): sem PR daqui em diante** — commits na branch, gates locais, `git merge --no-ff` na `main` e push.

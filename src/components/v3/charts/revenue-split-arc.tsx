@@ -34,6 +34,22 @@ const dotClass: Record<SplitArcTone, string> = {
   'purple-dark': 'bg-purple-d',
 }
 
+function buildSplitSegments(items: RevenueSplitItem[], grossValue: number, arcLen: number) {
+  const positiveItems = items.filter((item) => item.value > 0 && grossValue > 0)
+  const totalShown = positiveItems.reduce((sum, item) => sum + item.value, 0) || 1
+  const gap = positiveItems.length > 1 ? 4 : 0
+  return positiveItems.reduce<{ list: Array<RevenueSplitItem & { segLen: number; dashOffset: number }>; offset: number }>(
+    (acc, item) => {
+      const rawLen = (item.value / totalShown) * arcLen
+      const segLen = Math.max(4, rawLen - gap)
+      acc.list.push({ ...item, segLen, dashOffset: -acc.offset })
+      acc.offset += rawLen
+      return acc
+    },
+    { list: [], offset: 0 },
+  ).list
+}
+
 /** Medidor meia-lua (180°) com divisão da receita e 3 linhas separadas por fio 0.5px. */
 export function RevenueSplitArc({
   netValue,
@@ -45,18 +61,7 @@ export function RevenueSplitArc({
 }: RevenueSplitArcProps) {
   const radius = 84
   const arcLen = Math.PI * radius
-  const positiveItems = items.filter((item) => item.value > 0 && grossValue > 0)
-  const totalShown = positiveItems.reduce((sum, item) => sum + item.value, 0) || 1
-  const gap = positiveItems.length > 1 ? 4 : 0
-
-  let offset = 0
-  const segments = positiveItems.map((item) => {
-    const rawLen = (item.value / totalShown) * arcLen
-    const segLen = Math.max(4, rawLen - gap)
-    const seg = { ...item, segLen, dashOffset: -offset }
-    offset += rawLen
-    return seg
-  })
+  const segments = buildSplitSegments(items, grossValue, arcLen)
 
   const formattedMargin =
     marginPct !== null && Number.isFinite(marginPct)

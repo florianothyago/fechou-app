@@ -1,6 +1,6 @@
 ---
 title: Estado operacional do MVP
-updated: 2026-11-17
+updated: 2026-11-18
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -25,6 +25,7 @@ Checkout `Fechou/app`, branch `main` consolidada via merge commit `0fc7b45` (tra
 ## Continuidade
 
 - **Fundação do front-end (`UI-FUND`, branch `florianothyago/ui-ux`, 2026-11-17):** `UI-FUND-01` entregue — `npm run test:ui` (catraca `UI-001..008`, [DEC-031](../adr/DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md)) com baseline UI-001 1200, UI-002 207, UI-003 189, UI-004 17, UI-006 144, UI-008 13 e 1 ciclo. `UI-FUND-03` implementada (Visão geral só com dados reais; aguarda aprovação das capturas). `UI-FUND-01..04` concluídas. Próximas: atualização do Next 16.4.6 (branch própria) e lapidação por tela (handoff #074/#075), depois `UI-FUND-04`; lapidação visual só após 04. `BR-PRO-004` nova aprovada por Thyago (aplicar em 02).
+- **Design System v3 Kit & Dashboards (`feat/design-system-v3-kit-dashboards`, 2026-11-18, Handoff #079):** concluídas as 3 fases em `src/components/v3/` (`/dev/kit` vivo com blocos compostos e gráficos editoriais), enriquecimento real de `Visão Geral`, `Mês`, `Dia`, `Portal da Profissional` (`Início` e `Ganhos`) e `Clientes`, e nova baseline da catraca `test:ui` reduzida (`UI-001: 87`, `UI-002: 102`, `UI-003: 98`, `UI-004: 15`, `UI-006: 0`, `UI-008: 0`, `0` ciclos). Aguarda inspeção visual em `/dev/kit`, `npm ci` (para atualizar `node_modules/next` de `16.4.3` para `16.4.6` já fixado no `package.json`), `npm run test:integration`, `npm run test:e2e`, `npm run test:visual` e merge `--no-ff` para `main`.
 
 - Todos os pacotes de engenharia e produto do plano de auditoria (`COR-01` a `COR-07`, `UX-DECISIONS`, `UI-POLISH` e `AUD-FOLLOWUP`) e a higiene estrutural/arquitetural estão concluídos (`done`) na `main`.
 - Por decisão de Thyago em 2026-11-07, os itens de infraestrutura externa e preparação de campo (`STORAGE`, `WA-PILOT`, `GESTORA-RECOVERY` e `PILOT`) permanecem organizados no **backlog** aguardando a etapa de ativação no Salão Piloto.
