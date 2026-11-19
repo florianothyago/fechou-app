@@ -170,6 +170,7 @@ export interface KpiTileProps {
   label: string
   moneyValue?: number | null
   moneyState?: MoneyState
+  moneyPrecision?: 'cents' | 'integer'
   displayValue?: string
   negative?: boolean
   variant?: 'default' | 'accent'
@@ -178,6 +179,7 @@ export interface KpiTileProps {
   badge?: string
   subtitle?: React.ReactNode
   rightHeader?: React.ReactNode
+  extraFooter?: React.ReactNode
   visual?: KpiVisual
   onClick?: () => void
   className?: string
@@ -189,6 +191,7 @@ export function KpiTile({
   label,
   moneyValue,
   moneyState,
+  moneyPrecision = 'cents',
   displayValue,
   negative = false,
   variant = 'default',
@@ -197,6 +200,7 @@ export function KpiTile({
   badge,
   subtitle,
   rightHeader,
+  extraFooter,
   visual,
   onClick,
   className,
@@ -244,6 +248,7 @@ export function KpiTile({
               <Money
                 value={moneyValue ?? null}
                 state={moneyState}
+                precision={moneyPrecision}
                 className={cn(
                   'text-display-sm leading-none',
                   isAccent ? 'text-white' : negative ? 'text-red' : 'text-ink',
@@ -327,6 +332,8 @@ export function KpiTile({
           ) : null}
         </div>
       ) : null}
+
+      {extraFooter}
 
       {spark ? (
         <svg viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true" className="-mx-1 -mb-1 h-7 w-[calc(100%+0.5rem)]">

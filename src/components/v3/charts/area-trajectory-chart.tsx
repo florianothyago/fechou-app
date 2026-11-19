@@ -231,7 +231,7 @@ export function AreaTrajectoryChart({
       ) : null}
 
       <table className="sr-only">
-        <caption>Faturamento acumulado</caption>
+        <caption>Série diária de faturamento</caption>
         <tbody>
           {current.map((pt) => (
             <tr key={`c-${pt.day}`}>

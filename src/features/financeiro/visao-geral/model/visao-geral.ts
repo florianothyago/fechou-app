@@ -192,3 +192,30 @@ export function rankingServicos(servicos: VisaoGeral['servicos'], n = 7) {
 /** Tipo do período pela própria resposta: durante a troca, o dado anterior continua coerente com seus rótulos (C23). */
 export const tipoDoPeriodo = (periodo: VisaoGeral['periodo']): Periodo =>
   periodo.de.slice(5, 10) === '01-01' && periodo.ate.slice(5, 10) === '12-31' ? 'ano' : 'mes'
+
+const ROTULOS_ORIGEM: Record<string, string> = {
+  instagram: 'Instagram',
+  indicacao: 'Indicação',
+  link_reserva: 'Link de reserva',
+  google: 'Google',
+  balcao: 'Balcão',
+  nao_informada: 'Balcão / Não informado',
+}
+
+export function formatarOrigem(origem: string): string {
+  const chave = origem.trim().toLowerCase()
+  if (ROTULOS_ORIGEM[chave]) return ROTULOS_ORIGEM[chave]
+  const clean = origem.replace(/_/g, ' ')
+  return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : 'Não informado'
+}
+
+export function formatarMesCurto(ym: string): string {
+  const m = Number(ym.slice(5, 7))
+  const name = MESES[m - 1]
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : ym
+}
+
+export function prepararSerieAnterior(serie?: VisaoGeral['acumuladoAnterior']) {
+  if (!serie?.length) return []
+  return serie.map((pt, idx) => ({ day: idx + 1, value: pt.realizado, dateLabel: pt.data }))
+}
