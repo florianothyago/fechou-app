@@ -158,6 +158,14 @@ async function main() {
     const proCamila = await upsertPro('Camila Nails', 'camila', '47999990003', 'Manicure e Alongamento', 'comissionada', '(47) 98811-2200');
     const proDani = await upsertPro('Dani Mechas', 'dani', '47999990004', 'Loiras e Mechas', 'sublocada', '', 120000);
 
+    // 4a. Profissionais que não são do seed (ex.: "Bruna Convidada" do capture-gestora-desk, testes no mesmo banco)
+    // saem da agenda. Desativa em vez de apagar para não quebrar convites e histórico que apontam para elas.
+    const extras = await prisma.profissional.updateMany({
+        where: { salonId, ativo: true, id: { notIn: [proBruna.id, proCamila.id, proDani.id] } },
+        data: { ativo: false },
+    });
+    if (extras.count > 0) console.log(`Desativadas ${extras.count} profissionais fora do seed.`);
+
     // 4b. Escalas de trabalho das profissionais (terça a sábado)
     for (const pro of [proBruna, proCamila]) {
         for (let dia = 2; dia <= 6; dia++) {

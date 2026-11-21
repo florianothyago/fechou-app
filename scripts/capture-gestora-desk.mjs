@@ -58,7 +58,7 @@ if (want('onb')) {
   }
   // convite real: gera token pelo servidor
   const tk = await login('demo@fechou.local')
-  // Todas as profissionais do seed já têm acesso: cria uma nova só para gerar um convite real (o seed demo desfaz depois).
+  // Todas as profissionais do seed já têm acesso: cria uma nova só para gerar um convite real (o db:seed:demo desativa as profissionais fora do seed).
   const hdr = { cookie: `fechou-session=${tk}`, 'content-type': 'application/json' }
   const nova = await (await fetch(`${BASE}/api/profissionais`, { method: 'POST', headers: hdr, body: JSON.stringify({ nome: 'Bruna Convidada', whatsapp: '47991203344', tipoVinculo: 'comissionada', aluguelMensal: 0 }) })).json()
   const conv = await (await fetch(`${BASE}/api/profissionais/convite`, { method: 'POST', headers: hdr, body: JSON.stringify({ profissionalId: nova.id, email: `convite-${Date.now()}@fechou.local` }) })).json()
