@@ -118,7 +118,7 @@
   /* Tokens do lab v3 (lab/styles.css + lab/v3.css) */
   --ink: #1A1C23;
   --ink-2: #4A4D57;
-  --ink-3: #8A8D96; /* só texto grande ou decorativo: 3,15:1 sobre o fundo, abaixo de AA */
+  --ink-3: #6B6E78; /* texto secundário: 4,83:1 no fundo, 4,51:1 no tile-2 (AA). Thyago reabriu a decisão de 30/10 em 2026-11-21; o lab usava #8A8D96 (3,15:1) */
   --purple: #907AD6;
   --purple-d: #7A62C7;
   --purple-ink: #6B52BB; /* texto pequeno sobre o lilás claro (purple-50): 5,26:1, AA; o purple-d dá só 4,25:1 */
@@ -175,8 +175,8 @@
   --secondary: #B5838D;
   --secondary-foreground: #FFFFFF;
   --muted: var(--tile-2);
-  /* --ink-3 do lab; decisão de Thyago em 2026-10-30 de manter o lab mesmo abaixo de AA (3,15:1 no fundo) */
-  --muted-foreground: #8A8D96;
+  /* mesmo valor do --ink-3 (AA desde 2026-11-21) */
+  --muted-foreground: #6B6E78;
   --accent: var(--coral);
   --accent-foreground: #FFFFFF;
   --destructive: var(--red);
