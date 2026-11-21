@@ -255,8 +255,9 @@ async function main() {
     // 5. Régua de comissão padrão do salão (50%)
     const reguaPadrao = await prisma.reguaComissao.upsert({
         where: { id: `regua-padrao-${salonId}` },
-        update: { nome: 'Padrão Salão 50%', percentualA: 50, percentualB: 50, percentualC: 50 },
-        create: { id: `regua-padrao-${salonId}`, salonId, nome: 'Padrão Salão 50%', percentualA: 50, percentualB: 50, percentualC: 50 },
+        // Percentuais ficam no banco em pontos-base (5000 = 50%): o cliente Prisma do app converte, este script não.
+        update: { nome: 'Padrão Salão 50%', percentualA: 5000, percentualB: 0, percentualC: 5000 },
+        create: { id: `regua-padrao-${salonId}`, salonId, nome: 'Padrão Salão 50%', percentualA: 5000, percentualB: 0, percentualC: 5000 },
     });
 
     // 6. Serviços por categoria e adicionais
