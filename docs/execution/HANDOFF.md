@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-18
+updated: 2026-11-21
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,15 @@ project: Fechou
 # Última passagem de bastão
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
+
+## Handoff #079 — pontas soltas do visual
+
+- **`text-ink-3` passa AA (decisão de Thyago, 2026-11-21):** #8A8D96 → #6B6E78 (4,83:1 no fundo, 4,51:1 no tile-2); `muted-foreground` acompanha. Reabre a decisão de 30/10 só para o texto secundário; botões roxo/coral com texto branco seguem como no lab. Teste `tokens.test.ts` exige ≥ 4,5:1.
+- **Seed demo:** desativa profissionais fora de Bruna/Camila/Dani (as "Bruna Convidada" vinham do `capture-gestora-desk`, não do seed). A régua "Padrão Salão 50%" era gravada como 50/50/50 sem passar pelo cliente do app, que guarda percentual em pontos-base: virava 0,5% e o fechamento dava R$ 0,90 ao salão. Agora 5000/0/5000.
+- **`STATUS-TELAS.md` refeito:** 78 capturas novas e nota por comparação lado a lado (0: 8 · 1: 1 · 2: 6 · 3: 15 · 4: 38 · 5: 29). Piores fora Mensagens: janela de mensagem da ficha (só abre o WhatsApp vazio), Configurações › Dinheiro (sem meta, por isso a Visão geral nunca mostra meta), "O que falta" que não detecta pendências, Visão geral › Clientes, passo 4 do onboarding com checkboxes nativos, convite expirado com "Token invalido".
+- **Achados abertos:** cores de estado como texto abaixo de AA (verde 3,07, âmbar 2,9, vermelho 3,89, roxo 3,36); agenda mostra só o primeiro nome (duas Brunas ficam iguais); inativas no topo de Cadastros › Equipe; código curto da reserva com 24 caracteres; `/profissional/historico` dá 404 (página real é `/profissional/agendamentos`).
+- **Gates:** `test:arch`, `tsc`, `test:ui` 55, vitest 1110.
+- **Next Action Prompt:** Thyago decide se as cores de estado ganham tom de texto AA (mesma saída do `--purple-ink`); depois atacar as telas nota 1 e 2 do `STATUS-TELAS.md`.
 
 ## Handoff #078 — lapidação telas 2 a 6 e painel flutuante
 
