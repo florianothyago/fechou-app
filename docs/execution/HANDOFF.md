@@ -27,7 +27,7 @@ project: Fechou
 - **Itens adiados para próxima onda (não incluídos nesta branch):** refatoração das telas independentes `src/features/inicio/` e `src/features/agenda/` e adoção de `NextClientCard` em `src/features/profissional/screens/inicio-profissional.tsx`; asserções automatizadas de acessibilidade com `vitest-axe` (pacote não instalado offline); revisão de contraste do token `text-ink-3`.
 - **Next.js `16.4.6`:** `package.json` e `package-lock.json` na `main` já apontam para `next` / `eslint-config-next` `^16.4.6`; o `node_modules/next` local permaneceu em `16.4.3` no ambiente offline até a execução de `npm ci`.
 - **Verificações executadas após o último ajuste de código:** `npm run test:arch` (21/21), `npm run test:ui` (55/55), `npm run lint` (0 erros), `npx tsc --noEmit` (0 erros) e `npx vitest run --project node --project jsdom --reporter=dot` (167 arquivos / 1140 testes aprovados).
-- **Não executado nesta rodada:** `npm ci`, integração PostgreSQL (`npm run test:integration`), `npm run build`, `npm run test:e2e` e `npm run test:visual`. (`npm run check:plan` falha apenas pelo arquivo pré-existente não rastreado `docs/execution/BACKLOG-TELAS.md`.)
+- **Não executado nesta rodada:** `npm ci`, integração PostgreSQL (`npm run test:integration`), `npm run build`, `npm run test:e2e` e `npm run test:visual`. O backlog de telas está versionado em `docs/product/BACKLOG-TELAS.md`.
 - **Próximo passo:** revisar visualmente `http://localhost:3000/dev/kit` e as telas refatoradas, rodar `npm ci`, `npm run test:integration`, `npm run build`, `npm run test:e2e` e `npm run test:visual`, e então integrar na `main` com `git merge --no-ff feat/design-system-v3-kit-dashboards`.
 
 ## Handoff #078 — lapidação telas 2 a 6 e painel flutuante

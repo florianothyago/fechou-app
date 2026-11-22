@@ -158,7 +158,7 @@ Sem alterar nenhuma regra contábil existente, enriqueceremos os retornos de lei
    - `src/features/financeiro/mes/`: aplicar os 4 `KpiTile` no topo, o `CapsuleBarChart` no faturamento diário, o DRE com fios de `0.5px` e a tabela por profissional com sublocadas e coluna `Ficou com o salão`.
    - `src/features/financeiro/dia/`: aplicar os 4 `KpiTile` com barra de previsto no `Recebido hoje` e fórmula explicativa na gaveta.
    - `src/features/inicio/` e `src/features/profissional/`: plugar `KpiTile`, `EarningsHeroTile`, `NextClientCard`, `SuggestionCard`, `GroupedRowList` e `CapsuleBarChart` na folha de Ganhos (`pro-09`).
-   - `src/features/clientes/`: uniformizar o cartão roxo de topo (`BACKLOG-TELAS.md`) com o kit `v3` e potencial em R$.
+   - `src/features/clientes/`: uniformizar o cartão roxo de topo (`docs/product/BACKLOG-TELAS.md`) com o kit `v3` e potencial em R$.
 2. **Upgrade do Next.js (`16.4.3` → `16.4.6`):**
    - Integrar a atualização de segurança `next` e `eslint-config-next` para `16.4.6` (já pré-testada na branch `chore/next-16.4.6`).
 3. **Portões de Qualidade e Catraca (`DEC-031`):**
