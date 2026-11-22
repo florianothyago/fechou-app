@@ -5,7 +5,6 @@ import { ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { proximaOrdem, validarOrdemFotos, validarEnvioFoto } from '../application/fotos'
-import { fotosMemoria } from './ArmazenamentoFotosMemoria'
 import { obterArmazenamentoDeFotos } from './obterArmazenamentoDeFotos'
 import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 import type { Prisma } from '@prisma/client'
@@ -16,32 +15,121 @@ async function autorizar(tx:Prisma.TransactionClient,ctx:TenantRequestContext,se
  const servico=await tx.servico.findFirst({where:{id:servicoId,salonId:ctx.salonId,ativo:true},select:{id:true}})
  if(!servico) throw new NotFoundError('Serviço não encontrado')
 }
-export async function adicionarFoto(ctx:TenantRequestContext,servicoId:string,autorizacao:unknown,bytes:Uint8Array,storage:ArmazenamentoDeFotos=obterArmazenamentoDeFotos()) {
- validarEnvioFoto(autorizacao,bytes)
- let foto:Buffer
- try { foto=await sharp(bytes,{limitInputPixels:40000000}).rotate().resize(1280,1600,{fit:'cover'}).webp().toBuffer() } catch { throw new ValidationError('Imagem inválida') }
- const caminho=`salons/${ctx.salonId}/servicos/${servicoId}/${randomUUID()}.webp`
- await storage.gravar(caminho,foto)
- try {
-  const item=await withSerializableTx(db,async tx=>{
-   await autorizar(tx,ctx,servicoId)
-   const ativas=await tx.servicoFoto.findMany({where:{salonId:ctx.salonId,servicoId,removidaEm:null},select:{ordem:true}})
-   return tx.servicoFoto.create({data:{salonId:ctx.salonId,servicoId,caminho,ordem:proximaOrdem(ativas.map(x=>x.ordem)),autorizacaoDeclaradaPor:ctx.userId,autorizacaoEm:new Date()},select:{id:true,ordem:true}})
+export async function adicionarFoto(
+  ctx: TenantRequestContext,
+  servicoId: string,
+  autorizacao: unknown,
+  bytes: Uint8Array,
+  storage: ArmazenamentoDeFotos = obterArmazenamentoDeFotos(),
+) {
+  validarEnvioFoto(autorizacao, bytes)
+  let foto: Buffer
+  try {
+    foto = await sharp(bytes, { limitInputPixels: 40000000 })
+      .rotate().resize(1280, 1600, { fit: 'cover' }).webp().toBuffer()
+  } catch {
+    throw new ValidationError('Imagem inválida')
+  }
+
+  const caminho = `salons/${ctx.salonId}/servicos/${servicoId}/${randomUUID()}.webp`
+  let envioIniciado = false
+  let gravada = false
+  let item: { id: string; ordem: number }
+  try {
+    item = await withSerializableTx(db, async tx => {
+      await autorizar(tx, ctx, servicoId)
+      const ordem = await ordemDisponivel(tx, ctx.salonId, servicoId)
+      const criada = await tx.servicoFoto.create({
+        data: { salonId: ctx.salonId, servicoId, caminho, ordem, autorizacaoDeclaradaPor: ctx.userId, autorizacaoEm: new Date() },
+        select: { id: true, ordem: true },
+      })
+      if (!gravada) {
+        envioIniciado = true
+        await storage.gravar(caminho, foto)
+        gravada = true
+      }
+      return criada
+    })
+  } catch (error) {
+    if (envioIniciado) await storage.remover(caminho)
+    throw error
+  }
+  return { ...item, url: await storage.url(caminho) }
+}
+
+async function ordemDisponivel(tx: Prisma.TransactionClient, salonId: string, servicoId: string) {
+  const ativas = await tx.servicoFoto.findMany({
+    where: { salonId, servicoId, removidaEm: null },
+    select: { ordem: true },
   })
-  return {...item,url:await storage.url(caminho)}
- } catch(e) { await storage.remover(caminho); throw e }
+  return proximaOrdem(ativas.map(foto => foto.ordem))
 }
-export async function removerFoto(ctx:TenantRequestContext,servicoId:string,fotoId:string) {
- return withSerializableTx(db,async tx=>{
-  await autorizar(tx,ctx,servicoId)
-  const foto=await tx.servicoFoto.findUnique({where:{id:fotoId},select:{id:true,salonId:true,servicoId:true,removidaEm:true}})
-  if(!foto || foto.removidaEm) throw new NotFoundError('Foto não encontrada')
-  if(foto.salonId!==ctx.salonId) throw new ForbiddenError()
-  if(foto.servicoId!==servicoId) throw new NotFoundError('Foto não encontrada')
-  await tx.servicoFoto.update({where:{id:foto.id},data:{removidaEm:new Date()}})
-  return {ok:true}
- })
+
+async function localizarFoto(tx: Prisma.TransactionClient, ctx: TenantRequestContext, servicoId: string, fotoId: string) {
+  await autorizar(tx, ctx, servicoId)
+  const foto = await tx.servicoFoto.findUnique({
+    where: { id: fotoId },
+    select: { id: true, salonId: true, servicoId: true, removidaEm: true, caminho: true },
+  })
+  if (!foto) throw new NotFoundError('Foto não encontrada')
+  if (foto.salonId !== ctx.salonId) throw new ForbiddenError()
+  if (foto.servicoId !== servicoId) throw new NotFoundError('Foto não encontrada')
+  return foto
 }
+
+export const RETENCAO_FOTOS_MS = 30 * 24 * 60 * 60 * 1000
+
+export async function removerFoto(
+  ctx: TenantRequestContext,
+  servicoId: string,
+  fotoId: string,
+  storage: ArmazenamentoDeFotos = obterArmazenamentoDeFotos(),
+) {
+  let movida: string | undefined
+  try {
+    return await withSerializableTx(db, async tx => {
+      const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
+      if (foto.removidaEm) throw new NotFoundError('Foto não encontrada')
+      await tx.servicoFoto.update({ where: { id: foto.id }, data: { removidaEm: new Date() } })
+      if (!movida) {
+        await storage.moverParaLixeira(foto.caminho)
+        movida = foto.caminho
+      }
+      return { ok: true }
+    })
+  } catch (error) {
+    if (movida) await storage.restaurarDaLixeira(movida)
+    throw error
+  }
+}
+
+export async function restaurarFoto(
+  ctx: TenantRequestContext,
+  servicoId: string,
+  fotoId: string,
+  storage: ArmazenamentoDeFotos = obterArmazenamentoDeFotos(),
+) {
+  let restaurada: string | undefined
+  try {
+    return await withSerializableTx(db, async tx => {
+      const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
+      if (!foto.removidaEm || Date.now() - foto.removidaEm.getTime() >= RETENCAO_FOTOS_MS) {
+        throw new NotFoundError('Foto fora do prazo de restauração')
+      }
+      const ordem = await ordemDisponivel(tx, ctx.salonId, servicoId)
+      await tx.servicoFoto.update({ where: { id: foto.id }, data: { ordem, removidaEm: null } })
+      if (!restaurada) {
+        await storage.restaurarDaLixeira(foto.caminho)
+        restaurada = foto.caminho
+      }
+      return { ok: true }
+    })
+  } catch (error) {
+    if (restaurada) await storage.moverParaLixeira(restaurada)
+    throw error
+  }
+}
+
 export async function reordenarFotos(ctx:TenantRequestContext,servicoId:string,ordem:unknown) {
  return withSerializableTx(db,async tx=>{
   await autorizar(tx,ctx,servicoId)

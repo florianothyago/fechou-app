@@ -1,4 +1,4 @@
-import { fotosMemoria } from '../ArmazenamentoFotosMemoria'
+import { obterArmazenamentoDeFotos } from '../obterArmazenamentoDeFotos'
 import type { CatalogoId,ServicoInput } from '../../application/ports/CatalogoContracts'
 
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
 export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.TransactionClient,incluirInativos=false){
+  const storage = obterArmazenamentoDeFotos()
   const salonId = ctx.salonId
   const servicos = await db.servico.findMany({
     where: { ...(incluirInativos?{}:{ativo:true}), salonId },
@@ -27,7 +28,7 @@ export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.Transactio
     id: s.id,
     nome: s.nome,
     categoria:s.categoria,descricaoVitrine:s.descricaoVitrine,
-    fotos:(await Promise.all((s.fotos??[]).map(async f=>({id:f.id,url:await fotosMemoria.url(f.caminho),ordem:f.ordem})))).filter(f=>f.url!==null),
+    fotos:(await Promise.all((s.fotos??[]).map(async f=>({id:f.id,url:await storage.url(f.caminho),ordem:f.ordem})))).filter(f=>f.url!==null),
     profissionais:(s.profissionaisHabilitados??[]).map(x=>x.profissional),
     precoBase: s.precoBase,
     duracaoMinutos: s.duracaoMinutos,

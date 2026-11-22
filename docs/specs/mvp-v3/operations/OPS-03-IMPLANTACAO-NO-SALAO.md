@@ -26,6 +26,10 @@ Base ee09ad4. Fonte DEC-001/002, IMP-12 e pedido atual de finalizar MVP para uso
 
 **PIL-A** implantação assistida em janela acordada: dados conferidos, usuários reais criados/convites aceitos, treinamento por tarefa, suporte/contato de incidente, checklist de abertura e fechamento do dia. Não abandonar controle anterior sem comparar resultados e definir procedimento de contingência. Mensagens reais só depois de selecionar/testar canal e configurar autorização/destino/consentimentos aplicáveis. Modo manual versus automação é escolha explícita do piloto, sem cortar o pilar DEC-025 silenciosamente.
 
+## Expurgo de fotos de serviço
+
+Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente e confirmar que `servicos-lixeira` é privado. O script exclui fotos removidas há mais de 30 dias e devolve as contagens de exclusões e falhas. Em caso de falha do armazenamento, mantém o registro para que a próxima execução possa tentar de novo. Monitorar saídas com código diferente de zero.
+
 ## Aceites
 
 AC-OPS3.1: destino autorizado e identidade conferida antes de migration/import/restore/deploy. AC-OPS3.2: restore em destino separado recupera dados/invariantes, plano de retorno executado sem apagar origem. AC-OPS3.3: gestora e profissional executam jornada real em staging e depois piloto, erros/assistência documentados, sem PII no relatório. AC-OPS3.4: release tem SHA, evidências, limites, responsáveis e suporte; nenhuma pendência crítica de segurança/financeiro/tenant/backup ocultada como entregue.

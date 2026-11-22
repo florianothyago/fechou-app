@@ -1,7 +1,6 @@
 import { db } from '@/lib/db'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import { instantToCivilDate, toIanaTimeZone, toInstant } from '@/shared/civil-time'
-import { fotosMemoria } from './ArmazenamentoFotosMemoria'
 import { obterArmazenamentoDeFotos } from './obterArmazenamentoDeFotos'
 import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 const formatar = (n:number) => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
