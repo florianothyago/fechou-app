@@ -42,6 +42,7 @@ export function BlocoClientesAnalitico({ clientes }: { clientes: VisaoGeral['cli
         {serieMensal.length > 0 ? (
           <CapsuleBarChart
             mode="paired"
+            contrast="aa"
             primaryLegend="Recorrentes"
             secondaryLegend="Novas"
             ariaLabel="Clientes atendidas nos últimos 6 meses"
@@ -72,6 +73,7 @@ export function BlocoClientesAnalitico({ clientes }: { clientes: VisaoGeral['cli
           <p className="text-meta text-ink-2">Origem informada no cadastro ou link</p>
         </div>
         <DualBarList
+          contrast="aa"
           emptyMessage="Nenhuma cliente nova neste período"
           items={origens.map((o) => ({
             id: o.origem,
@@ -93,7 +95,7 @@ export function BlocoClientesAnalitico({ clientes }: { clientes: VisaoGeral['cli
           <dl className="divide-y divide-hair border-t border-hair">
             <div className="flex items-center justify-between gap-2 py-2.5 text-body-sm">
               <dt className="text-ink-2">Faltas sem aviso</dt>
-              <dd className="font-semibold text-coral-d tabular-nums">
+              <dd className="font-semibold text-ink tabular-nums">
                 {perdas.faltasQtd} {perdas.faltasQtd === 1 ? 'falta' : 'faltas'} · {money(perdas.faltasValor)}
               </dd>
             </div>
@@ -167,6 +169,7 @@ export function BlocoDespesasCategoria({
         <div className="space-y-3">
           <b className="block text-heading font-light tracking-[-0.04em] text-ink tabular-nums">{money(total)}</b>
           <DualBarList
+            contrast="aa"
             items={items}
             footerLeft={`Fixas ${money(despesas.fixa)}`}
             footerRight={`Variáveis ${money(despesas.variavel)}`}
@@ -219,6 +222,7 @@ export function BlocoServicosRanking({
         <Vazio>Nenhum serviço finalizado neste período</Vazio>
       ) : (
         <DualBarList
+          contrast="aa"
           items={top.map((s) => ({
             id: s.servico.id,
             label: s.servico.nome,
@@ -255,6 +259,7 @@ export function BlocoProfissionaisGrade({ profissionais }: { profissionais: Visa
             const ticket = p.ticketMedio ?? ticketDe(p.faturamento, p.atendimentos)
             return (
               <ProfessionalPerfCard
+                contrast="aa"
                 key={p.profissional.id}
                 name={p.profissional.nome}
                 specialty={p.especialidade}

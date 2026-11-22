@@ -255,6 +255,7 @@ function Conteudo({
           ) : (
             <CapsuleBarChart
               mode="single"
+              contrast="aa"
               ariaLabel="Faturamento por mês"
               items={mensal.map((m) => ({
                 id: m.mes,
@@ -276,6 +277,7 @@ function Conteudo({
             <Vazio>Sem movimentação financeira para dividir</Vazio>
           ) : (
             <RevenueSplitArc
+              contrast="aa"
               netValue={div.resultadoSalao}
               marginPct={gross > 0 ? div.margemPct : null}
               grossValue={gross}
@@ -325,7 +327,8 @@ function Conteudo({
                   }
                 : null
             }
-            actionLabel={janela ? 'Criar campanha →' : undefined}
+            actionLabel={janela ? 'Ver clientes para chamar →' : undefined}
+            contrast="aa"
             actionHref={janela ? '/clientes' : undefined}
           />
         </Tile>

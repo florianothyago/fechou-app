@@ -22,6 +22,8 @@ export interface DualBarListProps {
   footerRight?: string
   extraNotice?: string | null
   emptyMessage?: string
+  /** `aa`: texto secundário pequeno em `text-ink-2` (WCAG AA). Padrão `lab` mantém o `text-ink-3` do lab. */
+  contrast?: 'lab' | 'aa'
   className?: string
 }
 
@@ -38,8 +40,10 @@ export function DualBarList({
   footerRight,
   extraNotice,
   emptyMessage = 'Nenhum item neste período',
+  contrast = 'lab',
   className,
 }: DualBarListProps) {
+  const muted = contrast === 'aa' ? 'text-ink-2' : 'text-ink-3'
   if (items.length === 0) {
     return <p className="py-6 text-center text-body-sm text-ink-2">{emptyMessage}</p>
   }
@@ -64,7 +68,7 @@ export function DualBarList({
                   <span className="truncate font-medium text-ink" title={item.label}>
                     {item.label}
                   </span>
-                  {item.subtitle ? <span className="shrink-0 text-meta text-ink-3">{item.subtitle}</span> : null}
+                  {item.subtitle ? <span className={cn('shrink-0 text-meta', muted)}>{item.subtitle}</span> : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
                   {item.netSalonLabel ? (
@@ -74,7 +78,7 @@ export function DualBarList({
                   ) : null}
                   <b className="font-semibold text-ink">{item.formattedGross}</b>
                   {item.sharePct !== undefined && item.sharePct !== null ? (
-                    <span className="text-micro text-ink-3">{Math.round(item.sharePct)}%</span>
+                    <span className={cn('text-micro', muted)}>{Math.round(item.sharePct)}%</span>
                   ) : null}
                 </div>
               </div>

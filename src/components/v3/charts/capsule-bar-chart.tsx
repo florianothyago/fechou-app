@@ -22,6 +22,8 @@ export interface CapsuleBarChartProps {
   primaryLegend?: string
   secondaryLegend?: string
   compact?: boolean
+  /** `aa`: texto secundário pequeno em `text-ink-2` (WCAG AA). Padrão `lab` mantém o `text-ink-3` do lab. */
+  contrast?: 'lab' | 'aa'
   className?: string
 }
 
@@ -33,6 +35,7 @@ export function CapsuleBarChart({
   primaryLegend,
   secondaryLegend,
   compact = false,
+  contrast = 'lab',
   className,
 }: CapsuleBarChartProps) {
   if (items.length === 0) {
@@ -122,7 +125,7 @@ export function CapsuleBarChart({
                 aria-hidden="true"
                 className={cn(
                   'h-3.5 text-micro leading-none tabular-nums',
-                  item.active ? 'font-semibold text-ink' : 'text-ink-3',
+                  item.active ? 'font-semibold text-ink' : contrast === 'aa' ? 'text-ink-2' : 'text-ink-3',
                   item.hideLabel && 'invisible',
                 )}
               >

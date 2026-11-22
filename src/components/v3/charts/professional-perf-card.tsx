@@ -12,6 +12,8 @@ export interface ProfessionalPerfCardProps {
   ticketFormatted: string
   occupancyPct: number
   returnPct?: number | null
+  /** `aa`: texto secundário pequeno em `text-ink-2` (WCAG AA). Padrão `lab` mantém o `text-ink-3` do lab. */
+  contrast?: 'lab' | 'aa'
   className?: string
 }
 
@@ -59,8 +61,10 @@ export function ProfessionalPerfCard({
   ticketFormatted,
   occupancyPct,
   returnPct,
+  contrast = 'lab',
   className,
 }: ProfessionalPerfCardProps) {
+  const muted = contrast === 'aa' ? 'text-ink-2' : 'text-ink-3'
   return (
     <article
       className={cn(
@@ -73,7 +77,7 @@ export function ProfessionalPerfCard({
           <Avatar nome={name} tamanho={36} />
           <div className="min-w-0">
             <b className="block text-body font-semibold leading-snug text-ink">{name}</b>
-            {specialty ? <span className="block truncate text-micro text-ink-3">{specialty}</span> : null}
+            {specialty ? <span className={cn('block truncate text-micro', muted)}>{specialty}</span> : null}
           </div>
         </div>
         {deltaPct !== undefined ? <DeltaBadge value={deltaPct} /> : null}
@@ -81,11 +85,11 @@ export function ProfessionalPerfCard({
 
       <dl className="grid grid-cols-2 gap-2">
         <div>
-          <dt className="text-micro text-ink-3">Faturou</dt>
+          <dt className={cn('text-micro', muted)}>Faturou</dt>
           <dd className="text-body font-semibold text-ink tabular-nums">{revenueFormatted}</dd>
         </div>
         <div>
-          <dt className="text-micro text-ink-3">Ticket</dt>
+          <dt className={cn('text-micro', muted)}>Ticket</dt>
           <dd className="text-body font-medium text-ink tabular-nums">{ticketFormatted}</dd>
         </div>
       </dl>

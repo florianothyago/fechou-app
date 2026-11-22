@@ -24,6 +24,8 @@ export interface OccupancyHeatmapProps {
   onAction?: () => void
   actionHref?: string
   emptyMessage?: string
+  /** `aa`: legenda em `text-ink-2` e selo do potencial em `text-ink` sobre `bg-coral-50` (WCAG AA). Padrão `lab` mantém as cores do lab. */
+  contrast?: 'lab' | 'aa'
   className?: string
 }
 
@@ -46,6 +48,7 @@ export function OccupancyHeatmap({
   onAction,
   actionHref,
   emptyMessage = 'Sem horários de funcionamento no período',
+  contrast = 'lab',
   className,
 }: OccupancyHeatmapProps) {
   if (days.length === 0 || hours.length === 0) {
@@ -102,7 +105,7 @@ export function OccupancyHeatmap({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-micro text-ink-3">
+      <div className={cn('flex flex-wrap items-center justify-between gap-2 text-micro', contrast === 'aa' ? 'text-ink-2' : 'text-ink-3')}>
         <span className="inline-flex items-center gap-1.5">
           <span>menos ocupado</span>
           <span className="inline-flex items-center gap-0.5" aria-hidden="true">
@@ -127,7 +130,7 @@ export function OccupancyHeatmap({
               </span>
             ) : null}
             {idleWindow?.potentialFormatted ? (
-              <span className="shrink-0 rounded-full bg-coral-50 px-2 py-0.5 text-micro font-semibold text-coral-d tabular-nums">
+              <span className={cn('shrink-0 rounded-full bg-coral-50 px-2 py-0.5 text-micro font-semibold tabular-nums', contrast === 'aa' ? 'text-ink' : 'text-coral-d')}>
                 {idleWindow.potentialFormatted}
               </span>
             ) : null}

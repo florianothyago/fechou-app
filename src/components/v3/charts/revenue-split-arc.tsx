@@ -21,6 +21,8 @@ export interface RevenueSplitArcProps {
   items: RevenueSplitItem[]
   centerLabel?: string
   precision?: 'cents' | 'integer'
+  /** `aa`: texto secundário pequeno em `text-ink-2` (WCAG AA). Padrão `lab` mantém o `text-ink-3` do lab. */
+  contrast?: 'lab' | 'aa'
   className?: string
 }
 
@@ -68,8 +70,10 @@ export function RevenueSplitArc({
   items,
   centerLabel = 'Sobrou pro salão',
   precision = 'cents',
+  contrast = 'lab',
   className,
 }: RevenueSplitArcProps) {
+  const muted = contrast === 'aa' ? 'text-ink-2' : 'text-ink-3'
   const radius = 84
   const arcLen = Math.PI * radius
   const segments = buildSplitSegments(items, grossValue, arcLen)
@@ -106,7 +110,7 @@ export function RevenueSplitArc({
         </svg>
 
         <div className="flex flex-col items-center text-center -mt-9">
-          <span className="text-micro text-ink-3">{centerLabel}</span>
+          <span className={cn('text-micro', muted)}>{centerLabel}</span>
           <Money
             value={netValue}
             precision={precision}
@@ -131,7 +135,7 @@ export function RevenueSplitArc({
               <dd className="flex shrink-0 items-baseline gap-1.5 font-medium text-ink tabular-nums">
                 <span>{formatSplitValue(item.value, precision)}</span>
                 {grossValue > 0 && Number.isFinite(item.pct) ? (
-                  <span className="text-micro text-ink-3">
+                  <span className={cn('text-micro', muted)}>
                     {item.pct.toFixed(0)}%
                   </span>
                 ) : null}

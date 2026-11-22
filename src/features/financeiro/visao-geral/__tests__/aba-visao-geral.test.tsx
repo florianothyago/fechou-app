@@ -199,7 +199,7 @@ describe('AbaVisaoGeral — só dados reais', () => {
     expect(screen.getByText('Perdas · faltas e cancelamentos')).toBeInTheDocument()
     expect(screen.getByText('Aluguel')).toBeInTheDocument()
     expect(screen.getByText(/Terça · 14h às 16h/)).toBeInTheDocument()
-    const ctaCampanha = screen.getByRole('link', { name: 'Criar campanha →' })
+    const ctaCampanha = screen.getByRole('link', { name: 'Ver clientes para chamar →' })
     expect(ctaCampanha).toHaveAttribute('href', '/clientes')
   })
 
