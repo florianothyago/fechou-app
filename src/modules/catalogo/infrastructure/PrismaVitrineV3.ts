@@ -2,9 +2,10 @@ import { db } from '@/lib/db'
 import { NotFoundError } from '@/shared/errors/domain-errors'
 import { instantToCivilDate, toIanaTimeZone, toInstant } from '@/shared/civil-time'
 import { fotosMemoria } from './ArmazenamentoFotosMemoria'
+import { obterArmazenamentoDeFotos } from './obterArmazenamentoDeFotos'
 import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 const formatar = (n:number) => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
-export async function carregarVitrine(slug:string,now:Date,storage:ArmazenamentoDeFotos=fotosMemoria) {
+export async function carregarVitrine(slug:string,now:Date,storage:ArmazenamentoDeFotos=obterArmazenamentoDeFotos()) {
  const salao=await db.salon.findUnique({where:{slug}})
  if(!salao) throw new NotFoundError('Salão não encontrado')
  const hoje=salao.timeZone ? instantToCivilDate(toInstant(now),toIanaTimeZone(salao.timeZone)) : now.toISOString().slice(0,10)

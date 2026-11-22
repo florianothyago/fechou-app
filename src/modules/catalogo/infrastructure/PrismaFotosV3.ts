@@ -6,6 +6,7 @@ import { withSerializableTx } from '@/shared/serializable-retry/with-serializabl
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { proximaOrdem, validarOrdemFotos, validarEnvioFoto } from '../application/fotos'
 import { fotosMemoria } from './ArmazenamentoFotosMemoria'
+import { obterArmazenamentoDeFotos } from './obterArmazenamentoDeFotos'
 import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 import type { Prisma } from '@prisma/client'
 
@@ -15,7 +16,7 @@ async function autorizar(tx:Prisma.TransactionClient,ctx:TenantRequestContext,se
  const servico=await tx.servico.findFirst({where:{id:servicoId,salonId:ctx.salonId,ativo:true},select:{id:true}})
  if(!servico) throw new NotFoundError('Serviço não encontrado')
 }
-export async function adicionarFoto(ctx:TenantRequestContext,servicoId:string,autorizacao:unknown,bytes:Uint8Array,storage:ArmazenamentoDeFotos=fotosMemoria) {
+export async function adicionarFoto(ctx:TenantRequestContext,servicoId:string,autorizacao:unknown,bytes:Uint8Array,storage:ArmazenamentoDeFotos=obterArmazenamentoDeFotos()) {
  validarEnvioFoto(autorizacao,bytes)
  let foto:Buffer
  try { foto=await sharp(bytes,{limitInputPixels:40000000}).rotate().resize(1280,1600,{fit:'cover'}).webp().toBuffer() } catch { throw new ValidationError('Imagem inválida') }
