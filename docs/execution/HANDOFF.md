@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-18
+updated: 2026-11-22
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,15 @@ project: Fechou
 # Última passagem de bastão
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
+
+## Handoff #080 — kit v3 fechado e integrado na `main` (2026-11-22)
+
+- **Branch:** `florianothyago/kit-v3-gates` (sobre `feat/design-system-v3-kit-dashboards`), coordenada pelo bot CTO no Orca.
+- **Feito:** merge da `main` (docs: TIME-DE-AGENTES, OPS-05/`LOAD-TEST`, `BACKLOG-TELAS` em `docs/product/`, DEC-032 Evolution API); links do BACKLOG-TELAS corrigidos (`608eb4a`); Visão Geral passa no `AUD-VISAO-GERAL`: "Criar campanha →" vira "Ver clientes para chamar →" e contraste AA só nessa tela via prop opcional `contrast="aa"` em `DualBarList`, `ProfessionalPerfCard`, `CapsuleBarChart`, `OccupancyHeatmap` e `RevenueSplitArc` (padrão `lab` sem mudança) (`54e0f89`); baseline do `test:visual` regravada após aprovação de Thyago pela galeria de capturas (`91f506e`).
+- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1137 PASS / 142 SKIP, `test:integration:e2e` 145 (PG 55435), `build`, `test:e2e` 23/23, `test:visual` 3/3.
+- **Armadilha:** `npm run test:integration` usa o banco de desenvolvimento 55434 (dados demo). Workers usam `db:e2e:up` + `test:integration:e2e` (55435).
+- **Calibração (TIME-DE-AGENTES):** gates e links = nível 2, Codex `gpt-6.1-terra` high, parou corretamente na falha (2 rodadas por erro de briefing de banco); Visão Geral = classificada nível 3, Claude `opus` alto, passou de primeira (pela regra nova seria nível 2, `sonnet` médio); revisão Codex `gpt-6.1-terra` médio, sem achados; baseline = nível 1, Codex `gpt-6.1-terra` low, 2 rodadas (critério 4/4 errado no briefing, eram 3 testes).
+- **Next Action Prompt:** `STORAGE` (branch `STORAGE`, wip `01cb9ff`, nível 3 por integração externa); `WA-PILOT` com Evolution API (revisar INT-01 e o comentário em `src/modules/comunicacao/index.ts:52`); refatorações adiadas de Início/Agenda.
 
 ## Handoff #079 — Design System v3 (Kit + Gráficos Editoriais + Dashboards Reais)
 
