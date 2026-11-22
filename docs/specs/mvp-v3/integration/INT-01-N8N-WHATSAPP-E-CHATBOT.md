@@ -7,6 +7,9 @@ executor: codex-gpt-terra-6.1-alto (backend e fluxos); claude-sonnet-5.5-alto (t
 lifecycle: reference
 ---
 
+> **Provedor mudou (2026-11-22):** o WhatsApp sai pela **Evolution API** ([DEC-032](../../../adr/DEC-032-WhatsApp-via-Evolution-API.md)). Trechos abaixo sobre API oficial da Meta, Embedded Signup, coexistência e 360dialog estão desatualizados até a revisão desta spec; o contrato Fechou ↔ n8n continua.
+
+
 > **Referência de contrato/aceite:** consulte a seção v3 e as decisões datadas mais recentes. Estar nesta pasta não significa implementação integral ou aceite. Trabalho pendente é definido exclusivamente pela [fila vigente](../../../execution/WORK-QUEUE.json).
 
 # INT-01 — WhatsApp oficial, n8n e chatbot

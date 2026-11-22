@@ -43,7 +43,7 @@ Pergunta: como a mensagem chega à cliente no piloto. Thyago escolheu em 2026-11
 
 Motivo da pergunta: sem envio, a lista de espera prende o horário por 30 min (`bloqueiosEspera`) sem avisar ninguém; o código do perfil, a confirmação, o lembrete e o agradecimento não chegam (`WhatsAppGatewayMemoria` simula o envio).
 
-**D-05, respondida por Thyago em 2026-11-03: 360dialog** para o piloto, com adaptador trocável. Falta contratar a conta, confirmar a coexistência no Brasil e reconfirmar o preço.
+**D-05, substituída em 2026-11-22: Evolution API** ([DEC-032](../../adr/DEC-032-WhatsApp-via-Evolution-API.md)); piloto começa com `wa.me`. Registro anterior: ~~respondida por Thyago em 2026-11-03: 360dialog~~ para o piloto, com adaptador trocável. Falta contratar a conta, confirmar a coexistência no Brasil e reconfirmar o preço.
 
 ## O que ficou para implementar
 
@@ -59,9 +59,9 @@ Motivo da pergunta: sem envio, a lista de espera prende o horário por 30 min (`
 | A-10 | "Ajuda" do perfil da profissional abre aviso sem função | 046-4 | P4: botão sem saída |
 | A-11 | "Ficou com o salão" vem do servidor, sem conta na tela (`aba-mes.tsx:64`) | 051-10 | P3: tela não calcula dinheiro |
 | A-12 | Primeiro nome da cliente em "Sua reserva" | 049-2 | Thyago |
-| A-13 | Adaptador 360dialog para o envio real; ativação depende da conta | — | Thyago |
+| A-13 | Adaptador Evolution API para o envio real (DEC-032); ativação depende da conta | — | Thyago |
 
-**Antes de ir ao ar, sem bloquear o trabalho atual:** salão piloto (PILOT-SALON), hospedagem (ENVIRONMENT), preço (PRICE-TERMS), conta da 360dialog.
+**Antes de ir ao ar, sem bloquear o trabalho atual:** salão piloto (PILOT-SALON), hospedagem (ENVIRONMENT), preço (PRICE-TERMS), instância da Evolution API (DEC-032).
 
 ## Desvios item a item
 
