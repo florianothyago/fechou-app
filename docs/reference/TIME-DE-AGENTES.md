@@ -17,7 +17,7 @@ Os dois planos são o limite real do time. Cada worker extra, cada revisão e ca
 
 - GPT-6.2 Astra e Claude Fable ficam fora da rotina: custam o dobro do Opus ou mais por token. Só entram com aprovação explícita do Thyago, para uma tarefa específica. O Opus faz parte do time (coordenação e nível 3).
 - As duas assinaturas são dois orçamentos separados: o CTO distribui o trabalho para não esgotar um lado enquanto o outro sobra.
-- Revisão separada só onde o erro custa caro (nível 3). Nos outros níveis, os 4 gates do AGENTS.md são a revisão.
+- Revisão separada só onde os testes não pegam o tipo de erro (ver "Quando ter revisão separada"). Nos outros casos, os gates do AGENTS.md são a revisão.
 - Um implementador por vez (já exigido pela fila), sem automações de hora em hora.
 
 ## Custo de referência por milhão de tokens (API, 2026-11-21)
@@ -70,10 +70,25 @@ No briefing e no item do Orca, o CTO escreve uma linha: nível, motivo e regra d
 | Nível | UI (Claude) | Backend e fluxos (Codex) | Revisão separada |
 | --- | --- | --- | --- |
 | 1 | `sonnet`, baixo | `gpt-6.1-terra`, low | não: os gates bastam |
-| 2 | `sonnet`, médio | `gpt-6.1-terra`, high | não: os gates bastam; se mexer em componente compartilhado, `gpt-6.1-terra` médio (só leitura) |
+| 2 | `sonnet`, médio | `gpt-6.1-terra`, high | não: os gates bastam |
 | 3 | `opus`, alto | `gpt-6.2-sol`, high | sim: outro fornecedor, esforço alto, e Thyago aprova antes do merge |
 
 O modelo de `executionPolicy` na fila (`gpt-6.1-terra`) continua sendo o padrão do backend. Executor citado em specs antigas é referência, não obrigação: o nível decide.
+
+### 5. Quando ter revisão separada
+
+Regra de Thyago (2026-11-22): revisão gasta cota; só entra quando os testes não pegam o tipo de erro. Os gates (`test:arch`, `test:ui`, `vitest`, integração, E2E) já seguram arquitetura, telas e jornadas.
+
+**Tem revisão** (outro fornecedor, só leitura) quando a tarefa:
+- fala com serviço externo (storage, WhatsApp, n8n): falhas no meio do caminho, tempo esgotado e retentativa não aparecem nos testes sem rede;
+- mexe em dinheiro, concorrência, sessão ou isolamento por salão;
+- integra várias branches ou é uma feature nova grande (mais de um módulo, contrato novo ou diff largo).
+
+**Não tem revisão:** ajuste visual, docs, só rodar testes/build/merge, correção pequena dentro de um módulo. Os gates bastam.
+
+**Depois da revisão:** a correção dos achados não ganha segunda revisão. O CTO confere que o diff responde a cada achado e os gates passam.
+
+Evidência (2026-11-22): a revisão do ajuste visual da Visão geral não achou nada; a do STORAGE achou um desencontro entre banco e Supabase em tempo esgotado que os testes verdes não pegavam.
 
 ## Escalada
 
