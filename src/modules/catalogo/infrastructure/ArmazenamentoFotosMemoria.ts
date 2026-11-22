@@ -25,8 +25,8 @@ export class ArmazenamentoFotosMemoria implements ArmazenamentoDeFotos {
 
   async restaurarDaLixeira(caminho: string) {
     const bytes = this.lixeira.get(caminho)
-    if (!bytes) throw new Error('Foto indisponível na lixeira')
-    this.arquivos.set(caminho, bytes)
+    if (bytes) this.arquivos.set(caminho, bytes)
+    else if (!this.arquivos.has(caminho)) throw new Error('Foto indisponível na lixeira')
     this.lixeira.delete(caminho)
   }
 

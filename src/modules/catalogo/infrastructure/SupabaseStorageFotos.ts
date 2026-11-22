@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 
 export const BUCKET_FOTOS = 'servicos'
@@ -52,11 +53,37 @@ export class SupabaseStorageFotos implements ArmazenamentoDeFotos {
   }
 
   private async mover(bucketId: string, destinationBucket: string, caminho: string) {
-    await this.request('/move', 'mover', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bucketId, destinationBucket, sourceKey: caminho, destinationKey: caminho }),
-    })
+    try {
+      await this.request('/move', 'mover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bucketId, destinationBucket, sourceKey: caminho, destinationKey: caminho }),
+      })
+    } catch (error) {
+      // O servidor pode ter movido o objeto antes de a conexão expirar.
+      const [origem, destino] = await Promise.all([
+        this.existe(bucketId, caminho),
+        this.existe(destinationBucket, caminho),
+      ])
+      if (origem !== false || destino !== true) throw error
+    }
+  }
+
+  private async existe(bucket: string, caminho: string): Promise<boolean | null> {
+    try {
+      const response = await this.fetch(`/info/${bucket}/${caminho}?cacheNonce=${randomUUID()}`, {
+        method: 'GET',
+        cache: 'no-store',
+      }, 1000)
+      if (response.ok) return true
+      if (response.status !== 400 && response.status !== 404) return null
+      const erro = await response.json().catch(() => null)
+      if (erro?.code === 'NoSuchKey') return false
+      if (!erro?.code && (response.status === 404 || String(erro?.statusCode) === '404')) return false
+    } catch {
+      // Metadados indisponíveis não confirmam ausência do objeto.
+    }
+    return null
   }
 
   private async apagar(bucket: string, caminho: string) {
@@ -68,12 +95,16 @@ export class SupabaseStorageFotos implements ArmazenamentoDeFotos {
   }
 
   private async request(path: string, acao: string, init: RequestInit) {
-    const response = await fetch(this.baseUrl + path, {
+    const response = await this.fetch(path, init, 3500)
+    if (!response.ok) throw new Error(`Falha ao ${acao} foto no Supabase Storage (${response.status})`)
+  }
+
+  private fetch(path: string, init: RequestInit, timeout: number) {
+    return fetch(this.baseUrl + path, {
       ...init,
       headers: { ...this.headers, ...init.headers },
       redirect: 'error',
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(timeout),
     })
-    if (!response.ok) throw new Error(`Falha ao ${acao} foto no Supabase Storage (${response.status})`)
   }
 }

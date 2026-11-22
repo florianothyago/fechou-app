@@ -30,7 +30,7 @@ Base ee09ad4. Fonte DEC-001/002, IMP-12 e pedido atual de finalizar MVP para uso
 
 Antes de habilitar fotos na implantação, confirmar que o projeto Supabase do ambiente tem os dois buckets exigidos: `servicos` público para as fotos publicadas e `servicos-lixeira` privado para as fotos removidas. A lixeira privada deve existir durante toda a operação de fotos.
 
-Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente. O script exclui fotos removidas há mais de 30 dias e devolve as contagens de exclusões e falhas. Em caso de falha do armazenamento, mantém o registro para que a próxima execução possa tentar de novo. Monitorar saídas com código diferente de zero.
+Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente. O script reconcilia as movimentações pendentes dentro do prazo de retenção com a lixeira privada. Após 30 dias, apaga eventuais cópias nos dois buckets e exclui o registro. Em caso de falha do armazenamento, mantém o registro para que a próxima execução possa tentar de novo. A saída informa as contagens de exclusões e falhas. Monitorar saídas com código diferente de zero.
 
 ## Aceites
 

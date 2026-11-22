@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
 import { db } from '@/lib/db'
-import { ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/domain-errors'
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/shared/errors/domain-errors'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { proximaOrdem, validarOrdemFotos, validarEnvioFoto } from '../application/fotos'
@@ -51,7 +51,7 @@ export async function adicionarFoto(
       return criada
     })
   } catch (error) {
-    if (envioIniciado) await storage.remover(caminho)
+    if (envioIniciado) await compensarFoto('envio', () => storage.remover(caminho))
     throw error
   }
   return { ...item, url: await storage.url(caminho) }
@@ -69,7 +69,7 @@ async function localizarFoto(tx: Prisma.TransactionClient, ctx: TenantRequestCon
   await autorizar(tx, ctx, servicoId)
   const foto = await tx.servicoFoto.findUnique({
     where: { id: fotoId },
-    select: { id: true, salonId: true, servicoId: true, removidaEm: true, caminho: true },
+    select: { id: true, salonId: true, servicoId: true, removidaEm: true, caminho: true, ordem: true },
   })
   if (!foto) throw new NotFoundError('Foto não encontrada')
   if (foto.salonId !== ctx.salonId) throw new ForbiddenError()
@@ -79,28 +79,65 @@ async function localizarFoto(tx: Prisma.TransactionClient, ctx: TenantRequestCon
 
 export const RETENCAO_FOTOS_MS = 30 * 24 * 60 * 60 * 1000
 
+type FotoPendente = { id: string; salonId: string; caminho: string; ordem: number; removidaEm: Date }
+
+// Na linha removida, -1..-3 indicam remoção pendente e -4..-6 indicam restauração pendente.
+// O valor também preserva a posição anterior. A reordenação só usa negativos em uma
+// transação de fotos ativas, sem persistir esses valores.
+const TOTAL_POSICOES = 3
+
+async function compensarFoto(operacao: string, compensacao: () => Promise<unknown>) {
+  try {
+    await compensacao()
+  } catch {
+    console.error(`Falha ao compensar ${operacao} de foto de serviço`)
+  }
+}
+
+async function concluirMovimentacao(
+  foto: FotoPendente,
+  mover: () => Promise<void>,
+  finalizar: (tx: Prisma.TransactionClient) => Promise<{ ordem: number; removidaEm?: null }>,
+) {
+  return withSerializableTx(db, async tx => {
+    // Bloqueia só a movimentação correspondente ao estado gravado antes do I/O.
+    const bloqueada = await tx.servicoFoto.updateMany({
+      where: { id: foto.id, salonId: foto.salonId, removidaEm: foto.removidaEm, ordem: foto.ordem },
+      data: { ordem: foto.ordem },
+    })
+    if (!bloqueada.count) return false
+    const data = await finalizar(tx)
+    await mover()
+    await tx.servicoFoto.update({ where: { id: foto.id }, data })
+    return true
+  })
+}
+
+export function reconciliarFotoNaLixeira(foto: FotoPendente, storage: ArmazenamentoDeFotos) {
+  const ordem = foto.ordem < -TOTAL_POSICOES ? -foto.ordem - TOTAL_POSICOES : -foto.ordem
+  return concluirMovimentacao(foto, () => storage.moverParaLixeira(foto.caminho), async () => ({ ordem }))
+}
+
 export async function removerFoto(
   ctx: TenantRequestContext,
   servicoId: string,
   fotoId: string,
   storage: ArmazenamentoDeFotos = obterArmazenamentoDeFotos(),
 ) {
-  let movida: string | undefined
-  try {
-    return await withSerializableTx(db, async tx => {
-      const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
-      if (foto.removidaEm) throw new NotFoundError('Foto não encontrada')
-      await tx.servicoFoto.update({ where: { id: foto.id }, data: { removidaEm: new Date() } })
-      if (!movida) {
-        await storage.moverParaLixeira(foto.caminho)
-        movida = foto.caminho
-      }
-      return { ok: true }
-    })
-  } catch (error) {
-    if (movida) await storage.restaurarDaLixeira(movida)
-    throw error
-  }
+  const pendente = await withSerializableTx(db, async tx => {
+    const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
+    if (foto.removidaEm) {
+      if (foto.ordem >= 0 || foto.ordem < -TOTAL_POSICOES) throw new NotFoundError('Foto não encontrada')
+      return { ...foto, removidaEm: foto.removidaEm }
+    }
+    const removidaEm = new Date()
+    const ordem = -foto.ordem
+    await tx.servicoFoto.update({ where: { id: foto.id }, data: { removidaEm, ordem } })
+    return { ...foto, removidaEm, ordem }
+  })
+  // Uma falha deixa a foto oculta e a remoção pendente pode ser retomada.
+  await reconciliarFotoNaLixeira(pendente, storage)
+  return { ok: true }
 }
 
 export async function restaurarFoto(
@@ -109,23 +146,39 @@ export async function restaurarFoto(
   fotoId: string,
   storage: ArmazenamentoDeFotos = obterArmazenamentoDeFotos(),
 ) {
-  let restaurada: string | undefined
+  const pendente = await withSerializableTx(db, async tx => {
+    const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
+    if (!foto.removidaEm || Date.now() - foto.removidaEm.getTime() >= RETENCAO_FOTOS_MS) {
+      throw new NotFoundError('Foto fora do prazo de restauração')
+    }
+    if (foto.ordem < 0 && foto.ordem >= -TOTAL_POSICOES) {
+      throw new ConflictError('Remoção de foto em andamento', 'FOTO_EM_MOVIMENTACAO')
+    }
+    await ordemDisponivel(tx, ctx.salonId, servicoId)
+    if (foto.ordem < -TOTAL_POSICOES) return { ...foto, removidaEm: foto.removidaEm }
+    const ordem = -foto.ordem - TOTAL_POSICOES
+    await tx.servicoFoto.update({ where: { id: foto.id }, data: { ordem } })
+    return { ...foto, ordem, removidaEm: foto.removidaEm }
+  })
+
   try {
-    return await withSerializableTx(db, async tx => {
-      const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
-      if (!foto.removidaEm || Date.now() - foto.removidaEm.getTime() >= RETENCAO_FOTOS_MS) {
+    const restaurada = await concluirMovimentacao(pendente, () => storage.restaurarDaLixeira(pendente.caminho), async tx => {
+      if (Date.now() - pendente.removidaEm.getTime() >= RETENCAO_FOTOS_MS) {
         throw new NotFoundError('Foto fora do prazo de restauração')
       }
       const ordem = await ordemDisponivel(tx, ctx.salonId, servicoId)
-      await tx.servicoFoto.update({ where: { id: foto.id }, data: { ordem, removidaEm: null } })
-      if (!restaurada) {
-        await storage.restaurarDaLixeira(foto.caminho)
-        restaurada = foto.caminho
-      }
-      return { ok: true }
+      return { ordem, removidaEm: null }
     })
+    if (!restaurada) throw new ConflictError('A foto mudou durante a restauração', 'FOTO_EM_MOVIMENTACAO')
+    return { ok: true }
   } catch (error) {
-    if (restaurada) await storage.moverParaLixeira(restaurada)
+    // Se a resposta do Supabase se perdeu, a foto pode já estar pública. Volta à
+    // lixeira e conserva a marca para o expurgo verificar novamente se preciso.
+    await compensarFoto('restauração', () => concluirMovimentacao(
+      pendente,
+      () => storage.moverParaLixeira(pendente.caminho),
+      async () => ({ ordem: pendente.ordem }),
+    ))
     throw error
   }
 }
