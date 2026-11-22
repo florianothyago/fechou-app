@@ -1,15 +1,15 @@
 ---
 tags: [fechou, adr, dec-026, comunicacao, whatsapp, n8n, integracao]
 created: 2026-10-29
-updated: 2026-10-29
-status: vigente
+updated: 2026-11-22
+status: vigente-em-parte
 ---
 
 # DEC-026 — WhatsApp pela API oficial com coexistência e n8n na borda
 
 > **Objetivo deste documento:** Fixar como o Fechou envia e recebe WhatsApp por salão sem perder o número do salão, e o que fica no código do Fechou versus no n8n (ferramenta de automação visual).
 
-**Status:** Vigente — aprovada por Thyago em 2026-10-29 ("todas decisoes estao de acordo").
+**Status:** Vigente em parte — aprovada por Thyago em 2026-10-29. **Provedor substituído em 2026-11-22 pela [DEC-032](DEC-032-WhatsApp-via-Evolution-API.md) (Evolution API):** §2.1, §2.4 e o `DON'T` de API não oficial não valem mais; o resto segue.
 
 ---
 

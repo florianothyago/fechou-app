@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-21",
+  "updated": "2026-11-22",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -332,7 +332,7 @@
     },
     {
       "id": "WA-PILOT",
-      "title": "Conexão real 360dialog e fluxos n8n",
+      "title": "Conexão real pela Evolution API e fluxos n8n",
       "status": "blocked",
       "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
       "dependsOn": [],
@@ -340,7 +340,7 @@
         "Provar mensagens operacionais, autenticação, repetição, status e comportamento da lista de espera; não confundir simulação com envio real."
       ],
       "evidence": [],
-      "blocker": "Conta, coexistência e preço precisam de confirmação de Thyago; depois configurar e validar adaptador e fluxos."
+      "blocker": "Provedor decidido: Evolution API (DEC-032, Thyago 2026-11-22). Piloto começa com wa.me. Falta revisar INT-01 para a Evolution API, identificar instância/endereço e ambiente n8n de teste, e provar com o número de teste de Thyago."
     },
     {
       "id": "GESTORA-RECOVERY",
