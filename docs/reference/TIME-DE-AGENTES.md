@@ -45,23 +45,35 @@ Nos planos de assinatura não há cobrança por token, mas o preço da API é o 
 
 ## Como escolher o worker: nível da tarefa
 
-O CTO classifica toda tarefa antes de lançar e diz o nível ao Thyago. **Um gatilho de nível 3 basta.** Na dúvida entre dois níveis, usa o mais alto.
+Regra de Thyago (2026-11-22): o nível vem do **que a mudança altera**, nunca da pasta ou da tela onde ela acontece. O objetivo é não entregar a um modelo caro o que um mais barato faz.
 
-**Nível 3, crítico.** Qualquer um destes: mexe em dinheiro (cálculo, consulta ou contrato do financeiro, comissão, fechamento, caixa, ledger); disponibilidade ou agenda com concorrência; identidade, sessão, permissão ou isolamento por salão; migration Prisma; integração externa (WhatsApp, n8n, storage); muda contrato de API ou atravessa mais de um módulo; tela com estado complexo (agenda, fechamento de caixa, fluxo com várias etapas).
+### 1. Classificar pelo que muda
 
-**Nível 2, padrão.** Feature nova dentro de um módulo seguindo padrão existente; ajuste só de apresentação numa tela do financeiro (texto, cor, contraste, espaçamento), mantendo o design atual e sem tocar cálculo, consulta ou contrato; tela nova montada com o kit v3; endpoint novo no padrão atual; exige testes novos.
+| A mudança altera… | Nível |
+| --- | --- |
+| Dinheiro de verdade (cálculo, consulta ou contrato do financeiro, comissão, fechamento, caixa, ledger); disponibilidade ou agenda com concorrência; identidade, sessão, permissão ou isolamento por salão; migration Prisma; integração externa (WhatsApp, n8n, storage); contrato de API; mais de um módulo; comportamento de tela com estado complexo (agenda, fechamento de caixa, fluxo com várias etapas) | 3 |
+| Comportamento novo dentro de um módulo, no padrão existente: feature, endpoint, tela nova com o kit v3, testes novos | 2 |
+| Só apresentação (texto, rótulo, cor, contraste, espaçamento), mantendo o design atual, em qualquer tela, inclusive financeiro e agenda | 1; 2 se mexer em componente compartilhado (`src/components/v3`) |
+| Só rodar testes, build e merge, sem alterar código | 2, no lado (Claude ou Codex) com mais cota sobrando |
 
-**Nível 1, pontual.** Ajuste em poucos arquivos de um módulo, sem mudar contrato, schema ou regra de negócio. Ex.: itens do backlog de telas (texto, cor, espaçamento, componente fora do padrão).
+### 2. Começar no nível mais baixo comprovado e subir por regra de parada
+
+- O CTO escolhe o menor nível que o briefing consegue garantir. Não existe "na dúvida, sobe".
+- O briefing lista o que o worker **não pode tocar** naquele nível. Se precisar tocar, ele para, devolve ao CTO e a tarefa sobe de nível (novo worker, novo briefing).
+
+### 3. Nível explícito antes de lançar
+
+No briefing e no item do Orca, o CTO escreve uma linha: nível, motivo e regra de parada. Ex.: "nível 2: altera só apresentação; parada se tocar cálculo, consulta ou contrato". Thyago pode corrigir antes do worker começar.
+
+### 4. Modelo e revisão por nível
 
 | Nível | UI (Claude) | Backend e fluxos (Codex) | Revisão separada |
 | --- | --- | --- | --- |
 | 1 | `sonnet`, baixo | `gpt-6.1-terra`, low | não: os gates bastam |
-| 2 | `sonnet`, médio | `gpt-6.1-terra`, high | não: os gates bastam; Thyago olha o diff |
+| 2 | `sonnet`, médio | `gpt-6.1-terra`, high | não: os gates bastam; se mexer em componente compartilhado, `gpt-6.1-terra` médio (só leitura) |
 | 3 | `opus`, alto | `gpt-6.2-sol`, high | sim: outro fornecedor, esforço alto, e Thyago aprova antes do merge |
 
 O modelo de `executionPolicy` na fila (`gpt-6.1-terra`) continua sendo o padrão do backend. Executor citado em specs antigas é referência, não obrigação: o nível decide.
-
-> Regra de Thyago (2026-11-22): tela do financeiro só não basta para nível 3. O gatilho é mexer em dinheiro de verdade (cálculo, consulta, contrato). Ajuste visual fica em nível 2 (`sonnet`, médio).
 
 ## Escalada
 
