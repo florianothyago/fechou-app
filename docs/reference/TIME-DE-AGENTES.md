@@ -41,7 +41,7 @@ Nos planos de assinatura não há cobrança por token, mas o preço da API é o 
 | Implementador de UI | worker | Claude (modelo pelo nível) | Telas, `src/components/v3`, catraca `test:ui`. | Regras de domínio e dinheiro. |
 | Implementador de backend e fluxos | worker | Codex (modelo pelo nível) | `src/modules/**`, Prisma, integração n8n, worker de comunicação, scripts de carga. | Telas. |
 | Revisor (só nível 3) | worker | sempre do outro fornecedor: Codex revisa o Claude, `opus` revisa o Codex | Revisão da branch contra spec, decisões e gates. Só leitura. | Corrigir: devolve achados ao CTO. |
-| Pesquisa | worker | Antigravity (slug de `agy models`), esforço médio | Documentação de provedores (360dialog, Meta, VPS), preços e comparações, com fontes. | Alterar código. |
+| Pesquisa | worker | Antigravity (slug de `agy models`), esforço médio | Documentação de provedores (Evolution API, n8n, VPS; provedor de WhatsApp fechado na DEC-032), preços e comparações, com fontes. | Alterar código. |
 
 ## Como escolher o worker: nível da tarefa
 

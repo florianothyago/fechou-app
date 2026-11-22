@@ -37,7 +37,7 @@ Respostas de Thyago em 2026-10-29 (registradas em [Business-Rules](../../product
 - **D-04 encerrada:** reserva pelo link até 2 h antes; cancelar/remarcar pelo link até 24 h antes; janela de 60 dias; tudo configurável (`BR-AGE-011`, `BR-AGE-014`).
 - **D-03 segue aberta** (recuperação de senha e revogação). O Resend foi **antecipado só para mensagens** (`BR-MSG-006`, [DEC-029](../../adr/DEC-029-Storage-de-Fotos-e-Email-Resend-Antecipados.md)); não antecipa Supabase Auth.
 - **Escopo:** "ja quero tudo no mvp" — todas as telas do lab v3 entram no MVP; PWA depois do MVP. Testes no modo econômico por marco ([DISPATCH](../../archive/execution-2026-11-05/mvp-finalization/DISPATCH.md)).
-- **Integrações:** API oficial da Meta com coexistência, sem perder o número do salão; chatbot começa atendendo clientes no WhatsApp; custo em franquia no plano + excedente; "o Fechou decide, o n8n entrega e conversa" ([DEC-026](../../adr/DEC-026-WhatsApp-Oficial-Coexistencia-e-n8n-na-Borda.md)).
+- **Integrações:** ~~API oficial da Meta com coexistência~~ — provedor substituído pela Evolution API em 2026-11-22 ([DEC-032](../../adr/DEC-032-WhatsApp-via-Evolution-API.md)), sem perder o número do salão; chatbot começa atendendo clientes no WhatsApp; custo em franquia no plano + excedente; "o Fechou decide, o n8n entrega e conversa" ([DEC-026](../../adr/DEC-026-WhatsApp-Oficial-Coexistencia-e-n8n-na-Borda.md)).
 - **Telas:** mesmo padrão de UI do lab; só muda se for para melhor ([DEC-028](../../adr/DEC-028-Design-System-v3-e-Fidelidade-ao-Lab.md)).
 - **Executores:** telas com Claude Sonnet 5.5 (esforço alto) orquestrado pelo Opus 5.5; backend com Codex GPT Terra 6.1 (esforço alto).
 
@@ -45,7 +45,7 @@ ADRs propostas nesta rodada, aguardando aprovação de Thyago: DEC-026, DEC-027,
 
 | ID | Decisão/informação | Proposta ou regra vigente | Afeta | Independente que segue |
 | --- | --- | --- | --- | --- |
-| D-05 | Caminho do WhatsApp: provedor credenciado (360dialog, Twilio, Blip, Zenvia) ou Fechou como Tech Provider da Meta; confirmar coexistência no Brasil com o escolhido | Adaptador trocável; contrato Fechou ↔ n8n não muda | M7 (conexão real, custo da franquia) | Outbox renderizada, rotas de status e ferramentas do robô, fluxos n8n com provedor simulado |
+| D-05 | **Fechada: Evolution API ([DEC-032](../../adr/DEC-032-WhatsApp-via-Evolution-API.md)).** Registro original: caminho do WhatsApp: provedor credenciado (360dialog, Twilio, Blip, Zenvia) ou Fechou como Tech Provider da Meta; confirmar coexistência no Brasil com o escolhido | Adaptador trocável; contrato Fechou ↔ n8n não muda | M7 (conexão real, custo da franquia) | Outbox renderizada, rotas de status e ferramentas do robô, fluxos n8n com provedor simulado |
 | D-06 | Fotos no Supabase Storage (bucket, retenção de 30 dias) | DEC-029 proposta | Upload real de fotos | Porta e adaptador em memória, vitrine com fundo de categoria |
 | D-07 | Aprovação das ADRs DEC-026..030 | Propostas | Status "Vigente" | Specs e fila seguem como proposta rastreável |
 
@@ -60,7 +60,7 @@ Registradas na coleção `respostas` da [página de desvios](https://claude.ai/a
 - **Adicionais:** Cadastros cria, edita e vincula.
 - **"Sua reserva"** mostra só o primeiro nome da cliente; ajustar o contrato BKG-SUMMARY.
 - **WhatsApp oficial no piloto:** envio automático desde o início. As telas de Mensagens e Campanhas seguem depois do MVP.
-- **D-05 encerrada:** provedor 360dialog para o piloto, com adaptador trocável. Pendências: Thyago contratar a conta, confirmar com a 360dialog a coexistência no Brasil e reconfirmar o preço (cerca de € 49 por número/mês em 2026-10-29).
+- **D-05 encerrada (substituída em 2026-11-22 pela [DEC-032](../../adr/DEC-032-WhatsApp-via-Evolution-API.md): Evolution API):** ~~provedor 360dialog para o piloto~~, com adaptador trocável. Pendências: Thyago contratar a conta, confirmar com a 360dialog a coexistência no Brasil e reconfirmar o preço (cerca de € 49 por número/mês em 2026-10-29).
 
 ## Atualização de 2026-11-06 — cobrança pela recepção
 

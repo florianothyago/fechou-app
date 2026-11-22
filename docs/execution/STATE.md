@@ -31,4 +31,4 @@ Checkout `Fechou/app`, branch `main` consolidada via merge commit `0fc7b45` (tra
 
 ## Ambiente e limites
 
-Desenvolvimento `3000`/`PG 55434`; testes `3101`/`PG 55435`, PostgreSQL `160015` e `37` migrations alinhadas. Sem seed global/demo/remoto/mensagens reais. Recepção vê itens/preços/total/desconto/gorjeta para cobrar; gestão financeira somente gestora; profissional vê próprios ganhos ([Decisões](../specs/mvp-v3/DECISIONS.md)). Storage, recuperação operacional da gestora, WhatsApp 360dialog e piloto continuam separados e pendentes na fila.
+Desenvolvimento `3000`/`PG 55434`; testes `3101`/`PG 55435`, PostgreSQL `160015` e `37` migrations alinhadas. Sem seed global/demo/remoto/mensagens reais. Recepção vê itens/preços/total/desconto/gorjeta para cobrar; gestão financeira somente gestora; profissional vê próprios ganhos ([Decisões](../specs/mvp-v3/DECISIONS.md)). Storage, recuperação operacional da gestora, WhatsApp pela Evolution API ([DEC-032](../adr/DEC-032-WhatsApp-via-Evolution-API.md); piloto começa com `wa.me`) e piloto continuam separados e pendentes na fila.
