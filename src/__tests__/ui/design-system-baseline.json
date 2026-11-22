@@ -1,10 +1,10 @@
 {
   "versao": 1,
   "totals": {
-    "UI-001": 93,
-    "UI-002": 108,
+    "UI-001": 87,
+    "UI-002": 102,
     "UI-003": 98,
-    "UI-004": 16,
+    "UI-004": 15,
     "UI-006": 0,
     "UI-008": 0
   },
@@ -174,14 +174,6 @@
       "UI-001": 2,
       "UI-002": 6
     },
-    "src/features/financeiro/dia/screens/financeiro-dia.tsx": {
-      "UI-001": 1,
-      "UI-004": 441
-    },
-    "src/features/financeiro/mes/screens/aba-mes.tsx": {
-      "UI-001": 3,
-      "UI-002": 3
-    },
     "src/features/financeiro/repasses/screens/aba-repasses.tsx": {
       "UI-001": 2,
       "UI-004": 459
@@ -226,10 +218,10 @@
       "UI-003": 1
     },
     "src/features/profissional/screens/inicio-profissional.tsx": {
-      "UI-001": 4,
-      "UI-002": 15,
+      "UI-001": 2,
+      "UI-002": 12,
       "UI-003": 7,
-      "UI-004": 573
+      "UI-004": 527
     },
     "src/features/profissional/screens/recibo-folha.tsx": {
       "UI-001": 1

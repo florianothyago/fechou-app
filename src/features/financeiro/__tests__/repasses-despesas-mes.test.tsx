@@ -339,6 +339,29 @@ describe('Financeiro › Mês', () => {
     await waitFor(() => expect(chamadas.some((c) => c.url === '/api/financeiro/mes?mes=2026-09')).toBe(true))
   })
 
+  it('mostra coluna Ficou com o salão, sublocadas na tabela por profissional e margem líquida', async () => {
+    instalar((c) =>
+      c.url === '/api/financeiro/mes?mes=2026-10'
+        ? {
+            status: 200,
+            body: {
+              ...MES,
+              margemPct: 29,
+              porProfissional: [
+                { profissional: { id: 'p1', nome: 'Bruna Lima' }, tipoVinculo: 'comissionada', atendimentos: 42, faturou: 4800, ticketMedio: 114.28, parteDela: 2400, ficouComSalao: 2400 },
+                { profissional: { id: 'p2', nome: 'Dani Sub' }, tipoVinculo: 'sublocada', atendimentos: 12, faturou: 3200, ticketMedio: 266.67, parteDela: 3200, ficouComSalao: 800 },
+              ],
+            },
+          }
+        : undefined,
+    )
+    montar()
+    await abrirAba('Mês')
+    expect(await screen.findByRole('columnheader', { name: 'Ficou com o salão' })).toBeTruthy()
+    expect(screen.getByText('Sublocada')).toBeTruthy()
+    expect(screen.getByText('Margem líquida de 29%')).toBeTruthy()
+  })
+
   it('erro ao ler o mês não vira R$ 0,00', async () => {
     instalar((c) => (c.url === '/api/financeiro/mes?mes=2026-10' ? { status: 500 } : undefined))
     montar()

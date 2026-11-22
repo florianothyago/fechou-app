@@ -1,7 +1,8 @@
 // UI-FUND-03 AC-03.3: a tela só mostra o que a resposta traz.
+import '@testing-library/jest-dom/vitest'
 import * as React from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { VisaoGeral } from '../api/visao-geral'
 import { AbaVisaoGeral } from '../screens/aba-visao-geral'
@@ -43,6 +44,7 @@ const montar = (data: VisaoGeral) => {
 
 describe('AbaVisaoGeral — só dados reais', () => {
   beforeEach(() => { chamadas.length = 0 })
+  afterEach(cleanup)
 
   it('mostra os valores da resposta e nenhum número fixo antigo', () => {
     const { container } = montar(base())
@@ -84,7 +86,7 @@ describe('AbaVisaoGeral — só dados reais', () => {
     const d = base()
     d.indicadores.resultado = -420
     montar(d)
-    expect(screen.getByText('−R$ 420')).toBeDefined()
+    expect(screen.getAllByText('−R$ 420').length).toBeGreaterThanOrEqual(1)
   })
 
   it('C15, C16: sem despesa e sem horário de funcionamento', () => {
@@ -132,5 +134,92 @@ describe('AbaVisaoGeral — só dados reais', () => {
   it('gráficos dizem o valor no aria-label', () => {
     montar(base())
     expect(screen.getByRole('img', { name: /Faturamento acumulado de R\$ 3\.210 até o dia 17; previsão de R\$ 5\.800/ })).toBeDefined()
+  })
+
+  it('renderiza os blocos analíticos enriquecidos: divisão da receita, líquido por serviço, origens, perdas e janela ociosa', () => {
+    const d: VisaoGeral = {
+      ...base(),
+      indicadores: {
+        ...base().indicadores,
+        retornoPct: 73,
+        horasLivresRestantes: 28,
+        series: { resultado: [300, 400, 350, 450], ticketMedio: [100, 105, 107, 110], retorno: [65, 68, 70, 73] },
+      },
+      divisaoReceita: {
+        faturamentoBruto: 3210,
+        comissoesEquipe: 710,
+        aluguelSublocadas: 0,
+        despesasFixas: 800,
+        despesasVariaveis: 200,
+        resultadoSalao: 1500,
+        margemPct: 46.7,
+      },
+      servicos: [
+        { servico: { id: 's1', nome: 'Escova' }, faturamento: 2100, atendimentos: 21, liquidoSalao: 1050, margemSalaoPct: 50 },
+      ],
+      adicionaisResumo: { percentualAtendimentos: 25, faturamentoTotal: 320 },
+      profissionais: [
+        {
+          profissional: { id: 'p1', nome: 'Rita' },
+          especialidade: 'Escovista',
+          faturamento: 3210,
+          atendimentos: 30,
+          ocupacaoPct: 55,
+          ticketMedio: 107,
+          retornoPct: 80,
+          variacaoPct: 12,
+        },
+      ],
+      clientes: {
+        novas: 4,
+        retorno: 9,
+        sumidas: 2,
+        serieMensal: [{ mes: '2026-10', recorrentes: 9, novas: 4 }],
+        porOrigem: [{ origem: 'instagram', quantidade: 3, pct: 75 }],
+        perdas: {
+          faltasQtd: 2,
+          faltasValor: 240,
+          canceladosQtd: 1,
+          canceladosValor: 90,
+          clientesReincidentesQtd: 1,
+          faltasReincidentesQtd: 2,
+        },
+      },
+      despesasPorCategoria: [{ categoria: 'Aluguel', tipo: 'fixa', valor: 800, pct: 80 }],
+      janelaOciosa: { rotulo: 'Terça · 14h às 16h (30% ocupada)', ocupacaoPct: 30, potencialReais: 1200, diaSemana: 2, horaInicio: 14, horaFim: 16 },
+    }
+    montar(d)
+    expect(screen.getByText('Para onde vai a receita')).toBeInTheDocument()
+    expect(screen.getByText('R$ 1.050 salão (50%)')).toBeInTheDocument()
+    expect(screen.getByText(/Adicionais vendidos em 25%/)).toBeInTheDocument()
+    expect(screen.getByText('Escovista')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'voltam: 80%' })).toBeInTheDocument()
+    expect(screen.getByText('De onde vieram as novas')).toBeInTheDocument()
+    expect(screen.getByText('Instagram')).toBeInTheDocument()
+    expect(screen.getByText('Perdas · faltas e cancelamentos')).toBeInTheDocument()
+    expect(screen.getByText('Aluguel')).toBeInTheDocument()
+    expect(screen.getByText(/Terça · 14h às 16h/)).toBeInTheDocument()
+    const ctaCampanha = screen.getByRole('link', { name: 'Ver clientes para chamar →' })
+    expect(ctaCampanha).toHaveAttribute('href', '/clientes')
+  })
+
+  it('alinha precisão inteira no RevenueSplitArc, inclui aluguel de sublocadas e trata prejuízo líquido sem R$ 0 falso', () => {
+    const d: VisaoGeral = {
+      ...base(),
+      indicadores: { ...base().indicadores, resultado: -500.49 },
+      divisaoReceita: {
+        faturamentoBruto: 1000,
+        comissoesEquipe: 500,
+        aluguelSublocadas: 300,
+        despesasFixas: 900,
+        despesasVariaveis: 400.49,
+        resultadoSalao: -500.49,
+        margemPct: -50.1,
+      },
+    }
+    montar(d)
+    expect(screen.getByText('Aluguel de sublocadas (+)')).toBeInTheDocument()
+    expect(screen.getAllByText('Prejuízo líquido').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('−R$ 500').length).toBeGreaterThanOrEqual(2)
   })
 })

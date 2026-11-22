@@ -1,6 +1,6 @@
 ---
 title: Estado operacional do MVP
-updated: 2026-11-17
+updated: 2026-11-22
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -25,6 +25,7 @@ Checkout `Fechou/app`, branch `main` consolidada via merge commit `0fc7b45` (tra
 ## Continuidade
 
 - **Fundação do front-end (`UI-FUND`, branch `florianothyago/ui-ux`, 2026-11-17):** `UI-FUND-01` entregue — `npm run test:ui` (catraca `UI-001..008`, [DEC-031](../adr/DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md)) com baseline UI-001 1200, UI-002 207, UI-003 189, UI-004 17, UI-006 144, UI-008 13 e 1 ciclo. `UI-FUND-03` implementada (Visão geral só com dados reais; aguarda aprovação das capturas). `UI-FUND-01..04` concluídas. Próximas: atualização do Next 16.4.6 (branch própria) e lapidação por tela (handoff #074/#075), depois `UI-FUND-04`; lapidação visual só após 04. `BR-PRO-004` nova aprovada por Thyago (aplicar em 02).
+- **Design System v3 Kit & Dashboards (Handoffs #079 e #080, 2026-11-22):** kit `src/components/v3/`, `/dev/kit` e dashboards reais (Visão Geral, Mês, Dia, Ganhos, Início da profissional, Clientes) **na `main`** via `florianothyago/kit-v3-gates`. Visão Geral com botão "Ver clientes para chamar →" e contraste AA só nessa tela (prop `contrast="aa"`; token `text-ink-3` global mantido). Baseline visual do `/dev/kit` regravada com aprovação de Thyago. Adiado: refatoração de `Início` (`src/features/inicio/`), `Agenda` (`src/features/agenda/`), `NextClientCard` no início da profissional e `vitest-axe`.
 
 - Todos os pacotes de engenharia e produto do plano de auditoria (`COR-01` a `COR-07`, `UX-DECISIONS`, `UI-POLISH` e `AUD-FOLLOWUP`) e a higiene estrutural/arquitetural estão concluídos (`done`) na `main`.
 - Por decisão de Thyago em 2026-11-07, os itens de infraestrutura externa e preparação de campo (`STORAGE`, `WA-PILOT`, `GESTORA-RECOVERY` e `PILOT`) permanecem organizados no **backlog** aguardando a etapa de ativação no Salão Piloto.

@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRightIcon, BellIcon, CalendarPlusIcon, CheckIcon, ClockIcon, LockIcon, Loader2Icon, MessageCircleIcon, QuoteIcon, ReceiptTextIcon, ScissorsIcon, Share2Icon, TriangleAlertIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { formatBRL, PillTag, ReadStateView, Tile } from '@/components/v3'
+import { EarningsHeroTile, formatBRL, PillTag, ReadStateView, Tile } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import type { Balcao, BalcaoEmAtendimento, BalcaoNaEspera, BalcaoProxima } from '@/features/agenda'
 import { duracaoCurta, hm, paraMinutos, situacaoDe } from '@/features/agenda'
@@ -50,79 +50,33 @@ function ProHero({
   total: number
 }) {
   const ganhos = estadoGanhos.status === 'ready' || estadoGanhos.status === 'stale' ? estadoGanhos.value : null
-  const partes = ganhos
-    ? ganhos.total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(',')
-    : null
-  const inteiro = partes?.[0] ?? '0'
-  const centavos = partes?.[1] || '00'
+  const heroState = estadoGanhos.status === 'error' ? 'error' : !ganhos ? 'loading' : estadoGanhos.status === 'stale' ? 'stale' : 'ready'
+  const [doneCount, totalCount] = ganhos?.atendimentosTotaisDia !== undefined ? [ganhos.atendimentos, ganhos.atendimentosTotaisDia] : [concluidos, total]
+  const pills = [`${doneCount} de ${totalCount} atendimentos`]
+  if (ganhos?.previsaoAteFimDoDia && ganhos.previsaoAteFimDoDia > ganhos.total) {
+    pills.push(`Até o fim do dia ≈ ${formatBRL(ganhos.previsaoAteFimDoDia)}`)
+  }
 
   return (
-    <div
-      className="relative overflow-hidden rounded-tile p-4 text-white shadow-lift"
-      style={{
-        background: 'linear-gradient(135deg, #8C73D6 0%, #A68BE0 50%, #B9A6EC 100%)',
-      }}
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-body font-medium opacity-95">Seus ganhos hoje</span>
+    <EarningsHeroTile
+      title="Seus ganhos hoje"
+      value={ganhos?.total ?? null}
+      state={heroState}
+      doneCount={doneCount}
+      totalCount={totalCount}
+      pills={pills}
+      errorMessage="Não foi possível carregar seus ganhos hoje."
+      onRetry={onRetryGanhos}
+      rightSlot={
         <Link
           href="/profissional/ganhos"
-          className="grid size-7 place-items-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
+          className="grid size-8 place-items-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
           aria-label="Abrir ganhos"
         >
           <ArrowUpRightIcon className="size-4" />
         </Link>
-      </div>
-
-      {ganhos ? (
-        <div className="mt-2.5 flex items-baseline gap-1">
-          <span className="text-heading font-medium opacity-80">R$</span>
-          <span className="text-[42px] font-light tracking-[-0.03em] tabular-nums leading-none">
-            {inteiro}
-          </span>
-          <span className="text-[24px] font-light opacity-75 tabular-nums leading-none">
-            ,{centavos}
-          </span>
-        </div>
-      ) : estadoGanhos.status === 'error' ? (
-        <div role="alert" className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-body-sm text-white/95">
-          <span>Não foi possível carregar seus ganhos hoje.</span>
-          <button
-            type="button"
-            onClick={onRetryGanhos}
-            className="rounded-full bg-white/20 px-3 py-1 text-meta font-semibold text-white hover:bg-white/30"
-          >
-            Tentar de novo
-          </button>
-        </div>
-      ) : (
-        <p role="status" aria-busy="true" className="mt-2.5 text-body-lg text-white/90">
-          Carregando ganhos de hoje…
-        </p>
-      )}
-
-      {/* Barra de progresso segmentada */}
-      {total > 0 ? (
-        <div className="mt-3.5 flex gap-1.5" aria-label={`${concluidos} de ${total} atendimentos`}>
-          {Array.from({ length: total }, (_, i) => (
-            <span
-              key={i}
-              className={cn(
-                'h-1.5 flex-1 rounded-full transition-all',
-                i < concluidos ? 'bg-white' : 'bg-white/25',
-              )}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {/* Pílulas de resumo */}
-      <div className="mt-3 flex flex-wrap gap-2 text-meta font-medium">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 backdrop-blur-sm ring-1 ring-inset ring-white/30">
-          {concluidos} de {total} atendimentos
-        </span>
-      </div>
-    </div>
+      }
+    />
   )
 }
 

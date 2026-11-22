@@ -79,3 +79,12 @@ export function filtrarClientes(
     }
   })
 }
+
+/** Potencial estimado de receita (R$) caso clientes em atraso (`passou`) retornem ao ciclo. */
+export function calcularPotencialRetorno(clientes: readonly ClienteLinha[]): number {
+  const soma = clientes.reduce((acc, c) => {
+    if (c.ritmo !== 'passou' || c.visitas <= 0 || !c.totalGasto || c.totalGasto <= 0) return acc
+    return acc + c.totalGasto / c.visitas
+  }, 0)
+  return Math.round(soma * 100) / 100
+}

@@ -53,6 +53,7 @@ describe('Ganhos da profissional (pro-09)', () => {
     expect(within(destaque).getByText('Pix')).toBeTruthy()
     expect(screen.getByText('Semana de 26 out a 1 nov')).toBeTruthy()
     expect(screen.getByText('R$ 465,00')).toBeTruthy()
+    expect(screen.getByText(/Comissões R\$ 455,00 · Gorjetas R\$ 10,00 \(100% sua\)/)).toBeTruthy()
     const barras = screen.getByRole('list', { name: 'Ganho por dia' })
     expect(within(barras).getAllByRole('listitem')).toHaveLength(7)
     expect(within(barras).getByLabelText('Ter: R$ 245,00')).toBeTruthy()

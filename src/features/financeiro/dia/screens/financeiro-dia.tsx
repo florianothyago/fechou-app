@@ -4,47 +4,20 @@ import * as React from 'react'
 import { BanknoteIcon, ClockIcon, LockIcon, PlusIcon, ReceiptTextIcon, SparklesIcon, TriangleAlertIcon, WalletIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 
-import { Money, ReadStateView, Tile, formatBRL } from '@/components/v3'
+import { KpiTile, ReadStateView, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { ClosingFlow } from '@/features/fechamento'
-import type { ClosingAppointment } from '@/features/fechamento'
+import { ClosingFlow, type ClosingAppointment } from '@/features/fechamento'
 import { qk } from '@/features/shared/query'
-import { PainelLancarDespesa } from '../../despesas/screens/aba-despesas'
 import type { CommandScope } from '@/features/shared/commands/command-intent'
 import { cn } from '@/lib/utils'
-import {
-  FORMAS,
-  FORMA_ROTULO,
-  centavos,
-  esperadoDe,
-  origemDaDespesa,
-  recebidoDoDia,
-  type FinanceiroDia,
-} from '../api/caixa-contract'
+import { PainelLancarDespesa } from '../../despesas/screens/aba-despesas'
+import { FORMAS, FORMA_ROTULO, centavos, esperadoDe, origemDaDespesa, recebidoDoDia, type FinanceiroDia } from '../api/caixa-contract'
 import { PainelFecharCaixa } from './painel-fechar-caixa'
-import { CirculoIcone, Faixa, IconeForma, diaHoraNoFuso, horaNoFuso } from '../components/pecas'
+import { Faixa, IconeForma, diaHoraNoFuso, horaNoFuso } from '../components/pecas'
 import { useCaixaDoDia } from '../hooks/use-caixa'
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 
-function Kpi({ icone, valor, rotulo, destaque = false }: { icone: React.ReactNode; valor: number; rotulo: string; destaque?: boolean }) {
-  return (
-    <div
-      className={cn(
-        'flex min-h-[120px] flex-col rounded-tile p-4',
-        destaque ? 'glass-accent text-white' : 'bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7',
-      )}
-    >
-      <CirculoIcone claro={destaque}>{icone}</CirculoIcone>
-      <div className={cn('mt-auto pt-2.5 text-[28px] leading-none', destaque ? 'text-white' : 'text-ink')}>
-        <Money value={valor} />
-      </div>
-      <div className={cn('mt-1.5 text-body-sm', destaque ? 'text-white/90' : 'text-ink-2')}>{rotulo}</div>
-    </div>
-  )
-}
-
-/** Faixa do caixa: aberto (com "Fechar o caixa") ou fechado, com hora, autora e diferença registradas. */
 function FaixaDoCaixa({ dia, timeZone, onFechar }: { dia: FinanceiroDia; timeZone: string | null; onFechar: () => void }) {
   const f = dia.fechamento
   if (dia.fechado && f) {
@@ -68,11 +41,7 @@ function FaixaDoCaixa({ dia, timeZone, onFechar }: { dia: FinanceiroDia; timeZon
       tom="roxo"
       titulo="Caixa de hoje aberto"
       acao={
-        <button
-          type="button"
-          onClick={onFechar}
-          className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-action px-4 text-body font-semibold text-white hover:bg-action-h', focusRing)}
-        >
+        <button type="button" onClick={onFechar} className={cn('inline-flex min-h-10 shrink-0 items-center rounded-full bg-action px-4 text-body font-semibold text-white hover:bg-action-h', focusRing)}>
           Fechar o caixa
         </button>
       }
@@ -82,10 +51,6 @@ function FaixaDoCaixa({ dia, timeZone, onFechar }: { dia: FinanceiroDia; timeZon
   )
 }
 
-/**
- * Tabela por forma: o que entrou, quantas comandas e o esperado no caixa; depois de fechado, também o que foi
- * informado e a diferença registrada (somente leitura).
- */
 function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
   const fechadas = dia.fechamento?.formas ?? null
   return (
@@ -93,7 +58,7 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
       <table className="w-full text-body">
         <caption className="sr-only">Entradas do dia por forma de pagamento</caption>
         <thead>
-          <tr className="text-left text-micro font-semibold tracking-[.06em] text-ink-3 uppercase">
+          <tr className="text-left text-micro font-semibold tracking-wider text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Forma</th>
             <th scope="col" className="px-3 py-3 text-right">Comandas</th>
             <th scope="col" className="px-3 py-3 text-right">Recebido</th>
@@ -111,15 +76,13 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
             const entrada = dia.entradas.find((e) => e.forma === forma)
             const conferida = fechadas?.find((x) => x.forma === forma) ?? null
             return (
-              <tr key={forma} className="border-t border-ink/8">
+              <tr key={forma} className="border-t border-hair">
                 <th scope="row" className="px-4 py-3.5 text-left font-semibold text-ink">
-                  <span className="inline-flex items-center gap-2 [&_svg]:size-[15px] [&_svg]:text-ink-2">
+                  <span className="inline-flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-ink-2">
                     <IconeForma forma={forma} />
                     {FORMA_ROTULO[forma]}
                   </span>
-                  {forma === 'dinheiro' ? (
-                    <span className="block text-meta font-normal text-ink-3">troco inicial {formatBRL(dia.trocoInicial)}</span>
-                  ) : null}
+                  {forma === 'dinheiro' ? <span className="block text-meta font-normal text-ink-3">troco inicial {formatBRL(dia.trocoInicial)}</span> : null}
                 </th>
                 <td className="px-3 py-3.5 text-right text-ink-2 tabular-nums">{entrada?.quantidade ?? 0}</td>
                 <td className="px-3 py-3.5 text-right text-ink tabular-nums">{formatBRL(entrada?.valor ?? 0)}</td>
@@ -127,12 +90,7 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
                 {fechadas ? (
                   <>
                     <td className="px-3 py-3.5 text-right text-ink tabular-nums">{conferida ? formatBRL(conferida.informado) : '—'}</td>
-                    <td
-                      className={cn(
-                        'px-4 py-3.5 text-right font-semibold tabular-nums',
-                        conferida && conferida.diferenca !== 0 ? 'text-coral-d' : 'text-green',
-                      )}
-                    >
+                    <td className={cn('px-4 py-3.5 text-right font-semibold tabular-nums', conferida && conferida.diferenca !== 0 ? 'text-coral-d' : 'text-green')}>
                       {!conferida ? '—' : conferida.diferenca === 0 ? 'confere' : formatBRL(conferida.diferenca)}
                     </td>
                   </>
@@ -148,26 +106,14 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
 
 type ComandaAberta = FinanceiroDia['comandasAbertas'][number]
 
-/**
- * Comandas do dia (lab `desk-25`): Hora · Cliente · Profissional · Forma · Valor · Gorjeta, vindas dos pagamentos do
- * servidor, mais as comandas sem fechamento com "Fechar agora".
- */
-function TabelaComandas({
-  dia,
-  timeZone,
-  onFecharAgora,
-}: {
-  dia: FinanceiroDia
-  timeZone: string | null
-  onFecharAgora: (c: ComandaAberta) => void
-}) {
+function TabelaComandas({ dia, timeZone, onFecharAgora }: { dia: FinanceiroDia; timeZone: string | null; onFecharAgora: (c: ComandaAberta) => void }) {
   const pagamentos = [...(dia.pagamentos ?? [])].sort((a, b) => a.ocorridoEm.localeCompare(b.ocorridoEm))
   return (
     <Tile className="p-0">
       <table className="w-full text-body">
         <caption className="sr-only">Comandas do dia</caption>
         <thead>
-          <tr className="text-left text-micro font-semibold tracking-[.06em] text-ink-3 uppercase">
+          <tr className="text-left text-micro font-semibold tracking-wider text-ink-3 uppercase">
             <th scope="col" className="px-4 py-3">Hora</th>
             <th scope="col" className="px-3 py-3">Cliente</th>
             <th scope="col" className="px-3 py-3">Profissional</th>
@@ -178,7 +124,7 @@ function TabelaComandas({
         </thead>
         <tbody>
           {pagamentos.map((p) => (
-            <tr key={p.pagamentoId} className="border-t border-ink/8">
+            <tr key={p.pagamentoId} className="border-t border-hair">
               <td className="px-4 py-3 text-ink-2 tabular-nums">{horaNoFuso(p.ocorridoEm, timeZone)}</td>
               <td className="px-3 py-3">
                 <b className="block font-semibold text-ink">{p.cliente.nome}</b>
@@ -191,7 +137,7 @@ function TabelaComandas({
             </tr>
           ))}
           {dia.comandasAbertas.map((c) => (
-            <tr key={c.agendamentoId} className="border-t border-ink/8 bg-coral-50/40">
+            <tr key={c.agendamentoId} className="border-t border-hair bg-coral-50/40">
               <td className="px-4 py-3 text-ink-2 tabular-nums">{c.horario ? c.horario.slice(11, 16) : '—'}</td>
               <td className="px-3 py-3">
                 <b className="block font-semibold text-ink">{c.cliente.nome}</b>
@@ -201,11 +147,7 @@ function TabelaComandas({
               <td colSpan={3} className="px-4 py-3 text-right">
                 <span className="mr-2 rounded-full bg-coral-50 px-2.5 py-1 text-caption font-semibold text-coral-d">Sem fechamento</span>
                 {c.servico && !dia.fechado ? (
-                  <button
-                    type="button"
-                    onClick={() => onFecharAgora(c)}
-                    className={cn('inline-flex min-h-8 items-center rounded-full bg-tile-2 px-3 text-label font-semibold text-ink', focusRing)}
-                  >
+                  <button type="button" onClick={() => onFecharAgora(c)} className={cn('inline-flex min-h-8 items-center rounded-full bg-tile-2 px-3 text-label font-semibold text-ink', focusRing)}>
                     Fechar agora
                   </button>
                 ) : null}
@@ -223,7 +165,6 @@ function TabelaComandas({
   )
 }
 
-/** "Por forma de pagamento": barra proporcional ao recebido do dia. */
 function PorForma({ dia }: { dia: FinanceiroDia }) {
   const total = recebidoDoDia(dia).valor
   return (
@@ -233,7 +174,7 @@ function PorForma({ dia }: { dia: FinanceiroDia }) {
         {FORMAS.map((forma) => {
           const valor = dia.entradas.find((e) => e.forma === forma)?.valor ?? 0
           return (
-            <li key={forma} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-body [&_svg]:size-[15px] [&_svg]:text-ink-2">
+            <li key={forma} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-body [&_svg]:size-4 [&_svg]:text-ink-2">
               <span className="inline-flex items-center gap-2 text-ink">
                 <IconeForma forma={forma} />
                 {FORMA_ROTULO[forma]}
@@ -257,11 +198,7 @@ function DespesasDoDia({ dia, onLancar }: { dia: FinanceiroDia; onLancar: () => 
       <div className="flex items-center gap-2 pb-1.5">
         <b className="flex-1 text-body-lg font-semibold text-ink">Despesas do dia</b>
         {!dia.fechado ? (
-          <button
-            type="button"
-            onClick={onLancar}
-            className={cn('inline-flex min-h-8 items-center gap-1 rounded-full bg-tile-2 px-3 text-label font-semibold text-ink [&_svg]:size-3.5', focusRing)}
-          >
+          <button type="button" onClick={onLancar} className={cn('inline-flex min-h-8 items-center gap-1 rounded-full bg-tile-2 px-3 text-label font-semibold text-ink [&_svg]:size-3.5', focusRing)}>
             <PlusIcon aria-hidden="true" />
             Lançar
           </button>
@@ -270,7 +207,7 @@ function DespesasDoDia({ dia, onLancar }: { dia: FinanceiroDia; onLancar: () => 
       {itens.length === 0 ? (
         <p className="py-2 text-label text-ink-3">Nenhuma despesa hoje. Gasto pago com o dinheiro da gaveta entra na conferência do caixa.</p>
       ) : (
-        <ul className="divide-y divide-ink/8">
+        <ul className="divide-y divide-hair">
           {itens.map((d) => (
             <li key={d.id} className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
@@ -286,20 +223,7 @@ function DespesasDoDia({ dia, onLancar }: { dia: FinanceiroDia; onLancar: () => 
   )
 }
 
-/** Conteúdo da aba Dia (lab `desk-25`), já com o caixa carregado. */
-export function DiaConteudo({
-  dia,
-  salaoId,
-  timeZone,
-  dataExtensa,
-  scope,
-}: {
-  dia: FinanceiroDia
-  salaoId: string
-  timeZone: string | null
-  dataExtensa: string
-  scope: CommandScope | null
-}) {
+export function DiaConteudo({ dia, salaoId, timeZone, dataExtensa, scope }: { dia: FinanceiroDia; salaoId: string; timeZone: string | null; dataExtensa: string; scope: CommandScope | null }) {
   const [fechando, setFechando] = React.useState(false)
   const [lancando, setLancando] = React.useState(false)
   const [comanda, setComanda] = React.useState<ClosingAppointment | null>(null)
@@ -307,49 +231,59 @@ export function DiaConteudo({
   const queryClient = useQueryClient()
   const recebido = recebidoDoDia(dia)
   const despesas = dia.despesasDia ? dia.despesasDia.reduce((t, d) => t + centavos(d.valor), 0) / 100 : dia.despesasGaveta
+  const previstoAbertas = dia.comandasAbertas.reduce((t, c) => t + centavos(c.valorPrevisto), 0) / 100
+  const totalPrevistoDia = (centavos(recebido.valor) + centavos(previstoAbertas)) / 100
+  const dinheiroEntrada = dia.entradas.find((e) => e.forma === 'dinheiro')?.valor ?? 0
+  const currentPct = totalPrevistoDia > 0 ? Math.round((recebido.valor / totalPrevistoDia) * 100) : 100
 
   const abrirComanda = (c: ComandaAberta) => {
     if (!c.servico) return
     setFechando(false)
-    setComanda({
-      id: c.agendamentoId,
-      client: c.cliente.nome,
-      service: c.servico.nome,
-      serviceId: c.servico.id,
-      price: c.valorPrevisto,
-      additions: [],
-      professional: c.profissional,
-    })
+    setComanda({ id: c.agendamentoId, client: c.cliente.nome, service: c.servico.nome, serviceId: c.servico.id, price: c.valorPrevisto, additions: [], professional: c.profissional })
     setComandaAberta(true)
   }
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi destaque icone={<WalletIcon aria-hidden="true" />} valor={recebido.valor} rotulo={`Recebido hoje · ${plural(recebido.quantidade, 'comanda', 'comandas')}`} />
-        <Kpi icone={<BanknoteIcon aria-hidden="true" />} valor={esperadoDe(dia, 'dinheiro')} rotulo="Dinheiro esperado na gaveta" />
-        <Kpi icone={<ReceiptTextIcon aria-hidden="true" />} valor={despesas} rotulo="Despesas do dia" />
-        <Kpi icone={<SparklesIcon aria-hidden="true" />} valor={dia.gorjetas ?? 0} rotulo="Gorjetas · 100% das profissionais" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiTile
+          variant="accent"
+          icon={<WalletIcon />}
+          label={`Recebido hoje · ${plural(recebido.quantidade, 'comanda', 'comandas')}`}
+          moneyValue={recebido.valor}
+          visual={
+            previstoAbertas > 0
+              ? {
+                  kind: 'progress',
+                  currentPct,
+                  forecastPct: 100,
+                  leftLabel: `Previsto do dia: ${formatBRL(totalPrevistoDia)}`,
+                  rightLabel: `+${formatBRL(previstoAbertas)} abertas`,
+                }
+              : undefined
+          }
+        />
+        <KpiTile
+          icon={<BanknoteIcon />}
+          label="Dinheiro esperado na gaveta"
+          moneyValue={esperadoDe(dia, 'dinheiro')}
+          subtitle={`Troco ${formatBRL(dia.trocoInicial)} + Dinheiro ${formatBRL(dinheiroEntrada)} − Saídas ${formatBRL(dia.despesasGaveta)}`}
+        />
+        <KpiTile icon={<ReceiptTextIcon />} label="Despesas do dia" moneyValue={despesas} />
+        <KpiTile icon={<SparklesIcon />} label="Gorjetas · 100% das profissionais" moneyValue={dia.gorjetas ?? 0} />
       </div>
 
       <FaixaDoCaixa dia={dia} timeZone={timeZone} onFechar={() => setFechando(true)} />
 
       {dia.tardios.map((t) => (
-        <Faixa
-          key={t.pagamentoId}
-          icone={<ClockIcon aria-hidden="true" />}
-          tom="alerta"
-          titulo={`${FORMA_ROTULO[t.forma]} de ${formatBRL(t.valor)} lançado em ${diaHoraNoFuso(t.ocorridoEm, timeZone)}, depois do fechamento anterior`}
-        >
+        <Faixa key={t.pagamentoId} icone={<ClockIcon aria-hidden="true" />} tom="alerta" titulo={`${FORMA_ROTULO[t.forma]} de ${formatBRL(t.valor)} lançado em ${diaHoraNoFuso(t.ocorridoEm, timeZone)}, depois do fechamento anterior`}>
           Entrou identificado neste caixa; o caixa anterior continua como foi fechado.
         </Faixa>
       ))}
 
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">
-          {dia.pagamentos || dia.comandasAbertas.length > 0 ? (
-            <TabelaComandas dia={dia} timeZone={timeZone} onFecharAgora={abrirComanda} />
-          ) : null}
+          {dia.pagamentos || dia.comandasAbertas.length > 0 ? <TabelaComandas dia={dia} timeZone={timeZone} onFecharAgora={abrirComanda} /> : null}
           {dia.fechamento || !dia.pagamentos ? <TabelaPorForma dia={dia} /> : null}
         </div>
         <div className="space-y-3">
@@ -406,20 +340,7 @@ export function DiaConteudo({
   )
 }
 
-/** Aba Dia: lê o caixa do dia do salão e mostra carregando, erro (nunca R$ 0,00) ou o conteúdo. */
-export function FinanceiroDiaAba({
-  salaoId,
-  data,
-  timeZone,
-  dataExtensa,
-  scope,
-}: {
-  salaoId: string
-  data: string
-  timeZone: string | null
-  dataExtensa: string
-  scope: CommandScope | null
-}) {
+export function FinanceiroDiaAba({ salaoId, data, timeZone, dataExtensa, scope }: { salaoId: string; data: string; timeZone: string | null; dataExtensa: string; scope: CommandScope | null }) {
   const { consulta, estado } = useCaixaDoDia(salaoId, data)
   const legado = estado.status === 'error' && consulta.error && 'kind' in consulta.error && consulta.error.kind === 'conflict'
   return (
@@ -428,11 +349,7 @@ export function FinanceiroDiaAba({
       rows={5}
       onRetry={legado ? undefined : () => void consulta.refetch()}
       errorTitle={legado ? 'Caixa fechado no sistema anterior' : 'Não foi possível carregar o caixa'}
-      errorDescription={
-        legado
-          ? 'Este dia foi fechado antes da conferência por forma. O registro original continua guardado.'
-          : 'Nada foi apagado. Confira a internet e tente de novo.'
-      }
+      errorDescription={legado ? 'Este dia foi fechado antes da conferência por forma. O registro original continua guardado.' : 'Nada foi apagado. Confira a internet e tente de novo.'}
     >
       {(dia) => <DiaConteudo dia={dia} salaoId={salaoId} timeZone={timeZone} dataExtensa={dataExtensa} scope={scope} />}
     </ReadStateView>
