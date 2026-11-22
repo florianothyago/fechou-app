@@ -1,8 +1,9 @@
 import * as React from 'react'
 import { Plus, Search, MessageCircle, Send, RefreshCw, Users, AlertCircle, Clock, Check, Sparkles, ArrowUpRight } from 'lucide-react'
-import { Segmented, Tile, PillTag } from '@/components/v3'
+import { IconCircle, PillTag, Segmented, Tile } from '@/components/v3'
 import {
   FILTROS_CLIENTES,
+  calcularPotencialRetorno,
   filtrarClientes,
   formatarTelefone,
   formatarUltimaVisita,
@@ -44,6 +45,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
     [itens],
   )
   const countNovas = React.useMemo(() => itens.filter((c) => c.ritmo === 'novo' || c.visitas <= 1).length, [itens])
+  const potencialRetorno = React.useMemo(() => calcularPotencialRetorno(itens), [itens])
 
   // Contagem em bolinha, como o lab `desk-11`.
   const opcoesSegmented = React.useMemo(() => {
@@ -112,40 +114,46 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
         {/* Cartão 1: Roxo em destaque */}
         <div
           onClick={() => setFiltro('chamar')}
-          className="glass-accent group relative flex min-h-[108px] cursor-pointer flex-col justify-between rounded-tile p-4 text-white transition-transform active:scale-[.99]"
+          className="glass-accent group relative flex min-h-[118px] cursor-pointer flex-col justify-between rounded-tile p-4 text-white transition-transform active:scale-[.99]"
         >
           <div className="flex items-center justify-between">
-            <div className="grid size-8 place-items-center rounded-full bg-white/20 text-white ring-1 ring-inset ring-white/40">
+            <IconCircle inverse>
               <Send className="size-4" />
-            </div>
+            </IconCircle>
             <ArrowUpRight className="size-4 text-white/85 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
           <div>
             <div className="text-display-sm leading-tight font-light tracking-tight">{countParaChamar}</div>
-            <div className="text-xs font-medium text-white/90">Para chamar de volta hoje</div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-white/90">
+              <span>Para chamar de volta hoje</span>
+              {potencialRetorno > 0 ? (
+                <span className="rounded-full bg-white/18 px-2 py-0.5 text-micro font-semibold text-white tabular-nums">
+                  Potencial ≈ {formatarReais(potencialRetorno)}
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
 
         {/* Cartão 2 */}
-        <Tile className="flex min-h-[108px] flex-col justify-between p-4">
+        <Tile variant="glass" className="flex min-h-[118px] flex-col justify-between p-4">
           <div className="flex items-center justify-between">
-            <div className="grid size-8 place-items-center rounded-full bg-ink/6 text-ink-2">
-              <RefreshCw className="size-4 text-purple" />
-            </div>
+            <IconCircle>
+              <RefreshCw className="size-4 text-purple-d" />
+            </IconCircle>
           </div>
           <div>
-            {/* Antes: "{countBreve || 31}" com "Voltaram este mês · 9 depois de mensagem" fixo; não há dado de retorno. */}
             <div className="text-display-sm leading-tight font-light tracking-tight text-ink">{countBreve}</div>
             <div className="text-xs text-ink-2">Voltam em breve</div>
           </div>
         </Tile>
 
         {/* Cartão 3 */}
-        <Tile className="flex min-h-[108px] flex-col justify-between p-4">
+        <Tile variant="glass" className="flex min-h-[118px] flex-col justify-between p-4">
           <div className="flex items-center justify-between">
-            <div className="grid size-8 place-items-center rounded-full bg-ink/6 text-ink-2">
+            <IconCircle>
               <Users className="size-4 text-green" />
-            </div>
+            </IconCircle>
           </div>
           <div>
             <div className="text-display-sm leading-tight font-light tracking-tight text-ink">{countBdays}</div>

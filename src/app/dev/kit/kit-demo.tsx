@@ -29,6 +29,8 @@ import {
   toastUndo,
   type CommandSearchGroup,
 } from '@/components/v3'
+import { KitSectionsBlocks } from './kit-sections-blocks'
+import { KitSectionsCharts } from './kit-sections-charts'
 import type { ReadState } from '@/features/shared/feedback/read-state'
 
 const swatches = [
@@ -291,6 +293,9 @@ export function KitDemo() {
             Marcar não compareceu
           </button>
         </Section>
+
+        <KitSectionsBlocks onAction={(label) => setLast(label)} />
+        <KitSectionsCharts onAction={(label) => setLast(label)} />
       </div>
 
       <Sheet3

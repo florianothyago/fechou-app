@@ -9,6 +9,8 @@ export interface MoneyProps {
   value: number | null | undefined
   /** `stale` = dado antigo; `unsure` = sem confirmação (sublinhado tracejado); `error` = falha de leitura. */
   state?: MoneyState
+  /** `integer` omite centavos visuais quando zeros ou arredondados (cards estreitos de KPI). */
+  precision?: 'cents' | 'integer'
   /** Classe de tamanho, ex.: `text-hero`. O tamanho dos centavos e do R$ é relativo (em). */
   className?: string
 }
@@ -32,10 +34,15 @@ export function formatBRL(value: number): string {
   return `${negative ? '−' : ''}R$ ${integer},${cents}`
 }
 
-export function Money({ value, state = 'normal', className }: MoneyProps) {
+export function Money({ value, state = 'normal', precision = 'cents', className }: MoneyProps) {
   const unavailable = value == null || !Number.isFinite(value) || state === 'error'
-  const shown = unavailable ? null : splitMoney(value as number)
-  const label = shown ? formatBRL(value as number) : 'Valor indisponível'
+  const numeric = unavailable ? null : precision === 'integer' ? Math.round(value as number) : (value as number)
+  const shown = numeric === null ? null : splitMoney(numeric)
+  const label = shown
+    ? precision === 'integer'
+      ? `${shown.negative ? '−' : ''}R$ ${shown.integer}`
+      : formatBRL(numeric as number)
+    : 'Valor indisponível'
 
   return (
     <span
@@ -56,9 +63,11 @@ export function Money({ value, state = 'normal', className }: MoneyProps) {
         {shown?.negative ? '−' : ''}
         <span className="mr-[.22em] align-[.62em] text-[.42em] font-normal tracking-normal opacity-70">R$</span>
         {shown ? shown.integer : '—'}
-        <span data-money-cents className="text-[.5em] tracking-[-0.01em] opacity-55">
-          ,{shown ? shown.cents : '—'}
-        </span>
+        {precision === 'cents' ? (
+          <span data-money-cents className="text-[.5em] tracking-[-0.01em] opacity-55">
+            ,{shown ? shown.cents : '—'}
+          </span>
+        ) : null}
       </span>
     </span>
   )

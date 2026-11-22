@@ -34,3 +34,24 @@ describe('ganhos da profissional', () => {
   })
 })
 
+
+describe('previsão de ganhos até o fim do dia', () => {
+  it('calcula previstoRestanteHoje sem inflar quando não há agendamentos abertos', async () => {
+    const { calcularPrevisaoHoje } = await import('@/modules/financeiro/application/use-cases/GanhosProfissional')
+    expect(calcularPrevisaoHoje(95, 2, [])).toEqual({
+      previstoRestanteHoje: 0,
+      previsaoAteFimDoDia: 95,
+      atendimentosTotaisDia: 2,
+    })
+    expect(
+      calcularPrevisaoHoje(95, 2, [
+        { precoServico: 200, percentualComissao: 50 },
+        { precoServico: 100, percentualComissao: 40 },
+      ]),
+    ).toEqual({
+      previstoRestanteHoje: 140,
+      previsaoAteFimDoDia: 235,
+      atendimentosTotaisDia: 4,
+    })
+  })
+})
