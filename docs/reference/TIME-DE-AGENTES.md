@@ -1,6 +1,6 @@
 ---
 title: Time de agentes do Fechou no Orca
-updated: 2026-11-21
+updated: 2026-11-22
 status: proposta
 lifecycle: reference
 knowledge_kind: reusable
@@ -47,9 +47,9 @@ Nos planos de assinatura não há cobrança por token, mas o preço da API é o 
 
 O CTO classifica toda tarefa antes de lançar e diz o nível ao Thyago. **Um gatilho de nível 3 basta.** Na dúvida entre dois níveis, usa o mais alto.
 
-**Nível 3, crítico.** Qualquer um destes: mexe em dinheiro (financeiro, comissão, fechamento, caixa, ledger); disponibilidade ou agenda com concorrência; identidade, sessão, permissão ou isolamento por salão; migration Prisma; integração externa (WhatsApp, n8n, storage); muda contrato de API ou atravessa mais de um módulo; tela com estado complexo (agenda, fechamento de caixa, fluxo com várias etapas).
+**Nível 3, crítico.** Qualquer um destes: mexe em dinheiro (cálculo, consulta ou contrato do financeiro, comissão, fechamento, caixa, ledger); disponibilidade ou agenda com concorrência; identidade, sessão, permissão ou isolamento por salão; migration Prisma; integração externa (WhatsApp, n8n, storage); muda contrato de API ou atravessa mais de um módulo; tela com estado complexo (agenda, fechamento de caixa, fluxo com várias etapas).
 
-**Nível 2, padrão.** Feature nova dentro de um módulo seguindo padrão existente; tela nova montada com o kit v3; endpoint novo no padrão atual; exige testes novos.
+**Nível 2, padrão.** Feature nova dentro de um módulo seguindo padrão existente; ajuste só de apresentação numa tela do financeiro (texto, cor, contraste, espaçamento), mantendo o design atual e sem tocar cálculo, consulta ou contrato; tela nova montada com o kit v3; endpoint novo no padrão atual; exige testes novos.
 
 **Nível 1, pontual.** Ajuste em poucos arquivos de um módulo, sem mudar contrato, schema ou regra de negócio. Ex.: itens do backlog de telas (texto, cor, espaçamento, componente fora do padrão).
 
@@ -60,6 +60,8 @@ O CTO classifica toda tarefa antes de lançar e diz o nível ao Thyago. **Um gat
 | 3 | `opus`, alto | `gpt-6.2-sol`, high | sim: outro fornecedor, esforço alto, e Thyago aprova antes do merge |
 
 O modelo de `executionPolicy` na fila (`gpt-6.1-terra`) continua sendo o padrão do backend. Executor citado em specs antigas é referência, não obrigação: o nível decide.
+
+> Regra de Thyago (2026-11-22): tela do financeiro só não basta para nível 3. O gatilho é mexer em dinheiro de verdade (cálculo, consulta, contrato). Ajuste visual fica em nível 2 (`sonnet`, médio).
 
 ## Escalada
 
