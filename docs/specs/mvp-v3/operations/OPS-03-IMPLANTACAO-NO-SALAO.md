@@ -26,6 +26,26 @@ Base ee09ad4. Fonte DEC-001/002, IMP-12 e pedido atual de finalizar MVP para uso
 
 **PIL-A** implantação assistida em janela acordada: dados conferidos, usuários reais criados/convites aceitos, treinamento por tarefa, suporte/contato de incidente, checklist de abertura e fechamento do dia. Não abandonar controle anterior sem comparar resultados e definir procedimento de contingência. Mensagens reais só depois de selecionar/testar canal e configurar autorização/destino/consentimentos aplicáveis. Modo manual versus automação é escolha explícita do piloto, sem cortar o pilar DEC-025 silenciosamente.
 
+## DB-A — Importação do cadastro com conferência
+
+Antes da conferência, configure o horário semanal do salão e copie os três modelos de `docs/quality/mapa-pre-vps/` da branch `florianothyago/mapa-pre-vps`. Substitua as linhas de exemplo pelos dados aprovados. Salve os arquivos em UTF-8, separados por ponto e vírgula, e use `|` para separar vários nomes na mesma célula.
+
+Na raiz do projeto, com `DATABASE_URL` já apontando para o destino autorizado e as dependências disponíveis:
+
+```sh
+bun --no-env-file scripts/importar-cadastro.ts \
+  --salao-id "$SALAO_ID" --gestora-id "$GESTORA_ID" \
+  --reguas reguas.csv --servicos servicos.csv --profissionais profissionais.csv
+```
+
+- Confira o host, o banco, o esquema e o salão impressos. O esquema vem de `schema` em `DATABASE_URL` e assume `public` quando omitido. A conta indicada precisa ser de uma gestora desse salão. A simulação lista os serviços, valores, duração, régua e equipe da planilha, além dos erros por linha. Guarde o relatório conferido pela gestora antes de aplicar.
+- Para gravar, acrescente `--aplicar` e digite o destino exato exibido no formato `host:porta/banco/esquema/id-do-salão`. Qualquer erro bloqueia o lote inteiro. Se o cadastro mudar enquanto o comando aguarda confirmação, rode a conferência novamente.
+- Serviços e profissionais referenciados pelas duas planilhas devem estar no lote. Indicar o vínculo em qualquer uma delas é suficiente. Cada profissional precisa de pelo menos um serviço ativo. As réguas podem vir do lote ou já estar no salão. Para reutilizar uma régua existente, ela precisa pertencer ao salão e ser compartilhada ou exclusiva do próprio serviço. Adicionais precisam estar cadastrados e ativos, pois o modelo só informa o nome deles.
+- Informe os sete dias da escala com intervalo `HH:MM-HH:MM` ou `folga`. Informe preço e aluguel em reais, régua em pontos percentuais (por exemplo, `50,25`) e duração em minutos ou horas (por exemplo, `45 min` ou `1h30`).
+- A importação reutiliza registros compatíveis pelo nome normalizado dentro do salão e acrescenta vínculos ausentes. Divergências de cadastro são encaminhadas para conferência. E-mail de acesso e observações da planilha ficam fora da gravação. A lista de fotos serve para conferência. Envie convites e fotos pela tela.
+
+[Exemplo de relatório da conferência](../../../quality/IMPORTACAO-CADASTRO-DRY-RUN.md).
+
 ## Expurgo de fotos de serviço
 
 Antes de habilitar fotos na implantação, confirmar que o projeto Supabase do ambiente tem os dois buckets exigidos: `servicos` público para as fotos publicadas e `servicos-lixeira` privado para as fotos removidas. A lixeira privada deve existir durante toda a operação de fotos.
