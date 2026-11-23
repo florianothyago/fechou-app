@@ -1,39 +1,17 @@
-import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http'
-import { resourceFromAttributes } from '@opentelemetry/resources'
-import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'
+import type { Instrumentation } from 'next'
 
-const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN
-const host = process.env.NEXT_PUBLIC_POSTHOG_HOST
-
-export const posthogLoggerProvider = token && host
-  ? new LoggerProvider({
-      resource: resourceFromAttributes({ 'service.name': 'fechou-app' }),
-      processors: [
-        new BatchLogRecordProcessor({
-          exporter: new OTLPLogExporter({
-            url: `${host}/i/v1/logs`,
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-            },
-          }),
-        }),
-      ],
-    })
-  : undefined
-
-export const posthogLogLogger = posthogLoggerProvider?.getLogger('fechou-posthog-logs')
-
-export function register() {
-  if (process.env.NEXT_RUNTIME !== 'nodejs' || posthogLoggerProvider || process.env.NODE_ENV === 'production') {
-    return
-  }
-
-  const missingVariable = token
-    ? 'NEXT_PUBLIC_POSTHOG_HOST'
-    : 'NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN'
-
-  console.warn(
-    `${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
-  )
+/**
+ * Erros do servidor que escapam dos route handlers (renderização, server actions,
+ * rotas sem try/catch). Os que passam por `errorToHttpResponse` já são capturados lá.
+ */
+export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return
+  const { capturarErroServidor, caminhoSemQuery } = await import('./shared/observability/posthog-server')
+  capturarErroServidor(error, {
+    origem: 'onRequestError',
+    caminho: caminhoSemQuery(request.path),
+    metodo: request.method,
+    rota: context.routePath,
+    tipo_rota: context.routeType,
+  })
 }

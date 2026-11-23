@@ -27,7 +27,7 @@ export class IdentidadeUseCases{
   if(!user||!await this.crypto.verify(input.senha,user.senha))throw new UnauthorizedError('Email ou senha incorretos')
   if(user.profissionalId&&(!user.profissional?.ativo||user.profissional.salonId!==user.salonId))throw new ForbiddenError('Profissional inativa ou de outro salão')
   if(this.rateLimiter)await this.rateLimiter.reset('login',email)
-  return {body:{ok:true,id:user.id,nome:user.nome,email:user.email,papel:user.papel},sessionToken:await this.session(user)}
+  return {body:{ok:true,nome:user.nome,papel:user.papel},sessionToken:await this.session(user)}
  }
  async register(input:IdentityInput){
   if(!input.nome||!input.email||!input.senha||!input.nomeSalao||!input.slug)throw new ValidationError('Todos os campos sao obrigatorios')
@@ -44,7 +44,7 @@ export class IdentidadeUseCases{
       return {salao:createdSalon,usuario:createdUser}
      })
    : await this.repo.register({nome:input.nome,email,nomeSalao:input.nomeSalao,slug:input.slug,senhaHash})
-  return {body:{ok:true,id:usuario.id,nome:usuario.nome,email:usuario.email,papel:usuario.papel,slug:salao.slug},sessionToken:await this.session(usuario)}
+  return {body:{ok:true,nome:usuario.nome,slug:salao.slug},sessionToken:await this.session(usuario)}
  }
  async invite(ctx:TenantRequestContext,input:IdentityInput){
   requireRole(ctx,['gestor'])

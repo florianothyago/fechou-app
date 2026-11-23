@@ -1,12 +1,9 @@
 'use client'
 
 import NextError from 'next/error'
-import posthog from 'posthog-js'
 import { useEffect } from 'react'
 
-const posthogEnabled = Boolean(
-  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
-)
+import { capturarErroCliente } from '@/features/shared/analytics/posthog'
 
 export default function GlobalError({
   error,
@@ -15,7 +12,7 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    if (posthogEnabled) posthog.captureException(error)
+    capturarErroCliente(error)
   }, [error])
 
   return (

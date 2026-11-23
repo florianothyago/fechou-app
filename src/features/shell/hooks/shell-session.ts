@@ -10,7 +10,6 @@ export interface ShellMe {
   id: string
   salonId: string
   nome: string
-  email?: string
   papel: Role
   salaoNome: string
   /** Slug do link público (`/{slug}/agendar`); vazio quando o servidor não manda. */
@@ -34,11 +33,10 @@ export function decodificarMe(entrada: unknown): ShellMe {
   const id = texto(v.id)
   const salonId = texto(v.salonId)
   const nome = texto(v.nome)
-  const email = texto(v.email)
   const papel = PAPEIS.find((p) => p === v.papel)
-  if (!id || !salonId || !nome || !email || !papel) throw new Error('Sessão inválida')
+  if (!id || !salonId || !nome || !papel) throw new Error('Sessão inválida')
   const salao = v.salao && typeof v.salao === 'object' ? (v.salao as Record<string, unknown>) : null
-  return { id, salonId, nome, email, papel, salaoNome: texto(salao?.nome) ?? '', salaoSlug: texto(salao?.slug) ?? '' }
+  return { id, salonId, nome, papel, salaoNome: texto(salao?.nome) ?? '', salaoSlug: texto(salao?.slug) ?? '' }
 }
 
 /** Chave própria: o `salonId` ainda não é conhecido, então ela não cabe na fábrica `qk` (que começa pelo salão). */

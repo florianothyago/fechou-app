@@ -2,11 +2,6 @@
 
 import { useState } from 'react'
 import { Loader2, Scissors, CheckCircle2 } from 'lucide-react'
-import posthog from 'posthog-js'
-
-const posthogEnabled = Boolean(
-  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
-)
 
 export default function LoginPage() {
 
@@ -47,14 +42,6 @@ export default function LoginPage() {
       })
       const data = await res.json()
       if (res.ok) {
-        if (posthogEnabled) {
-          posthog.identify(data.id, {
-            email: data.email,
-            name: data.nome,
-            role: data.papel,
-          })
-          posthog.capture('user_logged_in', { role: data.papel })
-        }
         // Redireciona por papel: gestor -> /, profissional -> /profissional
         const destino = data.papel === 'profissional' ? '/profissional' : '/'
         window.location.href = destino
@@ -86,14 +73,6 @@ export default function LoginPage() {
       })
       const data = await res.json()
       if (res.ok) {
-        if (posthogEnabled) {
-          posthog.identify(data.id, {
-            email: data.email,
-            name: data.nome,
-            role: data.papel,
-          })
-          posthog.capture('account_registered', { role: data.papel })
-        }
         setSucesso('Conta criada com sucesso! Faca login para comecar.')
         // Limpa form e volta pra aba de login apos 2s
         setRegNome(''); setRegEmail(''); setRegSenha(''); setRegSalao(''); setRegSlug('')

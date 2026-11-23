@@ -11,6 +11,15 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #090 — PostHog: erros, replay mascarado e source maps (2026-11-23)
+
+- **Origem:** PR #17 aberta pelo agente do PostHog (`posthog/wizard-01a20a44ece1`), revisada e corrigida por Claude a pedido de Thyago. Aguarda merge de Thyago.
+- **Entregue:** erros do navegador (`capture_exceptions`, `global-error.tsx`) e do servidor (`errorToHttpResponse` captura só o que vira 500; `onRequestError` em `src/instrumentation.ts` pega o resto, sem query string). Replay com `maskAllInputs` e `maskTextSelector: '*'` (agenda e reserva mostram nome e telefone). `identify` só com id, `salon_id` e papel. Telas usam `src/features/shared/analytics/posthog.ts`; servidor usa `src/shared/observability/posthog-server.ts`. Tudo é no-op sem `NEXT_PUBLIC_POSTHOG_*`.
+- **Removido da PR original:** logs OpenTelemetry no `/api/health` (logava todo sucesso), `email` obrigatório em `/api/auth/me` e no login, eventos em `onboarding-gestora` e `reserva-publica` (quebravam a catraca UI-004), `throw` em desenvolvimento sem `.env`.
+- **Build:** `NEXT_PUBLIC_POSTHOG_*` e `POSTHOG_PROJECT_ID` como `--build-arg`; `POSTHOG_API_KEY` como `--secret id=posthog_api_key`. `@posthog/nextjs-config` fica fora do `package.json` porque o postinstall baixa um binário e quebra `npm ci` sem internet aberta; o Dockerfile instala só quando o segredo existe.
+- **Evidências:** arquitetura 21/21, interface 55/55, 5 testes novos em `src/shared/__tests__/posthog-server.test.ts`, 468 testes de `src/features`, `src/shared` e `src/__tests__` aprovados, ESLint limpo nos arquivos tocados. Neste ambiente o motor do Prisma não baixou: as 2 suítes que importam `@prisma/client` e o `tsc` completo ficaram sem prova; nenhum erro de tipo nos arquivos tocados. **Rodar `npx tsc --noEmit` e Vitest completo antes do merge.**
+- **Pendente:** testar o build Docker com segredo e conferir symbol sets no PostHog; integração Error tracking → Linear (alerta para o time Fechou, estado Triage).
+
 ## Handoff #089 — L1 pré-VPS, correções rápidas de tela (2026-11-23)
 
 - **Integração:** merge `beb67bd` da branch `florianothyago/l1-correcoes-rapidas` (commit `c0a0323`), aprovado por Thyago. D-01 (tela): agenda não chama `/api/agenda-grid` sem dia; D-05: Clientes da recepção não pede origens nem reativação; D-09: login no kit v3, "Gestão" acentuado, sem rodapé "v1.0 MVP"; D-10: escala com 7 dias em 1280 px (painel lateral só em 2xl); L-01: percentual da régua com vírgula; L-02: nome do cliente em até 2 linhas em 390 px.

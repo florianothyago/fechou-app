@@ -24,6 +24,7 @@ Checkout `Fechou/app`, branch `main` consolidada via merge commit `0fc7b45` (tra
 
 ## Continuidade
 
+- **PostHog (Handoff #090, 2026-11-23):** PR #17 corrigida, aguardando merge de Thyago. Erros do navegador e do servidor, replay mascarado e source maps opcionais no build. Pendente: build Docker com segredo e alerta Error tracking → Linear.
 - **Importação do cadastro do salão (B-01, Handoff #088):** integrada à `main` em `6522f59`. As três planilhas passam por conferência e a gravação exige confirmação de host, banco, esquema e salão. O PostgreSQL descartável do slot 6 comprovou reaplicação sem duplicidades e reversão integral após falha. Consulte o [relatório de exemplo](../quality/IMPORTACAO-CADASTRO-DRY-RUN.md). A carga real depende de destino autorizado e da conferência da gestora.
 
 - **L1 pré-VPS (2026-11-23):** D-01 (tela), D-05, D-09, D-10, L-01 e L-02 integrados no merge `beb67bd`; detalhes no handoff #089. Pendente: subtítulo truncado em Clientes.

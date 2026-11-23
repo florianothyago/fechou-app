@@ -2,19 +2,15 @@
 
 import * as React from 'react'
 import { LogOut } from 'lucide-react'
-import posthog from 'posthog-js'
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { focusRing } from '@/components/v3/focus'
+import { encerrarIdentificacao } from '@/features/shared/analytics/posthog'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
 import { HttpError } from '@/features/shared/http/request-json'
 import { cn } from '@/lib/utils'
 import type { Role } from '@/lib/authz'
 import { sairDaConta } from '../api/sessao'
-
-const posthogEnabled = Boolean(
-  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
-)
 
 export const ROTULO_DO_PAPEL: Readonly<Record<Role, string>> = {
   gestor: 'gestora',
@@ -54,7 +50,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
     setErro(null)
     try {
       await sairDaConta()
-      if (posthogEnabled) posthog.reset()
+      encerrarIdentificacao()
       try {
         clearSessionCommands({ salonId: salaoId, userId })
       } finally {
