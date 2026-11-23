@@ -5,6 +5,8 @@ import type { TenantRequestContext } from '@/shared/http/tenant-context'
 import { instantToCivilDate, toInstant, toIanaTimeZone } from '@/shared/civil-time'
 import type { AgendaQuery,IAgendaReadRepository } from '../ports/IAgendaReadRepository'
 import { asDTO } from './result'
+import { parseCivilDate } from '@/shared/civil-time/agenda-time'
+import { ValidationError } from '@/shared/errors/domain-errors'
 
 export async function grid(ctx: TenantRequestContext | null, query: AgendaQuery, repo: IAgendaReadRepository) {
 const salonId = ctx?.salonId ?? ''
@@ -12,6 +14,10 @@ const salonId = ctx?.salonId ?? ''
 
   const searchParams = query
   const dataParam = searchParams.data
+  if (dataParam !== undefined && dataParam !== null) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dataParam)) throw new ValidationError('Formato de data inválido. Use YYYY-MM-DD.')
+    parseCivilDate(dataParam)
+  }
   const salon = await repo.salonById(salonId)
   if (!salon) return asDTO({ erro: 'Salao nao encontrado' }, { status: 404 })
   const now = new Date()
