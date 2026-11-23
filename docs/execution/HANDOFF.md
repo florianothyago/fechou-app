@@ -11,6 +11,15 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #081 — fotos no Supabase Storage na `main` (2026-11-22)
+
+- **Branch:** `florianothyago/storage-fotos` (sobre a branch wip `STORAGE`), coordenada pelo bot CTO no Orca.
+- **Feito:** adaptador `SupabaseStorageFotos` no catálogo (`49e1f9c`): bucket público `servicos`; foto removida vai para o bucket privado `servicos-lixeira` no mesmo caminho e o desfazer em até 30 dias a traz de volta; checagem de gestora, serviço do salão e limite de 3 fotos antes de gravar; `Cache-Control: no-store` no envio (link público para em até 60 s); marcador intermediário com `ordem` negativa nas removidas (sem migration); expurgo por `scripts/expurgar-fotos-removidas.ts`; fallback em memória sem config. DEC-029, `docs/modules/catalogo.md` e OPS-03 atualizados (`af4193c`). Revisão pediu reconciliar movimentações interrompidas (`7c1761e`). Prova real no projeto Supabase de teste aprovada por Thyago.
+- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1165 PASS, `test:integration:e2e` 145 (PG 55435), `build`, `test:e2e` 23/23.
+- **Implantação (OPS-03):** criar `servicos` (público) e `servicos-lixeira` (privado) no ambiente final; agendar o expurgo na VPS.
+- **Calibração (TIME-DE-AGENTES):** nível 3 (integração externa), Codex `gpt-6.2-sol` high, várias rodadas (paradas de escopo e reinícios de Docker/Orca); revisão Claude `opus` alto, 2 ajustes; correção passou de primeira, sem segunda revisão.
+- **Next Action Prompt:** `WA-PILOT` com Evolution API (reescrever INT-01 e o comentário em `src/modules/comunicacao/index.ts:52`); `GESTORA-RECOVERY`; refatorações adiadas de Início/Agenda; `LOAD-TEST` depois da VPS.
+
 ## Handoff #080 — kit v3 fechado e integrado na `main` (2026-11-22)
 
 - **Branch:** `florianothyago/kit-v3-gates` (sobre `feat/design-system-v3-kit-dashboards`), coordenada pelo bot CTO no Orca.
