@@ -101,7 +101,7 @@ FECHOU_WEBHOOK_DELIVERY_ENABLED=false bun run scripts/communication-worker.ts --
 ```
 
 Critério para liberar tráfego:
-- `GET /api/health` retorna `status: "ok"` e `database: "connected"`.
+- `GET /api/health` retorna `status: "ok"` e `database: "ok"`; em produção, a ausência de `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` causa `503` e é identificada nos logs. A presença das variáveis não verifica acesso ao storage nem a existência dos buckets.
 - `worker:communication:check` retorna `"status": "ok"`, `"deliveryMode": "disabled"` (ou `"enabled"` se autorizado) e `"state": "idle" | "ready" | "provider_disabled"` sem `"backlog_stalled"` ou `"attention_uncertain"`.
 
 ---
