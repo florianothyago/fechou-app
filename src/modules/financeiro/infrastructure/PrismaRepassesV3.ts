@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { assertActiveIdentity } from '@/modules/identidade'
 import { NotFoundError } from '@/shared/errors/domain-errors'
@@ -9,8 +10,12 @@ import { instantToCivilDate,toInstant,toIanaTimeZone } from '@/shared/civil-time
 import { centavos } from '../application/use-cases/CaixaV3'
 import { origemSaldoFifo } from '../application/queries/origem-saldo'
 import { aluguelPagoNoMes } from '../application/use-cases/AluguelV3'
-export class PrismaRepassesV3 implements RepassesRepo{
- salvar:RepassesRepo['salvar']=async(ctx,id,regra)=>withSerializableTx(db,async tx=>{
+export async function salvarRegraRepasseNaTransacao(
+  tx: Prisma.TransactionClient,
+  ctx: Parameters<RepassesRepo['salvar']>[0],
+  id: string,
+  regra: Parameters<RepassesRepo['salvar']>[2],
+) {
   assertActiveIdentity(ctx,await new PrismaFinanceiroTx(tx,ctx).activeIdentity(ctx.userId))
   const salonId=ctx.salonId
   if(!await tx.profissional.findFirst({where:{id,salonId,ativo:true},select:{id:true}}))throw new NotFoundError('Profissional não encontrada')
@@ -18,7 +23,10 @@ export class PrismaRepassesV3 implements RepassesRepo{
   await tx.regraRepasse.upsert({where:{profissionalId:id,salonId},create:{salonId,profissionalId:id,...regra},update:regra})
   await tx.configuracaoHistorico.create({data:{salonId,usuarioId:ctx.userId,secao:'dinheiro',antes:old?{profissionalId:id,frequencia:old.frequencia,diaSemana:old.diaSemana,hora:old.hora,diasMes:old.diasMes}: {},depois:{profissionalId:id,...regra}}})
   return regra
- })
+}
+
+export class PrismaRepassesV3 implements RepassesRepo{
+ salvar:RepassesRepo['salvar']=(ctx,id,regra)=>withSerializableTx(db,tx=>salvarRegraRepasseNaTransacao(tx,ctx,id,regra))
  listar:RepassesRepo['listar']=async ctx=>withSerializableTx(db,async tx=>{
   assertActiveIdentity(ctx,await new PrismaFinanceiroTx(tx,ctx).activeIdentity(ctx.userId))
   const salonId=ctx.salonId,s=await tx.salon.findUnique({where:{id:salonId},select:{timeZone:true}})
