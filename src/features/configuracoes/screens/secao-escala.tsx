@@ -409,7 +409,7 @@ export function SecaoEscala() {
   const abertos = valor ? diasAbertos(valor[1].horarios) : []
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_280px]">
       <div className="min-w-0">
         <CabecalhoDaSecao
           titulo="Escala da equipe"
