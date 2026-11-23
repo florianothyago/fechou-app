@@ -11,6 +11,14 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #085 — recuperação manual da gestora na `main` (2026-11-22)
+
+- **Feito:** Thyago aprovou a integração da opção 4a. A branch `florianothyago/gestora-recovery-identidade` entrou no merge `a1bfff3`, com implementação `bd7a2df` e correções `492e48f`. O [procedimento na CORE-01](../specs/mvp-v3/core/CORE-01-IDENTIDADE-E-PRONTIDAO.md#gestora-recovery--recuperação-manual-da-gestora) é o padrão revisável da D-03.
+- **Provas na branch:** PostgreSQL descartável do slot 1 (146 testes) confirmou simulação sem escrita, ausência de senha na saída, sessão antiga com HTTP 401, novo login e isolamento por conta e salão. Prévia e aceite recusaram convites e links de redefinição anteriores à recuperação. Links novos e os identificados de outras gestoras permaneceram válidos.
+- **Verificações pós-merge:** `npm run test:arch` (21), `npx tsc --noEmit`, `FECHOU_TEST_SLOT=1 npx vitest run --reporter=dot` (1165 aprovados e 143 ignorados) e `npm run test:ui` (55).
+- **Calibração:** nível 3, Codex `gpt-6.2-sol` high. Revisão Opus encontrou 1 achado importante, sobre convites e links de redefinição emitidos antes da troca. Uma rodada de correção validada pelos testes, sem segunda revisão.
+- **Next Action Prompt:** seguir a fila vigente. A D-03 registra para revisão futura requisições que já estavam em andamento e auditoria persistida.
+
 ## Handoff #084 — economia de contexto dos workers (2026-11-22)
 
 - **Feito:** passagens até #080 arquivadas sem alterar conteúdo; boot consulta só a última passagem e a tarefa pelo ID; backend nível 2 usa esforço médio; Vitest e Playwright usam saídas compactas; regras de paralelismo, slots e criação de bots alinhadas em AGENTS, TIME-DE-AGENTES e fila.

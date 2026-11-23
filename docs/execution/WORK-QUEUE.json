@@ -350,14 +350,18 @@
     {
       "id": "GESTORA-RECOVERY",
       "title": "Recuperação operacional da própria gestora",
-      "status": "needs_definition",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
       "dependsOn": [],
       "acceptance": [
         "Procedimento aprovado e comprovado, com revogação de sessões e sem exposição de credenciais."
       ],
-      "evidence": [],
-      "blocker": "O responsável redefine manualmente, segundo padrão registrado como revisável; falta fechar a ferramenta e validar o procedimento."
+      "evidence": [
+        "Opção 4a e merge aprovados por Thyago em 2026-11-22. Procedimento revisável da D-03 na CORE-01.",
+        "bd7a2df implementou script manual, simulação sem escrita e revogação de sessões. 492e48f resolveu o achado de revisão sobre convites e links de redefinição emitidos antes da troca.",
+        "Integração no PostgreSQL descartável do slot 1: 146 testes aprovados antes do merge, incluindo HTTP 401 para sessão antiga, autenticação com a nova senha, isolamento e saída sem senha.",
+        "Merge a1bfff3 na main. Verificações pós-merge aprovadas: arquitetura (21), tipos, Vitest (1165 aprovados, 143 ignorados) e test:ui (55)."
+      ]
     },
     {
       "id": "LOAD-TEST",
