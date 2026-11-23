@@ -106,7 +106,7 @@ export function PainelRegua({ regua, onFechar }: { regua: Regua | null; onFechar
       </div>
 
       <BarraABC a={a} b={b} c={c} grande className="mt-3" />
-      <p role="status" className={cn('mt-2 text-body-sm font-semibold', soma === 100 && !fora ? 'text-green' : 'text-red')}>
+      <p role="status" className={cn('mt-2 text-body-sm font-semibold', soma === 100 && !fora ? 'text-green-ink' : 'text-red-ink')}>
         {soma === 100 && !fora ? 'Soma 100% ✓' : `Soma ${soma}% · precisa dar 100%`}
       </p>
 

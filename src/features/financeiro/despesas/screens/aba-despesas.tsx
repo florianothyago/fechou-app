@@ -30,7 +30,7 @@ type Filtro = string
 const chip = (ativo: boolean) =>
   cn(
     'inline-flex min-h-9 items-center rounded-full bg-tile px-3.5 text-body-sm font-medium text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
-    ativo && 'font-semibold text-purple-d ring-2 ring-purple',
+    ativo && 'font-semibold text-purple-ink ring-2 ring-purple',
     focusRing,
   )
 const botaoRoxo = cn(
@@ -129,7 +129,7 @@ function Recorrentes({
                 const lancada = despesas.itens.find((d) => d.recorrenteId === r.id) ?? null
                 return (
                   <li key={r.id} className="flex items-center gap-3 py-2.5">
-                    <span className="grid w-11 shrink-0 place-items-center rounded-xl bg-purple-50 py-1 text-purple-d">
+                    <span className="grid w-11 shrink-0 place-items-center rounded-xl bg-purple-50 py-1 text-purple-ink">
                       <b className="text-title-sm leading-tight font-semibold">{r.diaDoMes}</b>
                       <small className="text-[9.5px]">todo mês</small>
                     </span>
@@ -144,7 +144,7 @@ function Recorrentes({
                     {r.valor === null ? (
                       <span className="rounded-full bg-ink/7 px-2.5 py-1 text-micro font-semibold text-ink-2">lembrar</span>
                     ) : lancada ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-micro font-semibold text-green [&_svg]:size-3">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-micro font-semibold text-green-ink [&_svg]:size-3">
                         <CheckIcon aria-hidden="true" />
                         {abrev}
                       </span>
@@ -204,7 +204,7 @@ export function PainelLancarDespesa({
       footer={
         <div className="space-y-2">
           {comando.error && !incerto ? (
-            <p role="alert" className="text-body-sm text-red">
+            <p role="alert" className="text-body-sm text-red-ink">
               {explicarRecusaDaDespesa(comando.error)}
             </p>
           ) : null}

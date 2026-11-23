@@ -207,7 +207,7 @@ function Indicadores({
       ) : (
         <div className={cn(caixaTile, 'bg-tile/90')}>
           <div className="flex w-full items-start justify-between">
-            <Circulo className="border-green/35 text-green">
+            <Circulo className="border-green/35 text-green-ink">
               <CheckIcon aria-hidden="true" strokeWidth={2.2} />
             </Circulo>
           </div>
@@ -231,7 +231,7 @@ function ListaPendencias({
   if (pendencias.length === 0) {
     return (
       <div data-slot="gm-vazio" className="flex flex-col items-center gap-1.5 rounded-tile bg-tile/90 px-6 py-8 text-center shadow-lift ring-1 ring-inset ring-ink/7">
-        <span className="mb-1 grid size-10 place-items-center rounded-full border border-green/35 text-green">
+        <span className="mb-1 grid size-10 place-items-center rounded-full border border-green/35 text-green-ink">
           <CheckIcon className="size-[18px]" aria-hidden="true" strokeWidth={2.2} />
         </span>
         <b className="text-title-sm font-semibold text-ink">Tudo em dia</b>
@@ -247,7 +247,7 @@ function ListaPendencias({
             <span
               className={cn(
                 'grid size-10 shrink-0 place-items-center rounded-[14px]',
-                p.tipo === 'espera' ? 'bg-coral-50 text-coral-d' : 'bg-amber-50 text-amber'
+                p.tipo === 'espera' ? 'bg-coral-50 text-coral-ink' : 'bg-amber-50 text-amber-ink'
               )}
             >
               {p.tipo === 'espera' ? <ClockIcon className="size-[18px]" aria-hidden="true" /> : <AlertTriangleIcon className="size-[18px]" aria-hidden="true" />}
@@ -347,7 +347,7 @@ function Sugestoes({ hoje }: { hoje: Hoje }) {
     <div className="mt-4">
       <SectionHeader title="Sugestões" hint="calculadas da agenda" />
       <Tile as="article" aria-label="Horário livre" className="mt-1 bg-purple-50 shadow-none ring-0">
-        <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-purple-d">
+        <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-purple-ink">
           <SparklesIcon className="size-[14px]" aria-hidden="true" />
           {agoraLivre ? 'Horário livre agora' : 'Próximo horário livre'}
         </span>

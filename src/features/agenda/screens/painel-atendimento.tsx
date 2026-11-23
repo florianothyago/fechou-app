@@ -133,7 +133,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
                   {abrindo ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ReceiptTextIcon className="size-4" aria-hidden="true" />}
                   Fechar comanda
                 </button>
-                {erroComanda ? <p role="alert" className="mt-2 text-label text-red">{erroComanda}</p> : null}
+                {erroComanda ? <p role="alert" className="mt-2 text-label text-red-ink">{erroComanda}</p> : null}
               </div>
             ) : null}
             {podeRemarcar(bloco.status) ? (
@@ -160,7 +160,7 @@ export function PainelAtendimento({ bloco, profissionalNome, data, ehHoje, me, o
                       onClose()
                     }}
                   />
-                  <button type="button" onClick={() => setCancelando(true)} className={cn('inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-red', focusRing)}>
+                  <button type="button" onClick={() => setCancelando(true)} className={cn('inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-red-ink', focusRing)}>
                     <BanIcon className="size-4" aria-hidden="true" />
                     Cancelar
                   </button>

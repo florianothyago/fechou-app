@@ -100,7 +100,7 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
                 role="radio"
                 aria-checked={ativa}
                 onClick={() => setEscolhida(o.id)}
-                className={cn('min-h-12 rounded-card px-2 text-center text-body-sm font-medium shadow-lift ring-1 ring-inset', ativa ? 'bg-purple-50 text-purple-d ring-2 ring-purple font-semibold' : 'bg-tile text-ink ring-ink/7', focusRing)}
+                className={cn('min-h-12 rounded-card px-2 text-center text-body-sm font-medium shadow-lift ring-1 ring-inset', ativa ? 'bg-purple-50 text-purple-ink ring-2 ring-purple font-semibold' : 'bg-tile text-ink ring-ink/7', focusRing)}
               >
                 {o.titulo}
               </button>
@@ -111,7 +111,7 @@ export function BloquearHorario({ open, onClose, me, profissionalId, balcao, ago
       <div className="mt-5 mb-2 text-body-sm font-medium text-ink-2">Motivo</div>
       <Segmented<Motivo> label="Motivo" value={motivo} onChange={setMotivo} options={[{ id: 'Almoço', label: 'Almoço' }, { id: 'Pessoal', label: 'Pessoal' }, { id: 'Curso', label: 'Curso' }]} />
       {recusa ? (
-        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red">
+        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red-ink">
           {explicarRecusa(recusa, 'bloquear')}
         </p>
       ) : null}

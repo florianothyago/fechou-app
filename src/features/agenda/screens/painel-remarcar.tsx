@@ -72,7 +72,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
             {dataExtensa(dataAtual)} com {atual ? primeiroNome(atual.nome) : '—'}
           </span>
         </div>
-        <ArrowRightIcon className="size-4 text-purple-d" aria-hidden="true" />
+        <ArrowRightIcon className="size-4 text-purple-ink" aria-hidden="true" />
         <div>
           <span className="text-meta text-ink-2">Para</span>
           <b className="block text-title font-semibold text-ink" data-slot="remarcar-para">
@@ -99,7 +99,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
       <QuandoPicker salaoId={me.salonId} slug={sessao.data?.slug ?? null} profissionalId={profId} duracaoMin={duracao} hoje={hoje} agoraMin={agoraMin} valor={quando} onChange={setQuando} />
 
       <div className="mt-4 flex items-center gap-3 rounded-card bg-white/90 p-3.5 shadow-sm ring-1 ring-ink/7">
-        <span className="grid size-9 shrink-0 place-items-center rounded-chip bg-purple-50 text-purple-d">
+        <span className="grid size-9 shrink-0 place-items-center rounded-chip bg-purple-50 text-purple-ink">
           <MessageSquareIcon className="size-[18px]" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ function Corpo({ pedido, onClose, me, profissionais, hoje, agoraMin }: Props & {
       </div>
 
       {recusa ? (
-        <p role="alert" data-slot="remarcar-recusa" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red">
+        <p role="alert" data-slot="remarcar-recusa" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red-ink">
           {explicarRecusa(recusa, 'remarcar')}
         </p>
       ) : null}

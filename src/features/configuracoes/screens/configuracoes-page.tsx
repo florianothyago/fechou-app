@@ -99,7 +99,7 @@ function ConfiguracoesComputador() {
                 onClick={() => abrir(s.id)}
                 className={cn(
                   'flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-left text-body font-medium transition-colors',
-                  atual ? 'bg-purple/14 font-semibold text-purple-d' : 'text-ink-2 hover:bg-ink/6',
+                  atual ? 'bg-purple/14 font-semibold text-purple-ink' : 'text-ink-2 hover:bg-ink/6',
                   focusRing,
                 )}
               >

@@ -100,7 +100,7 @@ function BotaoComecar({ me, id, jaChegou, rotulo }: { me: ShellMe; id: string; j
         {c.status === 'uncertain' ? 'Tentar de novo' : rotulo}
       </button>
       {c.status === 'rejected' ? (
-        <p role="alert" className="text-label text-red">
+        <p role="alert" className="text-label text-red-ink">
           {explicarRecusaDeComecar(c.error)}
         </p>
       ) : null}
@@ -138,7 +138,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
           <ClockIcon className="size-4" aria-hidden="true" />
           A seguir
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDE8E8] px-2.5 py-0.5 text-meta font-semibold text-red">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDE8E8] px-2.5 py-0.5 text-meta font-semibold text-red-ink">
           <span className="size-1.5 rounded-full bg-red" />
           {quando}
         </span>
@@ -168,7 +168,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
       {/* Observação do agendamento, somente quando presente */}
       {observacaoTexto ? (
         <div className="mt-2.5 flex items-start gap-2 rounded-[14px] bg-tile-2/70 p-2.5 text-label leading-snug text-ink-2">
-          <QuoteIcon className="size-3.5 shrink-0 text-purple mt-0.5" />
+          <QuoteIcon className="size-3.5 shrink-0 text-purple-ink mt-0.5" />
           <span>{observacaoTexto}</span>
         </div>
       ) : null}
@@ -255,7 +255,7 @@ function CartaoEmAtendimento({
           <ScissorsIcon className="size-4" aria-hidden="true" />
           Em atendimento
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EDFA] px-2.5 py-0.5 text-meta font-semibold text-purple-d">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EDFA] px-2.5 py-0.5 text-meta font-semibold text-purple-ink">
           <span className="size-1.5 rounded-full bg-purple-d animate-pulse" />
           agora
         </span>
@@ -317,7 +317,7 @@ function CartaoEmAtendimento({
       </div>
 
       {erro ? (
-        <p role="alert" className="mt-2 text-label text-red">
+        <p role="alert" className="mt-2 text-label text-red-ink">
           {erro}
         </p>
       ) : null}
@@ -329,7 +329,7 @@ function Acao({ icone, rotulo, onClick, href }: { icone: React.ReactNode; rotulo
   const classe = cn('flex min-h-[92px] flex-col items-start justify-between rounded-tile bg-tile/90 p-3.5 text-left shadow-lift ring-1 ring-inset ring-ink/7 [&_svg]:size-[18px]', focusRing)
   const conteudo = (
     <>
-      <span className="grid size-9 place-items-center rounded-full bg-purple-50 text-purple-d">{icone}</span>
+      <span className="grid size-9 place-items-center rounded-full bg-purple-50 text-purple-ink">{icone}</span>
       <b className="text-body leading-tight font-semibold text-ink">{rotulo}</b>
     </>
   )
@@ -350,7 +350,7 @@ function AgendaDoDia({ me, data }: { me: ShellMe; data: string }) {
     <section aria-label="Agenda de hoje" className="mt-6">
       <div className="mb-2 flex items-center justify-between px-0.5">
         <h2 className="text-title-sm font-semibold text-ink">Agenda de hoje</h2>
-        <Link href="/profissional/agenda" className={cn('rounded text-body-sm font-semibold text-purple-d', focusRing)}>
+        <Link href="/profissional/agenda" className={cn('rounded text-body-sm font-semibold text-purple-ink', focusRing)}>
           Ver agenda
         </Link>
       </div>
@@ -449,7 +449,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
           onClick={() => setMarcar({ profissionalId, data: balcao.data, hora: null })}
           className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
         >
-          <span className="grid size-[34px] place-items-center rounded-chip bg-purple-50 text-purple-d">
+          <span className="grid size-[34px] place-items-center rounded-chip bg-purple-50 text-purple-ink">
             <CalendarPlusIcon className="size-[17px]" />
           </span>
           <b className="text-body-sm font-semibold leading-tight text-ink">Marcar<br />horário</b>

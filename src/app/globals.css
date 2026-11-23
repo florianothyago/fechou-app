@@ -49,6 +49,10 @@
   --color-purple: var(--purple);
   --color-purple-d: var(--purple-d);
   --color-purple-ink: var(--purple-ink);
+  --color-green-ink: var(--green-ink);
+  --color-amber-ink: var(--amber-ink);
+  --color-red-ink: var(--red-ink);
+  --color-coral-ink: var(--coral-ink);
   --color-purple-50: var(--purple-50);
   --color-purple-100: var(--purple-100);
   --color-coral: var(--coral);
@@ -140,6 +144,12 @@
   --amber-50: #FFF6E6;
   --red: #D64545;
   --red-50: #FDEEEE;
+  /* Tons só para texto (2026-11-22, pedido de Thyago): a cor de estado misturada com --ink até passar AA (≥ 4,6:1)
+     no fundo, no cartão, no tile-2 e no próprio tom -50. Fundos, bolinhas, barras e botões seguem com a cor do lab. */
+  --green-ink: #287A56;
+  --amber-ink: #93631D;
+  --red-ink: #BF4041;
+  --coral-ink: #AE4E4E;
   --hair: rgba(60, 60, 67, 0.13);
   --tile: #FFFFFF;
   --tile-2: #F3F1EC;
@@ -556,7 +566,7 @@
 .sh button {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--purple-d);
+  color: var(--purple-ink);
   text-decoration: none;
 }
 

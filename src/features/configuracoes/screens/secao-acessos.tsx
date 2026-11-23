@@ -27,7 +27,7 @@ const CAMPOS = ['email'] as const
 
 function Inicial({ nome }: { nome: string }) {
   return (
-    <span aria-hidden="true" className="grid size-[34px] flex-none place-items-center rounded-full bg-purple-100 text-body-sm font-semibold text-purple-d">
+    <span aria-hidden="true" className="grid size-[34px] flex-none place-items-center rounded-full bg-purple-100 text-body-sm font-semibold text-purple-ink">
       {nome.trim().charAt(0).toUpperCase()}
     </span>
   )
@@ -63,7 +63,7 @@ function FormConvite({
     const link = `${typeof window === 'undefined' ? '' : window.location.origin}${comando.receipt.conviteUrl}`
     return (
       <div role="status" className="flex flex-col gap-2 rounded-2xl bg-green-50 px-4 py-3 text-body-sm">
-        <b className="flex items-center gap-1.5 font-semibold text-green">
+        <b className="flex items-center gap-1.5 font-semibold text-green-ink">
           <CheckIcon className="size-4" aria-hidden="true" />
           Convite criado para {comando.receipt.email}
         </b>
@@ -83,7 +83,7 @@ function FormConvite({
             <CopyIcon className="size-3.5" aria-hidden="true" />
             Copiar link
           </button>
-          <button type="button" onClick={() => { comando.clear(); setEmail('') }} className={cn('min-h-10 rounded-full px-3 text-body-sm font-semibold text-purple-d', focusRing)}>
+          <button type="button" onClick={() => { comando.clear(); setEmail('') }} className={cn('min-h-10 rounded-full px-3 text-body-sm font-semibold text-purple-ink', focusRing)}>
             Novo convite
           </button>
         </div>
@@ -121,7 +121,7 @@ function FormConvite({
         <p className="basis-full text-label text-ink-2">Não deu para confirmar se o convite foi criado. Tente de novo: é a mesma tentativa.</p>
       ) : null}
       {erro && comando.status !== 'uncertain' ? (
-        <p role="alert" className="basis-full text-label font-medium text-red">
+        <p role="alert" className="basis-full text-label font-medium text-red-ink">
           {erro}
         </p>
       ) : null}
@@ -217,7 +217,7 @@ export function SecaoAcessos() {
             type="button"
             aria-expanded={recepcao}
             onClick={() => setRecepcao((v) => !v)}
-            className={cn('min-h-10 rounded-full px-1 text-body-sm font-semibold text-purple-d', focusRing)}
+            className={cn('min-h-10 rounded-full px-1 text-body-sm font-semibold text-purple-ink', focusRing)}
           >
             {recepcao ? 'Fechar convite' : '+ Convidar recepcionista'}
           </button>

@@ -86,8 +86,8 @@ export function NextClientCard({
             isInService
               ? 'bg-purple-50 text-purple-ink'
               : isLate
-                ? 'bg-amber-50 text-amber'
-                : 'bg-red-50 text-red',
+                ? 'bg-amber-50 text-amber-ink'
+                : 'bg-red-50 text-red-ink',
           )}
         >
           <span
@@ -137,7 +137,7 @@ export function NextClientCard({
 
       {note ? (
         <div className="mt-2.5 flex items-start gap-2 rounded-card bg-tile-2/80 p-2.5 text-label leading-snug text-ink-2">
-          <QuoteIcon className="mt-0.5 size-3.5 shrink-0 text-purple-d" aria-hidden="true" />
+          <QuoteIcon className="mt-0.5 size-3.5 shrink-0 text-purple-ink" aria-hidden="true" />
           <span>{note}</span>
         </div>
       ) : null}
@@ -145,7 +145,7 @@ export function NextClientCard({
       {careAlert || historyNote ? (
         <div className="mt-2 flex flex-col gap-1.5">
           {careAlert ? (
-            <div className="flex items-center gap-2 rounded-card bg-amber-50 px-3 py-1.5 text-meta text-amber">
+            <div className="flex items-center gap-2 rounded-card bg-amber-50 px-3 py-1.5 text-meta text-amber-ink">
               <AlertTriangleIcon className="size-3.5 shrink-0" aria-hidden="true" />
               <span>
                 <b>Cuidado:</b> {careAlert}
@@ -153,7 +153,7 @@ export function NextClientCard({
             </div>
           ) : null}
           {historyNote ? (
-            <div className="flex items-center gap-2 rounded-card bg-amber-50 px-3 py-1.5 text-meta text-amber">
+            <div className="flex items-center gap-2 rounded-card bg-amber-50 px-3 py-1.5 text-meta text-amber-ink">
               <span>{historyNote}</span>
             </div>
           ) : null}
@@ -162,7 +162,7 @@ export function NextClientCard({
 
       {impactNotice ? (
         <div className="mt-3 flex items-start gap-2.5 rounded-card bg-tile-2/80 p-3 text-label leading-snug text-ink-2">
-          <ClockIcon className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden="true" />
+          <ClockIcon className="mt-0.5 size-4 shrink-0 text-amber-ink" aria-hidden="true" />
           <span>{impactNotice}</span>
         </div>
       ) : null}
@@ -193,7 +193,7 @@ export function NextClientCard({
       </div>
 
       {errorMessage ? (
-        <p role="alert" className="mt-2 text-label text-red">
+        <p role="alert" className="mt-2 text-label text-red-ink">
           {errorMessage}
         </p>
       ) : null}

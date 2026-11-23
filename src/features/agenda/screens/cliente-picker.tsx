@@ -100,7 +100,7 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
             setNova(false)
             onChange(null)
           }}
-          className={cn('self-start rounded-full px-1 text-body-sm font-semibold text-purple-d', focusRing)}
+          className={cn('self-start rounded-full px-1 text-body-sm font-semibold text-purple-ink', focusRing)}
         >
           Buscar cliente cadastrada
         </button>
@@ -182,11 +182,11 @@ export function ClientePicker({ salaoId, papel, valor, onChange }: ClientePicker
 function NovaClienteLinha({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className={cn('flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left', focusRing)}>
-      <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-purple-50 text-purple-d">
+      <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-purple-50 text-purple-ink">
         <PlusIcon className="size-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <b className="block text-button font-semibold text-purple-d">Nova cliente</b>
+        <b className="block text-button font-semibold text-purple-ink">Nova cliente</b>
         <span className="block text-label text-ink-2">só nome e WhatsApp</span>
       </span>
     </button>

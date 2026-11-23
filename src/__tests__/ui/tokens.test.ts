@@ -111,6 +111,17 @@ describe("tokens v3 em globals.css", () => {
     }
   });
 
+  // Thyago, 2026-11-22: cor de estado usada como texto tem tom próprio que passa AA; fundos e botões seguem com a cor do lab.
+  it("tons de texto das cores de estado passam AA (≥ 4,5:1) no fundo, cartão, tile-2 e no próprio -50", () => {
+    for (const [ink, tint] of [["green-ink", "green-50"], ["amber-ink", "amber-50"], ["red-ink", "red-50"], ["coral-ink", "coral-50"], ["purple-ink", "purple-50"]]) {
+      const fg = decl(root, `--${ink}`) as string;
+      expect(decl(themeInline, `--color-${ink}`), `--color-${ink} em @theme`).toBe(`var(--${ink})`);
+      for (const bg of ["#FAF9F6", "#FFFFFF", decl(root, "--tile-2") as string, decl(root, `--${tint}`) as string]) {
+        expect(contrast(fg, bg), `${ink} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it("botões e destaque usam as cores do lab", () => {
     expect(decl(root, "--action")).toBe("#907AD6");
     expect(decl(root, "--action-coral")).toBe("#F28482");

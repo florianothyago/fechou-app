@@ -105,7 +105,7 @@ export function PainelFecharCaixa({
       footer={
         <div className="space-y-2">
           {comando.error && !incerto ? (
-            <p role="alert" className="text-body-sm text-red">
+            <p role="alert" className="text-body-sm text-red-ink">
               {explicarRecusaDoCaixa(comando.error)}
             </p>
           ) : null}
@@ -196,7 +196,7 @@ export function PainelFecharCaixa({
                     aria-live="polite"
                     className={cn(
                       'w-[86px] shrink-0 text-right text-label font-semibold',
-                      d.tom === 'ok' ? 'text-green' : d.tom === 'ruim' ? 'text-coral-d' : 'text-ink-3',
+                      d.tom === 'ok' ? 'text-green-ink' : d.tom === 'ruim' ? 'text-coral-ink' : 'text-ink-3',
                     )}
                   >
                     {d.texto}
@@ -220,7 +220,7 @@ export function PainelFecharCaixa({
                   disabled={ocupado || incerto}
                   className={cn(
                     'inline-flex min-h-9 items-center rounded-full bg-tile px-3.5 text-body-sm font-medium text-ink-2 shadow-lift ring-1 ring-inset ring-ink/7',
-                    motivo === m && 'font-semibold text-purple-d ring-2 ring-purple',
+                    motivo === m && 'font-semibold text-purple-ink ring-2 ring-purple',
                     focusRing,
                   )}
                 >

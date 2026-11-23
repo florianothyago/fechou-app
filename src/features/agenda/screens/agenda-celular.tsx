@@ -119,7 +119,7 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
           <div
             key={`livre-${ini}`}
             data-slot="gm-livre"
-            className="absolute inset-x-0 flex items-center rounded-[16px] bg-purple/[0.05] pl-3.5 pr-2.5 text-caption font-semibold text-purple-d shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)]"
+            className="absolute inset-x-0 flex items-center rounded-[16px] bg-purple/[0.05] pl-3.5 pr-2.5 text-caption font-semibold text-purple-ink shadow-[inset_0_0_0_1.5px_rgba(144,122,214,0.35)]"
             style={{ top: y(ini) + 2, height: y(fim) - y(ini) - 4 }}
           >
             <PlusIcon className="mr-1.5 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
@@ -193,7 +193,7 @@ function LinhaDoTempo({ grade, prof, agoraMin, onAbrir, onMarcar }: LinhaDoTempo
             className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
             style={{ top: y(agoraMin) }}
           >
-            <span className="absolute -left-12 -translate-y-1/2 rounded bg-background px-0.5 text-[10.5px] font-bold tabular-nums text-coral">
+            <span className="absolute -left-12 -translate-y-1/2 rounded bg-background px-0.5 text-[10.5px] font-bold tabular-nums text-coral-ink">
               {hm(agoraMin)}
             </span>
             <i className="-ml-1 size-2 rounded-full bg-coral ring-2 ring-coral/25" />
@@ -345,7 +345,7 @@ function FolhaDoAtendimento({
                   <button
                     type="button"
                     onClick={() => setModo('cancelar')}
-                    className={cn('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-red', focusRing)}
+                    className={cn('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-tile-2 px-4 text-body-sm font-semibold text-red-ink', focusRing)}
                   >
                     <BanIcon className="size-4" aria-hidden="true" />
                     Cancelar

@@ -143,7 +143,7 @@ function CartaoBranco({ children, className }: { children: React.ReactNode; clas
 function Avatar({ nome }: { nome: string }) {
   const inicial = nome.trim().charAt(0).toUpperCase() || '?'
   return (
-    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-purple-50 text-body-lg font-semibold text-purple-d">
+    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-purple-50 text-body-lg font-semibold text-purple-ink">
       {inicial}
     </span>
   )
@@ -154,7 +154,7 @@ function Etiqueta({ children, tom }: { children: React.ReactNode; tom: 'espera' 
     <span
       className={cn(
         'inline-flex h-6 flex-none items-center rounded-full px-2.5 text-caption font-semibold',
-        tom === 'ok' ? 'bg-green-50 text-green' : 'bg-amber-50 text-amber',
+        tom === 'ok' ? 'bg-green-50 text-green-ink' : 'bg-amber-50 text-amber-ink',
       )}
     >
       {children}
@@ -235,11 +235,11 @@ function PassoHorario({ dias, alternar }: { dias: DiaDoSalao[]; alternar: (dia: 
               onClick={() => alternar(d.diaSemana)}
               className={cn(
                 'flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-[16px] px-1 py-3.5 text-center shadow-soft ring-1 ring-inset transition-colors',
-                aberto ? 'bg-purple-50 text-purple-d ring-purple/40' : 'bg-white/90 text-ink-3 ring-ink/6',
+                aberto ? 'bg-purple-50 text-purple-ink ring-purple/40' : 'bg-white/90 text-ink-3 ring-ink/6',
                 focusRing,
               )}
             >
-              <b className={cn('text-body-lg font-semibold', aberto ? 'text-purple-d' : 'text-ink')}>{DIAS_CURTOS[d.diaSemana]}</b>
+              <b className={cn('text-body-lg font-semibold', aberto ? 'text-purple-ink' : 'text-ink')}>{DIAS_CURTOS[d.diaSemana]}</b>
               <span className="text-meta">{aberto ? `${hhmm(d.abreMin!)}–${hhmm(d.fechaMin!)}` : 'fechado'}</span>
             </button>
           )
@@ -290,7 +290,7 @@ function PassoServicos({
             onClick={() => mudar({ area, ...marcacaoInicial(area) })}
             className={cn(
               'h-10 rounded-full bg-white/90 px-3.5 text-body font-medium text-ink shadow-soft ring-1 ring-inset ring-ink/6',
-              valor.area === area && 'font-semibold text-purple-d ring-2 ring-purple',
+              valor.area === area && 'font-semibold text-purple-ink ring-2 ring-purple',
               focusRing,
             )}
           >
@@ -324,7 +324,7 @@ function PassoServicos({
                   {marcado ? <CheckIcon className="size-3" strokeWidth={2.8} /> : null}
                 </span>
                 <span className="min-w-0">
-                  <b className={cn('block text-body-lg font-semibold', marcado ? 'text-purple-d' : 'text-ink')}>{m.nome}</b>
+                  <b className={cn('block text-body-lg font-semibold', marcado ? 'text-purple-ink' : 'text-ink')}>{m.nome}</b>
                   <span className="block text-meta text-ink-3">{cadastrado ? 'Já cadastrado' : duracaoCurta(m.duracaoMinutos)}</span>
                 </span>
               </button>
@@ -387,7 +387,7 @@ function EnviarConvite({ url, whatsapp, nome }: { url: string; whatsapp: string;
   const texto = `Oi${nome ? `, ${nome.split(' ')[0]}` : ''}! Este é o seu convite para usar o Fechou no salão. Ele vale 48 horas: ${url}`
   if (soDigitos(whatsapp).length >= 10) {
     return (
-      <a href={linkWhatsApp(whatsapp, texto)} target="_blank" rel="noreferrer" className={cn('text-label font-semibold text-purple-d underline-offset-2 hover:underline', focusRing)}>
+      <a href={linkWhatsApp(whatsapp, texto)} target="_blank" rel="noreferrer" className={cn('text-label font-semibold text-purple-ink underline-offset-2 hover:underline', focusRing)}>
         Enviar pelo WhatsApp
       </a>
     )
@@ -401,7 +401,7 @@ function EnviarConvite({ url, whatsapp, nome }: { url: string; whatsapp: string;
           () => toast('Não foi possível copiar o link do convite'),
         )
       }}
-      className={cn('text-label font-semibold text-purple-d', focusRing)}
+      className={cn('text-label font-semibold text-purple-ink', focusRing)}
     >
       Copiar convite
     </button>
@@ -472,7 +472,7 @@ function PassoEquipe({
               ) : null}
               {convite?.url ? <EnviarConvite url={convite.url} whatsapp={p.whatsapp ?? ''} nome={p.nome} /> : null}
               {convite?.erro ? (
-                <p role="alert" className="w-full text-meta text-red">
+                <p role="alert" className="w-full text-meta text-red-ink">
                   {convite.erro}
                 </p>
               ) : null}
@@ -524,17 +524,17 @@ function PassoEquipe({
               </button>
             )}
             {l.erro ? (
-              <p role="alert" className="w-full text-meta text-red">
+              <p role="alert" className="w-full text-meta text-red-ink">
                 {l.erro}
               </p>
             ) : null}
           </div>
         ))}
         <button type="button" onClick={adicionar} className={cn('flex min-h-14 w-full items-center gap-3 rounded-chip py-2.5 text-left', focusRing)}>
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-purple-50 text-purple-d">
+          <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-purple-50 text-purple-ink">
             <PlusIcon className="size-4" strokeWidth={2.2} />
           </span>
-          <b className="text-body-lg font-semibold text-purple-d">Adicionar profissional</b>
+          <b className="text-body-lg font-semibold text-purple-ink">Adicionar profissional</b>
         </button>
       </CartaoBranco>
       <p className="mt-2.5 text-meta text-ink-3">Vínculo (comissionada ou sublocada) e repasse você ajusta depois em Cadastros › Equipe.</p>
@@ -875,7 +875,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
                 onClick={() => irPara(k as Passo)}
                 className={cn(
                   'flex h-[42px] items-center gap-3 rounded-chip px-2.5 text-left text-body font-medium text-ink-2',
-                  atual && 'bg-purple/14 font-semibold text-purple-d',
+                  atual && 'bg-purple/14 font-semibold text-purple-ink',
                   focusRing,
                 )}
               >
@@ -911,7 +911,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
         </div>
         <div className="border-t border-hair px-4 pt-3.5 pb-[22px] sm:px-14">
           {erro ? (
-            <p role="alert" className="mb-3 rounded-chip bg-red-50 px-3.5 py-2.5 text-body-sm text-red">
+            <p role="alert" className="mb-3 rounded-chip bg-red-50 px-3.5 py-2.5 text-body-sm text-red-ink">
               {erro}
             </p>
           ) : null}

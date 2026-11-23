@@ -90,7 +90,7 @@ function TabelaPorForma({ dia }: { dia: FinanceiroDia }) {
                 {fechadas ? (
                   <>
                     <td className="px-3 py-3.5 text-right text-ink tabular-nums">{conferida ? formatBRL(conferida.informado) : '—'}</td>
-                    <td className={cn('px-4 py-3.5 text-right font-semibold tabular-nums', conferida && conferida.diferenca !== 0 ? 'text-coral-d' : 'text-green')}>
+                    <td className={cn('px-4 py-3.5 text-right font-semibold tabular-nums', conferida && conferida.diferenca !== 0 ? 'text-coral-ink' : 'text-green-ink')}>
                       {!conferida ? '—' : conferida.diferenca === 0 ? 'confere' : formatBRL(conferida.diferenca)}
                     </td>
                   </>
@@ -145,7 +145,7 @@ function TabelaComandas({ dia, timeZone, onFecharAgora }: { dia: FinanceiroDia; 
               </td>
               <td className="px-3 py-3 text-ink-2">{c.profissional.nome.split(' ')[0]}</td>
               <td colSpan={3} className="px-4 py-3 text-right">
-                <span className="mr-2 rounded-full bg-coral-50 px-2.5 py-1 text-caption font-semibold text-coral-d">Sem fechamento</span>
+                <span className="mr-2 rounded-full bg-coral-50 px-2.5 py-1 text-caption font-semibold text-coral-ink">Sem fechamento</span>
                 {c.servico && !dia.fechado ? (
                   <button type="button" onClick={() => onFecharAgora(c)} className={cn('inline-flex min-h-8 items-center rounded-full bg-tile-2 px-3 text-label font-semibold text-ink', focusRing)}>
                     Fechar agora

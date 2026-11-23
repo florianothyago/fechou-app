@@ -27,9 +27,9 @@ export interface GroupedRowListProps {
 
 const rowToneBg: Record<RowTone, string> = {
   purple: 'bg-purple-50 text-purple-ink',
-  coral: 'bg-coral-50 text-coral-d',
-  warn: 'bg-amber-50 text-amber',
-  ok: 'bg-green-50 text-green',
+  coral: 'bg-coral-50 text-coral-ink',
+  warn: 'bg-amber-50 text-amber-ink',
+  ok: 'bg-green-50 text-green-ink',
   neutral: 'bg-tile-2 text-ink-2',
 }
 
@@ -43,7 +43,7 @@ export function GroupedRowList({
   if (rows.length === 0) {
     return (
       <Tile variant="solid" className={cn('flex items-center gap-3 p-4', className)}>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-green-50 text-green" aria-hidden="true">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-green-50 text-green-ink" aria-hidden="true">
           <CheckIcon className="size-4" />
         </span>
         <div className="min-w-0">
@@ -119,11 +119,11 @@ export function StepTimeline({ steps, className }: { steps: TimelineStep[]; clas
           const isLast = idx === steps.length - 1
           const dotStyle =
             step.status === 'done'
-              ? 'bg-green-50 text-green ring-green/25'
+              ? 'bg-green-50 text-green-ink ring-green/25'
               : step.status === 'current'
-                ? 'bg-coral-50 text-coral-d ring-2 ring-coral/45'
+                ? 'bg-coral-50 text-coral-ink ring-2 ring-coral/45'
                 : step.status === 'unsure'
-                  ? 'border border-dashed border-amber bg-amber-50 text-amber'
+                  ? 'border border-dashed border-amber bg-amber-50 text-amber-ink'
                   : 'bg-tile-2 text-ink-3 ring-ink/10'
 
           return (
@@ -186,7 +186,7 @@ export function StatusBanner({
         aria-hidden="true"
         className={cn(
           'grid size-9 shrink-0 place-items-center rounded-full',
-          isWarn ? 'bg-amber-50 text-amber' : 'bg-green-50 text-green',
+          isWarn ? 'bg-amber-50 text-amber-ink' : 'bg-green-50 text-green-ink',
         )}
       >
         {isWarn ? <AlertTriangleIcon className="size-4" /> : <CheckIcon className="size-4" />}

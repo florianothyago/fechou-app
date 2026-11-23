@@ -73,7 +73,7 @@ export function StaleBanner({ updatedAt, className }: { updatedAt: string; class
       data-slot="v3-stale-banner"
       className={cn('glass flex items-center gap-3 rounded-[22px] py-3 pr-3.5 pl-3.5', className)}
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber/14 text-amber">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber/14 text-amber-ink">
         <CloudOffIcon className="size-[18px]" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">

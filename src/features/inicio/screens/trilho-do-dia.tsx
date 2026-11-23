@@ -16,7 +16,7 @@ import type { Hoje } from '@/features/agenda'
 import { amanhaDetalhe, equipeDoDia, profissionalLivre } from '../model/hoje-model'
 
 const titulo = 'mb-2.5 flex items-baseline justify-between gap-3 px-0.5 text-title-sm font-semibold tracking-[-0.01em] text-ink'
-const linkPequeno = 'inline-flex min-h-11 items-center text-label font-semibold text-purple-d md:min-h-0'
+const linkPequeno = 'inline-flex min-h-11 items-center text-label font-semibold text-purple-ink md:min-h-0'
 
 interface TrilhoProps {
   hoje: Hoje
@@ -138,7 +138,7 @@ export function ProximasChegadas({ hoje, scope, onAbrir }: TrilhoProps) {
             })}
           </ul>
           {resto > 0 ? (
-            <Link href="/agenda" className={cn('block border-t border-hair px-4 py-3 text-label font-semibold text-purple-d', focusRing)}>
+            <Link href="/agenda" className={cn('block border-t border-hair px-4 py-3 text-label font-semibold text-purple-ink', focusRing)}>
               + {resto} {plural(resto, 'chegada', 'chegadas')} na agenda
             </Link>
           ) : null}
@@ -188,7 +188,7 @@ export function Oportunidades({ hoje }: { hoje: Hoje }) {
           <ul>
             {mostradas.map((l, indice) => (
               <li key={`${l.profissional.id}-${l.inicio}-${indice}`} className="flex items-center gap-3 border-t border-hair px-4 py-3 first:border-t-0">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-d">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-ink">
                   <SparklesIcon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

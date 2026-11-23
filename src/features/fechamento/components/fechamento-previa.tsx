@@ -55,7 +55,7 @@ export function PreviewView({ role, preview, loading, error, invalid, onRetry, n
     const textoRepasse = repasse ? repasse.previewRepasse : 'repasse previsto'
     return (
       <div aria-label="Resumo da prévia" className={cn(box, 'flex items-center gap-3.5')}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/14 text-purple-d">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-ink/14 text-purple-ink">
           <WalletIcon className="size-[18px]" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function PreviewView({ role, preview, loading, error, invalid, onRetry, n
       </div>
       <dl className="mt-3.5 flex flex-col gap-2.5">
         {parts.map(p => (
-          <div key={p.key} className={cn('flex items-center gap-2.5 text-body-lg', p.me ? 'font-semibold text-purple-d' : 'text-ink')}>
+          <div key={p.key} className={cn('flex items-center gap-2.5 text-body-lg', p.me ? 'font-semibold text-purple-ink' : 'text-ink')}>
             <i aria-hidden="true" className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.color }} />
             <dt className="min-w-0 flex-1 truncate">{p.label}</dt>
             <dd className="font-semibold tabular-nums">{formatBRL(p.value)}</dd>

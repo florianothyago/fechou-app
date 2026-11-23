@@ -29,7 +29,7 @@ export function ItemRow({ icon, name, kind }: { icon: React.ReactNode; name: str
 export function Banner({ tone, title, children }: { tone: 'warn' | 'error'; title: string; children: React.ReactNode }) {
   return (
     <div role="alert" className="mb-3 flex gap-3 rounded-[22px] bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-      <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', tone === 'warn' ? 'bg-amber-50 text-amber' : 'bg-red-50 text-red')}>
+      <span className={cn('grid size-9 shrink-0 place-items-center rounded-full', tone === 'warn' ? 'bg-amber-50 text-amber-ink' : 'bg-red-50 text-red-ink')}>
         {tone === 'warn' ? <CircleHelpIcon className="size-[18px]" aria-hidden="true" /> : <XIcon className="size-[18px]" aria-hidden="true" />}
       </span>
       <div className="min-w-0 flex-1 text-label text-ink-2">
@@ -77,8 +77,8 @@ export function Step({ state, title, detail, tag, last = false }: {
               : tag === 'Fechado'
                 ? 'bg-[#EBF7EE] text-[#1B7F37]'
                 : state === 'unsure'
-                  ? 'bg-amber-50 text-amber'
-                  : 'bg-green-50 text-green',
+                  ? 'bg-amber-50 text-amber-ink'
+                  : 'bg-green-50 text-green-ink',
           )}
         >
           {tag === 'Fechado' ? <CheckIcon className="size-3 stroke-[2.4]" aria-hidden="true" /> : null}

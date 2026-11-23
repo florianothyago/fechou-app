@@ -114,7 +114,7 @@ export function RevenueSplitArc({
           <Money
             value={netValue}
             precision={precision}
-            className={cn('mt-0.5 text-display-sm leading-none', netValue < 0 ? 'text-red' : 'text-ink')}
+            className={cn('mt-0.5 text-display-sm leading-none', netValue < 0 ? 'text-red-ink' : 'text-ink')}
           />
           {formattedMargin ? (
             <span className="mt-1 text-caption font-medium text-purple-ink tabular-nums">

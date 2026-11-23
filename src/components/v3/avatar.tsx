@@ -4,10 +4,10 @@ import { cn } from '@/lib/utils'
 import { iniciais } from '@/features/shared/formato'
 
 const TONS = [
-  'bg-purple-100 text-purple-d',
-  'bg-coral-50 text-coral-d',
-  'bg-green-50 text-green',
-  'bg-amber-50 text-amber',
+  'bg-purple-100 text-purple-ink',
+  'bg-coral-50 text-coral-ink',
+  'bg-green-50 text-green-ink',
+  'bg-amber-50 text-amber-ink',
 ] as const
 
 function tomDe(nome: string): string {

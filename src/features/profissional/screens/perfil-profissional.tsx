@@ -144,12 +144,12 @@ function LinhaDaConta({
     <>
       <span
         aria-hidden="true"
-        className={cn('grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-[17px]', perigo ? 'bg-red-50 text-red' : 'bg-tile-2 text-ink-2')}
+        className={cn('grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-[17px]', perigo ? 'bg-red-50 text-red-ink' : 'bg-tile-2 text-ink-2')}
       >
         {icone}
       </span>
       <span className="min-w-0 flex-1">
-        <b className={cn('block text-button font-semibold', perigo ? 'text-red' : 'text-ink')}>{titulo}</b>
+        <b className={cn('block text-button font-semibold', perigo ? 'text-red-ink' : 'text-ink')}>{titulo}</b>
         {apoio ? <span className="block truncate text-label text-ink-2">{apoio}</span> : null}
       </span>
       {href || (onClick && !perigo) ? <ChevronRightIcon className="size-[18px] shrink-0 text-ink-3" aria-hidden="true" /> : null}
@@ -226,7 +226,7 @@ function SairDaConta({ me }: { me: ShellMe }) {
         )}
       </ul>
       {erro ? (
-        <p role="alert" className="mt-2 text-label text-red">
+        <p role="alert" className="mt-2 text-label text-red-ink">
           {erro}
         </p>
       ) : null}

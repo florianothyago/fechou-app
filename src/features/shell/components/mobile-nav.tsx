@@ -60,7 +60,7 @@ export function FaixaDoTopo({ papel, pathname, salaoId, userId, nome }: { papel:
               aria-current={ativo ? 'page' : undefined}
               className={cn(
                 'cbtn text-ink transition-transform active:scale-[.94] motion-reduce:transition-none',
-                ativo ? 'text-purple-d' : 'text-ink-2',
+                ativo ? 'text-purple-ink' : 'text-ink-2',
                 focusRing,
               )}
             >

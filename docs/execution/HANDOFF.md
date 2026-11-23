@@ -16,9 +16,11 @@ project: Fechou
 - **`text-ink-3` passa AA (decisão de Thyago, 2026-11-21):** #8A8D96 → #6B6E78 (4,83:1 no fundo, 4,51:1 no tile-2); `muted-foreground` acompanha. Reabre a decisão de 30/10 só para o texto secundário; botões roxo/coral com texto branco seguem como no lab. Teste `tokens.test.ts` exige ≥ 4,5:1.
 - **Seed demo:** desativa profissionais fora de Bruna/Camila/Dani (as "Bruna Convidada" vinham do `capture-gestora-desk`, não do seed). A régua "Padrão Salão 50%" era gravada como 50/50/50 sem passar pelo cliente do app, que guarda percentual em pontos-base: virava 0,5% e o fechamento dava R$ 0,90 ao salão. Agora 5000/0/5000.
 - **`STATUS-TELAS.md` refeito:** 78 capturas novas e nota por comparação lado a lado (0: 8 · 1: 1 · 2: 6 · 3: 15 · 4: 38 · 5: 29). Piores fora Mensagens: janela de mensagem da ficha (só abre o WhatsApp vazio), Configurações › Dinheiro (sem meta, por isso a Visão geral nunca mostra meta), "O que falta" que não detecta pendências, Visão geral › Clientes, passo 4 do onboarding com checkboxes nativos, convite expirado com "Token invalido".
-- **Achados abertos:** cores de estado como texto abaixo de AA (verde 3,07, âmbar 2,9, vermelho 3,89, roxo 3,36); agenda mostra só o primeiro nome (duas Brunas ficam iguais); inativas no topo de Cadastros › Equipe; código curto da reserva com 24 caracteres; `/profissional/historico` dá 404 (página real é `/profissional/agendamentos`).
-- **Gates:** `test:arch`, `tsc`, `test:ui` 55, vitest 1110.
-- **Next Action Prompt:** Thyago decide se as cores de estado ganham tom de texto AA (mesma saída do `--purple-ink`); depois atacar as telas nota 1 e 2 do `STATUS-TELAS.md`.
+- **Cores de estado como texto passam AA:** novos `--green-ink` #287A56, `--amber-ink` #93631D, `--red-ink` #BF4041, `--coral-ink` #AE4E4E (mistura com `--ink`, ≥ 4,6:1 no fundo, card, tile-2 e no próprio -50). `text-green/amber/red/coral(-d)/purple(-d)` viraram `text-*-ink` em 73 arquivos (234 trocas); fundos, bordas e pílulas sólidas não mudaram. Antes: verde 3,07, âmbar 2,9, vermelho 3,89, roxo 3,36. Teste em `tokens.test.ts` cobre cada `*-ink`. Baseline darwin do `test:visual` (`/dev/kit`) provavelmente precisa ser regravada no Mac.
+- **Achados abertos:** agenda mostra só o primeiro nome (duas Brunas ficam iguais); inativas no topo de Cadastros › Equipe; código curto da reserva com 24 caracteres; `/profissional/historico` dá 404 (página real é `/profissional/agendamentos`).
+- **Gates:** `test:arch` 21, `tsc`, `test:ui` 55, vitest 1166.
+- **Next Action Prompt:** atacar as telas nota 1 e 2 do `STATUS-TELAS.md`.
+
 ## Handoff #081 — fotos no Supabase Storage na `main` (2026-11-22)
 
 - **Branch:** `florianothyago/storage-fotos` (sobre a branch wip `STORAGE`), coordenada pelo bot CTO no Orca.

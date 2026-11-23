@@ -169,7 +169,7 @@ function FormularioEditarCliente({
           type="checkbox"
           checked={optOut}
           onChange={(e) => setOptOut(e.target.checked)}
-          className="size-4 rounded border-ink/20 text-purple"
+          className="size-4 rounded border-ink/20 text-purple-ink"
         />
         <span>Não quer receber mensagens automáticas</span>
       </label>
@@ -428,7 +428,7 @@ function FichaClienteCelular({
                 <button
                   type="button"
                   onClick={() => setModalEditar(true)}
-                  className="text-body-sm font-medium text-purple hover:underline"
+                  className="text-body-sm font-medium text-purple-ink hover:underline"
                 >
                   Editar
                 </button>
@@ -501,7 +501,7 @@ function FichaClienteCelular({
               <section className="mt-5">
                 <h2 className="px-1 text-title-sm font-semibold tracking-[-0.01em] text-ink">Observação</h2>
                 <div className="mt-2 flex items-start gap-2.5 rounded-[22px] bg-tile/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7 text-body-sm text-ink">
-                  <QuoteIcon className="size-4 text-purple shrink-0 mt-0.5" aria-hidden="true" />
+                  <QuoteIcon className="size-4 text-purple-ink shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{ficha.anotacoes[0].texto}</span>
                 </div>
               </section>
@@ -626,7 +626,7 @@ function BlocoSugestao({ salaoId, onVerSumidas }: { salaoId: string; onVerSumida
     <section aria-label="Sugestão">
       <h2 className="mt-6 px-1 text-title-sm font-semibold tracking-[-0.01em] text-ink">Sugestão</h2>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-[22px] bg-tile/90 p-4 shadow-lift ring-1 ring-inset ring-ink/7">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral/15 text-coral">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral/15 text-coral-ink">
           <UsersIcon className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
@@ -831,9 +831,9 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
                     <span
                       className={cn(
                         'shrink-0 rounded-full px-2.5 py-0.5 text-caption font-semibold',
-                        tag.tom === 'ok' && 'bg-green/10 text-green',
+                        tag.tom === 'ok' && 'bg-green/10 text-green-ink',
                         tag.tom === 'wait' && 'bg-black/5 text-ink',
-                        tag.tom === 'warn' && 'bg-amber/12 text-amber',
+                        tag.tom === 'warn' && 'bg-amber/12 text-amber-ink',
                       )}
                     >
                       {tag.texto}

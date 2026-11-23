@@ -78,9 +78,9 @@ export function DeltaBadge({ value, inverse = false, className }: DeltaBadgeProp
         inverse
           ? 'bg-white/22 text-white'
           : dir === 'alta'
-            ? 'bg-green-50 text-green'
+            ? 'bg-green-50 text-green-ink'
             : dir === 'queda'
-              ? 'bg-red-50 text-red'
+              ? 'bg-red-50 text-red-ink'
               : 'bg-tile-2 text-ink-2',
         className,
       )}
@@ -239,7 +239,7 @@ export function KpiTile({
               <b
                 className={cn(
                   'block truncate text-display-sm leading-none font-light tracking-[-0.04em] tabular-nums',
-                  isAccent ? 'text-white' : negative ? 'text-red' : 'text-ink',
+                  isAccent ? 'text-white' : negative ? 'text-red-ink' : 'text-ink',
                 )}
               >
                 {displayValue}
@@ -251,7 +251,7 @@ export function KpiTile({
                 precision={moneyPrecision}
                 className={cn(
                   'text-display-sm leading-none',
-                  isAccent ? 'text-white' : negative ? 'text-red' : 'text-ink',
+                  isAccent ? 'text-white' : negative ? 'text-red-ink' : 'text-ink',
                 )}
               />
             )}
