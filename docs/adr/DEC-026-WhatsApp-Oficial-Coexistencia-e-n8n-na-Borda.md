@@ -9,7 +9,7 @@ status: vigente-em-parte
 
 > **Objetivo deste documento:** Fixar como o Fechou envia e recebe WhatsApp por salão sem perder o número do salão, e o que fica no código do Fechou versus no n8n (ferramenta de automação visual).
 
-**Status:** Vigente em parte — aprovada por Thyago em 2026-10-29. **Provedor substituído em 2026-11-22 pela [DEC-032](DEC-032-WhatsApp-via-Evolution-API.md) (Evolution API):** §2.1, §2.4 e o `DON'T` de API não oficial não valem mais; o resto segue.
+**Status:** Vigente em parte — aprovada por Thyago em 2026-10-29. A [DEC-032](DEC-032-WhatsApp-via-Evolution-API.md) substituiu o provedor em 2026-11-22 e atribuiu ao Fechou o envio direto e o recebimento de status em 2026-11-23. Consulte a DEC-032 para os trechos superados.
 
 ---
 

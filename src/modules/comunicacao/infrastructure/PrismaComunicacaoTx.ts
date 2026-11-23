@@ -237,15 +237,25 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
     return updated.count === 1
   }
 
-  async nextDueMessageForUpdate(now: Date): Promise<MessageRecord | null> {
+  async nextDueMessageForUpdate(now: Date): Promise<MessageRecord | { skip: true } | null> {
     const [row] = await this.tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      SELECT id FROM mensagens_disparo WHERE salon_id=${this.salonId} AND canal='WEBHOOK' AND attempts<5 AND resultado_incerto=false
-      AND ((status IN ('PENDENTE','FALHOU') AND next_attempt_at<=${now}) OR (status='PROCESSANDO' AND lease_until<=${now}))
+      SELECT id FROM mensagens_disparo WHERE salon_id=${this.salonId} AND canal='WEBHOOK' AND resultado_incerto=false
+      AND ((status IN ('PENDENTE','FALHOU') AND attempts<5 AND next_attempt_at<=${now}) OR (status='PROCESSANDO' AND lease_until<=${now}))
       ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1`)
     if (!row) return null
-    return this.tx.mensagemDisparo.findFirstOrThrow({
+    const message = await this.tx.mensagemDisparo.findFirstOrThrow({
       where: { id: row.id, salonId: this.salonId },
     })
+    if (message.status !== 'PROCESSANDO') return message
+
+    await this.settleMessage({ id: message.id, owner: message.leaseOwner, now }, {
+      status: 'FALHOU',
+      erroDetalhe: 'RESULTADO_INCERTO_LEASE_VENCIDA',
+      resultadoIncerto: true,
+      enviadoEm: null,
+      nextAttemptAt: null,
+    }, { lte: now })
+    return { skip: true }
   }
 
   async lockCustomer(clienteId: string): Promise<void> {
@@ -309,16 +319,25 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
   }
 
   async finishMessage(lease: MessageLease, value: MessageCompletion): Promise<boolean> {
+    return this.settleMessage(lease, value, { gte: lease.now })
+  }
+
+  private async settleMessage(
+    lease: { id: string; owner: string | null; now: Date },
+    value: MessageCompletion,
+    leaseUntil: { gte: Date } | { lte: Date },
+  ): Promise<boolean> {
     const updated = await this.tx.mensagemDisparo.updateMany({
       where: {
         id: lease.id,
         salonId: this.salonId,
         leaseOwner: lease.owner,
-        leaseUntil: { gte: lease.now },
+        leaseUntil,
         status: 'PROCESSANDO',
       },
       data: {
         status: value.status,
+        ...(value.status === 'ENVIADO' && value.providerMessageId ? { provedorMensagemId: value.providerMessageId } : {}),
         erroDetalhe: value.erroDetalhe,
         resultadoIncerto: value.resultadoIncerto,
         enviadoEm: value.enviadoEm,

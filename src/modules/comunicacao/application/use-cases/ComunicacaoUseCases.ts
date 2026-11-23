@@ -214,6 +214,7 @@ export async function claimMessageOnTx(
 ): Promise<MessageClaim | null> {
   const message = await tx.nextDueMessageForUpdate(now)
   if (!message) return null
+  if ('skip' in message) return message
   await tx.lockCustomer(message.clienteId)
   const eligSnap = await tx.eligibility(message.clienteId)
   const salon = eligSnap?.salon ?? (await tx.salon())
@@ -296,11 +297,13 @@ export function buildMessageCompletion(
   result: GatewayResult,
   now: Date,
 ): MessageCompletion {
+  const sent = result.ok && !result.simulated
   return {
     status: result.simulated ? 'PREPARADA_TESTE' : result.ok ? 'ENVIADO' : 'FALHOU',
+    ...(sent && result.providerMessageId ? { providerMessageId: result.providerMessageId } : {}),
     erroDetalhe: result.error ?? null,
     resultadoIncerto: result.uncertain ?? false,
-    enviadoEm: result.ok && !result.simulated ? now : null,
+    enviadoEm: sent ? now : null,
     nextAttemptAt:
       !result.ok && !result.uncertain && message.attempts < 5
         ? new Date(now.getTime() + 60000 * message.attempts)
