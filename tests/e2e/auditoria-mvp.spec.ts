@@ -237,7 +237,7 @@ test('AUD-NOVO-SALAO: cadastro e cinco passos até primeiro agendamento, comanda
   const create = page.waitForResponse(r => r.url().endsWith('/api/agenda') && r.request().method() === 'POST'); await panel.getByRole('button', { name: /^Marcar ·/ }).click(); expect((await create).status()).toBe(201)
   const appointment = await prisma.agendamento.findFirstOrThrow({ where: { salonId: salon.id }, include: { profissional: true } })
   // À noite o horário livre cai noutro dia; o fluxo de comanda precisa do atendimento hoje.
-  if (appointment.dataHora.toISOString().slice(0, 10) !== day) { await prisma.agendamento.update({ where: { id: appointment.id }, data: { dataHora: new Date(Date.now() - 30 * 60_000) } }); await page.reload() }
+  if (appointment.dataHora.toISOString().slice(0, 10) !== day) { await prisma.agendamento.update({ where: { id: appointment.id }, data: { dataHora: new Date(`${day}T12:00:00Z`) } }); await page.reload() }
   await page.getByRole('button', { name: /Primeira Cliente/ }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Chegou', exact: true }).click()
   await page.goto('/'); await page.getByRole('button', { name: 'Começar atendimento de Primeira Cliente', exact: true }).click()
