@@ -6,14 +6,27 @@ import { identityCrypto } from './JosePasswordService'
 
 type Recuperacao = { dryRun: true } | { dryRun: false; lerSenha: () => Promise<string> }
 
-export async function recuperarGestora(salonId: string, userId: string, modo: Recuperacao): Promise<void> {
+export async function recuperarGestora(salonId: string, userId: string, modo: Recuperacao) {
   const alvo = { id: userId, salonId, papel: 'gestor', profissionalId: null }
+  const alvoInvalido = () => new NotFoundError('Gestora não localizada no salão informado.')
+  if (modo.dryRun) {
+    const gestora = await db.usuario.findUnique({
+      where: alvo,
+      select: { email: true, salon: { select: { nome: true } }, sessoesValidasDesde: true },
+    })
+    if (!gestora) throw alvoInvalido()
+    return {
+      salao: gestora.salon.nome,
+      emailMascarado: `${Array.from(gestora.email)[0] ?? ''}***@***`,
+      sessoesValidasDesde: gestora.sessoesValidasDesde,
+    }
+  }
+
   const gestora = await db.usuario.findUnique({
     where: alvo,
-    select: { id: true, sessoesValidasDesde: true, senha: !modo.dryRun },
+    select: { sessoesValidasDesde: true, senha: true },
   })
-  if (!gestora) throw new NotFoundError('Gestora não localizada no salão informado.')
-  if (modo.dryRun) return
+  if (!gestora) throw alvoInvalido()
 
   const senha = await modo.lerSenha()
   validatePassword(senha)

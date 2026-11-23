@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util'
+import { Prisma } from '@prisma/client'
 import { db } from '../src/lib/db'
 import { recuperarGestora } from '../src/modules/identidade/infrastructure/recuperarGestora'
 import { ConflictError, NotFoundError, ValidationError } from '../src/shared/errors/domain-errors'
@@ -18,7 +19,15 @@ async function lerSenha(): Promise<string> {
   const senha = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(partes))
     .replace(/\r?\n$/, '')
   if (/[\r\n\0]/.test(senha)) throw new ValidationError('Forneça uma única senha, sem quebras de linha.')
+  if (senha.includes('\uFEFF')) throw new ValidationError('Forneça uma senha sem marcador BOM.', 'INVALID_PASSWORD_INPUT')
   return senha
+}
+
+function codigoDoBanco(error: unknown) {
+  const codigo = error instanceof Prisma.PrismaClientKnownRequestError
+    ? error.code
+    : error instanceof Prisma.PrismaClientInitializationError ? error.errorCode : undefined
+  return codigo && /^P\d{4}$/.test(codigo) ? codigo : 'RECOVERY_ERROR'
 }
 
 async function main() {
@@ -42,17 +51,23 @@ async function main() {
   if (!process.env.DATABASE_URL?.trim()) throw new ValidationError('Configure DATABASE_URL para o banco autorizado.')
 
   try {
-    await recuperarGestora(salonId, userId, dryRun ? { dryRun } : { dryRun, lerSenha })
+    const simulacao = await recuperarGestora(salonId, userId, dryRun ? { dryRun } : { dryRun, lerSenha })
+    console.log(simulacao
+      ? `Simulação concluída. ${JSON.stringify(simulacao)}`
+      : 'Senha redefinida e sessões anteriores revogadas.')
   } finally {
-    await db.$disconnect()
+    try {
+      await db.$disconnect()
+    } catch (error) {
+      console.warn(`[${codigoDoBanco(error)}] Falha ao encerrar a conexão com o banco.`)
+    }
   }
-  console.log(dryRun
-    ? 'Simulação concluída. Gestora localizada no salão informado.'
-    : 'Senha redefinida e sessões anteriores revogadas.')
 }
 
 main().catch(error => {
   const erroOperacional = error instanceof ValidationError || error instanceof ConflictError || error instanceof NotFoundError
-  console.error(erroOperacional ? error.message : 'Falha ao executar a recuperação. Confira o estado antes de repetir.')
+  console.error(erroOperacional
+    ? `[${error.code}] ${error.message}`
+    : `[${codigoDoBanco(error)}] Falha ao executar a recuperação. Confira o estado antes de repetir.`)
   process.exitCode = 1
 })

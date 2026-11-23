@@ -12,7 +12,7 @@ it('só recupera o salão de convite vencido com assinatura e finalidade válida
 })
 it('prévia retorna dados da profissional e a pessoa que emitiu o convite',async()=>{
  const {IdentidadeUseCases}=await import('@/modules/identidade/application/use-cases/IdentidadeUseCases')
- const repo={inviteTarget:async()=>({nome:'Ana',salon:{nome:'Studio'}}),inviteDetails:async()=>({whatsapp:'11999999999',convidadoPor:{nome:'Bia'}})} as unknown as import('@/modules/identidade/application/ports/IIdentidadeRepository').IIdentidadeRepository
+ const repo={inviteIssuerCutoff:async()=>null,inviteTarget:async()=>({nome:'Ana',salon:{nome:'Studio'}}),inviteDetails:async()=>({whatsapp:'11999999999',convidadoPor:{nome:'Bia'}})} as unknown as import('@/modules/identidade/application/ports/IIdentidadeRepository').IIdentidadeRepository
  const crypto={verifyInvite:async()=>({salonId:'s',profissionalId:'p',email:'a@example.com'})} as unknown as import('@/modules/identidade/application/ports/IIdentidadeRepository').IIdentityCrypto
  expect(await new IdentidadeUseCases(repo,crypto).previewInvite('token')).toMatchObject({profissionalNome:'Ana',whatsapp:'11999999999',convidadoPor:{nome:'Bia'}})
 })

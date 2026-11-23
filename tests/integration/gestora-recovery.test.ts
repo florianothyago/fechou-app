@@ -3,11 +3,15 @@ import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
+import { setTimeout } from 'node:timers/promises'
+import { GET as previewInvite, POST as acceptInvite } from '@/app/api/auth/aceitar-convite/route'
 import { POST as login } from '@/app/api/auth/login/route'
-import { verifyToken, hashPassword } from '@/lib/auth'
+import { verifyToken, hashPassword, signInviteToken } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { identidade } from '@/modules/identidade'
 import { proxy } from '@/proxy'
 import { testSlot } from '../../scripts/e2e-slot.mjs'
+import { cleanupSalon } from '../helpers/postgres-fixtures'
 
 const profileUrl = 'http://localhost/api/auth/me'
 
@@ -54,7 +58,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1' || process.env.FECH
       const oldPassword = randomUUID()
       const newPassword = randomUUID()
       const senha = await hashPassword(oldPassword)
-      const savedVersion = new Date(Date.now() + 60_000)
+      const savedVersion = new Date(Date.now() - 60_000)
       const salons: string[] = []
       async function createSalon(suffix: string) {
         const salon = await db.salon.create({ data: { nome: 'Recuperação', slug: prefix + suffix } })
@@ -79,20 +83,59 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1' || process.env.FECH
         const otherSession = await sessionFor(otherManager.email, oldPassword)
         expect((await checkSession(oldSession)).status).toBe(200)
 
-        expect(runRecovery(salonId, target.id, ['--dry-run'])).toEqual({
-          status: 0, stdout: 'Simulação concluída. Gestora localizada no salão informado.\n', stderr: '',
-        })
+        const dryRun = runRecovery(salonId, target.id, ['--dry-run'])
+        expect(dryRun.status).toBe(0)
+        expect(dryRun.stderr).toBe('')
+        expect(dryRun.stdout).toContain('Recuperação')
+        expect(dryRun.stdout).toContain('r***@***')
+        expect(dryRun.stdout).toContain(savedVersion.toISOString())
+        expect(dryRun.stdout).not.toContain(target.email)
+        expect(dryRun.stdout).not.toContain(senha)
         const snapshot = () => db.usuario.findMany({ where: { salonId: { in: salons } }, orderBy: { id: 'asc' } })
         const original = [target, sameSalonManager, teammate, otherManager].sort((a, b) => a.id.localeCompare(b.id))
         expect(isDeepStrictEqual(await snapshot(), original)).toBe(true)
         expect((await checkSession(oldSession)).status).toBe(200)
 
         expect(runRecovery(salonId, otherManager.id, ['--apply'], newPassword).status).toBe(1)
-        expect(runRecovery(salonId, teammate.id, ['--apply'], newPassword).status).toBe(1)
+        expect(runRecovery(salonId, teammate.id, ['--apply'], newPassword)).toMatchObject({
+          status: 1, stderr: '[NOT_FOUND] Gestora não localizada no salão informado.\n',
+        })
+        expect(runRecovery(salonId, target.id, ['--apply'], '\uFEFF' + newPassword)).toMatchObject({
+          status: 1, stderr: expect.stringContaining('[INVALID_PASSWORD_INPUT]'),
+        })
         expect(runRecovery(salonId, target.id, ['--apply'], oldPassword).status).toBe(1)
         expect(runRecovery(salonId, target.id, ['--apply', '--dry-run'], newPassword).status).toBe(1)
         expect(runRecovery(salonId, target.id, [], newPassword).status).toBe(1)
         expect(isDeepStrictEqual(await snapshot(), original)).toBe(true)
+
+        const profissional = await db.profissional.create({ data: { salonId, nome: 'Profissional convidada' } })
+        const manager = (userId: string, id = salonId) =>
+          ({ userId, salonId: id, role: 'gestor' as const, profissionalId: null })
+        const ctx = manager(target.id)
+        const newEmail = (label: string) => `${prefix}-${label}@example.test`
+        const reset = await identidade.resetLink(ctx, { usuarioId: teammate.id })
+        const revoked = [
+          (await identidade.invite(ctx, { email: newEmail('prof'), profissionalId: profissional.id })).token,
+          (await identidade.inviteReceptionist(ctx, { email: newEmail('recepcao-convidada') })).token,
+          new URL(reset.conviteUrl, profileUrl).searchParams.get('token')!,
+          await signInviteToken({ salonId, email: newEmail('legado'), role: 'recepcionista' }),
+        ]
+        const valid = [
+          (await identidade.inviteReceptionist(manager(sameSalonManager.id), { email: newEmail('gestora-intacta') })).token,
+          (await identidade.inviteReceptionist(manager(otherManager.id, otherSalonId), { email: newEmail('outro-salao') })).token,
+        ]
+        const urlForInvite = new URL('/api/auth/aceitar-convite', profileUrl)
+        async function preview(token: string) {
+          const url = new URL(urlForInvite)
+          url.searchParams.set('token', token)
+          return (await previewInvite(new Request(url))).status
+        }
+        async function accept(token: string) {
+          return (await acceptInvite(new Request(urlForInvite, {
+            method: 'POST', body: JSON.stringify({ token, nome: 'Convidada', senha: randomUUID() }),
+          }))).status
+        }
+        for (const token of revoked) expect(await preview(token)).toBe(200)
 
         expect(runRecovery(salonId, target.id, ['--apply'], newPassword)).toEqual({
           status: 0, stdout: 'Senha redefinida e sessões anteriores revogadas.\n', stderr: '',
@@ -101,15 +144,28 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1' || process.env.FECH
         expect(isDeepStrictEqual(
           after.filter(user => user.id !== target.id), original.filter(user => user.id !== target.id),
         )).toBe(true)
-        expect(after.find(user => user.id === target.id)!.sessoesValidasDesde!.getTime()).toBeGreaterThan(savedVersion.getTime())
+        const revokedSince = after.find(user => user.id === target.id)!.sessoesValidasDesde!.getTime()
+        expect(revokedSince).toBeGreaterThan(savedVersion.getTime())
         expect(await verifyToken(oldSession.slice(oldSession.indexOf('=') + 1))).toBeTruthy()
         expect((await checkSession(oldSession)).status).toBe(401)
         expect((await checkSession(teammateSession)).status).toBe(200)
         expect((await checkSession(otherSession)).status).toBe(200)
         expect((await loginWith(target.email, oldPassword)).status).toBe(401)
         expect((await checkSession(await sessionFor(target.email, newPassword))).status).toBe(200)
+
+        for (const token of revoked) {
+          expect(await preview(token)).toBe(400)
+          expect(await accept(token)).toBe(400)
+        }
+        expect(isDeepStrictEqual(await snapshot(), after)).toBe(true)
+        await setTimeout(Math.max(0, Math.ceil(revokedSince / 1000) * 1000 - Date.now()))
+        valid.push((await identidade.inviteReceptionist(ctx, { email: newEmail('novo') })).token)
+        for (const token of valid) {
+          expect(await preview(token)).toBe(200)
+          expect(await accept(token)).toBe(201)
+        }
       } finally {
-        await db.salon.deleteMany({ where: { id: { in: salons } } })
+        for (const id of salons) await cleanupSalon(id)
         await db.$disconnect()
       }
     }, 20_000)

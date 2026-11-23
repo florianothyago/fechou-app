@@ -33,6 +33,7 @@ export interface IIdentidadeRepository {
  registerInvite?(salonId:string,profissionalId:string,expiraEm:Date):Promise<void>
  inviteDetails?(salonId:string,profissionalId:string,convidadoPorId?:string):Promise<{whatsapp:string|null;convidadoPor:{nome:string}|null}>
  inviteTarget(salonId:string,profissionalId:string,email:string):Promise<InviteTargetResult>
+ inviteIssuerCutoff(salonId: string, issuerId?: string): Promise<{ sessoesValidasDesde: Date | null } | null>
  accept(salonId:string,profissionalId:string,email:string,passwordHash:string):Promise<AcceptResult>
  me(ctx:TenantRequestContext):Promise<MeResult>
  teamUsers(salonId:string):Promise<TeamUser[]>

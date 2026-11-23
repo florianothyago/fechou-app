@@ -136,6 +136,16 @@ export class PrismaIdentidadeRepository implements IIdentidadeRepository{
   const autor=convidadoPorId?await db.usuario.findFirst({where:{id:convidadoPorId,salonId},select:{nome:true}}):null
   return {whatsapp:p.whatsapp,convidadoPor:autor}
  }
+ inviteIssuerCutoff(salonId: string, issuerId?: string) {
+  return db.usuario.findFirst({
+   where: {
+    salonId, papel: 'gestor', profissionalId: null,
+    ...(issuerId ? { id: issuerId } : { sessoesValidasDesde: { not: null } }),
+   },
+   orderBy: { sessoesValidasDesde: 'desc' },
+   select: { sessoesValidasDesde: true },
+  })
+ }
  async inviteTarget(salonId:string,profissionalId:string,email:string){
   const normalizedEmail=normalizeEmail(email)
   const professional=await db.profissional.findFirst({where:{id:profissionalId,salonId,ativo:true},include:{salon:true}})

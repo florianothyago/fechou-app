@@ -39,11 +39,11 @@ Substituir contagens independentes por DTO aditivo `{completo,pendencias:[{code,
 O responsável pelo sistema opera o script manualmente no ambiente autorizado. Este é o [padrão revisável da D-03](../DECISIONS.md#atualização-de-2026-11-22--recuperação-manual-da-gestora).
 
 1. Confirme por um canal confiável a solicitação da gestora e os identificadores do salão e da conta. Disponibilize `DATABASE_URL` no ambiente do processo a partir da configuração protegida do banco autorizado.
-2. Simule para validar que os dois identificadores correspondem a uma gestora. A simulação só consulta o banco e dispensa a senha.
+2. Simule para validar que os dois identificadores correspondem a uma gestora. A simulação só consulta o banco e dispensa a senha. Confira o nome do salão, o e-mail mascarado e a versão atual das sessões (data e hora ou `null` se ainda não houve troca).
 
        bun --no-env-file scripts/recuperar-gestora.ts --salon-id ID_DO_SALAO --user-id ID_DA_GESTORA --dry-run
 
-3. Use `--apply` com os mesmos identificadores para efetivar a troca. Forneça uma senha nova pela entrada padrão, usando leitura oculta. O exemplo abaixo funciona em Bash ou Zsh com o rastreamento de comandos desativado. Use até 72 bytes, sem quebras de linha, e cumpra o mínimo de seis caracteres do Fechou.
+3. Use `--apply` com os mesmos identificadores para efetivar a troca. Forneça uma senha nova pela entrada padrão, usando leitura oculta. O exemplo abaixo funciona em Bash ou Zsh com o rastreamento de comandos desativado. Use de seis caracteres até 72 bytes, sem quebras de linha ou marcador BOM (caractere invisível que pode vir de arquivos de texto).
 
        (
          set +x
@@ -54,9 +54,11 @@ O responsável pelo sistema opera o script manualmente no ambiente autorizado. E
          fi
        ) | bun --no-env-file scripts/recuperar-gestora.ts --salon-id ID_DO_SALAO --user-id ID_DA_GESTORA --apply
 
-4. Oriente a gestora a entrar com a nova senha, usando o canal seguro combinado. Registre apenas o horário, os identificadores, o responsável e o resultado da operação. Se o comando indicar falha, confira o estado da conta antes de tentar novamente.
+4. Oriente a gestora a entrar com a nova senha, usando o canal seguro combinado. Se houver limite de tentativas de login em memória ativo no processo da aplicação, aguarde a janela dele (até 15 minutos) antes de uma nova tentativa. Registre apenas o horário, os identificadores, o responsável e o resultado da operação. Se a recuperação falhar, use o código informado e consulte a versão da sessão com `--dry-run` antes de repetir. Um aviso de desconexão após o sucesso indica que a troca foi aplicada.
 
 A aplicação grava a nova senha protegida e a nova versão de sessão na mesma transação. A escrita exige que o salão, a conta, o papel de gestora e a versão de sessão ainda correspondam ao que foi consultado. A versão cresce mesmo quando duas trocas ocorrem no mesmo milissegundo. As sessões anteriores recebem HTTP 401 no próximo acesso protegido, e o login com a nova senha emite uma sessão válida.
+
+A prévia e o aceite recusam convites e links de redefinição cuja emissão seja anterior à recuperação da autora. Para links antigos sem autora identificada, vale a recuperação mais recente de uma gestora do mesmo salão. Como a emissão do link é registrada em segundos, gere links novos a partir do segundo seguinte à recuperação.
 
 A prova automatizada executa o script em PostgreSQL descartável, confirma que a simulação preserva as contas, verifica a rejeição de alvos indevidos, confere que outra usuária e outro salão mantêm seus dados e sessões e valida o HTTP 401 pelo controle de acesso existente.
 
