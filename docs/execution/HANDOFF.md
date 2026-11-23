@@ -11,6 +11,16 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #082 — Docker local na `main` (2026-11-22)
+
+- **Branch:** `florianothyago/docker-local`, coordenada pelo bot CTO no Orca. Fora da fila (preparação local liberada pelo OPS-03 ENV-A).
+- **Feito:** `Dockerfile` multi-stage (Node 22.16, Prisma gerado no build, etapa `migrate` separada, usuário `node`), `.dockerignore`, `compose.local.yaml` (projeto `fechou-local`: `postgres` 55436, `migrate`, `app` 3200, `evolution` v2.3.7 8085 com `evolution-db` próprio, `n8n` 5679, tudo em `127.0.0.1`), `.env.docker.example` (valores fictícios; `.env.docker` ignorado), scripts `docker:up|down|logs`, guia `docs/reference/DOCKER-LOCAL.md` (`4fb152c`). Sem WhatsApp conectado, sem Supabase real.
+- **Provas:** sobe do zero, `migrate` sai 0, 37 migrations persistem após `down`/`up`; `/login`, Evolution e n8n HTTP 200; CSS e `public` servidos pelo container; login responde 401 consultando o banco. Imagem do app ~558 MB.
+- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1165 PASS / 142 SKIP, `build`.
+- **Aberto:** `npm ci` aponta 17 vulnerabilidades (10 moderadas, 7 altas), preexistentes; persistência de dados do n8n e da Evolution não provada (sem dados).
+- **Calibração (TIME-DE-AGENTES):** nível 2, Codex `gpt-6.1-terra` high, passou de primeira (1 correção interna de `DIRECT_URL`), sem revisão separada.
+- **Next Action Prompt:** banco de teste por worker (paralelismo); `WA-PILOT` com Evolution API; `GESTORA-RECOVERY`.
+
 ## Handoff #081 — fotos no Supabase Storage na `main` (2026-11-22)
 
 - **Branch:** `florianothyago/storage-fotos` (sobre a branch wip `STORAGE`), coordenada pelo bot CTO no Orca.
