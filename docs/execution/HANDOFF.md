@@ -11,6 +11,13 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #089 — L1 pré-VPS, correções rápidas de tela (2026-11-23)
+
+- **Integração:** merge `beb67bd` da branch `florianothyago/l1-correcoes-rapidas` (commit `c0a0323`), aprovado por Thyago. D-01 (tela): agenda não chama `/api/agenda-grid` sem dia; D-05: Clientes da recepção não pede origens nem reativação; D-09: login no kit v3, "Gestão" acentuado, sem rodapé "v1.0 MVP"; D-10: escala com 7 dias em 1280 px (painel lateral só em 2xl); L-01: percentual da régua com vírgula; L-02: nome do cliente em até 2 linhas em 390 px.
+- **Evidências:** arquitetura 21/21, interface 55/55 (baseline UI-002 do login 4→0), tipos limpos; Vitest na `main` `26bbc33` 1216 aprovados e 149 ignorados (`--testTimeout=60000 --maxWorkers=3`, por carga das worktrees paralelas). Capturas antes/depois em `docs/quality/l1-telas/`.
+- **Calibração:** nível 2, Claude sonnet medium; sem paradas; timeouts do Vitest na rodada padrão por carga, não por erro.
+- **Pendente:** subtítulo "Última visita…" ainda trunca na lista de Clientes; D-10 só aparece com o salão aberto no domingo.
+
 ## Handoff #088 — L3 pré-VPS, importação de cadastro B-01 (2026-11-23)
 
 - **Integração.** Thyago aprovou a entrada da branch `florianothyago/importacao-cadastro-salao` na `main` pelo merge `6522f59`. A implementação `4b3b0f7` confere as três planilhas e aplica o lote em uma transação. A correção `03f1313` bloqueia réguas legadas sem salão ou exclusivas de outro serviço e inclui o esquema na confirmação do destino.

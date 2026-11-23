@@ -396,6 +396,21 @@
       ]
     },
     {
+      "id": "L1-PRE-VPS",
+      "title": "Correções rápidas de tela do mapa pré-VPS",
+      "status": "done",
+      "spec": "docs/quality/MAPA-PRE-VPS-2026-11-23.md",
+      "dependsOn": [],
+      "acceptance": [
+        "D-01 (tela), D-05, D-09, D-10, L-01 e L-02 corrigidos, com capturas antes/depois em 390 e 1280 px."
+      ],
+      "evidence": [
+        "Merge beb67bd na main com implementação c0a0323; handoff #089.",
+        "docs/quality/l1-telas/",
+        "Pós-merge na main 26bbc33: arquitetura (21), interface (55), TypeScript e Vitest (1216 aprovados, 149 pulados)."
+      ]
+    },
+    {
       "id": "PILOT",
       "title": "Preparação e aceite do salão piloto",
       "status": "blocked",
