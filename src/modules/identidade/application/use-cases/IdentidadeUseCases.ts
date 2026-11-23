@@ -59,7 +59,7 @@ export class IdentidadeUseCases{
   requireRole(ctx,['gestor'])
   const email=normalizeEmail(input.email)
   if(await this.repo.userByEmail(email))throw new ConflictError('Email ja cadastrado')
-  const token=await this.crypto.signInvite({salonId:ctx.salonId,email,role:'recepcionista'})
+  const token=await this.crypto.signInvite({salonId:ctx.salonId,email,role:'recepcionista',convidadoPorId:ctx.userId})
   return {ok:true,token,conviteUrl:`/aceitar-convite?token=${token}`,email,role:'recepcionista'}
  }
  async access(ctx:TenantRequestContext,input:IdentityInput){
@@ -98,7 +98,7 @@ export class IdentidadeUseCases{
   if(!alvo||alvo.papel==='gestor'||normalizeEmail(payload.email)!==alvo.email||usado)throw new ValidationError('Este link já foi usado ou não vale mais. Peça um novo à gestora.')
   return alvo
  }
- async previewInvite(token:string){
+ private async verificarConviteAtivo(token: string) {
   const payload=await this.crypto.verifyInvite(token)
   if(!payload){
    const expired=await this.crypto.expiredInvite?.(token)
@@ -106,6 +106,17 @@ export class IdentidadeUseCases{
    if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
    throw new ValidationError('Token invalido ou expirado')
   }
+  // Links antigos sem autora usam a última recuperação registrada no próprio salão.
+  const issuer = await this.repo.inviteIssuerCutoff(payload.salonId, payload.convidadoPorId)
+  const cutoff = issuer?.sessoesValidasDesde
+  if ((payload.convidadoPorId && !issuer) ||
+      (cutoff && (payload.iat === undefined || payload.iat * 1000 < cutoff.getTime()))) {
+   throw new ValidationError('Este link não vale mais. Peça um novo à gestora.', 'INVITE_REVOKED')
+  }
+  return payload
+ }
+ async previewInvite(token:string){
+  const payload = await this.verificarConviteAtivo(token)
   if(payload.redefinirUsuarioId){
    const alvo=await this.resetTarget(payload);const salon=await this.repo.salon(payload.salonId);if(!salon)throw new NotFoundError('Salao nao encontrado')
    return {ok:true,redefinicao:true,email:alvo.email,salonNome:salon.nome,convidadoPor:null,...(alvo.profissionalId?{profissionalId:alvo.profissionalId,profissionalNome:alvo.nome,whatsapp:null}:{role:'recepcionista' as const,nome:alvo.nome})}
@@ -120,13 +131,8 @@ export class IdentidadeUseCases{
  }
  async acceptInvite(input:IdentityInput){
   if(!input.token||!input.senha)throw new ValidationError('Token e senha sao obrigatorios')
-  validatePassword(input.senha);const payload=await this.crypto.verifyInvite(input.token)
-  if(!payload){
-   const expired=await this.crypto.expiredInvite?.(input.token)
-   const salon=expired?await this.repo.salon(expired.salonId):null
-   if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
-   throw new ValidationError('Token invalido ou expirado')
-  }
+  validatePassword(input.senha)
+  const payload = await this.verificarConviteAtivo(input.token)
   if(payload.redefinirUsuarioId){
    const alvo=await this.resetTarget(payload)
    const user=await this.repo.resetPassword(payload.salonId,alvo.id,alvo.email,await this.crypto.hash(input.senha),new Date(),alvo.sessoesValidasDesde)

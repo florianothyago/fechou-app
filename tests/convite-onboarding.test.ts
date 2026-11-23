@@ -76,7 +76,11 @@ describe('DEC-021, DEC-022 e DEC-023 — Backend Features', () => {
     vi.clearAllMocks()
     mockProfFindFirst.mockReset(); mockProfFindUnique.mockReset(); mockProfFindFirst.mockImplementation((...a:unknown[])=>mockProfFindUnique(...a))
     mockUsuarioFindUnique.mockResolvedValue(null)
-    mockUsuarioFindFirst.mockResolvedValue(null)
+    mockUsuarioFindFirst.mockImplementation(async ({ where }) =>
+      where.id === 'user-g' && where.salonId === 'salon-1'
+        ? { nome: 'Gestora', sessoesValidasDesde: null }
+        : null,
+    )
     mockAgendamentoFindMany.mockResolvedValue([])
   })
 

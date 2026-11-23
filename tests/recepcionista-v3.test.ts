@@ -53,7 +53,7 @@ it('convite de recepcionista cria usuário com papel persistido e não serve com
    return created
   },
  }
- const repo = {userByEmail: async () => null, salon: async () => ({id:'s',nome:'Salão',slug:'s'}), identityUnitOfWork: () => ({run: (fn: (transaction: typeof tx) => unknown) => fn(tx)})}
+ const repo = {userByEmail: async () => null, inviteIssuerCutoff: async () => ({ sessoesValidasDesde: null }), salon: async () => ({id:'s',nome:'Salão',slug:'s'}), identityUnitOfWork: () => ({run: (fn: (transaction: typeof tx) => unknown) => fn(tx)})}
  const useCases = new IdentidadeUseCases(repo as never, identityCrypto)
  const ctx = {userId:'g',salonId:'s',role:'gestor' as const,profissionalId:null}
  const invite = await useCases.inviteReceptionist(ctx,{email:'r@example.com'})
