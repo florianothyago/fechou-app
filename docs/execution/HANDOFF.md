@@ -9,17 +9,16 @@ project: Fechou
 
 # Última passagem de bastão
 
-> **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
+> **Objetivo:** registrar a entrega técnica da fase 1 do WhatsApp pela Evolution API e os critérios pendentes de ativação.
 
-## Handoff #083 — banco de teste por worker na `main` (2026-11-22)
+## WA-PILOT fase 1 — Evolution API (2026-11-22)
 
-- **Branch:** `florianothyago/test-slots`, coordenada pelo bot CTO no Orca. Fora da fila (infra de teste).
-- **Feito:** `FECHOU_TEST_SLOT` (0 a 9) em `scripts/e2e-slot.mjs`, usado por `scripts/e2e-postgres.mjs`, `compose.e2e.yaml` e `playwright.config.ts`. Slot 0 (padrão) igual a antes: PG 55435, app 3101, projeto `fechou-e2e-20261020`. Slots 1–9: PG 55441–55449, app 3111–3119, projeto `fechou-e2e-slot-N`, volume `fechou_e2e_slot_N_data` descartável. `npm run db:e2e:down` só aceita slot ≥ 1 e confere rótulos do volume e do container antes de apagar (`a99b46b9`). Guia em `docs/reference/DOCKER-LOCAL.md`.
-- **Correção à parte:** `AUD-NOVO-SALAO` quebrava depois das 21h (data calculada em UTC, agenda no dia de São Paulo); agora usa meio-dia do dia civil do salão (`62d34784`).
-- **Provas:** integração slots 1 e 2 simultâneos 145/145 cada (35,7 s); `test:e2e` slot 0 23/23; `test:e2e` slot 1 23/23 em paralelo com integração slot 0 145/145; `db:e2e:down` slots 1 e 2 sem tocar slot 0 nem o banco de dev.
-- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1165 PASS / 142 SKIP.
-- **Calibração (TIME-DE-AGENTES):** nível 2, Codex `gpt-6.1-terra` high; 3 rodadas (parou certo após 2 falhas do mesmo teste; diagnóstico mostrou defeito antigo de fuso; correção nível 1 aprovada por Thyago). Sem revisão separada.
-- **Next Action Prompt:** regras de paralelo e corte de custo (HANDOFF enxuto, leitura só da tarefa, esforço médio no nível 2, saída de teste curta); `WA-PILOT` com Evolution API; `GESTORA-RECOVERY`.
+- **Branch:** `florianothyago/wa-pilot-fase-1`. Integração externa, nível 3. Revisão independente antes da integração da branch.
+- **Entrega:** [INT-01](../specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md) com os casos do chatbot e checagem determinística para a VPS. `criarAdaptadorEvolution` expõe o adaptador de texto pela porta existente e requer seleção explícita.
+- **Prova local:** Evolution 2.3.7 em `127.0.0.1:8085`, HTTP 401 para chave inválida, 200 para a lista vazia autenticada e 404 para sessão e rota de envio de instância ausente. O POST diagnóstico usou corpo vazio, sem destinatário. Envio externo desativado.
+- **Verificações:** arquitetura 21/21, interface 55/55, Vitest 1188 passaram e 142 foram pulados, incluindo 23/23 do adaptador, além de TypeScript e `check:plan`. O comando `db:e2e:down` encontrou a vaga 2 sem credenciais locais. Docker confirmou ausência de contêiner e volume da vaga.
+- **Próxima ação:** revisar a fase 1 e manter `wa.me` no piloto. Antes de ativar, validar o fluxo n8n, a correlação de eventos e a trava vigente do planejador. Pareamento, mensagens reais com o número de teste e condições de implantação dependem de autorização e prova.
+- O handoff do banco de teste por worker está preservado em `108a31f`. Guia de vagas em [Docker local](../reference/DOCKER-LOCAL.md#vagas-para-testes-paralelos).
 
 ## Handoff #082 — Docker local na `main` (2026-11-22)
 

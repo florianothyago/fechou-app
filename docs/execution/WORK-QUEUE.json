@@ -342,10 +342,13 @@
       "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
       "dependsOn": [],
       "acceptance": [
-        "Provar mensagens operacionais, autenticação, repetição, status e comportamento da lista de espera; não confundir simulação com envio real."
+        "Fase 1: revisar INT-01 e provar o adaptador com fetch falso e a Evolution local sem sessão ou mensagem real.",
+        "Antes de ativar: provar mensagens operacionais, autenticação, repetição, status, lista de espera e casos do chatbot do INT-01 com os fluxos n8n e o número de teste autorizado."
       ],
-      "evidence": [],
-      "blocker": "Provedor decidido: Evolution API (DEC-032, Thyago 2026-11-22). Piloto começa com wa.me. Falta revisar INT-01 para a Evolution API, identificar instância/endereço e ambiente n8n de teste, e provar com o número de teste de Thyago."
+      "evidence": [
+        "Fase 1 na branch florianothyago/wa-pilot-fase-1: INT-01 revisado, EvolutionWhatsAppGateway.test.ts e prova HTTP local da v2.3.7 (401 chave inválida, 200 sem instâncias, 404 sessão e envio para instância ausente)."
+      ],
+      "blocker": "Piloto começa com wa.me (DEC-032). Ativação aguarda fluxos n8n, correlação e prova de eventos/status, compatibilidade com o planejador de mensagens e teste de pareamento e entrega com o número autorizado por Thyago. O monitoramento de sessão fica na fase VPS."
     },
     {
       "id": "GESTORA-RECOVERY",

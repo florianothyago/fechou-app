@@ -21,6 +21,7 @@ import {
 } from './infrastructure/PrismaComunicacaoTx'
 import { WhatsAppGatewayMemoria } from './infrastructure/WhatsAppGatewayMemoria'
 import { HttpWebhookMessagingGateway } from './infrastructure/HttpWebhookMessagingGateway'
+import { EvolutionWhatsAppGateway } from './infrastructure/EvolutionWhatsAppGateway'
 import type { MessagingGateway } from './application/ports/IComunicacaoRepository'
 export const PrismaComunicacaoTx = PrismaComunicacaoTxImpl
 export const PrismaComunicacaoCommandsFactory = PrismaComunicacaoCommandsFactoryImpl
@@ -49,7 +50,11 @@ export function createCommunicationService(gateway: MessagingGateway, clock?: ()
     new LocalBookingLinkBuilderImpl(),
   )
 }
-// Envio real só com FECHOU_WEBHOOK_DELIVERY_ENABLED=true: entrega ao n8n, que fala com a 360dialog (D-05, DEC-026). Padrão: simulado.
+export function criarAdaptadorEvolution(config: ConstructorParameters<typeof EvolutionWhatsAppGateway>[0]): MessagingGateway {
+  return new EvolutionWhatsAppGateway(config)
+}
+
+// O piloto começa com wa.me (DEC-032). O webhook para n8n exige FECHOU_WEBHOOK_DELIVERY_ENABLED=true.
 export const comunicacao = createCommunicationService(process.env.FECHOU_WEBHOOK_DELIVERY_ENABLED === 'true' ? new HttpWebhookMessagingGateway() : new WhatsAppGatewayMemoria())
 import { listarModelosMeta,salvarModeloMeta } from './infrastructure/PrismaModelosMeta'
 export const modelosMeta={listar:(ctx:import('@/shared/http/tenant-context').TenantRequestContext)=>listarModelosMeta(ctx),salvar:(ctx:import('@/shared/http/tenant-context').TenantRequestContext,input:unknown)=>salvarModeloMeta(ctx,input)}

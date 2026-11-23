@@ -1,85 +1,80 @@
 ---
 id: INT-01
+title: Fechou - WhatsApp via Evolution API, n8n e chatbot
+type: reference
 status: specified
 date: 2026-10-29
+updated: 2026-11-22
 marco: M7
-executor: codex-gpt-terra-6.1-alto (backend e fluxos); claude-sonnet-5.5-alto (tela Integrações, UI-08)
 lifecycle: reference
+knowledge_kind: reusable
+project: Fechou
 ---
 
-> **Provedor mudou (2026-11-22):** o WhatsApp sai pela **Evolution API** ([DEC-032](../../../adr/DEC-032-WhatsApp-via-Evolution-API.md)). Trechos abaixo sobre API oficial da Meta, Embedded Signup, coexistência e 360dialog estão desatualizados até a revisão desta spec; o contrato Fechou ↔ n8n continua.
+# INT-01 — WhatsApp via Evolution API, n8n e chatbot
 
+> **Objetivo deste documento:** definir a evolução do atendimento manual por WhatsApp para o envio e o chatbot pela Evolution API, com os critérios de teste antes da ativação no salão.
 
-> **Referência de contrato/aceite:** consulte a seção v3 e as decisões datadas mais recentes. Estar nesta pasta não significa implementação integral ou aceite. Trabalho pendente é definido exclusivamente pela [fila vigente](../../../execution/WORK-QUEUE.json).
+## Escopo e fases
 
-# INT-01 — WhatsApp oficial, n8n e chatbot
+- **Piloto inicial.** A equipe abre a conversa com `wa.me` e o texto pronto. O clique registra `ABERTA_WHATSAPP` quando aplicável. Confirmação de envio ou entrega depende de evidência própria.
+- **WA-PILOT fase 1.** Adaptador de texto atrás da porta `MessagingGateway` de comunicação, testes com transporte falso e verificação HTTP da Evolution API v2.3.7 do [Docker local](../../../reference/DOCKER-LOCAL.md). Use `FECHOU_WEBHOOK_DELIVERY_ENABLED=false` no ambiente local, sem pareamento, QR ou mensagens reais.
+- **Fluxos de teste.** Validar saída, entrada, status, pausa e agendamento no n8n (ferramenta de automação). Exportar os fluxos e instruções de importação sem segredos. Quando Thyago autorizar, parear uma instância de teste via QR como dispositivo vinculado e usar apenas o número de teste dele. Validar o atendimento simultâneo no celular, os eventos recebidos e a recuperação da sessão antes do uso no salão.
+- **Implantação na VPS (servidor virtual).** Configurar instâncias, segredos, observabilidade e a checagem determinística de sessão. A ativação exige as provas da [fila vigente](../../../execution/WORK-QUEUE.json) e autorização de Thyago.
 
-Resultado: o salão conecta o próprio número (coexistência, sem perder o app do celular), as mensagens da outbox saem pela API oficial com status de volta, e o robô atende clientes marcando, remarcando e cancelando pelas regras do Fechou. Decisão em [DEC-026](../../../adr/DEC-026-WhatsApp-Oficial-Coexistencia-e-n8n-na-Borda.md) (proposta). Regras comuns em [_COMUM](../backend/_COMUM.md).
+A [DEC-032](../../../adr/DEC-032-WhatsApp-via-Evolution-API.md) fixa a Evolution API, o início com `wa.me` e as regras da DEC-026 que continuam em vigor. Consulte o [módulo de comunicação](../../../modules/comunicacao.md) e os [contratos HTTP vigentes](../API-CONTRACTS.md#integração-n8n-e-resend-be-int-v3--i) para os formatos do Fechou. O Fechou decide e renderiza as mensagens. O n8n entrega, conversa e chama as ferramentas do Fechou. A Evolution transporta mensagens e emite eventos.
 
-**O Fechou decide, o n8n entrega e conversa.** O n8n não calcula horário, preço, comissão nem elegibilidade.
+## Entrega, status e medição
 
-## Pacote de contexto
-[comunicacao](../../../modules/comunicacao.md) § Extensão v3; [API-CONTRACTS](../API-CONTRACTS.md) § Integração n8n e Resend; `src/modules/comunicacao/infrastructure/HttpWebhookMessagingGateway.ts`; Brain (contexto, não dependência): `wiki/concepts/whatsapp-api-oficial-para-saas-com-varios-negocios-exige-provedor-ou-tech-provider-e-coexistencia.md` e `wiki/concepts/automacao-n8n-na-borda-e-codigo-no-nucleo.md`.
+1. O Fechou aplica as regras de elegibilidade, consentimento, fuso e lista de espera. A fila de saída persiste o texto renderizado e identifica cada mensagem com uma chave idempotente (chave que evita repetir a mesma operação).
+2. O n8n valida a assinatura do webhook, identifica a instância configurada para o salão e envia o texto. O endpoint Evolution é `POST /message/sendText/{instance}`, com header `apikey` e JSON `{ "number": "<DDI+DDD+número em dígitos>", "text": "<texto renderizado>" }`. Cada instância fica vinculada ao salão por configuração do servidor. Guarde a chave fora do Git e dos fluxos exportados.
+3. Relacione `key.id` do recibo com a mensagem do Fechou e a instância. O aceite HTTP permite acompanhar a tentativa. O n8n traduz eventos `MESSAGES_UPDATE` para `ENVIADO` (servidor confirmou), `ENTREGUE` (destino confirmou), `LIDO` e `FALHOU` (erro explícito). Casos esperados para validar no pareamento são `SERVER_ACK`, `DELIVERY_ACK`, `READ` e `ERROR`. `PENDING` aguarda confirmação. Eventos desconhecidos ou sem correlação ficam fora da atualização de status.
+4. O n8n envia o retorno para `POST /api/integracoes/whatsapp/status` com assinatura HMAC (assinatura calculada com um segredo), horário e chave idempotente conforme o contrato vigente. Repetições mantêm o mesmo efeito e atualizações fora de ordem preservam o status mais avançado.
+5. O Fechou mede mensagens confirmadas por salão e mês civil, uma vez por mensagem. A classificação vem do tipo de mensagem no Fechou. Confirmação, lembrete, alteração, pós-atendimento e lista de espera usam `utility`. Promoção, reativação e aniversário usam `marketing`. Mensagem direta usa `service`. Esses grupos são internos e mantêm compatíveis os campos atuais de medição.
+6. Tempo esgotado, erro de rede ou resposta ambígua após a tentativa exigem conciliação antes de reenviar. Preserve o link `wa.me` para contingência manual, avisando a equipe da incerteza antes de usar. A chave da fila é do Fechou e do n8n. A repetição de uma chamada `sendText` precisa ser tratada como possível duplicidade.
 
-## Fluxo 1 — entrega de mensagens
+O adaptador da fase 1 aceita os formatos de saída atuais da porta, usa o destino individual e o texto já renderizado e valida o identificador do salão antes de acessar a rede. Ele recebe a URL, a instância e a chave de configuração confiável, tem limite de cinco segundos e recusa redirecionamentos. Quando chamado, exige a chave de ativação do envio e retorna `ok` somente quando a Evolution responde com sucesso HTTP e `key.id`. O resultado confirma que a API aceitou a tentativa. O serviço padrão segue com a seleção atual de webhook n8n ou simulação. A ativação via n8n precisa provar a correlação de status e resolver a trava de modelo ainda presente no planejador vigente antes de enviar texto fora da janela existente. Qualquer mudança de contrato precisa de tarefa autorizada.
 
-```mermaid
-sequenceDiagram
-  participant F as Fechou (núcleo)
-  participant N as n8n (borda)
-  participant P as Provedor / Meta Cloud API
-  participant C as Cliente
-  F->>F: evento de domínio -> MensagemDisparo (outbox, idempotente)
-  F->>F: travas (BR-CRM-004, opt-out, fuso) + renderiza texto/modelo
-  F->>N: POST webhook n8n (MensagemParaEntrega, HMAC, idempotency-key)
-  N->>P: envia (texto na janela de 24 h; modelo aprovado fora dela)
-  P-->>C: WhatsApp no número do salão
-  P-->>N: webhook de status (sent, delivered, read, failed)
-  N->>F: POST /api/integracoes/whatsapp/status (HMAC)
-  F->>F: atualiza status, soma UsoMensagemMensal, evento mensagem.status
-```
+Referências da Evolution. [Envio de texto](https://github.com/evolution-foundation/docs-evolution/blob/main/v2/api-reference/message-controller/send-text.mdx) e [eventos e estados](https://github.com/evolution-foundation/evolution-api/blob/main/src/api/types/wa.types.ts).
 
-Nós do n8n: Webhook (valida HMAC e horário) → Switch por `modelo` (texto livre x modelo) → HTTP do provedor → Responder `202` → (fluxo separado) Webhook de status do provedor → mapear status → HTTP assinado para o Fechou. Falha do provedor: n8n devolve `FALHOU` com código; o Fechou decide nova tentativa (backoff na outbox) e mostra `wa.me` como alternativa.
+## Atendimento por chatbot
 
-## Fluxo 2 — chatbot de atendimento
+- Na Evolution, `MESSAGES_UPSERT` é a entrada para mensagens individuais novas. O n8n identifica o salão pela instância configurada, ignora sincronização de histórico e eventos de grupo, deduplica pelo identificador da mensagem na instância e traduz a entrada para `/api/integracoes/whatsapp/entrada`. Entrada e eco usam o contrato assinado do Fechou.
+- Para eco, `fromMe` só indica que saiu da conta vinculada. Antes de chamar `/api/integracoes/whatsapp/eco`, distinguir mensagem manual da gestora dos envios do Fechou e do robô pela correlação dos identificadores. Com origem incerta, encaminhar para verificação operacional. Provar ambos os sentidos com o número de teste. Eco manual confirmado pausa a conversa por 12 horas ou até a retomada pela gestora.
+- O robô consulta a pausa antes de responder. Pedido de pessoa, reclamação ou assunto fora do escopo deve pausar e notificar a equipe conforme o contrato de conversa. O robô atende apenas assuntos do salão e evita coletar dados de saúde. A assinatura e a chave por salão autenticam as ferramentas.
+- Para marcar, remarcar ou cancelar, o robô esclarece a intenção, confirma a ação com a cliente e chama a ferramenta da agenda com os dados confirmados. Disponibilidade, preço, duração e regras de cancelamento vêm do Fechou. Só confirma uma alteração após sucesso da agenda. Conflito pede nova consulta, respeitando fuso, folgas, expediente, antecedência e duração.
 
-```mermaid
-sequenceDiagram
-  participant C as Cliente
-  participant P as Provedor / Meta
-  participant N as n8n (agente de IA)
-  participant F as Fechou (ferramentas)
-  participant G as Gestora (app no celular)
-  C->>P: "Oi, tem horário sábado pra gel?"
-  P->>N: webhook mensagem recebida
-  N->>F: GET conversa pausada? (bot/conversas/{tel})
-  alt pausada (gestora respondeu ou pediu pessoa)
-    N-->>N: não responde
-  else ativa
-    N->>F: GET bot/servicos, GET bot/horarios
-    N->>P: responde com 3 horários
-    C->>P: "16h"
-    N->>F: POST bot/agendamentos (Serializable, mesmas regras da reserva)
-    F-->>N: recibo ou 409 (horário ocupado)
-    N->>P: confirma (texto do Fechou) ou oferece outros
-  end
-  G->>P: responde pelo app (coexistência)
-  P->>N: smb_message_echoes
-  N->>F: POST /api/integracoes/whatsapp/eco -> pausa 12 h
-```
+## Matriz de testes dos fluxos n8n
 
-Regras do robô: só assuntos do salão (serviços, horários, endereço, minha reserva); pedido de pessoa, reclamação ou dúvida fora do escopo → pausa e notificação para a gestora (`BR-MSG-007`); nunca pede nem guarda dado de saúde; mensagens de confirmação vêm renderizadas pelo Fechou.
+Executar com dados fictícios e com os retornos da Evolution e do Fechou controlados antes da prova com número autorizado. Os casos abaixo são critérios de aceite para os fluxos.
 
-## Tarefas e aceite
+| Caso | Cenário e verificação |
+| --- | --- |
+| BOT-01 · Áudio | Receber `audioMessage` em uma conversa ativa. Pedir que a cliente escreva o pedido. Verificar uma resposta mesmo com evento duplicado, sem download, transcrição ou alteração de agenda. Em conversa pausada, manter silêncio. |
+| BOT-02 · Cancelamento ambíguo | Receber “não vou conseguir ir amanhã” sem horário. Perguntar se quer cancelar ou remarcar e confirmar de qual reserva se trata. Testar com duas reservas amanhã e com ausência de contexto de reserva. Verificar zero chamadas de alteração até haver intenção e reserva inequívocas. Se faltar contexto para identificar a reserva com segurança, encaminhar à equipe. Depois de confirmar ação e reserva, respeitar o retorno da agenda antes de responder. |
+| BOT-03 · Encaixe | Cliente pede um encaixe quando a ferramenta retorna zero horários. Oferecer outra data ou consultar outra profissional com anuência. Caso queira atendimento humano, encaminhar. Verificar que somente horários devolvidos pela ferramenta são oferecidos e que o robô nunca cria um encaixe manual. |
+| BOT-04 · Mensagem às 23h | Receber mensagem às 23h no fuso do salão, fora do expediente do cenário. Interpretar “amanhã” como o próximo dia civil do salão, consultar horários por essa data e oferecer os retornos da agenda. Se o pedido exigir equipe, informar que ela responde quando retomar o atendimento, sem prometer horário. A hora de chegada da mensagem, por si só, não abre horário de reserva. |
+| BOT-05 · Profissional de folga | Cliente pede horário com profissional de folga na data. A agenda retorna zero horários para ela. Consultar próxima data para a mesma profissional ou buscar outra com anuência. Verificar que nenhuma reserva ou promessa é feita para a profissional durante a folga. |
+| BOT-06 · Corrida e repetição | Horário oferecido foi ocupado antes da confirmação. Tratar `409`, consultar opções novas e confirmar somente após recibo da agenda. Reentrega do mesmo evento conserva a chave da operação e não repete a ação. |
+| BOT-07 · Eco e passagem para equipe | Mensagem manual da gestora aciona uma pausa de 12 horas. O próprio envio do robô não pausa e não vira entrada. Pedido de pessoa aciona a pausa prevista e notifica a equipe. |
+| INT-01 · Entrega | Provar autenticação por salão, confirmação, lembrete, alteração e lista de espera. Repetir o evento de saída e os retornos, entregar os estados fora de ordem e verificar preservação do status e contagem única. |
+| INT-02 · Falha | Simular tempo esgotado antes do recibo e depois do aceite pela Evolution, sessão caída e assinatura inválida. Verificar resultado incerto sem reenvio automático, retorno assinado inválido rejeitado e `wa.me` disponível para ação humana. |
 
-1. **M7.BE-OUTBOX — saída renderizada e uso:** `MensagemParaEntrega` com `categoria`, `modelo`, `texto`; `UsoMensagemMensal`; `IntegracaoSalao`. AC: o n8n recebe só o necessário; uso somado por salão e categoria; sem integração ativa, segue `wa.me`.
-2. **M7.BE-STATUS — status e eco:** `/api/integracoes/whatsapp/status`, `/eco`, `ConversaRobo`. AC: HMAC inválido `401`; replay sem efeito; status não regride; eco pausa 12 h.
-3. **M7.BE-BOT — ferramentas do robô:** `/api/integracoes/bot/*` com chave por salão (hash), delegando a `agenda`/`catalogo`. AC: chave de outro salão `403`; mesmas regras de janela, antecedência, cancelamento e concorrência da reserva pública; `origem: 'robo'`.
-4. **M7.N8N — fluxos versionados:** exportar os dois fluxos em `integrations/n8n/*.json` (sem credenciais), com provedor simulado para teste local e instrução de importação. AC: fluxo 1 e 2 rodam contra o Fechou local com provedor simulado; nenhum segredo no JSON.
-5. **M7.CONECTAR — conexão real** (`requiresDecisions: D-05`, ambiente autorizado): adaptador do provedor escolhido, *Embedded Signup* e teste só com o número do Thyago. AC: número conectado mantém o app; mensagem de teste chega; status volta.
+## Monitoramento de sessão na VPS
 
-## Testes focais
-Rotas `/api/integracoes/*` (HMAC, replay, tenant); casos de uso do robô; renderização e categoria.
+Um script agendado consulta `GET /instance/connectionState/{instance}` com autenticação e tempo limite por instância. Só `instance.state: "open"` é saudável. Estado fechado ou em conexão, instância ausente, HTTP inválido, tempo esgotado ou corpo inesperado geram falha verificável pelo código. O script registra salão, instância, falha e horário sem segredo, QR ou conteúdo de cliente, usa código de saída diferente de zero e aciona alerta operacional fora do WhatsApp. O monitoramento deve suprimir alertas repetidos enquanto persistir a mesma falha e avisar a recuperação. A equipe confirma e trata o pareamento. Toda a checagem é determinística e roda fora do chatbot e de modelos de linguagem. [Consulta de sessão](https://github.com/evolution-foundation/docs-evolution/blob/main/v2/api-reference/instance-controller/connection-state.mdx).
 
-## Não escopo
-Chatbot em código próprio (pode substituir o n8n depois, mantendo as ferramentas); pagamento pelo WhatsApp; grupos e chamadas (não passam pela API).
+## Prova local da fase 1
+
+No `127.0.0.1:8085` do `compose.local.yaml` com `FECHOU_WEBHOOK_DELIVERY_ENABLED=false`:
+
+| Verificação | Evidência de 2026-11-22 |
+| --- | --- |
+| `GET /` | HTTP 200 e versão `2.3.7`. |
+| `GET /instance/fetchInstances` | HTTP 401 com chave inválida. HTTP 200 e lista vazia com a chave local. |
+| `GET /instance/connectionState/{instance}` usando nome inédito | HTTP 404. |
+| `POST /message/sendText/{instance}` com o mesmo nome ausente e JSON vazio | HTTP 404. Nenhum número foi fornecido. |
+
+O teste unitário `EvolutionWhatsAppGateway.test.ts` verifica requisição, recibo, bloqueio pelo ambiente, vínculo ao salão, falhas e tempo esgotado com `fetch` falso. A prova HTTP local confirma a versão, autenticação e rejeição de instância ausente. Pareamento, entrega e retorno de status continuam como critérios dos fluxos de teste.
+
+O pareamento pode exigir reconexão, e o uso da integração escolhida traz risco de bloqueio da conta do WhatsApp. Provar primeiro com número autorizado de teste, limitar ritmo e volume, e manter o atendimento manual disponível são condições para validar a adoção no salão.
