@@ -114,7 +114,7 @@ export interface ComunicacaoTx {
   eligibility(clienteId: string): Promise<EligibilitySnapshot | null>
   upsertHook(value: PlannedMessage): Promise<void>
   completeEvent(claim: EventClaim, reason: string | null, now: Date): Promise<boolean>
-  nextDueMessageForUpdate(now: Date): Promise<MessageRecord | null>
+  nextDueMessageForUpdate(now: Date): Promise<MessageRecord | { skip: true } | null>
   lockCustomer(clienteId: string): Promise<void>
   promotionInFlight(
     clienteId: string,

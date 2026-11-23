@@ -180,10 +180,9 @@ export class PrismaComunicacaoRepository implements IComunicacaoRepository, IEve
           where: {
             salonId,
             canal: 'WEBHOOK',
-            attempts: { lt: 5 },
             resultadoIncerto: false,
             OR: [
-              { status: { in: ['PENDENTE', 'FALHOU'] }, nextAttemptAt: { lte: now } },
+              { status: { in: ['PENDENTE', 'FALHOU'] }, attempts: { lt: 5 }, nextAttemptAt: { lte: now } },
               { status: 'PROCESSANDO', leaseUntil: { lte: now } },
             ],
           },

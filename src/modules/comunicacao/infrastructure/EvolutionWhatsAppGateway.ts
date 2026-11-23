@@ -2,6 +2,7 @@ import type { GatewayResult, MessagingGateway } from '../application/ports/IComu
 import { normalizeWhatsApp } from '../domain/MessagePolicy'
 
 interface EvolutionConfig {
+  enabled?: boolean
   baseUrl: string
   instance: string
   apiKey: string
@@ -10,11 +11,14 @@ interface EvolutionConfig {
   timeoutMs?: number
 }
 
+const localHttpHosts = new Set(['127.0.0.1', 'localhost', '[::1]', 'evolution'])
+const maxTimeoutMs = 5000
+
 function getSendUrl(config: EvolutionConfig): string | null {
   const url = URL.parse(config.baseUrl)
   if (
     !url || url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === '127.0.0.1')) ||
+    (url.protocol !== 'https:' && !(url.protocol === 'http:' && localHttpHosts.has(url.hostname))) ||
     !/^[A-Za-z0-9_-]+$/.test(config.instance) || !/^[\x21-\x7e]+$/.test(config.apiKey) || !config.salonId.trim()
   ) return null
 
@@ -41,7 +45,7 @@ export class EvolutionWhatsAppGateway implements MessagingGateway {
   constructor(private readonly config: EvolutionConfig) {}
 
   async send({ payload }: Parameters<MessagingGateway['send']>[0]): Promise<GatewayResult> {
-    if (process.env.FECHOU_WEBHOOK_DELIVERY_ENABLED !== 'true') {
+    if (this.config.enabled !== true) {
       return { ok: false, error: 'ENTREGA_EXTERNA_DESABILITADA' }
     }
     const url = getSendUrl(this.config)
@@ -52,7 +56,11 @@ export class EvolutionWhatsAppGateway implements MessagingGateway {
     if (!message) return { ok: false, error: 'EVOLUTION_MENSAGEM_INVALIDA' }
 
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), Math.max(1, Math.min(5000, this.config.timeoutMs ?? 5000)))
+    const { timeoutMs } = this.config
+    const deadline = timeoutMs !== undefined && Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? Math.min(maxTimeoutMs, timeoutMs)
+      : maxTimeoutMs
+    const timeout = setTimeout(() => controller.abort(), deadline)
     try {
       const response = await (this.config.fetcher ?? fetch)(url, {
         method: 'POST',
@@ -63,7 +71,7 @@ export class EvolutionWhatsAppGateway implements MessagingGateway {
       })
       if (!response.ok) {
         void response.body?.cancel().catch(() => {})
-        const rejectedBeforeSend = [401, 403, 404].includes(response.status)
+        const rejectedBeforeSend = [400, 401, 403, 404].includes(response.status)
         return {
           ok: false,
           error: `EVOLUTION_HTTP_${response.status}`,
