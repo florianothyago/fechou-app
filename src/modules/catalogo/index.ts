@@ -28,9 +28,13 @@ export type {
 import { identidade } from '@/modules/identidade'
 import { requireRole } from '@/shared/http/tenant-context'
 import type { TenantRequestContext } from '@/shared/http/tenant-context'
-import { adicionarFoto, removerFoto, reordenarFotos } from './infrastructure/PrismaFotosV3'
+import { adicionarFoto, removerFoto, reordenarFotos, restaurarFoto } from './infrastructure/PrismaFotosV3'
 async function autorizarGestora(ctx:TenantRequestContext){requireRole(ctx,['gestor']);await identidade.authorizeActiveSession(ctx)}
 export async function postarFoto(ctx:TenantRequestContext,id:string,autorizacao:unknown,bytes:Uint8Array){await autorizarGestora(ctx);return adicionarFoto(ctx,id,autorizacao,bytes)}
+export async function desfazerExclusaoFoto(ctx: TenantRequestContext, id: string, fotoId: string) {
+  await autorizarGestora(ctx)
+  return restaurarFoto(ctx, id, fotoId)
+}
 export async function excluirFoto(ctx:TenantRequestContext,id:string,fotoId:string){await autorizarGestora(ctx);return removerFoto(ctx,id,fotoId)}
 export async function ordenarFotos(ctx:TenantRequestContext,id:string,ordem:unknown){await autorizarGestora(ctx);return reordenarFotos(ctx,id,ordem)}
 import { validarHabilitacoes } from './application/fotos'

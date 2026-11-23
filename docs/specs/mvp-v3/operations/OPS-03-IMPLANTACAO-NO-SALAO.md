@@ -26,6 +26,12 @@ Base ee09ad4. Fonte DEC-001/002, IMP-12 e pedido atual de finalizar MVP para uso
 
 **PIL-A** implantação assistida em janela acordada: dados conferidos, usuários reais criados/convites aceitos, treinamento por tarefa, suporte/contato de incidente, checklist de abertura e fechamento do dia. Não abandonar controle anterior sem comparar resultados e definir procedimento de contingência. Mensagens reais só depois de selecionar/testar canal e configurar autorização/destino/consentimentos aplicáveis. Modo manual versus automação é escolha explícita do piloto, sem cortar o pilar DEC-025 silenciosamente.
 
+## Expurgo de fotos de serviço
+
+Antes de habilitar fotos na implantação, confirmar que o projeto Supabase do ambiente tem os dois buckets exigidos: `servicos` público para as fotos publicadas e `servicos-lixeira` privado para as fotos removidas. A lixeira privada deve existir durante toda a operação de fotos.
+
+Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente. O script reconcilia as movimentações pendentes dentro do prazo de retenção com a lixeira privada. Após 30 dias, apaga eventuais cópias nos dois buckets e exclui o registro. Em caso de falha do armazenamento, mantém o registro para que a próxima execução possa tentar de novo. A saída informa as contagens de exclusões e falhas. Monitorar saídas com código diferente de zero.
+
 ## Aceites
 
 AC-OPS3.1: destino autorizado e identidade conferida antes de migration/import/restore/deploy. AC-OPS3.2: restore em destino separado recupera dados/invariantes, plano de retorno executado sem apagar origem. AC-OPS3.3: gestora e profissional executam jornada real em staging e depois piloto, erros/assistência documentados, sem PII no relatório. AC-OPS3.4: release tem SHA, evidências, limites, responsáveis e suporte; nenhuma pendência crítica de segurança/financeiro/tenant/backup ocultada como entregue.

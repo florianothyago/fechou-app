@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  calcularPotencialRetorno,
   filtrarClientes,
   formatarTelefone,
   formatarUltimaVisita,
@@ -94,5 +95,16 @@ describe('clientes-model (regras do lab v3)', () => {
     const porTel = filtrarClientes(listaExemplo, 'todas', '98450')
     expect(porTel).toHaveLength(1)
     expect(porTel[0].nome).toBe('Renata Costa')
+  })
+
+  it('calcula potencial estimado de retorno em R$ para clientes atrasadas (ritmo passou)', () => {
+    expect(calcularPotencialRetorno([])).toBe(0)
+    expect(calcularPotencialRetorno(listaExemplo)).toBe(372.5)
+    expect(
+      calcularPotencialRetorno([
+        { ...listaExemplo[0], visitas: 0, totalGasto: 100 },
+        { ...listaExemplo[1], totalGasto: undefined },
+      ]),
+    ).toBe(0)
   })
 })

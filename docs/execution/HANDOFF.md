@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-21
+updated: 2026-11-23
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -11,7 +11,7 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
-## Handoff #079 — pontas soltas do visual
+## Handoff #082 — pontas soltas do visual (2026-11-21)
 
 - **`text-ink-3` passa AA (decisão de Thyago, 2026-11-21):** #8A8D96 → #6B6E78 (4,83:1 no fundo, 4,51:1 no tile-2); `muted-foreground` acompanha. Reabre a decisão de 30/10 só para o texto secundário; botões roxo/coral com texto branco seguem como no lab. Teste `tokens.test.ts` exige ≥ 4,5:1.
 - **Seed demo:** desativa profissionais fora de Bruna/Camila/Dani (as "Bruna Convidada" vinham do `capture-gestora-desk`, não do seed). A régua "Padrão Salão 50%" era gravada como 50/50/50 sem passar pelo cliente do app, que guarda percentual em pontos-base: virava 0,5% e o fechamento dava R$ 0,90 ao salão. Agora 5000/0/5000.
@@ -19,6 +19,42 @@ project: Fechou
 - **Achados abertos:** cores de estado como texto abaixo de AA (verde 3,07, âmbar 2,9, vermelho 3,89, roxo 3,36); agenda mostra só o primeiro nome (duas Brunas ficam iguais); inativas no topo de Cadastros › Equipe; código curto da reserva com 24 caracteres; `/profissional/historico` dá 404 (página real é `/profissional/agendamentos`).
 - **Gates:** `test:arch`, `tsc`, `test:ui` 55, vitest 1110.
 - **Next Action Prompt:** Thyago decide se as cores de estado ganham tom de texto AA (mesma saída do `--purple-ink`); depois atacar as telas nota 1 e 2 do `STATUS-TELAS.md`.
+## Handoff #081 — fotos no Supabase Storage na `main` (2026-11-22)
+
+- **Branch:** `florianothyago/storage-fotos` (sobre a branch wip `STORAGE`), coordenada pelo bot CTO no Orca.
+- **Feito:** adaptador `SupabaseStorageFotos` no catálogo (`49e1f9c`): bucket público `servicos`; foto removida vai para o bucket privado `servicos-lixeira` no mesmo caminho e o desfazer em até 30 dias a traz de volta; checagem de gestora, serviço do salão e limite de 3 fotos antes de gravar; `Cache-Control: no-store` no envio (link público para em até 60 s); marcador intermediário com `ordem` negativa nas removidas (sem migration); expurgo por `scripts/expurgar-fotos-removidas.ts`; fallback em memória sem config. DEC-029, `docs/modules/catalogo.md` e OPS-03 atualizados (`af4193c`). Revisão pediu reconciliar movimentações interrompidas (`7c1761e`). Prova real no projeto Supabase de teste aprovada por Thyago.
+- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1165 PASS, `test:integration:e2e` 145 (PG 55435), `build`, `test:e2e` 23/23.
+- **Implantação (OPS-03):** criar `servicos` (público) e `servicos-lixeira` (privado) no ambiente final; agendar o expurgo na VPS.
+- **Calibração (TIME-DE-AGENTES):** nível 3 (integração externa), Codex `gpt-6.2-sol` high, várias rodadas (paradas de escopo e reinícios de Docker/Orca); revisão Claude `opus` alto, 2 ajustes; correção passou de primeira, sem segunda revisão.
+- **Next Action Prompt:** `WA-PILOT` com Evolution API (reescrever INT-01 e o comentário em `src/modules/comunicacao/index.ts:52`); `GESTORA-RECOVERY`; refatorações adiadas de Início/Agenda; `LOAD-TEST` depois da VPS.
+
+## Handoff #080 — kit v3 fechado e integrado na `main` (2026-11-22)
+
+- **Branch:** `florianothyago/kit-v3-gates` (sobre `feat/design-system-v3-kit-dashboards`), coordenada pelo bot CTO no Orca.
+- **Feito:** merge da `main` (docs: TIME-DE-AGENTES, OPS-05/`LOAD-TEST`, `BACKLOG-TELAS` em `docs/product/`, DEC-032 Evolution API); links do BACKLOG-TELAS corrigidos (`608eb4a`); Visão Geral passa no `AUD-VISAO-GERAL`: "Criar campanha →" vira "Ver clientes para chamar →" e contraste AA só nessa tela via prop opcional `contrast="aa"` em `DualBarList`, `ProfessionalPerfCard`, `CapsuleBarChart`, `OccupancyHeatmap` e `RevenueSplitArc` (padrão `lab` sem mudança) (`54e0f89`); baseline do `test:visual` regravada após aprovação de Thyago pela galeria de capturas (`91f506e`).
+- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1137 PASS / 142 SKIP, `test:integration:e2e` 145 (PG 55435), `build`, `test:e2e` 23/23, `test:visual` 3/3.
+- **Armadilha:** `npm run test:integration` usa o banco de desenvolvimento 55434 (dados demo). Workers usam `db:e2e:up` + `test:integration:e2e` (55435).
+- **Calibração (TIME-DE-AGENTES):** gates e links = nível 2, Codex `gpt-6.1-terra` high, parou corretamente na falha (2 rodadas por erro de briefing de banco); Visão Geral = classificada nível 3, Claude `opus` alto, passou de primeira (pela regra nova seria nível 2, `sonnet` médio); revisão Codex `gpt-6.1-terra` médio, sem achados; baseline = nível 1, Codex `gpt-6.1-terra` low, 2 rodadas (critério 4/4 errado no briefing, eram 3 testes).
+- **Next Action Prompt:** `STORAGE` (branch `STORAGE`, wip `01cb9ff`, nível 3 por integração externa); `WA-PILOT` com Evolution API (revisar INT-01 e o comentário em `src/modules/comunicacao/index.ts:52`); refatorações adiadas de Início/Agenda.
+
+## Handoff #079 — Design System v3 (Kit + Gráficos Editoriais + Dashboards Reais)
+
+- **Branch:** `feat/design-system-v3-kit-dashboards` (base `main` em `254d367`).
+- **Especificação e plano:** `docs/superpowers/specs/2026-11-18-design-system-v3-kit-e-dashboards-design.md` e `docs/superpowers/plans/2026-11-18-design-system-v3-kit-e-dashboards.md`.
+- **Entregue nesta branch:**
+  - **Fase 1 (Kit e Gráficos v3 — `d129d31`, `fd61898`, `a694504`, `40c1538`, `69d9302`):** adicionados `KpiTile`, `IconCircle`, `DeltaBadge`, `EarningsHeroTile`, `ActionButton`, `WhatsAppCircleButton`, `NextClientCard`, `SuggestionCard`, `GroupedRowList`, `StepTimeline`, `StatusBanner` e os 6 gráficos em `src/components/v3/charts/` (`AreaTrajectoryChart`, `RevenueSplitArc`, `DualBarList`, `CapsuleBarChart`, `ProfessionalPerfCard`, `OccupancyHeatmap`), além de vitrine interativa em `/dev/kit` (`src/app/dev/kit/`). Correção de imutabilidade no render em `src/components/v3/charts/revenue-split-arc.tsx` (`buildSplitSegments`) e precisão inteira opcional compartilhada (`Money`/`KpiTile`/`RevenueSplitArc`).
+  - **Fase 2 (Consultas reais — `1f03eb7`, `f161324`):** enriquecimento de `PrismaVisaoGeral.ts`, `PrismaMesV3.ts` (inclusão de vínculo `sublocada` sem inflar receita bruta do salão) e `PrismaGanhosProfissional.ts` (`calcularPrevisaoHoje` com agendamentos abertos), sem alterar motores de comissão ou transações `Serializable`.
+  - **Fase 3 (Telas refatoradas — `98f5e18`, `7a79f12`, `1e8f9fb`):** `Financeiro › Visão Geral`, `Mês`, `Dia`, `Portal da Profissional › Ganhos`, `ProHero` (`Início da Profissional`) e `Clientes` para consumir `@/components/v3`. Baseline da catraca `test:ui` (`src/__tests__/ui/design-system-baseline.json`) reduzida e travada em `UI-001: 87`, `UI-002: 102`, `UI-003: 98`, `UI-004: 15`, `UI-006: 0`, `UI-008: 0`, `0` ciclos.
+  - **Correções pós-revisão de branch (TDD):**
+    - `PrismaGanhosProfissional.ts`: previsão de atendimentos abertos corrigida para usar `percentualC` da régua (parcela executante, com filtro por `salonId` e ordenação determinística), excluir profissionais `sublocada` (`geraFinanceiro: true`), aplicar janela civil UTC de `agendamento.dataHora` (`T00:00:00Z`) e calcular `Adicional` com `modoComissao === 'fixo'` sem aplicar o percentual do serviço (`GanhosProfissional.ts`).
+    - `visao-geral.ts` e `PrismaVisaoGeral.ts`: removido fallback fictício de `R$ 120` em `calcularJanelaOciosa` quando `ticketMedioReais <= 0` (`potencialReais: 0`), ancorada `serieMensalClientes` em `min(hoje, w.ate)` no modo `ano`, incluído alias `'nao-compareceu'` e clientes inativas nas perdas (excluindo `sublocada` das perdas e mantendo `sumidas` apenas em ativas).
+    - `AreaTrajectoryChart`, `RevenueSplitArc` e `Visão Geral`: trajetória anterior limitada a `1..totalDays` para não estourar a largura em meses menores, precisão inteira e tratamento explícito de `aluguelSublocadas` / prejuízo líquido em `RevenueSplitArc`, e CTA da janela ociosa conectado a `/clientes` via `actionHref`.
+    - `Mês` e `Início da Profissional`: aviso `"Falta R$ ... p/ cobrir despesas"` restrito ao mês em aberto (`mes === hoje.slice(0, 7)`) e contagem de atendimentos do `ProHero` alinhada com `atendimentosTotaisDia` (reduzindo `inicio-profissional.tsx` para 526 linhas).
+- **Itens adiados para próxima onda (não incluídos nesta branch):** refatoração das telas independentes `src/features/inicio/` e `src/features/agenda/` e adoção de `NextClientCard` em `src/features/profissional/screens/inicio-profissional.tsx`; asserções automatizadas de acessibilidade com `vitest-axe` (pacote não instalado offline); revisão de contraste do token `text-ink-3`.
+- **Next.js `16.4.6`:** `package.json` e `package-lock.json` na `main` já apontam para `next` / `eslint-config-next` `^16.4.6`; o `node_modules/next` local permaneceu em `16.4.3` no ambiente offline até a execução de `npm ci`.
+- **Verificações executadas após o último ajuste de código:** `npm run test:arch` (21/21), `npm run test:ui` (55/55), `npm run lint` (0 erros), `npx tsc --noEmit` (0 erros) e `npx vitest run --project node --project jsdom --reporter=dot` (167 arquivos / 1140 testes aprovados).
+- **Não executado nesta rodada:** `npm ci`, integração PostgreSQL (`npm run test:integration`), `npm run build`, `npm run test:e2e` e `npm run test:visual`. O backlog de telas está versionado em `docs/product/BACKLOG-TELAS.md`.
+- **Próximo passo:** revisar visualmente `http://localhost:3000/dev/kit` e as telas refatoradas, rodar `npm ci`, `npm run test:integration`, `npm run build`, `npm run test:e2e` e `npm run test:visual`, e então integrar na `main` com `git merge --no-ff feat/design-system-v3-kit-dashboards`.
 
 ## Handoff #078 — lapidação telas 2 a 6 e painel flutuante
 

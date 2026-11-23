@@ -102,7 +102,9 @@ Fonte: [Business-Rules](../product/Business-Rules.md) 1.4–1.6, [PRD](../produc
 - `Profissional`: `servicosHabilitados` (N:N `ProfissionalServico`) para "Com quem" e para remarcar com troca de profissional (`BR-AGE-007`); `regraRepasse` fica em `financeiro`.
 
 ### Casos de uso novos
-`AdicionarFotoServicoUseCase` (porta `ArmazenamentoDeFotos`, `sharp` WebP 4:5), `RemoverFotoServicoUseCase`, `ReordenarFotosUseCase`, `ListarVitrinePublicaQuery` (só serviços com foto, por categoria, com "próximo horário" vindo de `agenda`), `DefinirHabilitacoesProfissionalUseCase`.
+`AdicionarFotoServicoUseCase` (porta `ArmazenamentoDeFotos`, `sharp` WebP 4:5), `RemoverFotoServicoUseCase`, `ReordenarFotosUseCase`, `ListarVitrinePublicaQuery` (serviços ativos, com foto opcional, por categoria, com "próximo horário" vindo de `agenda`), `DefinirHabilitacoesProfissionalUseCase`.
+
+A gestora, o serviço ativo do mesmo salão e a disponibilidade de uma das três posições são verificados antes de gravar. Cadastro e vitrine usam o mesmo adaptador. A exclusão move a foto de `servicos` para `servicos-lixeira` (privado), mantendo o caminho e registrando `removidaEm`. O catálogo pode restaurar internamente antes de 30 dias se houver posição livre. Após esse prazo, o script de expurgo apaga o objeto privado e exclui o registro.
 
 ### Testes obrigatórios
-4ª foto recusada; foto de outro salão `403`; serviço sem foto fora da vitrine; habilitação limita "Com quem".
+4ª foto recusada; foto de outro salão `403`; serviço ativo sem foto continua na vitrine; habilitação limita "Com quem".

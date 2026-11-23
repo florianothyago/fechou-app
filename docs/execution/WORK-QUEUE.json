@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-17",
+  "updated": "2026-11-22",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -321,18 +321,23 @@
     {
       "id": "STORAGE",
       "title": "Adaptador real para fotos",
-      "status": "needs_definition",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/backend/BE-03-RESERVA-PUBLICA.md",
       "dependsOn": [],
       "acceptance": [
         "Contrato vigente de fotos comprovado com upload e leitura autorizados por salão no ambiente identificado; fallback respeitado."
       ],
-      "evidence": [],
-      "blocker": "Storage escolhido; conferir configuração, credenciais locais e fechar escopo do adaptador antes de implementar."
+      "evidence": [
+        "Branch florianothyago/storage-fotos (49e1f9c, af4193c, 7c1761e): adaptador Supabase Storage no catálogo, bucket público servicos e lixeira privada servicos-lixeira no mesmo caminho; desfazer em até 30 dias; expurgo por scripts/expurgar-fotos-removidas.ts; checagem de gestora, salão e limite de 3 fotos antes de gravar; fallback em memória sem config (DEC-029 §2.1).",
+        "Gates 2026-11-22: check:plan, test:arch 21, tsc, lint, test:ui 55, vitest 1165 PASS, test:integration:e2e 145 (PG 55435), build, test:e2e 23/23.",
+        "Prova real aprovada por Thyago no projeto Supabase de teste: enviar, ler pelo link público, remover para a lixeira, restaurar e expurgar uma imagem sintética.",
+        "Revisão nível 3 (Opus alto): 2 ajustes (reconciliar movimentações interrompidas), corrigidos em 7c1761e e conferidos contra os gates.",
+        "Pendente na implantação (OPS-03): criar os buckets no ambiente final e agendar o expurgo na VPS."
+      ]
     },
     {
       "id": "WA-PILOT",
-      "title": "Conexão real 360dialog e fluxos n8n",
+      "title": "Conexão real pela Evolution API e fluxos n8n",
       "status": "blocked",
       "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
       "dependsOn": [],
@@ -340,7 +345,7 @@
         "Provar mensagens operacionais, autenticação, repetição, status e comportamento da lista de espera; não confundir simulação com envio real."
       ],
       "evidence": [],
-      "blocker": "Conta, coexistência e preço precisam de confirmação de Thyago; depois configurar e validar adaptador e fluxos."
+      "blocker": "Provedor decidido: Evolution API (DEC-032, Thyago 2026-11-22). Piloto começa com wa.me. Falta revisar INT-01 para a Evolution API, identificar instância/endereço e ambiente n8n de teste, e provar com o número de teste de Thyago."
     },
     {
       "id": "GESTORA-RECOVERY",
@@ -355,6 +360,18 @@
       "blocker": "O responsável redefine manualmente, segundo padrão registrado como revisável; falta fechar a ferramenta e validar o procedimento."
     },
     {
+      "id": "LOAD-TEST",
+      "title": "Velocidade e carga antes do piloto",
+      "status": "needs_definition",
+      "spec": "docs/specs/mvp-v3/operations/OPS-05-CARGA-E-VELOCIDADE.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Relatório por commit com p50/p95/p99, erros e consumo do servidor nos cenários aprovados; nenhuma reserva duplicada ou divergência de dinheiro sob concorrência; gargalo principal nomeado."
+      ],
+      "evidence": [],
+      "blocker": "Thyago define carga-alvo, metas de tempo e a máquina (staging/VPS) onde o teste roda."
+    },
+    {
       "id": "PILOT",
       "title": "Preparação e aceite do salão piloto",
       "status": "blocked",
@@ -365,7 +382,8 @@
         "STORAGE",
         "WA-PILOT",
         "GESTORA-RECOVERY",
-        "AUD-FOLLOWUP"
+        "AUD-FOLLOWUP",
+        "LOAD-TEST"
       ],
       "acceptance": [
         "Migrations, backup/restore e rollback ensaiados; tarefas reais aceitas pelas usuárias; registrar limites. Receita somente quando recebida/conferida."

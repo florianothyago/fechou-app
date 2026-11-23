@@ -23,7 +23,9 @@ status: vigente
    - Bucket `servicos` com leitura pública só das fotos publicadas; caminho `salons/{salonId}/servicos/{servicoId}/{uuid}.webp`.
    - Envio pelo servidor: a rota valida papel `gestor`, tenant e limite de 3 fotos, converte com `sharp` para WebP 4:5 (até 1600 px) e grava; a chave de serviço do Supabase fica só no servidor (`.env`).
    - Declaração de autorização de imagem registrada com data e autora (`BR-CAD-006`).
-   - Remover foto: some da vitrine na hora; o arquivo é apagado por rotina depois de 30 dias (permite desfazer).
+   - Decisão de Thyago em 2026-11-22. Na remoção, a foto sai da consulta da vitrine e o objeto é movido para o bucket privado `servicos-lixeira`, com o mesmo caminho. Antes de 30 dias, a operação interna de desfazer move o objeto de volta e ocupa uma posição livre do serviço.
+   - Novos uploads usam `Cache-Control: no-store`. O link público deixa de servir o objeto na origem após a mudança de bucket. Cópias já no cache da rede de distribuição do Supabase podem levar até 60 segundos para expirar com Smart CDN. [Documentação do Supabase](https://supabase.com/docs/guides/storage/cdn/smart-cdn).
+   - Passados 30 dias, o script de expurgo apaga o objeto da lixeira e exclui o registro. A execução é agendada na implantação conforme [OPS-03](../specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md).
    - Porta `ArmazenamentoDeFotos` no módulo `catalogo`; adaptador `SupabaseStorageFotos`; teste com adaptador em memória.
 2. **E-mail pelo Resend, direto do Fechou** (não passa pelo n8n):
    - Canal `EMAIL` na outbox (`BR-MSG-003`), mesmo fluxo de idempotência e status.

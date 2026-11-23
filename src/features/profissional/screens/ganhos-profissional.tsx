@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ClockIcon, HelpCircleIcon, Undo2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { Money, PillTag, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
+import { CapsuleBarChart, Money, PillTag, ReadStateView, Segmented, Tile, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { useBalcao } from '@/features/agenda'
 import { getClosingRecoveryAppointment, submitClosing } from '@/features/fechamento'
@@ -21,7 +21,7 @@ import { useShellMe, type ShellMe } from '@/features/shell'
 import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import { type Ganhos, type ReciboDeGanhos } from '../api/ganhos-contract'
-import { agruparPorDia, barrasDoPeriodo, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo, type BarraDeGanhos } from '../model/ganhos-model'
+import { agruparPorDia, barrasDoPeriodo, quandoDoRepasse, rotuloDaBarra, tituloDoDia, tituloDoPeriodo } from '../model/ganhos-model'
 import { CorpoDoRecibo, ReciboFolha } from '../screens/recibo-folha'
 
 type Periodo = 'semana' | 'mes'
@@ -68,45 +68,34 @@ function Destaque({ ganhos, hoje }: { ganhos: Ganhos; hoje: string }) {
   )
 }
 
-/** Barras do período (lab `.wbars`). Altura proporcional à maior barra; o valor exibido é o do servidor. */
-function Barras({ barras, porSemana, compacto }: { barras: BarraDeGanhos[]; porSemana: boolean; compacto: boolean }) {
-  const maior = Math.max(0, ...barras.map((b) => b.valor))
-  return (
-    <ul aria-label={porSemana ? 'Ganho por semana' : 'Ganho por dia'} className={cn('flex h-[132px] items-end', compacto ? 'gap-[3px]' : 'gap-2')}>
-      {barras.map((b, i) => {
-        const altura = b.valor > 0 && maior > 0 ? Math.max(8, (b.valor / maior) * 80) : 4
-        return (
-          <li key={b.chave} aria-label={b.descricao} data-hoje={b.hoje || undefined} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-            {compacto ? null : (
-              <span aria-hidden="true" className={cn('text-caption tabular-nums', b.hoje ? 'font-semibold text-ink' : 'text-ink-2')}>
-                {b.futuro ? '' : rotuloDaBarra(b.valor)}
-              </span>
-            )}
-            <i
-              aria-hidden="true"
-              style={{ height: b.futuro ? 4 : altura }}
-              className={cn('block w-full rounded-full', b.hoje ? 'bg-purple' : b.futuro ? 'bg-ink/8' : 'bg-ink/10')}
-            />
-            <span aria-hidden="true" className={cn('text-caption', b.hoje ? 'font-semibold text-ink' : 'text-ink-2', compacto && i % 7 !== 0 && 'invisible')}>
-              {b.rotulo}
-            </span>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
 function GanhoNoPeriodo({ ganhos, periodo, hoje, onPeriodo }: { ganhos: Ganhos; periodo: Periodo; hoje: string; onPeriodo: (p: Periodo) => void }) {
   const { barras, porSemana } = barrasDoPeriodo(ganhos, periodo, hoje)
+  const compacto = periodo === 'mes' && !porSemana
   return (
     <Tile as="section" aria-label="Ganho no período" className="relative z-10 -mt-5 p-4">
       <Segmented options={PERIODOS} value={periodo} onChange={onPeriodo} label="Período" />
-      <div className="mx-0.5 mt-4 mb-3.5 flex items-baseline justify-between">
+      <div className="mx-0.5 mt-4 mb-2 flex items-baseline justify-between">
         <span className="text-body text-ink-2">{porSemana ? 'Ganho por semana' : 'Ganho por dia'}</span>
         <b className="text-title-sm font-semibold text-ink tabular-nums">{formatBRL(ganhos.total)}</b>
       </div>
-      <Barras barras={barras} porSemana={porSemana} compacto={periodo === 'mes' && !porSemana} />
+      <div className="mx-0.5 mb-3 border-t border-hair pt-2 text-meta text-ink-2 tabular-nums">
+        Comissões {formatBRL(ganhos.comissoes)} · Gorjetas {formatBRL(ganhos.gorjetas)} (100% sua)
+      </div>
+      <CapsuleBarChart
+        mode="single"
+        compact={compacto}
+        ariaLabel={porSemana ? 'Ganho por semana' : 'Ganho por dia'}
+        items={barras.map((b, i) => ({
+          id: b.chave,
+          label: b.rotulo,
+          primaryValue: b.valor,
+          active: b.hoje,
+          future: b.futuro,
+          topLabel: compacto ? undefined : rotuloDaBarra(b.valor),
+          hideLabel: compacto && i % 7 !== 0,
+          ariaLabel: b.descricao,
+        }))}
+      />
     </Tile>
   )
 }
