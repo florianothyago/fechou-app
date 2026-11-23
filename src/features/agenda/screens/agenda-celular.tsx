@@ -504,7 +504,7 @@ export function GestoraAgenda({ me }: { me: ShellMe }) {
   const [profId, setProfId] = React.useState<string | null>(null)
   const [marcarAberto, setMarcarAberto] = React.useState(false)
   const dia = escolhido ?? hoje?.data ?? null
-  const { consulta, estado } = useGrade(me.salonId, dia ?? '')
+  const { consulta, estado } = useGrade(me.salonId, dia)
   const agoraMin = hoje && dia === hoje.data ? minutosAgora(hoje) : null
 
   return (

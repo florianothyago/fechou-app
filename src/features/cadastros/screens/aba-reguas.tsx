@@ -9,6 +9,10 @@ import { plural } from '../model/model'
 import { useReguas } from '../hooks/use-cadastros'
 import { BarraABC, Botao, CabecalhoDaAba, COR_A, COR_B } from '../components/pecas'
 
+function pct(n: number): string {
+  return String(n).replace('.', ',')
+}
+
 function Legenda({ cor, texto, className }: { cor?: string; texto: string; className?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -57,9 +61,9 @@ export function AbaReguas({ onAbrir, onNova }: { onAbrir: (id: string) => void; 
                 <span className="text-label text-ink-3">usada em {plural(r.servicos.length, 'serviço', 'serviços')}</span>
                 <BarraABC a={r.percentualA} b={r.percentualB} c={r.percentualC} grande className="mt-1" />
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-label text-ink-2">
-                  <Legenda cor={COR_A} texto={`Salão ${r.percentualA}%`} />
-                  <Legenda cor={COR_B} texto={`Produto ${r.percentualB}%`} />
-                  <Legenda className="bg-purple" texto={`Execução ${r.percentualC}%`} />
+                  <Legenda cor={COR_A} texto={`Salão ${pct(r.percentualA)}%`} />
+                  <Legenda cor={COR_B} texto={`Produto ${pct(r.percentualB)}%`} />
+                  <Legenda className="bg-purple" texto={`Execução ${pct(r.percentualC)}%`} />
                 </div>
               </button>
             ))}
