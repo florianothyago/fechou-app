@@ -44,3 +44,16 @@ Navegador → app → Postgres do Fechou
 ## Para quando a VPS for escolhida
 
 VPS é um servidor virtual remoto. Antes de usá-la, definir domínio, HTTPS (conexão criptografada) e proxy (intermediário de acesso) para publicar com segurança; backup (cópia recuperável) e teste de restauração para proteger dados; armazenamento de segredos próprio para evitar credenciais nos arquivos; e agendamento do expurgo de fotos para cumprir a retenção. A configuração local não resolve essas decisões nem comprova prontidão para produção. Consulte [OPS-03](../specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md).
+
+## Vagas para testes paralelos
+
+Uma vaga (slot) separa o banco e a porta do aplicativo para que pessoas ou agentes rodem testes ao mesmo tempo. A vaga 0 é a padrão e mantém o banco anterior. Cada vaga de 1 a 9 tem projeto e volume Docker próprios.
+
+| Vaga | Porta PostgreSQL | Porta do aplicativo |
+| --- | --- | --- |
+| 0 | 55435 | 3101 |
+| 1–9 | 55441–55449, respectivamente | 3111–3119, respectivamente |
+
+Para preparar uma vaga nova, execute `FECHOU_TEST_SLOT=1 npm run db:e2e:up` e depois `FECHOU_TEST_SLOT=1 npm run db:e2e:migrate`. Use a mesma variável em `npm run test:integration:e2e` ou `npm run test:e2e`. Escolha uma vaga diferente para cada execução concorrente. Uma mensagem avisa se a porta já estiver ocupada.
+
+Para apagar o container e o volume de uma vaga criada para testes, execute `FECHOU_TEST_SLOT=1 npm run db:e2e:down`. O comando confere a identificação descartável antes de remover e recusa a vaga 0. O volume guarda os dados do banco; apagá-lo elimina os dados daquela vaga.

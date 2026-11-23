@@ -1,10 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
+import { testSlot } from './scripts/e2e-slot.mjs'
 
 if (process.env.FECHOU_E2E_GUARD !== 'verified') {
   throw new Error('E2E requires npm run test:e2e so the disposable PostgreSQL target is verified first.')
 }
 
-const baseURL = process.env.APP_URL ?? 'http://127.0.0.1:3101'
+const baseURL = process.env.APP_URL ?? `http://127.0.0.1:${testSlot().appPort}`
 
 export default defineConfig({
   testDir: './tests/e2e',

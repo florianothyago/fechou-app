@@ -1,10 +1,11 @@
+import { testSlot } from '../../scripts/e2e-slot.mjs'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { db } from '@/lib/db'
 import { cleanupSalon } from '../helpers/postgres-fixtures'
 
 const target = new URL(process.env.DATABASE_URL ?? 'http://invalid')
-if (process.env.FECHOU_E2E_GUARD !== 'verified' || target.port !== '55435' || target.hostname !== '127.0.0.1' || target.pathname !== '/fechou_e2e') throw new Error('Use verified exclusive E2E runner')
+if (process.env.FECHOU_E2E_GUARD !== 'verified' || target.port !== String(testSlot().port) || target.hostname !== '127.0.0.1' || target.pathname !== '/fechou_e2e') throw new Error('Use verified exclusive E2E runner')
 const salons: string[] = []
 const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const plus = (n:number) => new Date(new Date(`${today}T00:00Z`).getTime()+n*86400000).toISOString().slice(0,10)

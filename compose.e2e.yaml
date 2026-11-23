@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: fechou_e2e
       POSTGRES_PASSWORD: ${FECHOU_E2E_DB_PASSWORD:?Use npm run db:e2e:up to create the local configuration}
     ports:
-      - "127.0.0.1:55435:5432"
+      - "127.0.0.1:${FECHOU_E2E_PORT:-55435}:5432"
     labels:
       io.fechou.disposable: "true"
       io.fechou.e2e: "true"
@@ -23,4 +23,4 @@ services:
 
 volumes:
   e2e_data:
-    name: fechou_e2e_20261020_data
+    name: ${FECHOU_E2E_VOLUME:-fechou_e2e_20261020_data}

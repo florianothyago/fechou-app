@@ -11,6 +11,16 @@ project: Fechou
 
 > **Objetivo:** registrar o fechamento técnico do Lote 4 (`COR-07`, `UX-DECISIONS`, `UI-POLISH`, `AUD-FOLLOWUP`) e a conclusão das quatro fases da auditoria MVP.
 
+## Handoff #083 — banco de teste por worker na `main` (2026-11-22)
+
+- **Branch:** `florianothyago/test-slots`, coordenada pelo bot CTO no Orca. Fora da fila (infra de teste).
+- **Feito:** `FECHOU_TEST_SLOT` (0 a 9) em `scripts/e2e-slot.mjs`, usado por `scripts/e2e-postgres.mjs`, `compose.e2e.yaml` e `playwright.config.ts`. Slot 0 (padrão) igual a antes: PG 55435, app 3101, projeto `fechou-e2e-20261020`. Slots 1–9: PG 55441–55449, app 3111–3119, projeto `fechou-e2e-slot-N`, volume `fechou_e2e_slot_N_data` descartável. `npm run db:e2e:down` só aceita slot ≥ 1 e confere rótulos do volume e do container antes de apagar (`a99b46b9`). Guia em `docs/reference/DOCKER-LOCAL.md`.
+- **Correção à parte:** `AUD-NOVO-SALAO` quebrava depois das 21h (data calculada em UTC, agenda no dia de São Paulo); agora usa meio-dia do dia civil do salão (`62d34784`).
+- **Provas:** integração slots 1 e 2 simultâneos 145/145 cada (35,7 s); `test:e2e` slot 0 23/23; `test:e2e` slot 1 23/23 em paralelo com integração slot 0 145/145; `db:e2e:down` slots 1 e 2 sem tocar slot 0 nem o banco de dev.
+- **Gates:** `check:plan`, `test:arch` 21, `tsc`, `lint`, `test:ui` 55, `vitest` 1165 PASS / 142 SKIP.
+- **Calibração (TIME-DE-AGENTES):** nível 2, Codex `gpt-6.1-terra` high; 3 rodadas (parou certo após 2 falhas do mesmo teste; diagnóstico mostrou defeito antigo de fuso; correção nível 1 aprovada por Thyago). Sem revisão separada.
+- **Next Action Prompt:** regras de paralelo e corte de custo (HANDOFF enxuto, leitura só da tarefa, esforço médio no nível 2, saída de teste curta); `WA-PILOT` com Evolution API; `GESTORA-RECOVERY`.
+
 ## Handoff #082 — Docker local na `main` (2026-11-22)
 
 - **Branch:** `florianothyago/docker-local`, coordenada pelo bot CTO no Orca. Fora da fila (preparação local liberada pelo OPS-03 ENV-A).
