@@ -1,0 +1,4 @@
+volumes:
+  e2e_data:
+    labels:
+      io.fechou.disposable: "true"

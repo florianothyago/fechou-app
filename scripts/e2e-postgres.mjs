@@ -5,15 +5,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
+import { testSlot } from './e2e-slot.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const configPath = join(root, '.env.e2e.local')
 const composeFile = join(root, 'compose.e2e.yaml')
-const project = 'fechou-e2e-20261020'
-const port = 55435
-const appPort = 3101
+const { slot, project, volume, port, appPort } = testSlot()
 const action = process.argv[2]
-const actions = new Set(['up', 'verify', 'migrate', 'test', 'integration', 'ui', 'serve'])
+const actions = new Set(['up', 'verify', 'migrate', 'test', 'integration', 'ui', 'serve', 'down'])
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -57,6 +56,8 @@ function loadEnvironment(create = false) {
   return {
     ...process.env,
     ...values,
+    FECHOU_E2E_PORT: String(port),
+    FECHOU_E2E_VOLUME: volume,
     DATABASE_URL: url,
     DIRECT_URL: url,
     JWT_SECRET: values.FECHOU_E2E_JWT_SECRET,
@@ -69,7 +70,7 @@ function loadEnvironment(create = false) {
   }
 }
 
-const composeArgs = ['compose', '--project-name', project, '--env-file', configPath, '-f', composeFile]
+const composeArgs = ['compose', '--project-name', project, '--env-file', configPath, '-f', composeFile, ...(slot ? ['-f', join(root, 'compose.e2e-slot.yaml')] : [])]
 const compose = (args, env, capture = false) => run('docker', [...composeArgs, ...args], env, capture)
 
 async function assertPortFree(hostPort) {
@@ -149,10 +150,20 @@ async function startServer(env) {
 
 try {
   assert(actions.has(action), 'Usage: e2e-postgres.mjs up|verify|migrate|test|integration|ui|serve')
+  assert(action !== 'down' || slot > 0, 'O slot 0 nunca pode ser removido por este comando.')
   const env = loadEnvironment(action === 'up')
   compose(['config', '--quiet'], env)
 
-  if (action === 'up') {
+  if (action === 'down') {
+    const labels = JSON.parse(run('docker', ['volume', 'inspect', volume, '--format', '{{json .Labels}}'], env, true))
+    assert(labels['io.fechou.disposable'] === 'true' && labels['com.docker.compose.project'] === project, 'Identidade do volume não confere; nada foi removido.')
+    const id = compose(['ps', '-aq', 'postgres'], env, true)
+    if (id) {
+      const container = JSON.parse(run('docker', ['inspect', '--format', '{{json .Config.Labels}}', id], env, true))
+      assert(container['io.fechou.disposable'] === 'true' && container['com.docker.compose.project'] === project, 'Identidade do container não confere; nada foi removido.')
+    }
+    compose(['down', '-v'], env)
+  } else if (action === 'up') {
     const existing = compose(['ps', '-q', 'postgres'], env, true)
     if (!existing) {
       await assertPortFree(port)

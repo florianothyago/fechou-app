@@ -1,3 +1,4 @@
+import { testSlot } from '../../scripts/e2e-slot.mjs'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -12,7 +13,7 @@ import { auditProvenance } from '../helpers/audit-provenance'
 // Audit data belongs exclusively to the verified disposable E2E database.
 const runId = process.env.FECHOU_E2E_RUN_ID
 const url = new URL(process.env.DATABASE_URL ?? 'http://invalid')
-if (!runId || process.env.FECHOU_E2E_GUARD !== 'verified' || url.hostname !== '127.0.0.1' || url.port !== '55435' || url.pathname !== '/fechou_e2e') throw new Error('Auditoria exige o runner E2E e banco exclusivo 55435.')
+if (!runId || process.env.FECHOU_E2E_GUARD !== 'verified' || url.hostname !== '127.0.0.1' || url.port !== String(testSlot().port) || url.pathname !== '/fechou_e2e') throw new Error('Auditoria exige o runner E2E e banco exclusivo 55435.')
 const prisma = new PrismaClient()
 const password = 'Audit-local-only-2026!'
 const root = resolve('..', 'auditoria-20261104', `execucao-${runId}`, `worker-${process.pid}`)
@@ -82,7 +83,7 @@ test.beforeAll(async () => {
     await prisma.usuario.create({ data: { salonId: salon.id, nome: `Auditoria ${role}`, email: emails[role], senha: hash, papel: role, ...(role === 'profissional' ? { profissionalId: prof.id } : {}) } })
   }
   f = { salonId: salon.id, slug: salon.slug, professionalId: prof.id, otherProfessionalId: other.id, appointmentId: appointment.id, otherAppointmentId: otherAppointment.id, openAppointmentId: open.id, clientId: client.id, otherClientId: otherClient.id, serviceId: service.id, emails }
-  note({ kind: 'fixture', ...f, database: '127.0.0.1:55435/fechou_e2e', ...provenance, day })
+  note({ kind: 'fixture', ...f, database: `127.0.0.1:${testSlot().port}/fechou_e2e`, ...provenance, day })
 })
 test.afterAll(async () => {
   try { for (const id of ids) await cleanupSalon(id) }
