@@ -1,0 +1,105 @@
+# Nome próprio impede misturar este ambiente com outros projetos Compose.
+name: fechou-local
+services:
+  # Banco do Fechou; o volume guarda dados após desligar os serviços.
+  postgres:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: fechou
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha .env.docker}
+      POSTGRES_DB: fechou
+    ports:
+      - 127.0.0.1:55436:5432
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fechou -d fechou"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Aplica as alterações do banco antes de iniciar o aplicativo e termina.
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://fechou:${POSTGRES_PASSWORD}@postgres:5432/fechou
+      DIRECT_URL: postgresql://fechou:${POSTGRES_PASSWORD}@postgres:5432/fechou
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Aplicativo compilado; acessível apenas neste computador.
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgresql://fechou:${POSTGRES_PASSWORD}@postgres:5432/fechou
+      DIRECT_URL: postgresql://fechou:${POSTGRES_PASSWORD}@postgres:5432/fechou
+      JWT_SECRET: ${JWT_SECRET:?Preencha .env.docker}
+      APP_URL: http://127.0.0.1:3200
+      FECHOU_WEBHOOK_DELIVERY_ENABLED: "false"
+    ports:
+      - 127.0.0.1:3200:3000
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Banco separado da Evolution, sem porta publicada no computador.
+  evolution-db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha .env.docker}
+      POSTGRES_DB: evolution
+    volumes:
+      - evolution-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Evolution para estudos locais, sem conectar número ou enviar mensagens.
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.7
+    environment:
+      SERVER_URL: http://127.0.0.1:8085
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?Preencha .env.docker}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${POSTGRES_PASSWORD}@evolution-db:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: evolution_local
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+    ports:
+      - 127.0.0.1:8085:8080
+    volumes:
+      - evolution-data:/evolution/instances
+    depends_on:
+      evolution-db:
+        condition: service_healthy
+
+  # n8n guarda seus fluxos no volume próprio; não há fluxos configurados aqui.
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:1.114.4
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Preencha .env.docker}
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: America/Sao_Paulo
+    ports:
+      - 127.0.0.1:5679:5678
+    volumes:
+      - n8n-data:/home/node/.n8n
+volumes:
+  postgres-data:
+  evolution-db-data:
+  evolution-data:
+  n8n-data:

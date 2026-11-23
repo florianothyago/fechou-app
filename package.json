@@ -38,7 +38,10 @@
     "test:coverage": "vitest run --coverage",
     "worker:despesas": "bun run scripts/processar-despesas-recorrentes.ts",
     "worker:aniversarios": "bun run scripts/processar-aniversarios.ts",
-    "db:seed:demo": "node --env-file=.env.development.local scripts/seed-demo.cjs"
+    "db:seed:demo": "node --env-file=.env.development.local scripts/seed-demo.cjs",
+    "docker:up": "docker compose -f compose.local.yaml --env-file .env.docker up -d --build",
+    "docker:down": "docker compose -f compose.local.yaml --env-file .env.docker down",
+    "docker:logs": "docker compose -f compose.local.yaml --env-file .env.docker logs -f"
   },
   "overrides": {
     "js-yaml": "^4.3.2",

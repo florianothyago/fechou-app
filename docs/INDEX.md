@@ -20,6 +20,7 @@ project: Fechou
 - [PRD](product/PRD.md), [regras de negócio](product/Business-Rules.md), [ADRs](adr/README.md).
 - [Contratos e critérios do MVP v3](specs/mvp-v3/README.md): API, decisões, UI/backend, integração e operação.
 - [Correções COR-01..07](specs/mvp-v3/corrections/README.md): escopo, ordem e rastreabilidade da continuação após a auditoria.
+- [Docker local](reference/DOCKER-LOCAL.md): ambiente isolado para aprender e testar.
 - [Verificação manual da API](reference/API-MANUAL.md): navegador, login por cookie, cURL e resultados esperados por papel.
 - [Diagnóstico de cobertura QA](quality/QA-COVERAGE-2026-11-06.md): jornadas, asserções, provas e lacunas priorizadas; recomendações vinculadas às CORs.
 - [Complementos QA implementados](quality/QA-EXTENSIONS-2026-11-06.md): consentimento, histórico, recorrências/CSV, fix de despesas e baseline de cobertura.
