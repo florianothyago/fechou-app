@@ -10,16 +10,17 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
 
 ### 1.1. No Boot (Antes de Ler ou Editar Código)
 1. **Leia o Estado Operacional:** Abra [`docs/execution/STATE.md`](docs/execution/STATE.md) para ver a base atual, evidências, limites e próxima atividade.
-2. **Leia o Último Handoff:** Abra [`docs/execution/HANDOFF.md`](docs/execution/HANDOFF.md) para ler o que o agente anterior fez, as armadilhas descobertas e o `Next Action Prompt`.
-3. **Carregue a tarefa vigente:** Abra [`docs/execution/WORK-QUEUE.json`](docs/execution/WORK-QUEUE.json), confira estado/bloqueios e leia apenas a especificação indicada e as decisões aplicáveis. Waves e filas em `docs/archive/` são históricas; não despacham trabalho.
+2. **Leia o Último Handoff:** Abra [`docs/execution/HANDOFF.md`](docs/execution/HANDOFF.md) e leia somente a passagem mais recente para saber o que o agente anterior fez, as armadilhas descobertas e o `Next Action Prompt`.
+3. **Carregue a tarefa vigente:** Consulte somente o item pelo ID com `node -e "const q=require('./docs/execution/WORK-QUEUE.json');console.log(JSON.stringify(q.tasks.find(t=>t.id===process.argv[1]),null,2))" <ID>`, confira estado/bloqueios e leia apenas a especificação indicada e as decisões aplicáveis. Waves e filas em `docs/archive/` são históricas; não despacham trabalho.
 4. **Valide a Integridade Inicial:** Rode `npm run test:arch` no terminal.
 
 ### 1.2. No Shutdown (Antes de Entregar a Resposta Final ao Usuário)
 1. **Execute os 4 Gates Obrigatórios:**
    - `npm run test:arch` (6 regras `ARCH-001` a `ARCH-006` e seus casos negativos)
-   - `npx vitest run` (Suíte de testes unitários, casos de uso e rotas)
+   - `npx vitest run --reporter=dot` (Suíte de testes unitários, casos de uso e rotas)
    - `npx tsc --noEmit` (Verificação estrita de tipos)
    - `npm run test:ui` (catraca do front-end `UI-001..008`, `DEC-031`; se o número caiu, rode `node scripts/ui-ratchet.mjs --write`)
+   - Quando aplicável, execute Playwright com `--reporter=line`; as falhas continuam completas.
 2. **Trave a Catraca Arquitetural (*Ratchet*):** Se você migrou rotas para `src/modules/<subdominio>/`, remova-as da lista `LEGACY_ROUTES_PENDING_MIGRATION` em [`src/__tests__/architecture/dec-024-architecture.test.ts`](src/__tests__/architecture/dec-024-architecture.test.ts).
 3. **Atualize especificação, fila, estado e handoff:** Registre mudanças de contrato/aceite na especificação aplicável, atualize a tarefa na fila (sem chamar implementado de aceito), confira `npm run check:plan` e arquive instruções substituídas. Atualize [`STATE.md`](docs/execution/STATE.md) e registre a passagem de bastão em [`HANDOFF.md`](docs/execution/HANDOFF.md).
 
@@ -62,6 +63,7 @@ O Fechou adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por S
 
 ## 4. Regras Operacionais Inegociáveis
 
+- **Paralelismo:** workers em paralelo não podem tocar ambos `prisma/schema.prisma` ou migrations, nem o mesmo módulo. Cada worker paralelo usa um `FECHOU_TEST_SLOT` diferente (1–9) e executa `npm run db:e2e:down` com esse slot ao terminar; o slot 0 é o padrão para uso individual.
 - **Não commitar direto na `main`:** Todo trabalho deve ocorrer em branch/worktree própria.
 - **Preservar o worktree:** Não reverter, apagar ou sobrescrever mudanças existentes sem autorização explícita.
 - **Tolerância zero a quebra de testes de arquitetura:** Nenhum código pode ser entregue se `npm run test:arch` falhar.
