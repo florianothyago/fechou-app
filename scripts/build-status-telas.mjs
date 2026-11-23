@@ -674,8 +674,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 2,
-    diferencas: 'A lista de profissionais mostra caixas de seleção do navegador sem estilo ("Serviços de Bruna Hair" com checkboxes nativos em linha corrida), quebrando o visual. O lab tem uma linha por profissional com nome, WhatsApp, vínculo e botão "Convidar"; os serviços de cada uma não aparecem nesse passo.',
+    nota: 4,
+    diferencas: 'Uma linha por profissional com nome, WhatsApp, vínculo e convite, como no lab. Os serviços de cada uma aparecem como pílulas marcáveis ("Faz quais serviços"), que o lab não tem nesse passo; ficaram porque o app usa a escolha para liberar a reserva online.',
   },
   {
     tela: 'onb-05-gestora-passo-5',
@@ -788,12 +788,12 @@ const data = [
   },
   {
     tela: 'onb-08-convite-expirado',
-    endereco: '/aceitar-convite?token=expirado',
+    endereco: '/aceitar-convite?token=<convite vencido>',
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 2,
-    diferencas: 'O lab explica "Este convite expirou · Convites valem 48 horas" e tem o botão "Pedir novo convite" pelo WhatsApp. O app diz "Este link não funciona · Token invalido ou expirado Peça à gestora...", com termo técnico, sem acento, sem ponto entre as frases e sem botão.',
+    nota: 5,
+    diferencas: 'Igual ao lab: "Este convite expirou · Convites valem 48 horas" e botão "Pedir novo convite" pelo WhatsApp. A captura anterior usava um token inventado e caía na tela de link quebrado, que agora diz "Este link de convite está incompleto ou não vale mais" em vez de "Token invalido".',
   },
   {
     tela: 'pro-01-inicio',

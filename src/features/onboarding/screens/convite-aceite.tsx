@@ -397,7 +397,7 @@ function ConviteInvalido({ mensagem }: { mensagem: string }) {
           </svg>
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Este link não funciona</h1>
-        <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">{mensagem} Peça à gestora do salão para enviar o convite de novo.</p>
+        <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">{/Peça/.test(mensagem) ? mensagem : `${mensagem.trim().replace(/[^.!?]$/, '$&.')} Peça à gestora do salão para enviar o convite de novo.`}</p>
       </div>
     </Tela>
   )

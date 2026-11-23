@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
+import { ServicosDaProfissional } from '../components/servicos-da-profissional'
 import { carregarSecao, salvarSecao, type ConfigFeriado, type ConfigSalao } from '@/features/configuracoes'
 import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
@@ -114,7 +115,6 @@ function mensagemDeErro(erro: unknown): string {
 }
 
 // ---------- peças visuais (classes do lab: .field3, .tile, .pbtn) ----------
-
 const campo = cn(
   'h-12 w-full rounded-[14px] border-0 bg-white px-4 text-title-sm text-ink shadow-soft ring-1 ring-inset ring-ink/8 placeholder:text-ink-3',
   focusRing,
@@ -450,7 +450,7 @@ function PassoEquipe({
                 <b className="block truncate text-body-lg font-semibold text-ink">{p.nome}</b>
                 <span className="block text-meta text-ink-3">{telefoneEmTexto(p.whatsapp) || 'sem WhatsApp'}</span>
               </div>
-              <fieldset className="w-full"><legend>Serviços de {p.nome}</legend>{servicosDisponiveis.map(s => <label key={s.id} className="mr-3"><input type="checkbox" aria-label={`${s.nome} para ${p.nome}`} checked={(selecoes[p.id] ?? p.servicoIds).includes(s.id)} onChange={e => mudarSelecao(p.id, e.target.checked ? [...(selecoes[p.id] ?? p.servicoIds),s.id] : (selecoes[p.id] ?? p.servicoIds).filter(id=>id!==s.id))} /> {s.nome}</label>)}</fieldset>
+              <ServicosDaProfissional nome={p.nome} servicos={servicosDisponiveis} marcados={selecoes[p.id] ?? p.servicoIds} onChange={(ids) => mudarSelecao(p.id, ids)} />
               {status === 'sem_acesso' ? (
                 <input
                   aria-label={`E-mail de ${p.nome}`}
@@ -510,7 +510,7 @@ function PassoEquipe({
                 className={cn('h-10 rounded-[10px] bg-white px-3 text-body-sm ring-1 ring-inset ring-ink/12 disabled:opacity-70', focusRing)}
               />
             </div>
-            <fieldset className="w-full"><legend>Serviços de {l.nome || 'nova profissional'}</legend>{servicosDisponiveis.map(s => <label key={s.id} className="mr-3"><input type="checkbox" aria-label={`${s.nome} para ${l.nome || 'nova profissional'}`} checked={l.servicoIds.includes(s.id)} onChange={e=>mudarLinha(l.chave,{selecaoAlterada:true,servicoIds:e.target.checked?[...l.servicoIds,s.id]:l.servicoIds.filter(id=>id!==s.id)})} /> {s.nome}</label>)}</fieldset>
+            <ServicosDaProfissional nome={l.nome || 'nova profissional'} servicos={servicosDisponiveis} marcados={l.servicoIds} onChange={(ids) => mudarLinha(l.chave, { selecaoAlterada: true, servicoIds: ids })} />
             <Etiqueta tom="espera">Comissionada</Etiqueta>
             {l.conviteUrl ? (
               <>

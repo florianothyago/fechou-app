@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test'
 import path from 'path'
+import { SignJWT, decodeJwt } from 'jose'
 
 const BASE = 'http://localhost:3001'
 const OUT = path.resolve(process.cwd(), 'docs/prototypes/ui-exploration-20261028/app-shots')
@@ -69,7 +70,12 @@ if (want('onb')) {
   await snap(q, 'onb-06-convite-boas-vindas')
   await q.locator('button:has-text("Começar")').first().click(); await q.waitForTimeout(800)
   await snap(q, 'onb-07-criar-senha')
-  await q.goto(`${BASE}/aceitar-convite?token=token-expirado`); await q.waitForTimeout(1200)
+  // Convite vencido de verdade: mesmo conteúdo do convite acima, assinado com validade no passado.
+  // Um token inventado cai na tela de link quebrado, não na de convite expirado.
+  const agora = Math.floor(Date.now() / 1000)
+  const vencido = await new SignJWT(decodeJwt(token)).setProtectedHeader({ alg: 'HS256' }).setIssuedAt(agora - 3 * 86400).setExpirationTime(agora - 86400)
+    .sign(new TextEncoder().encode(process.env.JWT_SECRET?.trim() || 'fechou-development-only-secret'))
+  await q.goto(`${BASE}/aceitar-convite?token=${vencido}`); await q.waitForTimeout(1200)
   await snap(q, 'onb-08-convite-expirado')
   await ctx.close(); await ctx2.close()
 }

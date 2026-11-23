@@ -104,7 +104,7 @@ export class IdentidadeUseCases{
    const expired=await this.crypto.expiredInvite?.(token)
    const salon=expired?await this.repo.salon(expired.salonId):null
    if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
-   throw new ValidationError('Token invalido ou expirado')
+   throw new ValidationError('Este link de convite está incompleto ou não vale mais.')
   }
   if(payload.redefinirUsuarioId){
    const alvo=await this.resetTarget(payload);const salon=await this.repo.salon(payload.salonId);if(!salon)throw new NotFoundError('Salao nao encontrado')
@@ -125,7 +125,7 @@ export class IdentidadeUseCases{
    const expired=await this.crypto.expiredInvite?.(input.token)
    const salon=expired?await this.repo.salon(expired.salonId):null
    if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
-   throw new ValidationError('Token invalido ou expirado')
+   throw new ValidationError('Este link de convite está incompleto ou não vale mais.')
   }
   if(payload.redefinirUsuarioId){
    const alvo=await this.resetTarget(payload)

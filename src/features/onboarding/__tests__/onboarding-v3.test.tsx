@@ -317,9 +317,10 @@ describe('profissional aceita o convite (onb-06 … onb-08)', () => {
     expect(chamadas.find((c) => c.method === 'POST')?.body).toEqual({ token: 'rc', senha: 'senha-forte', nome: 'Carla' })
     cleanup()
 
-    instalar((c) => (c.url.startsWith('/api/auth/aceitar-convite') ? { status: 400, body: { erro: 'Token invalido ou expirado' } } : undefined))
+    instalar((c) => (c.url.startsWith('/api/auth/aceitar-convite') ? { status: 400, body: { erro: 'Este link de convite está incompleto ou não vale mais.' } } : undefined))
     montar(<ConviteAceite token="ruim" />)
     expect(await screen.findByRole('heading', { name: 'Este link não funciona' })).toBeTruthy()
+    expect(screen.getByText('Este link de convite está incompleto ou não vale mais. Peça à gestora do salão para enviar o convite de novo.')).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Pedir novo convite' })).toBeNull()
   })
 })
