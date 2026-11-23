@@ -468,8 +468,8 @@
   "executionPolicy": {
     "plan": "docs/specs/mvp-v3/corrections/EXECUTION-BATCHES.md",
     "workerModel": "gpt-6.1-terra",
-    "reasoningEffort": "high",
-    "maxParallelImplementers": 1,
-    "coordination": "Retomada autorizada em 2026-11-07: um implementador por vez e uma revisão separada; fechar TMP-03, E2E e revisão do lote1 existente. Coordenação única de fila/estado/handoff; PostgreSQL55435/app3101 serializados. Não redesdobrar matrizes já comprovadas; lotes seguintes respeitam definições e dependências."
+    "reasoningEffort": "medium",
+    "maxParallelImplementers": 9,
+    "coordination": "Workers em paralelo não podem tocar ambos prisma/schema.prisma ou migrations, nem o mesmo módulo; cada um usa FECHOU_TEST_SLOT diferente de 1 a 9 e executa npm run db:e2e:down com esse slot ao terminar. Slot 0 é o padrão para uso individual. O esforço e a revisão seguem o nível da tarefa em docs/reference/TIME-DE-AGENTES.md; coordenação única da fila, estado e handoff. Lotes respeitam definições e dependências."
   }
 }
