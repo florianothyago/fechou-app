@@ -15,6 +15,7 @@ import {
   PlusIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import posthog from 'posthog-js'
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
@@ -59,6 +60,10 @@ import {
   type DiaDoSalao,
   type Passo,
 } from '../model/model'
+
+const posthogEnabled = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
+)
 
 interface EstadoInicial {
   salao: ConfigSalao
@@ -747,6 +752,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
       if (passo === 2) await salvarServicos()
       if (passo === 3) await salvarEquipe()
       await atualizar()
+      if (posthogEnabled) posthog.capture('onboarding_step_completed', { step: PASSOS[passo] })
       setPasso((p) => Math.min(4, p + 1) as Passo)
     } catch (e) {
       setErro(e instanceof Error && !(e instanceof OnboardingApiError) && !('kind' in e) ? e.message : mensagemDeErro(e))

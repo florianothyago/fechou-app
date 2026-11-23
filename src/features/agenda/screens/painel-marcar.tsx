@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { CalendarDaysIcon, Loader2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import posthog from 'posthog-js'
 
 import { Pill, PillGroup, ReadStateView, Sheet3, SidePanel, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
@@ -47,6 +48,9 @@ export interface PainelMarcarProps {
 }
 
 const rotuloSecao = 'mt-5 mb-2 px-0.5 text-body-sm font-medium text-ink-2'
+const posthogEnabled = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
+)
 
 function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<PainelMarcarProps, 'open' | 'modo'> & { pedido: PedidoDeMarcar }) {
   const sessao = useSessaoDaAgenda()
@@ -62,6 +66,14 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
   const [escolherOutro, setEscolherOutro] = React.useState(false)
 
   const comando = useComandoCriar(scope, async (recibo) => {
+    if (posthogEnabled) {
+      posthog.capture('appointment_created', {
+        additional_count: extras.length,
+        client_type: cliente?.tipo ?? 'unknown',
+        scheduled_for_today: quando.data === hoje,
+        marked_arrived: Boolean(pedido.chegouAgora),
+      })
+    }
     if (pedido.chegouAgora) {
       const ok = await registrarChegada(recibo.id)
       toast(ok ? 'Marcada e já na espera.' : 'Marcada, mas a chegada não foi registrada. Abra o atendimento e toque em Chegou.')

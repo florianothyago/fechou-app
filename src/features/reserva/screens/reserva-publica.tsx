@@ -22,6 +22,7 @@ import {
   MessageCircleIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import posthog from 'posthog-js'
 
 import { formatBRL, Money, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
@@ -60,6 +61,9 @@ import { QuandoCliente } from './quando-cliente'
 
 type Etapa = 'vitrine' | 'com-quem' | 'quando' | 'dados' | 'confirmada'
 const QUALQUER = 'qualquer'
+const posthogEnabled = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
+)
 
 interface Rascunho {
   etapa: Etapa
@@ -235,6 +239,13 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
         chave.current,
       )
       chave.current = null
+      if (posthogEnabled) {
+        posthog.capture('public_booking_created', {
+          additional_count: r.adicionais.length,
+          has_professional_preference: r.profissional !== null && r.profissional !== QUALQUER,
+          booking_origin: origem,
+        })
+      }
       setConfirmada({
         recibo,
         nome,
@@ -278,6 +289,12 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
         { servicoId: servico.id, profissionalId: r.profissional && r.profissional !== QUALQUER ? r.profissional : null, clienteNome: p.nome, clienteTelefone: p.telefone, data: diaEspera, periodo: p.periodo },
         novaChave(),
       )
+      if (posthogEnabled) {
+        posthog.capture('public_waitlist_joined', {
+          period: p.periodo,
+          has_professional_preference: r.profissional !== null && r.profissional !== QUALQUER,
+        })
+      }
       if (!nome.trim()) setNome(p.nome)
       if (!telefoneValido(telefone)) setTelefone(p.telefone)
       setNaEspera((s) => new Set(s).add(diaEspera))

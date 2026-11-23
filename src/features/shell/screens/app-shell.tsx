@@ -1,7 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
+import posthog from 'posthog-js'
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
@@ -21,9 +22,21 @@ import { useIsDesktop } from '../hooks/use-is-desktop'
  * Enquanto elas não forem migradas (UI-0x), esconde só ela, para não aparecerem duas barras.
  */
 const ESCONDE_BARRA_ANTIGA = 'nav[aria-label="Navegacao do portal profissional"]{display:none!important}'
+const posthogEnabled = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
+)
 
 function Moldura({ me, pathname, children }: { me: ShellMe; pathname: string; children: ReactNode }) {
   const computador = useIsDesktop()
+
+  useEffect(() => {
+    if (!posthogEnabled) return
+    posthog.identify(me.id, {
+      email: me.email,
+      name: me.nome,
+      role: me.papel,
+    })
+  }, [me.email, me.id, me.nome, me.papel])
   const lateral = computador && me.papel !== 'profissional'
   const permitido = papelPodeVer(me.papel, pathname)
 
