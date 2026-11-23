@@ -6,7 +6,7 @@ lifecycle: reference
 
 # CORE-01 — Identidade autorizada e salão realmente pronto
 
-Base ee09ad4. Status: READY nas fatias A/B; recuperação produtiva dependente de D-03. Fontes: IMP-03/04 e AC-03.1..5, AC-04.1..4. Não reabrir DEC-021..025.
+Base ee09ad4. Status: READY nas fatias A/B. Para recuperação manual da gestora, veja GESTORA-RECOVERY abaixo. Fontes: IMP-03/04 e AC-03.1..5, AC-04.1..4. Não reabrir DEC-021..025.
 
 ## Leitura e ownership
 
@@ -33,6 +33,32 @@ Separar normalização de email (trim/minúsculas) de eventual migração de uni
 ### CID-D — Prontidão coerente
 
 Substituir contagens independentes por DTO aditivo `{completo,pendencias:[{code,entityId?,action}],profissionais,servicos,reguas}` derivado de profissional/serviço ativos, regra aplicável ao serviço que será cobrado e expediente válido; fuso é pendência explícita após CORE-02. Sublocada respeita `geraFinanceiro`, não exige régua artificial. `pular onboarding` é apresentação, não prontidão. AC-CID-D1: régua de serviço inativo não conta; serviço comissionado sem régua não é pronto; conjunto válido permite reserva+fechamento; exceção sublocada preservada. AC-CID-D2: backend deriva estado após recarga, sem flags falsas ou cadastros fictícios. API/invariantes de catálogo pertencem a seu dono; UI-01 consome o DTO.
+
+## GESTORA-RECOVERY — Recuperação manual da gestora
+
+O responsável pelo sistema opera o script manualmente no ambiente autorizado. Este é o [padrão revisável da D-03](../DECISIONS.md#atualização-de-2026-11-22--recuperação-manual-da-gestora).
+
+1. Confirme por um canal confiável a solicitação da gestora e os identificadores do salão e da conta. Disponibilize `DATABASE_URL` no ambiente do processo a partir da configuração protegida do banco autorizado.
+2. Simule para validar que os dois identificadores correspondem a uma gestora. A simulação só consulta o banco e dispensa a senha.
+
+       bun --no-env-file scripts/recuperar-gestora.ts --salon-id ID_DO_SALAO --user-id ID_DA_GESTORA --dry-run
+
+3. Use `--apply` com os mesmos identificadores para efetivar a troca. Forneça uma senha nova pela entrada padrão, usando leitura oculta. O exemplo abaixo funciona em Bash ou Zsh com o rastreamento de comandos desativado. Use até 72 bytes, sem quebras de linha, e cumpra o mínimo de seis caracteres do Fechou.
+
+       (
+         set +x
+         printf 'Nova senha: ' >&2
+         if IFS= read -r -s senha; then
+           printf '\n' >&2
+           printf '%s\n' "$senha"
+         fi
+       ) | bun --no-env-file scripts/recuperar-gestora.ts --salon-id ID_DO_SALAO --user-id ID_DA_GESTORA --apply
+
+4. Oriente a gestora a entrar com a nova senha, usando o canal seguro combinado. Registre apenas o horário, os identificadores, o responsável e o resultado da operação. Se o comando indicar falha, confira o estado da conta antes de tentar novamente.
+
+A aplicação grava a nova senha protegida e a nova versão de sessão na mesma transação. A escrita exige que o salão, a conta, o papel de gestora e a versão de sessão ainda correspondam ao que foi consultado. A versão cresce mesmo quando duas trocas ocorrem no mesmo milissegundo. As sessões anteriores recebem HTTP 401 no próximo acesso protegido, e o login com a nova senha emite uma sessão válida.
+
+A prova automatizada executa o script em PostgreSQL descartável, confirma que a simulação preserva as contas, verifica a rejeição de alvos indevidos, confere que outra usuária e outro salão mantêm seus dados e sessões e valida o HTTP 401 pelo controle de acesso existente.
 
 ## Testes, integração e reversão
 
