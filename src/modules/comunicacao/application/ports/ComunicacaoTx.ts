@@ -71,6 +71,7 @@ export interface MessageLease {
 
 export interface MessageCompletion {
   status: 'ENVIADO' | 'FALHOU' | 'PREPARADA_TESTE'
+  providerMessageId?: string
   erroDetalhe: string | null
   resultadoIncerto: boolean
   enviadoEm: Date | null

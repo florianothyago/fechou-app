@@ -337,6 +337,7 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
       },
       data: {
         status: value.status,
+        ...(value.status === 'ENVIADO' && value.providerMessageId ? { provedorMensagemId: value.providerMessageId } : {}),
         erroDetalhe: value.erroDetalhe,
         resultadoIncerto: value.resultadoIncerto,
         enviadoEm: value.enviadoEm,

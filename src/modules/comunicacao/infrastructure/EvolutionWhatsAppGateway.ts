@@ -86,7 +86,7 @@ export class EvolutionWhatsAppGateway implements MessagingGateway {
       if (typeof receipt?.key?.id !== 'string' || !receipt.key.id.trim()) {
         return { ok: false, error: 'EVOLUTION_RESPOSTA_INVALIDA', uncertain: true }
       }
-      return { ok: true }
+      return { ok: true, providerMessageId: receipt.key.id }
     } catch {
       return {
         ok: false,

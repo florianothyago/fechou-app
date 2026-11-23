@@ -10,7 +10,7 @@ export type MessageClaim = { skip: true } | ClaimedMessage
 export interface CommunicationInput { tipo: string; conteudo: string; nome?: string; clienteId?: string; clienteIds?: string[] }
 export interface PreparedCommunication { campanhaId: string | null; links: { id: string; clienteId: string; nome: string; waMeUrl: string; status: string; motivoStatus: string | null }[]; bloqueados: number }
 export interface CampaignRecord { id: string; salonId: string; nome: string; createdAt: Date; conteudo: string }
-export interface GatewayResult { ok: boolean; error?: string; uncertain?: boolean; simulated?:boolean }
+export interface GatewayResult { ok: boolean; error?: string; uncertain?: boolean; simulated?: boolean; providerMessageId?: string }
 export interface MessagingGateway { send(input: { url: string; secret: string | null; key: string; payload: Record<string, unknown> }): Promise<GatewayResult> }
 export interface CommunicationBacklogRawMetrics {
  readonly pendingEventsCount: number

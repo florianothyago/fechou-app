@@ -48,7 +48,7 @@ describe('EvolutionWhatsAppGateway', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ key: { id: 'wa-1' } }, { status: 201 }))
     const gateway = new EvolutionWhatsAppGateway({ ...config, fetcher })
 
-    await expect(gateway.send({ ...input, payload })).resolves.toEqual({ ok: true })
+    await expect(gateway.send({ ...input, payload })).resolves.toEqual({ ok: true, providerMessageId: 'wa-1' })
     expect(fetcher).toHaveBeenCalledExactlyOnceWith(
       'http://127.0.0.1:8085/message/sendText/piloto-ficticio',
       {
@@ -66,7 +66,7 @@ describe('EvolutionWhatsAppGateway', () => {
     const baseUrl = `http://${hostname}:8080`
     const gateway = new EvolutionWhatsAppGateway({ ...config, baseUrl, fetcher })
 
-    await expect(gateway.send(input)).resolves.toEqual({ ok: true })
+    await expect(gateway.send(input)).resolves.toEqual({ ok: true, providerMessageId: 'wa-1' })
     expect(fetcher).toHaveBeenCalledExactlyOnceWith(
       `${baseUrl}/message/sendText/piloto-ficticio`, expect.any(Object),
     )
@@ -113,7 +113,11 @@ describe('EvolutionWhatsAppGateway', () => {
     })
   })
 
-  it.each([() => Response.json({}), () => new Response('não é JSON')])('trata resposta sem recibo como resultado incerto', async response => {
+  it.each([
+    () => Response.json({}),
+    () => Response.json({ key: { id: ' ' } }),
+    () => new Response('não é JSON'),
+  ])('trata resposta sem recibo como resultado incerto', async response => {
     const gateway = new EvolutionWhatsAppGateway({ ...config, fetcher: vi.fn<typeof fetch>().mockResolvedValue(response()) })
 
     await expect(gateway.send(input)).resolves.toEqual({

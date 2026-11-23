@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-22
+updated: 2026-11-23
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -15,9 +15,10 @@ project: Fechou
 
 - **Branch:** `florianothyago/wa-pilot-fase-1`. Integração externa, nível 3. Revisão independente antes da integração da branch.
 - **Entrega:** [INT-01](../specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md) com os casos do chatbot e checagem determinística para a VPS. `criarAdaptadorEvolution` expõe o adaptador de texto pela porta existente e requer seleção explícita.
+- **Decisão de 2026-11-23:** Thyago definiu envio automatizado direto Fechou → Evolution e n8n apenas nos fluxos de conversa. O adaptador devolve `key.id` como `providerMessageId`. A finalização do envio grava em `MensagemDisparo.provedorMensagemId` na mesma operação que consolida a tentativa. A transição foi verificada com Prisma simulado.
 - **Prova local:** Evolution 2.3.7 em `127.0.0.1:8085`, HTTP 401 para chave inválida, 200 para a lista vazia autenticada e 404 para sessão e rota de envio de instância ausente. O POST diagnóstico usou corpo vazio, sem destinatário. Envio externo desativado.
-- **Verificações:** arquitetura 21/21, interface 55/55, Vitest 1188 passaram e 142 foram pulados, incluindo 23/23 do adaptador, além de TypeScript e `check:plan`. O comando `db:e2e:down` encontrou a vaga 2 sem credenciais locais. Docker confirmou ausência de contêiner e volume da vaga.
-- **Próxima ação:** revisar a fase 1 e manter `wa.me` no piloto. Antes de ativar, validar o fluxo n8n, a correlação de eventos e a trava vigente do planejador. Pareamento, mensagens reais com o número de teste e condições de implantação dependem de autorização e prova.
+- **Verificações de 2026-11-23:** arquitetura 21/21, interface 55/55, Vitest 1205 passaram e 142 foram pulados, além de TypeScript e `check:plan`. O comando `db:e2e:down` encontrou a vaga 2 sem credenciais locais. Docker confirmou ausência de contêiner e volume da vaga.
+- **Próxima ação:** manter `wa.me` no piloto. Na fase 2, ligar o adaptador à fila, receber `messages.update` no Fechou e correlacionar os eventos por salão e recibo. Validar a trava vigente do planejador e os fluxos de conversa no n8n. Pareamento, mensagens reais com o número de teste e condições de implantação dependem de autorização e prova.
 - O handoff do banco de teste por worker está preservado em `108a31f`. Guia de vagas em [Docker local](../reference/DOCKER-LOCAL.md#vagas-para-testes-paralelos).
 
 ## Handoff #082 — Docker local na `main` (2026-11-22)
