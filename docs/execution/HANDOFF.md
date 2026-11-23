@@ -11,6 +11,13 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #084 — economia de contexto dos workers (2026-11-22)
+
+- **Feito:** passagens até #080 arquivadas sem alterar conteúdo; boot consulta só a última passagem e a tarefa pelo ID; backend nível 2 usa esforço médio; Vitest e Playwright usam saídas compactas; regras de paralelismo, slots e criação de bots alinhadas em AGENTS, TIME-DE-AGENTES e fila.
+- **Provas na branch:** check:plan, test:arch (21), tsc, lint, test:ui (55), Vitest (1165 aprovados, 142 ignorados). Sem integração ou E2E nesta tarefa.
+- **Calibração:** nível 1, Codex `gpt-6.1-terra` low, 2 rodadas; HANDOFF de 30 KB para 5 KB.
+- **Next Action Prompt:** consultar a fila pelo ID e respeitar bloqueios e regras de paralelismo vigentes.
+
 ## Handoff #083 — banco de teste por worker na `main` (2026-11-22)
 
 - **Branch:** `florianothyago/test-slots`, coordenada pelo bot CTO no Orca. Fora da fila (infra de teste).
