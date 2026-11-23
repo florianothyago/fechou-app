@@ -321,14 +321,19 @@
     {
       "id": "STORAGE",
       "title": "Adaptador real para fotos",
-      "status": "needs_definition",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/backend/BE-03-RESERVA-PUBLICA.md",
       "dependsOn": [],
       "acceptance": [
         "Contrato vigente de fotos comprovado com upload e leitura autorizados por salão no ambiente identificado; fallback respeitado."
       ],
-      "evidence": [],
-      "blocker": "Storage escolhido; conferir configuração, credenciais locais e fechar escopo do adaptador antes de implementar."
+      "evidence": [
+        "Branch florianothyago/storage-fotos (49e1f9c, af4193c, 7c1761e): adaptador Supabase Storage no catálogo, bucket público servicos e lixeira privada servicos-lixeira no mesmo caminho; desfazer em até 30 dias; expurgo por scripts/expurgar-fotos-removidas.ts; checagem de gestora, salão e limite de 3 fotos antes de gravar; fallback em memória sem config (DEC-029 §2.1).",
+        "Gates 2026-11-22: check:plan, test:arch 21, tsc, lint, test:ui 55, vitest 1165 PASS, test:integration:e2e 145 (PG 55435), build, test:e2e 23/23.",
+        "Prova real aprovada por Thyago no projeto Supabase de teste: enviar, ler pelo link público, remover para a lixeira, restaurar e expurgar uma imagem sintética.",
+        "Revisão nível 3 (Opus alto): 2 ajustes (reconciliar movimentações interrompidas), corrigidos em 7c1761e e conferidos contra os gates.",
+        "Pendente na implantação (OPS-03): criar os buckets no ambiente final e agendar o expurgo na VPS."
+      ]
     },
     {
       "id": "WA-PILOT",
