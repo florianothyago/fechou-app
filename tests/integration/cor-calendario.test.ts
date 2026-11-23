@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { db } from '@/lib/db'
+import { GET as vitrine } from '@/app/api/vitrine/[slug]/route'
+import { fotosMemoria } from '@/modules/catalogo/infrastructure/ArmazenamentoFotosMemoria'
 import { POST as criar } from '@/app/api/agenda/route'
 import { GET as disponibilidadeHttp } from '@/app/api/agenda/disponibilidade/route'
 import { GET as publicGet, POST as publicPost } from '@/app/api/agendar/[slug]/route'
@@ -26,6 +28,28 @@ function request(f: Awaited<ReturnType<typeof fixture>>, dataHora: string, clien
 describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('COR-03 PostgreSQL', () => {
   afterEach(() => vi.useRealTimers())
   afterAll(async () => { for (const id of salons) await cleanupSalon(id); await db.$disconnect() })
+
+  it('vitrine reflete alterações e reserva recusa serviço inativo', async () => {
+    const f = await fixture()
+    await db.profissionalServico.create({data:{salonId:f.salon.id,profissionalId:f.profissional.id,servicoId:f.servico.id}})
+    const params = {params:Promise.resolve({slug:f.salon.slug})}
+    const read = async () => (await (await vitrine(new Request('http://localhost/api/vitrine/test'), params)).json()).servicos
+    expect((await read()).find((s: {id:string}) => s.id === f.servico.id)).toBeDefined()
+    const caminho = `${f.salon.id}/teste.webp`
+    await fotosMemoria.gravar(caminho, new Uint8Array([1,2,3]))
+    await db.servicoFoto.create({data:{salonId:f.salon.id,servicoId:f.servico.id,caminho,ordem:0,autorizacaoDeclaradaPor:'teste',autorizacaoEm:new Date()}})
+    await db.servico.update({where:{id:f.servico.id},data:{nome:'Novo nome',precoBase:123}})
+    expect((await read()).find((s: {id:string}) => s.id === f.servico.id)).toMatchObject({nome:'Novo nome',preco:123,fotos:['data:image/webp;base64,AQID']})
+    const catalog = await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params)
+    const cookie = catalog.headers.get('set-cookie')!.split(';')[0]
+    await db.servico.update({where:{id:f.servico.id},data:{ativo:false}})
+    expect((await read()).find((s: {id:string}) => s.id === f.servico.id)).toBeUndefined()
+    const date = new Date(Date.now()+3*86400000).toISOString().slice(0,10)
+    const response = await publicPost(new Request(`http://localhost/api/agendar/${f.salon.slug}`,{method:'POST',headers:{'content-type':'application/json',cookie,'idempotency-key':randomUUID()},body:JSON.stringify({profissionalId:f.profissional.id,servicoId:f.servico.id,dataHora:`${date}T10:00`,clienteNome:'Cliente teste',clienteTelefone:'11988887777'})}),params)
+    expect(response.status).toBeGreaterThanOrEqual(400)
+    expect(await db.agendamento.count({where:{salonId:f.salon.id,cliente:{nome:'Cliente teste'}}})).toBe(0)
+    await fotosMemoria.remover(caminho)
+  })
 
   it('TMP-03: serviço e adicional compõem duração nas vagas e na reserva pública', async () => {
     const f = await fixture()
