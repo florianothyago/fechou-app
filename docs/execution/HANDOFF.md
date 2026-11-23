@@ -11,6 +11,13 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #087 — L2 pré-VPS (2026-11-23)
+
+- **Integração:** merge `77990b5` da branch `florianothyago/backend-pequeno-pre`, aprovado por Thyago. D-01 valida data da agenda; D-03 elimina cache da vitrine e comprova recusa de reserva de serviço inativo; B-02 faz o health retornar 503 em produção sem as variáveis de fotos e registra quais faltam.
+- **Evidências na branch:** arquitetura 21/21, Vitest 1216 aprovados e 144 ignorados, tipos, interface 55/55, integração PostgreSQL 147/147 e E2E 23/23. Os testes E2E usaram credenciais fictícias e armazenamento em memória.
+- **Calibração:** nível 2, Codex `gpt-6.1-terra` medium; uma parada correta por alteração no contrato de `/api/health`, aprovada por Thyago; houve corrida de `npm ci` no setup.
+- **Pendente:** verificar configuração, acesso e buckets reais do Supabase na VPS; o health verifica apenas presença das variáveis.
+
 ## Handoff #086 — WA-PILOT fase 1 na `main` (2026-11-23)
 
 - **Integração.** Thyago aprovou o merge da branch `florianothyago/wa-pilot-fase-1`. Entrou em `c2e7cd1`, com implementação `a05c29c`, correções `87671f2` e fechamento de M1 em `4e5805f`. A [DEC-032](../adr/DEC-032-WhatsApp-via-Evolution-API.md) define envio direto Fechou → Evolution e n8n restrito às conversas do chatbot.
