@@ -11,6 +11,14 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #088 — L3 pré-VPS, importação de cadastro B-01 (2026-11-23)
+
+- **Integração.** Thyago aprovou a entrada da branch `florianothyago/importacao-cadastro-salao` na `main` pelo merge `6522f59`. A implementação `4b3b0f7` confere as três planilhas e aplica o lote em uma transação. A correção `03f1313` bloqueia réguas legadas sem salão ou exclusivas de outro serviço e inclui o esquema na confirmação do destino.
+- **Evidência.** Antes do merge, 151 testes passaram no PostgreSQL descartável do slot 6, cobrindo conferência com erros, aplicação, reaplicação sem duplicar e reversão integral após falha. A [OPS-03](../specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md#db-a--importação-do-cadastro-com-conferência) descreve o procedimento e liga o [relatório de exemplo](../quality/IMPORTACAO-CADASTRO-DRY-RUN.md).
+- **Verificações pós-merge na main.** Com L1 e L2 integrados, arquitetura 21/21, interface 55/55, Vitest com 1.216 aprovados e 149 pulados, e TypeScript aprovado.
+- **Calibração.** Nível 3, Codex `gpt-6.2-sol` high, 1 achado Opus corrigido e verificado por regressão.
+- **Continuidade.** A importação de dados reais depende do destino autorizado e da conferência da gestora. O aceite do salão piloto segue em `PILOT`.
+
 ## Handoff #087 — L2 pré-VPS (2026-11-23)
 
 - **Integração:** merge `77990b5` da branch `florianothyago/backend-pequeno-pre`, aprovado por Thyago. D-01 valida data da agenda; D-03 elimina cache da vitrine e comprova recusa de reserva de serviço inativo; B-02 faz o health retornar 503 em produção sem as variáveis de fotos e registra quais faltam.

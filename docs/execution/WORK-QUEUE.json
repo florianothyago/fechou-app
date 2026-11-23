@@ -380,6 +380,22 @@
       "blocker": "Thyago define carga-alvo, metas de tempo e a máquina (staging/VPS) onde o teste roda."
     },
     {
+      "id": "B-01",
+      "title": "Importação do cadastro do salão com conferência",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Conferir as três planilhas com relatório por linha. Gravar em uma transação após confirmar o destino e reaplicar o mesmo lote sem duplicar."
+      ],
+      "evidence": [
+        "Merge 6522f59 na main com implementação 4b3b0f7 e correção de revisão 03f1313.",
+        "docs/quality/IMPORTACAO-CADASTRO-DRY-RUN.md",
+        "tests/integration/importar-cadastro.test.ts",
+        "No PostgreSQL descartável do slot 6 passaram 151 testes antes do merge, incluindo falha de gravação com reversão integral. Pós-merge passaram arquitetura (21), interface (55), TypeScript e Vitest (1216 aprovados, 149 pulados)."
+      ]
+    },
+    {
       "id": "PILOT",
       "title": "Preparação e aceite do salão piloto",
       "status": "blocked",
