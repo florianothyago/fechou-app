@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-22",
+  "updated": "2026-11-23",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -337,7 +337,7 @@
     },
     {
       "id": "WA-PILOT",
-      "title": "Conexão real pela Evolution API e fluxos n8n",
+      "title": "Ativação do envio direto pela Evolution API e chatbot no n8n",
       "status": "blocked",
       "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
       "dependsOn": [],
@@ -346,10 +346,10 @@
         "Antes de ativar: provar o envio direto pelo Fechou, autenticação, repetição, correlação de messages.update e lista de espera. Provar os casos de conversa do INT-01 no n8n e usar apenas o número de teste autorizado."
       ],
       "evidence": [
-        "Fase 1 na branch florianothyago/wa-pilot-fase-1: INT-01 revisado, EvolutionWhatsAppGateway.test.ts e prova HTTP local da v2.3.7 (401 chave inválida, 200 sem instâncias, 404 sessão e envio para instância ausente).",
+        "Fase 1 na main via c2e7cd1: INT-01 revisado, EvolutionWhatsAppGateway.test.ts e prova HTTP local da v2.3.7 (401 chave inválida, 200 sem instâncias, 404 sessão e envio para instância ausente).",
         "Decisão de Thyago em 2026-11-23 na DEC-032. O adaptador retorna key.id e a finalização grava o recibo em MensagemDisparo.provedorMensagemId, com testes usando transporte e Prisma simulados."
       ],
-      "blocker": "Piloto começa com wa.me (DEC-032). Ativação aguarda ligar a Evolution à fila do Fechou, receber e correlacionar messages.update, validar os fluxos de conversa n8n e o planejador, e provar pareamento e entrega com o número autorizado por Thyago. O monitoramento de sessão fica na fase VPS."
+      "blocker": "Fase 2: ligar o adaptador Evolution à fila do Fechou, receber e correlacionar messages.update e provar a entrega com o número de teste autorizado por Thyago. O n8n cuida apenas do chatbot. O piloto começa com wa.me e o monitoramento de sessão fica na fase VPS."
     },
     {
       "id": "GESTORA-RECOVERY",

@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-22
+updated: 2026-11-23
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,14 @@ project: Fechou
 # Última passagem de bastão
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
+
+## Handoff #086 — WA-PILOT fase 1 na `main` (2026-11-23)
+
+- **Integração.** Thyago aprovou o merge da branch `florianothyago/wa-pilot-fase-1`. Entrou em `c2e7cd1`, com implementação `a05c29c`, correções `87671f2` e fechamento de M1 em `4e5805f`. A [DEC-032](../adr/DEC-032-WhatsApp-via-Evolution-API.md) define envio direto Fechou → Evolution e n8n restrito às conversas do chatbot.
+- **Evidência.** O adaptador devolve o ID do recibo `key.id` e a finalização do envio grava na coluna existente. Os testes usaram transporte e Prisma simulados. A prova anterior com Evolution 2.3.7 local confirmou autenticação e rejeição de instância ausente, sem pareamento nem envio real. Veja a [INT-01](../specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md).
+- **Verificações pós-merge com o slot 2.** TypeScript, arquitetura 21/21, interface 55/55, Vitest com 1.205 aprovados e 143 pulados, e `check:plan`.
+- **Calibração.** Previsto pelo padrão do time para integração externa, nível 3, Codex GPT-6.2 Sol com esforço alto e revisão independente de outro fornecedor. Realizado, uma rodada de implementação, uma de revisão e duas de correção, a última após a decisão de Thyago sobre M1. As duas correções foram verificadas por testes, sem nova rodada de revisão independente.
+- **Continuidade.** `WA-PILOT` segue bloqueada na fase 2. Ligar o adaptador à fila, receber e correlacionar `messages.update` no Fechou e provar o envio com o número de teste autorizado por Thyago. O n8n cuida apenas do chatbot e o piloto começa com `wa.me`.
 
 ## Handoff #085 — recuperação manual da gestora na `main` (2026-11-22)
 
