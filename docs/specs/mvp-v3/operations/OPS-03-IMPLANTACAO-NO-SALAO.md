@@ -38,9 +38,9 @@ bun --no-env-file scripts/importar-cadastro.ts \
   --reguas reguas.csv --servicos servicos.csv --profissionais profissionais.csv
 ```
 
-- Confira o host, o banco e o salão impressos. A conta indicada precisa ser de uma gestora desse salão. A simulação lista os serviços, valores, duração, régua e equipe da planilha, além dos erros por linha. Guarde o relatório conferido pela gestora antes de aplicar.
-- Para gravar, acrescente `--aplicar` e digite o destino exato exibido. Qualquer erro bloqueia o lote inteiro. Se o cadastro mudar enquanto o comando aguarda confirmação, rode a conferência novamente.
-- Serviços e profissionais referenciados pelas duas planilhas devem estar no lote. Indicar o vínculo em qualquer uma delas é suficiente. Cada profissional precisa de pelo menos um serviço ativo. As réguas podem vir do lote ou já estar no salão. Adicionais precisam estar cadastrados e ativos, pois o modelo só informa o nome deles.
+- Confira o host, o banco, o esquema e o salão impressos. O esquema vem de `schema` em `DATABASE_URL` e assume `public` quando omitido. A conta indicada precisa ser de uma gestora desse salão. A simulação lista os serviços, valores, duração, régua e equipe da planilha, além dos erros por linha. Guarde o relatório conferido pela gestora antes de aplicar.
+- Para gravar, acrescente `--aplicar` e digite o destino exato exibido no formato `host:porta/banco/esquema/id-do-salão`. Qualquer erro bloqueia o lote inteiro. Se o cadastro mudar enquanto o comando aguarda confirmação, rode a conferência novamente.
+- Serviços e profissionais referenciados pelas duas planilhas devem estar no lote. Indicar o vínculo em qualquer uma delas é suficiente. Cada profissional precisa de pelo menos um serviço ativo. As réguas podem vir do lote ou já estar no salão. Para reutilizar uma régua existente, ela precisa pertencer ao salão e ser compartilhada ou exclusiva do próprio serviço. Adicionais precisam estar cadastrados e ativos, pois o modelo só informa o nome deles.
 - Informe os sete dias da escala com intervalo `HH:MM-HH:MM` ou `folga`. Informe preço e aluguel em reais, régua em pontos percentuais (por exemplo, `50,25`) e duração em minutos ou horas (por exemplo, `45 min` ou `1h30`).
 - A importação reutiliza registros compatíveis pelo nome normalizado dentro do salão e acrescenta vínculos ausentes. Divergências de cadastro são encaminhadas para conferência. E-mail de acesso e observações da planilha ficam fora da gravação. A lista de fotos serve para conferência. Envie convites e fotos pela tela.
 

@@ -61,6 +61,9 @@ export function conferirCadastro(planilhas: Planilhas, cadastro: Cadastro) {
 
   const regras = entrada.reguas.map(item => {
     const atual = unico(reguasExistentes.get(chave(item.linha.nome)), item.linha, 'Nome duplicado entre as réguas já cadastradas.')
+    if (atual?.salonId === null) {
+      item.linha.erros.push('Régua legada sem salão. Selecione uma régua do salão em Cadastros.')
+    }
     if (atual && item.dados && !bateDados(atual, item.dados)) {
       item.linha.erros.push('A régua já cadastrada tem percentuais diferentes. Confira em Cadastros.')
     }
@@ -88,7 +91,11 @@ export function conferirCadastro(planilhas: Planilhas, cadastro: Cadastro) {
       : reguaExistente && Math.round(reguaExistente.percentualA * 100) +
         Math.round(reguaExistente.percentualB * 100) + Math.round(reguaExistente.percentualC * 100) === 10000
     if (!item.regua) linha.erros.push('Serviço sem régua. Informe o nome da régua.')
-    else if (!reguaValida) linha.erros.push(`Régua "${item.regua}" ausente, inválida ou com soma diferente de 100%.`)
+    else if (reguaExistente?.salonId === null) {
+      linha.erros.push(`Régua legada sem salão ("${item.regua}"). Use uma régua do salão.`)
+    } else if (reguaExistente?.servicoId && reguaExistente.servicoId !== atual?.id) {
+      linha.erros.push(`Régua exclusiva de outro serviço ("${item.regua}"). Use uma régua compartilhada ou deste serviço.`)
+    } else if (!reguaValida) linha.erros.push(`Régua "${item.regua}" ausente, inválida ou com soma diferente de 100%.`)
     const ligacoes = [...(atual?.reguas.map(r => r.id) ?? []), ...(atual?.reguasCompartilhadas.map(r => r.reguaId) ?? [])]
     if (ligacoes.some(id => id !== reguaExistente?.id)) {
       linha.erros.push('O serviço já está ligado a outra régua. Confira em Cadastros.')

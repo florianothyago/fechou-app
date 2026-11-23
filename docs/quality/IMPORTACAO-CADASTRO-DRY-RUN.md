@@ -5,7 +5,7 @@ Saída do comando no PostgreSQL descartável do slot 6 com dados fictícios.
 ## Planilhas conferidas
 
 ```text
-Destino — host 127.0.0.1:55446 | banco fechou_e2e | salão Salão Exemplo (dados fictícios) (exemplo-cadastro-l3)
+Destino — host 127.0.0.1:55446 | banco fechou_e2e | esquema public | salão Salão Exemplo (dados fictícios) (exemplo-cadastro-l3)
 Conferência das planilhas — 3 linha(s) aceita(s), 0 com erro(s)
 
 Linhas aceitas na conferência individual
@@ -22,7 +22,7 @@ Somente conferência. Nenhuma gravação.
 ## Planilhas com erros
 
 ```text
-Destino — host 127.0.0.1:55446 | banco fechou_e2e | salão Salão Exemplo (dados fictícios) (exemplo-cadastro-l3)
+Destino — host 127.0.0.1:55446 | banco fechou_e2e | esquema public | salão Salão Exemplo (dados fictícios) (exemplo-cadastro-l3)
 Conferência das planilhas — 2 linha(s) aceita(s), 4 com erro(s)
 
 Linhas aceitas na conferência individual

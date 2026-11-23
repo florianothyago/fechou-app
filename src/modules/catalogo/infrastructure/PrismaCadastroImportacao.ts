@@ -40,7 +40,7 @@ export class PrismaCadastroImportacao {
       this.tx.reguaComissao.findMany({
         where: { OR: [{ salonId }, { salonId: null, servico: { salonId } }] },
         orderBy: { id: 'asc' },
-        select: { id: true, nome: true, percentualA: true, percentualB: true, percentualC: true },
+        select: { id: true, nome: true, salonId: true, servicoId: true, percentualA: true, percentualB: true, percentualC: true },
       }),
       this.tx.servico.findMany({
         where: { salonId }, orderBy: { id: 'asc' },

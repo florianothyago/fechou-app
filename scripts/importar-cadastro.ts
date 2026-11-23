@@ -48,13 +48,18 @@ function destinoBanco() {
     [...url.searchParams.keys()].some(key => ['host', 'hostaddr', 'port', 'dbname', 'database', 'socket'].includes(key.toLowerCase()))) {
     throw new ValidationError('DATABASE_URL deve identificar um único host e banco PostgreSQL.')
   }
+  const esquemas = url.searchParams.getAll('schema')
+  const esquema = esquemas[0] ?? 'public'
+  if (esquemas.length > 1 || !esquema || /[\/\p{C}\s]/u.test(esquema)) {
+    throw new ValidationError('DATABASE_URL deve identificar um único esquema PostgreSQL.')
+  }
   const porta = Number(url.port || 5432)
   if (porta === 55434) throw new ValidationError('Destino de desenvolvimento bloqueado.')
   if (process.env.FECHOU_TEST_SLOT &&
     (process.env.FECHOU_TEST_SLOT !== '6' || url.hostname !== '127.0.0.1' || porta !== 55446 || banco !== 'fechou_e2e')) {
     throw new ValidationError('Para este ensaio, use o banco descartável do slot 6.')
   }
-  return { host: `${url.hostname}:${porta}`, banco }
+  return { host: `${url.hostname}:${porta}`, banco, esquema }
 }
 
 async function confirmar(destino: string) {
@@ -79,7 +84,7 @@ async function main() {
   const userId = args['gestora-id']?.trim()
   if (!salonId || !userId || !reguas || !servicos || !profissionais) throw new ValidationError(uso)
   const ctx: TenantRequestContext = { salonId, userId, role: 'gestor', profissionalId: null }
-  const { host, banco } = destinoBanco()
+  const { host, banco, esquema } = destinoBanco()
   const planilhas = await lerPlanilhas({ reguas, servicos, profissionais })
 
   const transacao = <T>(trabalho: (tx: Prisma.TransactionClient) => Promise<T>) => withSerializableRetry(() =>
@@ -88,14 +93,14 @@ async function main() {
   const cadastro = await transacao(tx => new PrismaCadastroImportacao(tx, ctx).ler())
   const plano = conferirCadastro(planilhas, cadastro)
   const nomeSalao = cadastro.salao.nome.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ')
-  console.log(`Destino — host ${host} | banco ${banco} | salão ${nomeSalao} (${salonId})`)
+  console.log(`Destino — host ${host} | banco ${banco} | esquema ${esquema} | salão ${nomeSalao} (${salonId})`)
   console.log(formatarRelatorio(plano))
   if (plano.linhas.some(linha => linha.erros.length)) throw new ValidationError('Lote bloqueado. Corrija os erros e confira novamente.')
   if (!args.aplicar) {
     console.log('\nSomente conferência. Nenhuma gravação.')
     return
   }
-  if (!await confirmar(`${host}/${banco}/${salonId}`)) throw new ValidationError('Destino não confirmado. Nenhuma gravação.')
+  if (!await confirmar(`${host}/${banco}/${esquema}/${salonId}`)) throw new ValidationError('Destino não confirmado. Nenhuma gravação.')
 
   const novos = await transacao(async tx => {
     const repositorio = new PrismaCadastroImportacao(tx, ctx)

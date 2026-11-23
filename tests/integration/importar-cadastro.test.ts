@@ -77,7 +77,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1' ||
       return { status: result.status, saida: result.stdout + result.stderr }
     }
 
-    const destino = () => '127.0.0.1:55446/fechou_e2e/' + salonId + '\n'
+    const destino = () => '127.0.0.1:55446/fechou_e2e/public/' + salonId + '\n'
     const aplicar = () => rodar(['--aplicar'], destino())
 
     async function contagens() {
@@ -128,11 +128,14 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1' ||
       expect(preview.status, preview.saida).toBe(0)
       expect(preview.saida).toContain(nomeSalao)
       expect(preview.saida).toContain('127.0.0.1:55446')
-      expect(preview.saida).toContain('fechou_e2e')
+      expect(preview.saida).toContain('fechou_e2e | esquema public')
       expect(preview.saida).toContain('corte.jpg')
       expect(preview.saida).not.toContain('ana@exemplo.test')
       expect(preview.saida).not.toContain('99999-0001')
-      expect(rodar(['--aplicar'], 'outro destino\n').status).toBe(1)
+      const semEsquema = rodar(['--aplicar'], destino().replace('/public/', '/'))
+      expect(semEsquema.status).toBe(1)
+      expect(semEsquema.saida).toContain(`Para gravar, digite exatamente ${destino().trim()}`)
+      expect(semEsquema.saida).toContain('Destino não confirmado')
       expect(await contagens()).toEqual([0, 0, 0, 0, 0, 0, 0, 1, 0])
 
       const primeiraCarga = aplicar()
@@ -159,6 +162,31 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1' ||
       expect(await contagens()).toEqual([1, 2, 2, 2, 2, 14, 1, 1, 0])
       expect(await raw.profissional.findMany({ where: { salonId }, orderBy: { nome: 'asc' } })).toEqual(equipe)
       expect(await db.configuracaoHistorico.count({ where: { salonId } })).toBe(3)
+    }, 45_000)
+
+    it.each([
+      { caso: 'legada sem salão', legada: true, motivo: 'régua legada sem salão' },
+      { caso: 'exclusiva de outro serviço', legada: false, motivo: 'régua exclusiva de outro serviço' },
+    ])('bloqueia uma régua $caso sem gravar vínculos', async ({ legada, motivo }) => {
+      const anterior = await db.servico.create({
+        data: { salonId, nome: 'Serviço anterior', precoBase: 15, duracaoMinutos: 30 },
+      })
+      await db.reguaComissao.create({
+        data: {
+          salonId: legada ? null : salonId, servicoId: anterior.id, nome: 'Padrão',
+          percentualA: 30, percentualB: 19.75, percentualC: 50.25,
+        },
+      })
+      const antes = await contagens()
+      for (const conteudo of [planilhas.reguas.join('\n'), planilhas.reguas[0]]) {
+        await escrever('reguas', conteudo)
+        const conferido = rodar()
+        expect(conferido.status, conferido.saida).toBe(1)
+        expect(conferido.saida).toMatch(new RegExp(`Serviço · linha 2.*${motivo}`, 'i'))
+        expect(conferido.saida).toMatch(new RegExp(`Serviço · linha 3.*${motivo}`, 'i'))
+        expect(aplicar().status).toBe(1)
+        expect(await contagens()).toEqual(antes)
+      }
     }, 45_000)
 
     it('desfaz as gravações anteriores se o PostgreSQL falha ao gravar a escala', async () => {
