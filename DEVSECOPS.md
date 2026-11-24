@@ -65,7 +65,7 @@
 
 - **Build Standalone:** [`next.config.ts`](next.config.ts) usa `output: "standalone"`.
 - **Proxy Reverso:** [`Caddyfile`](Caddyfile) gerencia TLS e repassa `X-Forwarded-For`, `X-Forwarded-Proto` e `X-Real-IP`.
-- **Healthcheck (`GET /api/health`):** Executa `SELECT 1` no PostgreSQL, retornando `200 {"status":"ok","database":"ok"}` quando operacional ou `503 {"status":"degraded","database":"error"}` quando o banco está inacessível.
+- **Healthcheck (`GET /api/health`):** Executa `SELECT 1` no PostgreSQL, retornando `200 {"status":"ok","database":"ok"}` quando operacional ou `503 {"status":"degraded","database":"error"}` quando o banco está inacessível. Em produção, se `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` faltar, retorna `503 {"status":"degraded","database":"ok","storage":"error"}` e registra os nomes ausentes no servidor; não verifica conectividade nem buckets.
 
 ### Variáveis de Ambiente de Produção
 

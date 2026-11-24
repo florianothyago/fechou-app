@@ -90,10 +90,10 @@ export default function LoginPage() {
     }
   }
 
-  const inputClass = 'w-full px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-900 text-base md:text-sm outline-none focus:border-coral focus:ring-2 focus:ring-coral/20 transition-all placeholder:text-gray-300'
+  const inputClass = 'w-full px-4 py-3 rounded-2xl bg-white/80 ring-1 ring-inset ring-ink/10 text-ink text-base md:text-body-sm outline-none focus:ring-2 focus:ring-purple/40 transition-all placeholder:text-ink-3'
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4">
       {/* Logo */}
       <div className="mb-8 flex flex-col items-center">
         <img
@@ -101,12 +101,12 @@ export default function LoginPage() {
           alt="Fechou"
           className="w-16 h-16 object-contain mb-3 drop-shadow-sm"
         />
-        <h1 className="text-2xl font-bold text-gray-900">Fechou</h1>
-        <p className="text-sm text-gray-600 mt-1">Gestao de salao de beleza</p>
+        <h1 className="text-title font-semibold tracking-[-0.02em] text-ink">Fechou</h1>
+        <p className="text-body-sm text-ink-3 mt-1">Gestão de salão de beleza</p>
       </div>
 
       {/* Card */}
-      <div className="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="w-full max-w-sm bg-tile/90 rounded-3xl shadow-lift ring-1 ring-inset ring-ink/7 overflow-hidden">
         {/* Tabs */}
         <div className="flex" role="tablist" aria-label="Acesso à conta">
           <button
@@ -118,8 +118,8 @@ export default function LoginPage() {
             tabIndex={tab === 'login' ? 0 : -1}
             onKeyDown={event => handleTabKeyDown(event, 'register')}
             onClick={() => { setTab('login'); setErro(''); setSucesso('') }}
-            className={`flex-1 py-3.5 text-sm font-semibold transition-all ${
-              tab === 'login' ? 'text-[#944b59] border-b-2 border-coral' : 'text-gray-600 hover:text-gray-700'
+            className={`flex-1 py-3.5 text-body-sm font-semibold transition-all ${
+              tab === 'login' ? 'text-ink border-b-2 border-action' : 'text-ink-3 hover:text-ink-2'
             }`}
           >
             Entrar
@@ -133,8 +133,8 @@ export default function LoginPage() {
             tabIndex={tab === 'register' ? 0 : -1}
             onKeyDown={event => handleTabKeyDown(event, 'login')}
             onClick={() => { setTab('register'); setErro(''); setSucesso('') }}
-            className={`flex-1 py-3.5 text-sm font-semibold transition-all ${
-              tab === 'register' ? 'text-[#944b59] border-b-2 border-coral' : 'text-gray-600 hover:text-gray-700'
+            className={`flex-1 py-3.5 text-body-sm font-semibold transition-all ${
+              tab === 'register' ? 'text-ink border-b-2 border-action' : 'text-ink-3 hover:text-ink-2'
             }`}
           >
             Criar Conta
@@ -159,7 +159,7 @@ export default function LoginPage() {
           <section id="panel-login" role="tabpanel" aria-labelledby="tab-login" tabIndex={0} hidden={tab !== 'login'}>
             <form onSubmit={handleLogin} className="space-y-3">
               <div>
-                <label htmlFor="login-email" className="text-xs font-semibold text-gray-500 mb-1.5 block">Email</label>
+                <label htmlFor="login-email" className="text-meta font-medium text-ink-2 mb-1.5 block">Email</label>
                 <input
                   id="login-email"
                   type="email"
@@ -173,7 +173,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label htmlFor="login-password" className="text-xs font-semibold text-gray-500 mb-1.5 block">Senha</label>
+                <label htmlFor="login-password" className="text-meta font-medium text-ink-2 mb-1.5 block">Senha</label>
                 <input
                   id="login-password"
                   type="password"
@@ -189,7 +189,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-coral to-[#B5838D] text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl bg-action text-white font-semibold text-body-sm hover:bg-action-h transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Entrar'}
               </button>
@@ -198,7 +198,7 @@ export default function LoginPage() {
           <section id="panel-register" role="tabpanel" aria-labelledby="tab-register" tabIndex={0} hidden={tab !== 'register'}>
             <form onSubmit={handleRegister} className="space-y-3">
               <div>
-                <label htmlFor="register-name" className="text-xs font-semibold text-gray-500 mb-1.5 block">Seu Nome</label>
+                <label htmlFor="register-name" className="text-meta font-medium text-ink-2 mb-1.5 block">Seu Nome</label>
                 <input
                   id="register-name"
                   type="text"
@@ -211,7 +211,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label htmlFor="register-email" className="text-xs font-semibold text-gray-500 mb-1.5 block">Email</label>
+                <label htmlFor="register-email" className="text-meta font-medium text-ink-2 mb-1.5 block">Email</label>
                 <input
                   id="register-email"
                   type="email"
@@ -225,7 +225,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label htmlFor="register-password" className="text-xs font-semibold text-gray-500 mb-1.5 block">Senha</label>
+                <label htmlFor="register-password" className="text-meta font-medium text-ink-2 mb-1.5 block">Senha</label>
                 <input
                   id="register-password"
                   type="password"
@@ -238,11 +238,11 @@ export default function LoginPage() {
                   aria-describedby={erro ? 'auth-error' : undefined}
                 />
               </div>
-              <div className="pt-1 border-t border-gray-100">
-              <p className="text-xs text-gray-600 mb-2">Dados do salao</p>
+              <div className="pt-1 border-t border-ink/7">
+              <p className="text-meta text-ink-3 mb-2">Dados do salao</p>
               </div>
               <div>
-                <label htmlFor="register-salon" className="text-xs font-semibold text-gray-500 mb-1.5 block">Nome do Salao</label>
+                <label htmlFor="register-salon" className="text-meta font-medium text-ink-2 mb-1.5 block">Nome do Salao</label>
                 <input
                   id="register-salon"
                   type="text"
@@ -255,9 +255,9 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label htmlFor="register-slug" className="text-xs font-semibold text-gray-500 mb-1.5 block">Link do Salao</label>
+                <label htmlFor="register-slug" className="text-meta font-medium text-ink-2 mb-1.5 block">Link do Salao</label>
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-600 shrink-0">fechou.app/</span>
+                  <span className="text-meta text-ink-3 shrink-0">fechou.app/</span>
                   <input
                     id="register-slug"
                     type="text"
@@ -273,7 +273,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-coral to-[#B5838D] text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl bg-action text-white font-semibold text-body-sm hover:bg-action-h transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Criar minha conta'}
               </button>
@@ -282,7 +282,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p className="text-xs text-gray-600 mt-8">Fechou v1.0 MVP</p>
-    </div>
+          </div>
   )
 }

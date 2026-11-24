@@ -655,7 +655,7 @@ function BlocoSugestao({ salaoId, onVerSumidas }: { salaoId: string; onVerSumida
   )
 }
 
-export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps) {
+export function ClientesCelular({ salaoId, papel }: ClientesCelularProps) {
   const [filtro, setFiltro] = React.useState<FiltroAba>('todas')
   const [busca, setBusca] = React.useState('')
   const [clienteSelecionadoId, setClienteSelecionadoId] = React.useState<string | null>(null)
@@ -823,7 +823,7 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
                   >
                     <Avatar nome={c.nome} tamanho={40} />
                     <div className="min-w-0 flex-1">
-                      <b className="block truncate text-body-lg font-semibold text-ink">{c.nome}</b>
+                      <b className="line-clamp-2 text-body-lg leading-tight font-semibold text-ink">{c.nome}</b>
                       <span className="block truncate text-meta text-ink-3">
                         {c.ultimaVisita ? `Última visita ${formatarUltimaVisita(c.ultimaVisita)} · ` : ''}{c.visitas} visitas
                       </span>
@@ -846,8 +846,8 @@ export function ClientesCelular({ salaoId, papel: _papel }: ClientesCelularProps
         )}
       </ReadStateView>
 
-      <BlocoOrigens salaoId={salaoId} />
-      {filtro !== 'hoje' ? <BlocoSugestao salaoId={salaoId} onVerSumidas={() => setFiltro('sumidas')} /> : null}
+      {papel !== 'recepcionista' ? <BlocoOrigens salaoId={salaoId} /> : null}
+      {filtro !== 'hoje' && papel !== 'recepcionista' ? <BlocoSugestao salaoId={salaoId} onVerSumidas={() => setFiltro('sumidas')} /> : null}
 
       <Sheet3
         open={modalNova}

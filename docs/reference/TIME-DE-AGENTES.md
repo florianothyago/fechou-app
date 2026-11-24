@@ -18,7 +18,7 @@ Os dois planos são o limite real do time. Cada worker extra, cada revisão e ca
 - GPT-6.2 Astra e Claude Fable ficam fora da rotina: custam o dobro do Opus ou mais por token. Só entram com aprovação explícita do Thyago, para uma tarefa específica. O Opus faz parte do time (coordenação e nível 3).
 - As duas assinaturas são dois orçamentos separados: o CTO distribui o trabalho para não esgotar um lado enquanto o outro sobra.
 - Revisão separada só onde os testes não pegam o tipo de erro (ver "Quando ter revisão separada"). Nos outros casos, os gates do AGENTS.md são a revisão.
-- Um implementador por vez (já exigido pela fila), sem automações de hora em hora.
+- Workers podem atuar em paralelo sob as regras de coordenação abaixo; sem automações de hora em hora.
 
 ## Custo de referência por milhão de tokens (API, 2026-11-21)
 
@@ -70,8 +70,10 @@ No briefing e no item do Orca, o CTO escreve uma linha: nível, motivo e regra d
 | Nível | UI (Claude) | Backend e fluxos (Codex) | Revisão separada |
 | --- | --- | --- | --- |
 | 1 | `sonnet`, baixo | `gpt-6.1-terra`, low | não: os gates bastam |
-| 2 | `sonnet`, médio | `gpt-6.1-terra`, high | não: os gates bastam |
+| 2 | `sonnet`, médio | `gpt-6.1-terra`, medium | não: os gates bastam |
 | 3 | `opus`, alto | `gpt-6.2-sol`, high | sim: outro fornecedor, esforço alto, e Thyago aprova antes do merge |
+
+No backend, esforço high fica reservado ao nível 3, incluindo dinheiro, concorrência, sessão, integração externa e schema.
 
 O modelo de `executionPolicy` na fila (`gpt-6.1-terra`) continua sendo o padrão do backend. Executor citado em specs antigas é referência, não obrigação: o nível decide.
 
@@ -100,6 +102,7 @@ Se um worker falhar nos gates duas vezes, ou o revisor reprovar duas vezes, o CT
 - Pesquisa longa (documentação de provedor, comparação de preço) vai para o Antigravity, não para Claude ou Codex.
 - Cada tarefa abre um chat novo do CTO. A memória do bot carrega o contexto; threads longas misturando assuntos gastam cota à toa.
 - O CTO roda em `opus` alto porque classificar o risco e escrever o briefing errado custa mais caro do que o modelo: um erro dele se espalha para o worker e para a revisão. Para compensar, cada tarefa abre um chat novo do CTO e ele não repete leitura que a memória já guarda.
+- Bot novo só nasce depois da VPS e após a mesma tarefa manual repetir 3 vezes.
 - Automação agendada: no máximo um resumo por dia útil, com `sonnet` em esforço baixo (resumo não precisa do CTO).
 
 ## Calibração
@@ -112,7 +115,7 @@ GPT-6.2 Astra e GPT-6.2 Sol saíram em 2026-11-17. O 6.2 Sol substitui o 6.1 Sol
 
 ## Regras de coordenação
 
-- **Um implementador por vez.** `executionPolicy.maxParallelImplementers = 1`, porque o PostgreSQL de testes (`55435`) e o app de testes (`3101`) são compartilhados. Pesquisa e revisão, que só leem, podem rodar em paralelo.
+- **Workers em paralelo:** não podem tocar ambos `prisma/schema.prisma` ou migrations, nem o mesmo módulo. Cada worker paralelo usa um `FECHOU_TEST_SLOT` diferente (1–9) e executa `npm run db:e2e:down` com esse slot ao terminar; o slot 0 é o padrão para uso individual. Pesquisa e revisão, que só leem, podem rodar em paralelo.
 - Cada worker trabalha na própria worktree e branch, nunca na `main`, e cumpre os gates do AGENTS.md antes de entregar.
 - Nada de produção: workers não acessam a VPS do salão, não disparam mensagens reais (`FECHOU_WEBHOOK_DELIVERY_ENABLED=false`) e não compram nada.
 - Tarefas `needs_definition` ou `blocked` voltam para Thyago (em "Needs you" no Orca). O CTO não decide sozinho nem transforma proposta em decisão aprovada.
@@ -123,7 +126,7 @@ GPT-6.2 Astra e GPT-6.2 Sol saíram em 2026-11-17. O 6.2 Sol substitui o 6.1 Sol
 ```bash
 # nível 2, backend
 orca orchestration worker-start --task <taskId> --worktree new-child --name <nome> \
-  --agent codex --model gpt-6.1-terra --effort high --json
+  --agent codex --model gpt-6.1-terra --effort medium --json
 
 # nível 3, backend
 orca orchestration worker-start --task <taskId> --worktree new-child --name <nome> \

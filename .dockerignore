@@ -1,0 +1,12 @@
+.git
+**/.npmrc
+.env*
+node_modules
+.next
+coverage
+playwright-report
+test-results
+**/__tests__
+tests
+*.log
+CLAUDE.md

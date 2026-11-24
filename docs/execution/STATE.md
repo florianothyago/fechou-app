@@ -1,6 +1,6 @@
 ---
 title: Estado operacional do MVP
-updated: 2026-11-22
+updated: 2026-11-23
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -24,13 +24,25 @@ Checkout `Fechou/app`, branch `main` consolidada via merge commit `0fc7b45` (tra
 
 ## Continuidade
 
+- **Importação do cadastro do salão (B-01, Handoff #088):** integrada à `main` em `6522f59`. As três planilhas passam por conferência e a gravação exige confirmação de host, banco, esquema e salão. O PostgreSQL descartável do slot 6 comprovou reaplicação sem duplicidades e reversão integral após falha. Consulte o [relatório de exemplo](../quality/IMPORTACAO-CADASTRO-DRY-RUN.md). A carga real depende de destino autorizado e da conferência da gestora.
+
+- **L1 pré-VPS (2026-11-23):** D-01 (tela), D-05, D-09, D-10, L-01 e L-02 integrados no merge `beb67bd`; detalhes no handoff #089. Pendente: subtítulo truncado em Clientes.
+- **L2 pré-VPS (2026-11-23):** D-01, D-03 e B-02 implementados e integrados no merge `77990b5`; detalhes e evidências no handoff #087. Pendente verificar Supabase e buckets reais na VPS.
+
 - **Fundação do front-end (`UI-FUND`, branch `florianothyago/ui-ux`, 2026-11-17):** `UI-FUND-01` entregue — `npm run test:ui` (catraca `UI-001..008`, [DEC-031](../adr/DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md)) com baseline UI-001 1200, UI-002 207, UI-003 189, UI-004 17, UI-006 144, UI-008 13 e 1 ciclo. `UI-FUND-03` implementada (Visão geral só com dados reais; aguarda aprovação das capturas). `UI-FUND-01..04` concluídas. Próximas: atualização do Next 16.4.6 (branch própria) e lapidação por tela (handoff #074/#075), depois `UI-FUND-04`; lapidação visual só após 04. `BR-PRO-004` nova aprovada por Thyago (aplicar em 02).
 - **Design System v3 Kit & Dashboards (Handoffs #079 e #080, 2026-11-22):** kit `src/components/v3/`, `/dev/kit` e dashboards reais (Visão Geral, Mês, Dia, Ganhos, Início da profissional, Clientes) **na `main`** via `florianothyago/kit-v3-gates`. Visão Geral com botão "Ver clientes para chamar →" e contraste AA só nessa tela (prop `contrast="aa"`; token `text-ink-3` global mantido). Baseline visual do `/dev/kit` regravada com aprovação de Thyago. Adiado: refatoração de `Início` (`src/features/inicio/`), `Agenda` (`src/features/agenda/`), `NextClientCard` no início da profissional e `vitest-axe`.
 
 - **Fotos no Supabase Storage (`STORAGE`, Handoff #081, 2026-11-22):** adaptador real **na `main`** via `florianothyago/storage-fotos`. Bucket público `servicos`, lixeira privada `servicos-lixeira` no mesmo caminho, desfazer em até 30 dias, expurgo por `scripts/expurgar-fotos-removidas.ts`; fallback em memória sem config. Falta na implantação (OPS-03): criar os dois buckets no ambiente final e agendar o expurgo na VPS.
+- **Docker local (Handoff #082, 2026-11-22):** `compose.local.yaml` com app, Postgres, Evolution API e n8n isolados no projeto `fechou-local` ([guia](../reference/DOCKER-LOCAL.md)); configuração da VPS (domínio, HTTPS, proxy, backup, segredos, agendamentos) fica para a implantação.
+- **Banco de teste por worker (Handoff #083, 2026-11-22):** `FECHOU_TEST_SLOT=1..9` dá banco (55441–55449) e app (3111–3119) de teste próprios; sem a variável continua 55435/3101. Workers em paralelo usam slots diferentes.
+- **WA-PILOT fase 1 (Handoff #086, 2026-11-23):** integrada à `main` em `c2e7cd1`. O adaptador Evolution devolve o identificador do recibo e a finalização usa a coluna existente. A [DEC-032](../adr/DEC-032-WhatsApp-via-Evolution-API.md) atribui o envio direto ao Fechou e o fluxo de conversa ao n8n. O piloto começa com `wa.me`. A fase 2 requer ligar o adaptador à fila, receber e correlacionar `messages.update` e provar o envio com o número de teste autorizado por Thyago.
 - Todos os pacotes de engenharia e produto do plano de auditoria (`COR-01` a `COR-07`, `UX-DECISIONS`, `UI-POLISH` e `AUD-FOLLOWUP`) e a higiene estrutural/arquitetural estão concluídos (`done`) na `main`.
-- Por decisão de Thyago em 2026-11-07, os itens de infraestrutura externa e preparação de campo (`WA-PILOT`, `GESTORA-RECOVERY` e `PILOT`) permanecem organizados no **backlog** aguardando a etapa de ativação no Salão Piloto.
+- Por decisão de Thyago em 2026-11-07, os itens de infraestrutura externa e preparação de campo (`WA-PILOT` e `PILOT`) permanecem organizados no **backlog** aguardando a etapa de ativação no Salão Piloto.
+
+- **Economia de contexto dos workers (Handoff #084, 2026-11-22):** histórico de passagens arquivado, boot limitado à última passagem e à tarefa pelo ID, esforço médio no backend nível 2, saída compacta de testes e política de paralelismo e slots alinhadas na fila e nas instruções.
+
+- **Recuperação manual da gestora (`GESTORA-RECOVERY`, Handoff #085, 2026-11-22):** integrada à `main` em `a1bfff3` com aprovação de Thyago. O script simula ou redefine a senha, revoga sessões e invalida links anteriores à recuperação. Prova no PostgreSQL descartável do slot 1 e verificações pós-merge concluídas. Procedimento revisável na [CORE-01](../specs/mvp-v3/core/CORE-01-IDENTIDADE-E-PRONTIDAO.md#gestora-recovery--recuperação-manual-da-gestora).
 
 ## Ambiente e limites
 
-Desenvolvimento `3000`/`PG 55434`; testes `3101`/`PG 55435`, PostgreSQL `160015` e `37` migrations alinhadas. Sem seed global/demo/remoto/mensagens reais. Recepção vê itens/preços/total/desconto/gorjeta para cobrar; gestão financeira somente gestora; profissional vê próprios ganhos ([Decisões](../specs/mvp-v3/DECISIONS.md)). Recuperação operacional da gestora, WhatsApp pela Evolution API ([DEC-032](../adr/DEC-032-WhatsApp-via-Evolution-API.md); piloto começa com `wa.me`) e piloto continuam separados e pendentes na fila.
+Desenvolvimento `3000`/`PG 55434`; testes `3101`/`PG 55435`, PostgreSQL `160015` e `37` migrations alinhadas. Sem seed global/demo/remoto/mensagens reais. Recepção vê itens/preços/total/desconto/gorjeta para cobrar; gestão financeira somente gestora; profissional vê próprios ganhos ([Decisões](../specs/mvp-v3/DECISIONS.md)). WhatsApp pela Evolution API ([DEC-032](../adr/DEC-032-WhatsApp-via-Evolution-API.md); piloto começa com `wa.me`) e piloto continuam separados e pendentes na fila.

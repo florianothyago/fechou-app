@@ -38,11 +38,11 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
     assertActiveIdentity(ctx, snapshot)
   }
 
-  unitOfWork(ctx: TenantRequestContext): IUnitOfWork<CatalogoTx> {
+  unitOfWork(ctx: TenantRequestContext, transaction?: Prisma.TransactionClient): IUnitOfWork<CatalogoTx> {
     if (!ctx.salonId) throw new NotFoundError('Salão ausente')
     return {
-      run: <R>(work: (tx: CatalogoTx) => Promise<R>): Promise<R> =>
-        withSerializableTx(this.client, async (tx) => {
+      run: <R>(work: (tx: CatalogoTx) => Promise<R>): Promise<R> => {
+        const run = async (tx: Prisma.TransactionClient) => {
           await this.assertCurrentActor(tx, ctx)
           const salonId = ctx.salonId
           const port: CatalogoTx = {
@@ -310,7 +310,9 @@ export class PrismaCatalogoRepository implements ICatalogoRepository {
             },
           }
           return work(port)
-        }),
+        }
+        return transaction ? run(transaction) : withSerializableTx(this.client, run)
+      },
     }
   }
 

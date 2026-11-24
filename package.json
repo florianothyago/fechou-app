@@ -31,6 +31,7 @@
     "test:integration:e2e": "node scripts/e2e-postgres.mjs integration",
     "test:e2e": "node scripts/e2e-postgres.mjs test",
     "test:e2e:ui": "node scripts/e2e-postgres.mjs ui",
+    "db:e2e:down": "node scripts/e2e-postgres.mjs down",
     "db:e2e:up": "node scripts/e2e-postgres.mjs up",
     "db:e2e:verify": "node scripts/e2e-postgres.mjs verify",
     "db:e2e:migrate": "node scripts/e2e-postgres.mjs migrate",
@@ -38,7 +39,10 @@
     "test:coverage": "vitest run --coverage",
     "worker:despesas": "bun run scripts/processar-despesas-recorrentes.ts",
     "worker:aniversarios": "bun run scripts/processar-aniversarios.ts",
-    "db:seed:demo": "node --env-file=.env.development.local scripts/seed-demo.cjs"
+    "db:seed:demo": "node --env-file=.env.development.local scripts/seed-demo.cjs",
+    "docker:up": "docker compose -f compose.local.yaml --env-file .env.docker up -d --build",
+    "docker:down": "docker compose -f compose.local.yaml --env-file .env.docker down",
+    "docker:logs": "docker compose -f compose.local.yaml --env-file .env.docker logs -f"
   },
   "overrides": {
     "js-yaml": "^4.3.2",

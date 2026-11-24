@@ -11,6 +11,7 @@ function montar(usuarios = [BRUNA, GESTORA]) {
     teamUser: vi.fn(async (salonId: string, alvo: { usuarioId?: string; profissionalId?: string }) =>
       usuarios.find((u) => u.salonId === salonId && (u.id === alvo.usuarioId || (!!alvo.profissionalId && u.profissionalId === alvo.profissionalId))) ?? null),
     teamUsers: vi.fn(async () => usuarios.filter((u) => u.papel !== 'gestor')),
+    inviteIssuerCutoff: vi.fn(async () => null),
     resetPassword: vi.fn(async (_s: string, id: string) => usuarios.find((u) => u.id === id)),
     salon: vi.fn(async () => ({ nome: 'Studio', whatsapp: null })),
   }

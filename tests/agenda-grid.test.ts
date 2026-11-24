@@ -98,6 +98,11 @@ describe('GET /api/agenda-grid', () => {
     })
   })
 
+  it.each(['', 'abc', '2026-13-45', '2026-02-29', '2026-1-01'])('rejeita data inválida %s', async data => {
+    const request = new Request(`http://localhost/api/agenda-grid?data=${data}`, { headers: { 'x-salon-id': 'salon-a', 'x-user-id': 'user-gestor-1', 'x-user-role': 'gestor' } })
+    expect((await GET(request)).status).toBe(400)
+  })
+
   it('401 se a requisicao nao tem salonId', async () => {
     const res = await GET(makeRequest())
 

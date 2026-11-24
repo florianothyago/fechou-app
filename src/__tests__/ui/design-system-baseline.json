@@ -2,7 +2,7 @@
   "versao": 1,
   "totals": {
     "UI-001": 87,
-    "UI-002": 102,
+    "UI-002": 98,
     "UI-003": 98,
     "UI-004": 15,
     "UI-006": 0,
@@ -28,9 +28,6 @@
   "files": {
     "src/app/dev/kit/kit-demo.tsx": {
       "UI-001": 4
-    },
-    "src/app/login/page.tsx": {
-      "UI-002": 4
     },
     "src/components/v3/aviso-computador.tsx": {
       "UI-003": 1

@@ -142,6 +142,14 @@ describe('SupabaseStorageFotos', () => {
 })
 
 describe('obterArmazenamentoDeFotos', () => {
+  it('usa memória em desenvolvimento sem configuração', () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('VITEST', undefined)
+    vi.stubEnv('SUPABASE_URL', undefined)
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', undefined)
+    expect(obterArmazenamentoDeFotos()).toBeInstanceOf(ArmazenamentoFotosMemoria)
+  })
+
   it('avisa uma vez sobre perda ao reiniciar sem configuração de produção', () => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('VITEST', undefined)

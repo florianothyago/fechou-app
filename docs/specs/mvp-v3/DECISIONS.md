@@ -91,3 +91,12 @@ Thyago aprovou as definições operacionais para o Lote 4 (`UX-DECISIONS`, `UI-P
 3. **Passo 4 do Onboarding (Equipe):** lista todos os profissionais do salão; o papel "assistente" permanece fora do MVP conforme decidido em 2026-11-03, atualizando o texto de orientação para referenciar comissionada ou sublocada em Cadastros › Equipe.
 4. **Card "Recebido hoje" na Gestora Mobile (`AUD-08`):** restaurado como primeiro indicador em `GestoraInicio` para o papel `gestor` quando `hoje.dinheiro` estiver presente, exibindo o montante recebido e previsto com link para `/financeiro`. Para a recepção, mantém o card de espera e oculta seções financeiras e cadastrais restritas.
 5. **Encerramento de sessão para profissional inativa:** profissional inativada tem a sessão imediatamente revogada no servidor, recebendo status HTTP `401` em requisições protegidas posteriores em vez de permissão vazia.
+
+## Atualização de 2026-11-22 — recuperação manual da gestora
+
+Thyago escolheu a opção 4a para GESTORA-RECOVERY. O responsável pelo sistema executa um script para redefinir a senha da gestora de um salão e revogar todas as sessões dela. O escopo é a operação manual, com simulação de leitura antes da aplicação. O padrão é revisável. O [procedimento e o aceite](core/CORE-01-IDENTIDADE-E-PRONTIDAO.md#gestora-recovery--recuperação-manual-da-gestora) estão na CORE-01.
+
+Pendências da D-03 para revisão futura:
+
+- Reavaliar a autorização de requisições que já passaram pelo controle de sessão quando a recuperação é aplicada.
+- Definir uma trilha persistida de auditoria da recuperação. No procedimento manual, o responsável registra o resultado.

@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-22",
+  "updated": "2026-11-23",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -337,27 +337,35 @@
     },
     {
       "id": "WA-PILOT",
-      "title": "Conexão real pela Evolution API e fluxos n8n",
+      "title": "Ativação do envio direto pela Evolution API e chatbot no n8n",
       "status": "blocked",
       "spec": "docs/specs/mvp-v3/integration/INT-01-N8N-WHATSAPP-E-CHATBOT.md",
       "dependsOn": [],
       "acceptance": [
-        "Provar mensagens operacionais, autenticação, repetição, status e comportamento da lista de espera; não confundir simulação com envio real."
+        "Fase 1: revisar INT-01 e provar o adaptador com fetch falso e a Evolution local sem sessão ou mensagem real.",
+        "Antes de ativar: provar o envio direto pelo Fechou, autenticação, repetição, correlação de messages.update e lista de espera. Provar os casos de conversa do INT-01 no n8n e usar apenas o número de teste autorizado."
       ],
-      "evidence": [],
-      "blocker": "Provedor decidido: Evolution API (DEC-032, Thyago 2026-11-22). Piloto começa com wa.me. Falta revisar INT-01 para a Evolution API, identificar instância/endereço e ambiente n8n de teste, e provar com o número de teste de Thyago."
+      "evidence": [
+        "Fase 1 na main via c2e7cd1: INT-01 revisado, EvolutionWhatsAppGateway.test.ts e prova HTTP local da v2.3.7 (401 chave inválida, 200 sem instâncias, 404 sessão e envio para instância ausente).",
+        "Decisão de Thyago em 2026-11-23 na DEC-032. O adaptador retorna key.id e a finalização grava o recibo em MensagemDisparo.provedorMensagemId, com testes usando transporte e Prisma simulados."
+      ],
+      "blocker": "Fase 2: ligar o adaptador Evolution à fila do Fechou, receber e correlacionar messages.update e provar a entrega com o número de teste autorizado por Thyago. O n8n cuida apenas do chatbot. O piloto começa com wa.me e o monitoramento de sessão fica na fase VPS."
     },
     {
       "id": "GESTORA-RECOVERY",
       "title": "Recuperação operacional da própria gestora",
-      "status": "needs_definition",
+      "status": "done",
       "spec": "docs/specs/mvp-v3/core/CORE-01-IDENTIDADE-E-PRONTIDAO.md",
       "dependsOn": [],
       "acceptance": [
         "Procedimento aprovado e comprovado, com revogação de sessões e sem exposição de credenciais."
       ],
-      "evidence": [],
-      "blocker": "O responsável redefine manualmente, segundo padrão registrado como revisável; falta fechar a ferramenta e validar o procedimento."
+      "evidence": [
+        "Opção 4a e merge aprovados por Thyago em 2026-11-22. Procedimento revisável da D-03 na CORE-01.",
+        "bd7a2df implementou script manual, simulação sem escrita e revogação de sessões. 492e48f resolveu o achado de revisão sobre convites e links de redefinição emitidos antes da troca.",
+        "Integração no PostgreSQL descartável do slot 1: 146 testes aprovados antes do merge, incluindo HTTP 401 para sessão antiga, autenticação com a nova senha, isolamento e saída sem senha.",
+        "Merge a1bfff3 na main. Verificações pós-merge aprovadas: arquitetura (21), tipos, Vitest (1165 aprovados, 143 ignorados) e test:ui (55)."
+      ]
     },
     {
       "id": "LOAD-TEST",
@@ -370,6 +378,37 @@
       ],
       "evidence": [],
       "blocker": "Thyago define carga-alvo, metas de tempo e a máquina (staging/VPS) onde o teste roda."
+    },
+    {
+      "id": "B-01",
+      "title": "Importação do cadastro do salão com conferência",
+      "status": "done",
+      "spec": "docs/specs/mvp-v3/operations/OPS-03-IMPLANTACAO-NO-SALAO.md",
+      "dependsOn": [],
+      "acceptance": [
+        "Conferir as três planilhas com relatório por linha. Gravar em uma transação após confirmar o destino e reaplicar o mesmo lote sem duplicar."
+      ],
+      "evidence": [
+        "Merge 6522f59 na main com implementação 4b3b0f7 e correção de revisão 03f1313.",
+        "docs/quality/IMPORTACAO-CADASTRO-DRY-RUN.md",
+        "tests/integration/importar-cadastro.test.ts",
+        "No PostgreSQL descartável do slot 6 passaram 151 testes antes do merge, incluindo falha de gravação com reversão integral. Pós-merge passaram arquitetura (21), interface (55), TypeScript e Vitest (1216 aprovados, 149 pulados)."
+      ]
+    },
+    {
+      "id": "L1-PRE-VPS",
+      "title": "Correções rápidas de tela do mapa pré-VPS",
+      "status": "done",
+      "spec": "docs/quality/MAPA-PRE-VPS-2026-11-23.md",
+      "dependsOn": [],
+      "acceptance": [
+        "D-01 (tela), D-05, D-09, D-10, L-01 e L-02 corrigidos, com capturas antes/depois em 390 e 1280 px."
+      ],
+      "evidence": [
+        "Merge beb67bd na main com implementação c0a0323; handoff #089.",
+        "docs/quality/l1-telas/",
+        "Pós-merge na main 26bbc33: arquitetura (21), interface (55), TypeScript e Vitest (1216 aprovados, 149 pulados)."
+      ]
     },
     {
       "id": "PILOT",
@@ -468,8 +507,8 @@
   "executionPolicy": {
     "plan": "docs/specs/mvp-v3/corrections/EXECUTION-BATCHES.md",
     "workerModel": "gpt-6.1-terra",
-    "reasoningEffort": "high",
-    "maxParallelImplementers": 1,
-    "coordination": "Retomada autorizada em 2026-11-07: um implementador por vez e uma revisão separada; fechar TMP-03, E2E e revisão do lote1 existente. Coordenação única de fila/estado/handoff; PostgreSQL55435/app3101 serializados. Não redesdobrar matrizes já comprovadas; lotes seguintes respeitam definições e dependências."
+    "reasoningEffort": "medium",
+    "maxParallelImplementers": 9,
+    "coordination": "Workers em paralelo não podem tocar ambos prisma/schema.prisma ou migrations, nem o mesmo módulo; cada um usa FECHOU_TEST_SLOT diferente de 1 a 9 e executa npm run db:e2e:down com esse slot ao terminar. Slot 0 é o padrão para uso individual. O esforço e a revisão seguem o nível da tarefa em docs/reference/TIME-DE-AGENTES.md; coordenação única da fila, estado e handoff. Lotes respeitam definições e dependências."
   }
 }
