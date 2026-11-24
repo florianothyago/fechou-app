@@ -11,6 +11,19 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff #090 — pontas soltas do visual (feito em 2026-11-21/22, integrado em 2026-11-24)
+
+- **Integração:** branch `claude/project-thread-c0nta7` juntada à `main` `8481a6d` na branch `claude/project-thread-qwsumk`. Um conflito em `IdentidadeUseCases.ts`: a `main` extraiu a checagem do convite para `verificarConviteAtivo` (revogação após recuperação da gestora, #085); ficou essa versão, que já carrega o texto novo do link quebrado. Seção antes numerada #082, duplicada com o Docker local; renumerada aqui.
+
+- **`text-ink-3` passa AA (decisão de Thyago, 2026-11-21):** #8A8D96 → #6B6E78 (4,83:1 no fundo, 4,51:1 no tile-2); `muted-foreground` acompanha. Reabre a decisão de 30/10 só para o texto secundário; botões roxo/coral com texto branco seguem como no lab. Teste `tokens.test.ts` exige ≥ 4,5:1.
+- **Seed demo:** desativa profissionais fora de Bruna/Camila/Dani (as "Bruna Convidada" vinham do `capture-gestora-desk`, não do seed). A régua "Padrão Salão 50%" era gravada como 50/50/50 sem passar pelo cliente do app, que guarda percentual em pontos-base: virava 0,5% e o fechamento dava R$ 0,90 ao salão. Agora 5000/0/5000.
+- **`STATUS-TELAS.md` refeito:** 78 capturas novas e nota por comparação lado a lado (0: 8 · 1: 1 · 2: 6 · 3: 15 · 4: 38 · 5: 29). Piores fora Mensagens: janela de mensagem da ficha (só abre o WhatsApp vazio), Configurações › Dinheiro (sem meta, por isso a Visão geral nunca mostra meta), "O que falta" que não detecta pendências, Visão geral › Clientes, passo 4 do onboarding com checkboxes nativos, convite expirado com "Token invalido".
+- **Cores de estado como texto passam AA:** novos `--green-ink` #287A56, `--amber-ink` #93631D, `--red-ink` #BF4041, `--coral-ink` #AE4E4E (mistura com `--ink`, ≥ 4,6:1 no fundo, card, tile-2 e no próprio -50). `text-green/amber/red/coral(-d)/purple(-d)` viraram `text-*-ink` em 73 arquivos (234 trocas); fundos, bordas e pílulas sólidas não mudaram. Antes: verde 3,07, âmbar 2,9, vermelho 3,89, roxo 3,36. Teste em `tokens.test.ts` cobre cada `*-ink`. Baseline darwin do `test:visual` (`/dev/kit`) provavelmente precisa ser regravada no Mac.
+- **Telas nota 2 do onboarding:** passo 4 (Equipe) troca os checkboxes nativos por pílulas marcáveis "Faz quais serviços" (`features/onboarding/components/servicos-da-profissional.tsx`), nota 2 → 4. O convite expirado de verdade já batia com o lab; a captura usava token inventado. `capture-gestora-desk` agora assina um convite vencido (precisa do `JWT_SECRET` do dev no ambiente) e o link quebrado diz "Este link de convite está incompleto ou não vale mais." em vez de "Token invalido ou expirado", nota 2 → 5.
+- **Achados abertos:** agenda mostra só o primeiro nome (duas Brunas ficam iguais); inativas no topo de Cadastros › Equipe; código curto da reserva com 24 caracteres; `/profissional/historico` dá 404 (página real é `/profissional/agendamentos`).
+- **Gates:** `test:arch` 21, `tsc`, `test:ui` 55, vitest 1166.
+- **Next Action Prompt:** as telas nota 1 e 2 que sobraram são funcionalidade, não acabamento: janela de mensagem com modelos, meta do mês em Configurações › Dinheiro (precisa de campo novo no banco), pendências recomendadas em "O que falta" e cartões de Clientes na Visão geral. Thyago escolhe a ordem.
+
 ## Handoff #089 — L1 pré-VPS, correções rápidas de tela (2026-11-23)
 
 - **Integração:** merge `beb67bd` da branch `florianothyago/l1-correcoes-rapidas` (commit `c0a0323`), aprovado por Thyago. D-01 (tela): agenda não chama `/api/agenda-grid` sem dia; D-05: Clientes da recepção não pede origens nem reativação; D-09: login no kit v3, "Gestão" acentuado, sem rodapé "v1.0 MVP"; D-10: escala com 7 dias em 1280 px (painel lateral só em 2xl); L-01: percentual da régua com vírgula; L-02: nome do cliente em até 2 linhas em 390 px.
@@ -75,17 +88,6 @@ project: Fechou
 - **Aberto:** `npm ci` aponta 17 vulnerabilidades (10 moderadas, 7 altas), preexistentes; persistência de dados do n8n e da Evolution não provada (sem dados).
 - **Calibração (TIME-DE-AGENTES):** nível 2, Codex `gpt-6.1-terra` high, passou de primeira (1 correção interna de `DIRECT_URL`), sem revisão separada.
 - **Next Action Prompt:** banco de teste por worker (paralelismo); `WA-PILOT` com Evolution API; `GESTORA-RECOVERY`.
-
-## Handoff #082 — pontas soltas do visual (2026-11-21)
-
-- **`text-ink-3` passa AA (decisão de Thyago, 2026-11-21):** #8A8D96 → #6B6E78 (4,83:1 no fundo, 4,51:1 no tile-2); `muted-foreground` acompanha. Reabre a decisão de 30/10 só para o texto secundário; botões roxo/coral com texto branco seguem como no lab. Teste `tokens.test.ts` exige ≥ 4,5:1.
-- **Seed demo:** desativa profissionais fora de Bruna/Camila/Dani (as "Bruna Convidada" vinham do `capture-gestora-desk`, não do seed). A régua "Padrão Salão 50%" era gravada como 50/50/50 sem passar pelo cliente do app, que guarda percentual em pontos-base: virava 0,5% e o fechamento dava R$ 0,90 ao salão. Agora 5000/0/5000.
-- **`STATUS-TELAS.md` refeito:** 78 capturas novas e nota por comparação lado a lado (0: 8 · 1: 1 · 2: 6 · 3: 15 · 4: 38 · 5: 29). Piores fora Mensagens: janela de mensagem da ficha (só abre o WhatsApp vazio), Configurações › Dinheiro (sem meta, por isso a Visão geral nunca mostra meta), "O que falta" que não detecta pendências, Visão geral › Clientes, passo 4 do onboarding com checkboxes nativos, convite expirado com "Token invalido".
-- **Cores de estado como texto passam AA:** novos `--green-ink` #287A56, `--amber-ink` #93631D, `--red-ink` #BF4041, `--coral-ink` #AE4E4E (mistura com `--ink`, ≥ 4,6:1 no fundo, card, tile-2 e no próprio -50). `text-green/amber/red/coral(-d)/purple(-d)` viraram `text-*-ink` em 73 arquivos (234 trocas); fundos, bordas e pílulas sólidas não mudaram. Antes: verde 3,07, âmbar 2,9, vermelho 3,89, roxo 3,36. Teste em `tokens.test.ts` cobre cada `*-ink`. Baseline darwin do `test:visual` (`/dev/kit`) provavelmente precisa ser regravada no Mac.
-- **Telas nota 2 do onboarding:** passo 4 (Equipe) troca os checkboxes nativos por pílulas marcáveis "Faz quais serviços" (`features/onboarding/components/servicos-da-profissional.tsx`), nota 2 → 4. O convite expirado de verdade já batia com o lab; a captura usava token inventado. `capture-gestora-desk` agora assina um convite vencido (precisa do `JWT_SECRET` do dev no ambiente) e o link quebrado diz "Este link de convite está incompleto ou não vale mais." em vez de "Token invalido ou expirado", nota 2 → 5.
-- **Achados abertos:** agenda mostra só o primeiro nome (duas Brunas ficam iguais); inativas no topo de Cadastros › Equipe; código curto da reserva com 24 caracteres; `/profissional/historico` dá 404 (página real é `/profissional/agendamentos`).
-- **Gates:** `test:arch` 21, `tsc`, `test:ui` 55, vitest 1166.
-- **Next Action Prompt:** as telas nota 1 e 2 que sobraram são funcionalidade, não acabamento: janela de mensagem com modelos, meta do mês em Configurações › Dinheiro (precisa de campo novo no banco), pendências recomendadas em "O que falta" e cartões de Clientes na Visão geral. Thyago escolhe a ordem.
 
 ## Handoff #081 — fotos no Supabase Storage na `main` (2026-11-22)
 
