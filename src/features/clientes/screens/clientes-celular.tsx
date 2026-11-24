@@ -719,7 +719,7 @@ export function ClientesCelular({ salaoId, papel }: ClientesCelularProps) {
           aria-label="Buscar cliente"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          className="flex-1 bg-transparent text-body-lg text-ink placeholder:text-ink-3 outline-none"
+          className="min-w-0 flex-1 bg-transparent text-body-lg text-ink placeholder:text-ink-3 outline-none"
         />
       </label>
 
