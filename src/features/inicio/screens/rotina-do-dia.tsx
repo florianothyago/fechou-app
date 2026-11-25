@@ -102,7 +102,7 @@ function Secao({ secao, onAbrir, scope }: { secao: SecaoRotina; onAbrir: (agenda
     >
       <header className="flex items-baseline gap-2 px-4 pt-4 pb-2.5">
         <h3 id={id} className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{secao.titulo}</h3>
-        <span className={cn('text-meta', secao.atual ? 'font-semibold text-purple-d' : 'text-ink-3')}>{secao.quando}</span>
+        <span className={cn('text-meta', secao.atual ? 'font-semibold text-purple-ink' : 'text-ink-3')}>{secao.quando}</span>
         {secao.total > 0 ? (
           <em className="ml-auto text-meta font-semibold text-ink-2 not-italic">
             {secao.feitos} de {secao.total}

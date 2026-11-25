@@ -258,7 +258,7 @@ function TelaReserva({
         </p>
       ) : !noPrazo ? (
         <section aria-label="Faltam menos de 24 horas" className="mt-3 flex items-start gap-3 rounded-tile bg-tile/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-          <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full bg-amber-50 text-amber">
+          <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full bg-amber-50 text-amber-ink">
             <ClockIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <span>
@@ -274,7 +274,7 @@ function TelaReserva({
 
       {ativa ? (
         <div className="mt-3 flex items-center gap-3 rounded-tile bg-tile/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-          <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full text-purple-d ring-1 ring-ink/10">
+          <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full text-purple-ink ring-1 ring-ink/10">
             <CalendarPlusIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <span className="min-w-0 flex-1">
@@ -374,9 +374,9 @@ function TelaCancelar({
               >
                 <span className="text-meta text-ink-2">{rotuloDoDia(o.inicio.slice(0, 10), hoje)}</span>
                 {ocupado === o.inicio ? (
-                  <Loader2Icon className="size-5 animate-spin text-purple-d motion-reduce:animate-none" aria-hidden="true" />
+                  <Loader2Icon className="size-5 animate-spin text-purple-ink motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
-                  <b className="text-[18px] font-semibold text-purple-d tabular-nums">{o.inicio.slice(11, 16)}</b>
+                  <b className="text-[18px] font-semibold text-purple-ink tabular-nums">{o.inicio.slice(11, 16)}</b>
                 )}
               </button>
             ))}
@@ -385,7 +385,7 @@ function TelaCancelar({
       ) : (
         <p className="mt-1 text-body-sm text-ink-3">{ofertas.isError ? 'Não deu para buscar outros horários agora.' : `Sem outro horário livre com a ${nome} nos próximos dias.`}</p>
       )}
-      <button type="button" onClick={onTodos} className={cn('mt-3 min-h-11 text-body-lg font-medium text-purple-d', focusRing)}>
+      <button type="button" onClick={onTodos} className={cn('mt-3 min-h-11 text-body-lg font-medium text-purple-ink', focusRing)}>
         Ver todos os horários
       </button>
 
@@ -455,7 +455,7 @@ function TelaRemarcar({
       </p>
       {tomadoAviso ? (
         <div role="alert" className="mt-3.5 flex items-center gap-3 rounded-[20px] bg-tile/90 p-3 shadow-soft ring-1 ring-inset ring-ink/6">
-          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-amber-50 text-amber">
+          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-amber-50 text-amber-ink">
             <AlertTriangleIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <span>

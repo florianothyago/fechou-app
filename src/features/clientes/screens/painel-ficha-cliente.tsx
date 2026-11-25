@@ -98,7 +98,7 @@ export function PainelFichaCliente({
       <div className="space-y-5">
         {/* Cabeçalho de Perfil */}
         <div className="flex items-center gap-3.5">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-purple/10 text-xl font-bold text-purple-d">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-purple/10 text-xl font-bold text-purple-ink">
             {inicial}
           </div>
           <div className="min-w-0 flex-1">
@@ -176,7 +176,7 @@ export function PainelFichaCliente({
               <button
                 type="button"
                 onClick={() => setMostrarFormCuidado(true)}
-                className="text-xs font-medium text-purple-d hover:underline"
+                className="text-xs font-medium text-purple-ink hover:underline"
               >
                 + Adicionar cuidado
               </button>
@@ -185,7 +185,7 @@ export function PainelFichaCliente({
 
           {mostrarFormCuidado && (
             <form onSubmit={handleSalvarCuidado} className="rounded-2xl border border-purple/30 bg-purple/5 p-3.5 space-y-3">
-              <div className="text-xs font-semibold text-purple-d">Registrar cuidado ou alergia</div>
+              <div className="text-xs font-semibold text-purple-ink">Registrar cuidado ou alergia</div>
               <input
                 type="text"
                 placeholder="Ex: Alergia a amônia, couro cabeludo sensível"
@@ -199,7 +199,7 @@ export function PainelFichaCliente({
                   type="checkbox"
                   checked={consentimentoAceito}
                   onChange={(e) => setConsentimentoAceito(e.target.checked)}
-                  className="mt-0.5 rounded border-hair text-purple focus:ring-0"
+                  className="mt-0.5 rounded border-hair text-purple-ink focus:ring-0"
                   required
                 />
                 <span>A cliente autorizou o registro deste dado de saúde conforme a política de privacidade (LGPD).</span>
@@ -227,7 +227,7 @@ export function PainelFichaCliente({
             <div className="space-y-2">
               {ficha.cuidados.map((c) => (
                 <div key={c.id} className="flex items-start gap-2.5 rounded-2xl border border-amber/30 bg-amber/5 p-3 text-xs text-amber-900">
-                  <AlertTriangle className="size-4 shrink-0 text-amber mt-0.5" />
+                  <AlertTriangle className="size-4 shrink-0 text-amber-ink mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{c.texto}</p>
                     <p className="text-micro text-amber-800/80 mt-0.5">

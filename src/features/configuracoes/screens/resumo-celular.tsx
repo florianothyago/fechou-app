@@ -67,7 +67,7 @@ export function ResumoCelular() {
       <p className="text-body-sm text-ink-3">Resumo do salão</p>
 
       <div role="note" className="mt-3 flex items-center gap-3 rounded-[22px] bg-tile/80 px-3.5 py-3 shadow-soft ring-1 ring-inset ring-ink/7">
-        <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full bg-amber-50 text-amber">
+        <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full bg-amber-50 text-amber-ink">
           <LayersIcon className="size-[17px]" />
         </span>
         <div>

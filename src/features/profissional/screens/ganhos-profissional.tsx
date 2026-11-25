@@ -250,7 +250,7 @@ function BannerFechamentoPendente({
         ) : null}
       </div>
       {erro ? (
-        <p role="alert" className="text-meta text-red">
+        <p role="alert" className="text-meta text-red-ink">
           {erro}
         </p>
       ) : null}

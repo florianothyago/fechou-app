@@ -108,7 +108,7 @@ export function SecaoPendencias({ onIr }: { onIr: (secao: SecaoId) => void }) {
                 const d = descrever(p)
                 return (
                   <div key={`${p.code}:${p.entityId ?? i}`} className="flex items-center gap-3 border-b border-hair py-2.5 last:border-b-0">
-                    <span aria-hidden="true" className="grid size-[34px] flex-none place-items-center rounded-[11px] bg-amber-50 text-amber">
+                    <span aria-hidden="true" className="grid size-[34px] flex-none place-items-center rounded-[11px] bg-amber-50 text-amber-ink">
                       {d.icone}
                     </span>
                     <div className="min-w-0 flex-1">

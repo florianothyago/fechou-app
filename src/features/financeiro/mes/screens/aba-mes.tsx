@@ -143,7 +143,7 @@ function TabelaPorProfissional({ itens }: { itens: NonNullable<FinanceiroMes['po
                   <td className="py-2.5 text-right text-ink-2 tabular-nums">{p.atendimentos}</td>
                   <td className="py-2.5 text-right font-medium text-ink tabular-nums">{formatBRL(p.faturou)}</td>
                   <td className="py-2.5 text-right text-ink-2 tabular-nums">{formatBRL(p.ticketMedio)}</td>
-                  <td className="py-2.5 text-right font-semibold text-purple-d tabular-nums">{formatBRL(p.parteDela)}</td>
+                  <td className="py-2.5 text-right font-semibold text-purple-ink tabular-nums">{formatBRL(p.parteDela)}</td>
                   <td className="py-2.5 text-right font-semibold text-ink tabular-nums">
                     {formatBRL(ficouSalao)}
                     {sublocada ? <span className="block text-micro font-normal text-ink-3">aluguel</span> : null}

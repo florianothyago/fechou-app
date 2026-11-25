@@ -44,7 +44,7 @@ export function BotaoComando({ acao, agendamentoId, scope, rotulo, aoConfirmar, 
         {incerto ? 'Tentar de novo' : rotulo}
       </button>
       {recusado || (incerto && controlador.error) ? (
-        <span role="alert" className="max-w-[26ch] text-right text-caption text-red">
+        <span role="alert" className="max-w-[26ch] text-right text-caption text-red-ink">
           {mensagemDeErro(recusado ?? controlador.error)}
         </span>
       ) : null}

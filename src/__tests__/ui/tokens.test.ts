@@ -38,7 +38,7 @@ const contrast = (a: string, b: string): number => {
 const COLORS: Record<string, string> = {
   ink: "#1A1C23",
   "ink-2": "#4A4D57",
-  "ink-3": "#8A8D96",
+  "ink-3": "#6B6E78",
   purple: "#907AD6",
   "purple-d": "#7A62C7",
   "purple-50": "#F3F0FC",
@@ -102,12 +102,23 @@ describe("tokens v3 em globals.css", () => {
     }
   });
 
-  // Decisão de Thyago em 2026-10-30: cores iguais ao lab, mesmo abaixo de AA (texto secundário 3,15:1).
-  it("texto secundário (muted-foreground) usa o --ink-3 do lab e segue legível (≥ 2,9:1) no fundo, cartão e muted", () => {
+  // Thyago reabriu em 2026-11-21 a decisão de 30/10: texto secundário passa a AA (o lab usava #8A8D96, 3,15:1).
+  it("texto secundário (muted-foreground) é igual ao --ink-3 e passa AA (≥ 4,5:1) no fundo, cartão e muted", () => {
     const fg = decl(root, "--muted-foreground") as string;
-    expect(fg).toBe("#8A8D96");
+    expect(fg).toBe(decl(root, "--ink-3"));
     for (const bg of ["#FAF9F6", "#FFFFFF", decl(root, "--tile-2") as string]) {
-      expect(contrast(fg, bg)).toBeGreaterThanOrEqual(2.9);
+      expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  // Thyago, 2026-11-22: cor de estado usada como texto tem tom próprio que passa AA; fundos e botões seguem com a cor do lab.
+  it("tons de texto das cores de estado passam AA (≥ 4,5:1) no fundo, cartão, tile-2 e no próprio -50", () => {
+    for (const [ink, tint] of [["green-ink", "green-50"], ["amber-ink", "amber-50"], ["red-ink", "red-50"], ["coral-ink", "coral-50"], ["purple-ink", "purple-50"]]) {
+      const fg = decl(root, `--${ink}`) as string;
+      expect(decl(themeInline, `--color-${ink}`), `--color-${ink} em @theme`).toBe(`var(--${ink})`);
+      for (const bg of ["#FAF9F6", "#FFFFFF", decl(root, "--tile-2") as string, decl(root, `--${tint}`) as string]) {
+        expect(contrast(fg, bg), `${ink} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 

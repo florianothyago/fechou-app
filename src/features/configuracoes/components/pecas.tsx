@@ -199,7 +199,7 @@ export function BarraSalvar({
     >
       <div className="min-w-0 flex-1 basis-56" aria-live="polite">
         {estado.erro ? (
-          <p role="alert" className="text-body-sm font-medium text-red">
+          <p role="alert" className="text-body-sm font-medium text-red-ink">
             {estado.erro}
           </p>
         ) : null}

@@ -140,7 +140,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
             type="button"
             aria-expanded={addOpen}
             onClick={() => setAddOpen(o => !o)}
-            className="text-label font-semibold text-purple-d hover:underline"
+            className="text-label font-semibold text-purple-ink hover:underline"
           >
             + Adicionar
           </button>
@@ -372,15 +372,15 @@ export function ClosingFlow(props: ClosingFlowProps) {
           </div>
         </details>
       ) : null}
-      {ruleError ? <p role="status" className="mt-2 text-label text-amber">{ruleError}</p> : null}
+      {ruleError ? <p role="status" className="mt-2 text-label text-amber-ink">{ruleError}</p> : null}
       {assignmentsUnavailable ? (assignmentError ? (
-        <div role="alert" className="mt-3 text-body-sm text-red">
+        <div role="alert" className="mt-3 text-body-sm text-red-ink">
           <p>{assignmentError}</p>
           <button type="button" onClick={() => setAssignmentError(null)} className={cn('mt-2 min-h-11 rounded-full bg-tile-2 px-4 font-semibold text-ink', focusRing)}>Recarregar profissionais</button>
         </div>
       ) : <p role="status" className="mt-3 text-body-sm text-ink-2">Carregando fornecedor e assistente…</p>) : null}
 
-      {fieldError ? <p role="alert" className="mt-3 text-body-sm text-red">{fieldError}</p> : null}
+      {fieldError ? <p role="alert" className="mt-3 text-body-sm text-red-ink">{fieldError}</p> : null}
     </div>
   )
 

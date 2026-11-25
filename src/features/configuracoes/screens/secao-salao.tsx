@@ -66,7 +66,7 @@ function Comodidades({ valor, onChange }: { valor: string[]; onChange: (valor: s
             onClick={() => onChange(ligado ? valor.filter((v) => v !== item) : [...valor, item])}
             className={cn(
               'min-h-9 rounded-full px-3.5 text-label font-medium transition-colors disabled:opacity-50',
-              ligado ? 'bg-purple-50 text-purple-d ring-1 ring-inset ring-purple/30' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
+              ligado ? 'bg-purple-50 text-purple-ink ring-1 ring-inset ring-purple/30' : 'bg-ink/6 text-ink-2 hover:bg-ink/10',
               focusRing,
             )}
           >

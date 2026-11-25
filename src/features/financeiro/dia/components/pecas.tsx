@@ -46,12 +46,12 @@ export function Faixa({
         className={cn(
           'grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-[18px]',
           tom === 'roxo'
-            ? 'bg-purple-50 text-purple-d'
+            ? 'bg-purple-50 text-purple-ink'
             : tom === 'ok'
-              ? 'bg-green-50 text-green'
+              ? 'bg-green-50 text-green-ink'
               : tom === 'coral'
-                ? 'bg-coral-50 text-coral-d'
-                : 'bg-amber-50 text-amber',
+                ? 'bg-coral-50 text-coral-ink'
+                : 'bg-amber-50 text-amber-ink',
         )}
       >
         {icone}

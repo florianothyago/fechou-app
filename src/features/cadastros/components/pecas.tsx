@@ -43,7 +43,7 @@ export function Inicial({ nome, tamanho = 26, className }: { nome: string; taman
     <span
       aria-hidden="true"
       style={{ width: tamanho, height: tamanho, fontSize: Math.round(tamanho * 0.42) }}
-      className={cn('grid flex-none place-items-center rounded-full bg-purple-100 font-semibold text-purple-d ring-2 ring-white', className)}
+      className={cn('grid flex-none place-items-center rounded-full bg-purple-100 font-semibold text-purple-ink ring-2 ring-white', className)}
     >
       {nome.trim().charAt(0).toUpperCase()}
     </span>
@@ -86,7 +86,7 @@ export const CampoRotulado = React.forwardRef<
         {...props}
       />
       {erro ? (
-        <small id={apoioId} className="mx-0.5 text-meta text-red">
+        <small id={apoioId} className="mx-0.5 text-meta text-red-ink">
           {erro}
         </small>
       ) : apoio ? (
@@ -140,7 +140,7 @@ export function Opcao({
       aria-pressed={ativo}
       className={cn(
         'inline-flex min-h-11 items-center gap-2 rounded-[14px] px-3 text-body font-medium transition-colors',
-        ativo ? 'bg-purple-50 text-purple-d ring-2 ring-inset ring-purple' : 'bg-white text-ink shadow-soft ring-1 ring-inset ring-ink/7 hover:bg-tile-2',
+        ativo ? 'bg-purple-50 text-purple-ink ring-2 ring-inset ring-purple' : 'bg-white text-ink shadow-soft ring-1 ring-inset ring-ink/7 hover:bg-tile-2',
         focusRing,
         className,
       )}
@@ -163,7 +163,7 @@ export function ErroDeEscrita({
 }) {
   if (!erro && !incerto) return null
   return (
-    <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-red-50 px-3.5 py-2.5 text-body-sm text-red">
+    <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-red-50 px-3.5 py-2.5 text-body-sm text-red-ink">
       <span className="min-w-0 flex-1">
         {incerto ? 'A conexão caiu antes da resposta. Pode ter salvo ou não.' : erro}
       </span>

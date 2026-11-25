@@ -106,7 +106,7 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
           focusRing,
         )}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-d">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-ink">
           {procurando ? <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ZapIcon className="size-4" aria-hidden="true" />}
         </span>
         <span className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export function QuandoPicker({ salaoId, slug, profissionalId, duracaoMin, hoje, 
             >
               <ChevronLeftIcon className="size-[18px]" aria-hidden="true" />
             </button>
-            <button type="button" aria-label="Próxima semana" onClick={() => setSemana(somarDias(semana, 7))} className={cn('grid size-11 place-items-center rounded-full text-purple-d md:size-9', focusRing)}>
+            <button type="button" aria-label="Próxima semana" onClick={() => setSemana(somarDias(semana, 7))} className={cn('grid size-11 place-items-center rounded-full text-purple-ink md:size-9', focusRing)}>
               <ChevronRightIcon className="size-[18px]" aria-hidden="true" />
             </button>
           </div>

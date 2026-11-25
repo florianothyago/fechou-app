@@ -329,7 +329,7 @@ export function PainelServico({
                   disabled={!autorizado || subir.isPending}
                   onClick={() => arquivo.current?.click()}
                   className={cn(
-                    'flex aspect-[4/5] flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-purple/50 bg-purple-50/50 text-label font-medium text-purple-d disabled:opacity-55',
+                    'flex aspect-[4/5] flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-purple/50 bg-purple-50/50 text-label font-medium text-purple-ink disabled:opacity-55',
                     focusRing,
                   )}
                 >
@@ -352,7 +352,7 @@ export function PainelServico({
             }}
           />
           {erroDaFoto ? (
-            <p role="alert" className="mt-2 text-label text-red">
+            <p role="alert" className="mt-2 text-label text-red-ink">
               {erroDaFoto}
             </p>
           ) : null}

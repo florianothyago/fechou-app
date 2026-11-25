@@ -46,7 +46,7 @@ function ItemDaLista({ notificacao }: { notificacao: Notificacao }) {
       <span
         className={cn(
           'grid size-8 shrink-0 place-items-center rounded-full text-title-sm',
-          naoLida ? 'bg-purple-50 text-purple-d' : 'bg-fill text-ink-2'
+          naoLida ? 'bg-purple-50 text-purple-ink' : 'bg-fill text-ink-2'
         )}
         aria-hidden="true"
       >

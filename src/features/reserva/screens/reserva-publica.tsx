@@ -418,7 +418,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
                   className={cn('flex min-h-[66px] w-full items-center gap-3 py-3 text-left', focusRing)}
                 >
                   {p.id === QUALQUER ? (
-                    <span aria-hidden="true" className="grid size-11 flex-none place-items-center rounded-full bg-purple-50 text-purple-d">
+                    <span aria-hidden="true" className="grid size-11 flex-none place-items-center rounded-full bg-purple-50 text-purple-ink">
                       <SparklesIcon className="size-[19px]" strokeWidth={2} />
                     </span>
                   ) : (
@@ -580,7 +580,7 @@ function Fluxo({ slug, vitrine, profissionalDoLink, marcarDeNovo }: { slug: stri
           </div>
         </fieldset>
         {erro ? (
-          <p role="alert" className="mt-4 rounded-[16px] bg-red/8 px-3.5 py-3 text-body-sm font-medium text-red">
+          <p role="alert" className="mt-4 rounded-[16px] bg-red/8 px-3.5 py-3 text-body-sm font-medium text-red-ink">
             {erro}
           </p>
         ) : null}
@@ -606,7 +606,7 @@ function diaInicial(s: ServicoVitrine, hoje: string): string {
 function Aviso({ icone, titulo, texto, tom = 'info' }: { icone: React.ReactNode; titulo: string; texto: string; tom?: 'info' | 'alerta' }) {
   return (
     <div role={tom === 'alerta' ? 'alert' : undefined} className="mt-3.5 flex items-center gap-3 rounded-[20px] bg-tile/90 p-3 shadow-soft ring-1 ring-inset ring-ink/6">
-      <span aria-hidden="true" className={cn('grid size-9 flex-none place-items-center rounded-full', tom === 'alerta' ? 'bg-amber-50 text-amber' : 'bg-purple-50 text-purple-d')}>
+      <span aria-hidden="true" className={cn('grid size-9 flex-none place-items-center rounded-full', tom === 'alerta' ? 'bg-amber-50 text-amber-ink' : 'bg-purple-50 text-purple-ink')}>
         {icone}
       </span>
       <span className="min-w-0">
@@ -719,7 +719,7 @@ function TelaVitrine({
 
       {hojeHorarios.length ? (
         <div className="mx-0.5 mt-3.5 flex items-center gap-2 overflow-x-auto text-label whitespace-nowrap text-ink-2 [scrollbar-width:none]">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-green">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-green-ink">
             <ZapIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
             Hoje ainda tem
           </span>
@@ -902,7 +902,7 @@ function TelaConfirmada({
 
       {perfil ? (
         <div className="mt-3 flex items-center gap-3 rounded-[20px] bg-green-50 p-3">
-          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-green/14 text-green">
+          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-green/14 text-green-ink">
             <CheckIcon className="size-[18px]" strokeWidth={2.2} />
           </span>
           <span>
@@ -916,7 +916,7 @@ function TelaConfirmada({
         </div>
       ) : (
         <div className="mt-3 flex items-center gap-3 rounded-tile bg-tile/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-          <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full ring-1 ring-ink/10 text-purple-d">
+          <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full ring-1 ring-ink/10 text-purple-ink">
             <UserIcon className="size-[18px]" strokeWidth={2} />
           </span>
           <div className="min-w-0 flex-1">

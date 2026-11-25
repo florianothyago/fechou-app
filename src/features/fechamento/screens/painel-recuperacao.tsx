@@ -120,7 +120,7 @@ export function ClosingRecoveryPanel({ scope, revision, onResume }: ClosingRecov
         serviceId: appointment.serviceId, price: appointment.price, additions: appointment.additions,
       })}>Retomar fechamento</button>
     </div>)}
-    {visible.error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-red">
+    {visible.error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-red-ink">
       <p className="flex min-w-0 items-start gap-2"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{visible.error}</p>
       <button type="button" className={button} onClick={retry}>Tentar recuperar</button>
     </div>}

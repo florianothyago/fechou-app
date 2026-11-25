@@ -168,7 +168,7 @@ export function KitDemo() {
             </Row>
             <Row label="Sem confirmação">
               <Money value={230} state="unsure" className="text-[28px]" />
-              <small className="text-xs font-semibold text-amber">verificar</small>
+              <small className="text-xs font-semibold text-amber-ink">verificar</small>
             </Row>
             <Row label="Erro">
               <Money value={null} className="text-[28px]" />

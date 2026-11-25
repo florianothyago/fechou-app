@@ -139,7 +139,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
         <Tile variant="glass" className="flex min-h-[118px] flex-col justify-between p-4">
           <div className="flex items-center justify-between">
             <IconCircle>
-              <RefreshCw className="size-4 text-purple-d" />
+              <RefreshCw className="size-4 text-purple-ink" />
             </IconCircle>
           </div>
           <div>
@@ -152,7 +152,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
         <Tile variant="glass" className="flex min-h-[118px] flex-col justify-between p-4">
           <div className="flex items-center justify-between">
             <IconCircle>
-              <Users className="size-4 text-green" />
+              <Users className="size-4 text-green-ink" />
             </IconCircle>
           </div>
           <div>
@@ -209,7 +209,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
                     >
                       <td className="py-3.5 px-4.5">
                         <div className="flex items-center gap-3">
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-purple/12 text-xs font-bold text-purple-d">
+                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-purple/12 text-xs font-bold text-purple-ink">
                             {c.nome.charAt(0).toUpperCase()}
                           </div>
                           <div>
@@ -261,7 +261,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
                                 window.open(`https://wa.me/55${telLimpo}`, '_blank', 'noopener,noreferrer')
                               }
                             }}
-                            className="inline-flex size-9 items-center justify-center rounded-full bg-tile text-green shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-green/12 transition-colors"
+                            className="inline-flex size-9 items-center justify-center rounded-full bg-tile text-green-ink shadow-lift ring-1 ring-inset ring-ink/7 hover:bg-green/12 transition-colors"
                             title={`Abrir WhatsApp de ${c.nome}`}
                             aria-label={`Abrir WhatsApp de ${c.nome}`}
                           >
