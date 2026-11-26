@@ -226,7 +226,7 @@ function EditorDoDia({
           disabled={ocupado || opcoes.length === 0}
           className={cn(
             'grid h-10 w-full min-w-16 place-items-center rounded-xl px-2 text-label font-semibold whitespace-nowrap tabular-nums transition-colors disabled:opacity-60',
-            celula.trabalha ? 'bg-purple-50 text-purple-d hover:bg-purple-100' : 'bg-tile-2 text-ink-2 hover:bg-ink/10',
+            celula.trabalha ? 'bg-purple-50 text-purple-ink hover:bg-purple-100' : 'bg-tile-2 text-ink-2 hover:bg-ink/10',
             focusRing,
           )}
         >
@@ -272,7 +272,7 @@ function EditorDoDia({
             </select>
           </label>
         </div>
-        {!faixaOk ? <p className="mt-1.5 text-caption text-red">A saída precisa ser depois da entrada.</p> : null}
+        {!faixaOk ? <p className="mt-1.5 text-caption text-red-ink">A saída precisa ser depois da entrada.</p> : null}
         <div className="mt-3 flex gap-2">
           <button
             type="button"
@@ -322,7 +322,7 @@ function LinhaDaEscala({ profissional, horarios, dias }: { profissional: ConfigP
       {escala === null ? (
         <td colSpan={dias.length}>
           {estado.status === 'error' ? (
-            <button type="button" onClick={() => void consulta.refetch()} className={cn('min-h-10 rounded-xl px-3 text-label font-semibold text-purple-d', focusRing)}>
+            <button type="button" onClick={() => void consulta.refetch()} className={cn('min-h-10 rounded-xl px-3 text-label font-semibold text-purple-ink', focusRing)}>
               Não carregou · tentar de novo
             </button>
           ) : (
@@ -345,7 +345,7 @@ function LinhaDaEscala({ profissional, horarios, dias }: { profissional: ConfigP
       )}
       {salvar.erro ? (
         <td className="pl-2">
-          <span role="alert" className="flex items-center gap-2 text-meta text-red">
+          <span role="alert" className="flex items-center gap-2 text-meta text-red-ink">
             {salvar.erro}
             {salvar.incerto ? (
               <button type="button" onClick={salvar.tentarDeNovo} className={cn('font-semibold underline', focusRing)}>

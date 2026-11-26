@@ -53,7 +53,7 @@ export const botaoRoxo = cn(
   focusRing,
 )
 export const chip = cn(
-  'inline-flex min-h-9 items-center rounded-full bg-tile/90 px-3.5 text-body-sm font-medium text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6 aria-pressed:font-semibold aria-pressed:text-purple-d aria-pressed:ring-2 aria-pressed:ring-purple aria-checked:font-semibold aria-checked:text-purple-d aria-checked:ring-2 aria-checked:ring-purple',
+  'inline-flex min-h-9 items-center rounded-full bg-tile/90 px-3.5 text-body-sm font-medium text-ink-2 shadow-soft ring-1 ring-inset ring-ink/6 aria-pressed:font-semibold aria-pressed:text-purple-ink aria-pressed:ring-2 aria-pressed:ring-purple aria-checked:font-semibold aria-checked:text-purple-ink aria-checked:ring-2 aria-checked:ring-purple',
   focusRing,
 )
 export const campo =

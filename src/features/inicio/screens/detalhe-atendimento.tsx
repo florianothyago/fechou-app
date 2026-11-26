@@ -171,7 +171,7 @@ function BotaoFecharComanda({
         )}
         <span>Fechar comanda{valorTotal !== null && valorTotal > 0 ? ` · ${formatBRL(valorTotal)}` : ''}</span>
       </button>
-      {erro ? <p role="alert" className="mt-2 text-label text-red">{erro}</p> : null}
+      {erro ? <p role="alert" className="mt-2 text-label text-red-ink">{erro}</p> : null}
     </div>
   )
 }
@@ -378,10 +378,10 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
               onClick={() => setConfirmandoCancelamento(true)}
               className={cn('flex flex-col items-center gap-1.5 text-center group rounded-xl', focusRing)}
             >
-              <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-coral-d group-hover:bg-coral-50 transition-colors">
+              <span className="grid size-11 place-items-center rounded-full bg-tile/90 shadow-soft ring-1 ring-inset ring-ink/7 text-coral-ink group-hover:bg-coral-50 transition-colors">
                 <BanIcon className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-caption font-medium text-coral-d">Cancelar</span>
+              <span className="text-caption font-medium text-coral-ink">Cancelar</span>
             </button>
           </div>
 
@@ -414,7 +414,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                   {cancelamento.incerto ? 'Tentar de novo' : 'Confirmar cancelamento'}
                 </button>
                 {cancelamento.recusado || (cancelamento.incerto && cancelamento.controlador.error) ? (
-                  <span role="alert" className="text-caption text-red">
+                  <span role="alert" className="text-caption text-red-ink">
                     {mensagemDeErro(cancelamento.recusado ?? cancelamento.controlador.error)}
                   </span>
                 ) : null}
@@ -473,7 +473,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
                   <div className="flex items-center justify-between">
                     <span className="text-body-lg font-medium text-ink">{item.servico.nome}</span>
                   </div>
-                  <div role="alert" className="flex flex-wrap items-center justify-between gap-2 pt-2.5 text-label text-red">
+                  <div role="alert" className="flex flex-wrap items-center justify-between gap-2 pt-2.5 text-label text-red-ink">
                     <span>{erroComanda ?? 'Não foi possível carregar o valor da comanda.'}</span>
                     <button
                       type="button"
@@ -504,7 +504,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
             <h3 id="det-cliente" className="mb-2 text-[16px] font-semibold tracking-[-0.015em] text-ink">Cliente</h3>
             <div className="flex items-center gap-3 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
               <span
-                className={`grid size-9 shrink-0 place-items-center rounded-full ${item.cliente.faltasRecentes > 0 ? 'bg-amber-50 text-amber' : 'bg-tile-2 text-ink-2'}`}
+                className={`grid size-9 shrink-0 place-items-center rounded-full ${item.cliente.faltasRecentes > 0 ? 'bg-amber-50 text-amber-ink' : 'bg-tile-2 text-ink-2'}`}
               >
                 <AlertTriangleIcon className="size-4" aria-hidden="true" />
               </span>
@@ -519,7 +519,7 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
             </div>
             {item.cliente.cuidado ? (
               <div className="mt-2.5 flex items-center gap-3 rounded-tile bg-tile p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-50 text-amber">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-ink">
                   <AlertTriangleIcon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

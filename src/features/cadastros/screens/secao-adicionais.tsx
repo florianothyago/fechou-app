@@ -114,10 +114,10 @@ export function SecaoAdicionais({ servico }: { servico: Servico | null }) {
           onClick={() => setAberto(aberto === 'fechado' ? (disponiveis.length ? 'escolher' : 'novo') : 'fechado')}
           className={cn('flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2.5 text-left', focusRing)}
         >
-          <span className="grid size-8 place-items-center rounded-full bg-purple-50 text-purple-d">
+          <span className="grid size-8 place-items-center rounded-full bg-purple-50 text-purple-ink">
             <PlusIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <b className="text-body-lg font-semibold text-purple-d">Vincular adicional</b>
+          <b className="text-body-lg font-semibold text-purple-ink">Vincular adicional</b>
         </button>
       </div>
       <ErroDeEscrita erro={vinculo.erro} incerto={vinculo.incerto} onTentar={vinculo.tentarDeNovo} />
@@ -262,7 +262,7 @@ function FormAdicional({
           <CampoRotulado rotulo="Execução %" inputMode="numeric" value={c} onChange={(e) => setC(e.target.value)} />
         </div>
       ) : null}
-      {tentou && erros.regua ? <p role="alert" className="text-label font-medium text-red">{erros.regua}</p> : null}
+      {tentou && erros.regua ? <p role="alert" className="text-label font-medium text-red-ink">{erros.regua}</p> : null}
       <ErroDeEscrita erro={salvar.erro} incerto={salvar.incerto} onTentar={salvar.tentarDeNovo} />
       <div className="flex gap-2">
         <Botao tamanho="sm" carregando={salvar.ocupado} onClick={enviar}>

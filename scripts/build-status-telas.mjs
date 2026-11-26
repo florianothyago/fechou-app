@@ -8,7 +8,7 @@ const labShots = fs.readdirSync('docs/prototypes/ui-exploration-20261028/shots')
 
 // Dados das 93 telas
 const data = [
-  // --- NOTA 0 (Telas que não existem no código) ---
+  // Notas refeitas em 2026-11-21 comparando cada captura do app com a do lab (a ordem da lista não importa: o script ordena).
   {
     tela: 'desk-14-mensagens-para-enviar',
     endereco: '/mensagens (aba Para enviar)',
@@ -77,27 +77,27 @@ const data = [
     endereco: '/financeiro (Visão geral › Serviços)',
     pacote: 'Parcial (M5.UI-06)',
     backend: 'parcial (falta agregação por categoria/serviço no contrato da visão geral v3)',
-    foto: 'não',
-    nota: 0,
-    diferencas: 'Sub-visão analítica de faturamento por serviço não isolada no app; visão geral hoje agrega métricas em painel único legado.',
+    foto: 'sim',
+    nota: 4,
+    diferencas: 'No lab é a mesma Visão geral rolada até "Serviços e equipe", e no app essa seção existe igual (ranking de serviços com Receita/Lucro do salão e cartões das profissionais com agenda ocupada e clientes que voltam). Diferenças: subtítulo "Profissional" em vez da especialidade e o app acrescenta a linha de adicionais. Captura de antes de hoje (o roteiro não chegou nesta rolagem).',
   },
   {
     tela: 'desk-23-visao-geral-clientes',
     endereco: '/financeiro (Visão geral › Clientes)',
     pacote: 'Parcial (M5.UI-06)',
     backend: 'parcial (falta cálculo analítico de LTV e cohort de retenção por período)',
-    foto: 'não',
-    nota: 0,
-    diferencas: 'Visão dedicada de conversão e ticket médio por tipo de cliente não implementada como tela separada.',
+    foto: 'sim',
+    nota: 2,
+    diferencas: 'A seção Clientes da Visão geral existe, mas é uma linha só com Novas, Voltaram e Sumidas. Faltam os três cartões do lab: Clientes atendidas por mês (recorrentes e novas), De onde vêm as novas (Instagram, Indicação...) e Perdas no mês (faltas e cancelamentos em reais, com atalho para quem concentra faltas).',
   },
   {
     tela: 'desk-24-visao-geral-ocupacao',
     endereco: '/financeiro (Visão geral › Ocupação)',
     pacote: 'Parcial (M5.UI-06)',
     backend: 'parcial (falta agregação de horas ociosas e capacidade instalada)',
-    foto: 'não',
-    nota: 0,
-    diferencas: 'Gráfico e métricas detalhadas de taxa de ocupação da sala e cadeiras ausentes como sub-tela específica.',
+    foto: 'sim',
+    nota: 3,
+    diferencas: 'Mapa de ocupação por dia e hora igual ao lab. O cartão de despesas do app mostra só total e barra fixas/variáveis; o lab lista cada despesa com percentual. Falta a sugestão do lab abaixo do mapa ("Terça e quarta, 14h–16h: 38% ocupado" com Criar campanha).',
   },
   {
     tela: 'gm-05-mensagens',
@@ -109,7 +109,6 @@ const data = [
     diferencas: 'Versão móvel da fila rápida de 1 toque no WhatsApp não implementada; no lab há cards compactos com botão direto.',
   },
 
-  // --- NOTA 3 (Telas existentes com débitos estruturais de layout/componentes) ---
   {
     tela: 'desk-21-financeiro-visao-geral',
     endereco: '/financeiro (aba Visão geral)',
@@ -117,10 +116,9 @@ const data = [
     backend: 'parcial (mantém formato anterior até M5.UI-VISAO-GERAL)',
     foto: 'sim',
     nota: 3,
-    diferencas: 'O app ainda usa o FinanceWorkspace anterior com abas agregadas; faltam os 4 cartões KPIs com gradiente e o gráfico acumulado com meta do lab.',
+    diferencas: 'Abas e período presentes, mas os cartões perderam o que o lab tem de mais útil: meta do mês e previsão no cartão de Faturamento, minigráfico em cada cartão e o cartão "Previsão do mês" ao lado do gráfico. O gráfico acumulado do app não traz a linha do mês anterior nem a linha da meta. "Voltam no ritmo" virou "Atendimentos".',
   },
 
-  // --- NOTA 4 (Telas funcionais com diferenças de acabamento e espaçamento) ---
   {
     tela: 'cli-01-vitrine',
     endereco: '/[slug]/agendar',
@@ -128,7 +126,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Vitrine exibe categorias e serviços com fotos 4:5; no lab os selos de destaque ("Mais pedido") possuem gradiente coral e tipografia ligeiramente mais pesada.',
+    diferencas: 'Cabeçalho do salão, categorias e grade de serviços com próximo horário como no lab. Falta a faixa "Hoje ainda tem 14:15 · 16:15 · 16:30" logo abaixo do cabeçalho e a linha de seguidoras do Instagram; os destaques aparecem duplicados (mesmo problema de Configurações › Salão).',
   },
   {
     tela: 'cli-02-servico',
@@ -136,8 +134,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Sheet de detalhes abre com descrição e duração; no lab a foto possui botão de zoom em tela cheia e o botão "Escolher" tem animação elástica suave.',
+    nota: 5,
+    diferencas: 'Igual ao lab: foto grande, nome e preço, profissionais, descrição, próximo horário e botão coral. Sem foto no seed, aparece o ícone da categoria.',
   },
   {
     tela: 'cli-03-adicionais',
@@ -145,8 +143,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Lista de adicionais com checkbox e acréscimo dinâmico de valor; no lab os cards de itens têm cantos mais arredondados e ícones temáticos por tipo de insumo.',
+    nota: 5,
+    diferencas: 'Igual ao lab: serviço escolhido no topo, "Combina com..." com adicionais e botão Continuar com o total.',
   },
   {
     tela: 'cli-04-carrinho',
@@ -155,7 +153,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Barra flutuante fixa no rodapé com valor e botão Continuar; no lab a barra possui vidro acetinado mais denso e animação de subida mais marcada.',
+    diferencas: 'O total soma o adicional (R$ 230,00 · 2h15) como no lab. A captura ficou na folha de adicionais; a barra flutuante com o serviço escolhido e "Escolher horário", que o lab mostra sobre a vitrine, não foi capturada.',
   },
   {
     tela: 'cli-05-com-quem',
@@ -163,8 +161,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Seleção de profissionais com "Sem preferência"; no lab os avatares contam com badge de especialidade primária abaixo do nome.',
+    nota: 5,
+    diferencas: 'Igual ao lab: progresso 1 de 3, Sem preferência e uma linha por profissional com especialidade e próximo horário. O app usa iniciais no lugar das fotos (decisão de Thyago).',
   },
   {
     tela: 'cli-06-quando',
@@ -172,8 +170,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Grade horária por turnos (manhã, tarde, noite) funcional; no lab o indicador do dia selecionado tem anel de foco lilás mais evidente.',
+    nota: 5,
+    diferencas: 'Igual ao lab: próximo horário livre em destaque, semana com pontos de disponibilidade, horários por turno e botão travado até escolher.',
   },
   {
     tela: 'cli-07-quando-mes',
@@ -181,8 +179,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Calendário de mês completo com dias disponíveis; no lab os dias com lista de espera trazem ponto luminoso indicador sob o número.',
+    nota: 5,
+    diferencas: 'Igual ao lab: mês inteiro, dias passados apagados, legenda "muitos horários · poucos" e limite "agenda até 20 jan".',
   },
   {
     tela: 'cli-08-seus-dados',
@@ -190,8 +188,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Campos de nome e WhatsApp com máscara; no lab há selo explicativo garantindo que o número é usado apenas para envio do comprovante.',
+    nota: 5,
+    diferencas: 'Igual ao lab: resumo da reserva, nome, WhatsApp, "Como conheceu o salão?" em chips e total com Confirmar reserva.',
   },
   {
     tela: 'cli-10-completar-perfil',
@@ -199,8 +197,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Formulário opcional de aniversário e preferências pós-confirmação; no lab as preferências são chips de seleção rápida em 2 linhas.',
+    nota: 5,
+    diferencas: 'Igual ao lab: aniversário sem ano, e-mail, cuidados em chips e campo livre, Salvar perfil.',
   },
   {
     tela: 'cli-11-minha-reserva',
@@ -208,8 +206,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Painel da cliente com dados do serviço e endereço; no lab há contagem regressiva em destaque indicando até quando é possível reagendar sem taxa.',
+    nota: 5,
+    diferencas: 'Igual ao lab: salão no topo, reserva com serviço e horário, Como chegar com mapa e atalhos, Pôr na sua agenda, Cancelar e Remarcar. O link longo aparece por extenso abaixo do título.',
   },
   {
     tela: 'cli-12-segurar-cancelamento',
@@ -217,8 +215,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Tela de retenção com horários alternativos sugeridos; no lab as opções de remarcação aparecem em carrossel horizontal de 1 toque.',
+    nota: 5,
+    diferencas: 'Igual ao lab: "Prefere outro horário?" com três horários de um toque, Ver todos os horários, motivos em chips e Cancelar mesmo assim.',
   },
   {
     tela: 'cli-13-remarcar',
@@ -226,8 +224,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Seletor de nova data mantendo profissional; no lab há comparação visual clara entre a data antiga riscada e a nova data destacada.',
+    nota: 5,
+    diferencas: 'Igual ao lab: próximo horário livre, semana e horários do dia; no domingo aparece "Fechado neste dia" no lugar da grade.',
   },
   {
     tela: 'cli-16-dia-lotado',
@@ -236,7 +234,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Card de dia lotado com botão de alerta; no lab há ilustração sutil de calendário estilizado no centro do card.',
+    diferencas: 'Captura de 18 nov sem dia lotado: mostra o passo Quando normal, igual ao lab nesse estado. O estado "Dia lotado · Me avise se abrir vaga" depende de forçar um dia cheio e não foi recapturado.',
   },
   {
     tela: 'cli-17-lista-de-espera',
@@ -244,8 +242,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Sheet de inscrição na lista de espera por turno; no lab a confirmação traz estimativa média de tempo de retorno com base no histórico do salão.',
+    nota: 5,
+    diferencas: 'Igual ao lab: folha com explicação dos 30 minutos, preferência de turno em chips, nome, WhatsApp e Entrar na lista. Captura de 3 nov.',
   },
   {
     tela: 'desk-01-inicio',
@@ -254,7 +252,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Rotina do dia, Na espera e Próximas chegadas implementados; no lab os números dos indicadores têm tipografia mais condensada e cards de oportunidades com fundo levemente lilás.',
+    diferencas: 'Mesma estrutura (3 cartões, Abrir o dia, Durante o dia, Na espera, Próximas chegadas). Lab tem contadores nos ícones do menu lateral (9 em Mensagens, 4 em Financeiro); o app não mostra. App acrescenta "Equipe hoje", que o lab não tem.',
   },
   {
     tela: 'desk-02-notificacoes',
@@ -262,8 +260,8 @@ const data = [
     pacote: 'M5.UI-03 / UI-00.D',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Popover de alertas do sistema e agendamentos; no lab a lista é dividida em blocos temporais ("Hoje", "Ontem") com divisores mais discretos.',
+    nota: 3,
+    diferencas: 'Lab abre o painel a partir do sino do topo; o app abre a partir do sino do rodapé do menu lateral. Textos do app são genéricos ("Um novo horário foi reservado...") enquanto o lab cita cliente, serviço e profissional ("Sofia Andrade · Corte com Bruna · amanhã 09:00").',
   },
   {
     tela: 'desk-03-busca',
@@ -271,8 +269,8 @@ const data = [
     pacote: 'M5.UI-03 / UI-00.D',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Busca rápida de clientes e ações pelo teclado; no lab as teclas de atalho contam com fundo cinza translúcido e suporte a busca direta por telefone.',
+    nota: 3,
+    diferencas: 'Busca abre centralizada como no lab, mas com texto digitado mostra só "Atendimentos de hoje". Falta o bloco "Ações" do lab (Marcar horário N, Fechar comanda F, Bloquear horário B) e as fotos das clientes (app usa iniciais, decisão de Thyago).',
   },
   {
     tela: 'desk-04-detalhe-atendimento',
@@ -281,7 +279,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Drawer lateral com dados do agendamento e botões de status; no lab há indicador com histórico de pontualidade da cliente logo abaixo do nome.',
+    diferencas: 'Painel lateral igual em estrutura (chegada, 4 atalhos, Comanda, Cliente, Fechar comanda). Lab mostra selo "Confirmado" e bloco "Observação" com o pedido da cliente; no app o selo é "Na espera" e não há Observação quando a cliente não tem.',
   },
   {
     tela: 'desk-05-fechar-comanda',
@@ -290,7 +288,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Divisão de comissão e repasse detalhada; no lab as opções de gorjeta e taxa de maquininha contam com botões em pílulas compactas com seleção em 1 clique.',
+    diferencas: 'Mesma ordem (itens, Pagamento em 4 cartões, Divisão, total e Confirmar). App junta gorjeta, desconto e divisão numa linha recolhida que o lab não tem; a barra de Divisão do lab mostra três faixas coloridas (salão, fornecedora, profissional) e a do app uma faixa só.',
   },
   {
     tela: 'desk-06-agenda-dia',
@@ -298,8 +296,8 @@ const data = [
     pacote: 'M5.UI-03',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Colunas por profissional e blocos proporcionais; no lab a linha de hora atual atravessa todas as colunas com marcador dinâmico em minutos.',
+    nota: 3,
+    diferencas: 'Colunas por profissional e cancelado riscado iguais. Faltam no app os vãos livres clicáveis entre atendimentos ("+ 13:00 · 30 min livres"), os bloqueios listrados (Almoço, Curso externo) e o selo "Confirmado" no card. Os cards do app ocupam metade da largura da coluna; no lab ocupam a coluna inteira.',
   },
   {
     tela: 'desk-07-marcar-encaixe',
@@ -308,7 +306,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Drawer para encaixar atendimento rápido; no lab há atalho para buscar cliente recente por nome sem recarregar o painel lateral.',
+    diferencas: 'Painel igual em estrutura (busca de cliente, lista, Nova cliente, Com quem, Serviço, total). Lab mostra fotos e número de visitas de cada cliente ("9 visitas") e marca serviços que "não cabem" no encaixe; o app usa iniciais e não mostra visitas.',
   },
   {
     tela: 'desk-08-chegou-sem-horario',
@@ -317,7 +315,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Inclusão de cliente presencial na fila de espera; no lab há estimativa automática de tempo de espera calculada com base nos atendimentos em andamento.',
+    diferencas: 'Mesma lista por profissional e mesmo rodapé explicativo. Capturado às 20h, então todas aparecem "sem horário livre hoje" e não dá para comparar os chips de serviço que cabem, que o lab mostra por profissional.',
   },
   {
     tela: 'desk-09-remarcar',
@@ -326,7 +324,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Formulário de reagendamento no balcão; no lab há badge de aviso caso o novo profissional selecionado tenha comissão ou tabela de preço diferente.',
+    diferencas: 'Mesma estrutura (De/Para, Com quem, Próximo horário livre, calendário, horários do dia, Manter/Remarcar). No lab o "Próximo horário livre" já vem calculado; no app pede "Procurar agora". Bug visível: quando o dia não tem horário, o rodapé com os botões cobre a mensagem de dia vazio.',
   },
   {
     tela: 'desk-10-agenda-semana',
@@ -335,7 +333,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Matriz semanal com ocupação percentual e turnos; no lab as colunas com alta ocupação (>80%) recebem gradiente suave no cabeçalho.',
+    diferencas: 'Grade igual (ocupação %, atendimentos e barra por dia, "fechado" no domingo). No app o subtítulo da profissional é "Profissional" em vez da especialidade (Cabelo, Unhas), porque especialidade não existe no contrato; o lab pinta a barra de vermelho acima de 90%.',
   },
   {
     tela: 'desk-11-clientes',
@@ -344,7 +342,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Tabela expandida ocupando toda a largura, com visitas, total gasto, serviço sob data e faltas; no lab os 3 cards do topo têm padding ligeiramente menor.',
+    diferencas: 'Tabela e abas iguais. Segundo cartão do lab é "Voltaram este mês · 9 depois de mensagem"; o app mostra "Voltam em breve" (sem número inventado). O botão de cada linha é um balão genérico no app e o ícone do WhatsApp no lab.',
   },
   {
     tela: 'desk-12-ficha-cliente',
@@ -353,7 +351,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Painel da ficha da cliente com histórico, cuidados e atalhos; no lab o campo de cuidados aceita cores distintas e exibe data do último consentimento LGPD.',
+    diferencas: 'Ficha com ritmo, perfil e visitas como no lab, e o app acrescenta Cuidados (dado de saúde). Falta o botão "Marcar horário" no rodapé (o app só tem "Mandar mensagem"); no lab a barra de ritmo fica âmbar quando a cliente está atrasada.',
   },
   {
     tela: 'desk-13-mandar-mensagem',
@@ -361,8 +359,8 @@ const data = [
     pacote: 'M5.UI-07',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Modal de mensagem direta com link WhatsApp; no lab há seletor de tom de voz ("Lembrete", "Amigável", "Reativação") acima do campo de texto.',
+    nota: 1,
+    diferencas: 'A janela não existe. "Mandar mensagem" na ficha abre o WhatsApp direto, sem texto. Faltam do lab os modelos (Chamar de volta, Aniversário, Escrever do zero), as variáveis (nome, serviço, link de agendar), a prévia de como a cliente vai ver e o aviso de quando ela recebeu a última mensagem.',
   },
   {
     tela: 'desk-25-financeiro-dia',
@@ -370,8 +368,8 @@ const data = [
     pacote: 'M5.UI-06',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Entradas por forma de pagamento e totalizadores de comandas; no lab as formas de pagamento zeradas têm opacidade reduzida para destacar o movimento real.',
+    nota: 5,
+    diferencas: 'Igual ao lab em estrutura e ordem. O app acrescenta crédito à vista e parcelado e destaca em rosa os atendimentos sem fechamento com "Fechar agora", o que o lab não tem.',
   },
   {
     tela: 'desk-26-fechar-caixa',
@@ -380,7 +378,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Conferência física de valores com cálculo de sobra/falta; no lab o campo de justificativa possui contador regressivo de caracteres.',
+    diferencas: 'Mesma janela (comandas sem fechamento no topo, conferência por forma, botão travado até informar). App separa crédito à vista e parcelado. No lab cada linha mostra "confere" em verde quando bate e o aviso "Depois de fechado, o registro não muda" fica visível sem rolar; no app ele está abaixo da dobra.',
   },
   {
     tela: 'desk-27-repasses',
@@ -389,7 +387,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Tabela com saldos a pagar por profissional e tipo de vínculo; no lab a distinção visual entre comissionada e sublocada conta com coluna específica de aluguel fixo.',
+    diferencas: 'Tabela igual em colunas e ações. A coluna "Vem de" do app fica "—" para as comissionadas, onde o lab explica a origem ("3 atendimentos de hoje + gorjetas"); "Último repasse" do app traz data e valor como no lab.',
   },
   {
     tela: 'desk-28-pagar-repasse',
@@ -397,8 +395,8 @@ const data = [
     pacote: 'M5.UI-06',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Modal de liquidação com opção de pagamento parcial e cópia Pix; no lab há confirmação com resumo dos descontos de adiantamento e taxa.',
+    nota: 5,
+    diferencas: 'Igual ao lab: valor grande, valor editável, chave Pix com copiar, Ver extrato e Registrar repasse. O app troca a origem do saldo por "Próximo dom, 22 nov · 17:00".',
   },
   {
     tela: 'desk-29-extrato',
@@ -406,8 +404,8 @@ const data = [
     pacote: 'M5.UI-06',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Extrato de lançamentos com estorno e detalhes de cada comanda; no lab cada linha do extrato conta com badge identificando a forma original de pagamento da cliente.',
+    nota: 5,
+    diferencas: 'Igual ao lab (linha por lançamento, estornar, nota de que nada é apagado). Diferença só de dado: o seed não tem gorjetas lançadas para a Bruna.',
   },
   {
     tela: 'desk-30-despesas',
@@ -416,7 +414,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Lista de despesas com filtro de mês e totais; no lab as despesas recorrentes trazem tag colorida indicando frequência e dia de débito.',
+    diferencas: 'Mesma tela (filtros por categoria, tabela, recorrentes com dia, ajuda). No lab as recorrentes já lançadas no mês mostram o selo verde "out"; no app as lançadas ficam sem selo e só as variáveis mostram "lembrar".',
   },
   {
     tela: 'desk-31-lancar-despesa',
@@ -424,8 +422,8 @@ const data = [
     pacote: 'M5.UI-06',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Formulário de nova despesa com categoria e forma de pagamento; no lab o seletor de recorrência tem botões segmentados com visual arredondado.',
+    nota: 5,
+    diferencas: 'Igual ao lab em campos, chips e ordem. O app mantém o botão apagado até preencher, o lab mostra ativo.',
   },
   {
     tela: 'desk-32-financeiro-mes',
@@ -434,7 +432,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'DRE resumido do mês com entradas, despesas e repasses; no lab há botão no topo direito para exportação instantânea em planilha CSV.',
+    diferencas: 'Cartões, faturamento por dia e Resultado do mês iguais ao lab, com Baixar para o contador. Falta a tabela "Por profissional" (atendimentos, faturou, ticket médio, parte dela) que o lab tem abaixo do gráfico, e o selo de comparação com o mês anterior no cartão de faturamento.',
   },
   {
     tela: 'desk-33-cadastros-servicos',
@@ -443,7 +441,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Tabela de serviços por categoria com foto 4:5, preço e régua; no lab há badge interativo permitindo alterar a foto principal direto na listagem.',
+    diferencas: 'Tabela igual em colunas e agrupamento por categoria, com aviso de serviço sem foto. No seed nenhum serviço tem foto, então a coluna Fotos mostra só "sem foto" e não dá para comparar as miniaturas do lab.',
   },
   {
     tela: 'desk-34-editar-servico',
@@ -452,7 +450,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Painel com edição de preço, adicionais e profissionais habilitados; no lab o container de upload traz prévia em proporção 4:5 com corte inteligente.',
+    diferencas: 'Painel igual (prévia da vitrine, nome, categoria, preço, duração, até 3 fotos, Inativar e Salvar). O lab tem um interruptor "Mostrar na vitrine" e o aceite de autorização das fotos; o app mostra o estado "Aparece na vitrine" como selo.',
   },
   {
     tela: 'desk-35-reguas',
@@ -460,8 +458,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Cards das réguas com barras A/B/C ilustrando divisão de comissão; no lab as legendas de percentual têm contraste reforçado e bolinhas com cores vivas.',
+    nota: 3,
+    diferencas: 'Cartão com barra A/B/C como no lab. O seed gravava a régua com percentuais errados (aparecia "Salão 0.5% · Produto 0.5% · Execução 0.5%", soma 1,5%) e o fechamento dava R$ 0,90 ao salão num serviço de R$ 90; corrigido no seed hoje. O lab tem três réguas (Cabelo padrão, Química, Unhas); o seed tem uma.',
   },
   {
     tela: 'desk-36-editar-regua',
@@ -470,7 +468,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Sliders interativos com trava de soma 100%; no lab as barras de preenchimento têm transição elástica ao arrastar os controles.',
+    diferencas: 'Janela igual ao lab (A, B e C com %, barra, soma, exemplo em R$ 200, serviços que usam). A captura é de antes da correção do seed, por isso mostra "Soma 1.5% · precisa dar 100%"; o próprio aviso de soma funcionou.',
   },
   {
     tela: 'desk-37-equipe',
@@ -478,8 +476,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Tabela de equipe com vínculo e atalho de convite WhatsApp; no lab os convites pendentes exibem contagem regressiva de dias até a expiração.',
+    nota: 3,
+    diferencas: 'Tabela igual em colunas. As profissionais inativas aparecem no topo da lista, em cinza, antes da equipe ativa; deveriam ir para o fim ou ficar escondidas. Falta o estado "Convite enviado" e o vínculo "Assistente" que o lab mostra.',
   },
   {
     tela: 'desk-38-editar-profissional',
@@ -488,7 +486,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Painel de dados da profissional, chave Pix e serviços habilitados; no lab há aba secundária para visualização rápida das escalas de trabalho associadas.',
+    diferencas: 'Mesmos campos e vínculo em cartões de opção. O app acrescenta especialidade, chave Pix e apelido do link; falta no app a opção "Assistente" e a lista "Serviços que faz" em chips, que no lab fica no próprio painel.',
   },
   {
     tela: 'desk-39-configuracoes-pend',
@@ -496,8 +494,8 @@ const data = [
     pacote: 'M5.UI-08',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Lista de pendências para o salão ficar 100% configurado; no lab cada item traz barra de progresso individual e botão de navegação direta.',
+    nota: 2,
+    diferencas: 'A tela diz "Salão pronto para reservas · Nenhum item pendente" com o seed tendo 4 serviços sem foto e WhatsApp sem integração. O lab mostra progresso (44%) e uma lista de pendências com "Resolver" para cada uma; o app não detecta essas pendências.',
   },
   {
     tela: 'desk-40-configuracoes-salao',
@@ -506,7 +504,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Formulário com nome, endereço, slug e WhatsApp do salão; no lab há prévia estática do mapa de localização com ponto de referência.',
+    diferencas: 'Mesmos campos. Os destaques da vitrine aparecem duplicados ("Estacionamento" e "Estacionamento gratuito", "Ar-condicionado" e "Ar condicionado"), misturando as opções fixas com as do seed.',
   },
   {
     tela: 'desk-41-configuracoes-horas',
@@ -515,7 +513,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Horários de funcionamento semanal e tabela de feriados; no lab os botões de replicar horário para os demais dias têm estilo pílula mais compacto.',
+    diferencas: 'Funcionamento por dia igual ao lab. A lista de feriados está vazia no seed, então não aparecem os botões Abrir, Horário especial e Fechar por data que o lab mostra; no lugar há o formulário de adicionar data. Os horários saem em formato 12h (08:00 AM) no navegador da captura, que não estava em português.',
   },
   {
     tela: 'desk-42-configuracoes-escala',
@@ -524,7 +522,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Escala de trabalho individual e pausas de almoço; no lab o agendamento de ausências e férias tem visual de calendário mensal embutido.',
+    diferencas: 'Grade por profissional e dia igual ao lab, com o quadro "Efeito na agenda online" ao lado. A grade do app passa da largura do cartão e corta a coluna de sábado; "Folgas e férias" está vazio no seed.',
   },
   {
     tela: 'desk-43-configuracoes-agenda',
@@ -532,8 +530,8 @@ const data = [
     pacote: 'M5.UI-08',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Regras de antecedência, janela de agendamento e cancelamento; no lab há simulação em tempo real da visualização que a cliente tem na vitrine.',
+    nota: 5,
+    diferencas: 'Igual ao lab (link com Copiar, dias à frente, antecedência, cancelar/remarcar, prévia "Como a cliente vê"). O app acrescenta campo numérico ao lado dos chips, lista de espera e prazo para aceitar vaga.',
   },
   {
     tela: 'desk-44-configuracoes-msg',
@@ -541,8 +539,8 @@ const data = [
     pacote: 'M5.UI-08',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Configuração de textos padrão de lembrete e aviso; no lab o simulador de mensagem do WhatsApp tem moldura em balão verde característico.',
+    nota: 3,
+    diferencas: 'O app trocou o conteúdo: tem ritmo de volta, intervalo entre promoções, reativação automática e aniversário. Faltam do lab o "Lembrete antes do horário" (2 h, 1 dia, 2 dias), a assinatura no fim das mensagens e a prévia do lembrete que a cliente recebe.',
   },
   {
     tela: 'desk-45-configuracoes-din',
@@ -550,8 +548,8 @@ const data = [
     pacote: 'M5.UI-08',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Taxas de cartão e políticas de repasse configuradas; no lab há simulador rápido do impacto das taxas no rendimento líquido das profissionais.',
+    nota: 2,
+    diferencas: 'Só troco inicial do caixa e "Regra padrão de repasse · Em breve". Faltam a meta de faturamento do mês (por isso a Visão geral nunca mostra meta), formas de pagamento aceitas e categorias de despesa.',
   },
   {
     tela: 'desk-46-configuracoes-acc',
@@ -559,8 +557,8 @@ const data = [
     pacote: 'M5.UI-08',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Controle de contas e permissões (gestora/recepção); no lab há logs de último login registrado e botão de encerrar sessões remotas ativas.',
+    nota: 3,
+    diferencas: 'Lista de acessos igual em forma, com papel em selo. Falta o botão Desativar/Ativar acesso (só há Redefinir senha) e o estado de convite pendente ("convite enviado · vale até amanhã"), importantes quando alguém sai do salão.',
   },
   {
     tela: 'desk-47-configuracoes-int',
@@ -568,8 +566,8 @@ const data = [
     pacote: 'M5.UI-08',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Cartões de integração com WhatsApp e recibos; no lab os botões de sincronização trazem indicador visual com status de pulso quando conectados.',
+    nota: 3,
+    diferencas: 'O app mostra só o estado: WhatsApp "Envio de 1 clique · Ativo" e "Conectar WhatsApp · Em breve", e e-mail "Em breve". O lab tem o passo a passo de ligar um serviço de envio (escolher serviço, colar endereço, enviar teste) e a verificação do domínio do e-mail. Depende da decisão do WhatsApp do piloto (Evolution API).',
   },
   {
     tela: 'desk-48-configuracoes-hist',
@@ -578,7 +576,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Tabela de auditoria de alterações de configurações com autor; no lab as linhas abrem acordeão comparando o valor anterior e o novo valor.',
+    diferencas: 'Tabela de alterações com quem, o que, antes e depois existe; o seed não tem alterações, então a captura mostra só o estado vazio ("Nenhuma alteração ainda"), que está bem resolvido.',
   },
   {
     tela: 'desk-49-recepcionista-inicio',
@@ -587,7 +585,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Tela de rotina do dia sem dados financeiros visíveis; no lab a barra superior possui badge sutil indicando o modo de operação restrito.',
+    diferencas: 'Mesma tela do Início com o cartão "Clientes que já chegaram hoje" no lugar do dinheiro e menu sem Financeiro, como no lab. O lab mostra o aviso "Vendo como Ana, recepcionista" no rodapé e o bloco "Fechar o dia", que o app não tem.',
   },
   {
     tela: 'gm-01-inicio',
@@ -595,8 +593,8 @@ const data = [
     pacote: 'M5.UI-03',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Visão mobile com métricas essenciais do salão e equipe; no lab os atalhos de ação rápida ficam em carrossel horizontal deslizável de 1 toque.',
+    nota: 3,
+    diferencas: 'Quatro cartões e abas Pendências/Equipe/Próximos como no lab. No lugar dos atalhos Marcar horário, Bloquear horário e Link do salão, o app mostra o aviso "Marcar e bloquear horário ficam no computador". Os avatares de "Equipe agora" ficam sobrepostos com as bolinhas de status cortadas.',
   },
   {
     tela: 'gm-02-agenda',
@@ -604,8 +602,8 @@ const data = [
     pacote: 'M5.UI-03',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Visualização da agenda com abas de profissionais e horários; no lab os blocos ocupados mostram as iniciais da cliente com fundo lilás suave.',
+    nota: 3,
+    diferencas: 'Semana em chips e filtro por profissional como no lab. Faltam o previsto do dia em reais, os vãos livres "+ 45 min livres · encaixar", o bloqueio de almoço, a linha do horário atual e o selo Confirmado. A semana do app não mostra os pontos de disponibilidade sob os dias.',
   },
   {
     tela: 'gm-03-clientes',
@@ -614,7 +612,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Lista de clientes com busca no topo e selo de faltas; no lab os itens da lista aceitam deslize para acionar ligação ou mensagem WhatsApp diretamente.',
+    diferencas: 'Busca, abas Todas/Sumidas/Hoje e lista como no lab. O selo do app diz há quanto tempo a cliente sumiu e corta o nome ("Fernanda Li..."); o lab mostra o próximo horário marcado ("Hoje 10:30"). Falta a seção "De onde vêm as clientes novas" no fim.',
   },
   {
     tela: 'gm-04-ficha',
@@ -622,8 +620,8 @@ const data = [
     pacote: 'M5.UI-07',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Ficha da cliente com histórico de visitas e cuidados; no lab o botão de WhatsApp fixo no rodapé tem sombra com gradiente suave.',
+    nota: 5,
+    diferencas: 'Igual ao lab: foto ou iniciais, Ligar/WhatsApp/Agendar, três números, Perfil com Editar e Cuidados.',
   },
   {
     tela: 'gm-06-financeiro',
@@ -631,8 +629,8 @@ const data = [
     pacote: 'M5.UI-06',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Resumo de faturamento, entradas e repasses no celular; no lab o aviso de fechamento no desktop possui ícone de cadeado roxo em destaque.',
+    nota: 3,
+    diferencas: 'Abas Hoje/Semana/Mês e o cartão de recebido como no lab. Faltam o cartão "Repasses a pagar" e a "Divisão de hoje" em rosca; no lugar há "Caixa aberto" e a lista por forma de pagamento. O topo tem dois ícones soltos à esquerda e um espaço vazio grande antes do título.',
   },
   {
     tela: 'gm-07-configuracoes',
@@ -641,7 +639,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Lista de opções essenciais e aviso de desktop; no lab os links para seções detalhadas abrem modal informativo com transição suave.',
+    diferencas: 'Mesma estrutura (aviso de ajustes no computador, cartão do link, lista do Salão). O link aparece como URL completa com "http://" e "/agendar", quebrando em duas linhas; o lab mostra "fechou.app/studio-exemplo" e quantas reservas vieram por ele na semana. Topo com os mesmos ícones soltos do Financeiro celular.',
   },
   {
     tela: 'onb-01-gestora-passo-1',
@@ -650,7 +648,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Identificação inicial do salão, nome e slug; no lab a prévia do link possui botão com cópia instantânea e feedback em toast animado.',
+    diferencas: 'O salão demo já terminou o onboarding, então a tela abre direto no passo 5 e a captura não mostra o passo 1 (nome, WhatsApp, endereço). Pela navegação lateral e pelos outros passos, a estrutura é a mesma do lab.',
   },
   {
     tela: 'onb-02-gestora-passo-2',
@@ -658,8 +656,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Definição dos horários semanais do salão; no lab o toggle para desativar dia tem destaque em vermelho coral ao marcar como fechado.',
+    nota: 5,
+    diferencas: 'Igual ao lab: um cartão por dia com horário e dias fechados apagados. O app acrescenta "Pular por agora" no rodapé.',
   },
   {
     tela: 'onb-03-gestora-passo-3',
@@ -667,8 +665,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Cadastro dos primeiros serviços e régua 50%; no lab há chips de serviços pré-sugeridos por especialidade para cadastro em 1 toque.',
+    nota: 5,
+    diferencas: 'Igual ao lab: abas por área, lista pronta com preço editável e a divisão padrão explicada. O app marca o serviço que já existe como "Cadastrado".',
   },
   {
     tela: 'onb-04-gestora-passo-4',
@@ -677,7 +675,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Cadastro de profissionais com envio de convite; no lab há botão de prévia do link de convite para teste antes do envio definitivo.',
+    diferencas: 'Uma linha por profissional com nome, WhatsApp, vínculo e convite, como no lab. Os serviços de cada uma aparecem como pílulas marcáveis ("Faz quais serviços"), que o lab não tem nesse passo; ficaram porque o app usa a escolha para liberar a reserva online.',
   },
   {
     tela: 'onb-05-gestora-passo-5',
@@ -685,8 +683,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Conclusão do assistente com link e QR Code; no lab há atalho para compartilhar o endereço direto na bio do perfil do Instagram.',
+    nota: 5,
+    diferencas: 'Igual ao lab: link do salão em destaque com Copiar, QR code e Ver como cliente, e três próximos passos.',
   },
   {
     tela: 'onb-07-criar-senha',
@@ -694,8 +692,8 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Criação de senha pela profissional convidada; no lab o campo de senha conta com medidor visual de força em 3 níveis coloridos.',
+    nota: 5,
+    diferencas: 'Igual ao lab: nome e telefone da convidada, campo de senha com as duas regras e botão travado até cumprir.',
   },
   {
     tela: 'pro-02-notificacoes',
@@ -704,7 +702,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Lista de notificações de novos agendamentos da profissional; no lab os alertas possuem indicação de tempo relativo formatado ("há 10 min").',
+    diferencas: 'Folha de notificações abre como no lab. O seed não tem notificações para a Bruna, então só aparece o estado vazio ("Ainda sem notificações"), bem resolvido, e não dá para comparar as linhas.',
   },
   {
     tela: 'pro-04-fechar-comanda',
@@ -713,7 +711,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Sheet com divisão da comanda e forma de pagamento; no lab as sugestões de gorjeta vêm em botões pré-fixados de seleção instantânea.',
+    diferencas: 'Itens com interruptor, gorjeta em chips, quatro formas de pagamento e total como no lab. Falta a seção "Para a próxima vez" (anotação da fórmula, só a equipe vê) e o "+ Adicionar" item na lista.',
   },
   {
     tela: 'pro-06-marcar-horario',
@@ -722,7 +720,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 4,
-    diferencas: 'Sheet para profissional marcar horário próprio; no lab há campo de busca preditiva de clientes já cadastradas com preenchimento automático.',
+    diferencas: 'Mesma ordem (cliente, serviço, quando, total). O lab lista as clientes recentes com visitas logo abaixo da busca; o app mostra só a busca e Nova cliente. Os serviços do app ficam numa linha que corta para o lado em vez de quebrar em chips.',
   },
   {
     tela: 'pro-10-historico',
@@ -730,8 +728,8 @@ const data = [
     pacote: 'M5.UI-04',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Histórico de comandas da profissional por período; no lab há card de resumo destacando total de gorjetas recebidas no período.',
+    nota: 5,
+    diferencas: 'Igual ao lab: busca, Todos/Fechados/Faltas e lista por dia com selo de estado. O app acrescenta "Não veio" e "Atendendo". A página fica em /profissional/agendamentos; o endereço /profissional/historico dá 404.',
   },
   {
     tela: 'pro-11-perfil',
@@ -739,19 +737,18 @@ const data = [
     pacote: 'M5.UI-04',
     backend: 'sim',
     foto: 'sim',
-    nota: 4,
-    diferencas: 'Perfil com chave Pix e link de autoatendimento; no lab há atalho para gerar imagem personalizada para divulgação em stories.',
+    nota: 5,
+    diferencas: 'Igual ao lab: foto ou iniciais, especialidade, link pessoal com Copiar, Compartilhar e Ver como cliente, e a lista Sua conta.',
   },
 
-  // --- NOTA 5 (Telas com máxima fidelidade visual, de componentes e de fluxo ao lab v3) ---
   {
     tela: 'cli-09-confirmada',
     endereco: '/[slug]/agendar (confirmação)',
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 5,
-    diferencas: 'Fidelidade excelente: resumo completo do agendamento, endereço com botão de como chegar e link curto de autoatendimento idênticos ao lab.',
+    nota: 4,
+    diferencas: 'Igual ao lab em estrutura (confirmação, resumo, "Guarde este link", Como chegar). O link curto do app tem 24 caracteres ("/r/zk9jJJPg1lNWOY6FjK...") e aparece cortado; o lab mostra um código de 5 ("/r/8F3K2"), que a cliente consegue ler e ditar.',
   },
   {
     tela: 'cli-14-menos-de-24h',
@@ -760,7 +757,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 5,
-    diferencas: 'Fidelidade máxima: bloqueio de cancelamento com menos de 24h com botão direto de contato pelo WhatsApp e mensagem clara.',
+    diferencas: 'Igual ao lab: aviso "Faltam menos de 24 horas" com orientação de falar com o salão e botão único "Falar com o salão". Captura de 3 nov (o roteiro de hoje não gera reserva para o mesmo dia).',
   },
   {
     tela: 'cli-15-marcar-de-novo',
@@ -768,8 +765,8 @@ const data = [
     pacote: 'M5.UI-02',
     backend: 'sim',
     foto: 'sim',
-    nota: 5,
-    diferencas: 'Fidelidade máxima: atalho direto para repetir o último agendamento com dados e profissional pré-preenchidos como no lab v3.',
+    nota: 3,
+    diferencas: 'Captura antiga feita com link vencido: mostra a vitrine com o aviso "Esse link expirou". Não dá para ver o cartão "Oi, Carla! Marcando de novo" com Trocar, que o lab mostra no passo Quando. Precisa recapturar com link válido.',
   },
   {
     tela: 'kit-01',
@@ -786,17 +783,17 @@ const data = [
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
-    nota: 5,
-    diferencas: 'Fidelidade excelente: tela de acolhimento da profissional com nome do salão, mensagem de boas-vindas e botão de início idênticos ao lab.',
+    nota: 4,
+    diferencas: 'Texto e lista de benefícios iguais ao lab. A foto de quem convidou aparece como um círculo bege vazio, sem foto nem iniciais.',
   },
   {
     tela: 'onb-08-convite-expirado',
-    endereco: '/aceitar-convite?token=expirado',
+    endereco: '/aceitar-convite?token=<convite vencido>',
     pacote: 'M5.UI-01',
     backend: 'sim',
     foto: 'sim',
     nota: 5,
-    diferencas: 'Fidelidade total: tela de aviso de convite expirado com instrução para solicitar reenvio pela gestora, com visual rigoroso do lab.',
+    diferencas: 'Igual ao lab: "Este convite expirou · Convites valem 48 horas" e botão "Pedir novo convite" pelo WhatsApp. A captura anterior usava um token inventado e caía na tela de link quebrado, que agora diz "Este link de convite está incompleto ou não vale mais" em vez de "Token invalido".',
   },
   {
     tela: 'pro-01-inicio',
@@ -804,8 +801,8 @@ const data = [
     pacote: 'M5.UI-04',
     backend: 'sim',
     foto: 'sim',
-    nota: 5,
-    diferencas: 'Referência de qualidade aprovada: ganhos de hoje em destaque, card da próxima com "Chegou · começar", ações rápidas e agenda do dia perfeitamente alinhadas.',
+    nota: 4,
+    diferencas: 'Cartão de ganhos, atendimento atual e atalhos como no lab. O lab mostra o próximo atendimento ("A seguir · em 10 min") com itens, observação, cuidado e "Da última vez: fórmula 7.1 + 20 vol"; na captura a Bruna está em atendimento, então aparece o cartão "Em atendimento" no lugar.',
   },
   {
     tela: 'pro-03-inicio-em-atendimento',
@@ -814,7 +811,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 5,
-    diferencas: 'Fidelidade total: card "Em atendimento" com cliente, serviço, tempo restante estimado e botão destacado "Fechar comanda".',
+    diferencas: 'Igual ao lab: cartão "Em atendimento · agora" com progresso, término previsto, aviso de que a gestora vê e Fechar comanda, seguido dos três atalhos.',
   },
   {
     tela: 'pro-05-resultado-fechamento',
@@ -823,7 +820,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 5,
-    diferencas: 'Fidelidade excelente: recibo de encerramento de comanda com valor líquido da profissional, ícone de confirmação e resumo de split.',
+    diferencas: 'Igual ao lab: valor da profissional com gorjeta, linha do tempo (fechada, divisão gravada, repasse previsto, recebido) e sugestão de três datas para o retorno da cliente.',
   },
   {
     tela: 'pro-07-bloquear-horario',
@@ -831,8 +828,8 @@ const data = [
     pacote: 'M5.UI-04',
     backend: 'sim',
     foto: 'sim',
-    nota: 5,
-    diferencas: 'Fidelidade total: bloqueio de agenda com seleção de intervalos e motivos padronizados (almoço, pessoal) com validação visual idêntica ao lab.',
+    nota: 4,
+    diferencas: 'Folha igual ao lab (quando, motivo, botão). Capturado à noite, então aparece "Não há horário livre hoje para bloquear" no lugar das três opções de intervalo. No fundo, a agenda mostra o card cancelado de Fernanda escrito por cima do texto "+ 1h30 livres · encaixar".',
   },
   {
     tela: 'pro-08-agenda',
@@ -840,8 +837,8 @@ const data = [
     pacote: 'M5.UI-04',
     backend: 'sim',
     foto: 'sim',
-    nota: 5,
-    diferencas: 'Fidelidade excelente: grade horária da profissional com indicação de lacunas livres para encaixe imediato e blocos de atendimento.',
+    nota: 4,
+    diferencas: 'Semana em chips, vãos livres para encaixar e cards como no lab. Faltam o previsto do dia em reais, o selo Confirmado, o bloqueio de almoço e a linha do horário atual; cancelado e vão livre se sobrepõem no mesmo espaço (ver pro-07).',
   },
   {
     tela: 'pro-09-ganhos',
@@ -850,7 +847,7 @@ const data = [
     backend: 'sim',
     foto: 'sim',
     nota: 5,
-    diferencas: 'Referência oficial de acabamento: card roxo em destaque, saldo acumulado, extrato de repasses e respiro inferior com compensação da barra móvel.',
+    diferencas: 'Igual ao lab: a receber no próximo repasse com data e Pix, Semana/Mês, ganho por dia em barras e extrato. O lab tem o aviso "1 fechamento sem confirmação · Verificar", que depende de dado que o seed não tem.',
   },
 ]
 
@@ -878,7 +875,11 @@ let md = `# Status de Telas · Lab × App (93 Telas)
 
 Mapeamento completo e comparativo de fidelidade visual entre as 93 telas de referência do laboratório (\`docs/prototypes/ui-exploration-20261028/shots/\`) e as telas implementadas no aplicativo (\`docs/prototypes/ui-exploration-20261028/app-shots/\`).
 
-Ordenado estritamente por nota de fidelidade (da pior nota 0 para a melhor nota 5).
+> **2026-11-21:** notas refeitas comparando lado a lado a captura do lab com a do app, com \`db:seed:demo\` do dia. 78 capturas foram refeitas nesse dia; onde a linha diz "captura de ..." a imagem é anterior. Diferenças que dependem só do dado do seed (horário da captura, falta de foto, falta de feriado) estão sinalizadas como tal e não derrubam a nota.
+>
+> Escala: **5** igual ao lab · **4** igual com detalhes faltando · **3** falta um bloco que o lab tem · **2** tela existe mas falta o essencial ou tem defeito visível · **1** existe só um atalho · **0** não existe.
+
+Ordenado por nota (da pior para a melhor).
 
 | Tela | Endereço/caminho no app | Pacote/commit que fez | Backend pronto? (sim/parcial/não + o que falta) | Foto do app (sim/não) | Nota 0-5 | Diferenças concretas (o que falta ou está diferente, olhando as duas imagens; proibido texto genérico repetido) |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |

@@ -30,7 +30,7 @@ function CirculoIcone({ children, tom = 'padrao' }: { children: React.ReactNode;
       className={cn(
         'grid size-10 place-items-center rounded-full border [&_svg]:size-[18px]',
         tom === 'claro' ? 'border-white/45 text-white' : 'border-ink/14 bg-white/55',
-        tom === 'ok' ? 'text-green' : tom === 'padrao' ? 'text-ink-2' : null,
+        tom === 'ok' ? 'text-green-ink' : tom === 'padrao' ? 'text-ink-2' : null,
       )}
     >
       {children}
@@ -113,7 +113,7 @@ function Indicadores({ hoje, abertas, onAbrirRotina }: { hoje: Hoje; abertas: nu
           {abertas === 0 ? 'nada esperando por você' : (
             <>
               {plural(abertas, 'coisa precisa', 'coisas precisam')} de você hoje ·{' '}
-              <button type="button" onClick={onAbrirRotina} className={cn('rounded font-semibold text-purple-d underline-offset-2 hover:underline', focusRing)}>
+              <button type="button" onClick={onAbrirRotina} className={cn('rounded font-semibold text-purple-ink underline-offset-2 hover:underline', focusRing)}>
                 ver a rotina
               </button>
             </>

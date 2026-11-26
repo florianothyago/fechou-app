@@ -113,7 +113,7 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
                 <td className="px-3 py-3 text-ink text-body-sm">{regra}</td>
                 <td className="px-4 py-3 text-right">
                   {sublocada ? (
-                    <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-caption font-semibold text-green">
+                    <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-caption font-semibold text-green-ink">
                       {l.aluguel ? (l.aluguel.pagoNoMes ? 'Aluguel do mês pago' : 'Aluguel do mês a receber') : 'Sublocação'}
                     </span>
                   ) : saldoExibido > 0 ? (
@@ -127,11 +127,11 @@ function TabelaDeRepasses({ linhas, onPagar, onExtrato }: { linhas: Linha[]; onP
                     </button>
                   ) : (
                     <span className="inline-flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-caption font-semibold text-green [&_svg]:size-3">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-caption font-semibold text-green-ink [&_svg]:size-3">
                         <CheckIcon aria-hidden="true" />
                         Em dia
                       </span>
-                      <button type="button" className={cn('text-label font-semibold text-purple-d', focusRing)} onClick={() => onExtrato(l)}>
+                      <button type="button" className={cn('text-label font-semibold text-purple-ink', focusRing)} onClick={() => onExtrato(l)}>
                         extrato
                       </button>
                     </span>
@@ -195,7 +195,7 @@ function PainelPagar({
       footer={
         <div className="space-y-2">
           {comando.error && !incerto ? (
-            <p role="alert" className="text-body-sm text-red">
+            <p role="alert" className="text-body-sm text-red-ink">
               {explicarRecusaDoRepasse(comando.error)}
             </p>
           ) : null}
@@ -305,11 +305,11 @@ function LinhaDoExtrato({ m, todos, timeZone, scope }: { m: Movimento; todos: re
             {m.reversed ? ' · estornada' : ''}
           </span>
         </div>
-        <span className={cn('text-body-lg font-semibold tabular-nums', m.kind === 'estorno' ? 'text-red' : valor < 0 ? 'text-ink-2' : 'text-ink')}>
+        <span className={cn('text-body-lg font-semibold tabular-nums', m.kind === 'estorno' ? 'text-red-ink' : valor < 0 ? 'text-ink-2' : 'text-ink')}>
           {valor < 0 ? '− ' : '+ '}{formatBRL(Math.abs(valor))}
         </span>
         {m.canReverse && !confirmando ? (
-          <button type="button" className={cn('text-body-sm font-semibold text-purple-d', focusRing)} onClick={() => setConfirmando(true)}>
+          <button type="button" className={cn('text-body-sm font-semibold text-purple-ink', focusRing)} onClick={() => setConfirmando(true)}>
             estornar
           </button>
         ) : null}
@@ -320,7 +320,7 @@ function LinhaDoExtrato({ m, todos, timeZone, scope }: { m: Movimento; todos: re
             Estornar {formatBRL(Math.abs(m.amount))}? Uma linha nova compensa esta; nada é apagado.
           </p>
           {comando.error ? (
-            <p role="alert" className="mt-1 text-label text-red">
+            <p role="alert" className="mt-1 text-label text-red-ink">
               {explicarRecusaDoEstorno(comando.error)}
             </p>
           ) : null}

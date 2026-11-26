@@ -130,7 +130,7 @@ export function OccupancyHeatmap({
               </span>
             ) : null}
             {idleWindow?.potentialFormatted ? (
-              <span className={cn('shrink-0 rounded-full bg-coral-50 px-2 py-0.5 text-micro font-semibold tabular-nums', contrast === 'aa' ? 'text-ink' : 'text-coral-d')}>
+              <span className={cn('shrink-0 rounded-full bg-coral-50 px-2 py-0.5 text-micro font-semibold tabular-nums', contrast === 'aa' ? 'text-ink' : 'text-coral-ink')}>
                 {idleWindow.potentialFormatted}
               </span>
             ) : null}

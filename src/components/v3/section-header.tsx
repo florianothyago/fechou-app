@@ -26,7 +26,7 @@ export function SectionHeader({ title, hint, description, action, level = 2, cla
           {hint ? <small className="text-xs font-normal text-ink-2">{hint}</small> : null}
         </Heading>
         {action ? (
-          <div className="shrink-0 text-label font-semibold text-purple-d [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11 md:[&_a]:min-h-0 md:[&_button]:min-h-0">
+          <div className="shrink-0 text-label font-semibold text-purple-ink [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11 md:[&_a]:min-h-0 md:[&_button]:min-h-0">
             {action}
           </div>
         ) : null}

@@ -86,7 +86,7 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
             data-slot="pro-livre"
             onClick={() => onEncaixar(f)}
             aria-label={`Livre das ${hm(f.inicio)} às ${hm(f.fim)}. Encaixar.`}
-            className={cn('absolute inset-x-0 flex items-center rounded-[16px] border-[1.5px] border-dashed border-purple/35 bg-purple/5 px-3 text-meta font-semibold text-purple-d', focusRing)}
+            className={cn('absolute inset-x-0 flex items-center rounded-[16px] border-[1.5px] border-dashed border-purple/35 bg-purple/5 px-3 text-meta font-semibold text-purple-ink', focusRing)}
             style={{ top: y(f.inicio) + 2, height: y(f.fim) - y(f.inicio) - 4 }}
           >
             <PlusIcon className="mr-1 size-3 shrink-0" aria-hidden="true" strokeWidth={2.4} />
@@ -139,7 +139,7 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
                 {bloqueado ? '' : ` · ${[b.servico, ...b.adicionais].join(' + ')}`}
               </span>
               {!curto && !bloqueado && b.status === 'confirmado' ? (
-                <span className="absolute right-2 top-[7px] inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10.5px] font-semibold text-purple-d">
+                <span className="absolute right-2 top-[7px] inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10.5px] font-semibold text-purple-ink">
                   <CheckIcon className="size-3" strokeWidth={2.4} />
                   Confirmado
                 </span>
@@ -149,7 +149,7 @@ function LinhaDoTempo({ blocos, livres, agoraMin, onAbrir, onEncaixar }: { bloco
         })}
         {agoraMin !== null && agoraMin >= h0 * 60 && agoraMin <= h1 * 60 ? (
           <div data-slot="pro-agora" aria-label={`Agora, ${hm(agoraMin)}`} className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: y(agoraMin) }}>
-            <span className="-ml-12 w-10 text-right text-[10.5px] font-bold text-coral tabular-nums">
+            <span className="-ml-12 w-10 text-right text-[10.5px] font-bold text-coral-ink tabular-nums">
               {hm(agoraMin)}
             </span>
             <i className="ml-2 size-2.5 rounded-full bg-coral ring-2 ring-coral/25" />

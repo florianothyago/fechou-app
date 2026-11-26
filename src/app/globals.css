@@ -49,6 +49,10 @@
   --color-purple: var(--purple);
   --color-purple-d: var(--purple-d);
   --color-purple-ink: var(--purple-ink);
+  --color-green-ink: var(--green-ink);
+  --color-amber-ink: var(--amber-ink);
+  --color-red-ink: var(--red-ink);
+  --color-coral-ink: var(--coral-ink);
   --color-purple-50: var(--purple-50);
   --color-purple-100: var(--purple-100);
   --color-coral: var(--coral);
@@ -120,7 +124,7 @@
   /* Tokens do lab v3 (lab/styles.css + lab/v3.css) */
   --ink: #1A1C23;
   --ink-2: #4A4D57;
-  --ink-3: #8A8D96; /* só texto grande ou decorativo: 3,15:1 sobre o fundo, abaixo de AA */
+  --ink-3: #6B6E78; /* texto secundário: 4,83:1 no fundo, 4,51:1 no tile-2 (AA). Thyago reabriu a decisão de 30/10 em 2026-11-21; o lab usava #8A8D96 (3,15:1) */
   --purple: #907AD6;
   --purple-d: #7A62C7;
   --purple-ink: #6B52BB; /* texto pequeno sobre o lilás claro (purple-50): 5,26:1, AA; o purple-d dá só 4,25:1 */
@@ -140,6 +144,12 @@
   --amber-50: #FFF6E6;
   --red: #D64545;
   --red-50: #FDEEEE;
+  /* Tons só para texto (2026-11-22, pedido de Thyago): a cor de estado misturada com --ink até passar AA (≥ 4,6:1)
+     no fundo, no cartão, no tile-2 e no próprio tom -50. Fundos, bolinhas, barras e botões seguem com a cor do lab. */
+  --green-ink: #287A56;
+  --amber-ink: #93631D;
+  --red-ink: #BF4041;
+  --coral-ink: #AE4E4E;
   --hair: rgba(60, 60, 67, 0.13);
   --tile: #FFFFFF;
   --tile-2: #F3F1EC;
@@ -177,8 +187,8 @@
   --secondary: #B5838D;
   --secondary-foreground: #FFFFFF;
   --muted: var(--tile-2);
-  /* --ink-3 do lab; decisão de Thyago em 2026-10-30 de manter o lab mesmo abaixo de AA (3,15:1 no fundo) */
-  --muted-foreground: #8A8D96;
+  /* mesmo valor do --ink-3 (AA desde 2026-11-21) */
+  --muted-foreground: #6B6E78;
   --accent: var(--coral);
   --accent-foreground: #FFFFFF;
   --destructive: var(--red);
@@ -556,7 +566,7 @@
 .sh button {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--purple-d);
+  color: var(--purple-ink);
   text-decoration: none;
 }
 

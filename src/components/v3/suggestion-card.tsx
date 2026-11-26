@@ -40,7 +40,7 @@ export function SuggestionCard({
           <span
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-micro font-semibold',
-              isCoral ? 'bg-coral-50 text-coral-d' : 'bg-purple-50 text-purple-ink',
+              isCoral ? 'bg-coral-50 text-coral-ink' : 'bg-purple-50 text-purple-ink',
             )}
           >
             {isCoral ? (
@@ -54,7 +54,7 @@ export function SuggestionCard({
             <span
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-micro font-semibold tabular-nums',
-                isCoral ? 'bg-tile/80 text-coral-d' : 'bg-tile/80 text-purple-ink',
+                isCoral ? 'bg-tile/80 text-coral-ink' : 'bg-tile/80 text-purple-ink',
               )}
             >
               <SparklesIcon className="size-3" aria-hidden="true" />
@@ -67,14 +67,14 @@ export function SuggestionCard({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-hair pt-2.5">
-        <span className={cn('text-label font-semibold', isCoral ? 'text-coral-d' : 'text-purple-ink')}>
+        <span className={cn('text-label font-semibold', isCoral ? 'text-coral-ink' : 'text-purple-ink')}>
           {footerLabel}
         </span>
         <span
           aria-hidden="true"
           className={cn(
             'grid size-8 place-items-center rounded-full bg-tile/90 shadow-soft',
-            isCoral ? 'text-coral-d' : 'text-purple-ink',
+            isCoral ? 'text-coral-ink' : 'text-purple-ink',
           )}
         >
           <ArrowUpRightIcon className="size-4" />

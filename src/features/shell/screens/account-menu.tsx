@@ -78,7 +78,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
             className,
           )}
         >
-          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-purple-100 text-xs font-semibold text-purple-d">
+          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-purple-100 text-xs font-semibold text-purple-ink">
             {inicial(nome)}
           </span>
           {comRotulo ? (
@@ -101,7 +101,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
         <p className="text-body font-semibold text-ink">{nome}</p>
         <p className="mb-3 text-xs text-ink-2">{ROTULO_DO_PAPEL[papel]}</p>
         {erro ? (
-          <p role="alert" className="mb-2 text-xs text-coral-d">
+          <p role="alert" className="mb-2 text-xs text-coral-ink">
             {erro}
           </p>
         ) : null}

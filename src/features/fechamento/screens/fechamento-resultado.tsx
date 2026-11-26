@@ -40,7 +40,7 @@ export function ClosingResult({ appointment, role, receipt, sentPayment, refresh
         </p>
         {ok ? (
           <>
-            <div className="mt-4 flex items-baseline gap-2 text-purple">
+            <div className="mt-4 flex items-baseline gap-2 text-purple-ink">
               <span className="text-display-sm font-light">+</span>
               <Money value={gain} className="text-hero" />
             </div>
@@ -109,12 +109,12 @@ export function ClosingResult({ appointment, role, receipt, sentPayment, refresh
                   className={cn(
                     'flex-1 rounded-card bg-tile py-2.5 px-1 text-center font-semibold transition-all shadow-lift',
                     active
-                      ? 'ring-2 ring-purple text-purple shadow-[0_8px_20px_-10px_rgba(144,122,214,0.6)]'
+                      ? 'ring-2 ring-purple text-purple-ink shadow-[0_8px_20px_-10px_rgba(144,122,214,0.6)]'
                       : 'text-ink ring-1 ring-inset ring-ink/8 hover:bg-tile-2',
                   )}
                 >
                   <span className="block text-body-sm">{opt.date}</span>
-                  <small className={cn('block text-micro font-normal mt-0.5', active ? 'text-purple/80' : 'text-ink-3')}>
+                  <small className={cn('block text-micro font-normal mt-0.5', active ? 'text-purple-ink/80' : 'text-ink-3')}>
                     {opt.weekday} · {opt.time}
                   </small>
                 </button>
@@ -140,7 +140,7 @@ export function ClosingResult({ appointment, role, receipt, sentPayment, refresh
       ) : null}
 
       {refreshFailed ? (
-        <p role="status" className="mt-3 text-label text-amber">Fechamento confirmado. A agenda não atualizou; recarregue a tela. Não repita o fechamento.</p>
+        <p role="status" className="mt-3 text-label text-amber-ink">Fechamento confirmado. A agenda não atualizou; recarregue a tela. Não repita o fechamento.</p>
       ) : null}
     </section>
   )

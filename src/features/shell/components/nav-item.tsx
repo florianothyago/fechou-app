@@ -49,7 +49,7 @@ export function ItemDaBarra({ item, ativo }: ItemProps) {
     <Link
       href={item.href}
       aria-current={ativo ? 'page' : undefined}
-      className={cn(base, ativo ? 'font-bold text-purple-d' : 'text-chart-muted hover:text-ink-2', focusRing)}
+      className={cn(base, ativo ? 'font-bold text-purple-ink' : 'text-chart-muted hover:text-ink-2', focusRing)}
     >
       {conteudo}
     </Link>
@@ -63,7 +63,7 @@ export function BotaoCentral({ item, ativo }: ItemProps) {
     '-mt-[34px] grid size-[60px] shrink-0 place-items-center rounded-full transition-[background-color,color,box-shadow,transform] duration-200 ease-pop active:scale-[.92] motion-reduce:transition-none',
     ativo
       ? 'bg-coral text-white shadow-[0_0_0_4px_rgba(242,132,130,.25),0_10px_24px_rgba(242,132,130,.5)]'
-      : 'bg-white/90 text-coral-d shadow-[inset_0_0_0_.5px_var(--hair),0_8px_20px_-8px_rgba(26,28,35,.25)] backdrop-blur-[20px]',
+      : 'bg-white/90 text-coral-ink shadow-[inset_0_0_0_.5px_var(--hair),0_8px_20px_-8px_rgba(26,28,35,.25)] backdrop-blur-[20px]',
     focusRing,
   )
   if (!item.href) {
@@ -98,7 +98,7 @@ export function ItemLateral({ item, ativo }: ItemProps) {
     <Link
       href={item.href}
       aria-current={ativo ? 'page' : undefined}
-      className={cn(base, ativo ? 'bg-purple/16 font-semibold text-purple-d' : 'text-ink-2 hover:bg-ink/5', focusRing)}
+      className={cn(base, ativo ? 'bg-purple/16 font-semibold text-purple-ink' : 'text-ink-2 hover:bg-ink/5', focusRing)}
     >
       {conteudo}
     </Link>

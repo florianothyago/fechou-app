@@ -67,7 +67,7 @@ function Marca({ cor, children }: { cor: 'verde' | 'ambar'; children: React.Reac
 function Item({ icone, titulo, apoio }: { icone: React.ReactNode; titulo: string; apoio: string }) {
   return (
     <li className="flex items-start gap-3 border-b border-hair py-3 last:border-b-0">
-      <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-purple-50 text-purple-d">
+      <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-purple-50 text-purple-ink">
         {icone}
       </span>
       <span className="min-w-0">
@@ -136,7 +136,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
 
 function Regra({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 text-label', ok ? 'font-medium text-green' : 'text-ink-3')}>
+    <span className={cn('inline-flex items-center gap-1 text-label', ok ? 'font-medium text-green-ink' : 'text-ink-3')}>
       <CheckIcon className="size-3" strokeWidth={2.6} aria-hidden="true" />
       {children}
       <span className="sr-only">{ok ? ' (ok)' : ' (falta)'}</span>
@@ -231,7 +231,7 @@ function CriarSenha({
         </div>
         <p className="mt-3.5 text-label text-ink-3">Só você sabe essa senha. A gestora não vê.</p>
         {erro ? (
-          <p role="alert" className="mt-4 rounded-chip bg-red-50 px-3.5 py-2.5 text-body-sm text-red">
+          <p role="alert" className="mt-4 rounded-chip bg-red-50 px-3.5 py-2.5 text-body-sm text-red-ink">
             {erro}
           </p>
         ) : null}
@@ -313,7 +313,7 @@ function Pronto({ nome, destino }: { nome: string; destino: string }) {
           </span>
         </div>
         {avisos === 'ativos' ? (
-          <span className="text-body-sm font-semibold text-green">Ativos</span>
+          <span className="text-body-sm font-semibold text-green-ink">Ativos</span>
         ) : (
           <button type="button" className={cn(botaoPequeno, 'bg-action text-white')} onClick={() => void ativarAvisos()} disabled={avisos === 'negados'}>
             Ativar
@@ -397,7 +397,7 @@ function ConviteInvalido({ mensagem }: { mensagem: string }) {
           </svg>
         </Marca>
         <h1 className="mt-[18px] text-[24px] font-semibold tracking-[-0.02em] text-ink">Este link não funciona</h1>
-        <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">{mensagem} Peça à gestora do salão para enviar o convite de novo.</p>
+        <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">{/Peça/.test(mensagem) ? mensagem : `${mensagem.trim().replace(/[^.!?]$/, '$&.')} Peça à gestora do salão para enviar o convite de novo.`}</p>
       </div>
     </Tela>
   )

@@ -130,7 +130,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
             focusRing,
           )}
         >
-          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-chip bg-purple-50 text-purple-d">
+          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-chip bg-purple-50 text-purple-ink">
             <ZapIcon className="size-4" strokeWidth={2.2} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-px">
@@ -152,7 +152,7 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
             className={cn('inline-flex min-h-11 items-center gap-1.5 text-[16px] font-semibold tracking-[-0.015em] text-ink', focusRing)}
           >
             {mesEAno(aberto ? `${mesDe(ancora)}-01` : somarDias(semana, 3))}
-            <ChevronDownIcon className={cn('size-4 text-purple-d transition-transform motion-reduce:transition-none', aberto && 'rotate-180')} aria-hidden="true" />
+            <ChevronDownIcon className={cn('size-4 text-purple-ink transition-transform motion-reduce:transition-none', aberto && 'rotate-180')} aria-hidden="true" />
             <span className="sr-only">{aberto ? 'Ver só a semana' : 'Ver o mês inteiro'}</span>
           </button>
           <div className="flex gap-0.5">
@@ -161,11 +161,11 @@ export function QuandoCliente({ consulta, hoje, dia, horario, tomados, naEspera,
               aria-label={aberto ? 'Mês anterior' : 'Semana anterior'}
               disabled={!podeVoltar}
               onClick={() => andar(-1)}
-              className={cn('grid size-11 place-items-center rounded-full text-purple-d disabled:text-ink-3 disabled:opacity-30', focusRing)}
+              className={cn('grid size-11 place-items-center rounded-full text-purple-ink disabled:text-ink-3 disabled:opacity-30', focusRing)}
             >
               <ChevronLeftIcon className="size-[18px]" aria-hidden="true" />
             </button>
-            <button type="button" aria-label={aberto ? 'Próximo mês' : 'Próxima semana'} onClick={() => andar(1)} className={cn('grid size-11 place-items-center rounded-full text-purple-d', focusRing)}>
+            <button type="button" aria-label={aberto ? 'Próximo mês' : 'Próxima semana'} onClick={() => andar(1)} className={cn('grid size-11 place-items-center rounded-full text-purple-ink', focusRing)}>
               <ChevronRightIcon className="size-[18px]" aria-hidden="true" />
             </button>
           </div>
@@ -259,7 +259,7 @@ function Dia({ data, hoje, info, escolhido, onEscolher }: { data: string; hoje: 
             ? 'bg-ink font-semibold text-white shadow-[0_8px_18px_-8px_rgba(26,28,35,.55)]'
             : cn(
                 'group-enabled:group-hover:bg-ink/6',
-                data === hoje ? 'font-bold text-purple-d' : 'text-ink',
+                data === hoje ? 'font-bold text-purple-ink' : 'text-ink',
                 apagado && 'text-ink-3 opacity-40',
                 info?.nivel === 'lotado' && 'text-ink-3 line-through decoration-ink/25',
               ),
@@ -282,7 +282,7 @@ function DiaSemHorario({ fechado, listaEspera, jaNaEspera, onEspera }: { fechado
       <span className="text-body-sm text-ink-2">Escolha outro dia no calendário.</span>
       {!fechado && listaEspera ? (
         jaNaEspera ? (
-          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-meta font-semibold text-green">
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-meta font-semibold text-green-ink">
             <CheckIcon className="size-3" strokeWidth={2.4} aria-hidden="true" />
             Você está na lista de espera deste dia
           </span>

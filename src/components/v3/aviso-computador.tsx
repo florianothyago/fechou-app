@@ -14,7 +14,7 @@ export function AvisoComputador({ titulo, children, className }: { titulo: strin
       data-slot="gm-aviso-computador"
       className={cn('glass flex items-start gap-3 rounded-[22px] py-3 pr-4 pl-3.5', className)}
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-d">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-ink">
         <MonitorIcon className="size-[17px]" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">

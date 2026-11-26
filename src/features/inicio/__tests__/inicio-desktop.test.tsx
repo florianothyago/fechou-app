@@ -346,7 +346,7 @@ describe('Fechar comanda no computador (desk-05)', () => {
     const resumo = await within(painel).findByLabelText('Resumo da prévia')
     expect(resumo.textContent).toContain('Salão')
     expect(resumo.textContent).toContain('R$ 18,00')
-    expect(within(resumo).getByText('Bruna Lima').closest('div')!.className).toContain('text-purple-d')
+    expect(within(resumo).getByText('Bruna Lima').closest('div')!.className).toContain('text-purple-ink')
     expect(chamadas.some((c) => c.url === '/api/atendimentos/fechar')).toBe(false)
   })
 

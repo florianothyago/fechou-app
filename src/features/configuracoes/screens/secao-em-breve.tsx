@@ -20,7 +20,7 @@ export function SecaoIntegracoes() {
         <Cartao
           titulo={
             <>
-              <MessageCircleIcon className="size-[17px] text-purple-d" aria-hidden="true" />
+              <MessageCircleIcon className="size-[17px] text-purple-ink" aria-hidden="true" />
               WhatsApp
             </>
           }
@@ -44,7 +44,7 @@ export function SecaoIntegracoes() {
         <Cartao
           titulo={
             <>
-              <MailIcon className="size-[17px] text-purple-d" aria-hidden="true" />
+              <MailIcon className="size-[17px] text-purple-ink" aria-hidden="true" />
               E-mail
             </>
           }

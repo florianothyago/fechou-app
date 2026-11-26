@@ -106,7 +106,7 @@ function Galeria({ servico: s, rotuloProximo, onEscolher }: { servico: ServicoVi
       </div>
       {s.descricao ? <p className="mt-2.5 mb-3 text-body-lg leading-normal text-ink-2">{s.descricao}</p> : <div className="h-3" />}
       <div className="mb-3.5 flex items-center gap-3 rounded-[20px] bg-tile/90 p-3 shadow-soft ring-1 ring-inset ring-ink/6">
-        <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-green/14 text-green">
+        <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-green/14 text-green-ink">
           <ClockIcon className="size-[17px]" strokeWidth={2} />
         </span>
         <span className="min-w-0">
@@ -129,7 +129,7 @@ function Adicionais({ servico: s, escolhidos, onAlternar, onContinuar }: { servi
       <div className="flex items-center gap-3.5">
         <Capa categoria={s.categoria} foto={s.fotos[0]} className="size-16 rounded-[16px]" icone={24} />
         <div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-caption font-semibold text-green">
+          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-caption font-semibold text-green-ink">
             <CheckIcon className="size-3" strokeWidth={2.4} aria-hidden="true" />
             Escolhido
           </span>
@@ -273,7 +273,7 @@ function FormEspera({
         </label>
       ) : null}
       {erro ? (
-        <p role="alert" className="mt-3 text-body-sm font-medium text-red">
+        <p role="alert" className="mt-3 text-body-sm font-medium text-red-ink">
           {erro}
         </p>
       ) : null}
@@ -417,14 +417,14 @@ export function FolhaPerfil({
             />
           </label>
           {erro ? (
-            <p role="alert" className="mt-3 text-body-sm font-medium text-red">
+            <p role="alert" className="mt-3 text-body-sm font-medium text-red-ink">
               {erro}
             </p>
           ) : null}
           <button type="button" onClick={() => void confirmar()} disabled={enviando || codigo.length !== 6} className={cn(botaoRoxo, 'mt-3.5 w-full')}>
             {enviando ? 'Salvando…' : 'Confirmar e salvar'}
           </button>
-          <button type="button" onClick={() => setEtapa('perfil')} className={cn('mt-2 min-h-11 w-full text-body-sm font-medium text-purple-d', focusRing)}>
+          <button type="button" onClick={() => setEtapa('perfil')} className={cn('mt-2 min-h-11 w-full text-body-sm font-medium text-purple-ink', focusRing)}>
             Voltar ao perfil
           </button>
         </>
@@ -476,7 +476,7 @@ export function FolhaPerfil({
             </label>
           ) : null}
           {erro ? (
-            <p role="alert" className="mt-3 text-body-sm font-medium text-red">
+            <p role="alert" className="mt-3 text-body-sm font-medium text-red-ink">
               {erro}
             </p>
           ) : null}

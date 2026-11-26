@@ -87,7 +87,7 @@ export function WhatsAppCircleButton({
   className,
 }: WhatsAppCircleButtonProps) {
   const classes = cn(
-    'grid size-11 shrink-0 place-items-center rounded-full bg-green-50 text-green transition-transform hover:bg-green/15 active:scale-95',
+    'grid size-11 shrink-0 place-items-center rounded-full bg-green-50 text-green-ink transition-transform hover:bg-green/15 active:scale-95',
     focusRing,
     className,
   )

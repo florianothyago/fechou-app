@@ -45,7 +45,7 @@ function FormDinheiro({ servidor }: { servidor: ConfigDinheiro }) {
           <EmBreve />
         </Linha>
         {texto !== null && centavos === null ? (
-          <p role="alert" className="pt-1 text-label text-red">
+          <p role="alert" className="pt-1 text-label text-red-ink">
             Informe um valor em reais, por exemplo 100,00.
           </p>
         ) : null}

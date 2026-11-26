@@ -9,9 +9,9 @@ export type PillTone = 'neutral' | 'info' | 'ok' | 'warn' | 'bad'
 const tones: Record<PillTone, string> = {
   neutral: 'bg-tile-2 text-ink-2',
   info: 'bg-purple-50 text-purple-ink',
-  ok: 'bg-green-50 text-green',
-  warn: 'bg-amber-50 text-amber',
-  bad: 'bg-red-50 text-red',
+  ok: 'bg-green-50 text-green-ink',
+  warn: 'bg-amber-50 text-amber-ink',
+  bad: 'bg-red-50 text-red-ink',
 }
 
 interface PillBase {

@@ -134,7 +134,7 @@ export function CommandSearch({
                 {item.icon ? (
                   <span className="shrink-0 text-ink-2 [&_svg]:size-[18px]">{item.icon}</span>
                 ) : (
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-purple-50 text-micro font-semibold text-purple-d" aria-hidden="true">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-purple-50 text-micro font-semibold text-purple-ink" aria-hidden="true">
                     {item.label.slice(0, 2).toUpperCase()}
                   </span>
                 )}

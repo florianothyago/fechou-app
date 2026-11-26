@@ -222,7 +222,7 @@ export function GradeDoDia({ grade, balcao, agoraMin, onAbrir, onEncaixar, onSol
                     <span className="block truncate text-caption text-ink-3">
                       {/* Lab mostra a especialidade aqui; o vínculo (comissionada…) empurrava "livre agora" para fora. */}
                       {doDia} atend.{ehHoje ? (
-                        <> · <i className={cn('not-italic font-medium', livre ? 'text-green' : atendendo ? 'text-coral' : 'text-ink-3')}>{livre ? 'livre agora' : atendendo ? 'atendendo' : 'ocupada'}</i></>
+                        <> · <i className={cn('not-italic font-medium', livre ? 'text-green-ink' : atendendo ? 'text-coral-ink' : 'text-ink-3')}>{livre ? 'livre agora' : atendendo ? 'atendendo' : 'ocupada'}</i></>
                       ) : null}
                     </span>
                   </div>

@@ -117,7 +117,7 @@ export function AbaServicos({ onAbrir }: { onAbrir: (id: string) => void }) {
           <>
             {semFoto > 0 ? (
               <div role="note" className="glass mb-4 flex items-start gap-3 rounded-[22px] px-4 py-3">
-                <span className="grid size-9 flex-none place-items-center rounded-full bg-amber-50 text-amber">
+                <span className="grid size-9 flex-none place-items-center rounded-full bg-amber-50 text-amber-ink">
                   <TriangleAlertIcon className="size-[18px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">

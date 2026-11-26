@@ -149,7 +149,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
       <div className={rotuloSecao}>Quando</div>
       {!escolherOutro && pedido.hora && quando.hora ? (
         <div className="flex items-center gap-3 rounded-card bg-white/90 p-3.5 shadow-lift ring-1 ring-inset ring-ink/7">
-          <span className="grid size-9 shrink-0 place-items-center rounded-chip bg-purple-50 text-purple-d">
+          <span className="grid size-9 shrink-0 place-items-center rounded-chip bg-purple-50 text-purple-ink">
             <CalendarDaysIcon className="size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -164,7 +164,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
           <button
             type="button"
             onClick={() => setEscolherOutro(true)}
-            className="text-body-sm font-semibold text-purple-d hover:underline"
+            className="text-body-sm font-semibold text-purple-ink hover:underline"
           >
             Outro dia ou horário
           </button>
@@ -174,7 +174,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
       )}
 
       {recusa ? (
-        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red">
+        <p role="alert" className="mt-4 rounded-tile bg-red-50 p-3 text-body-sm text-red-ink">
           {explicarRecusa(recusa, 'marcar')}
         </p>
       ) : null}

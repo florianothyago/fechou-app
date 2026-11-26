@@ -414,7 +414,7 @@ export function PainelProfissional({
               {vinculo === v ? <i className="block size-2.5 rounded-full bg-purple" /> : null}
             </span>
             <span className="min-w-0 flex-1">
-              <b className={cn('block text-body-lg font-semibold', vinculo === v ? 'text-purple-d' : 'text-ink')}>{rotulo}</b>
+              <b className={cn('block text-body-lg font-semibold', vinculo === v ? 'text-purple-ink' : 'text-ink')}>{rotulo}</b>
               <span className="block text-label text-ink-3">{apoio}</span>
             </span>
           </button>

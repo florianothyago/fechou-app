@@ -122,7 +122,7 @@ export function FolgasEFerias({ equipe }: { equipe: readonly ConfigProfissional[
       <button
         type="button"
         onClick={() => setPainel({ tipo: 'novo' })}
-        className={cn('mt-2 min-h-10 rounded-full px-1 text-body-sm font-semibold text-purple-d', focusRing)}
+        className={cn('mt-2 min-h-10 rounded-full px-1 text-body-sm font-semibold text-purple-ink', focusRing)}
       >
         + Adicionar folga ou férias
       </button>
@@ -212,7 +212,7 @@ function NovaAusenciaForm({ equipe, hoje, onCriada }: { equipe: readonly ConfigP
       </div>
       <p className="text-meta text-ink-3">Nesse período a agenda online não oferece horário com ela. Quem já tem horário marcado aparece em seguida para você avisar.</p>
       {criar.isError ? (
-        <p role="alert" className="text-label text-red">
+        <p role="alert" className="text-label text-red-ink">
           {mensagemDeErro(criar.error)}
         </p>
       ) : null}
@@ -260,7 +260,7 @@ function AvisarClientes({ criada, onAvisou, onConcluir }: { criada: ConfigAusenc
                 <span className="text-meta text-ink-2">{quando}</span>
               </div>
               {feito ? (
-                <span className="inline-flex items-center gap-1 text-label font-semibold text-green">
+                <span className="inline-flex items-center gap-1 text-label font-semibold text-green-ink">
                   <CheckIcon className="size-3.5" aria-hidden="true" />
                   Avisada
                 </span>
@@ -305,7 +305,7 @@ function EditarAusencia({ item, onRemovida }: { item: ConfigAusencia; onRemovida
       </p>
       <p className="text-meta text-ink-3">Para mudar as datas, remova e adicione de novo. Remover volta a oferecer horários dela na agenda online.</p>
       {remover.isError ? (
-        <p role="alert" className="text-label text-red">
+        <p role="alert" className="text-label text-red-ink">
           {mensagemDeErro(remover.error)}
         </p>
       ) : null}
@@ -313,7 +313,7 @@ function EditarAusencia({ item, onRemovida }: { item: ConfigAusencia; onRemovida
         type="button"
         disabled={remover.isPending}
         onClick={() => remover.mutate()}
-        className={cn('min-h-11 rounded-full bg-tile-2 px-5 text-body-lg font-semibold text-red hover:bg-ink/10 disabled:opacity-50', focusRing)}
+        className={cn('min-h-11 rounded-full bg-tile-2 px-5 text-body-lg font-semibold text-red-ink hover:bg-ink/10 disabled:opacity-50', focusRing)}
       >
         {remover.isPending ? 'Removendo…' : `Remover ${TIPO[item.tipo].toLowerCase()}`}
       </button>

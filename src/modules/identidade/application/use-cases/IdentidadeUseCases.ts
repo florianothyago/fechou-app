@@ -104,7 +104,7 @@ export class IdentidadeUseCases{
    const expired=await this.crypto.expiredInvite?.(token)
    const salon=expired?await this.repo.salon(expired.salonId):null
    if(salon) throw new ConviteExpiradoError({nome:salon.nome,whatsapp:salon.whatsapp??null})
-   throw new ValidationError('Token invalido ou expirado')
+   throw new ValidationError('Este link de convite está incompleto ou não vale mais.')
   }
   // Links antigos sem autora usam a última recuperação registrada no próprio salão.
   const issuer = await this.repo.inviteIssuerCutoff(payload.salonId, payload.convidadoPorId)
