@@ -399,7 +399,7 @@
       "id": "L1-PRE-VPS",
       "title": "Correções rápidas de tela do mapa pré-VPS",
       "status": "done",
-      "spec": "docs/quality/MAPA-PRE-VPS-2026-11-23.md",
+      "spec": "docs/specs/mvp-v3/corrections/L1-PRE-VPS.md",
       "dependsOn": [],
       "acceptance": [
         "D-01 (tela), D-05, D-09, D-10, L-01 e L-02 corrigidos, com capturas antes/depois em 390 e 1280 px."
