@@ -35,6 +35,10 @@ services:
     build:
       context: .
       target: runtime
+      # PostHog opcional: vazio deixa desligado. Ver .env.example.
+      args:
+        NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN:-}
+        NEXT_PUBLIC_POSTHOG_HOST: ${NEXT_PUBLIC_POSTHOG_HOST:-}
     environment:
       DATABASE_URL: postgresql://fechou:${POSTGRES_PASSWORD}@postgres:5432/fechou
       DIRECT_URL: postgresql://fechou:${POSTGRES_PASSWORD}@postgres:5432/fechou

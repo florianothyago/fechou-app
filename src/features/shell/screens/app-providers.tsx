@@ -7,7 +7,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { QueryProvider } from '@/features/shared/query'
 
 /**
- * Providers montados uma vez, no layout raiz (`src/app/layout.tsx`):
+ * Providers montados uma vez, no documento de cada layout raiz:
  * TanStack Query (`QueryProvider`), movimento reduzido conforme o sistema (`MotionConfig reducedMotion="user"`)
  * e o único `Toaster` do sonner (avisos com "Desfazer"; acima da barra inferior no celular).
  * O canal ao vivo (`LiveEventsProvider`) precisa do salão da sessão e por isso é montado pela moldura (`AppShell`).

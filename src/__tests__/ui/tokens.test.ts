@@ -133,7 +133,7 @@ describe("fonte", () => {
     const sans = decl(themeInline, "--font-sans");
     expect(sans).toMatch(/^var\(--font-poppins\)/);
     expect(css).not.toMatch(/--font-geist/);
-    const layout = readFileSync(resolve(process.cwd(), "src/app/layout.tsx"), "utf8");
+    const layout = readFileSync(resolve(process.cwd(), "src/app/app-document.tsx"), "utf8");
     expect(layout).toMatch(/variable:\s*"--font-poppins"/);
   });
 });

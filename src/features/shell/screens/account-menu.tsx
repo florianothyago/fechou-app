@@ -5,6 +5,7 @@ import { LogOut } from 'lucide-react'
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { focusRing } from '@/components/v3/focus'
+import { encerrarIdentificacao } from '@/features/shared/analytics/posthog'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
 import { HttpError } from '@/features/shared/http/request-json'
 import { cn } from '@/lib/utils'
@@ -49,6 +50,7 @@ export function AccountMenu({ userId, salaoId, nome, papel, side = 'bottom', com
     setErro(null)
     try {
       await sairDaConta()
+      encerrarIdentificacao()
       try {
         clearSessionCommands({ salonId: salaoId, userId })
       } finally {

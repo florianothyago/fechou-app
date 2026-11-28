@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 
 import { ReadStateView } from '@/components/v3'
@@ -108,8 +108,8 @@ function MolduraAutenticada({ pathname, children }: { pathname: string; children
 }
 
 /**
- * Moldura do app autenticado, montada no layout raiz. Só as telas listadas em `access.ts` ganham moldura;
- * login, convite, onboarding, reserva pública e `/dev/*` passam direto. Dentro dela, a página atual continua
+ * Moldura do app autenticado, montada no layout logado. Só as telas listadas em `access.ts` ganham moldura;
+ * onboarding passa direto. Dentro dela, a página atual continua
  * exatamente como era: o conteúdo só é montado depois de `GET /api/auth/me` confirmar o papel, e para um papel
  * sem permissão aparece "sem acesso" no lugar.
  */

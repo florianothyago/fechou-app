@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Pill, PillGroup, ReadStateView, Sheet3, SidePanel, formatBRL } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
+import { registrarEvento } from '@/features/shared/analytics/posthog'
 import { dataCurta, primeiroNome } from '@/features/shared/formato'
 import type { ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
@@ -62,6 +63,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
   const [escolherOutro, setEscolherOutro] = React.useState(false)
 
   const comando = useComandoCriar(scope, async (recibo) => {
+    registrarEvento('appointment_created', { additional_count: extras.length, scheduled_for_today: quando.data === hoje, marked_arrived: Boolean(pedido.chegouAgora) })
     if (pedido.chegouAgora) {
       const ok = await registrarChegada(recibo.id)
       toast(ok ? 'Marcada e já na espera.' : 'Marcada, mas a chegada não foi registrada. Abra o atendimento e toque em Chegou.')

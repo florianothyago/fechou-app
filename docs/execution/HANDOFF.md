@@ -11,6 +11,12 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — Privacidade do PostHog (THY-5, 2026-11-28)
+
+- **Implementado na PR #17.** O PostHog só inicia no documento logado, depois da validação de sessão pelo proxy. URLs têm tokens redigidos, cliques automáticos e logs do console ficam desligados, atributos do replay são mascarados e imagens são bloqueadas.
+- **Erros do servidor.** A captura exige contexto de sessão do proxy. Os eventos levam nome seguro, código Prisma quando disponível e metadados estáticos. A mensagem e a pilha originais ficam fora.
+- **Continuidade.** Revisor e Segurança revisam a correção. Teste no navegador e build Docker com source maps ficam na etapa da VPS. Os cinco eventos adicionais seguem em THY-33.
+
 ## Handoff #090 — pontas soltas do visual (feito em 2026-11-21/22, integrado em 2026-11-24)
 
 - **Integração:** branch `claude/project-thread-c0nta7` juntada à `main` `8481a6d` na branch `claude/project-thread-qwsumk`. Um conflito em `IdentidadeUseCases.ts`: a `main` extraiu a checagem do convite para `verificarConviteAtivo` (revogação após recuperação da gestora, #085); ficou essa versão, que já carrega o texto novo do link quebrado. Seção antes numerada #082, duplicada com o Docker local; renumerada aqui.
@@ -24,6 +30,15 @@ project: Fechou
 - **Gates:** `test:arch` 21, `tsc`, `test:ui` 55, vitest 1166.
 - **Correções na integração (2026-11-24):** pílulas do onboarding com o checkbox cobrindo a pílula (o `sr-only` travava AUD-NOVO-SALAO e COR-01 PR-05); botão do login em `bg-action-h` (4,77:1 com branco, o `bg-action` dava 3,53:1 e reprovava o axe) e busca de Clientes no celular com `min-w-0` (o input estourava a largura em 390 e 320 px). Essas duas falhas vinham da `main` depois do L1. E2E 23/23 com PostgreSQL 16 local e Supabase fictício.
 - **Next Action Prompt:** as telas nota 1 e 2 que sobraram são funcionalidade, não acabamento: janela de mensagem com modelos, meta do mês em Configurações › Dinheiro (precisa de campo novo no banco), pendências recomendadas em "O que falta" e cartões de Clientes na Visão geral. Thyago escolhe a ordem.
+
+## Handoff #091 — PostHog: erros, replay mascarado e source maps (2026-11-23)
+
+- **Origem:** PR #17 aberta pelo agente do PostHog (`posthog/wizard-01a20a44ece1`), revisada e corrigida por Claude a pedido de Thyago. Aguarda merge de Thyago.
+- **Entregue:** erros do navegador (`capture_exceptions`, `global-error.tsx`) e do servidor (`errorToHttpResponse` captura só o que vira 500; `onRequestError` em `src/instrumentation.ts` pega o resto, sem query string). Replay com `maskAllInputs` e `maskTextSelector: '*'` (agenda e reserva mostram nome e telefone). `identify` só com id, `salon_id` e papel. Telas usam `src/features/shared/analytics/posthog.ts`; servidor usa `src/shared/observability/posthog-server.ts`. Tudo é no-op sem `NEXT_PUBLIC_POSTHOG_*`.
+- **Removido da PR original:** logs OpenTelemetry no `/api/health` (logava todo sucesso), `email` obrigatório em `/api/auth/me` e no login, eventos em `onboarding-gestora` e `reserva-publica` (quebravam a catraca UI-004), `throw` em desenvolvimento sem `.env`.
+- **Build:** `NEXT_PUBLIC_POSTHOG_*` e `POSTHOG_PROJECT_ID` como `--build-arg`; `POSTHOG_API_KEY` como `--secret id=posthog_api_key`. `@posthog/nextjs-config` fica fora do `package.json` porque o postinstall baixa um binário e quebra `npm ci` sem internet aberta; o Dockerfile instala só quando o segredo existe.
+- **Evidências:** arquitetura 21/21, interface 55/55, 5 testes novos em `src/shared/__tests__/posthog-server.test.ts`, 468 testes de `src/features`, `src/shared` e `src/__tests__` aprovados, ESLint limpo nos arquivos tocados. Neste ambiente o motor do Prisma não baixou: as 2 suítes que importam `@prisma/client` e o `tsc` completo ficaram sem prova; nenhum erro de tipo nos arquivos tocados. **Rodar `npx tsc --noEmit` e Vitest completo antes do merge.**
+- **Pendente:** testar o build Docker com segredo e conferir symbol sets no PostHog; integração Error tracking → Linear (alerta para o time Fechou, estado Triage).
 
 ## Handoff #089 — L1 pré-VPS, correções rápidas de tela (2026-11-23)
 

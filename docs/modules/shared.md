@@ -85,6 +85,12 @@ export interface TenantRequestContext {
 Se `x-salon-id` ou `x-user-role` estiverem ausentes em rota privada, lança `UnauthorizedError` (`401`).
 
 
+### 2.5. Observabilidade PostHog (THY-5)
+
+A captura se restringe a sessões do salão e da equipe validadas pelo proxy. O navegador inicia o SDK apenas no layout raiz da área logada. Login, convite, reserva, reagendamento e Minha Reserva usam outro layout raiz. Ao cruzar essas áreas, o Next.js carrega um novo documento e o gravador da área logada não acompanha a navegação.
+
+O envio de erros do servidor exige o contexto de sessão injetado pelo proxy. Em rotas públicas, onde o proxy remove esse contexto, e em erros fora do contexto de requisição, a captura é descartada. Erros enviados levam o nome seguro, o código Prisma quando disponível e metadados estáticos. Mensagem, stack, parâmetros e caminho concreto ficam fora do evento.
+
 ## Emenda de execução DA-01.A — 2026-10-19
 
 A aprovação posterior do Thyago antecipa `DomainEventOutbox` e `IdempotentOperation` para REM-001E. Negócio, recibo e evento persistem atomicamente; falha local impede commit. Worker e integração externa ficam WP-006, sempre após commit; falha externa não reverte negócio. `MensagemDisparo` é registro do consumidor, separado da Outbox genérica. Exemplos anteriores de emissão só em memória e chave de alteração baseada apenas no horário são históricos e substituídos por identidade estável de operação/ocorrência. Eventos e recibos não recebem TTL universal; política de validade da comunicação pertence ao consumidor. Valores monetários nos JSON são centavos BRL, preservados pelo adaptador. Contrato e provas: `docs/specs/transactions/REM-001E.md` e `tests/integration/outbox.test.ts`.
