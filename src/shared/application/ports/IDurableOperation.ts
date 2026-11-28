@@ -57,6 +57,8 @@ export interface OperationOutcome<R> {
 export interface OperationCallbacks<Tx, R> {
   authorize(tx: Tx): Promise<void>
   mutate(tx: Tx): Promise<OperationOutcome<R>>
+  /** Chamado após gravar uma operação nova. O retorno de um recibo existente não chama este callback. */
+  onCommitted?(): void
 }
 
 export interface IDurableOperation<Tx> {

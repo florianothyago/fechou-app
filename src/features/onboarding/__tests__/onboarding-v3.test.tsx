@@ -7,6 +7,8 @@ import { ConviteAceite } from '../screens/convite-aceite'
 import { OnboardingGestora } from '../screens/onboarding-gestora'
 import { lerPreco, passoDeRetomada, regrasDaSenha, semanaInicial, telefoneEmTexto } from '../model/model'
 
+const registrarEvento = vi.hoisted(() => vi.fn())
+vi.mock('@/features/shared/analytics/posthog', () => ({ registrarEvento }))
 const replace = vi.fn()
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace }), usePathname: () => '/onboarding' }))
 
@@ -72,6 +74,7 @@ vi.stubGlobal('sessionStorage', {
 
 beforeEach(() => {
   replace.mockReset()
+  registrarEvento.mockClear()
   guardado.clear()
   sessaoGuardada.clear()
 })
@@ -131,6 +134,7 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
     fireEvent.change(screen.getByLabelText('Endereço'), { target: { value: 'Rua A, 1' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
     expect(await screen.findByRole('heading', { name: 'Quando o salão abre?' })).toBeTruthy()
+    expect(registrarEvento).toHaveBeenCalledExactlyOnceWith('onboarding_step_completed', { step: 1 })
     expect(escritas()[0].body).toEqual({
       secao: 'salao',
       dados: { nome: 'Studio Exemplo', whatsapp: '4733331200', endereco: 'Rua A, 1', timeZone: 'America/Sao_Paulo' },
@@ -181,9 +185,11 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
     await screen.findByRole('heading', { name: 'O que o salão faz?' })
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
     expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(registrarEvento).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Corte feminino' }).hasAttribute('disabled')).toBe(true))
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
     await screen.findByRole('heading', { name: 'Quem trabalha com você?' })
+    expect(registrarEvento).toHaveBeenCalledExactlyOnceWith('onboarding_step_completed', { step: 3 })
     const nomes = escritas().filter((c) => c.url === '/api/servicos').map((c) => c.body?.nome)
     expect(nomes).toEqual(['Corte feminino', 'Escova', 'Escova', 'Coloração'])
     expect(nomes.filter((n) => n === 'Corte feminino')).toHaveLength(1)

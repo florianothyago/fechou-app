@@ -204,6 +204,7 @@ export class CriarReservaUseCase {
     actor: AgendaActor,
     input: AgendaCreateInput,
     operationId: string,
+    onCommitted?: () => void,
   ): Promise<AgendaCreated> {
     const date = parseLocalDateTime(input.dataHora)
     if(actor.role==='bot' && (!actor.telefoneConversa || brazilPhone(input.clienteTelefone)!==actor.telefoneConversa || input.clienteId)) throw new ForbiddenError('Telefone da conversa inválido')
@@ -212,6 +213,7 @@ export class CriarReservaUseCase {
     const command = buildCommand(actor, 'agenda:create', operationId, input)
 
     return runner.execute(command, agendaCreatedReceiptCodec, {
+      onCommitted,
       authorize: async tx => {
         await assertCurrentActor(tx, actor)
         if (!(await tx.salonExists())) throw new NotFoundError('Salao nao encontrado')
@@ -542,7 +544,7 @@ export class AgendaUseCases {
     return undefined
   }
 
-  create(actor: AgendaActor, input: AgendaCreateInput, id: string): Promise<AgendaCreated> {
+  create(actor: AgendaActor, input: AgendaCreateInput, id: string, onCommitted?: () => void): Promise<AgendaCreated> {
     if (actor.role === 'profissional' && (!actor.profissionalId || input.profissionalId !== actor.profissionalId)) {
       throw new ForbiddenError('Profissional so pode marcar na propria agenda')
     }
@@ -563,7 +565,7 @@ export class AgendaUseCases {
     parseLocalDateTime(input.dataHora)
     const factory = this.getFactory()
     if (factory) {
-      return new CriarReservaUseCase(factory, this.tokens, this.clock).execute(actor, input, id)
+      return new CriarReservaUseCase(factory, this.tokens, this.clock).execute(actor, input, id, onCommitted)
     }
     return this.repo.create(actor, input, id)
   }

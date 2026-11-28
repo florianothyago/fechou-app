@@ -15,10 +15,10 @@ import {
   PlusIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
-
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { ServicosDaProfissional } from '../components/servicos-da-profissional'
+import { registrarEvento } from '@/features/shared/analytics/posthog'
 import { carregarSecao, salvarSecao, type ConfigFeriado, type ConfigSalao } from '@/features/configuracoes'
 import { qk, toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
@@ -631,7 +631,6 @@ function PassoLink({ slug, completo, pendencias, servicos }: { slug: string; com
   )
 }
 
-// ---------- assistente ----------
 
 function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; salonId: string; recarregar: () => Promise<EstadoInicial | undefined> }) {
   const queryClient = useQueryClient()
@@ -746,6 +745,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
       if (passo === 1) await salvarHorario()
       if (passo === 2) await salvarServicos()
       if (passo === 3) await salvarEquipe()
+      if (passo < 4) registrarEvento('onboarding_step_completed', { step: passo + 1 })
       await atualizar()
       setPasso((p) => Math.min(4, p + 1) as Passo)
     } catch (e) {

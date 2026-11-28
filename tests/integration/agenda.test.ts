@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {SignJWT} from 'jose'
-import {afterAll,describe,expect,it} from 'vitest'
+import {afterAll,describe,expect,it,vi} from 'vitest'
 import {db} from '@/lib/db'
 import {financeiro} from '@/modules/financeiro'
 import {signToken} from '@/lib/auth'
@@ -22,6 +22,11 @@ import {PUT as cancel} from '@/app/api/agenda/cancelar/route'
 import {GET as availability} from '@/app/api/agenda/disponibilidade/route'
 import {ForbiddenError} from '@/shared/errors/domain-errors'
 import {financialFixture,professionalActorFixture,cleanupSalon} from '../helpers/postgres-fixtures'
+const agendarEventoServidor = vi.hoisted(() => vi.fn())
+vi.mock('@/shared/observability/posthog-server', async (original) => ({
+  ...await original<typeof import('@/shared/observability/posthog-server')>(),
+  agendarEventoServidor,
+}))
 const salons:string[]=[]
 async function fixture(){const f=await financialFixture();salons.push(f.salon.id);await db.agendamento.update({where:{id:f.agendamento.id},data:{dataHora:new Date('2026-10-20T10:00:00Z')}});return f}
 function req(path:string,body:any,ctx?:{salonId:string;userId:string;role:string;profissionalId?:string|null},headers:Record<string,string>={}){
@@ -101,6 +106,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   expect(await db.pagamento.count({where:{agendamentoId:a.id}})).toBe(a.status==='finalizado'?1:0)
  })
  it('public creation uses stable signed actor and receipt, active extras and raw cents; missing/other actors cannot replay',async()=>{
+  agendarEventoServidor.mockClear()
   const f=await fixture(),params={params:Promise.resolve({slug:f.salon.slug})}
   const get=await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params),cookie=get.headers.get('set-cookie')!.split(';')[0]
   const extra=await db.adicional.create({data:{salonId:f.salon.id,nome:'Extra',preco:12.34,duracaoMinutos:30}})
@@ -112,6 +118,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   const original=await response.json()
   expect(original.duracaoTotal).toBe(90);expect(original.preco).toBe(212.34)
   const replay=await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params);expect(await replay.json()).toEqual(original)
+  expect(agendarEventoServidor).toHaveBeenCalledExactlyOnceWith({ evento: 'public_booking_created', salonId: f.salon.id })
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,{'idempotency-key':headers['idempotency-key']}),params)).status).toBe(401)
   const newGet=await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params),otherCookie=newGet.headers.get('set-cookie')!.split(';')[0]
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,{...headers,cookie:otherCookie}),params)).status).toBe(403)

@@ -216,8 +216,9 @@ export class PrismaOperationRunner<Tx> implements IDurableOperation<Tx>, IUnitOf
 
     // Unique-key races require rollback and a new transaction, never queries on an aborted tx.
     for (let raceAttempt = 0; ; raceAttempt++) {
+      let outcome: { result: R; created: boolean }
       try {
-        return await withSerializableTx(
+        outcome = await withSerializableTx(
           this.client,
           async prismaTx => {
             const txPort = this.createTxPort(prismaTx)
@@ -232,7 +233,7 @@ export class PrismaOperationRunner<Tx> implements IDurableOperation<Tx>, IUnitOf
                 throw new ConflictError('Chave reutilizada com outro comando')
               }
               if (previous.result === null) throw new ConflictError('Resultado de operação incompleto')
-              return decodeValidatedReceipt(codec, previous.result)
+              return { result: decodeValidatedReceipt(codec, previous.result), created: false }
             }
 
             await prismaTx.idempotentOperation.create({
@@ -245,7 +246,10 @@ export class PrismaOperationRunner<Tx> implements IDurableOperation<Tx>, IUnitOf
               where: { salonId_operationScope_operationId: key },
               data: { result: encodedResult as Prisma.InputJsonValue },
             })
-            return decodeValidatedReceipt(codec, JSON.parse(canonicalJSON(encodedResult)) as JsonValue)
+            return {
+              result: decodeValidatedReceipt(codec, JSON.parse(canonicalJSON(encodedResult)) as JsonValue),
+              created: true,
+            }
           },
           { maxAttempts: 5 },
         )
@@ -254,7 +258,10 @@ export class PrismaOperationRunner<Tx> implements IDurableOperation<Tx>, IUnitOf
         if (error.meta?.modelName !== 'IdempotentOperation' || raceAttempt >= 2) {
           throw new ConflictError('Registro único já existe')
         }
+        continue
       }
+      if (outcome.created) callbacks.onCommitted?.()
+      return outcome.result
     }
   }
 

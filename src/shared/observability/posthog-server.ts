@@ -1,4 +1,6 @@
 import type { TenantRequestContext } from '../http/tenant-context'
+import { randomUUID } from 'node:crypto'
+import { after } from 'next/server'
 import { PostHog } from 'posthog-node'
 import { lerSessaoParaObservabilidade } from './sessao-equipe'
 
@@ -44,7 +46,7 @@ function obterCliente(): PostHog | null {
   if (cliente !== undefined) return cliente
   const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN
   const host = process.env.NEXT_PUBLIC_POSTHOG_HOST
-  cliente = token && host ? new PostHog(token, { host }) : null
+  cliente = token && host ? new PostHog(token, { host, captureTracingHeaders: false, requestTimeout: 3000, fetchRetryCount: 2 }) : null
   return cliente
 }
 
@@ -68,6 +70,38 @@ export async function capturarErroServidor(
     })
   } catch {
     // Observabilidade nunca pode derrubar a requisição.
+  }
+}
+
+type EventoProduto =
+  | { evento: 'user_logged_in' | 'account_registered'; usuarioId: string }
+  | { evento: 'public_booking_created' | 'public_waitlist_joined'; salonId: string }
+
+/** Agenda o envio após a resposta, sem levar dados da requisição ao SDK. */
+export function agendarEventoServidor(evento: EventoProduto): void {
+  if (process.env.NEXT_RUNTIME === 'edge') return
+  try {
+    const posthog = obterCliente()
+    if (!posthog) return
+
+    after(async () => {
+      try {
+        if ('usuarioId' in evento) {
+          await posthog.captureImmediate({ event: evento.evento, distinctId: evento.usuarioId })
+        } else {
+          await posthog.captureImmediate({
+            event: evento.evento,
+            distinctId: randomUUID(),
+            properties: { salon_id: evento.salonId },
+            options: { process_person_profile: false },
+          })
+        }
+      } catch {
+        // O envio é independente do resultado da operação.
+      }
+    })
+  } catch {
+    // O handler também pode ser chamado fora do ciclo de uma requisição Next.
   }
 }
 

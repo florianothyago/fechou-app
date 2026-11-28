@@ -35,9 +35,10 @@ export class PrismaListaEspera implements EsperaRepository {
     let c=await tx.cliente.findFirst({where:{salonId,telefone:input.clienteTelefone,ativo:true},select:{id:true}})
     if(!c) c=await tx.cliente.create({data:{salonId,nome:input.clienteNome,telefone:input.clienteTelefone,criadoPor:'publico',...(input.origem?{origem:input.origem}:{})},select:{id:true}})
     const existente=await tx.listaEspera.findFirst({where:{salonId,clienteId:c.id,data:input.data,servicoId:input.servicoId,status:{in:['aguardando','avisada']}},select:{id:true,posicao:true}})
-    if(existente) return existente
+    if(existente) return {...existente,criada:false}
     const last=await tx.listaEspera.aggregate({where:{salonId,data:input.data},_max:{posicao:true}})
-    return tx.listaEspera.create({data:{salonId,clienteId:c.id,servicoId:input.servicoId,profissionalId:input.profissionalId??null,data:input.data,periodo:input.periodo,posicao:(last._max.posicao??0)+1,status:'aguardando'},select:{id:true,posicao:true}})
+    const nova=await tx.listaEspera.create({data:{salonId,clienteId:c.id,servicoId:input.servicoId,profissionalId:input.profissionalId??null,data:input.data,periodo:input.periodo,posicao:(last._max.posicao??0)+1,status:'aguardando'},select:{id:true,posicao:true}})
+    return {...nova,criada:true}
    },
   }
  }
