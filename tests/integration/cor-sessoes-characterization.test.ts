@@ -180,8 +180,9 @@ const session=await verifyToken(process.argv[1]);
 for await (const line of createInterface({input:process.stdin})) {
   if(line==='check') console.log(await sessaoRevogada(session) ? 'revogada' : 'valida');
 }`
+    const bun = process.versions.bun ? process.execPath : (process.env.BUN_BIN || 'bun')
     const workers=Array.from({length:2},()=>{
-      const child=spawn('/Users/thyago/.bun/bin/bun',['-e',script,token],{cwd:process.cwd(),env:process.env,stdio:['pipe','pipe','pipe']})
+      const child=spawn(bun,['-e',script,token],{cwd:process.cwd(),env:process.env,stdio:['pipe','pipe','pipe']})
       const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]()
       let stderr=''; child.stderr.on('data',chunk=>{stderr+=String(chunk)})
       const check=async()=>{
