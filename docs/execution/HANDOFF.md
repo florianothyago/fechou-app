@@ -11,6 +11,12 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — Privacidade do PostHog (THY-5, 2026-11-28)
+
+- **Implementado na PR #17.** O PostHog só inicia no documento logado, depois da validação de sessão pelo proxy. URLs têm tokens redigidos, cliques automáticos e logs do console ficam desligados, atributos do replay são mascarados e imagens são bloqueadas.
+- **Erros do servidor.** A captura exige contexto de sessão do proxy. Os eventos levam nome seguro, código Prisma quando disponível e metadados estáticos. A mensagem e a pilha originais ficam fora.
+- **Continuidade.** Revisor e Segurança revisam a correção. Teste no navegador e build Docker com source maps ficam na etapa da VPS. Os cinco eventos adicionais seguem em THY-33.
+
 ## Handoff #090 — pontas soltas do visual (feito em 2026-11-21/22, integrado em 2026-11-24)
 
 - **Integração:** branch `claude/project-thread-c0nta7` juntada à `main` `8481a6d` na branch `claude/project-thread-qwsumk`. Um conflito em `IdentidadeUseCases.ts`: a `main` extraiu a checagem do convite para `verificarConviteAtivo` (revogação após recuperação da gestora, #085); ficou essa versão, que já carrega o texto novo do link quebrado. Seção antes numerada #082, duplicada com o Docker local; renumerada aqui.

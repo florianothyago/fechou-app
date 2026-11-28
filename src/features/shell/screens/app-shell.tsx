@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 
 import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { identificarUsuario } from '@/features/shared/analytics/posthog'
 import { HttpError } from '@/features/shared/http/request-json'
 import { LiveEventsProvider } from '@/features/shared/live'
 import { toReadState } from '@/features/shared/query'
@@ -25,7 +24,6 @@ const ESCONDE_BARRA_ANTIGA = 'nav[aria-label="Navegacao do portal profissional"]
 
 function Moldura({ me, pathname, children }: { me: ShellMe; pathname: string; children: ReactNode }) {
   const computador = useIsDesktop()
-  useEffect(() => identificarUsuario({ id: me.id, salonId: me.salonId, papel: me.papel }), [me.id, me.salonId, me.papel])
   const lateral = computador && me.papel !== 'profissional'
   const permitido = papelPodeVer(me.papel, pathname)
 
@@ -110,8 +108,8 @@ function MolduraAutenticada({ pathname, children }: { pathname: string; children
 }
 
 /**
- * Moldura do app autenticado, montada no layout raiz. Só as telas listadas em `access.ts` ganham moldura;
- * login, convite, onboarding, reserva pública e `/dev/*` passam direto. Dentro dela, a página atual continua
+ * Moldura do app autenticado, montada no layout logado. Só as telas listadas em `access.ts` ganham moldura;
+ * onboarding passa direto. Dentro dela, a página atual continua
  * exatamente como era: o conteúdo só é montado depois de `GET /api/auth/me` confirmar o papel, e para um papel
  * sem permissão aparece "sem acesso" no lugar.
  */

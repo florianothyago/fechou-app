@@ -9,6 +9,7 @@ import { ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
 import { NotificacoesEmFolha } from '@/features/shell'
+import { encerrarIdentificacao } from '@/features/shared/analytics/posthog'
 import { sairDaConta, useShellMe, type ShellMe } from '@/features/shell'
 import { clearSessionCommands } from '@/features/shared/commands/session-command-storage'
 import { toReadState } from '@/features/shared/query'
@@ -182,6 +183,7 @@ function SairDaConta({ me }: { me: ShellMe }) {
     setErro(null)
     try {
       await sairDaConta()
+      encerrarIdentificacao()
       try {
         clearSessionCommands({ salonId: me.salonId, userId: me.id })
       } finally {

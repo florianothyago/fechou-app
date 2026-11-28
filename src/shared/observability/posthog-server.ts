@@ -1,11 +1,28 @@
 import { PostHog } from 'posthog-node'
+import { lerSessaoParaObservabilidade } from './sessao-equipe'
 
-/**
- * Captura de erros do servidor no PostHog Error Tracking.
- * Sem `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` e `NEXT_PUBLIC_POSTHOG_HOST` tudo vira no-op,
- * então testes, workers e ambientes locais sem configuração seguem iguais.
- */
 let cliente: PostHog | null | undefined
+
+const NOMES_PRISMA = new Set([
+  'PrismaClientKnownRequestError',
+  'PrismaClientUnknownRequestError',
+  'PrismaClientValidationError',
+  'PrismaClientInitializationError',
+  'PrismaClientRustPanicError',
+])
+const NOMES_JS = new Set(['Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError', 'AggregateError'])
+
+type ErroSeguro = { name: string; code?: string }
+
+/** Mensagem, stack, causa e metadados podem conter dados de clientes. */
+export function dadosSegurosDoErro(error: unknown): ErroSeguro {
+  const nome = error instanceof Error ? error.name : 'Error'
+  if (!NOMES_PRISMA.has(nome)) return { name: NOMES_JS.has(nome) ? nome : 'Error' }
+
+  const erroPrisma = error as Error & { code?: unknown; errorCode?: unknown }
+  const codigo = erroPrisma.code ?? erroPrisma.errorCode
+  return typeof codigo === 'string' && /^P\d{4}$/.test(codigo) ? { name: nome, code: codigo } : { name: nome }
+}
 
 function obterCliente(): PostHog | null {
   if (cliente !== undefined) return cliente
@@ -15,21 +32,23 @@ function obterCliente(): PostHog | null {
   return cliente
 }
 
-/** Propriedades enviadas junto do erro. Nunca passe nome, telefone, e-mail ou outro dado de cliente. */
-export type ContextoDoErro = Record<string, string | number | boolean | null | undefined>
+/** Propriedades enviadas junto do erro. Use somente metadados estáticos da aplicação. */
+type ContextoDoErro = Record<string, string>
 
-export function capturarErroServidor(error: unknown, contexto: ContextoDoErro = {}): void {
+export async function capturarErroServidor(erro: ErroSeguro, contexto: ContextoDoErro = {}): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'edge') return
   try {
-    obterCliente()?.captureException(error, { properties: { lado: 'servidor', ...contexto } })
+    if (!(await lerSessaoParaObservabilidade())) return
+
+    const excecao = new Error()
+    excecao.name = erro.name
+    delete excecao.stack
+    obterCliente()?.captureException(excecao, {
+      properties: { lado: 'servidor', ...contexto, ...(erro.code && { code: erro.code }) },
+    })
   } catch {
     // Observabilidade nunca pode derrubar a requisição.
   }
-}
-
-/** Remove a query string: ela pode carregar telefone ou nome de cliente. */
-export function caminhoSemQuery(caminho: string): string {
-  return caminho.split('?')[0] ?? caminho
 }
 
 /** Apenas para testes. */

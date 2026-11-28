@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { ConviteExpiradoError, DomainError } from '../errors/domain-errors'
-import { capturarErroServidor } from '../observability/posthog-server'
+import { capturarErroServidor, dadosSegurosDoErro } from '../observability/posthog-server'
 
 export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro interno no servidor'): NextResponse {
   if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') return NextResponse.json({erro:'Registro já existe',code:'CONFLICT'},{status:409})
@@ -18,7 +18,7 @@ export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro inte
   }
 
   // Só o que não é regra de negócio conhecida vira 500, e só isso é bug a investigar.
-  capturarErroServidor(error, { origem: 'error-mapper' })
+  void capturarErroServidor(dadosSegurosDoErro(error), { origem: 'error-mapper' })
   return NextResponse.json(
     {
       erro: fallbackMessage,

@@ -3,7 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { FundoVivo } from "@/components/v3";
-import { AppProviders, AppShell } from "@/features/shell";
+import { AppProviders } from "@/features/shell";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export default function RootLayout({
+export function AppDocument({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -41,7 +41,7 @@ export default function RootLayout({
         {/* Conteúdo acima do fundo vivo, como `.scroll > :not(.amb)` do lab v3; sem isso as manchas desbotam o topo. */}
         <div className="relative z-[1]">
           <AppProviders>
-            <AppShell>{children}</AppShell>
+            {children}
           </AppProviders>
         </div>
         <Toaster />
