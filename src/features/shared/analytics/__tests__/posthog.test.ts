@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import type { CaptureResult, PostHogConfig } from 'posthog-js'
+import posthog, { type CaptureResult, type PostHogConfig } from 'posthog-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sdk = vi.hoisted(() => ({
@@ -44,8 +44,8 @@ describe('PostHog no navegador', () => {
 
   it('inicia uma única vez no documento logado e identifica só por ids e papel', async () => {
     const analytics = await import('../posthog')
-    analytics.iniciarPostHog(usuario)
-    analytics.iniciarPostHog(usuario)
+    analytics.iniciarPostHog(usuario, posthog)
+    analytics.iniciarPostHog(usuario, posthog)
     analytics.registrarEvento('appointment_created')
     expect(sdk.init).toHaveBeenCalledOnce()
     expect(sdk.identify).toHaveBeenCalledExactlyOnceWith('equipe', { salon_id: 'salao', papel: 'profissional' })
@@ -59,7 +59,7 @@ describe('PostHog no navegador', () => {
 
   it('before_send mascara caminhos e remove consultas também nas propriedades iniciais da pessoa', async () => {
     const analytics = await import('../posthog')
-    analytics.iniciarPostHog(usuario)
+    analytics.iniciarPostHog(usuario, posthog)
     const beforeSend = sdk.init.mock.calls[0][1].before_send
     if (typeof beforeSend !== 'function') throw new Error('before_send ausente')
     const evento: CaptureResult = {
@@ -89,9 +89,37 @@ describe('PostHog no navegador', () => {
     expect(beforeSend(evento)).toBeNull()
   })
 
+  it('before_send remove a mensagem de toda exceção e mantém tipo e frames', async () => {
+    const analytics = await import('../posthog')
+    analytics.iniciarPostHog(usuario, posthog)
+    const beforeSend = sdk.init.mock.calls[0][1].before_send
+    if (typeof beforeSend !== 'function') throw new Error('before_send ausente')
+    const stacktrace = { frames: [{ filename: 'agenda.tsx', lineno: 12, function: 'salvar' }] }
+    const resultado = beforeSend({
+      uuid: 'teste', event: '$exception',
+      properties: { $exception_list: [
+        { type: 'TypeError', value: 'Cliente fictícia', stacktrace },
+        { type: 'Error', value: 'Telefone fictício' },
+      ] },
+    })
+    expect(resultado?.properties.$exception_list).toEqual([
+      { type: 'TypeError', value: '', stacktrace },
+      { type: 'Error', value: '' },
+    ])
+  })
+
+  it('carrega a captura do erro global apenas com import dinâmico', async () => {
+    const { readFileSync } = await import('node:fs')
+    const codigo = readFileSync('src/app/global-error.tsx', 'utf8')
+    expect(codigo).toContain("import('@/features/shared/analytics/posthog')")
+    expect(codigo).not.toContain("from '@/features/shared/analytics/posthog'")
+    const moduloCompartilhado = readFileSync('src/features/shared/analytics/posthog.ts', 'utf8')
+    expect(moduloCompartilhado).toContain("import type { CaptureResult, PostHog } from 'posthog-js'")
+  })
+
   it('fixa a privacidade do replay no código e corta consultas e tokens das URLs de rede', async () => {
     const analytics = await import('../posthog')
-    analytics.iniciarPostHog(usuario)
+    analytics.iniciarPostHog(usuario, posthog)
     const config = sdk.init.mock.calls[0][1]
     expect(config).toMatchObject({
       autocapture: false,

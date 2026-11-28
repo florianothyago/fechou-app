@@ -11,6 +11,10 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — Ajustes da revisão do PostHog (THY-34)
+
+A captura de erros de API usa a sessão do próprio request. O servidor preserva os frames e omite os valores do erro. O navegador limpa as mensagens de exceção e carrega o módulo de captura global sob demanda, somente após iniciar a observabilidade no documento logado. A correção aguarda Revisor e Segurança.
+
 ## Handoff — Privacidade do PostHog (THY-5, 2026-11-28)
 
 - **Implementado na PR #17.** O PostHog só inicia no documento logado, depois da validação de sessão pelo proxy. URLs têm tokens redigidos, cliques automáticos e logs do console ficam desligados, atributos do replay são mascarados e imagens são bloqueadas.

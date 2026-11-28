@@ -3,7 +3,7 @@
 import NextError from 'next/error'
 import { useEffect } from 'react'
 
-import { capturarErroCliente } from '@/features/shared/analytics/posthog'
+import { estadoPostHog } from '@/features/shared/analytics/estado-posthog'
 
 export default function GlobalError({
   error,
@@ -12,7 +12,11 @@ export default function GlobalError({
   reset: () => void
 }) {
   useEffect(() => {
-    capturarErroCliente(error)
+    if (estadoPostHog.cliente) {
+      void import('@/features/shared/analytics/posthog')
+        .then(({ capturarErroCliente }) => capturarErroCliente(error))
+        .catch(() => {})
+    }
   }, [error])
 
   return (

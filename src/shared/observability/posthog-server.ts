@@ -1,3 +1,4 @@
+import type { TenantRequestContext } from '../http/tenant-context'
 import { PostHog } from 'posthog-node'
 import { lerSessaoParaObservabilidade } from './sessao-equipe'
 
@@ -12,16 +13,31 @@ const NOMES_PRISMA = new Set([
 ])
 const NOMES_JS = new Set(['Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError', 'AggregateError'])
 
-type ErroSeguro = { name: string; code?: string }
+type ErroSeguro = { name: string; code?: string; frames?: string[] }
 
-/** Mensagem, stack, causa e metadados podem conter dados de clientes. */
+function extrairFrames(error: Error): string[] {
+  const stack = error.stack
+  const cabecalho = Error.prototype.toString.call(error)
+  if (!stack?.startsWith(`${cabecalho}\n`)) return []
+
+  // O cabeçalho pode ter várias linhas, inclusive texto que imita um frame.
+  return stack.slice(cabecalho.length + 1).split('\n')
+    .filter((linha) => /^ +at .+:\d+:\d+\)?$/.test(linha))
+}
+
+/** Preserva os frames da aplicação e descarta mensagem, causa e valores anexos. */
 export function dadosSegurosDoErro(error: unknown): ErroSeguro {
-  const nome = error instanceof Error ? error.name : 'Error'
-  if (!NOMES_PRISMA.has(nome)) return { name: NOMES_JS.has(nome) ? nome : 'Error' }
-
-  const erroPrisma = error as Error & { code?: unknown; errorCode?: unknown }
-  const codigo = erroPrisma.code ?? erroPrisma.errorCode
-  return typeof codigo === 'string' && /^P\d{4}$/.test(codigo) ? { name: nome, code: codigo } : { name: nome }
+  if (!(error instanceof Error)) return { name: 'Error' }
+  const nome = error.name
+  const prisma = NOMES_PRISMA.has(nome)
+  const frames = extrairFrames(error)
+  const seguro: ErroSeguro = { name: prisma || NOMES_JS.has(nome) ? nome : 'Error', frames }
+  if (prisma) {
+    const erroPrisma = error as Error & { code?: unknown; errorCode?: unknown }
+    const codigo = erroPrisma.code ?? erroPrisma.errorCode
+    if (typeof codigo === 'string' && /^P\d{4}$/.test(codigo)) seguro.code = codigo
+  }
+  return seguro
 }
 
 function obterCliente(): PostHog | null {
@@ -35,14 +51,18 @@ function obterCliente(): PostHog | null {
 /** Propriedades enviadas junto do erro. Use somente metadados estáticos da aplicação. */
 type ContextoDoErro = Record<string, string>
 
-export async function capturarErroServidor(erro: ErroSeguro, contexto: ContextoDoErro = {}): Promise<void> {
+export async function capturarErroServidor(
+  erro: ErroSeguro,
+  contexto: ContextoDoErro = {},
+  sessao?: TenantRequestContext,
+): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'edge') return
   try {
-    if (!(await lerSessaoParaObservabilidade())) return
+    if (!sessao && !(await lerSessaoParaObservabilidade())) return
 
     const excecao = new Error()
     excecao.name = erro.name
-    delete excecao.stack
+    excecao.stack = erro.frames?.length ? [erro.name, ...erro.frames].join('\n') : undefined
     obterCliente()?.captureException(excecao, {
       properties: { lado: 'servidor', ...contexto, ...(erro.code && { code: erro.code }) },
     })
