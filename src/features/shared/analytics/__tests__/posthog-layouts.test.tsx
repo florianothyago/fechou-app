@@ -14,6 +14,7 @@ vi.mock('@/features/shell', () => ({
   AppShell: ({ children }: { children: ReactNode }) => <>{children}</>,
 }))
 vi.mock('../posthog', () => ({ iniciarPostHog }))
+vi.mock('posthog-js', () => ({ default: { init: vi.fn() } }))
 
 import LayoutLogado from '@/app/(logado)/layout'
 import LayoutPublico from '@/app/(publico)/layout'
@@ -32,7 +33,7 @@ describe('entrada da observabilidade por layout', () => {
       'x-session-version': '1',
     }))
     render(await LayoutLogado({ children: <main>Área de trabalho</main> }))
-    expect(iniciarPostHog).toHaveBeenCalledExactlyOnceWith({ id: 'equipe', papel: 'gestor', salonId: 'salao' })
+    expect(iniciarPostHog).toHaveBeenCalledExactlyOnceWith({ id: 'equipe', papel: 'gestor', salonId: 'salao' }, expect.objectContaining({ init: expect.any(Function) }))
   })
 
   it('o layout logado sem sessão da equipe não inicia o SDK', async () => {

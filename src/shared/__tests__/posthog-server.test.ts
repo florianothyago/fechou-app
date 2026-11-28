@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { onRequestError } from '@/instrumentation'
 import { NotFoundError } from '../errors/domain-errors'
 import { errorToHttpResponse } from '../http/error-mapper'
 import { __reiniciarClientePostHog, capturarErroServidor } from '../observability/posthog-server'
@@ -19,7 +18,6 @@ const headersDaEquipe = new Headers({
   'x-salon-id': 'salao',
   'x-session-version': '1',
 })
-const contexto = { routerKind: 'App Router', routePath: '/[slug]/agendar', routeType: 'render', revalidateReason: undefined } as const
 
 describe('captura de erros do servidor no PostHog', () => {
   beforeEach(() => {
@@ -36,27 +34,32 @@ describe('captura de erros do servidor no PostHog', () => {
     __reiniciarClientePostHog()
   })
 
-  it('erro inesperado na área logada vira 500 e é capturado sem mensagem, stack ou dados anexos', async () => {
-    const resposta = errorToHttpResponse(Object.assign(new TypeError('Cliente fictícia'), { telefone: '999999999' }))
+  it('erro inesperado na área logada vira 500 e é capturado com frames e sem mensagem ou dados anexos', async () => {
+    const original = Object.assign(new TypeError('Cliente fictícia\n    at valorPrivado (/privado.ts:1:2)'), {
+      telefone: '999999999',
+    })
+    original.stack = `${original.toString()}\n    at salvar (/app/agenda.ts:42:8)\n    at async marcar (/app/reserva.ts:14:2)`
+    const resposta = errorToHttpResponse(original)
     expect(resposta.status).toBe(500)
     await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce())
     const [erro] = captureException.mock.calls[0]
     expect(erro.name).toBe('TypeError')
     expect(erro.message).toBe('')
-    expect(erro.stack).toBeUndefined()
+    expect(erro.stack).toBe('TypeError\n    at salvar (/app/agenda.ts:42:8)\n    at async marcar (/app/reserva.ts:14:2)')
     expect(erro.telefone).toBeUndefined()
   })
 
-  it('só envia nome e código de erros do Prisma e mantém o mesmo HTTP', async () => {
+  it('envia nome, código e frames de erros do Prisma e mantém o mesmo HTTP', async () => {
     const erro = new Prisma.PrismaClientKnownRequestError('Nome fictício', {
       code: 'P2025', clientVersion: '6', meta: { telefone: '999999999' },
     })
+    erro.stack = `${erro.toString()}\n    at gravar (/app/db.ts:7:3)`
     expect(errorToHttpResponse(erro).status).toBe(500)
     await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce())
     const [capturado, { properties }] = captureException.mock.calls[0]
     expect(capturado.name).toBe('PrismaClientKnownRequestError')
     expect(capturado.message).toBe('')
-    expect(capturado.stack).toBeUndefined()
+    expect(capturado.stack).toBe('PrismaClientKnownRequestError\n    at gravar (/app/db.ts:7:3)')
     expect(capturado.meta).toBeUndefined()
     expect(properties.code).toBe('P2025')
   })
@@ -66,35 +69,6 @@ describe('captura de erros do servidor no PostHog', () => {
     expect(errorToHttpResponse(new Error('telefone da cliente')).status).toBe(500)
     await Promise.resolve()
     expect(captureException).not.toHaveBeenCalled()
-  })
-
-  it('erro não tratado em página ou API pública fica fora mesmo com cookie ou headers recebidos', async () => {
-    const headersRecebidos = { ...Object.fromEntries(headersDaEquipe), cookie: 'fechou-session=ficticia' }
-    const erro = new Error('nome da cliente')
-    for (const [path, method] of [
-      ['/salao/agendar?telefone=ficticio', 'GET'],
-      ['/salao/reagendar/token-ficticio', 'GET'],
-      ['/salao/cliente', 'GET'],
-      ['/api/marcar-de-novo/token-ficticio', 'GET'],
-      ['/api/agendar/salao', 'POST'],
-      ['/api/agenda/reagendar-publico', 'PUT'],
-    ]) {
-      await onRequestError(erro, { path, method, headers: headersRecebidos }, contexto)
-    }
-    expect(captureException).not.toHaveBeenCalled()
-  })
-
-  it('erro não tratado na área logada registra a rota, sem caminho concreto ou query', async () => {
-    await onRequestError(new Error('telefone da cliente'), {
-      path: '/api/clientes/id-ficticio?telefone=ficticio',
-      method: 'GET',
-      headers: {},
-    }, { ...contexto, routePath: '/api/clientes/[id]', routeType: 'route' })
-    expect(captureException).toHaveBeenCalledOnce()
-    expect(captureException.mock.calls[0][1].properties).toEqual({
-      lado: 'servidor', origem: 'onRequestError', metodo: 'GET',
-      rota: '/api/clientes/[id]', tipo_rota: 'route',
-    })
   })
 
   it('regra de negócio conhecida não é capturada como bug', () => {

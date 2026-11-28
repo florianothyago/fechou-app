@@ -26,7 +26,7 @@ Checkout `Fechou/app`, branch `main` consolidada via merge commit `0fc7b45` (tra
 
 - **Pontas soltas do visual (Handoff #090, 2026-11-24):** `text-ink-3` #6B6E78 e tons `*-ink` AA para cores de estado, seed demo corrigido (régua em pontos-base, profissionais extras desativadas), `STATUS-TELAS` refeito e passo 4 do onboarding com pílulas. Pendente: regravar a baseline darwin do `test:visual` no Mac; janela de mensagem com modelos, meta do mês, "O que falta" e cartões de Clientes ficaram como funcionalidade futura.
 
-- **PostHog (THY-5, PR #17):** captura limitada à área logada, com redação de URLs e atributos na gravação e erros do servidor reduzidos a campos seguros. A correção aguarda nova revisão de código e segurança. Prova no navegador e build Docker com source maps ficam na etapa da VPS.
+- **PostHog:** THY-5 integrada no squash `6c05e7b`. THY-34 restaura frames e captura de erros de API autenticada, aguardando revisão. Prova no navegador e build Docker com source maps ficam na etapa da VPS.
 - **Importação do cadastro do salão (B-01, Handoff #088):** integrada à `main` em `6522f59`. As três planilhas passam por conferência e a gravação exige confirmação de host, banco, esquema e salão. O PostgreSQL descartável do slot 6 comprovou reaplicação sem duplicidades e reversão integral após falha. Consulte o [relatório de exemplo](../quality/IMPORTACAO-CADASTRO-DRY-RUN.md). A carga real depende de destino autorizado e da conferência da gestora.
 
 - **L1 pré-VPS (2026-11-23):** D-01 (tela), D-05, D-09, D-10, L-01 e L-02 integrados no merge `beb67bd`; detalhes no handoff #089. Pendente: subtítulo truncado em Clientes.

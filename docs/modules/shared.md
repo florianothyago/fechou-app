@@ -89,7 +89,7 @@ Se `x-salon-id` ou `x-user-role` estiverem ausentes em rota privada, lança `Una
 
 A captura se restringe a sessões do salão e da equipe validadas pelo proxy. O navegador inicia o SDK apenas no layout raiz da área logada. Login, convite, reserva, reagendamento e Minha Reserva usam outro layout raiz. Ao cruzar essas áreas, o Next.js carrega um novo documento e o gravador da área logada não acompanha a navegação.
 
-O envio de erros do servidor exige o contexto de sessão injetado pelo proxy. Em rotas públicas, onde o proxy remove esse contexto, e em erros fora do contexto de requisição, a captura é descartada. Erros enviados levam o nome seguro, o código Prisma quando disponível e metadados estáticos. Mensagem, stack, parâmetros e caminho concreto ficam fora do evento.
+O envio de erros do servidor exige o contexto de sessão injetado pelo proxy. Em rotas públicas, onde o proxy remove esse contexto, e em erros fora do contexto de requisição, a captura é descartada. Erros enviados levam nome seguro, código Prisma quando disponível, frames da pilha e metadados estáticos. O gancho do Next valida os cabeçalhos do próprio request. Mensagens e valores do erro, parâmetros e caminho concreto ficam fora do evento. No navegador, a captura do erro global só carrega o SDK se o documento logado já iniciou a observabilidade.
 
 ## Emenda de execução DA-01.A — 2026-10-19
 
