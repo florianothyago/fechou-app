@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {SignJWT} from 'jose'
-import {afterAll,describe,expect,it} from 'vitest'
+import {afterAll,describe,expect,it,vi} from 'vitest'
 import {db} from '@/lib/db'
 import {financeiro} from '@/modules/financeiro'
 import {signToken} from '@/lib/auth'
@@ -22,6 +22,11 @@ import {PUT as cancel} from '@/app/api/agenda/cancelar/route'
 import {GET as availability} from '@/app/api/agenda/disponibilidade/route'
 import {ForbiddenError} from '@/shared/errors/domain-errors'
 import {financialFixture,professionalActorFixture,cleanupSalon} from '../helpers/postgres-fixtures'
+const agendarEventoServidor = vi.hoisted(() => vi.fn())
+vi.mock('@/shared/observability/posthog-server', async (original) => ({
+  ...await original<typeof import('@/shared/observability/posthog-server')>(),
+  agendarEventoServidor,
+}))
 const salons:string[]=[]
 async function fixture(){const f=await financialFixture();salons.push(f.salon.id);await db.agendamento.update({where:{id:f.agendamento.id},data:{dataHora:new Date('2026-10-20T10:00:00Z')}});return f}
 function req(path:string,body:any,ctx?:{salonId:string;userId:string;role:string;profissionalId?:string|null},headers:Record<string,string>={}){
@@ -101,6 +106,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   expect(await db.pagamento.count({where:{agendamentoId:a.id}})).toBe(a.status==='finalizado'?1:0)
  })
  it('public creation uses stable signed actor and receipt, active extras and raw cents; missing/other actors cannot replay',async()=>{
+  agendarEventoServidor.mockClear()
   const f=await fixture(),params={params:Promise.resolve({slug:f.salon.slug})}
   const get=await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params),cookie=get.headers.get('set-cookie')!.split(';')[0]
   const extra=await db.adicional.create({data:{salonId:f.salon.id,nome:'Extra',preco:12.34,duracaoMinutos:30}})
@@ -112,6 +118,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   const original=await response.json()
   expect(original.duracaoTotal).toBe(90);expect(original.preco).toBe(212.34)
   const replay=await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params);expect(await replay.json()).toEqual(original)
+  expect(agendarEventoServidor).toHaveBeenCalledExactlyOnceWith({ evento: 'public_booking_created', salonId: f.salon.id })
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,{'idempotency-key':headers['idempotency-key']}),params)).status).toBe(401)
   const newGet=await publicGet(new Request(`http://localhost/api/agendar/${f.salon.slug}`),params),otherCookie=newGet.headers.get('set-cookie')!.split(';')[0]
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,{...headers,cookie:otherCookie}),params)).status).toBe(403)
@@ -122,6 +129,39 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   expect((await publicPost(req(`agendar/${f.salon.slug}`,body,undefined,headers),params)).status).toBe(403)
   expect((await publicReschedule(req('agenda/reagendar-publico',edit,undefined,{'idempotency-key':editKey}))).status).toBe(403)
   expect((await publicReschedule(req('agenda/reagendar-publico',{...edit,agendamentoId:f.agendamento.id}))).status).toBe(403)
+ })
+ it('registra uma única entrada e um único evento quando a cliente volta à lista de espera', async () => {
+  agendarEventoServidor.mockClear()
+  const { salon, servico, profissional, cliente, agendamento } = await fixture()
+  const params = { params: Promise.resolve({ slug: salon.slug }) }
+  const path = `agendar/${salon.slug}`
+  const data = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
+  const abertura = new Date(`${data}T00:00:00Z`)
+  abertura.setUTCMinutes(salon.horaAbertura)
+
+  await db.profissionalServico.create({ data: { salonId: salon.id, profissionalId: profissional.id, servicoId: servico.id } })
+  await db.agendamento.update({
+    where: { id: agendamento.id },
+    data: { dataHora: abertura, duracaoMinutos: salon.horaFechamento - salon.horaAbertura },
+  })
+  const cadastroPublico = await publicGet(new Request(`http://localhost/api/${path}`), params)
+  expect(cadastroPublico.status).toBe(200)
+  const cookie = cadastroPublico.headers.get('set-cookie')!.split(';')[0]
+  const dados = {
+    servicoId: servico.id,
+    profissionalId: profissional.id,
+    clienteNome: cliente.nome,
+    clienteTelefone: cliente.telefone,
+    listaEspera: { data, periodo: 'qualquer' },
+  }
+  const primeira = await publicPost(req(path, dados, undefined, { cookie, 'idempotency-key': randomUUID() }), params)
+  const repetida = await publicPost(req(path, dados, undefined, { cookie, 'idempotency-key': randomUUID() }), params)
+  const resultado = await primeira.json()
+  expect(primeira.status, JSON.stringify(resultado)).toBe(201)
+  expect(repetida.status).toBe(201)
+  expect(await repetida.json()).toEqual(resultado)
+  expect(await db.listaEspera.count({ where: { salonId: salon.id, clienteId: cliente.id } })).toBe(1)
+  expect(agendarEventoServidor).toHaveBeenCalledExactlyOnceWith({ evento: 'public_waitlist_joined', salonId: salon.id })
  })
  it('public capability expires and ordinary session tokens cannot authorize a booking',async()=>{
   const f=await fixture(),key=new TextEncoder().encode(process.env.JWT_SECRET!)

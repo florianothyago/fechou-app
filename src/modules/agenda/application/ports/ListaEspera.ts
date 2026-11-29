@@ -8,6 +8,6 @@ export interface EsperaTx {
  horarios(salonId:string,item:Pick<EsperaItem,'servicoId'|'profissionalId'|'data'>,now:Date):Promise<{inicio:string;profissionalId:string;duracaoMin?:number}[]>
  atualizar(id:string,change:Partial<EsperaItem>):Promise<void>
  avisar(item:EsperaItem,horario:{inicio:string;profissionalId:string},now:Date):Promise<void>
- entrar(salonId:string,input:EsperaInput,now:Date):Promise<{id:string;posicao:number}>
+ entrar(salonId:string,input:EsperaInput,now:Date):Promise<{id:string;posicao:number;criada:boolean}>
 }
 export type EsperaRepository=IUnitOfWork<EsperaTx>

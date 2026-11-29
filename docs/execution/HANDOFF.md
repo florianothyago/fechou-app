@@ -11,6 +11,10 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — Eventos de produto do PostHog (THY-33)
+
+O onboarding logado emite após salvar uma etapa pendente, inclusive quando outras etapas já estão concluídas. A integração PostgreSQL confirma um único evento na repetição da lista de espera. Login e cadastro emitem no servidor com o ID da conta. Reserva pública e lista de espera emitem no servidor após criação, sem perfil de pessoa, com ID descartável por evento e só o ID do salão. A branch da THY-33 parte da main com a THY-34 integrada. O painel e a conferência de produção ficam para suas próprias etapas.
+
 ## Handoff — Ajustes da revisão do PostHog (THY-34)
 
 A captura de erros de API usa a sessão do próprio request. O servidor preserva os frames e omite os valores do erro. O navegador limpa as mensagens de exceção e carrega o módulo de captura global sob demanda, somente após iniciar a observabilidade no documento logado. A correção aguarda Revisor e Segurança.

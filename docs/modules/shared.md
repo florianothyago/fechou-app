@@ -91,6 +91,14 @@ A captura se restringe a sessões do salão e da equipe validadas pelo proxy. O 
 
 O envio de erros do servidor exige o contexto de sessão injetado pelo proxy. Em rotas públicas, onde o proxy remove esse contexto, e em erros fora do contexto de requisição, a captura é descartada. Erros enviados levam nome seguro, código Prisma quando disponível, frames da pilha e metadados estáticos. O gancho do Next valida os cabeçalhos do próprio request. Mensagens e valores do erro, parâmetros e caminho concreto ficam fora do evento. No navegador, a captura do erro global só carrega o SDK se o documento logado já iniciou a observabilidade.
 
+### 2.6. Eventos de produto (THY-33)
+
+- `onboarding_step_completed`: navegador logado, após salvar uma etapa ainda pendente no estado carregado. A propriedade `step` é o número exibido da etapa.
+- `user_logged_in` e `account_registered`: servidor, após autenticação ou cadastro bem-sucedido. Usam o ID interno da conta como `distinct_id`.
+- `public_booking_created` e `public_waitlist_joined`: servidor, após criar a reserva ou a entrada na lista. A única propriedade de produto é `salon_id`. Cada evento recebe um identificador aleatório e `process_person_profile: false` no SDK. Recibo reaproveitado e posição já existente não geram outra ocorrência.
+
+O envio de produto no servidor é imediato dentro de `after()` e independente do resultado do atendimento. Falhas no PostHog não impedem a operação. Os eventos públicos não usam o SDK no navegador.
+
 ## Emenda de execução DA-01.A — 2026-10-19
 
 A aprovação posterior do Thyago antecipa `DomainEventOutbox` e `IdempotentOperation` para REM-001E. Negócio, recibo e evento persistem atomicamente; falha local impede commit. Worker e integração externa ficam WP-006, sempre após commit; falha externa não reverte negócio. `MensagemDisparo` é registro do consumidor, separado da Outbox genérica. Exemplos anteriores de emissão só em memória e chave de alteração baseada apenas no horário são históricos e substituídos por identidade estável de operação/ocorrência. Eventos e recibos não recebem TTL universal; política de validade da comunicação pertence ao consumidor. Valores monetários nos JSON são centavos BRL, preservados pelo adaptador. Contrato e provas: `docs/specs/transactions/REM-001E.md` e `tests/integration/outbox.test.ts`.

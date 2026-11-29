@@ -135,17 +135,21 @@ export interface EstadoDoSalao {
   profissionais: number
 }
 
-/**
- * Passo de retomada: o primeiro que ainda falta, na ordem do lab. Tudo feito → "Link pronto".
- * Usa o que o servidor tem, não o que a tela lembrava; por isso voltar depois de fechar a aba não duplica nada.
- */
+/** Progresso de cada passo conforme as informações carregadas do servidor. */
+export function progressoDoOnboarding(e: EstadoDoSalao) {
+  const concluidos = [
+    e.salaoPreenchido && !e.pendencias.includes('TIME_ZONE'),
+    !e.pendencias.includes('SCHEDULE') && !e.pendencias.includes('BUSINESS_HOURS'),
+    e.servicos > 0 && e.servicosComRegua > 0,
+    e.profissionais > 0 && !e.pendencias.includes('SERVICE_PROFESSIONAL'),
+  ].map(concluido => e.completo === true || concluido)
+  const primeiroPendente = concluidos.indexOf(false)
+  return { concluidos, retomada: (primeiroPendente === -1 ? 4 : primeiroPendente) as Passo }
+}
+
+/** Retoma no primeiro passo pendente, ou em “Link pronto” quando todos estiverem concluídos. */
 export function passoDeRetomada(e: EstadoDoSalao): Passo {
-  if (e.completo) return 4
-  if (e.pendencias.includes('TIME_ZONE') || !e.salaoPreenchido) return 0
-  if (e.pendencias.includes('SCHEDULE') || e.pendencias.includes('BUSINESS_HOURS')) return 1
-  if (e.servicos === 0 || e.servicosComRegua === 0) return 2
-  if (e.profissionais === 0 || e.pendencias.includes('SERVICE_PROFESSIONAL')) return 3
-  return 4
+  return progressoDoOnboarding(e).retomada
 }
 
 /** Fusos do Brasil oferecidos no primeiro acesso (único lugar onde o fuso é escolhido; Thyago, 2026-10-30). */
