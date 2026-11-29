@@ -130,6 +130,39 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION!=='1')('WP-003 agenda behav
   expect((await publicReschedule(req('agenda/reagendar-publico',edit,undefined,{'idempotency-key':editKey}))).status).toBe(403)
   expect((await publicReschedule(req('agenda/reagendar-publico',{...edit,agendamentoId:f.agendamento.id}))).status).toBe(403)
  })
+ it('registra uma única entrada e um único evento quando a cliente volta à lista de espera', async () => {
+  agendarEventoServidor.mockClear()
+  const { salon, servico, profissional, cliente, agendamento } = await fixture()
+  const params = { params: Promise.resolve({ slug: salon.slug }) }
+  const path = `agendar/${salon.slug}`
+  const data = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
+  const abertura = new Date(`${data}T00:00:00Z`)
+  abertura.setUTCMinutes(salon.horaAbertura)
+
+  await db.profissionalServico.create({ data: { salonId: salon.id, profissionalId: profissional.id, servicoId: servico.id } })
+  await db.agendamento.update({
+    where: { id: agendamento.id },
+    data: { dataHora: abertura, duracaoMinutos: salon.horaFechamento - salon.horaAbertura },
+  })
+  const cadastroPublico = await publicGet(new Request(`http://localhost/api/${path}`), params)
+  expect(cadastroPublico.status).toBe(200)
+  const cookie = cadastroPublico.headers.get('set-cookie')!.split(';')[0]
+  const dados = {
+    servicoId: servico.id,
+    profissionalId: profissional.id,
+    clienteNome: cliente.nome,
+    clienteTelefone: cliente.telefone,
+    listaEspera: { data, periodo: 'qualquer' },
+  }
+  const primeira = await publicPost(req(path, dados, undefined, { cookie, 'idempotency-key': randomUUID() }), params)
+  const repetida = await publicPost(req(path, dados, undefined, { cookie, 'idempotency-key': randomUUID() }), params)
+  const resultado = await primeira.json()
+  expect(primeira.status, JSON.stringify(resultado)).toBe(201)
+  expect(repetida.status).toBe(201)
+  expect(await repetida.json()).toEqual(resultado)
+  expect(await db.listaEspera.count({ where: { salonId: salon.id, clienteId: cliente.id } })).toBe(1)
+  expect(agendarEventoServidor).toHaveBeenCalledExactlyOnceWith({ evento: 'public_waitlist_joined', salonId: salon.id })
+ })
  it('public capability expires and ordinary session tokens cannot authorize a booking',async()=>{
   const f=await fixture(),key=new TextEncoder().encode(process.env.JWT_SECRET!)
   const expired=await new SignJWT({purpose:'booking-access',actorId:'public:old',salonId:f.salon.id,bookingId:f.agendamento.id}).setProtectedHeader({alg:'HS256'}).setIssuer('fechou-public-booking').setAudience('public-booking').setExpirationTime(1).sign(key)

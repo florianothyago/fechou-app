@@ -13,7 +13,7 @@ project: Fechou
 
 ## Handoff — Eventos de produto do PostHog (THY-33)
 
-O onboarding logado emite após salvar. Login e cadastro emitem no servidor com o ID da conta. Reserva pública e lista de espera emitem no servidor após criação, sem perfil de pessoa, com ID descartável por evento e só o ID do salão. A THY-33 depende da THY-34. O painel e a conferência de produção ficam para suas próprias etapas.
+O onboarding logado emite após salvar uma etapa pendente, inclusive quando outras etapas já estão concluídas. A integração PostgreSQL confirma um único evento na repetição da lista de espera. Login e cadastro emitem no servidor com o ID da conta. Reserva pública e lista de espera emitem no servidor após criação, sem perfil de pessoa, com ID descartável por evento e só o ID do salão. A branch da THY-33 parte da main com a THY-34 integrada. O painel e a conferência de produção ficam para suas próprias etapas.
 
 ## Handoff — Ajustes da revisão do PostHog (THY-34)
 

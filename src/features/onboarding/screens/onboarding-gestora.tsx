@@ -50,7 +50,7 @@ import {
   lerPreco,
   linkWhatsApp,
   mesmoNome,
-  passoDeRetomada,
+  progressoDoOnboarding,
   precoEmTexto,
   semanaInicial,
   soDigitos,
@@ -68,7 +68,7 @@ interface EstadoInicial {
   servicos: ServicoExistente[]
   reguas: ReguaExistente[]
   profissionais: ProfissionalExistente[]
-  retomada: Passo
+  progresso: ReturnType<typeof progressoDoOnboarding>
   completo: boolean
   pendencias: {code:string;entityId?:string}[]
 }
@@ -96,7 +96,7 @@ async function carregarEstado(signal: AbortSignal): Promise<EstadoInicial> {
     servicos,
     reguas,
     profissionais,
-    retomada: passoDeRetomada({
+    progresso: progressoDoOnboarding({
       completo: status.completo,
       pendencias: status.pendencias.map((p) => p.code),
       salaoPreenchido: Boolean(salao.whatsapp || salao.endereco),
@@ -636,7 +636,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
   const queryClient = useQueryClient()
   const router = useRouter()
   const [estado, setEstado] = React.useState(inicial)
-  const [passo, setPasso] = React.useState<Passo>(inicial.retomada)
+  const [passo, setPasso] = React.useState<Passo>(inicial.progresso.retomada)
   const [salvando, setSalvando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
   const tituloRef = React.useRef<HTMLDivElement>(null)
@@ -745,7 +745,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
       if (passo === 1) await salvarHorario()
       if (passo === 2) await salvarServicos()
       if (passo === 3) await salvarEquipe()
-      if (passo < 4) registrarEvento('onboarding_step_completed', { step: passo + 1 })
+      if (passo < 4 && !estado.progresso.concluidos[passo]) registrarEvento('onboarding_step_completed', { step: passo + 1 })
       await atualizar()
       setPasso((p) => Math.min(4, p + 1) as Passo)
     } catch (e) {

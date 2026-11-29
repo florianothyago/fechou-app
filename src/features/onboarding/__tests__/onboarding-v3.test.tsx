@@ -141,6 +141,45 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
     })
   })
 
+  it('voltar e salvar de novo não repete o evento de conclusão do passo', async () => {
+    estadoServidor()
+    instalar((c) => {
+      if (c.method !== 'PUT' || c.url !== '/api/configuracoes') return undefined
+      const salao = { ...SALAO_NOVO, whatsapp: '4733331200' }
+      gets['/api/configuracoes?secao=salao'] = salao
+      return { status: 200, body: salao }
+    })
+    montar(<OnboardingGestora salonId="salao-1" />)
+    await screen.findByRole('heading', { name: 'Como se chama o salão?' })
+    fireEvent.change(screen.getByLabelText('WhatsApp do salão'), { target: { value: '(47) 3333-1200' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    await screen.findByRole('heading', { name: 'Quando o salão abre?' })
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+    await screen.findByRole('heading', { name: 'Como se chama o salão?' })
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    await screen.findByRole('heading', { name: 'Quando o salão abre?' })
+
+    expect(escritas()).toHaveLength(2)
+    expect(registrarEvento).toHaveBeenCalledExactlyOnceWith('onboarding_step_completed', { step: 1 })
+  })
+
+  it('não emite para serviços já concluídos se ainda há um passo anterior pendente', async () => {
+    const servicos = ['Corte feminino', 'Escova', 'Coloração'].map((nome, i) => ({ id: `s${i}`, nome, categoria: 'Cabelo' }))
+    estadoServidor({
+      '/api/servicos': servicos,
+      '/api/reguas': { servicos: [{ id: 'r1', nome: 'Padrão', servicos }], adicionais: [] },
+    })
+    instalar()
+    montar(<OnboardingGestora salonId="salao-1" />)
+    await screen.findByRole('heading', { name: 'Como se chama o salão?' })
+    const passos = screen.getByRole('navigation', { name: 'Passos do primeiro acesso' })
+    fireEvent.click(within(passos).getByRole('button', { name: /Serviços/ }))
+    await screen.findByRole('heading', { name: 'O que o salão faz?' })
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    await screen.findByRole('heading', { name: 'Quem trabalha com você?' })
+    expect(registrarEvento).not.toHaveBeenCalled()
+  })
+
   it('retoma em Serviços e não recria serviço que já existe; liga todos à régua do salão', async () => {
     estadoServidor({
       '/api/configuracoes?secao=salao': { ...SALAO_NOVO, whatsapp: '4733331200' },

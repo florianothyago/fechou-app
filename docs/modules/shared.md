@@ -93,7 +93,7 @@ O envio de erros do servidor exige o contexto de sessão injetado pelo proxy. Em
 
 ### 2.6. Eventos de produto (THY-33)
 
-- `onboarding_step_completed`: navegador logado, após salvar a etapa. A propriedade `step` é o número exibido da etapa.
+- `onboarding_step_completed`: navegador logado, após salvar uma etapa ainda pendente no estado carregado. A propriedade `step` é o número exibido da etapa.
 - `user_logged_in` e `account_registered`: servidor, após autenticação ou cadastro bem-sucedido. Usam o ID interno da conta como `distinct_id`.
 - `public_booking_created` e `public_waitlist_joined`: servidor, após criar a reserva ou a entrada na lista. A única propriedade de produto é `salon_id`. Cada evento recebe um identificador aleatório e `process_person_profile: false` no SDK. Recibo reaproveitado e posição já existente não geram outra ocorrência.
 
