@@ -55,6 +55,7 @@ const GETS: Record<string, unknown> = {
       { diaSemana: 5, abreMin: 720, fechaMin: 1200 },
     ],
   },
+  '/api/profissionais/acessos': [],
   '/api/configuracoes/historico': [
     {
       id: 'h1', usuarioId: 'u1', salonId: 'salao-1', secao: 'agenda-online', autora: 'Rose', criadoEm: '2026-10-29T12:12:00.000Z',
@@ -118,6 +119,40 @@ afterEach(() => {
     toast.dismiss()
   })
   vi.restoreAllMocks()
+})
+
+describe('THY-60: falhas de leitura aparecem', () => {
+  const ACESSOS = [
+    { id: 'u-bruna', nome: 'Bruna Alves', email: 'bruna@salao.test', papel: 'profissional', profissionalId: 'p1' },
+    { id: 'u-ana', nome: 'Ana Balcão', email: 'ana@salao.test', papel: 'recepcionista', profissionalId: null },
+  ]
+
+  it('acessos com erro não oferece convite para quem já tem acesso e volta ao tentar de novo', async () => {
+    let falhar = true
+    instalar((c) => (c.url === '/api/profissionais/acessos' ? (falhar ? { status: 503, body: { erro: 'x' } } : { status: 200, body: ACESSOS }) : undefined))
+    montar()
+    await abrirSecao('Acessos')
+    expect(await screen.findByText('Não foi possível carregar os acessos')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Convidar (Bruna|Dani)/ })).toBeNull()
+    falhar = false
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(await screen.findByText('Ana Balcão')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Convidar Dani' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Convidar Bruna' })).toBeNull()
+  })
+
+  it('pendências com erro não somem do menu', async () => {
+    let falhar = true
+    instalar((c) => (c.url === '/api/onboarding/status' && falhar ? { status: 503, body: { erro: 'x' } } : undefined))
+    montar()
+    await abrirSecao('Salão')
+    const nav = screen.getByRole('navigation', { name: 'Seções de configurações' })
+    expect(await within(nav).findByText('Não foi possível conferir as pendências.')).toBeTruthy()
+    falhar = false
+    fireEvent.click(within(nav).getByRole('button', { name: 'Tentar de novo' }))
+    expect(await within(nav).findByLabelText('2 pendências')).toBeTruthy()
+    expect(within(nav).queryByText('Não foi possível conferir as pendências.')).toBeNull()
+  })
 })
 
 describe('Configurações no computador', () => {

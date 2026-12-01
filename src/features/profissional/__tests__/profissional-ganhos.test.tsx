@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { corpoMe, definirTela, hojeBase, instalarRede, renderizar } from '../../../../tests/helpers/ui/apoio'
@@ -118,6 +119,29 @@ describe('Ganhos da profissional (pro-09)', () => {
     const alerta = await screen.findByRole('alert')
     expect(alerta.textContent).toContain('Não foi possível carregar seus ganhos')
     expect(document.body.textContent).not.toContain('R$ 0,00')
+  })
+
+  it('THY-60: fechamento pendente que não carrega mostra o erro e deixa tentar de novo', async () => {
+    const scope = { salonId: eu.salonId, userId: eu.id }
+    getSessionCommandStore().clearScope(scope)
+    getSessionCommandStore().prepare(scope, 'closing:ag-falho', { agendamentoId: 'ag-falho', formaPagamento: 'pix' }, ['agendamentoId', 'formaPagamento'])
+    let falhar = true
+    instalarRede({
+      ...base,
+      [`GET /api/profissional/ganhos?periodo=semana&ref=${HOJE}`]: { status: 200, body: ganhos({ recibos: [] }) },
+      'GET /api/atendimentos/ag-falho/fechamento': () =>
+        falhar
+          ? { status: 503, body: { erro: 'x' } }
+          : { status: 200, body: { id: 'ag-falho', client: 'Cliente Voltou', service: 'Corte', serviceId: 's1', price: 90, additions: [], status: 'em_atendimento' } },
+    })
+    renderizar(<GanhosProfissionalPage />)
+    expect(await screen.findByText('Não foi possível carregar os dados deste atendimento.')).toBeTruthy()
+    expect(screen.getByText('1 fechamento sem confirmação')).toBeTruthy()
+    falhar = false
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(await screen.findByText(/Cliente Voltou · Corte/)).toBeTruthy()
+    expect(screen.queryByText('Não foi possível carregar os dados deste atendimento.')).toBeNull()
+    getSessionCommandStore().clearScope(scope)
   })
 
   it('tocar numa linha do extrato abre o recibo com a parte dela e a gorjeta', async () => {
@@ -282,6 +306,24 @@ describe('Perfil da profissional (pro-11)', () => {
       expect(post?.corpo).toBe(JSON.stringify({ ids: ['n1'] }))
       expect(post?.cabecalhos.get('Idempotency-Key')).toBeTruthy()
     })
+  })
+
+  it('THY-60: exibe o domínio em que o app está aberto', async () => {
+    instalarRede({ ...base, 'GET /api/profissional/me': { status: 200, body: perfil } })
+    renderizar(<PerfilProfissionalPage />)
+    const link = await screen.findByRole('region', { name: 'Seu link de reserva' })
+    expect(within(link).getByText(`${window.location.host}/studio-exemplo/bruna`)).toBeTruthy()
+  })
+
+  it('THY-60: não diz "Link copiado" quando a cópia falha', async () => {
+    vi.stubGlobal('navigator', { onLine: true, userAgent: 'x', clipboard: { writeText: vi.fn(async () => { throw new Error('negado') }) } })
+    const ok = vi.spyOn(toast, 'success')
+    const falha = vi.spyOn(toast, 'error')
+    instalarRede({ ...base, 'GET /api/profissional/me': { status: 200, body: perfil } })
+    renderizar(<PerfilProfissionalPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Copiar' }))
+    await waitFor(() => expect(falha).toHaveBeenCalledWith(expect.stringContaining('/studio-exemplo/bruna'), expect.anything()))
+    expect(ok).not.toHaveBeenCalled()
   })
 
   it('Sair da conta pede confirmação antes de sair', async () => {

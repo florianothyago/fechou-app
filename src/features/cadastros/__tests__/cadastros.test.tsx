@@ -393,3 +393,18 @@ describe('Adicionais no serviço (decisão de Thyago, 2026-11-03)', () => {
   })
 })
 
+
+describe('THY-60: abrir cadastro com leitura em erro', () => {
+  it('mostra o erro no painel em vez de não fazer nada, e abre o formulário ao tentar de novo', async () => {
+    let falhar = true
+    instalar((c) => (c.url.split('?')[0] === '/api/reguas' && falhar ? { status: 503, body: { erro: 'x' } } : undefined))
+    montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo serviço' }))
+    const painel = await screen.findByRole('dialog')
+    expect(await within(painel).findByText('Não foi possível abrir o cadastro')).toBeTruthy()
+    falhar = false
+    fireEvent.click(within(painel).getByRole('button', { name: 'Tentar de novo' }))
+    await waitFor(() => expect(within(screen.getByRole('dialog')).queryByText('Não foi possível abrir o cadastro')).toBeNull())
+    expect(await within(screen.getByRole('dialog')).findByLabelText(/Nome/)).toBeTruthy()
+  })
+})

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { PlusIcon } from 'lucide-react'
 
-import { Segmented } from '@/components/v3'
+import { ReadStateView, Segmented, SidePanel } from '@/components/v3'
 import { AvisoComputador } from '@/components/v3/aviso-computador'
 import { useIsDesktop } from '@/features/shell'
 import { AbaEquipe } from './aba-equipe'
@@ -24,24 +24,47 @@ const ABAS = [
   { id: 'equipe', label: 'Equipe' },
 ] as const
 
+type Leitura = ReturnType<typeof useServicos | typeof useReguas | typeof useProfissionais>
+
+/** Leitura que falhou: o painel abre dizendo o erro, em vez de o clique não fazer nada. Carregando não abre painel. */
+function PainelComErro({ leituras, onFechar }: { leituras: readonly Leitura[]; onFechar: () => void }) {
+  const comErro = leituras.filter((l) => l.consulta.isError && l.consulta.data === undefined)
+  const primeiro = comErro[0]?.estado
+  if (!primeiro || primeiro.status !== 'error') return null
+  return (
+    <SidePanel open onOpenChange={(aberto) => !aberto && onFechar()} title="Cadastro">
+      <ReadStateView<never>
+        state={primeiro}
+        onRetry={() => comErro.forEach((l) => void l.consulta.refetch())}
+        errorTitle="Não foi possível abrir o cadastro"
+      >
+        {() => null}
+      </ReadStateView>
+    </SidePanel>
+  )
+}
+
 /** Painel aberto: só monta quando as leituras de que ele depende chegaram (o formulário nasce com os valores do servidor). */
 function PainelAberto({ painel, onFechar }: { painel: NonNullable<Painel>; onFechar: () => void }) {
-  const servicos = useServicos().consulta.data
-  const reguas = useReguas().consulta.data
-  const equipe = useProfissionais().consulta.data
+  const lidosServicos = useServicos()
+  const lidasReguas = useReguas()
+  const lidaEquipe = useProfissionais()
+  const servicos = lidosServicos.consulta.data
+  const reguas = lidasReguas.consulta.data
+  const equipe = lidaEquipe.consulta.data
   if (painel.tipo === 'servico') {
-    if (!servicos || !reguas || !equipe) return null
+    if (!servicos || !reguas || !equipe) return <PainelComErro leituras={[lidosServicos, lidasReguas, lidaEquipe]} onFechar={onFechar} />
     const servico = painel.id ? servicos.find((s) => s.id === painel.id) ?? null : null
     if (painel.id && !servico) return null
     return <PainelServico key={painel.id ?? 'novo'} servico={servico} reguas={reguas} equipe={equipe.filter((p) => p.ativo !== false)} onFechar={onFechar} />
   }
   if (painel.tipo === 'regua') {
-    if (!reguas) return null
+    if (!reguas) return <PainelComErro leituras={[lidasReguas]} onFechar={onFechar} />
     const regua = painel.id ? reguas.find((r) => r.id === painel.id) ?? null : null
     if (painel.id && !regua) return null
     return <PainelRegua key={painel.id ?? 'nova'} regua={regua} onFechar={onFechar} />
   }
-  if (!equipe || !servicos) return null
+  if (!equipe || !servicos) return <PainelComErro leituras={[lidaEquipe, lidosServicos]} onFechar={onFechar} />
   const profissional = painel.id ? equipe.find((p) => p.id === painel.id) ?? null : null
   if (painel.id && !profissional) return null
   return <PainelProfissional key={painel.id ?? 'nova'} profissional={profissional} servicos={servicos} onFechar={onFechar} />

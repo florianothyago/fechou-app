@@ -16,42 +16,18 @@ function tomDe(nome: string): string {
   return TONS[soma % TONS.length]
 }
 
-/** Avatar com ilustração Notionists do lab (Dicebear) e fallback para iniciais. */
+/**
+ * Avatar só com as iniciais, montado no aparelho. O nome é dado pessoal (LGPD): nunca vai para um serviço de imagem.
+ */
 export function Avatar({ nome, tamanho = 36, className }: { nome: string; tamanho?: number; className?: string }) {
-  const [erro, setErro] = React.useState(false)
-  const seed = React.useMemo(() => encodeURIComponent(nome || ''), [nome])
-  const src = `https://api.dicebear.com/9.x/notionists/svg?seed=${seed}&backgroundColor=e7e1f8,fde3e2,f3ead8,dff1e8`
-
-  if (erro || !nome) {
-    return (
-      <span
-        aria-hidden="true"
-        data-slot="inicio-avatar"
-        style={{ width: tamanho, height: tamanho, fontSize: Math.round(tamanho * 0.38) }}
-        className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold', tomDe(nome || '?'), className)}
-      >
-        {iniciais(nome || '?')}
-      </span>
-    )
-  }
-
   return (
     <span
       aria-hidden="true"
       data-slot="inicio-avatar"
-      style={{ width: tamanho, height: tamanho }}
-      className={cn('relative inline-flex shrink-0 overflow-hidden rounded-full', className)}
+      style={{ width: tamanho, height: tamanho, fontSize: Math.round(tamanho * 0.38) }}
+      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold', tomDe(nome || '?'), className)}
     >
-      <img
-        src={src}
-        alt=""
-        width={tamanho}
-        height={tamanho}
-        loading="lazy"
-        decoding="async"
-        className="size-full object-cover"
-        onError={() => setErro(true)}
-      />
+      {iniciais(nome || '?')}
     </span>
   )
 }

@@ -136,6 +136,8 @@ function BannerFechamentoPendente({
   const [comanda, setComanda] = React.useState<ClosingRecoveryAppointment | null>(null)
   const [verificando, setVerificando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
+  const [semDados, setSemDados] = React.useState(false)
+  const [tentativa, setTentativa] = React.useState(0)
 
   const atualizarPendentes = React.useCallback(() => {
     try {
@@ -153,6 +155,7 @@ function BannerFechamentoPendente({
     const controller = new AbortController()
     queueMicrotask(() => {
       if (controller.signal.aborted) return
+      setSemDados(false)
       const pendentes = atualizarPendentes()
       const primeiroId = pendentes[0]
       if (!primeiroId) {
@@ -164,11 +167,13 @@ function BannerFechamentoPendente({
           if (!controller.signal.aborted) setComanda(c)
         })
         .catch(() => {
-          if (!controller.signal.aborted) setComanda(null)
+          if (controller.signal.aborted) return
+          setComanda(null)
+          setSemDados(true)
         })
     })
     return () => controller.abort()
-  }, [atualizarPendentes])
+  }, [atualizarPendentes, tentativa])
 
   const primeiroId = ids[0]
   if (!primeiroId && !erro) return null
@@ -249,6 +254,14 @@ function BannerFechamentoPendente({
           </button>
         ) : null}
       </div>
+      {semDados && primeiroId ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-meta text-red-ink">
+          <p>Não foi possível carregar os dados deste atendimento.</p>
+          <button type="button" onClick={() => setTentativa((n) => n + 1)} className={cn('min-h-10 rounded-full bg-tile-2 px-3.5 text-label font-semibold text-ink', focusRing)}>
+            Tentar de novo
+          </button>
+        </div>
+      ) : null}
       {erro ? (
         <p role="alert" className="text-meta text-red-ink">
           {erro}

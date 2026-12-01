@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { installDomStubs } from '@/components/v3/__tests__/harness'
 import { CommandIntentStore } from '@/features/shared/commands/command-intent'
 import { ClosingFlow, type ClosingAppointment } from '../screens/fluxo-fechamento'
@@ -381,6 +381,23 @@ describe('ClosingFlow v3 — itens e retorno', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Agendar 03 dez e voltar' }))
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(body(calls(fetchMock, '/api/agenda')[0])).toEqual({ profissionalId: 'bruna', servicoId: 'service-1', clienteId: 'cli-1', dataHora: '2026-12-03T10:30' })
+  })
+
+  it('THY-60: falha ao carregar adicionais aparece e permite tentar de novo', async () => {
+    window.sessionStorage.clear()
+    api({
+      '/api/servicos': [
+        () => Response.json({ erro: 'x' }, { status: 503 }),
+        () => Response.json([{ id: 'service-1', upsells: [{ id: 'add-2', nome: 'Selagem', preco: 35 }] }]),
+      ],
+      '/api/atendimentos/previa': () => Response.json(previa),
+    })
+    const { baseElement } = render(React.createElement(ClosingFlow, { appointment: { ...comItens, id: 'falha-adicionais' }, actor: { role: 'profissional', profissionalId: 'bruna' }, scope, open: true, onOpenChange: vi.fn(), onConfirmed: vi.fn() }))
+    const tela = within(baseElement as HTMLElement)
+    expect(await tela.findByText('Não foi possível carregar os adicionais.')).toBeTruthy()
+    fireEvent.click(tela.getByRole('button', { name: 'Tentar de novo' }))
+    expect(await tela.findByRole('button', { name: '+ Adicionar' })).toBeTruthy()
+    expect(tela.queryByText('Não foi possível carregar os adicionais.')).toBeNull()
   })
 
   it('sem mexer nos itens não manda adicionalIds', async () => {

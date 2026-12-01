@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { BotaoComando } from '../screens/botao-comando'
-import { dataExtensa, diasDaSemana, plural, primeiroNome, semanaCurta, somarDias } from '@/features/shared/formato'
+import { dataExtensa, diasDaSemana, linkWhatsApp, plural, primeiroNome, semanaCurta, somarDias } from '@/features/shared/formato'
 import { BanIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -230,7 +230,7 @@ function FolhaDoAtendimento({
   const st = item ? statusDe(item.status) : null
   const aberto = item ? item.status === 'agendado' || item.status === 'confirmado' : false
   const primeiro = item ? primeiroNome(item.cliente) : ''
-
+  const whatsapp = linkWhatsApp(item?.clienteTelefone || item?.telefone)
   return (
     <Sheet3
       open={item !== null}
@@ -288,9 +288,9 @@ function FolhaDoAtendimento({
 
             <div className="flex flex-col gap-2">
               <div className="grid grid-cols-2 gap-2">
-                {item.clienteTelefone || item.telefone ? (
+                {whatsapp ? (
                   <a
-                    href={`https://wa.me/55${(item.clienteTelefone || item.telefone || '').replace(/\D/g, '')}`}
+                    href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
@@ -305,7 +305,7 @@ function FolhaDoAtendimento({
                     type="button"
                     disabled
                     aria-disabled="true"
-                    title="Telefone não informado na grade"
+                    title={item.clienteTelefone || item.telefone ? 'Telefone cadastrado não é válido' : 'Telefone não informado na grade'}
                     className={cn(
                       'min-h-11 rounded-full bg-tile-2 px-3 text-body-sm font-semibold text-ink opacity-40 cursor-not-allowed',
                       focusRing,

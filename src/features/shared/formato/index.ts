@@ -101,12 +101,12 @@ export function esperaTexto(minutos: number): string {
   return minutos < 1 ? 'chegou agora' : `chegou há ${minutos} min`
 }
 
-/** Link `wa.me` com o texto já escrito; `null` sem telefone válido (10 a 13 dígitos; sem DDI vira +55). */
-export function linkWhatsApp(telefone: string | null | undefined, texto: string): string | null {
+/** Link `wa.me`, com o texto já escrito quando houver; `null` sem telefone válido (10 a 13 dígitos; sem DDI vira +55). */
+export function linkWhatsApp(telefone: string | null | undefined, texto?: string): string | null {
   const digitos = (telefone ?? '').replace(/\D/g, '')
   if (digitos.length < 10 || digitos.length > 13) return null
   const numero = digitos.length <= 11 ? `55${digitos}` : digitos
-  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+  return texto ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : `https://wa.me/${numero}`
 }
 
 /** Relógio do servidor no fuso do salão (formato do contrato do dia). */

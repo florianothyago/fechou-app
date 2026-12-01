@@ -338,6 +338,13 @@ describe('reserva pública v3', () => {
     expect(a.href).toBe('https://wa.me/5547999990000')
   })
 
+  it('THY-60: salão com DDD 55 ganha o DDI do Brasil', async () => {
+    instalar((c) => (c.url === '/api/vitrine/espaco' ? { status: 200, body: { ...VITRINE, salao: { ...VITRINE.salao, whatsapp: '55999990000' } } } : undefined))
+    montar()
+    const a = (await screen.findByRole('link', { name: /Falar com o salão/ })) as HTMLAnchorElement
+    expect(a.href).toBe('https://wa.me/5555999990000')
+  })
+
   it('erro da vitrine não vira vitrine vazia', async () => {
     instalar((c) => (c.url === '/api/vitrine/espaco' ? { status: 500, body: { erro: 'x' } } : undefined))
     montar()

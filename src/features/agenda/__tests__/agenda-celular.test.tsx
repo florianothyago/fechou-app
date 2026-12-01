@@ -126,6 +126,16 @@ describe('Agenda da gestora no celular', () => {
     expect(JSON.parse(chamadas.find((c) => c.metodo === 'PUT')!.corpo ?? '{}')).toEqual({ agendamentoId: 'b3' })
   })
 
+  it.each([['5511987654321'], ['(11) 98765-4321']])('THY-60: WhatsApp com %s leva o 55 uma vez só', async (telefone) => {
+    const grade = gradeBase()
+    grade.profissionais[0].agendamentos[2] = ag('b3', 'Débora Souza', '13:30', '14:15', 'agendado', 'Corte', telefone)
+    instalarRede({ [HOJE]: { status: 200, body: hojeBase() }, [GRADE]: { status: 200, body: grade } })
+    renderizar(<GestoraAgenda me={meDe()} />)
+    fireEvent.click(await screen.findByRole('button', { name: /Débora Souza, 13:30/ }))
+    const folha = await screen.findByRole('dialog')
+    expect(within(folha).getByRole('link', { name: 'WhatsApp' })).toHaveProperty('href', 'https://wa.me/5511987654321')
+  })
+
   it('cancelar pede confirmação antes de gravar', async () => {
     const chamadas = instalarRede({
       [HOJE]: { status: 200, body: hojeBase() },

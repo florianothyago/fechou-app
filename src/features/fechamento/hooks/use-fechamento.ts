@@ -65,6 +65,8 @@ export function useFechamento(props: ClosingFlowProps) {
   const [extra, setExtra] = useState<ClosingItem[]>([])
   const [addOpen, setAddOpen] = useState(false)
   const [addons, setAddons] = useState<{ id: string; nome: string; preco: number }[]>([])
+  const [addonsError, setAddonsError] = useState(false)
+  const [addonsAttempt, setAddonsAttempt] = useState(0)
   const [installments, setInstallments] = useState(false)
   const [charged, setCharged] = useState('')
   const [tipChoice, setTipChoice] = useState<TipChoice>('0')
@@ -125,10 +127,18 @@ export function useFechamento(props: ClosingFlowProps) {
     if (!open || !appointment.itens) return
     const abort = new AbortController()
     void getServiceAddons(appointment.serviceId, abort.signal).then(list => {
-      if (!abort.signal.aborted) setAddons(list)
-    }).catch(() => {})
+      if (abort.signal.aborted) return
+      setAddonsError(false)
+      setAddons(list)
+    }).catch(() => {
+      if (!abort.signal.aborted) setAddonsError(true)
+    })
     return () => abort.abort()
-  }, [open, appointment.itens, appointment.serviceId])
+  }, [open, appointment.itens, appointment.serviceId, addonsAttempt])
+  const retryAddons = () => {
+    setAddonsError(false)
+    setAddonsAttempt(n => n + 1)
+  }
 
   const lane = `closing:${appointment.id}`
   const command = useCommandController<ClosingReceipt>({
@@ -322,6 +332,6 @@ export function useFechamento(props: ClosingFlowProps) {
       : freshPreview ? `Confirmar ${formatBRL(freshPreview.valorTotal)}` : 'Confirmar fechamento'
 
   return {
-    addOpen, adjustmentsOpen, amountsInvalid, assignmentError, assignmentOptions, assignmentsUnavailable, availableAddons, closeResult, command, confirmLabel, conflict, execute, failed, fieldError, freshPreview, isBusy, isConfirmed, isManager, isPrepared, isProfessional, isUncertain, itens, layout, locked, meId, needsRecovery, note, optionalAssignmentsAllowed, payment, pendingInput, preview, previewError, previewLoading, previewReady, professionalNames, removed, ruleError, rules, scheduling, selectedReturnDate, setAddOpen, setAdjustmentsOpen, setAssignmentError, setAssistantFee, setAssistantId, setCharged, setExtra, setInstallments, setMethod, setNote, setPreviewNonce, setRule, setSelectedReturnDate, setSupplierId, setTip, setTipChoice, shownAssistantFee, shownAssistantId, shownCharged, shownInstallments, shownMethod, shownNote, shownRule, shownSupplierId, shownTip, suggestion, tableTotal, tipChoice, toggleItem,
+    addOpen, addonsError, adjustmentsOpen, amountsInvalid, assignmentError, assignmentOptions, assignmentsUnavailable, availableAddons, closeResult, command, confirmLabel, conflict, execute, failed, fieldError, freshPreview, isBusy, isConfirmed, isManager, isPrepared, isProfessional, isUncertain, itens, layout, locked, meId, needsRecovery, note, optionalAssignmentsAllowed, payment, pendingInput, preview, previewError, previewLoading, previewReady, professionalNames, removed, retryAddons, ruleError, rules, scheduling, selectedReturnDate, setAddOpen, setAdjustmentsOpen, setAssignmentError, setAssistantFee, setAssistantId, setCharged, setExtra, setInstallments, setMethod, setNote, setPreviewNonce, setRule, setSelectedReturnDate, setSupplierId, setTip, setTipChoice, shownAssistantFee, shownAssistantId, shownCharged, shownInstallments, shownMethod, shownNote, shownRule, shownSupplierId, shownTip, suggestion, tableTotal, tipChoice, toggleItem,
   }
 }

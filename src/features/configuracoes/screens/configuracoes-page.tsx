@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { SearchIcon } from 'lucide-react'
+import { SearchIcon, TriangleAlertIcon } from 'lucide-react'
 
 import { focusRing } from '@/components/v3/focus'
 import { useShellMe } from '@/features/shell'
@@ -54,6 +54,7 @@ function ConfiguracoesComputador() {
   const [busca, setBusca] = useState('')
   const visiveis = filtrarSecoes(busca)
   const pendentes = prontidao.consulta.data?.pendencias.length ?? 0
+  const semPendencias = prontidao.estado.status === 'error'
 
   const abrir = (id: SecaoId) => {
     setSecao(id)
@@ -113,9 +114,21 @@ function ConfiguracoesComputador() {
                     {pendentes}
                   </em>
                 ) : null}
+                {s.id === 'pendencias' && semPendencias ? (
+                  <TriangleAlertIcon className="size-4 flex-none text-amber-ink" aria-hidden="true" />
+                ) : null}
               </button>
             )
           })}
+          {/* Na própria seção Pendências o erro já aparece com "Tentar de novo". */}
+          {semPendencias && secao !== 'pendencias' ? (
+            <div role="alert" className="mt-2 rounded-2xl bg-amber-50 px-3 py-2.5 text-label text-ink-2">
+              <p>Não foi possível conferir as pendências.</p>
+              <button type="button" onClick={() => void prontidao.consulta.refetch()} className={cn('mt-1 min-h-10 rounded-full font-semibold text-purple-ink', focusRing)}>
+                Tentar de novo
+              </button>
+            </div>
+          ) : null}
         </nav>
         <section aria-label={SECOES.find((s) => s.id === secao)?.rotulo} className="min-w-0">
           <Conteudo secao={secao} onIr={abrir} />

@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import {
   type ClosingInput,
   } from '../api/fechamento-contract'
-import { Banner, ItemRow, MoneyField, SectionTitle, SelectField } from '../components/fechamento-campos'
+import { Banner, FalhaDosAdicionais, ItemRow, MoneyField, SectionTitle, SelectField } from '../components/fechamento-campos'
 import { PreviewView } from '../components/fechamento-previa'
 import {
   METHODS, TIP_OPTIONS, firstName, formatReturnOption, tipChoiceFor,
@@ -30,7 +30,7 @@ import { useFechamento, type ClosingFlowProps } from '../hooks/use-fechamento'
 export function ClosingFlow(props: ClosingFlowProps) {
   const { appointment, actor, scope, open, onOpenChange } = props
   const {
-    addOpen, adjustmentsOpen, amountsInvalid, assignmentError, assignmentOptions, assignmentsUnavailable, availableAddons, closeResult, command, confirmLabel, conflict, execute, failed, fieldError, freshPreview, isBusy, isConfirmed, isManager, isPrepared, isProfessional, isUncertain, itens, layout, locked, meId, needsRecovery, optionalAssignmentsAllowed, payment, pendingInput, preview, previewError, previewLoading, previewReady, professionalNames, removed, ruleError, rules, scheduling, selectedReturnDate, setAddOpen, setAdjustmentsOpen, setAssignmentError, setAssistantFee, setAssistantId, setCharged, setExtra, setInstallments, setMethod, setNote, setPreviewNonce, setRule, setSelectedReturnDate, setSupplierId, setTip, setTipChoice, shownAssistantFee, shownAssistantId, shownCharged, shownInstallments, shownMethod, shownNote, shownRule, shownSupplierId, shownTip, suggestion, tableTotal, tipChoice, toggleItem,
+    addOpen, addonsError, adjustmentsOpen, amountsInvalid, assignmentError, assignmentOptions, assignmentsUnavailable, availableAddons, closeResult, command, confirmLabel, conflict, execute, failed, fieldError, freshPreview, isBusy, isConfirmed, isManager, isPrepared, isProfessional, isUncertain, itens, layout, locked, meId, needsRecovery, optionalAssignmentsAllowed, payment, pendingInput, preview, previewError, previewLoading, previewReady, professionalNames, removed, retryAddons, ruleError, rules, scheduling, selectedReturnDate, setAddOpen, setAdjustmentsOpen, setAssignmentError, setAssistantFee, setAssistantId, setCharged, setExtra, setInstallments, setMethod, setNote, setPreviewNonce, setRule, setSelectedReturnDate, setSupplierId, setTip, setTipChoice, shownAssistantFee, shownAssistantId, shownCharged, shownInstallments, shownMethod, shownNote, shownRule, shownSupplierId, shownTip, suggestion, tableTotal, tipChoice, toggleItem,
   } = useFechamento(props)
 
   const formFooter = isConfirmed || isUncertain ? null : (
@@ -146,6 +146,7 @@ export function ClosingFlow(props: ClosingFlowProps) {
           </button>
         ) : null}
       /> : null}
+      {addonsError && itens && !locked ? <FalhaDosAdicionais onRetry={retryAddons} /> : null}
       {addOpen && availableAddons.length > 0 ? (
         <ul aria-label="Adicionais disponíveis" className="mb-2 overflow-hidden rounded-tile bg-tile shadow-lift ring-1 ring-inset ring-ink/7">
           {availableAddons.map((addon, index) => (
@@ -379,7 +380,6 @@ export function ClosingFlow(props: ClosingFlowProps) {
           <button type="button" onClick={() => setAssignmentError(null)} className={cn('mt-2 min-h-11 rounded-full bg-tile-2 px-4 font-semibold text-ink', focusRing)}>Recarregar profissionais</button>
         </div>
       ) : <p role="status" className="mt-3 text-body-sm text-ink-2">Carregando fornecedor e assistente…</p>) : null}
-
       {fieldError ? <p role="alert" className="mt-3 text-body-sm text-red-ink">{fieldError}</p> : null}
     </div>
   )

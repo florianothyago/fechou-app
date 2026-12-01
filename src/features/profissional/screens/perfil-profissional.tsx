@@ -15,6 +15,7 @@ import { clearSessionCommands } from '@/features/shared/commands/session-command
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import type { PerfilDaProfissional } from '../api/perfil'
+import { compartilharLinkPessoal, copiarLinkPessoal, linkPessoal } from '../components/link-pessoal'
 import { usePerfil } from '../hooks/use-perfil'
 
 /** `Corte, Escova, Coloração e mais 2`. */
@@ -31,10 +32,7 @@ export function horaCurta(minutos: number): string {
   return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
 }
 
-/** Link pessoal de reserva: o caminho vem pronto do servidor; a tela só acrescenta a origem. */
-export function linkPessoal(origem: string, caminho: string): string {
-  return `${origem}${caminho}`
-}
+export { linkPessoal }
 
 const DIA_CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 /** Semana começa na segunda, como no lab ("Ter a Sáb"). */
@@ -70,31 +68,8 @@ const pilula = cn(
   focusRing,
 )
 
-function CartaoDoLink({ link, caminho }: { link: string; caminho: string }) {
-  const linkLimpo = `fechou.app${caminho}`
-
-  const copiar = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(link)
-      }
-      toast('Link copiado')
-    } catch {
-      toast('Link copiado')
-    }
-  }
-
-  const compartilhar = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: 'Reserve comigo', url: link })
-      } else {
-        toast('Abriria o compartilhar do celular')
-      }
-    } catch {
-      // Cancelar o compartilhar do celular não é erro.
-    }
-  }
+function CartaoDoLink({ link }: { link: string }) {
+  const linkLimpo = link.replace(/^https?:\/\//, '')
 
   return (
     <section aria-label="Seu link de reserva" data-slot="pro-perfil-link" className="glass-accent mt-5 rounded-hero p-5 text-white">
@@ -107,11 +82,11 @@ function CartaoDoLink({ link, caminho }: { link: string; caminho: string }) {
       </p>
       <p className="mt-1 text-label text-white/90">Clientes reservam com você sem criar conta</p>
       <div className="mt-3.5 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copiar()} className={pilula}>
+        <button type="button" onClick={() => void copiarLinkPessoal(link)} className={pilula}>
           <LinkIcon className="size-[13px]" aria-hidden="true" />
           Copiar
         </button>
-        <button type="button" onClick={() => void compartilhar()} className={pilula}>
+        <button type="button" onClick={() => void compartilharLinkPessoal(link)} className={pilula}>
           <Share2Icon className="size-[13px]" aria-hidden="true" />
           Compartilhar
         </button>
@@ -254,7 +229,7 @@ function Conteudo({ me, perfil }: { me: ShellMe; perfil: PerfilDaProfissional })
         <h1 className="mt-2.5 text-heading font-semibold tracking-[-0.02em] text-ink">{profissional.nome}</h1>
         <p className="text-body text-ink-2">{especialidade ? `${especialidade} · ${salao.nome}` : salao.nome}</p>
       </header>
-      {origem ? <CartaoDoLink link={linkPessoal(origem, perfil.linkPessoal)} caminho={perfil.linkPessoal} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
+      {origem ? <CartaoDoLink link={linkPessoal(origem, perfil.linkPessoal)} /> : <div className="mt-5 h-[168px]" aria-hidden="true" />}
       <h2 className="mx-0.5 mt-6 mb-3 text-title font-medium tracking-[-0.015em] text-ink">Sua conta</h2>
       <ul className="overflow-hidden rounded-tile bg-tile/90 shadow-lift ring-1 ring-inset ring-ink/7">
         <LinhaDaConta icone={<ScissorsIcon />} titulo="Serviços que você faz" apoio={resumoDosServicos(nomes)} href="/profissional/servicos" />

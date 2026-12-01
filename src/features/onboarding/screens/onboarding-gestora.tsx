@@ -21,6 +21,7 @@ import { ServicosDaProfissional } from '../components/servicos-da-profissional'
 import { registrarEvento } from '@/features/shared/analytics/posthog'
 import { carregarSecao, salvarSecao, type ConfigFeriado, type ConfigSalao } from '@/features/configuracoes'
 import { qk, toReadState } from '@/features/shared/query'
+import { linkWhatsApp } from '@/features/shared/formato'
 import { cn } from '@/lib/utils'
 import {
   carregarProfissionais,
@@ -48,7 +49,6 @@ import {
   hhmm,
   horarioPadrao,
   lerPreco,
-  linkWhatsApp,
   mesmoNome,
   progressoDoOnboarding,
   precoEmTexto,
@@ -378,16 +378,16 @@ function linhaVazia(chave: number): LinhaNova {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 function vinculoEmTexto(v: string) {
   return v === 'sublocada' ? 'Sublocada' : v === 'comissionada' ? 'Comissionada' : v
 }
 
 function EnviarConvite({ url, whatsapp, nome }: { url: string; whatsapp: string; nome: string }) {
   const texto = `Oi${nome ? `, ${nome.split(' ')[0]}` : ''}! Este é o seu convite para usar o Fechou no salão. Ele vale 48 horas: ${url}`
-  if (soDigitos(whatsapp).length >= 10) {
+  const conversa = linkWhatsApp(whatsapp, texto)
+  if (conversa) {
     return (
-      <a href={linkWhatsApp(whatsapp, texto)} target="_blank" rel="noreferrer" className={cn('text-label font-semibold text-purple-ink underline-offset-2 hover:underline', focusRing)}>
+      <a href={conversa} target="_blank" rel="noreferrer" className={cn('text-label font-semibold text-purple-ink underline-offset-2 hover:underline', focusRing)}>
         Enviar pelo WhatsApp
       </a>
     )

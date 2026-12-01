@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils'
 import { mensagemDeErro, useComandoAgenda, useDesfazerNaoVeio } from '@/features/agenda'
 import { Avatar } from '@/components/v3/avatar'
 import type { Hoje } from '@/features/agenda'
-import { horaDe, horaDoInstante, plural, primeiroNome, somarMinutos } from '@/features/shared/formato'
+import { horaDe, horaDoInstante, linkWhatsApp, plural, primeiroNome, somarMinutos } from '@/features/shared/formato'
 
 export type SituacaoDoAtendimento = 'espera' | 'atendimento' | 'proxima'
 
@@ -326,11 +326,11 @@ export function DetalheAtendimento({ hoje, atendimentoId, onFechar, scope, papel
           {/* Ações rápidas (WhatsApp, Reagendar, Não veio, Cancelar) */}
           <div className="flex items-center gap-5 py-2">
             <a
-              href={item.cliente.telefone ? `https://wa.me/55${item.cliente.telefone.replace(/\D/g, '')}` : '#'}
+              href={linkWhatsApp(item.cliente.telefone) ?? '#'}
               onClick={(e) => {
-                if (!item.cliente.telefone) {
+                if (!linkWhatsApp(item.cliente.telefone)) {
                   e.preventDefault()
-                  toast(`WhatsApp de ${primeiroNome(item.cliente.nome)}: sem telefone cadastrado`)
+                  toast(`WhatsApp de ${primeiroNome(item.cliente.nome)}: ${item.cliente.telefone ? 'o telefone cadastrado não é válido' : 'sem telefone cadastrado'}`)
                 }
               }}
               target="_blank"
