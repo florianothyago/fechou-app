@@ -11,6 +11,13 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — CI das PRs de pré-staging (2026-12-01)
+
+- **Causas, presentes na `main` `be74ac1`:** o E2E subia o servidor de produção sem as variáveis de fotos e `/api/health` respondia 503; o job de integração não instalava Bun (`spawn bun ENOENT`, seguido de `kill EPERM` ou desligamento do runner); o E2E do link da reserva buscava o dia por expressão que também casava 15 e 25.
+- **Correção (branch `fix/ci-bun-e2e`):** Supabase fictício no servidor E2E, Bun 1.3.10 no job de integração e `\b` no seletor do dia.
+- **Evidência local:** com as PRs #21 a #26 juntadas sobre esta correção: lint, tipos, arquitetura 21/21, interface 59/59, Vitest 1332 (154 pulados), integração PostgreSQL 152 (5 pulados), E2E 23/23 e build das imagens `migrate`, `ops` e `runtime`.
+- **Next Action Prompt:** com o CI verde, Thyago autoriza o merge desta correção; atualizar #21 a #26 com a `main`, conferir o CI e mesclar mediante autorização. THY-67 não depende dessas PRs.
+
 ## Handoff — Eventos de produto do PostHog (THY-33)
 
 O onboarding logado emite após salvar uma etapa pendente, inclusive quando outras etapas já estão concluídas. A integração PostgreSQL confirma um único evento na repetição da lista de espera. Login e cadastro emitem no servidor com o ID da conta. Reserva pública e lista de espera emitem no servidor após criação, sem perfil de pessoa, com ID descartável por evento e só o ID do salão. A branch da THY-33 parte da main com a THY-34 integrada. O painel e a conferência de produção ficam para suas próprias etapas.
