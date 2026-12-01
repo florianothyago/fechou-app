@@ -7,6 +7,7 @@ on:
       - 'docs/**'
       - '**/*.md'
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -25,6 +26,8 @@ env:
 
 jobs:
   architecture:
+    # Rascunhos rodam apenas o workflow Plan. Ao marcar a PR como pronta, roda a bateria completa.
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     name: Architecture rules and diagnostics
     runs-on: ubuntu-latest
     steps:
@@ -45,6 +48,7 @@ jobs:
           retention-days: 7
 
   quality:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +64,7 @@ jobs:
       - run: npm run build
 
   integration:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -95,6 +100,7 @@ jobs:
       - run: npm run test:integration:ci
 
   e2e:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     name: Browser journeys with disposable PostgreSQL
     runs-on: ubuntu-latest
     timeout-minutes: 20
