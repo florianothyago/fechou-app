@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "updated": "2026-11-23",
+  "updated": "2026-12-01",
   "scope": "Fila única de pendências e aceites. Execução por lotes paralelos conforme EXECUTION-BATCHES: backend/contratos, integração funcional, depois UI/UX. Estados não autorizam trabalho além do pedido vigente.",
   "tasks": [
     {
@@ -419,7 +419,6 @@
         "AUD-MVP",
         "UI-POLISH",
         "STORAGE",
-        "WA-PILOT",
         "GESTORA-RECOVERY",
         "AUD-FOLLOWUP",
         "LOAD-TEST"
