@@ -134,7 +134,7 @@ export function AreaTrajectoryChart({
 
   return (
     <div className={cn('relative', className)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" role="img" aria-label={defaultAriaLabel}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" role="group" aria-label={defaultAriaLabel}>
         <defs>
           <pattern id={dotId} width="16" height="16" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="var(--ink)" fillOpacity="0.1" />
