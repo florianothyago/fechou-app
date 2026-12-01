@@ -21,6 +21,7 @@ export interface InMemoryIdentityRateLimiterOptions {
 
 interface BucketEntry {
   count: number
+  maxAttempts: number
   resetAtMs: number
 }
 
@@ -60,17 +61,24 @@ export class InMemoryIdentityRateLimiter implements IIdentityRateLimiter {
     const current = this.buckets.get(bucketKey)
 
     if (!current && this.buckets.size >= this.maxEntries) {
-      // Evitar que uma nova chave apague o limite de uma conta que já está bloqueada.
-      return {
-        allowed: false,
-        remaining: 0,
-        retryAfterSeconds: Math.max(1, Math.ceil((this.nextSweepAtMs - now) / 1000)),
+      for (const [key, bucket] of this.buckets) {
+        if (now >= bucket.resetAtMs || bucket.count < bucket.maxAttempts) {
+          this.buckets.delete(key)
+          break
+        }
+      }
+      if (this.buckets.size >= this.maxEntries) {
+        return {
+          allowed: false,
+          remaining: 0,
+          retryAfterSeconds: Math.max(1, Math.ceil((this.nextSweepAtMs - now) / 1000)),
+        }
       }
     }
 
     if (!current || now >= current.resetAtMs) {
       const resetAtMs = now + input.windowMs
-      this.buckets.set(bucketKey, { count: 1, resetAtMs })
+      this.buckets.set(bucketKey, { count: 1, maxAttempts: input.maxAttempts, resetAtMs })
       return {
         allowed: true,
         remaining: Math.max(0, input.maxAttempts - 1),
@@ -78,7 +86,8 @@ export class InMemoryIdentityRateLimiter implements IIdentityRateLimiter {
       }
     }
 
-    if (current.count >= input.maxAttempts) {
+    current.maxAttempts = input.maxAttempts
+    if (current.count >= current.maxAttempts) {
       const retryAfterSeconds = Math.max(1, Math.ceil((current.resetAtMs - now) / 1000))
       return {
         allowed: false,

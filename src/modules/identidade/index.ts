@@ -40,7 +40,9 @@ export const identidade = new IdentidadeUseCases(
  new PrismaIdentidadeRepository(),
  identityCrypto,
  process.env.NODE_ENV === 'production'
-  ? new InMemoryIdentityRateLimiterImpl({ secret: process.env.JWT_SECRET })
+  ? new InMemoryIdentityRateLimiterImpl({
+   secret: process.env.FECHOU_RATE_LIMIT_SECRET?.trim() || process.env.JWT_SECRET,
+  })
   : undefined,
 )
 

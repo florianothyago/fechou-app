@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '@/app/api/health/route'
 
@@ -56,6 +58,19 @@ describe('GET /api/health', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     expect((await GET()).status).toBe(503)
+  })
+
+  it('permite usar o exemplo de ambiente em desenvolvimento sem configurar Supabase', async () => {
+    const exemplo = parseEnv(readFileSync(new URL('../.env.example', import.meta.url), 'utf8'))
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('VITEST', undefined)
+    for (const key of ['FECHOU_STORAGE_MODE', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
+      vi.stubEnv(key, exemplo[key])
+    }
+    mockQueryRaw.mockResolvedValue([])
+    const response = await GET()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ status: 'ok', database: 'ok' })
   })
 
   it('desenvolvimento sem configuração responde ok', async () => {

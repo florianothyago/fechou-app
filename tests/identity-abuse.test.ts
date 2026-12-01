@@ -109,20 +109,40 @@ describe('CID-C: Controles de conta, normalização de email e prevenção de ab
     expect((await consume('ativa@example.test', 120_000)).allowed).toBe(false)
   })
 
-  it('recusa novas chaves no teto e preserva as travas até a janela expirar', async () => {
+  it('admite uma chave nova após 10 mil entradas com uma tentativa e despeja a mais antiga', async () => {
+    const limiter = new InMemoryIdentityRateLimiter({ clock: () => 0 })
+    const consume = (key: string) =>
+      limiter.consume({ scope: 'login', key, maxAttempts: 5, windowMs: 60_000 })
+
+    for (let i = 0; i < 10_000; i++) await consume(`conta-${i}@example.test`)
+
+    expect(await consume('nova@example.test')).toEqual({ allowed: true, remaining: 4, retryAfterSeconds: 0 })
+    const chaves = limiter.inspectKeys()
+    expect(chaves).toHaveLength(10_000)
+    expect(chaves).not.toContain(pseudonymizeRateLimitKey('login', 'conta-0@example.test'))
+    expect(chaves[0]).toBe(pseudonymizeRateLimitKey('login', 'conta-1@example.test'))
+  })
+
+  it('preserva chaves bloqueadas e só recusa uma chave nova enquanto todas estiverem bloqueadas', async () => {
     let now = 0
     const limiter = new InMemoryIdentityRateLimiter({ clock: () => now, maxEntries: 2 })
-    const consume = (key: string) =>
-      limiter.consume({ scope: 'login', key, maxAttempts: 1, windowMs: 60_000 })
+    const consume = (key: string, maxAttempts: number, windowMs = 60_000) =>
+      limiter.consume({ scope: 'login', key, maxAttempts, windowMs })
 
-    expect((await consume('a@example.test')).allowed).toBe(true)
-    expect((await consume('b@example.test')).allowed).toBe(true)
-    expect(await consume('c@example.test')).toEqual({ allowed: false, remaining: 0, retryAfterSeconds: 60 })
-    expect((await consume('a@example.test')).allowed).toBe(false)
+    await consume('bloqueada@example.test', 1, 30_000)
+    await consume('livre@example.test', 5)
+    expect((await consume('nova@example.test', 1)).allowed).toBe(true)
+    expect(limiter.inspectKeys()).not.toContain(pseudonymizeRateLimitKey('login', 'livre@example.test'))
+    expect((await consume('bloqueada@example.test', 1, 30_000)).allowed).toBe(false)
+    const bloqueadas = limiter.inspectKeys()
+    expect(bloqueadas).toHaveLength(2)
+    expect(await consume('extra@example.test', 5)).toEqual({ allowed: false, remaining: 0, retryAfterSeconds: 60 })
+    expect(limiter.inspectKeys()).toEqual(bloqueadas)
+
+    now = 30_000
+    expect((await consume('extra@example.test', 5)).allowed).toBe(true)
+    expect((await consume('nova@example.test', 1)).allowed).toBe(false)
     expect(limiter.inspectKeys()).toHaveLength(2)
-    now = 60_000
-    expect((await consume('c@example.test')).allowed).toBe(true)
-    expect(limiter.inspectKeys()).toHaveLength(1)
   })
 
   it('integra normalização e rate limiter no login e limpa contador após sucesso', async () => {
