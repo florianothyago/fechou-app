@@ -2,6 +2,7 @@ import { communicationCivil } from '../domain/CommunicationTime'
 import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { db } from '@/lib/db'
+import { exigirAppUrl } from '@/shared/config/runtime'
 import type { IDurableOperation } from '@/shared/application/ports/IDurableOperation'
 import type { IUnitOfWork } from '@/shared/application/ports/IUnitOfWork'
 import { appendEvents, PrismaOperationRunner } from '@/shared/events/transactional-outbox'
@@ -31,8 +32,8 @@ export class LocalBookingLinkBuilder implements IBookingLinkBuilder {
     bookingId: string
     slug: string
   }): Promise<string> {
+    const origin = exigirAppUrl()
     const grant = await bookingGrant(input.actorId, input.salonId, input.bookingId)
-    const origin = process.env.APP_URL ?? 'http://localhost:3000'
     return `${origin}/${input.slug}/reagendar/${input.bookingId}?token=${encodeURIComponent(grant)}`
   }
 }
@@ -44,9 +45,10 @@ export class PrismaComunicacaoTx implements ComunicacaoTx {
   ) {}
 
   async criarLinkRetorno(clienteId:string,agendamentoId:string,slug:string,now:Date) {
+    const origin = exigirAppUrl()
     const token=await personalLinkToken(this.salonId,clienteId)
     await this.tx.linkPessoalCliente.create({data:{salonId:this.salonId,clienteId,agendamentoOrigemId:agendamentoId,tokenHash:createHash('sha256').update(token).digest('hex'),expiraEm:new Date(now.getTime()+30*86400000)}})
-    return `${process.env.APP_URL ?? 'http://localhost:3000'}/${slug}/agendar?de-novo=${encodeURIComponent(token)}`
+    return `${origin}/${slug}/agendar?de-novo=${encodeURIComponent(token)}`
   }
 
   async heldEvent(claim: EventClaim, now: Date): Promise<boolean> {

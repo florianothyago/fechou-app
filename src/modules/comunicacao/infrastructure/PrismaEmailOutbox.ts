@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
+import { exigirAppUrl } from '@/shared/config/runtime'
 import { withSerializableTx } from '@/shared/serializable-retry/with-serializable-tx'
 import { appendEvents } from '@/shared/events/transactional-outbox'
 import { PrismaComunicacaoTx } from './PrismaComunicacaoTx'
@@ -8,7 +9,10 @@ import { tokenDescadastro } from './EmailDescadastro'
 import type { EmailGateway,EmailOutboxPort } from '../application/use-cases/EmailV3'
 import { EmailOutbox } from '../application/use-cases/EmailV3'
 export class PrismaEmailOutbox implements EmailOutboxPort{
- constructor(private readonly publicBaseUrl:string|null){}
+ private readonly publicBaseUrl: string | null
+ constructor(publicBaseUrl: string | null) {
+  this.publicBaseUrl = process.env.NODE_ENV === 'production' ? exigirAppUrl() : publicBaseUrl
+ }
  async claim(salonId:string,owner:string,now:Date){return withSerializableTx(db,async tx=>{
   const [item]=await tx.$queryRaw<Array<{id:string}>>(Prisma.sql`SELECT id FROM mensagens_disparo WHERE salon_id=${salonId} AND canal='EMAIL' AND status='PENDENTE' AND resultado_incerto=false ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1`)
   if(!item)return null

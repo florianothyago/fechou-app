@@ -7,13 +7,18 @@ export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro inte
   if (error instanceof SyntaxError) return NextResponse.json({erro:'JSON inválido',code:'VALIDATION_ERROR'},{status:400})
   if(error instanceof ConviteExpiradoError) return NextResponse.json({codigo:'CONVITE_EXPIRADO',salao:error.salao},{status:410})
   if (error instanceof DomainError) {
+    const headers = new Headers()
+    if (error.statusCode === 503) headers.set('Retry-After', '5')
+    if (error.statusCode === 429 && 'retryAfterSeconds' in error && typeof error.retryAfterSeconds === 'number') {
+      headers.set('Retry-After', String(error.retryAfterSeconds))
+    }
     return NextResponse.json(
       {
         erro: error.message,
         code: error.code,
         ...(error.code==='FORA_DO_PRAZO_LINK' && 'contatoSalao' in error && typeof error.contatoSalao==='string' ? {contatoSalao:error.contatoSalao} : {}),
       },
-      { status: error.statusCode, ...(error.statusCode===503 ? { headers: { 'Retry-After': '5' } } : {}) },
+      { status: error.statusCode, headers },
     )
   }
 
