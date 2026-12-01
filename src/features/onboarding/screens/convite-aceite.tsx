@@ -19,7 +19,9 @@ import {
 import { toast } from 'sonner'
 
 import { ReadStateView } from '@/components/v3'
+import { Avatar } from '@/components/v3/avatar'
 import { focusRing } from '@/components/v3/focus'
+import { linkWhatsApp } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {
@@ -30,7 +32,7 @@ import {
   type LeituraConvite,
   type PreviaConvite,
 } from '../api/onboarding-client'
-import { linkWhatsApp, regrasDaSenha, telefoneEmTexto } from '../model/model'
+import { regrasDaSenha, telefoneEmTexto } from '../model/model'
 
 const botaoCoral = cn(
   'inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-action-coral px-5 text-[16px] font-semibold text-white shadow-[0_14px_28px_-12px_rgba(242,132,130,.9)] disabled:opacity-50',
@@ -100,7 +102,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
       ? convite.convidadoPor
       : `A ${convite.convidadoPor}`
     : 'A gestora'
-  const seedNome = convite.convidadoPor ? convite.convidadoPor.replace(/^A\s+/i, '') : 'Gestora'
+  const nomeDoAvatar = convite.convidadoPor ? convite.convidadoPor.replace(/^A\s+/i, '') : 'Gestora'
   return (
     <Tela
       rodape={
@@ -110,18 +112,7 @@ function BoasVindas({ convite, comecar }: { convite: PreviaConvite; comecar: () 
       }
     >
       <div className="pt-[30px] text-center">
-        <div className="mx-auto size-[72px] overflow-hidden rounded-full border border-black/5 bg-[#f3ead8] shadow-sm">
-          <img
-            src={`https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(seedNome)}&backgroundColor=f3ead8`}
-            alt={convidante}
-            width={72}
-            height={72}
-            className="size-full object-cover"
-            onError={(e) => {
-              (e.currentTarget as HTMLElement).style.display = 'none'
-            }}
-          />
-        </div>
+        <Avatar nome={nomeDoAvatar} tamanho={72} className="shadow-sm" />
         <h1 className="mt-3.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">{convidante} te convidou</h1>
         <p className="mt-1 text-body-lg text-ink-2">para usar o Fechou no {convite.salao}</p>
       </div>
@@ -360,11 +351,12 @@ export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: st
   const pedido = 'Oi! Meu convite do Fechou expirou. Pode me mandar um novo?'
   const nomeGestora = salao.gestoraNome || 'gestora'
   const prefixo = nomeGestora.toLowerCase().startsWith('a ') ? nomeGestora : `a ${nomeGestora}`
+  const whatsapp = linkWhatsApp(salao.whatsapp, pedido)
   return (
     <Tela
       rodape={
-        salao.whatsapp ? (
-          <a className={botaoCoral} href={linkWhatsApp(salao.whatsapp, pedido)} target="_blank" rel="noreferrer">
+        whatsapp ? (
+          <a className={botaoCoral} href={whatsapp} target="_blank" rel="noreferrer">
             <WhatsAppIcon className="size-[18px]" />
             Pedir novo convite
           </a>
@@ -381,7 +373,7 @@ export function ConviteExpirado({ salao }: { salao: { nome: string; whatsapp: st
         <p className="mx-auto mt-1 max-w-[320px] text-body-lg text-ink-2">
           Convites valem 48 horas, por segurança. Peça um novo para {prefixo} e abra o link assim que chegar.
         </p>
-        {salao.whatsapp ? null : <p className="mx-auto mt-3 max-w-[320px] text-body-sm text-ink-3">Fale com a gestora do salão para receber outro link.</p>}
+        {whatsapp ? null : <p className="mx-auto mt-3 max-w-[320px] text-body-sm text-ink-3">Fale com a gestora do salão para receber outro link.</p>}
       </div>
     </Tela>
   )

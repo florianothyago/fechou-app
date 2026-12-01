@@ -111,13 +111,6 @@ export function telefoneEmTexto(digitos: string | null | undefined): string {
   return digitos
 }
 
-/** Link `wa.me` com DDI do Brasil quando o número vem sem ele. */
-export function linkWhatsApp(digitos: string, texto: string): string {
-  const d = soDigitos(digitos)
-  const comDdi = d.length <= 11 ? `55${d}` : d
-  return `https://wa.me/${comDdi}?text=${encodeURIComponent(texto)}`
-}
-
 export function mesmoNome(a: string, b: string): boolean {
   const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase()
   return norm(a) === norm(b)

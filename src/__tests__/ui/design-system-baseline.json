@@ -2,7 +2,7 @@
   "versao": 1,
   "totals": {
     "UI-001": 87,
-    "UI-002": 98,
+    "UI-002": 97,
     "UI-003": 98,
     "UI-004": 15,
     "UI-006": 0,
@@ -196,9 +196,9 @@
     },
     "src/features/onboarding/screens/convite-aceite.tsx": {
       "UI-001": 6,
-      "UI-002": 3,
+      "UI-002": 2,
       "UI-003": 2,
-      "UI-004": 456
+      "UI-004": 448
     },
     "src/features/onboarding/screens/onboarding-gestora.tsx": {
       "UI-001": 5,
@@ -218,7 +218,7 @@
       "UI-001": 2,
       "UI-002": 12,
       "UI-003": 7,
-      "UI-004": 527
+      "UI-004": 519
     },
     "src/features/profissional/screens/recibo-folha.tsx": {
       "UI-001": 1
@@ -239,7 +239,7 @@
     "src/features/reserva/screens/minha-reserva.tsx": {
       "UI-001": 5,
       "UI-003": 3,
-      "UI-004": 503
+      "UI-004": 499
     },
     "src/features/reserva/screens/quando-cliente.tsx": {
       "UI-001": 2,

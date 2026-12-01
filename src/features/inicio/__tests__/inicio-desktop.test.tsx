@@ -237,6 +237,14 @@ describe('Detalhe do atendimento (painel lateral)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('THY-60: WhatsApp do detalhe leva o 55 uma vez só', async () => {
+    instalarRede({ [HOJE]: { status: 200, body: hojeBase() } })
+    renderizar(<InicioDesktop me={meDe()} />)
+    fireEvent.click(await screen.findByText('Débora Souza'))
+    const painel = await screen.findByRole('dialog')
+    expect(within(painel).getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/5547999990000')
+  })
+
   it('quem está na espera mostra "Chegou há N min" e Começar', async () => {
     instalarRede({ [HOJE]: { status: 200, body: hojeBase() } })
     renderizar(<InicioDesktop me={meDe()} />)

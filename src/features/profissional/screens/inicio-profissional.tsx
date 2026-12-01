@@ -2,10 +2,10 @@
 
 import * as React from 'react'
 import { minutosAgora } from '@/features/shared/formato'
-import { dataCurta, horaDe, horaDoInstante, plural, primeiroNome } from '@/features/shared/formato'
+import { dataCurta, horaDe, horaDoInstante, linkWhatsApp, plural, primeiroNome } from '@/features/shared/formato'
 import Link from 'next/link'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUpRightIcon, BellIcon, CalendarPlusIcon, CheckIcon, ClockIcon, LockIcon, Loader2Icon, MessageCircleIcon, QuoteIcon, ReceiptTextIcon, ScissorsIcon, Share2Icon, TriangleAlertIcon } from 'lucide-react'
+import { ArrowUpRightIcon, BellIcon, CalendarPlusIcon, CheckIcon, ClockIcon, LockIcon, Loader2Icon, MessageCircleIcon, QuoteIcon, ReceiptTextIcon, ScissorsIcon, TriangleAlertIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { EarningsHeroTile, formatBRL, PillTag, ReadStateView, Tile } from '@/components/v3'
@@ -26,6 +26,7 @@ import { NotificacoesEmFolha } from '@/features/shell'
 import { useShellMe, type ShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import { BloquearHorario } from './bloquear-horario'
+import { DivulgarHorario } from './divulgar-horario'
 import { explicarRecusaDeComecar, useChegouComecar } from '../hooks/comandos-profissional'
 import { useGanhos } from '../hooks/use-ganhos'
 
@@ -130,7 +131,7 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
   const quando = item.jaChegou ? 'já chegou' : faltam > 0 ? `em ${duracaoCurta(faltam)}` : faltam === 0 ? 'agora' : `atrasada ${duracaoCurta(-faltam)}`
   const c = item.cliente
   const observacaoTexto = item.observacoes?.trim() || null
-  const telefoneDigitos = c.telefone?.replace(/\D/g, '') || ''
+  const whatsapp = linkWhatsApp(c.telefone)
   return (
     <Tile as="section" aria-label="A seguir" data-slot="pro-proxima" className="p-4">
       <div className="flex items-center justify-between">
@@ -192,9 +193,9 @@ function CartaoDaProxima({ me, balcao, agoraMin }: { me: ShellMe; balcao: Balcao
 
       {/* Botões de ação */}
       <div className="mt-3.5 flex items-center gap-2.5">
-        {telefoneDigitos ? (
+        {whatsapp ? (
           <a
-            href={`https://wa.me/55${telefoneDigitos}`}
+            href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
@@ -230,7 +231,7 @@ function CartaoEmAtendimento({
   const previstoFim = paraMinutos(fimTexto)
   const duracaoTotal = Math.max(1, previstoFim - inicioMin)
   const progressoPct = Math.min(100, Math.max(3, Math.round(((agoraMin - inicioMin) / duracaoTotal) * 100)))
-  const telefoneDigitos = atendimento.cliente.telefone?.replace(/\D/g, '') || ''
+  const whatsapp = linkWhatsApp(atendimento.cliente.telefone)
 
   const abrirFechamento = async () => {
     setCarregando(true)
@@ -290,9 +291,9 @@ function CartaoEmAtendimento({
 
       {/* Botões de ação */}
       <div className="mt-3.5 flex items-center gap-2.5">
-        {telefoneDigitos ? (
+        {whatsapp ? (
           <a
-            href={`https://wa.me/55${telefoneDigitos}`}
+            href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EAF7EE] text-[#1E7E34] transition-transform active:scale-95"
@@ -465,16 +466,7 @@ function Conteudo({ me, balcao }: { me: ShellMe; balcao: Balcao }) {
           </span>
           <b className="text-body-sm font-semibold leading-tight text-ink">Bloquear<br />horário</b>
         </button>
-        <button
-          type="button"
-          onClick={() => toast('Abriria o compartilhar com o seu link de reserva')}
-          className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]"
-        >
-          <span className="grid size-[34px] place-items-center rounded-chip bg-tile-2 text-ink-2">
-            <Share2Icon className="size-[17px]" />
-          </span>
-          <b className="text-body-sm font-semibold leading-tight text-ink">Divulgar<br />horário livre</b>
-        </button>
+        <DivulgarHorario className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tile p-3 text-left shadow-lift ring-1 ring-inset ring-ink/7 transition-transform active:scale-[0.98]" />
       </div>
 
       <AgendaDoDia me={me} data={balcao.data} />

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { corpoMe, definirTela, hojeBase, instalarRede, meDe, renderizar } from '../../../../tests/helpers/ui/apoio'
@@ -142,6 +143,67 @@ describe('Início da profissional', () => {
     renderizar(<InicioProfissionalPage />)
     expect(await screen.findByText(/Até o fim do dia ≈ R\$ 220,00/)).toBeTruthy()
     expect(screen.getByText('2 de 5 atendimentos')).toBeTruthy()
+  })
+})
+
+describe('Início da profissional: divulgar e WhatsApp (THY-60)', () => {
+  const perfil = {
+    profissional: { id: 'p-bruna', nome: 'Bruna Lima' }, salao: { nome: 'Salão Teste' }, linkPessoal: '/salao-teste/bruna',
+    especialidade: null, escala: [], resumo: { servicosVinculados: [] },
+  }
+  const rede = (extra: Record<string, { status: number; body?: unknown }> = {}) => {
+    const h = proprio()
+    h.proximas[0] = { ...h.proximas[0], cliente: { ...h.proximas[0].cliente, telefone: '5547999990000' } as never }
+    return instalarRede({
+      'GET /api/auth/me': { status: 200, body: eu },
+      'GET /api/agenda/hoje': { status: 200, body: h },
+      'GET /api/profissional/agenda?data=2026-10-28': { status: 200, body: dia },
+      'GET /api/profissional/me': { status: 200, body: perfil },
+      ...extra,
+    })
+  }
+  const botao = async () => {
+    const b = await screen.findByRole('button', { name: /Divulgar/ })
+    await waitFor(() => expect(b.hasAttribute('disabled')).toBe(false))
+    return b
+  }
+
+  it('compartilha o link pessoal pelo aparelho', async () => {
+    const share = vi.fn(async () => {})
+    vi.stubGlobal('navigator', { ...window.navigator, onLine: true, share })
+    rede()
+    renderizar(<InicioProfissionalPage />)
+    fireEvent.click(await botao())
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ title: 'Reserve comigo', url: `${window.location.origin}/salao-teste/bruna` }))
+  })
+
+  it('sem compartilhar no aparelho copia o link e avisa', async () => {
+    const writeText = vi.fn(async () => {})
+    vi.stubGlobal('navigator', { onLine: true, userAgent: 'x', clipboard: { writeText } })
+    const aviso = vi.spyOn(toast, 'success')
+    rede()
+    renderizar(<InicioProfissionalPage />)
+    fireEvent.click(await botao())
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/salao-teste/bruna`))
+    await waitFor(() => expect(aviso).toHaveBeenCalledWith(expect.stringContaining('Link copiado')))
+  })
+
+  it('se o link não carregou, o toque avisa o erro e busca de novo', async () => {
+    const aviso = vi.spyOn(toast, 'error')
+    const chamadas = rede({ 'GET /api/profissional/me': { status: 500, body: { erro: 'x' } } })
+    renderizar(<InicioProfissionalPage />)
+    const b = await botao()
+    const antes = chamadas.filter((c) => c.url === '/api/profissional/me').length
+    fireEvent.click(b)
+    await waitFor(() => expect(chamadas.filter((c) => c.url === '/api/profissional/me').length).toBeGreaterThan(antes))
+    expect(aviso).toHaveBeenCalledWith(expect.stringContaining('Não foi possível pegar o seu link'))
+  })
+
+  it('WhatsApp da próxima cliente não repete o 55', async () => {
+    rede()
+    renderizar(<InicioProfissionalPage />)
+    const link = await screen.findByRole('link', { name: 'WhatsApp' })
+    expect(link.getAttribute('href')).toBe('https://wa.me/5547999990000')
   })
 })
 

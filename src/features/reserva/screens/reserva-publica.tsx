@@ -26,7 +26,7 @@ import { toast } from 'sonner'
 import { formatBRL, Money, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
-import { primeiroNome } from '@/features/shared/formato'
+import { linkWhatsApp, primeiroNome } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {
@@ -86,10 +86,9 @@ interface Confirmada {
   nome: string
 }
 
-function linkWhatsappSalao(n: string): string {
-  if (n.startsWith('http')) return n
-  const d = n.replace(/\D/g, '')
-  return `https://wa.me/${d.startsWith('55') ? d : `55${d}`}`
+/** O servidor pode mandar o link pronto ou o número do salão; `null` sem número válido. */
+function linkWhatsappSalao(n: string | null | undefined): string | null {
+  return n?.startsWith('http') ? n : linkWhatsApp(n)
 }
 
 const novaChave = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`)
@@ -649,6 +648,7 @@ function TelaVitrine({
   rodape: React.ReactNode
 }) {
   const { salao } = vitrine
+  const whatsappDoSalao = linkWhatsappSalao(salao.whatsapp)
   const normalizar = (t: string) =>
     t
       .toLowerCase()
@@ -704,9 +704,9 @@ function TelaVitrine({
           <UsersIcon className="size-[13px]" strokeWidth={2} aria-hidden="true" />
           Atendimento com hora marcada · confirmação na hora
         </div>
-        {salao.whatsapp ? (
+        {whatsappDoSalao ? (
           <a
-            href={linkWhatsappSalao(salao.whatsapp)}
+            href={whatsappDoSalao}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-meta font-medium text-white ring-1 ring-inset ring-white/30"

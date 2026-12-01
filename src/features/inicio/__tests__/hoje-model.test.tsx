@@ -89,5 +89,10 @@ describe('rotina do dia', () => {
     expect(montarRotina(semTelefone).secoes[0].itens[1].acao).toMatchObject({ whatsapp: null })
     expect(linkWhatsApp('(47) 99999-0000', 'oi')).toBe('https://wa.me/5547999990000?text=oi')
     expect(linkWhatsApp('123', 'oi')).toBeNull()
+    // THY-60: com ou sem DDI o 55 entra uma vez só; DDD 55 (RS) continua ganhando o DDI.
+    expect(linkWhatsApp('5547999990000')).toBe('https://wa.me/5547999990000')
+    expect(linkWhatsApp('+55 (47) 99999-0000')).toBe('https://wa.me/5547999990000')
+    expect(linkWhatsApp('47999990000')).toBe('https://wa.me/5547999990000')
+    expect(linkWhatsApp('55999990000')).toBe('https://wa.me/5555999990000')
   })
 })

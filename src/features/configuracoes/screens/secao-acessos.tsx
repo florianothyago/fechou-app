@@ -9,7 +9,7 @@ import { PillTag, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { useCommandController } from '@/features/shared/commands/use-command-controller'
 import { RedefinirSenha } from '@/features/shared/equipe/redefinir-senha'
-import { qk } from '@/features/shared/query'
+import { qk, toReadState } from '@/features/shared/query'
 import { useShellMe } from '@/features/shell'
 import { cn } from '@/lib/utils'
 import {
@@ -184,34 +184,42 @@ export function SecaoAcessos() {
     queryFn: ({ signal }) => carregarAcessos(signal),
     enabled: !!me?.salonId,
   })
-  const recepcionistas = acessos.data?.filter((a) => a.papel === 'recepcionista') ?? []
 
   return (
     <>
       <CabecalhoDaSecao titulo="Acessos" descricao="Quem entra no Fechou e o que vê. A profissional só vê a parte dela; a recepcionista não vê dinheiro." />
       <Cartao>
         {me ? <Pessoa nome={me.nome} papel="Gestora" apoio="você · acesso completo" /> : null}
-        <ReadStateView
-          state={estado}
-          onRetry={() => void consulta.refetch()}
-          rows={3}
-          errorTitle="Não foi possível carregar a equipe"
-          isEmpty={(lista) => lista.length === 0}
-          empty={{ title: 'Nenhuma profissional cadastrada', description: 'Cadastre a equipe em Cadastros para convidar para o app.' }}
-        >
-          {(lista) => (
-            <div>
-              {lista.map((p) => (
-                <LinhaProfissional key={p.id} id={p.id} nome={p.nome} acesso={acessos.data?.find((a) => a.profissionalId === p.id)} />
-              ))}
-            </div>
+        {/* Sem a lista de acessos não dá para saber quem já entra no app: erro visível, nunca "sem acesso". */}
+        <ReadStateView state={toReadState(acessos)} onRetry={() => void acessos.refetch()} rows={3} errorTitle="Não foi possível carregar os acessos">
+          {(contas) => (
+            <>
+              <ReadStateView
+                state={estado}
+                onRetry={() => void consulta.refetch()}
+                rows={3}
+                errorTitle="Não foi possível carregar a equipe"
+                isEmpty={(lista) => lista.length === 0}
+                empty={{ title: 'Nenhuma profissional cadastrada', description: 'Cadastre a equipe em Cadastros para convidar para o app.' }}
+              >
+                {(lista) => (
+                  <div>
+                    {lista.map((p) => (
+                      <LinhaProfissional key={p.id} id={p.id} nome={p.nome} acesso={contas.find((a) => a.profissionalId === p.id)} />
+                    ))}
+                  </div>
+                )}
+              </ReadStateView>
+              {contas
+                .filter((a) => a.papel === 'recepcionista')
+                .map((a) => (
+                  <div key={a.id} className="border-t border-hair">
+                    <Pessoa nome={a.nome} papel="Recepcionista" apoio="agenda e clientes, sem dinheiro" acao={<RedefinirSenha alvo={{ usuarioId: a.id }} nome={a.nome} />} />
+                  </div>
+                ))}
+            </>
           )}
         </ReadStateView>
-        {recepcionistas.map((a) => (
-          <div key={a.id} className="border-t border-hair">
-            <Pessoa nome={a.nome} papel="Recepcionista" apoio="agenda e clientes, sem dinheiro" acao={<RedefinirSenha alvo={{ usuarioId: a.id }} nome={a.nome} />} />
-          </div>
-        ))}
         <div className="border-t border-hair pt-3">
           <button
             type="button"

@@ -130,6 +130,16 @@ describe('Sua reserva (cli-11 … cli-14)', () => {
     expect(screen.queryByRole('button', { name: 'Cancelar' })).toBeNull()
   })
 
+  it.each([
+    ['5547999990000', '5547999990000'],
+    ['55999990000', '5555999990000'],
+  ])('THY-60: "Falar com o salão" com %s abre wa.me/%s', async (salvo, esperado) => {
+    instalar((c) => (c.url.includes('resumo-publico') ? { status: 200, body: { ...RESUMO, contatoSalao: salvo, dataHoraCivil: '2026-10-28T16:00', podeAlterarAte: '2026-10-27T19:00:00.000Z' } } : undefined))
+    montar()
+    const a = (await screen.findByRole('link', { name: /Falar com o salão/ })) as HTMLAnchorElement
+    expect(a.href).toBe(`https://wa.me/${esperado}`)
+  })
+
   it('cancelar oferece 3 horários da mesma profissional; um toque vira remarcação', async () => {
     instalar()
     montar()

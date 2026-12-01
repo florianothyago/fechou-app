@@ -144,3 +144,12 @@ export function SelectField({ label, value, options, onChange, disabled = false,
     </label>
   )
 }
+
+export function FalhaDosAdicionais({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 text-body-sm text-red-ink">
+      <p>Não foi possível carregar os adicionais.</p>
+      <button type="button" onClick={onRetry} className={cn('min-h-11 rounded-full bg-tile-2 px-4 font-semibold text-ink', focusRing)}>Tentar de novo</button>
+    </div>
+  )
+}

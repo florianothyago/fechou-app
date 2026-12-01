@@ -1,11 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { useDominio } from '@/features/shared/endereco/use-dominio'
 import { Loader2, Scissors, CheckCircle2 } from 'lucide-react'
 
 export default function LoginPage() {
 
   const [tab, setTab] = useState<'login' | 'register'>('login')
+  const dominio = useDominio()
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
@@ -257,7 +259,7 @@ export default function LoginPage() {
               <div>
                 <label htmlFor="register-slug" className="text-meta font-medium text-ink-2 mb-1.5 block">Link do Salao</label>
                 <div className="flex items-center gap-1">
-                  <span className="text-meta text-ink-3 shrink-0">fechou.app/</span>
+                  <span className="text-meta text-ink-3 shrink-0">{dominio}/</span>
                   <input
                     id="register-slug"
                     type="text"

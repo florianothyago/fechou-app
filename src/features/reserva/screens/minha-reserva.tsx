@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 
 import { Money, ReadStateView } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
-import { primeiroNome } from '@/features/shared/formato'
+import { linkWhatsApp, primeiroNome } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import {
@@ -180,11 +180,7 @@ function TelaReserva({
 
   const extra = r as { salao?: { whatsapp?: string | null } | null; contatoSalao?: string | null }
   const whatsapp = extra.salao?.whatsapp ?? extra.contatoSalao ?? contatoPrazo ?? vitrine?.salao.whatsapp ?? null
-  const linkWhatsapp = whatsapp
-    ? whatsapp.startsWith('http')
-      ? whatsapp
-      : `https://wa.me/${whatsapp.replace(/\D/g, '').startsWith('55') ? whatsapp.replace(/\D/g, '') : `55${whatsapp.replace(/\D/g, '')}`}`
-    : `/${slug}/agendar`
+  const conversa = whatsapp?.startsWith('http') ? whatsapp : linkWhatsApp(whatsapp)
   const rodape = !ativa ? (
     <a href={`/${slug}/agendar`} className={cn(botaoCoral, 'flex-1')}>
       Marcar de novo
@@ -200,8 +196,8 @@ function TelaReserva({
     </>
   ) : (
     <a
-      href={linkWhatsapp}
-      target={whatsapp ? '_blank' : undefined}
+      href={conversa ?? `/${slug}/agendar`}
+      target={conversa ? '_blank' : undefined}
       rel="noopener noreferrer"
       className={cn(botaoCoral, 'flex-1 inline-flex items-center justify-center gap-2')}
     >

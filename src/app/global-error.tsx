@@ -1,12 +1,14 @@
 'use client'
 
-import NextError from 'next/error'
 import { useEffect } from 'react'
 
 import { estadoPostHog } from '@/features/shared/analytics/estado-posthog'
+import { TelaDeAviso } from '@/features/shared/feedback/tela-de-aviso'
+import './globals.css'
 
 export default function GlobalError({
   error,
+  reset,
 }: {
   error: Error & { digest?: string }
   reset: () => void
@@ -21,8 +23,8 @@ export default function GlobalError({
 
   return (
     <html lang="pt-BR">
-      <body>
-        <NextError statusCode={0} />
+      <body className="bg-background font-sans text-ink antialiased">
+        <TelaDeAviso titulo="Algo deu errado" texto="O app não conseguiu abrir. Nada foi apagado." onTentarDeNovo={reset} />
       </body>
     </html>
   )
