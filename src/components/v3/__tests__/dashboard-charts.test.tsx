@@ -35,7 +35,7 @@ describe('Gráficos Fintech Clean Editorial (Parte 1)', () => {
         ariaLabel="Faturamento acumulado de R$ 38.420 até o dia 24"
       />,
     )
-    expect(screen.getByRole('img', { name: /Faturamento acumulado de R\$ 38\.420/ })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /Faturamento acumulado de R\$ 38\.420/ })).toBeInTheDocument()
     expect(screen.getByText('R$ 38.420')).toBeInTheDocument()
     expect(container.querySelector('pattern')).toBeInTheDocument()
     expect(container.innerHTML).not.toContain('1A1C23')
@@ -47,6 +47,14 @@ describe('Gráficos Fintech Clean Editorial (Parte 1)', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent(/38\.420/)
     fireEvent.blur(trigger)
     expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('mantém os pontos focáveis do AreaTrajectoryChart fora de um papel img (axe nested-interactive)', () => {
+    render(<AreaTrajectoryChart totalDays={31} current={[{ day: 1, value: 200 }]} ariaLabel="Faturamento acumulado" />)
+
+    const ponto = screen.getByRole('button', { name: /^Dia 1:/ })
+    expect(ponto.closest('[role="img"]')).toBeNull()
+    expect(screen.getByRole('group', { name: 'Faturamento acumulado' })).toContainElement(ponto)
   })
 
   it('renderiza AreaTrajectoryChart vazio/zerado sem NaN e não estoura borda direita quando mês anterior tem mais dias', () => {

@@ -133,7 +133,7 @@ describe('AbaVisaoGeral — só dados reais', () => {
 
   it('gráficos dizem o valor no aria-label', () => {
     montar(base())
-    expect(screen.getByRole('img', { name: /Faturamento acumulado de R\$ 3\.210 até o dia 17; previsão de R\$ 5\.800/ })).toBeDefined()
+    expect(screen.getByRole('group', { name: /Faturamento acumulado de R\$ 3\.210 até o dia 17; previsão de R\$ 5\.800/ })).toBeDefined()
   })
 
   it('renderiza os blocos analíticos enriquecidos: divisão da receita, líquido por serviço, origens, perdas e janela ociosa', () => {
