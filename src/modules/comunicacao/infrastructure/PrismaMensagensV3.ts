@@ -20,7 +20,7 @@ export class PrismaMensagensV3 implements MensagensRepo{
    return snapshot&&c?{...snapshot,...c}:null
   }
   return {
-   salon:async()=>{const s=await tx.salon.findUnique({where:{id:salonId},select:{timeZone:true,nome:true,aniversarioAtivo:true,aniversarioTexto:true}});if(!s)throw new NotFoundError();return s},
+   salon:async()=>{const s=await tx.salon.findUnique({where:{id:salonId},select:{timeZone:true,nome:true,aniversarioAtivo:true,aniversarioTexto:true,cooldownPromoDias:true}});if(!s)throw new NotFoundError();return s},
    fila:async data=>{
     const s=await tx.salon.findUniqueOrThrow({where:{id:salonId},select:{timeZone:true}})
     const {civilDayBounds,toCivilDate,toIanaTimeZone}=await import('@/shared/civil-time')
@@ -39,6 +39,31 @@ export class PrismaMensagensV3 implements MensagensRepo{
     }
     return all
    },
+   aniversariantes: async (dia, mes) => {
+    const clientes = await tx.cliente.findMany({
+     where: { salonId, ativo: true, nome: { not: 'Bloqueio de Horario' }, aniversarioDia: dia, aniversarioMes: mes },
+     select: { id: true, nome: true, telefone: true, optOutComunicacao: true },
+    })
+    if (!clientes.length) return []
+    const contatos = await tx.mensagemDisparo.groupBy({
+     by: ['clienteId'],
+     where: {
+      salonId, clienteId: { in: clientes.map(cliente => cliente.id) },
+      tipo: { in: ['PROMOCAO', 'REATIVACAO', 'ANIVERSARIO'] },
+      OR: [{ status: 'ENVIADO', enviadoEm: { not: null } }, { status: 'ABERTA_WHATSAPP', abertaEm: { not: null } }],
+     },
+     _max: { enviadoEm: true, abertaEm: true },
+    })
+    const ultimoPorCliente = new Map(contatos.map(({ clienteId, _max }) => {
+     const { enviadoEm, abertaEm } = _max
+     return [clienteId, enviadoEm && abertaEm ? (enviadoEm > abertaEm ? enviadoEm : abertaEm) : enviadoEm ?? abertaEm]
+    }))
+    return clientes.map(cliente => ({ ...cliente, telefone: cliente.telefone ?? '', ultimoContato: ultimoPorCliente.get(cliente.id) ?? null }))
+   },
+   enfileirarAniversarios: async mensagens => (await tx.mensagemDisparo.createMany({
+    data: mensagens.map(mensagem => ({ ...mensagem, salonId, tipo: 'ANIVERSARIO', canal: 'WHATSAPP_LINK', status: 'PENDENTE' })),
+    skipDuplicates: true,
+   })).count,
    campanhaPorChave:async(key,input)=>{
     const c=await tx.campanhaComunicacao.findUnique({where:{salonId_operacaoId:{salonId,operacaoId:key}},include:{_count:{select:{mensagens:true}}}})
     if(!c)return null

@@ -1,4 +1,12 @@
 import { db } from '../src/lib/db'
 import { processarAniversarios } from '../src/modules/comunicacao'
-async function main(){for(const {id} of await db.salon.findMany({select:{id:true}}))console.log(JSON.stringify({salonId:id,...await processarAniversarios(id)}))}
-main().catch(e=>{console.error(e instanceof Error?e.message:'Falha ao preparar aniversários');process.exitCode=1}).finally(()=>db.$disconnect())
+import { processarPorSalao, sairJob } from './operational-job'
+
+await sairJob('aniversarios', signal => processarPorSalao(
+  signal,
+  () => db.salon.findMany({ select: { id: true }, orderBy: { id: 'asc' } }),
+  async id => {
+    const { enfileiradas, motivo } = await processarAniversarios(id)
+    return { quantidade: enfileiradas, motivo }
+  },
+), () => db.$disconnect())

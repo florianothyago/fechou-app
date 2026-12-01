@@ -5,7 +5,7 @@ import { requireRole,type TenantRequestContext } from '@/shared/http/tenant-cont
 import { ConflictError,NotFoundError,ValidationError } from '@/shared/errors/domain-errors'
 import { evaluateEligibility } from './ComunicacaoUseCases'
 import { communicationCivil } from '../../domain/CommunicationTime'
-import { whatsAppLink,normalizeWhatsApp } from '../../domain/MessagePolicy'
+import { whatsAppLink,normalizeWhatsApp,messageEligibility } from '../../domain/MessagePolicy'
 import type { EligibilitySnapshot } from '../ports/ComunicacaoTx'
 import { tiposModelos,renderModelo,validarModelos } from '../../domain/MessageTemplates'
 export { tiposModelos,renderModelo,validarModelos } from '../../domain/MessageTemplates'
@@ -18,12 +18,18 @@ export type CampaignInput=ReturnType<typeof validarCampanha>
 export type Candidate=EligibilitySnapshot&{email:string|null;aniversarioDia:number|null;aniversarioMes:number|null}
 export type ModeloV3={tipo:string;canal:string;ativo:boolean;texto:string;variaveis:string[]}
 export type MensagemV3={telefoneDestino?:string;chaveIdempotencia?:string;id:string;clienteId:string;tipo:string;canal:string;status:string;conteudo:string;waMeUrl:string;agendamentoId:string|null;createdAt:Date;abertaEm:Date|null;enviadoEm:Date|null;motivoStatus:string|null;cliente:{id:string;nome:string;telefone:string};}
+type Aniversariante = { id: string; nome: string; telefone: string; optOutComunicacao: boolean; ultimoContato: Date | null }
+type MensagemAniversario = { clienteId: string; conteudo: string; waMeUrl: string; telefoneDestino: string; chaveIdempotencia: string }
+type ResultadoAniversarios = { enfileiradas: number; motivo?: 'desabilitado' | 'antes_das_9h' | 'modelo_desabilitado' }
+
 export interface MensagensTx {
- salon():Promise<{timeZone:string|null;nome:string;aniversarioAtivo:boolean;aniversarioTexto:string|null}>
+ salon():Promise<{timeZone:string|null;nome:string;aniversarioAtivo:boolean;aniversarioTexto:string|null;cooldownPromoDias:number}>
  fila(data:string):Promise<MensagemV3[]>
  mensagem(id:string):Promise<MensagemV3|null>
  candidate(id:string):Promise<Candidate|null>
  candidatas(input:CampaignInput,now:Date):Promise<Candidate[]>
+ aniversariantes(dia: number, mes: number): Promise<Aniversariante[]>
+ enfileirarAniversarios(mensagens: MensagemAniversario[]): Promise<number>
  campanhaPorChave(key:string,input:CampaignInput):Promise<{campanhaId:string;enfileiradas:number}|null>
  campanha(input:CampaignInput,key:string):Promise<{id:string}>
  mensagemCriar(input:{clienteId:string;campanhaId?:string;tipo:string;canal:string;conteudo:string;waMeUrl:string;emailDestino?:string|null;telefoneDestino:string;key:string}):Promise<{id:string;criada:boolean}>
@@ -78,17 +84,33 @@ export class MensagensV3{
   return this.repo.run(ctx.salonId,ctx,async tx=>{const c=await tx.candidate(r.data.clienteId);if(!c)throw new NotFoundError('Cliente não encontrada');const reason=evaluateEligibility(c,'PROMOCAO',this.clock());if(reason)throw new ConflictError(reason,'BLOQUEADO_REGRA');const saved=await tx.mensagemCriar({clienteId:c.customer.id,tipo:'PROMOCAO',canal:'WHATSAPP_LINK',conteudo:r.data.texto,waMeUrl:whatsAppLink(c.customer.telefone,r.data.texto),telefoneDestino:c.customer.telefone,key:`direta:${key}`});return {id:saved.id,preparada:true,whatsappUrl:whatsAppLink(c.customer.telefone,r.data.texto)}})
  }
  historico(ctx:TenantRequestContext,q:URLSearchParams){requireRole(ctx,['gestor']);return this.repo.run(ctx.salonId,ctx,tx=>tx.historico(q.get('cursor'),q.get('clienteId')))}
- aniversarios(salonId:string,ctx:TenantRequestContext|null=null){if(ctx)requireRole(ctx,['gestor']);return this.repo.run(salonId,ctx,async tx=>{
-  const s=await tx.salon(),now=this.clock(),local=communicationCivil(now,s.timeZone),dia=local.toISOString().slice(0,10)
-  if(!s.aniversarioAtivo||local.getUTCHours()<9)return {enfileiradas:0}
-  const m=(await tx.modelos()).find(m=>m.tipo==='ANIVERSARIO'&&m.canal==='WHATSAPP')
-  if(m&&!m.ativo)return {enfileiradas:0}
-  let enfileiradas=0
-  for(const c of await tx.candidatas({publico:'aniversariantes_mes',texto:'aniversario',canal:'WHATSAPP_LINK'},now)){
-   if(c.aniversarioDia!==local.getUTCDate()||evaluateEligibility(c,'ANIVERSARIO',now))continue
-   const texto=renderModelo(m?.texto??s.aniversarioTexto??'Feliz aniversário, {{cliente}}! {{salao}}',{cliente:c.customer.nome,salao:s.nome,link:'',data:dia,servico:''})
-   if((await tx.mensagemCriar({clienteId:c.customer.id,tipo:'ANIVERSARIO',canal:'WHATSAPP_LINK',conteudo:texto,waMeUrl:whatsAppLink(c.customer.telefone,texto),telefoneDestino:c.customer.telefone,key:`aniversario:${dia}:${c.customer.id}`})).criada)enfileiradas++
-  }
-  return {enfileiradas}
- })}
+ aniversarios(salonId: string, ctx: TenantRequestContext | null = null): Promise<ResultadoAniversarios> {
+  if (ctx) requireRole(ctx, ['gestor'])
+  return this.repo.run(salonId, ctx, async tx => {
+   const salon = await tx.salon()
+   const local = communicationCivil(this.clock(), salon.timeZone)
+   if (!salon.aniversarioAtivo) return { enfileiradas: 0, motivo: 'desabilitado' }
+   if (local.getUTCHours() < 9) return { enfileiradas: 0, motivo: 'antes_das_9h' }
+   const modelo = (await tx.modelos()).find(m => m.tipo === 'ANIVERSARIO' && m.canal === 'WHATSAPP')
+   if (modelo && !modelo.ativo) return { enfileiradas: 0, motivo: 'modelo_desabilitado' }
+
+   const dia = local.toISOString().slice(0, 10)
+   const mensagens: MensagemAniversario[] = []
+   for (const cliente of await tx.aniversariantes(local.getUTCDate(), local.getUTCMonth() + 1)) {
+    const motivo = messageEligibility({
+     tipo: 'ANIVERSARIO', telefone: cliente.telefone, ativo: true, optOut: cliente.optOutComunicacao,
+     futuro: false, now: local, cooldownDias: salon.cooldownPromoDias,
+     lastPromo: cliente.ultimoContato ? communicationCivil(cliente.ultimoContato, salon.timeZone) : null,
+    })
+    if (motivo) continue
+    const texto = renderModelo(modelo?.texto ?? salon.aniversarioTexto ?? 'Feliz aniversário, {{cliente}}! {{salao}}',
+     { cliente: cliente.nome, salao: salon.nome, link: '', data: dia, servico: '' })
+    mensagens.push({
+     clienteId: cliente.id, conteudo: texto, waMeUrl: whatsAppLink(cliente.telefone, texto),
+     telefoneDestino: cliente.telefone, chaveIdempotencia: `aniversario:${dia}:${cliente.id}`,
+    })
+   }
+   return { enfileiradas: mensagens.length ? await tx.enfileirarAniversarios(mensagens) : 0 }
+  })
+ }
 }

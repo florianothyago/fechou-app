@@ -46,8 +46,10 @@ export class DespesasV3 {
  })}
  recorrentes(ctx:TenantRequestContext){requireRole(ctx,['gestor']);return this.repo.run(ctx.salonId,ctx,async tx=>(await tx.recorrentes()).map(({valorCentavos,...r})=>({...r,valor:valorCentavos===null?null:reais(valorCentavos)})))}
  salvarRecorrente(ctx:TenantRequestContext,input:unknown){requireRole(ctx,['gestor']);const r=validarRecorrente(input);return this.repo.run(ctx.salonId,ctx,async tx=>{const {valorCentavos,...d}=await tx.salvarRecorrente(r);return {...d,valor:valorCentavos===null?null:reais(valorCentavos)}})}
- processar(salonId:string,ctx:TenantRequestContext|null=null){if(ctx)requireRole(ctx,['gestor']);if(ctx&&ctx.salonId!==salonId)throw new ValidationError('Salão inválido');return this.repo.run(salonId,ctx,async tx=>{
-  const now=this.clock(),hoje=await tx.hoje(now),mes=hoje.slice(0,7);let criadas=0
+ processar(salonId:string,ctx:TenantRequestContext|null=null,competencia?:string){if(ctx)requireRole(ctx,['gestor']);if(ctx&&ctx.salonId!==salonId)throw new ValidationError('Salão inválido');return this.repo.run(salonId,ctx,async tx=>{
+  const now=this.clock(),hoje=await tx.hoje(now),mes=competencia === undefined ? hoje.slice(0,7) : validarMes(competencia)
+  if (mes > hoje.slice(0,7)) throw new ValidationError('Competência futura')
+  let criadas=0
   for(const r of (await tx.recorrentes()).filter(x=>x.ativa&&x.valorCentavos!==null)){
    const pagaEm=vencimentoRecorrente(mes,r.diaDoMes)
    if(pagaEm>hoje||await tx.jaLancada(r.id,mes))continue

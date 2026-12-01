@@ -50,7 +50,7 @@ import { DespesasV3 } from './application/use-cases/DespesasV3'
 import { PrismaDespesasV3 } from './infrastructure/PrismaDespesasV3'
 const despesasApp=new DespesasV3(new PrismaDespesasV3())
 export const despesasV3={criar:(ctx:TenantRequestContext,input:unknown)=>despesasApp.criar(ctx,input),listar:(ctx:TenantRequestContext,mes:string)=>despesasApp.listar(ctx,mes),recorrentes:(ctx:TenantRequestContext)=>despesasApp.recorrentes(ctx),salvarRecorrente:(ctx:TenantRequestContext,input:unknown)=>despesasApp.salvarRecorrente(ctx,input),processar:(ctx:TenantRequestContext)=>despesasApp.processar(ctx.salonId,ctx)}
-export const processarDespesasRecorrentes=(salonId:string)=>despesasApp.processar(salonId)
+export const processarDespesasRecorrentes=(salonId:string,mes?:string)=>despesasApp.processar(salonId,null,mes)
 
 import { consultarMes } from './infrastructure/PrismaMesV3'
 import { mesCSV } from './application/queries/mes-v3'

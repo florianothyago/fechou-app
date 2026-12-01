@@ -52,6 +52,7 @@ export interface SanitizedWorkerLogEvent {
 }
 
 const FORBIDDEN_LOG_KEYS = new Set([
+  'salonId',
   'senha',
   'password',
   'jwt',
@@ -83,6 +84,8 @@ export function formatSanitizedWorkerLog(entry: SanitizedWorkerLogEvent): string
 export async function processAvailableCommunications(
   ports: CommunicationWorkerPorts,
   options: {
+    signal?: AbortSignal
+    strictDiagnosis?: boolean
     batchSize?: number
     maxBatchesPerTenant?: number
     correlationId?: string
@@ -121,6 +124,7 @@ export async function processAvailableCommunications(
   let hasBacklogDiagnosis = false
 
   for (const salonId of salonIds) {
+    if (options.signal?.aborted) break
     const ctx: TenantRequestContext = {
       salonId,
       userId: 'system:comunicacao-worker',
@@ -132,7 +136,7 @@ export async function processAvailableCommunications(
     let tenantSent = 0
     let tenantFailed = 0
 
-    for (let batch = 0; batch < maxBatches; batch++) {
+    for (let batch = 0; batch < maxBatches && !options.signal?.aborted; batch++) {
       try {
         const current = await ports.process(ctx, batchSize)
         result.processados += current.processados
@@ -158,7 +162,7 @@ export async function processAvailableCommunications(
       }
     }
 
-    if (ports.diagnose) {
+    if (ports.diagnose && !options.signal?.aborted) {
       try {
         const diag = await ports.diagnose(ctx)
         hasBacklogDiagnosis = true
@@ -175,8 +179,9 @@ export async function processAvailableCommunications(
               ? diag.oldestPendingEventAgeMs
               : Math.max(aggBacklog.oldestPendingEventAgeMs, diag.oldestPendingEventAgeMs)
         }
-      } catch {
-        // Falha diagnóstica não interrompe drenagem dos demais salões
+      } catch (error) {
+        if (options.strictDiagnosis) throw error
+        // Falha diagnóstica não interrompe a drenagem dos demais salões.
       }
     }
 
@@ -196,7 +201,7 @@ export async function processAvailableCommunications(
   }
 
   result.durationMs = Math.max(0, now().getTime() - startedAt)
-  if (hasBacklogDiagnosis) {
+  if (hasBacklogDiagnosis || options.strictDiagnosis) {
     result.backlogSummary = aggBacklog
   }
 
@@ -205,7 +210,7 @@ export async function processAvailableCommunications(
     correlationId,
     timestamp: now().toISOString(),
     durationMs: result.durationMs,
-    status: result.tenantErrors > 0 ? 'degraded' : 'ok',
+    status: result.tenantErrors > 0 || result.falhas > 0 ? 'degraded' : 'ok',
     processados: result.processados,
     enviados: result.enviados,
     falhas: result.falhas,
@@ -232,6 +237,7 @@ export async function runCommunicationWorker(
     try {
       await processAvailableCommunications(ports, {
         correlationId,
+        signal: options.signal,
         onTenantError: options.onTenantError,
         onLog: options.onLog,
       })

@@ -136,3 +136,19 @@ describe('CommunicationWorker', () => {
     expect(serialized).not.toContain('grant-publico')
   })
 })
+
+it('para entre lotes quando recebe sinal e registra falhas no estado do ciclo', async () => {
+  const signal = new AbortController()
+  const logs = vi.fn()
+  const process = vi.fn(async () => {
+    signal.abort()
+    return { processados: 1, enviados: 0, falhas: 1 }
+  })
+  const result = await processAvailableCommunications({
+    listSalonIds: async () => ['s1', 's2'],
+    process,
+  }, { signal: signal.signal, onLog: logs })
+  expect(process).toHaveBeenCalledTimes(1)
+  expect(result.falhas).toBe(1)
+  expect(logs).toHaveBeenCalledWith(expect.objectContaining({ event: 'communication_worker_cycle_completed', status: 'degraded' }))
+})

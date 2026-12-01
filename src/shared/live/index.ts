@@ -1,3 +1,4 @@
+import { encerramentoServidor } from '@/shared/runtime/shutdown'
 import { db } from '@/shared/db/client'
 import { sessaoRevogada } from '@/shared/http/session-revocation'
 import type { SessionPayload } from '@/lib/auth'
@@ -39,88 +40,111 @@ export function eventoVisivelParaUsuario(tipo: string, aggregateType: string, pa
  return true
 }
 
-export async function abrirCanalAoVivo(ctx: TenantRequestContext, lastId: string | null, signal: AbortSignal, session: SessionPayload): Promise<ReadableStream<Uint8Array>> {
-  const anchor: Cursor | null = lastId
-    ? await db.domainEventOutbox.findFirst({ where: { salonId: ctx.salonId, eventId: lastId }, select: { eventId: true, createdAt: true } })
-    : null
-  const startedAt = new Date()
-  let highWater = anchor?.createdAt ?? startedAt
-  // Both a new connection and a resumption replay the preceding window: the page may have read
-  // its data just before the stream opened, and invalidations are idempotent.
-  const floor = new Date((anchor ? anchor.createdAt.getTime() : startedAt.getTime()) - overlapMs)
-  const seen = new Set<string>(anchor ? [anchor.eventId] : [])
-  const remember = (id: string) => {
-    seen.add(id)
-    if (seen.size > seenLimit) seen.delete(seen.values().next().value!)
-  }
+type MotivoFechamento = 'client_abort' | 'client_cancel' | 'slow_consumer' | 'shutdown' | 'session_revoked' | 'query_error'
 
+export function abrirCanalAoVivo(
+  ctx: TenantRequestContext,
+  lastId: string | null,
+  signal: AbortSignal,
+  session: SessionPayload,
+  shutdown = encerramentoServidor,
+): ReadableStream<Uint8Array> {
+  const startedAt = new Date()
   const encoder = new TextEncoder()
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let ping: ReturnType<typeof setInterval> | undefined
-  let controllerRef: ReadableStreamDefaultController<Uint8Array> | undefined
-  const stop = (close = true) => {
+  let controller: ReadableStreamDefaultController<Uint8Array>
+  const stop = (reason: MotivoFechamento) => {
     if (stopped) return
     stopped = true
-    if (timer) clearTimeout(timer)
-    if (ping) clearInterval(ping)
+    clearTimeout(timer)
+    clearInterval(ping)
     signal.removeEventListener('abort', onAbort)
-    if (close) controllerRef?.close()
+    shutdown.retirarStream(onShutdown)
+    console.info({ event: 'sse_closed', reason })
+    if (reason === 'client_cancel') return
+    if (reason === 'slow_consumer' || (reason === 'shutdown' && controller.desiredSize === 0)) {
+      controller.error(new Error('Fila SSE não consumida'))
+      return
+    }
+    controller.close()
   }
-  const onAbort = () => stop()
-  return new ReadableStream<Uint8Array>({
-    start(controller) {
-      controllerRef = controller
-      if (signal.aborted) { stop(); return }
-      signal.addEventListener('abort', onAbort, { once: true })
-      ping = setInterval(() => { if (!stopped) controller.enqueue(encoder.encode(': ping\n\n')) }, heartbeatMs)
-      const poll = async () => {
-        try {
-          if (await sessaoRevogada(session)) { stop(); return }
-          const cutoff = new Date(Math.max(floor.getTime(), highWater.getTime() - overlapMs))
-          let page: Cursor | null = null
+  const onAbort = () => stop('client_abort')
+  const onShutdown = () => stop('shutdown')
+  const enqueue = (text: string) => {
+    if (stopped) return
+    if ((controller.desiredSize ?? 0) <= 0) {
+      stop('slow_consumer')
+      return
+    }
+    controller.enqueue(encoder.encode(text))
+  }
+
+  const begin = async () => {
+    const anchor: Cursor | null = lastId
+      ? await db.domainEventOutbox.findFirst({ where: { salonId: ctx.salonId, eventId: lastId }, select: { eventId: true, createdAt: true } })
+      : null
+    if (stopped) return
+    let highWater = anchor?.createdAt ?? startedAt
+    // Repassa a janela anterior para cobrir commits que ficaram visíveis fora de ordem.
+    const floor = new Date(highWater.getTime() - overlapMs)
+    const seen = new Set<string>(anchor ? [anchor.eventId] : [])
+    const poll = async () => {
+      if (stopped) return
+      try {
+        if (await sessaoRevogada(session)) { stop('session_revoked'); return }
+        if (stopped) return
+        const cutoff = new Date(Math.max(floor.getTime(), highWater.getTime() - overlapMs))
+        let page: Cursor | null = null
+        let batch
+        while (!stopped) {
+          batch = await db.domainEventOutbox.findMany({
+            where: {
+              salonId: ctx.salonId,
+              createdAt: { gt: cutoff },
+              ...(page ? { OR: [{ createdAt: { gt: page.createdAt } }, { createdAt: page.createdAt, eventId: { gt: page.eventId } }] } : {}),
+            },
+            orderBy: [{ createdAt: 'asc' }, { eventId: 'asc' }], take: 100,
+          })
+          if (stopped) return
           let output = ''
-          let batch
-          do {
-            batch = await db.domainEventOutbox.findMany({
-              where: {
-                salonId: ctx.salonId,
-                createdAt: { gt: cutoff },
-                ...(page ? { OR: [{ createdAt: { gt: page.createdAt } }, { createdAt: page.createdAt, eventId: { gt: page.eventId } }] } : {}),
-              },
-              orderBy: [{ createdAt: 'asc' }, { eventId: 'asc' }], take: 100,
-            })
-            if (stopped) return
-            for (const event of batch) {
-              page = { eventId: event.eventId, createdAt: event.createdAt }
-              if (event.createdAt > highWater) highWater = event.createdAt
-              if (seen.has(event.eventId)) continue
-              if (!Object.hasOwn(tipos, event.eventType)) continue
-              const tipo = tipos[event.eventType]
-              if (!eventoVisivelParaUsuario(tipo, event.aggregateType, event.payload, ctx)) continue
-              remember(event.eventId)
-              const data = { id: event.eventId, tipo, recurso: event.aggregateType, recursoId: event.aggregateId, ocorridoEm: event.occurredAt.toISOString() }
-              output += `id: ${event.eventId}\ndata: ${JSON.stringify(data)}\n\n`
-            }
-            if (output) {
-              if (await sessaoRevogada(session)) { stop(); return }
-              if (stopped) return
-              controller.enqueue(encoder.encode(output))
-              output = ''
-            }
-          } while (batch.length === 100)
-          timer = setTimeout(poll, pauseMs)
-        } catch (error) {
-          if (!stopped) {
-            stopped = true
-            if (ping) clearInterval(ping)
-            signal.removeEventListener('abort', onAbort)
-            controller.error(error)
+          for (const event of batch) {
+            page = { eventId: event.eventId, createdAt: event.createdAt }
+            if (event.createdAt > highWater) highWater = event.createdAt
+            if (seen.has(event.eventId) || !Object.hasOwn(tipos, event.eventType)) continue
+            const tipo = tipos[event.eventType]
+            if (!eventoVisivelParaUsuario(tipo, event.aggregateType, event.payload, ctx)) continue
+            seen.add(event.eventId)
+            if (seen.size > seenLimit) seen.delete(seen.values().next().value!)
+            const data = { id: event.eventId, tipo, recurso: event.aggregateType, recursoId: event.aggregateId, ocorridoEm: event.occurredAt.toISOString() }
+            output += `id: ${event.eventId}\ndata: ${JSON.stringify(data)}\n\n`
           }
+          if (output) {
+            if (await sessaoRevogada(session)) { stop('session_revoked'); return }
+            enqueue(output)
+          }
+          if (batch.length < 100) break
         }
+        if (!stopped) timer = setTimeout(() => { void shutdown.acompanhar(poll()) }, pauseMs)
+      } catch {
+        stop('query_error')
       }
-      void poll()
+    }
+    await poll()
+  }
+
+  return new ReadableStream<Uint8Array>({
+    start(stream) {
+      controller = stream
+      if (shutdown.signal.aborted) { stop('shutdown'); return }
+      if (signal.aborted) { stop('client_abort'); return }
+      signal.addEventListener('abort', onAbort, { once: true })
+      shutdown.registrarStream(onShutdown)
+      enqueue(': conectado\n\n')
+      ping = setInterval(() => enqueue(': ping\n\n'), heartbeatMs)
+      void shutdown.acompanhar(begin()).catch(() => stop('query_error'))
     },
-    cancel() { stop(false) },
-  })
+    cancel() { stop('client_cancel') },
+  }, { highWaterMark: 2 })
 }

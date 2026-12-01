@@ -18,7 +18,9 @@ export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro inte
   }
 
   // Só o que não é regra de negócio conhecida vira 500, e só isso é bug a investigar.
-  void capturarErroServidor(dadosSegurosDoErro(error), { origem: 'error-mapper' })
+  const seguro = dadosSegurosDoErro(error)
+  console.error({ event: 'http_internal_error', name: seguro.name, code: seguro.code ?? 'INTERNAL_SERVER_ERROR' })
+  void capturarErroServidor(seguro, { origem: 'error-mapper' })
   return NextResponse.json(
     {
       erro: fallbackMessage,

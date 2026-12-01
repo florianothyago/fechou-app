@@ -120,6 +120,7 @@ describe.skipIf(process.env.RUN_POSTGRES_INTEGRATION !== '1')('COR-04 characteri
     }
     const response=await open(oldToken); expect(response.status).toBe(200)
     const reader=response.body!.getReader()
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe(': conectado\n\n')
     const first=await Promise.race([reader.read(),new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('canal não iniciou')),6000))])
     expect(new TextDecoder().decode(first.value)).toContain('evt05-0')
     const resetToken=await createReset(f)

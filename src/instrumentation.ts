@@ -1,6 +1,16 @@
 import type { Instrumentation } from 'next'
 import { requiredAccess } from './lib/authz'
 
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs' && process.env.NODE_ENV === 'production') {
+    const [{ desconectarBanco }, { registrarEncerramentoServidor }] = await Promise.all([
+      import('./lib/db'),
+      import('./shared/runtime/shutdown'),
+    ])
+    registrarEncerramentoServidor(desconectarBanco)
+  }
+}
+
 /** Erros autenticados que não passaram pelo mapeador HTTP. */
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   if (process.env.NEXT_RUNTIME !== 'nodejs' || context.routeType === 'proxy') return

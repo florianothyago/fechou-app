@@ -49,6 +49,7 @@ async function read(role = 'gestor', cursor = '1') {
   const abort = new AbortController()
   const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(role), 'Last-Event-ID': cursor }, signal: abort.signal }))
   const reader = res.body!.getReader()
+  expect(new TextDecoder().decode((await reader.read()).value)).toBe(': conectado\n\n')
   const chunk = await reader.read()
   abort.abort()
   await reader.cancel()
@@ -95,12 +96,40 @@ describe('GET /api/eventos', () => {
     expect(text).not.toContain('a-4')
     expect(text).not.toContain('a-5')
   })
+  it('libera os headers sem esperar a busca pelo cursor', async () => {
+    db.domainEventOutbox.findFirst.mockImplementationOnce(() => new Promise(() => {}))
+    const pending = GET(new Request('http://localhost/api/eventos', {
+      headers: { ...headers(), 'Last-Event-ID': '1' },
+    }))
+    const response = await Promise.race([pending, new Promise<null>(resolve => setTimeout(() => resolve(null), 50))])
+    expect(response).not.toBeNull()
+    const reader = response!.body!.getReader()
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe(': conectado\n\n')
+    await reader.cancel()
+  })
+
+  it('fecha cliente que não consome a fila sem deixar o polling ativo', async () => {
+    vi.useFakeTimers()
+    db.domainEventOutbox.findMany.mockResolvedValue([])
+    const log = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const res = await GET(new Request('http://localhost/api/eventos', { headers: headers() }))
+
+    await vi.advanceTimersByTimeAsync(75_000)
+    const calls = db.domainEventOutbox.findMany.mock.calls.length
+    await vi.advanceTimersByTimeAsync(25_000)
+    expect(db.domainEventOutbox.findMany).toHaveBeenCalledTimes(calls)
+    expect(log).toHaveBeenCalledWith({ event: 'sse_closed', reason: 'slow_consumer' })
+    await expect(res.body!.getReader().read()).rejects.toThrow('Fila SSE não consumida')
+    log.mockRestore()
+  })
+
   it('envia batimento e interrompe consultas ao desconectar', async () => {
     vi.useFakeTimers()
     db.domainEventOutbox.findMany.mockResolvedValue([])
     const abort = new AbortController()
     const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': '1' }, signal: abort.signal }))
     const reader = res.body!.getReader()
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe(': conectado\n\n')
     await vi.advanceTimersByTimeAsync(25000)
     expect(new TextDecoder().decode((await reader.read()).value)).toBe(': ping\n\n')
     abort.abort()
@@ -119,6 +148,7 @@ describe('GET /api/eventos', () => {
     const abort = new AbortController()
     const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': '1' }, signal: abort.signal }))
     const reader = res.body!.getReader()
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe(': conectado\n\n')
     expect(new TextDecoder().decode((await reader.read()).value)).toContain('id: 4\n')
     await vi.advanceTimersByTimeAsync(2000)
     const text = new TextDecoder().decode((await reader.read()).value)
@@ -134,6 +164,7 @@ describe('GET /api/eventos', () => {
     for (const id of ['2', 'inexistente']) {
       const res = await GET(new Request('http://localhost/api/eventos', { headers: { ...headers(), 'Last-Event-ID': id } }))
       expect(res.status).toBe(200)
+      await vi.advanceTimersByTimeAsync(0)
       expect(db.domainEventOutbox.findMany.mock.lastCall?.[0].where).toEqual({ salonId: 's1', createdAt: { gt: new Date(now.getTime() - 5000) } })
       await res.body!.cancel()
     }

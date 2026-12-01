@@ -39,14 +39,29 @@ it('prévia e campanha contam somente elegíveis e repetição preserva intenç�
 })
 it('aniversário respeita 9h locais, opção do salão, opt-out e deduplicação diária',async()=>{
  const {MensagensV3}=await import('@/modules/comunicacao/application/use-cases/MensagensV3')
- const candidate=(id:string,optOut=false)=>({customer:{id,salonId:'s',nome:id,telefone:'11999999999',ativo:true,optOutComunicacao:optOut},salon:{id:'s',nome:'Studio',slug:'s',timeZone:'America/Sao_Paulo',cicloRetornoPadraoDias:60,cooldownPromoDias:15,webhookUrl:null,webhookSecret:null},appointments:[],lastPromotionSentAt:null,email:null,aniversarioDia:30,aniversarioMes:10})
  const ids=new Set<string>();let enabled=true,now=new Date('2026-10-30T11:59Z')
- const tx={salon:async()=>({timeZone:'America/Sao_Paulo',nome:'Studio',aniversarioAtivo:enabled,aniversarioTexto:'Parabéns {{cliente}}'}),modelos:async()=>[],candidatas:async()=>[candidate('Ana'),candidate('Bia',true)],mensagemCriar:async(m:{key:string})=>{const criada=!ids.has(m.key);ids.add(m.key);return{id:m.key,criada}}} as unknown as import('@/modules/comunicacao/application/use-cases/MensagensV3').MensagensTx
+ const tx = {
+  salon: async () => ({ timeZone:'America/Sao_Paulo', nome:'Studio', aniversarioAtivo:enabled, aniversarioTexto:'Parabéns {{cliente}}', cooldownPromoDias: 15 }),
+  modelos: async () => [],
+  aniversariantes: async (dia: number, mes: number) => {
+   expect([dia, mes]).toEqual([30, 10])
+   return [
+    { id: 'Ana', nome: 'Ana', telefone: '11999999999', optOutComunicacao: false, ultimoContato: null },
+    { id: 'Bia', nome: 'Bia', telefone: '11999999999', optOutComunicacao: true, ultimoContato: null },
+    { id: 'Liz', nome: 'Liz', telefone: '11999999999', optOutComunicacao: false, ultimoContato: new Date('2026-10-28T12:00Z') },
+   ]
+  },
+  enfileirarAniversarios: async (dados: { chaveIdempotencia: string }[]) => {
+   const novos = dados.filter(d => !ids.has(d.chaveIdempotencia))
+   for (const d of novos) ids.add(d.chaveIdempotencia)
+   return novos.length
+  },
+ } as unknown as import('@/modules/comunicacao/application/use-cases/MensagensV3').MensagensTx
  const app=new MensagensV3({run:async(_s,_c,fn)=>fn(tx)},()=>now)
- expect(await app.aniversarios('s')).toEqual({enfileiradas:0})
+ expect(await app.aniversarios('s')).toEqual({enfileiradas:0,motivo:'antes_das_9h'})
  now=new Date('2026-10-30T12:00Z')
  expect(await app.aniversarios('s')).toEqual({enfileiradas:1})
  expect(await app.aniversarios('s')).toEqual({enfileiradas:0})
- enabled=false;expect(await app.aniversarios('s')).toEqual({enfileiradas:0})
+ enabled=false;expect(await app.aniversarios('s')).toEqual({enfileiradas:0,motivo:'desabilitado'})
  expect([...ids]).toEqual(['aniversario:2026-10-30:Ana'])
 })
