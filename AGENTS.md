@@ -69,6 +69,39 @@ O Fechou adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por S
 - **Tolerância zero a quebra de testes de arquitetura:** Nenhum código pode ser entregue se `npm run test:arch` falhar.
 - **Higiene estrutural e prevenção de resíduos:** Proibido commitar locks concorrentes (ex.: `bun.lock`), criar pastas de domínio horizontais soltas fora de `src/modules/` ou reter features zumbis/pastas vazias sem uso comprovado no runtime.
 
+## Várias PRs juntas: branch de integração
+
+Os minutos do GitHub Actions são limitados. Com **duas ou mais PRs** para entrar na mesma leva, valide o conjunto em uma branch de integração. PR única segue direto para a `main`.
+
+**Passo a passo**
+
+1. **Criar** `integracao/AAAA-MM-DD` a partir de `origin/main`, em worktree própria.
+2. **Juntar** cada branch com `git merge --no-ff`, na ordem de dependência. Resolver conflitos ali.
+3. **Testar no ambiente local**, com um `FECHOU_TEST_SLOT` de 1 a 9 (exige Docker e Bun):
+
+   ```bash
+   export FECHOU_TEST_SLOT=7
+   npm ci && npm run db:generate
+   npm run lint && npx tsc --noEmit
+   npm run test:arch && npm run test:ui && npx vitest run --reporter=dot && npm run check:plan
+   npm run db:e2e:up && node scripts/e2e-postgres.mjs migrate
+   npm run test:integration:e2e
+   npm run test:e2e
+   npm run db:e2e:down
+   ```
+
+   O E2E já compila o app. Se mudar `Dockerfile`, Compose ou dependências, construir também os alvos `migrate`, `ops` e `runtime`.
+4. **Corrigir** o que falhar e repetir o passo 3 até passar. Só então enviar ao GitHub.
+5. **Abrir uma PR** da branch de integração para a `main`. O CI dela é a conferência do conjunto.
+6. **Mesclar com autorização do Thyago**, por merge commit (sem squash), para o GitHub reconhecer as PRs de origem como mescladas.
+7. **Conferir o CI da `main`**. Só depois remover a worktree e atualizar o Linear.
+
+**Economia**
+
+- Não atualizar cada PR com a `main` (`gh pr update-branch`) nem mesclar uma a uma: cada envio dispara um CI completo.
+- Juntar as correções em um envio. Antes de uma ação que dispare vários CIs, avisar o Thyago.
+- Sem Docker (caso do usuário `openbot` na VPS), rodar o que for possível, dizer na PR o que não rodou e deixar integração e E2E para o Mac ou para o CI da PR de integração. Nunca declarar esses testes como aprovados.
+
 ## Comunicação com Thyago
 
 Ao introduzir um termo técnico, explique seu significado entre parênteses na primeira ocorrência da resposta. Use linguagem simples nas atualizações e entregas; por exemplo, helper (função reutilizável de apoio), spec (especificação da tarefa) e CI (verificações automáticas executadas a cada alteração).
