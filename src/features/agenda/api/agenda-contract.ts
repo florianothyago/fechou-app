@@ -165,18 +165,15 @@ export interface ClienteParaMarcar {
 
 const clienteDeLista = z.object({ id: z.string().min(1), nome: z.string(), telefone: z.string().catch('') })
 
-/** `GET /api/clientes` (gestora): lista completa; o filtro por nome e telefone é feito na tela. */
-export function decodificarClientesDaGestora(entrada: unknown): ClienteParaMarcar[] {
-  const lista = Array.isArray(entrada)
-    ? entrada
-    : entrada && typeof entrada === 'object' && 'itens' in entrada && Array.isArray((entrada as any).itens)
-      ? (entrada as any).itens
-      : []
-  return z
-    .array(clienteDeLista)
-    .parse(lista)
-    .filter((c) => c.nome !== 'Bloqueio de Horario')
-    .map((c) => ({ ...c, visitas: null }))
+const paginaDeClientes = z.object({ itens: z.array(clienteDeLista), nextCursor: z.string().nullable() })
+
+/** Uma página de `GET /api/clientes` (gestora e recepção). Formato fora disso é erro, nunca lista vazia. */
+export function decodificarPaginaDeClientes(entrada: unknown): { itens: ClienteParaMarcar[]; nextCursor: string | null } {
+  const pagina = paginaDeClientes.parse(entrada)
+  return {
+    nextCursor: pagina.nextCursor,
+    itens: pagina.itens.filter((c) => c.nome !== 'Bloqueio de Horario').map((c) => ({ ...c, visitas: null })),
+  }
 }
 
 /** `GET /api/profissional/clientes?q=`: até 10, só nome, telefone e visitas. */

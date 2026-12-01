@@ -37,6 +37,11 @@ export function formatarUltimaVisita(iso: string | null): string {
   return iso
 }
 
+/** A última visita foi na data de hoje (a mesma regra do rótulo "hoje"). */
+export function visitouHoje(iso: string | null): boolean {
+  return iso !== null && formatarUltimaVisita(iso) === 'hoje'
+}
+
 export function isAniversarianteSemana(aniversario: { dia: number; mes: number } | null, hoje = new Date()): boolean {
   if (!aniversario) return false
   const anoAtual = hoje.getFullYear()

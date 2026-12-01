@@ -193,6 +193,8 @@ export function AgendaDesktop({ me }: { me: ShellMe }) {
         salaoId={me.salonId}
         profissionais={profissionais}
         balcao={hoje}
+        carregandoBalcao={hojeQ.consulta.isPending}
+        onTentarDeNovo={() => void hojeQ.consulta.refetch()}
         agoraMin={agoraMin}
         onEscolher={(p) => { setChegou(false); setMarcar(p) }}
       />
