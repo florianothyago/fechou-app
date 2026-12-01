@@ -10,7 +10,7 @@ import sharp from 'sharp'
 const transacao = vi.hoisted(() => vi.fn<(callback: (client: typeof tx) => Promise<unknown>) => Promise<unknown>>())
 
 vi.mock('@/lib/db', () => ({
-  db: { $transaction: transacao, servicoFoto: { findMany: vi.fn() } },
+  db: { $transaction: transacao, servicoFoto: { findMany: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() } },
 }))
 
 const config = { url: 'https://test-project.supabase.co', serviceRoleKey: 'chave-ficticia' }
@@ -383,12 +383,15 @@ describe('expurgo', () => {
       { id: 'f1', salonId: 's1', caminho },
       { id: 'f2', salonId: 's1', caminho },
     ] as never).mockResolvedValueOnce([])
-    tx.servicoFoto.deleteMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
+    vi.mocked(db.servicoFoto.updateMany).mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
+    vi.mocked(db.servicoFoto.deleteMany).mockResolvedValueOnce({ count: 1 })
     const fetch = fetchFalso(new Response('[]'), new Response('[]'))
     expect(await expurgarFotosRemovidas(new SupabaseStorageFotos(config), new Date('2026-11-22T00:00:00Z')))
       .toEqual({ apagadas: 1, falhas: 0 })
-    expect(db.servicoFoto.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { removidaEm: { lt: corte } } }))
-    expect(tx.servicoFoto.deleteMany).toHaveBeenCalledWith({ where: { id: 'f1', salonId: 's1', removidaEm: { lt: corte } } })
+    expect(db.servicoFoto.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { removidaEm: { lte: corte } } }))
+    expect(db.servicoFoto.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'f1', salonId: 's1', removidaEm: { lte: corte }, ordem: 0 },
+    })
     for (const [index, bucket] of [[1, 'servicos'], [2, 'servicos-lixeira']] as const) {
       expect(fetch).toHaveBeenNthCalledWith(index, `${base}/${bucket}`, expect.objectContaining({
         method: 'DELETE',
@@ -408,7 +411,7 @@ describe('expurgo', () => {
 
     expect(await expurgarFotosRemovidas(new SupabaseStorageFotos(config), agora)).toEqual({ apagadas: 0, falhas: 0 })
     expect(db.servicoFoto.findMany).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      where: { removidaEm: { gte: corte }, ordem: { lt: 0 } },
+      where: { removidaEm: { gt: corte }, ordem: { lt: 0 } },
     }))
     expect(fetch).toHaveBeenCalledExactlyOnceWith(`${base}/move`, expect.objectContaining({
       body: JSON.stringify({ bucketId: 'servicos', destinationBucket: 'servicos-lixeira', sourceKey: caminho, destinationKey: caminho }),
@@ -416,18 +419,37 @@ describe('expurgo', () => {
     expect(tx.servicoFoto.update).toHaveBeenCalledWith({ where: { id: 'f1' }, data: { ordem: 2 } })
   })
 
-  it('aborta a transação ao falhar a limpeza de um dos buckets', async () => {
-    vi.mocked(db.servicoFoto.findMany).mockResolvedValueOnce([{ id: 'f1', salonId: 's1', caminho }] as never)
-      .mockResolvedValueOnce([])
-    tx.servicoFoto.deleteMany.mockResolvedValueOnce({ count: 1 })
-    fetchFalso(new Response(null, { status: 500 }), new Response('[]'))
-    const commit = vi.fn()
-    transacao.mockImplementation(async callback => {
-      const resultado = await callback(tx)
-      commit()
-      return resultado
-    })
+  it('limita o lote e segue a última chave inclusive quando nenhuma foto do lote ainda pode ser marcada', async () => {
+    const primeiraPagina = Array.from({ length: 100 }, (_, i) => ({
+      id: `f${String(i).padStart(3, '0')}`, salonId: 's1', caminho,
+    }))
+    vi.mocked(db.servicoFoto.findMany).mockResolvedValueOnce(primeiraPagina as never)
+      .mockResolvedValueOnce([{ id: 'f100', salonId: 's1', caminho }] as never).mockResolvedValueOnce([])
+    vi.mocked(db.servicoFoto.updateMany).mockResolvedValue({ count: 0 })
+    const fetch = fetchFalso()
+    expect(await expurgarFotosRemovidas(new SupabaseStorageFotos(config))).toEqual({ apagadas: 0, falhas: 0 })
+    expect(db.servicoFoto.findMany).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      where: expect.objectContaining({ id: { gt: 'f099' } }),
+      orderBy: { id: 'asc' },
+      take: 100,
+    }))
+    expect(db.servicoFoto.updateMany).toHaveBeenCalledTimes(101)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('mantém a marca no banco, não abre transação remota e repete exclusão após falha', async () => {
+    const vencida = { id: 'f1', salonId: 's1', caminho }
+    vi.mocked(db.servicoFoto.findMany).mockResolvedValueOnce([vencida] as never).mockResolvedValueOnce([])
+      .mockResolvedValueOnce([vencida] as never).mockResolvedValueOnce([])
+    vi.mocked(db.servicoFoto.updateMany).mockResolvedValue({ count: 1 })
+    vi.mocked(db.servicoFoto.deleteMany).mockResolvedValue({ count: 1 })
+    const fetch = fetchFalso(new Response(null, { status: 500 }), new Response('[]'), new Response('[]'), new Response('[]'))
     expect(await expurgarFotosRemovidas(new SupabaseStorageFotos(config))).toEqual({ apagadas: 0, falhas: 1 })
-    expect(commit).not.toHaveBeenCalled()
+    expect(db.servicoFoto.deleteMany).not.toHaveBeenCalled()
+    expect(db.servicoFoto.updateMany).toHaveBeenCalledOnce()
+    expect(await expurgarFotosRemovidas(new SupabaseStorageFotos(config))).toEqual({ apagadas: 1, falhas: 0 })
+    expect(db.servicoFoto.deleteMany).toHaveBeenCalledOnce()
+    expect(fetch).toHaveBeenCalledTimes(4)
+    expect(transacao).not.toHaveBeenCalled()
   })
 })

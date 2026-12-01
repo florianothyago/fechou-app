@@ -77,6 +77,7 @@ async function localizarFoto(tx: Prisma.TransactionClient, ctx: TenantRequestCon
   return foto
 }
 
+export const ORDEM_EXPURGO_FOTO = 0
 export const RETENCAO_FOTOS_MS = 30 * 24 * 60 * 60 * 1000
 
 type FotoPendente = { id: string; salonId: string; caminho: string; ordem: number; removidaEm: Date }
@@ -148,7 +149,7 @@ export async function restaurarFoto(
 ) {
   const pendente = await withSerializableTx(db, async tx => {
     const foto = await localizarFoto(tx, ctx, servicoId, fotoId)
-    if (!foto.removidaEm || Date.now() - foto.removidaEm.getTime() >= RETENCAO_FOTOS_MS) {
+    if (!foto.removidaEm || foto.ordem === ORDEM_EXPURGO_FOTO || Date.now() - foto.removidaEm.getTime() >= RETENCAO_FOTOS_MS) {
       throw new NotFoundError('Foto fora do prazo de restauração')
     }
     if (foto.ordem < 0 && foto.ordem >= -TOTAL_POSICOES) {

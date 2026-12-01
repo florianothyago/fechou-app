@@ -50,7 +50,15 @@ bun --no-env-file scripts/importar-cadastro.ts \
 
 Antes de habilitar fotos na implantação, confirmar que o projeto Supabase do ambiente tem os dois buckets exigidos: `servicos` público para as fotos publicadas e `servicos-lixeira` privado para as fotos removidas. A lixeira privada deve existir durante toda a operação de fotos.
 
-Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente. O script reconcilia as movimentações pendentes dentro do prazo de retenção com a lixeira privada. Após 30 dias, apaga eventuais cópias nos dois buckets e exclui o registro. Em caso de falha do armazenamento, mantém o registro para que a próxima execução possa tentar de novo. A saída informa as contagens de exclusões e falhas. Monitorar saídas com código diferente de zero.
+Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente. O script reconcilia as movimentações pendentes dentro do prazo de retenção com a lixeira privada. Após 30 dias, apaga eventuais cópias nos dois buckets e exclui o registro. O expurgo marca a foto vencida no banco antes de remover os objetos fora da transação. Se algum bucket falhar ou o processo parar, a próxima execução retoma pelo mesmo caminho. O registro só é apagado depois de ambos os buckets responderem com sucesso. A saída informa as contagens de exclusões e falhas. Monitorar saídas com código diferente de zero.
+
+### Tarefas recorrentes e encerramento
+
+- `FECHOU_OPERATION_TIMEOUT_MS` limita o tempo total dos comandos pontuais (padrão 300000 ms). Um erro em qualquer salão ou um timeout gera código de saída 1. O resumo usa contagens sem dados de clientes. Reexecute após investigar a falha.
+- Para recuperar uma competência de despesas, use `bun run scripts/processar-despesas-recorrentes.ts --mes=AAAA-MM`. Repetir a mesma competência preserva o lançamento existente. Agende aniversários em horários que cubram o período após as 9h nos fusos dos salões. O resumo contabiliza descartes por motivo.
+- `bun run scripts/communication-worker.ts --check` verifica a conexão e reporta o estado e as contagens da fila. Espera pela integração desabilitada é um estado válido quando a entrega externa está desligada. Fila parada, resultado incerto ou falha de diagnóstico devolvem código 1. Em `--once`, falha no lote ou salão também devolve 1. O worker contínuo termina o lote atual antes de sair após `SIGTERM` ou `SIGINT`.
+- O app fecha os fluxos SSE ao receber sinal de parada e tenta desconectar o Prisma com prazo. Dimensione o `connection_limit` na `DATABASE_URL` considerando app, worker e tarefas simultâneas. Reserve tempo de parada no supervisor para a drenagem e confira o tempo real com fluxos ativos no staging antes de liberar o deploy.
+
 
 ## Aceites
 
