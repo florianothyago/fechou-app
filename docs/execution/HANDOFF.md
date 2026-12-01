@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-11-23
+updated: 2026-12-01
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,11 @@ project: Fechou
 # Última passagem de bastão
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
+
+## Handoff — CI para PRs em rascunho (THY-10, 2026-12-01)
+
+- **Mudança:** a checagem do plano segue ativa em rascunhos. A bateria completa roda quando uma PR com mudança de código é marcada como pronta e após alterações de código na `main`.
+- **Operação:** manter as PRs de origem em rascunho até o merge do lote. Voltar ao rascunho cancela a bateria em andamento. O aceite operacional depende da revisão e do merge autorizados.
 
 ## Handoff — Acessibilidade do gráfico de faturamento (2026-12-01)
 

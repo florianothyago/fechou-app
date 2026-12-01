@@ -24,6 +24,8 @@ Base: `main` em `be74ac1` (2026-11-29), com as entregas de PostHog THY-5, THY-34
 
 ## Continuidade
 
+- **CI em lotes (THY-10, 2026-12-01):** ajuste em revisão para manter apenas a checagem do plano nas PRs em rascunho e rodar a bateria completa na PR de integração ou avulsa marcada como pronta. Procedimento em [AGENTS.md](../../AGENTS.md#várias-prs-juntas-branch-de-integração).
+
 - **Higiene (THY-64, 2026-12-01):** 38 dependências sem importação removidas, `jose` (antes instalada só via `next-auth`) declarada, e logo do login reduzido. Verificação local sobre `be74ac1` com a mudança: arquitetura, catraca de interface, tipos, lint, Vitest, `check:plan` e build aprovados; integração PostgreSQL e E2E não rodaram nesta etapa. As PRs #21 a #25 estavam abertas, fora desta base.
 - **Pontas soltas do visual (Handoff #090, 2026-11-24):** `text-ink-3` #6B6E78 e tons `*-ink` AA para cores de estado, seed demo corrigido (régua em pontos-base, profissionais extras desativadas), `STATUS-TELAS` refeito e passo 4 do onboarding com pílulas. Pendente: regravar a baseline darwin do `test:visual` no Mac; janela de mensagem com modelos, meta do mês, "O que falta" e cartões de Clientes ficaram como funcionalidade futura.
 

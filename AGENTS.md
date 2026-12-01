@@ -98,7 +98,9 @@ Os minutos do GitHub Actions são limitados. Com **duas ou mais PRs** para entra
 
 **Economia**
 
-- Não atualizar cada PR com a `main` (`gh pr update-branch`) nem mesclar uma a uma: cada envio dispara um CI completo.
+- Abrir e manter as PRs de origem do lote em rascunho durante a revisão. Em rascunho, roda apenas a checagem do plano.
+- Marcar como pronta para revisão apenas a PR de integração ou a PR avulsa que vai direto para a `main`. Essa transição dispara o CI completo quando há alteração fora de Markdown e de `docs/`.
+- Evitar atualizar as PRs de origem individualmente com a `main` (`gh pr update-branch`). Atualizar a branch de integração quando a `main` mudar e validar o conjunto antes de mesclar.
 - Juntar as correções em um envio. Antes de uma ação que dispare vários CIs, avisar o Thyago.
 - Sem Docker (caso do usuário `openbot` na VPS), rodar o que for possível, dizer na PR o que não rodou e deixar integração e E2E para o Mac ou para o CI da PR de integração. Nunca declarar esses testes como aprovados.
 
