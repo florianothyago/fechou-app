@@ -1,0 +1,143 @@
+# Use um recurso Docker Compose em modo Raw por ambiente. O Coolify cria a rede
+# do recurso e conecta o Traefik a ela. Só o app entra nessa rede.
+#
+# Traefik (exemplo para configurar no proxy, com nomes distintos por ambiente):
+#   traefik.http.middlewares.fechou-ip.ratelimit.average=20
+#   traefik.http.middlewares.fechou-ip.ratelimit.period=1m
+#   traefik.http.middlewares.fechou-ip.ratelimit.burst=10
+# Anexe o middleware a um router HTTPS de prioridade maior, no mesmo Host do app,
+# com PathPrefix(`/api/auth/`) || PathPrefix(`/api/agendar/`), usando o mesmo backend
+# e preservando o controle de acesso ao staging nesse router.
+# Calibre os limites em staging. Use o IP da conexão direta ou a cadeia de proxies
+# verificada e configure forwardedHeaders.trustedIPs antes de confiar em X-Forwarded-For.
+
+x-database-env: &database-env
+  DATABASE_URL: "${DATABASE_URL:?Defina DATABASE_URL}"
+  DIRECT_URL: "${DIRECT_URL:?Defina DIRECT_URL}"
+
+x-app-env: &app-env
+  <<: *database-env
+  APP_URL: "${APP_URL:?Defina APP_URL com HTTPS}"
+  JWT_SECRET: "${JWT_SECRET:?Defina JWT_SECRET}"
+  FECHOU_WEBHOOK_DELIVERY_ENABLED: "${FECHOU_WEBHOOK_DELIVERY_ENABLED:-false}"
+  FECHOU_STORAGE_MODE: "${FECHOU_STORAGE_MODE:-supabase}"
+  SUPABASE_URL: "${SUPABASE_URL:-}"
+  SUPABASE_SERVICE_ROLE_KEY: "${SUPABASE_SERVICE_ROLE_KEY:-}"
+
+services:
+  postgres:
+    image: postgres:16.15-alpine
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 1g
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?Defina POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:?Defina POSTGRES_DB}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    restart: "no"
+    cpus: 0.5
+    mem_limit: 512m
+    environment: *database-env
+    networks: [database]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runtime
+      args:
+        NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: "${NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN:-}"
+        NEXT_PUBLIC_POSTHOG_HOST: "${NEXT_PUBLIC_POSTHOG_HOST:-}"
+        POSTHOG_PROJECT_ID: "${POSTHOG_PROJECT_ID:-}"
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 1g
+    environment:
+      <<: *app-env
+      FECHOU_SINGLE_PROCESS_RATE_LIMIT: "${FECHOU_SINGLE_PROCESS_RATE_LIMIT:-false}"
+      FECHOU_RATE_LIMIT_SECRET: "${FECHOU_RATE_LIMIT_SECRET:-}"
+      RESEND_WEBHOOK_SECRET: "${RESEND_WEBHOOK_SECRET:-}"
+    expose: ["3000"]
+    networks: [proxy, database]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${COOLIFY_RESOURCE_UUID:?Informe a rede do recurso Coolify}"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-https.rule=Host(`${FECHOU_DOMAIN:?Defina o domínio sem esquema ou porta}`)"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-https.entrypoints=https"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-https.tls=true"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-https.tls.certresolver=${FECHOU_TLS_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-https.service=${COOLIFY_RESOURCE_UUID}"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-https.middlewares=${FECHOU_HTTPS_MIDDLEWARES:-}"
+      - "traefik.http.services.${COOLIFY_RESOURCE_UUID}.loadbalancer.server.port=3000"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-http.rule=Host(`${FECHOU_DOMAIN}`)"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-http.entrypoints=http"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-http.service=${COOLIFY_RESOURCE_UUID}"
+      - "traefik.http.routers.${COOLIFY_RESOURCE_UUID}-http.middlewares=${COOLIFY_RESOURCE_UUID}-https-redirect"
+      - "traefik.http.middlewares.${COOLIFY_RESOURCE_UUID}-https-redirect.redirectscheme.scheme=https"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health', {redirect:'manual'}).then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))"
+      start_period: 20s
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  ops:
+    build:
+      context: .
+      target: ops
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpus: 0.5
+    mem_limit: 384m
+    environment:
+      <<: *app-env
+      FECHOU_COMMUNICATION_WORKER_ENABLED: "${FECHOU_COMMUNICATION_WORKER_ENABLED:-false}"
+      FECHOU_COMMUNICATION_WORKER_INTERVAL_MS: "${FECHOU_COMMUNICATION_WORKER_INTERVAL_MS:-5000}"
+    networks: [egress, database]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Mesmo sem o loop de comunicação, o container recebe as Scheduled Tasks.
+    command:
+      - sh
+      - -ec
+      - |
+        if [ "$${FECHOU_COMMUNICATION_WORKER_ENABLED}" = "true" ]; then
+          exec bun run scripts/communication-worker.ts
+        fi
+        exec sleep infinity
+
+networks:
+  proxy:
+    name: "${COOLIFY_RESOURCE_UUID:?Informe a rede do recurso Coolify}"
+    external: true
+  egress: {}
+  database:
+    internal: true
+
+volumes:
+  postgres-data:

@@ -65,7 +65,7 @@ O banco de dados utiliza tipos inteiros para dinheiro (**centavos**) e percentua
 
 | Container | Responsabilidade | Tecnologia |
 | :--- | :--- | :--- |
-| **Reverse Proxy** | Terminação HTTP/TLS e encaminhamento de cabeçalhos de origem (`X-Forwarded-*`). | Caddy ([`Caddyfile`](../Caddyfile)) |
+| **Reverse Proxy** | Terminação HTTP/TLS e encaminhamento de cabeçalhos de origem (`X-Forwarded-*`). | Proxy do Coolify ([`compose.coolify.yaml`](../compose.coolify.yaml)) |
 | **Aplicação Web & API** | Renderizar as 3 superfícies (Gestora, Profissional, Público), aplicar autenticação/RBAC no middleware e executar os módulos de negócio. | Next.js 16 App Router, React 19, TypeScript |
 | **Banco Relacional** | Persistência multi-tenant, constraints de integridade financeira e transações `Serializable`. | PostgreSQL 16 + Prisma 6 |
 

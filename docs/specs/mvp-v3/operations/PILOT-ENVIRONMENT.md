@@ -2,129 +2,192 @@
 lifecycle: reference
 ---
 
-> **Referência de contrato/aceite:** consulte a seção v3 e as decisões datadas mais recentes. Estar nesta pasta não significa implementação integral ou aceite. Trabalho pendente é definido exclusivamente pela [fila vigente](../../../execution/WORK-QUEUE.json).
+> Consulte a [fila vigente](../../../execution/WORK-QUEUE.json) para o estado das tarefas. A configuração abaixo precisa ser homologada no servidor pelo responsável antes de receber dados do salão.
 
-# ENV-A — Ficha Parametrizada de Ambiente e Runbook de Implantação do Piloto
+# ENV-A · Fechou no Coolify
 
-**Data:** 2026-10-27
-**Status:** Preparação local `READY`; execução em produção/staging `WAIT_ENVIRONMENT` (dependente de definição do destino e decisão `PILOT-SALON`).
-**Regra de Segurança:** Nunca registrar senhas, chaves JWT, segredos de webhook ou `DATABASE_URL` com credenciais neste arquivo ou no Git. Valores sensíveis pertencem exclusivamente ao cofre/secret manager do ambiente.
+Preencha uma ficha por destino no canal privado de operação. Registre os valores públicos e as referências aos segredos. Senhas, chaves e URLs com credenciais ficam nas variáveis protegidas do recurso correspondente.
 
----
+| Campo | Staging privado (`REL-A`) | Produção piloto (`PIL-A`) |
+| --- | --- | --- |
+| Responsável, janela e dados | Thyago ou operador autorizado, dados sintéticos | Thyago, janela aprovada e salão confirmado |
+| Recurso, domínio e origem | Recurso Coolify próprio, domínio HTTPS protegido, `APP_URL` de staging | Outro recurso Coolify e domínio HTTPS do piloto |
+| Versão | Commit e imagens do ensaio | Commit, imagens do release e imagens anteriores preservadas |
+| PostgreSQL 16 na VPS | Serviço `postgres`, base `fechou_staging`, schema `public`, rede e volume próprios | Outro serviço `postgres`, base `fechou_producao`, schema `public`, rede e volume próprios |
+| Supabase Storage | Projeto de fotos separado ou `disabled` após THY-57 | Projeto do piloto, bucket `servicos` público para leitura e `servicos-lixeira` privado |
+| Comunicação | Webhook externo desativado. Habilitar loop e agendas após ensaio | Webhook externo desativado no piloto manual via `wa.me` |
+| Backup e recuperação | Dump pré-migração e ensaio isolado | Diário e pré-migração; preencher destino externo, retenção e responsáveis |
 
-## 1. Ficha Técnica por Destino (Parametrizada)
+## Conferir no Mac e por SSH
 
-> Preencher uma instância desta ficha no canal privado de operação antes de executar `REL-A` (staging) ou `PIL-A` (produção piloto).
-
-| Campo | Destino Local E2E (Verificado) | Staging Privado (`REL-A`) | Produção Piloto (`PIL-A`) |
-| --- | --- | --- | --- |
-| **Owner / Responsável** | Agente / Desenvolvedor local | `[PENDENTE: Thyago]` | `[PENDENTE: Thyago]` |
-| **Salão / Tenant Alvo** | Fixtures sintéticas (`runId`) | Salão sintético de homologação | `[PENDENTE: Decisão PILOT-SALON]` |
-| **Hostname / `APP_URL`** | `http://127.0.0.1:3101` | `[PENDENTE: https://staging...]` | `[PENDENTE: https://app...]` |
-| **Commit / Tag Implantado** | `HEAD` da branch validada | `[PENDENTE: SHA verificado]` | `[PENDENTE: SHA verificado]` |
-| **Runtime Node / Bun** | Node `>=22.x` / Bun `>=1.2.x` | Node `22.x` + Bun `1.2+` | Node `22.x` + Bun `1.2+` |
-| **PostgreSQL Host / Porta / Versão** | `127.0.0.1:55435` (`PG 16.15`) | `[PENDENTE: host/cluster PG 16]` | `[PENDENTE: host/cluster PG 16]` |
-| **Database / Schema** | `fechou_e2e` / `public` | `[PENDENTE]` | `[PENDENTE]` |
-| **TLS / Cookie Secure** | HTTP loopback (`secure=false` dev) | HTTPS obrigatório (`NODE_ENV=production`) | HTTPS obrigatório (`NODE_ENV=production`) |
-| **Cofre de Segredos** | `.env.e2e.local` (ignorado no Git) | `[PENDENTE: Secret Manager do host]` | `[PENDENTE: Secret Manager do host]` |
-| **Modo de Comunicação (`DEC-025`)** | `FECHOU_WEBHOOK_DELIVERY_ENABLED=false` | `FECHOU_WEBHOOK_DELIVERY_ENABLED=false` | `[PENDENTE: false (manual/assistido) ou gateway aprovado]` |
-| **Supervisão do Worker** | Sob demanda (`--once` / `--check`) | Processo supervisionado / cron `--once` | `[PENDENTE: systemd / container supervisor]` |
-| **Política de Backup / RPO / RTO** | Ensaio descartável (`BKP-A`) | Snapshot pré-release obrigatório | `[PENDENTE: diário + pré-migração]` |
-
----
-
-## 2. Variáveis de Ambiente Obrigatórias e Guardas
-
-Nenhuma credencial pode ter fallback hardcoded em produção. Validar a presença das variáveis abaixo no ambiente antes do boot:
-
-| Variável | Obrigatória | Descrição e Regra de Segurança |
-| --- | :---: | --- |
-| `NODE_ENV` | Sim | Definir como `production` no servidor standalone e no worker para ativar cookies `Secure` e desabilitar detalhes internos de erro. |
-| `APP_URL` / `NEXT_PUBLIC_APP_URL` | Sim | Origem canônica HTTPS usada para compor links públicos de agendamento/gestão (`/[slug]?bookingGrant=...`). |
-| `DATABASE_URL` | Sim | String de conexão PostgreSQL (pooler/transacional) com TLS (`sslmode=require` em ambiente remoto). |
-| `DIRECT_URL` | Sim | Conexão direta ao PostgreSQL usada exclusivamente por `npx prisma migrate deploy` e `pg_dump`. |
-| `JWT_SECRET` | Sim | Segredo criptográfico forte (`>= 32 bytes` aleatórios) para assinatura de sessão e tokens de reserva pública. |
-| `FECHOU_RATE_LIMIT_SECRET` | Recomendada | Segredo HMAC usado para pseudonimizar chaves de rate limit (`CID-C`). Se omitido, deriva de `JWT_SECRET`. |
-| `FECHOU_WEBHOOK_DELIVERY_ENABLED` | Sim | Manter explicitamente `"false"` até que provedor, template, opt-out e destinatários do piloto estejam autorizados. |
-| `FECHOU_WEBHOOK_URL` | Condicional | Exigida apenas quando `FECHOU_WEBHOOK_DELIVERY_ENABLED="true"`. Deve apontar para endpoint HTTPS autenticado. |
-| `FECHOU_WEBHOOK_SECRET` | Condicional | Segredo de assinatura do webhook quando entrega externa estiver habilitada. |
-
----
-
-## 3. Runbook Parametrizado de Implantação (`REL-A` / `PIL-A`)
-
-### Passo 1 — Conferência de Identidade do Destino (Pre-flight)
-
-Antes de qualquer migração ou deploy, confirmar que o banco alvo é o esperado e que o worker está pausado:
+No Mac, use `ssh USUARIO@HOST_DA_VPS`. No SSH, confira recursos, portas, proxy e redes antes de criar o recurso:
 
 ```bash
-# 1. Conferir identidade do banco de dados (sem imprimir a URL com senha)
-psql "$DIRECT_URL" -X -v ON_ERROR_STOP=1 -c "SELECT current_database(), current_schema(), current_user, inet_server_port(), version();"
-
-# 2. Verificar status das migrações pendentes sem aplicá-las
-npx prisma migrate status
+nproc
+free -h
+swapon --show
+findmnt -T /tmp
+df -hT / /data "$(docker info --format '{{.DockerRootDir}}')"
+docker system df
+sudo ss -lntup
+docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}\t{{.Networks}}'
+docker network ls
+docker stats --no-stream
 ```
 
-### Passo 2 — Backup Pré-Mudança Obrigatório
+Confirme a restrição de acesso administrativo ao Coolify antes de abrir o staging. Faça um build por vez. Na VPS compartilhada, use disco persistente para arquivos de trabalho e backups, pois `/tmp` fica em RAM. Os tetos iniciais em execução são 1 CPU e 1 GiB para cada um de `app` e `postgres`, 0,5 CPU e 384 MiB para `ops` e 0,5 CPU e 512 MiB para `migrate`. Observe memória disponível, swap e o tempo de resposta do OpenBot antes de manter os dois ambientes juntos. Use um builder separado ou imagens prontas se a folga for insuficiente.
 
-Mesmo em staging ou primeiro deploy em salão com dados importados, gerar dump lógico antes de aplicar migrações:
+## Configurar o Coolify
+
+1. Crie uma aplicação Docker Compose por ambiente, selecione `/compose.coolify.yaml` na revisão aprovada e use **Raw (deploy file as-is)**. No modo gerenciado, versões do Coolify acrescentam a rede do proxy aos demais serviços. No modo Raw, as labels do arquivo publicam só `app:3000`. Confira que só o Traefik e o `app` entram na rede do recurso `COOLIFY_RESOURCE_UUID`. `postgres` e `migrate` ficam apenas na rede interna do banco, e `ops` tem rede própria de saída para integrações. Se a versão instalada não conectar a rede do recurso ao Traefik, ajuste o proxy antes de expor o app.
+2. Defina `FECHOU_DOMAIN` como hostname e `APP_URL` como a mesma origem com `https://`. Confira os pontos de entrada `http` e `https` do Traefik e `FECHOU_TLS_CERT_RESOLVER` (padrão `letsencrypt`). Antes de abrir o staging, configure uma restrição de acesso, por exemplo uma lista de IPs autorizados na configuração do Traefik. Passe sua referência em `FECHOU_HTTPS_MIDDLEWARES`, como `fechou-staging-acesso@file`. Mantenha a mesma proteção em routers adicionais de rate limit. Desligue o deploy automático do piloto.
+3. Use [.env.coolify.example](../../../../.env.coolify.example) como lista de variáveis. Defina `POSTGRES_USER`, `POSTGRES_DB` e `POSTGRES_PASSWORD` próprios por ambiente. `DATABASE_URL` e `DIRECT_URL` usam `postgres:5432` e a base da ficha. Codifique caracteres reservados da senha nas URLs. Use `JWT_SECRET` distinto por ambiente com pelo menos 32 bytes aleatórios. O Dockerfile usa Node 22 no web e Bun 1.3.10 no `ops`.
+4. Mantenha `FECHOU_WEBHOOK_DELIVERY_ENABLED=false` e `FECHOU_COMMUNICATION_WORKER_ENABLED=false` de início. Declare `FECHOU_SINGLE_PROCESS_RATE_LIMIT` conforme a topologia aprovada de uma réplica; preencha `FECHOU_RATE_LIMIT_SECRET` se usado e `RESEND_WEBHOOK_SECRET` se houver webhook de e-mail. Para fotos, use `FECHOU_STORAGE_MODE=supabase` com `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Use `disabled` só após integrar e conferir THY-57. Na revisão anterior à THY-57, a ausência das credenciais de fotos devolve `503` em modo produção também no staging. Um `200` com credenciais presentes não verifica permissões dos buckets. Faça upload, leitura, remoção e restauração com dados sintéticos.
+5. Os argumentos de build do PostHog são `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` e `POSTHOG_PROJECT_ID`. Deixe-os vazios se a integração estiver desligada. Na THY-12, a chave pessoal `POSTHOG_API_KEY` entra como segredo BuildKit no ID `posthog_api_key`, nunca como argumento ou variável do runtime. Exemplo no builder autorizado, com as variáveis já exportadas pelo cofre:
+
+   ```bash
+   docker build --target runtime \
+     --build-arg NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN \
+     --build-arg NEXT_PUBLIC_POSTHOG_HOST \
+     --build-arg POSTHOG_PROJECT_ID \
+     --secret id=posthog_api_key,env=POSTHOG_API_KEY \
+     -t "$FECHOU_APP_IMAGE" .
+   ```
+
+   O Compose padrão omite o segredo. Para construir no Coolify em modo Raw, mapeie `build.secrets` do `app` para esse ID numa configuração aprovada. Se a versão instalada não suportar a montagem com segurança, use a imagem do builder autorizado. Prove o upload com um erro de teste que mostre arquivo e linha no PostHog.
+
+## Conferir migração e operação
+
+Antes de migrar uma base existente, valide a identidade do destino e faça o backup da próxima seção. `migrate` roda uma vez com `prisma migrate deploy` após `pg_isready`. `app` e `ops` dependem da saída com código zero. Confira a primeira subida e uma atualização no staging. Use somente migrações versionadas.
+
+No SSH, consulte o healthcheck do container do app identificado em `APP_CONTAINER`. Pelo Mac na rede autorizada, consulte a rota HTTPS e os cabeçalhos:
 
 ```bash
-# Executar backup lógico em arquivo fora do repositório público
-pg_dump --format=custom --no-owner --no-privileges --file="/tmp/fechou-predeploy-$(date -u +%Y%m%dT%H%M%SZ).dump" "$DIRECT_URL"
+docker inspect --format '{{.State.Health.Status}}' "$APP_CONTAINER"
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$APP_URL/api/health")" = 200
+curl -fsS "$APP_URL/api/health"
+curl -fsSI "$APP_URL/login"
 ```
 
-### Passo 3 — Aplicação de Migrações e Build Standalone
+No Terminal do `ops` do mesmo recurso, rode `bun run scripts/communication-worker.ts --check`. Confira `status: ready`, idade da fila e ocorrências incertas antes de liberar o loop com `FECHOU_COMMUNICATION_WORKER_ENABLED=true`. Ensaie `--once` com dados sintéticos ou em janela aprovada, pois ele consome eventos.
 
-Nunca usar `prisma db push` ou `prisma migrate reset` em staging ou produção:
+No Coolify, cadastre as três tarefas abaixo no serviço `ops`, com horários distintos, fuso conferido e timeout inferior ao intervalo. Confira a saída e o efeito no banco. Deixe o expurgo desativado enquanto as fotos estiverem desligadas:
 
 ```bash
-# 1. Aplicar apenas migrações versionadas de forma aditiva
-npx prisma migrate deploy
-
-# 2. Gerar Prisma Client e compilar bundle standalone
-npx prisma generate
-npm run build
+bun run scripts/processar-despesas-recorrentes.ts
+bun run scripts/processar-aniversarios.ts
+bun run scripts/expurgar-fotos-removidas.ts
 ```
 
-### Passo 4 — Subida da Aplicação e Verificação de Readiness
+## BKP-A · Backup e restore em destino separado
+
+Agende um dump diário e um antes de cada migração. Registre retenção, alerta em caso de falha, RPO (perda de dados tolerada) e RTO (prazo para retomar a operação). Um dump diário pode deixar quase 24 horas de gravações fora da cópia. Se esse intervalo for excessivo, defina recuperação até um ponto no tempo. Os objetos do Supabase exigem cópia e recuperação próprias.
+
+No SSH, abra Bash. Defina `PG_CONTAINER` e `EXPECTED_DB` conforme a ficha e `BACKUP_DIR` como diretório restrito em disco persistente, por exemplo `/data/fechou/backups/staging`, provisionado pelo operador. `set -e` encerra o bloco à primeira falha:
 
 ```bash
-# 1. Iniciar servidor standalone (gerenciado por systemd/container/PM2)
-NODE_ENV=production PORT=3000 bun .next/standalone/server.js
+(
+  set -euo pipefail
+  umask 077
+  : "${BACKUP_DIR:?Informe o diretorio em disco}"
+  : "${PG_CONTAINER:?Informe o container de origem}"
+  : "${EXPECTED_DB:?Informe a base esperada}"
+  test -d "$BACKUP_DIR"
+  case "$(realpath "$BACKUP_DIR")/" in /tmp/*|/dev/shm/*) exit 1 ;; esac
+  case "$(findmnt -n -o FSTYPE -T "$BACKUP_DIR")" in ''|tmpfs|ramfs) exit 1 ;; esac
+  df -hT "$BACKUP_DIR"
 
-# 2. Verificar health público HTTP 200
-curl -fsS "${APP_URL}/api/health"
+  docker exec "$PG_CONTAINER" sh -ec '
+    test "$POSTGRES_DB" = "$1"
+    psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+      -c "SELECT current_database(), current_schema(), current_user, version();"
+  ' sh "$EXPECTED_DB"
 
-# 3. Verificar readiness privado do worker e diagnóstico de backlog (OPS-A)
-FECHOU_WEBHOOK_DELIVERY_ENABLED=false bun run scripts/communication-worker.ts --check
+  dump=$(mktemp "$BACKUP_DIR/fechou-$EXPECTED_DB-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX.partial")
+  docker exec "$PG_CONTAINER" sh -ec '
+    test "$POSTGRES_DB" = "$1"
+    pg_dump -Fc --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+  ' sh "$EXPECTED_DB" > "$dump"
+  test -s "$dump"
+  docker exec -i "$PG_CONTAINER" pg_restore --list < "$dump" > /dev/null
+  mv -- "$dump" "${dump%.partial}.dump"
+  dump="${dump%.partial}.dump"
+  (cd "$BACKUP_DIR" && sha256sum "${dump##*/}" > "${dump##*/}.sha256")
+  printf 'Dump conferido: %s\n' "$dump"
+)
 ```
 
-Critério para liberar tráfego:
-- `GET /api/health` retorna `status: "ok"` e `database: "ok"`; em produção, a ausência de `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` causa `503` e é identificada nos logs. A presença das variáveis não verifica acesso ao storage nem a existência dos buckets.
-- `worker:communication:check` retorna `"status": "ok"`, `"deliveryMode": "disabled"` (ou `"enabled"` se autorizado) e `"state": "idle" | "ready" | "provider_disabled"` sem `"backlog_stalled"` ou `"attention_uncertain"`.
+Envie o dump e seu checksum por canal autenticado para armazenamento cifrado fora da VPS. No ensaio, recupere essa cópia para disco persistente. Provisione um PostgreSQL 16 descartável com rede e volume próprios, sem o app do piloto conectado, e uma base vazia `fechou_restore_<run_id>`. Informe `RESTORE_CONTAINER`, `RESTORE_DB` e `RESTORE_DUMP`. O bloco compara os IDs e os volumes para impedir restauração no destino errado:
 
----
+```bash
+(
+  set -euo pipefail
+  : "${PG_CONTAINER:?Informe o container de origem}"
+  : "${RESTORE_CONTAINER:?Informe o container descartavel}"
+  : "${RESTORE_DB:?Informe a base descartavel}"
+  : "${RESTORE_DUMP:?Informe o dump recuperado}"
+  case "$RESTORE_DB" in fechou_restore_?*) ;; *) exit 1 ;; esac
+  test -s "$RESTORE_DUMP"
+  case "$(realpath "$RESTORE_DUMP")" in /tmp/*|/dev/shm/*) exit 1 ;; esac
+  case "$(findmnt -n -o FSTYPE -T "$RESTORE_DUMP")" in ''|tmpfs|ramfs) exit 1 ;; esac
+  (cd "$(dirname "$RESTORE_DUMP")" && sha256sum -c "${RESTORE_DUMP##*/}.sha256")
 
-## 4. Protocolo de Importação Inicial e Reconciliação do Salão
+  source_id=$(docker inspect --format '{{.Id}}' "$PG_CONTAINER")
+  target_id=$(docker inspect --format '{{.Id}}' "$RESTORE_CONTAINER")
+  test "$source_id" != "$target_id"
+  pgdata_mount='{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Source}}{{end}}{{end}}'
+  source_data=$(docker inspect --format "$pgdata_mount" "$source_id")
+  target_data=$(docker inspect --format "$pgdata_mount" "$target_id")
+  test -n "$source_data" && test -n "$target_data" && test "$source_data" != "$target_data" || exit 1
 
-1. **Classificação da Base Inicial:**
-   - **Salão Novo (Base Vazia):** Criar conta gestora via fluxo normal (`/login` -> Cadastro -> `/onboarding`), configurar horários, cadastrar profissionais, serviços e réguas de comissão.
-   - **Salão com Dados Legados:** Inventariar catálogo, profissionais/vínculos, clientes (sem usar telefone como chave única de fusão sem conferência), agendamentos futuros e saldos em aberto.
-2. **Proibição de Ajustes Diretos no Ledger:**
-   - Nunca executar `UPDATE` ou `DELETE` manual nas tabelas `Ledger`, `Pagamento`, `Comissao`, `SaldoProfissional` ou `idempotent_operations`.
-   - Saldos transportados do controle anterior só entram após definição de `D-01` (fuso/corte) e `D-02` (conferência de caixa), por lançamento rastreável assinado pela gestora.
+  time docker exec -i "$target_id" sh -ec '
+    test "$POSTGRES_DB" = "$1"
+    actual_db=$(psql -XAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+      -c "SELECT current_database();")
+    test "$actual_db" = "$1"
+    tables=$(psql -XAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+      -c "SELECT count(*) FROM pg_tables WHERE schemaname = current_schema();")
+    test "$tables" = 0
+    pg_restore --single-transaction --exit-on-error --no-owner --no-acl \
+      -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+  ' sh "$RESTORE_DB" < "$RESTORE_DUMP"
+)
+```
 
----
+No ensaio com dados sintéticos, compare com a origem estável: contagens de agendamentos, pagamentos, recibos (`idempotent_operations`), eventos (`domain_event_outbox`), somas em centavos de pagamentos e ledger e saldos por salão. Confirme que a origem está intacta. Aponte uma aplicação de teste apenas para a base restaurada, sem webhooks e com tarefas pausadas. Meça o tempo até o app voltar a operar e registre só resultados agregados. Veja as comparações no [ensaio local existente](../../../../scripts/pilot-restore-rehearsal.mjs).
 
-## 5. Procedimento de Rollback Não Destrutivo
+## Rollback de imagem sem perder gravações
 
-Se qualquer verificação pós-deploy falhar ou se uma regressão for detectada durante a operação assistida:
+Antes da atualização, pause as agendas e o loop do `ops`, preserve o Compose e as configurações do release anterior e guarde as imagens de `app` e `ops` com referências imutáveis ou tags protegidas. Prove em staging que a versão anterior funciona sobre o schema novo.
 
-1. **Pausar imediatamente o worker de comunicação** (parar o serviço `communication-worker` e garantir `FECHOU_WEBHOOK_DELIVERY_ENABLED=false`) para evitar consumo de eventos durante o retorno.
-2. **Retornar o binário/container da aplicação** para o SHA anterior validado.
-3. **Preservar integralmente o banco de dados:**
-   - Não apagar eventos da `DomainEventOutbox`, recibos de `idempotent_operations` nem registros do `Ledger`.
-   - Como as migrações seguem política estritamente aditiva (`OPS-03`), o código do SHA anterior permanece compatível com o schema.
-4. **Quando usar Restore Completo (`BKP-A`):**
-   - Exclusivamente em caso de corrupção física/infraestrutura, restaurando em **novo destino isolado**, reconciliando contagens/somas monetárias antes de comutar `DATABASE_URL`/`DIRECT_URL`, sem sobrescrever a origem antes da auditoria.
+Se for preciso voltar, mantenha os jobs pausados e a entrega externa desativada. Volte as duas imagens no **mesmo recurso, projeto Compose, banco e volume**. Em manutenção aprovada por SSH, use os valores reais de `COMPOSE_PROJECT`, `COMPOSE_FILE_EFFECTIVE` e `COMPOSE_ENV_FILE` do recurso. Crie em disco o override `ROLLBACK_FILE` abaixo e informe `ROLLBACK_APP_IMAGE` e `ROLLBACK_OPS_IMAGE` com as referências anteriores já disponíveis no host.
+
+```yaml
+services:
+  app:
+    image: "${ROLLBACK_APP_IMAGE:?Informe a imagem web validada}"
+    environment:
+      FECHOU_WEBHOOK_DELIVERY_ENABLED: "false"
+  ops:
+    image: "${ROLLBACK_OPS_IMAGE:?Informe a imagem ops validada}"
+    environment:
+      FECHOU_WEBHOOK_DELIVERY_ENABLED: "false"
+      FECHOU_COMMUNICATION_WORKER_ENABLED: "false"
+```
+
+Exporte as duas referências na sessão SSH. Valide e aplique o override:
+
+```bash
+docker compose -p "$COMPOSE_PROJECT" --env-file "$COMPOSE_ENV_FILE" \
+  -f "$COMPOSE_FILE_EFFECTIVE" -f "$ROLLBACK_FILE" config --quiet
+
+docker compose -p "$COMPOSE_PROJECT" --env-file "$COMPOSE_ENV_FILE" \
+  -f "$COMPOSE_FILE_EFFECTIVE" -f "$ROLLBACK_FILE" \
+  up -d --no-build --no-deps --pull never app ops
+```
+
+Confira `/api/health`, login, uma jornada de escrita, fila e financeiro. Registre a revisão no Coolify antes de religar os jobs ou liberar novos deploys. Se o schema for incompatível, pause escritas, preserve a base atual e corrija para frente ou restaure em outra base para reconciliar as gravações posteriores. Restaurar o dump sobre a origem perderia essas gravações.
+
+## Importação e aceite do salão
+
+Confira inventário, vínculos, saldos e agendamentos futuros na simulação de importação. Transporte saldos por lançamento rastreável aprovado pela gestora. Preserve recibos, eventos e lançamentos existentes. Libere o piloto depois de provar as jornadas autenticadas no staging, conciliar agenda, caixa e repasses e registrar a aprovação. Veja [OPS-03](OPS-03-IMPLANTACAO-NO-SALAO.md).
