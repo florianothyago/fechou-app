@@ -11,6 +11,13 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — Acessibilidade do gráfico de faturamento (2026-12-01)
+
+- **Defeito:** o `<svg role="img">` do `AreaTrajectoryChart` continha pontos focáveis; o axe reprovou como `nested-interactive` no `AUD-VISAO-GERAL`, na `main` `93841e8`.
+- **Correção (branch `fix/grafico-nested-interactive`):** o SVG passa a `role="group"`, mantendo o nome acessível.
+- **Evidência local:** teste novo visto falhando antes; arquitetura 21/21, interface 56/56, tipos, lint, Vitest 1244 (150 pulados), E2E 23/23.
+- **Em aberto:** a falha apareceu em uma execução e não na anterior, com o mesmo código; não foi apurado por que o axe encontrou o gráfico do mês depois da troca para “Ano”.
+
 ## Handoff — CI das PRs de pré-staging (2026-12-01)
 
 - **Causas, presentes na `main` `be74ac1`:** o E2E subia o servidor de produção sem as variáveis de fotos e `/api/health` respondia 503; o job de integração não instalava Bun (`spawn bun ENOENT`, seguido de `kill EPERM` ou desligamento do runner); o E2E do link da reserva buscava o dia por expressão que também casava 15 e 25.
