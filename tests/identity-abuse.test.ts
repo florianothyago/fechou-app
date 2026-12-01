@@ -91,6 +91,40 @@ describe('CID-C: Controles de conta, normalização de email e prevenção de ab
     expect(d4).toEqual({ allowed: true, remaining: 1, retryAfterSeconds: 0 })
   })
 
+  it('limpa entradas expiradas mesmo quando as chaves não voltam a ser usadas', async () => {
+    let now = 0
+    const limiter = new InMemoryIdentityRateLimiter({ clock: () => now })
+    const consume = (key: string, windowMs: number) =>
+      limiter.consume({ scope: 'login', key, maxAttempts: 1, windowMs })
+
+    await consume('expirada@example.test', 60_000)
+    await consume('ativa@example.test', 120_000)
+    now = 60_000
+    await consume('nova@example.test', 60_000)
+
+    expect(limiter.inspectKeys()).toHaveLength(2)
+    expect(limiter.inspectKeys()).not.toContain(
+      pseudonymizeRateLimitKey('login', 'expirada@example.test'),
+    )
+    expect((await consume('ativa@example.test', 120_000)).allowed).toBe(false)
+  })
+
+  it('recusa novas chaves no teto e preserva as travas até a janela expirar', async () => {
+    let now = 0
+    const limiter = new InMemoryIdentityRateLimiter({ clock: () => now, maxEntries: 2 })
+    const consume = (key: string) =>
+      limiter.consume({ scope: 'login', key, maxAttempts: 1, windowMs: 60_000 })
+
+    expect((await consume('a@example.test')).allowed).toBe(true)
+    expect((await consume('b@example.test')).allowed).toBe(true)
+    expect(await consume('c@example.test')).toEqual({ allowed: false, remaining: 0, retryAfterSeconds: 60 })
+    expect((await consume('a@example.test')).allowed).toBe(false)
+    expect(limiter.inspectKeys()).toHaveLength(2)
+    now = 60_000
+    expect((await consume('c@example.test')).allowed).toBe(true)
+    expect(limiter.inspectKeys()).toHaveLength(1)
+  })
+
   it('integra normalização e rate limiter no login e limpa contador após sucesso', async () => {
     let nowMs = 1_700_000_000_000
     const limiter = new InMemoryIdentityRateLimiter({

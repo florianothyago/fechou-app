@@ -16,6 +16,7 @@ export interface InMemoryIdentityRateLimiterOptions {
   clock?: () => number
   secret?: string
   singleProcessDeclared?: boolean
+  maxEntries?: number
 }
 
 interface BucketEntry {
@@ -23,23 +24,49 @@ interface BucketEntry {
   resetAtMs: number
 }
 
+const SWEEP_INTERVAL_MS = 60_000
+const MAX_ENTRIES = 10_000
+
 export class InMemoryIdentityRateLimiter implements IIdentityRateLimiter {
   public readonly singleProcessDeclared: boolean
   private readonly clock: () => number
   private readonly secret: string
   private readonly buckets = new Map<string, BucketEntry>()
+  private readonly maxEntries: number
+  private nextSweepAtMs = 0
 
   constructor(options: InMemoryIdentityRateLimiterOptions = {}) {
     this.clock = options.clock ?? (() => Date.now())
     this.secret = options.secret ?? 'fechou-rate-limit-default-salt'
+    const maxEntries = options.maxEntries ?? MAX_ENTRIES
+    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > MAX_ENTRIES) {
+      throw new RangeError('maxEntries inválido')
+    }
+    this.maxEntries = maxEntries
     this.singleProcessDeclared =
       options.singleProcessDeclared ?? process.env.FECHOU_SINGLE_PROCESS_RATE_LIMIT === 'true'
   }
 
   async consume(input: RateLimitConsumeInput): Promise<RateLimitDecision> {
     const now = this.clock()
+    if (now >= this.nextSweepAtMs) {
+      for (const [key, bucket] of this.buckets) {
+        if (now >= bucket.resetAtMs) this.buckets.delete(key)
+      }
+      this.nextSweepAtMs = now + SWEEP_INTERVAL_MS
+    }
+
     const bucketKey = pseudonymizeRateLimitKey(input.scope, input.key, this.secret)
     const current = this.buckets.get(bucketKey)
+
+    if (!current && this.buckets.size >= this.maxEntries) {
+      // Evitar que uma nova chave apague o limite de uma conta que já está bloqueada.
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil((this.nextSweepAtMs - now) / 1000)),
+      }
+    }
 
     if (!current || now >= current.resetAtMs) {
       const resetAtMs = now + input.windowMs

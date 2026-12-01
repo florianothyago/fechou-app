@@ -150,25 +150,48 @@ describe('obterArmazenamentoDeFotos', () => {
     expect(obterArmazenamentoDeFotos()).toBeInstanceOf(ArmazenamentoFotosMemoria)
   })
 
-  it('avisa uma vez sobre perda ao reiniciar sem configuração de produção', () => {
+  it.each([
+    [undefined, config.serviceRoleKey],
+    [config.url, undefined],
+    ['file:///supabase', config.serviceRoleKey],
+    [config.url, '   '],
+  ])('recusa configuração inválida de produção antes de gravar', async (url, key) => {
     vi.stubEnv('NODE_ENV', 'production')
-    vi.stubEnv('VITEST', undefined)
-    vi.stubEnv('SUPABASE_URL', undefined)
-    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', config.serviceRoleKey)
-    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    obterArmazenamentoDeFotos()
-    obterArmazenamentoDeFotos()
-    expect(aviso).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('perdidas ao reiniciar'))
-    expect(aviso.mock.calls[0][0]).not.toContain(config.serviceRoleKey)
+    vi.stubEnv('SUPABASE_URL', url)
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', key)
+
+    const bytes = await sharp({ create: { width: 4, height: 5, channels: 3, background: '#663399' } })
+      .webp().toBuffer()
+    tx.usuario.findUnique.mockResolvedValue({ papel: 'gestor', profissionalId: null })
+    tx.servico.findFirst.mockResolvedValue({ id: 'srv1' })
+    tx.servicoFoto.findMany.mockResolvedValue([])
+    tx.servicoFoto.create.mockResolvedValue({ id: 'f1', ordem: 1 })
+
+    await expect(adicionarFoto(ctx, 'srv1', 'true', bytes)).rejects.toMatchObject({
+      code: 'STORAGE_FOTOS_NAO_CONFIGURADO', statusCode: 503,
+    })
+    expect(tx.servicoFoto.create).not.toHaveBeenCalled()
   })
 
-  it.each(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'])('usa memória sem %s', variavel => {
+  it('desabilita upload de forma explícita, mesmo com credenciais configuradas', async () => {
+    const fetch = fetchFalso(new Response(null, { status: 200 }))
     vi.stubEnv('NODE_ENV', 'production')
-    vi.stubEnv('VITEST', undefined)
+    vi.stubEnv('FECHOU_STORAGE_MODE', 'disabled')
     vi.stubEnv('SUPABASE_URL', config.url)
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', config.serviceRoleKey)
-    vi.stubEnv(variavel, undefined)
-    expect(obterArmazenamentoDeFotos()).toBeInstanceOf(ArmazenamentoFotosMemoria)
+
+    const bytes = await sharp({ create: { width: 4, height: 5, channels: 3, background: '#663399' } })
+      .webp().toBuffer()
+    tx.usuario.findUnique.mockResolvedValue({ papel: 'gestor', profissionalId: null })
+    tx.servico.findFirst.mockResolvedValue({ id: 'srv1' })
+    tx.servicoFoto.findMany.mockResolvedValue([])
+    tx.servicoFoto.create.mockResolvedValue({ id: 'f1', ordem: 1 })
+
+    await expect(adicionarFoto(ctx, 'srv1', 'true', bytes)).rejects.toMatchObject({
+      code: 'STORAGE_FOTOS_DESABILITADO', statusCode: 503,
+    })
+    expect(tx.servicoFoto.create).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('seleciona Supabase com configuração completa fora de teste, sem abrir conexão', () => {

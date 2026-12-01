@@ -1,19 +1,25 @@
+import { lerConfiguracaoStorageFotos } from '@/shared/config/runtime'
+import { DomainError } from '@/shared/errors/domain-errors'
 import type { ArmazenamentoDeFotos } from '../application/ports/ArmazenamentoDeFotos'
 import { fotosMemoria } from './ArmazenamentoFotosMemoria'
 import { SupabaseStorageFotos } from './SupabaseStorageFotos'
 
-let avisouConfiguracaoAusente = false
+type LeituraDeFotos = Pick<ArmazenamentoDeFotos, 'url'>
+const semFotos: LeituraDeFotos = { url: async () => null }
 
-export function obterArmazenamentoDeFotos(): ArmazenamentoDeFotos {
-  if (process.env.NODE_ENV === 'test' || process.env.VITEST === 'true') return fotosMemoria
-
-  const url = process.env.SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (url && key) return new SupabaseStorageFotos({ url, serviceRoleKey: key })
-
-  if (process.env.NODE_ENV === 'production' && !avisouConfiguracaoAusente) {
-    console.warn('Storage de fotos sem SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY. As fotos em memória são perdidas ao reiniciar o servidor.')
-    avisouConfiguracaoAusente = true
+export function obterArmazenamentoDeFotos(): ArmazenamentoDeFotos
+export function obterArmazenamentoDeFotos(uso: 'leitura'): LeituraDeFotos
+export function obterArmazenamentoDeFotos(uso?: 'leitura'): LeituraDeFotos {
+  const config = lerConfiguracaoStorageFotos()
+  switch (config.modo) {
+    case 'supabase':
+      return new SupabaseStorageFotos(config)
+    case 'memoria':
+      return fotosMemoria
+    case 'disabled':
+      if (uso === 'leitura') return semFotos
+      throw new DomainError('Fotos desabilitadas neste ambiente', 'STORAGE_FOTOS_DESABILITADO', 503)
+    case 'invalido':
+      throw new DomainError('Armazenamento de fotos indisponível', 'STORAGE_FOTOS_NAO_CONFIGURADO', 503)
   }
-  return fotosMemoria
 }

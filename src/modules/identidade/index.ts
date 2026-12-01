@@ -36,7 +36,13 @@ export type {
  RecoveryTokenRecord,
  RegistrationTx,
 } from './application/ports/IIdentidadeRepository'
-export const identidade=new IdentidadeUseCases(new PrismaIdentidadeRepository(),identityCrypto)
+export const identidade = new IdentidadeUseCases(
+ new PrismaIdentidadeRepository(),
+ identityCrypto,
+ process.env.NODE_ENV === 'production'
+  ? new InMemoryIdentityRateLimiterImpl({ secret: process.env.JWT_SECRET })
+  : undefined,
+)
 
 export { projetarPara } from './application/projetar-para'
 

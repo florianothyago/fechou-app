@@ -6,7 +6,7 @@ import type { Prisma } from '@prisma/client'
 import { asDTO } from './result'
 
 export async function servicos_GET(ctx:TenantRequestContext,db:Prisma.TransactionClient,incluirInativos=false){
-  const storage = obterArmazenamentoDeFotos()
+  const storage = obterArmazenamentoDeFotos('leitura')
   const salonId = ctx.salonId
   const servicos = await db.servico.findMany({
     where: { ...(incluirInativos?{}:{ativo:true}), salonId },

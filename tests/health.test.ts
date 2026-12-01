@@ -10,13 +10,18 @@ vi.mock('@/lib/db', () => ({
 }))
 
 describe('GET /api/health', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.stubEnv('FECHOU_STORAGE_MODE', undefined)
+  })
   afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
   it.each([
     [undefined, undefined, 'SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY'],
     [undefined, 'key', 'SUPABASE_URL'],
     ['https://example.com', undefined, 'SUPABASE_SERVICE_ROLE_KEY'],
+    ['ftp://example.com', 'key', 'SUPABASE_URL'],
+    ['https://example.com', '   ', 'SUPABASE_SERVICE_ROLE_KEY'],
   ])('produção rejeita configuração ausente', async (url, key, motivo) => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('SUPABASE_URL', url)
@@ -27,6 +32,30 @@ describe('GET /api/health', () => {
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({ status: 'degraded', database: 'ok', storage: 'error' })
     expect(log).toHaveBeenCalledWith(expect.stringContaining(motivo))
+  })
+
+  it('staging desabilita fotos explicitamente e dispensa as credenciais do Supabase', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('FECHOU_STORAGE_MODE', 'disabled')
+    vi.stubEnv('APP_URL', undefined)
+    vi.stubEnv('SUPABASE_URL', undefined)
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', undefined)
+    mockQueryRaw.mockResolvedValue([])
+
+    const response = await GET()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ status: 'ok', database: 'ok', storage: 'disabled' })
+  })
+
+  it('recusa modo de storage desconhecido em produção', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('FECHOU_STORAGE_MODE', 'desabled')
+    vi.stubEnv('SUPABASE_URL', 'https://example.com')
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-key')
+    mockQueryRaw.mockResolvedValue([])
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect((await GET()).status).toBe(503)
   })
 
   it('desenvolvimento sem configuração responde ok', async () => {
