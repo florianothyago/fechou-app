@@ -131,6 +131,10 @@ function appEnvironment(env) {
     PORT: String(appPort),
     HOSTNAME: '127.0.0.1',
     NEXT_TELEMETRY_DISABLED: '1',
+    // O healthcheck de produção exige o Storage configurado. Valores fictícios, que
+    // sobrepõem qualquer .env local, impedem o E2E de alcançar um bucket real.
+    SUPABASE_URL: 'http://127.0.0.1:9',
+    SUPABASE_SERVICE_ROLE_KEY: 'e2e-sem-storage-real',
   }
 }
 

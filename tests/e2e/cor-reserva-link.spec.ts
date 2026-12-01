@@ -42,7 +42,7 @@ test('TMP-04/05: nova aba pelo link remarca, recarrega e cancela com persistênc
     await page.getByRole('button',{name:'Remarcar',exact:true}).click()
     await page.getByRole('button',{name:/Ver o mês inteiro/}).click()
     const selectedDay = plus(4), d = new Date(`${selectedDay}T00:00Z`)
-    const name = new RegExp(`${d.getUTCDate()} de ${new Intl.DateTimeFormat('pt-BR',{month:'long',timeZone:'UTC'}).format(d)}`,'i')
+    const name = new RegExp(`\\b${d.getUTCDate()} de ${new Intl.DateTimeFormat('pt-BR',{month:'long',timeZone:'UTC'}).format(d)}`,'i')
     if (selectedDay.slice(0,7)!==plus(1).slice(0,7)) await page.getByRole('button',{name:'Próximo mês',exact:true}).click()
     await page.getByRole('button',{name}).click()
     await page.getByRole('button',{name:'10:00',exact:true}).click()
