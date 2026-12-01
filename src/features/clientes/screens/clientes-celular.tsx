@@ -21,10 +21,11 @@ import { toast } from 'sonner'
 import { ReadStateView, Sheet3 } from '@/components/v3'
 import { focusRing } from '@/components/v3/focus'
 import { Avatar } from '@/components/v3/avatar'
+import { linkWhatsApp } from '@/features/shared/formato'
 import { toReadState } from '@/features/shared/query'
 import { cn } from '@/lib/utils'
 import type { ClienteLinha, FichaCliente } from '../api/clientes-client'
-import { formatarReais, formatarTelefone, formatarUltimaVisita } from '../model/clientes-model'
+import { filtrarClientes, formatarReais, formatarTelefone, formatarUltimaVisita, visitouHoje } from '../model/clientes-model'
 import { useFichaCliente, useListaClientes, useMutacoesCliente, useOrigensClientes, useReativacaoClientes } from '../hooks/use-clientes'
 
 export interface ClientesCelularProps {
@@ -301,6 +302,8 @@ function FichaClienteCelular({
 }) {
   const { consulta, ficha } = useFichaCliente(salaoId, clienteId)
   const [modalEditar, setModalEditar] = React.useState(false)
+  const whatsapp = linkWhatsApp(ficha?.telefone, '')
+  const chamar = linkWhatsApp(ficha?.telefone, `Olá, ${ficha?.nome}! Notamos que faz um tempo desde sua última visita. Gostaria de agendar um horário?`)
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col pb-32">
@@ -361,10 +364,11 @@ function FichaClienteCelular({
               </a>
 
               <a
-                href={`https://wa.me/55${ficha.telefone.replace(/\D/g, '')}`}
+                href={whatsapp ?? undefined}
+                aria-disabled={!whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 transition-transform active:scale-95"
+                className={cn('flex flex-col items-center gap-1.5 transition-transform active:scale-95', !whatsapp && 'opacity-40')}
               >
                 <span className="glass grid size-12 place-items-center rounded-full text-ink shadow-lift">
                   <MessageCircleIcon className="size-5" aria-hidden="true" />
@@ -411,14 +415,11 @@ function FichaClienteCelular({
                   <b className="block text-body-sm font-semibold text-ink">Sem visitas recentes</b>
                   <span className="block text-caption text-ink-3">Ciclo estimado em {ficha.cicloDias} dias</span>
                 </div>
-                <a
-                  href={`https://wa.me/55${ficha.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá, ${ficha.nome}! Notamos que faz um tempo desde sua última visita. Gostaria de agendar um horário?`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 rounded-full bg-[#17181D] px-3.5 py-1.5 text-meta font-semibold text-white shadow-lift"
-                >
-                  Chamar
-                </a>
+                {chamar ? (
+                  <a href={chamar} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-[#17181D] px-3.5 py-1.5 text-meta font-semibold text-white shadow-lift">
+                    Chamar
+                  </a>
+                ) : null}
               </div>
             ) : null}
 
@@ -621,6 +622,7 @@ function BlocoSugestao({ salaoId, onVerSumidas }: { salaoId: string; onVerSumida
   const nomes = primeiras.join(' e ')
   const dias = Math.min(...fila.map((c) => c.diasSemVir ?? Infinity))
   const unica = fila.length === 1 ? fila[0] : null
+  const chamarUnica = linkWhatsApp(unica?.telefone, `Olá, ${unica?.nome.split(' ')[0]}! Faz um tempo desde sua última visita. Quer agendar um horário?`)
   const acao = 'w-full text-center rounded-full bg-[#17181D] px-4 py-2 text-body-sm font-semibold text-white shadow-lift'
   return (
     <section aria-label="Sugestão">
@@ -636,9 +638,9 @@ function BlocoSugestao({ salaoId, onVerSumidas }: { salaoId: string; onVerSumida
             {Number.isFinite(dias) ? ` · a partir de ${dias} dias sem vir` : ''}
           </span>
         </div>
-        {unica && unica.telefone ? (
+        {chamarUnica ? (
           <a
-            href={`https://wa.me/55${unica.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá, ${unica.nome.split(' ')[0]}! Faz um tempo desde sua última visita. Quer agendar um horário?`)}`}
+            href={chamarUnica}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(acao, focusRing)}
@@ -672,20 +674,15 @@ export function ClientesCelular({ salaoId, papel }: ClientesCelularProps) {
     )
   }
 
-  const listaFiltrada = itens.filter((c) => {
-    if (busca.trim()) {
-      const q = busca.toLowerCase()
-      const matchNome = c.nome.toLowerCase().includes(q)
-      const matchTel = c.telefone.replace(/\D/g, '').includes(q.replace(/\D/g, ''))
-      if (!matchNome && !matchTel) return false
-    }
+  // Mesma regra de busca do computador.
+  const listaFiltrada = filtrarClientes(itens, 'todas', busca).filter((c) => {
     if (filtro === 'sumidas') return c.ritmo === 'passou'
-    if (filtro === 'hoje') return c.ultimaVisita?.toLowerCase().includes('hoje')
+    if (filtro === 'hoje') return visitouHoje(c.ultimaVisita)
     return true
   })
 
   const countSumidas = itens.filter((c) => c.ritmo === 'passou').length
-  const countHoje = itens.filter((c) => c.ultimaVisita?.toLowerCase().includes('hoje')).length
+  const countHoje = itens.filter((c) => visitouHoje(c.ultimaVisita)).length
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col pb-32">
@@ -693,10 +690,11 @@ export function ClientesCelular({ salaoId, papel }: ClientesCelularProps) {
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-ink">Clientes</h1>
-          <p className="text-body text-ink-3">
-            {itens.length} {itens.length === 1 ? 'cliente' : 'clientes'}
-            {countSumidas > 0 ? ` · ${countSumidas} sumidas` : ''}
-          </p>
+          {consulta.data ? (
+            <p className="text-body text-ink-3">
+              {`${itens.length} ${itens.length === 1 ? 'cliente' : 'clientes'}${countSumidas > 0 ? ` · ${countSumidas} sumidas` : ''}`}
+            </p>
+          ) : null}
         </div>
         <button
           type="button"

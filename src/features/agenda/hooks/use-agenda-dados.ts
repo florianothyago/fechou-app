@@ -2,16 +2,17 @@
 
 import { useQuery } from '@tanstack/react-query'
 
+import { lerTodasAsPaginas } from '@/features/shared/http/ler-todas-as-paginas'
 import { requestJson } from '@/features/shared/http/request-json'
 import { useLiveQuery } from '@/features/shared/live'
 import { STALE_TIME_CADASTRO_MS, STALE_TIME_PADRAO_MS, qk, toReadState } from '@/features/shared/query'
 import {
   decodificarBalcao,
   decodificarCatalogo,
-  decodificarClientesDaGestora,
   decodificarClientesDaProfissional,
   decodificarDiaDaProfissional,
   decodificarHorarios,
+  decodificarPaginaDeClientes,
   decodificarSemana,
   decodificarSessaoDaAgenda,
   type ClienteParaMarcar,
@@ -118,7 +119,7 @@ export function useHorariosLivres(salaoId: string, args: { slug: string | null; 
 
 /**
  * Clientes para marcar horário.
- * - gestora e recepção: `GET /api/clientes` (lista do salão sem dados financeiros para recepção; o filtro por nome/telefone é feito na tela);
+ * - gestora e recepção: `GET /api/clientes`, todas as páginas (sem dados financeiros para recepção; o filtro por nome/telefone é feito na tela);
  * - profissional: `GET /api/profissional/clientes?q=` (mínimo de 2 caracteres, até 10, só nome, telefone e visitas).
  */
 export function useClientesParaMarcar(salaoId: string, papel: 'gestor' | 'recepcionista' | 'profissional', termo: string) {
@@ -129,7 +130,11 @@ export function useClientesParaMarcar(salaoId: string, papel: 'gestor' | 'recepc
     queryFn: ({ signal }) =>
       papel === 'profissional'
         ? requestJson(`/api/profissional/clientes?q=${encodeURIComponent(busca)}`, decodificarClientesDaProfissional, { signal, cache: 'no-store' })
-        : requestJson('/api/clientes', decodificarClientesDaGestora, { signal, cache: 'no-store' }),
+        : lerTodasAsPaginas(
+            (cursor) =>
+              requestJson(`/api/clientes${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, decodificarPaginaDeClientes, { signal, cache: 'no-store' }),
+            signal,
+          ),
     enabled: habilitado,
     staleTime: papel === 'profissional' ? 30_000 : STALE_TIME_CADASTRO_MS,
   })

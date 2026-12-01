@@ -10,7 +10,8 @@ import {
   Check,
   X,
 } from 'lucide-react'
-import { SidePanel, PillTag } from '@/components/v3'
+import { SidePanel, PillTag, ReadStateView } from '@/components/v3'
+import { linkWhatsApp } from '@/features/shared/formato'
 import { useFichaCliente, useMutacoesCliente } from '../hooks/use-clientes'
 import { formatarTelefone, formatarUltimaVisita, formatarReais } from '../model/clientes-model'
 
@@ -35,22 +36,17 @@ export function PainelFichaCliente({
   const [mostrarFormCuidado, setMostrarFormCuidado] = React.useState(false)
   const { adicionarCuidado } = useMutacoesCliente(salaoId)
 
-  if (consulta.isLoading) {
-    return (
-      <SidePanel open onOpenChange={(open) => !open && onFechar()} title="Ficha da cliente">
-        <div className="flex h-64 items-center justify-center">
-          <p className="text-sm text-ink-3">Carregando dados da cliente...</p>
-        </div>
-      </SidePanel>
-    )
-  }
-
   if (!ficha) {
     return (
       <SidePanel open onOpenChange={(open) => !open && onFechar()} title="Ficha da cliente">
-        <div className="p-4 text-center">
-          <p className="text-sm text-bad">Não foi possível carregar a ficha da cliente.</p>
-        </div>
+        <ReadStateView<never>
+          state={consulta.isError ? { status: 'error', error: consulta.error } : { status: 'loading' }}
+          onRetry={() => void consulta.refetch()}
+          errorTitle="Não foi possível carregar a ficha da cliente"
+          rows={5}
+        >
+          {() => null}
+        </ReadStateView>
       </SidePanel>
     )
   }
@@ -63,14 +59,18 @@ export function PainelFichaCliente({
   const handleSalvarCuidado = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!novoCuidadoTexto.trim() || !consentimentoAceito) return
-    await adicionarCuidado.mutateAsync({
-      clienteId: ficha.id,
-      input: {
-        tipo: 'sensibilidade',
-        texto: novoCuidadoTexto.trim(),
-        consentimento: { origem: 'balcao' },
-      },
-    })
+    try {
+      await adicionarCuidado.mutateAsync({
+        clienteId: ficha.id,
+        input: {
+          tipo: 'sensibilidade',
+          texto: novoCuidadoTexto.trim(),
+          consentimento: { origem: 'balcao' },
+        },
+      })
+    } catch {
+      return // o aviso sai de `adicionarCuidado.isError`; o texto fica no formulário
+    }
     setNovoCuidadoTexto('')
     setConsentimentoAceito(false)
     setMostrarFormCuidado(false)
@@ -86,12 +86,12 @@ export function PainelFichaCliente({
       footer={onMandarMensagem ? (
         <button
           type="button"
-          disabled={ficha.optOutComunicacao || !ficha.telefone}
+          disabled={ficha.optOutComunicacao || !linkWhatsApp(ficha.telefone, '')}
           onClick={() => onMandarMensagem({ id: ficha.id, nome: ficha.nome, telefone: ficha.telefone })}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-action px-4 text-body font-semibold text-white hover:bg-action-h disabled:opacity-50"
         >
           <MessageCircle className="size-4" />
-          {ficha.optOutComunicacao ? 'Não quer mensagens' : !ficha.telefone ? 'Sem WhatsApp' : 'Mandar mensagem'}
+          {ficha.optOutComunicacao ? 'Não quer mensagens' : !ficha.telefone ? 'Sem WhatsApp' : !linkWhatsApp(ficha.telefone, '') ? 'WhatsApp inválido' : 'Mandar mensagem'}
         </button>
       ) : undefined}
     >
@@ -204,10 +204,18 @@ export function PainelFichaCliente({
                 />
                 <span>A cliente autorizou o registro deste dado de saúde conforme a política de privacidade (LGPD).</span>
               </label>
+              {adicionarCuidado.isError ? (
+                <p role="alert" className="text-xs text-red-ink">
+                  Não foi possível salvar o cuidado. {adicionarCuidado.error.message}
+                </p>
+              ) : null}
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setMostrarFormCuidado(false)}
+                  onClick={() => {
+                    adicionarCuidado.reset()
+                    setMostrarFormCuidado(false)
+                  }}
                   className="rounded-xl px-2.5 py-1 text-xs text-ink-3 hover:bg-tile"
                 >
                   Cancelar

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { qk } from '@/features/shared/query/query-keys'
 import {
-  buscarClientes,
+  buscarTodosOsClientes,
   buscarFichaCliente,
   salvarCliente,
   adicionarCuidadoCliente,
@@ -15,13 +15,12 @@ import {
 export function useListaClientes(salaoId: string, params?: { q?: string; ritmo?: string }) {
   const query = useQuery({
     queryKey: qk.clientes.lista(salaoId, params ?? null),
-    queryFn: ({ signal }) => buscarClientes(params, signal),
+    queryFn: ({ signal }) => buscarTodosOsClientes(params, signal),
   })
 
   return {
     consulta: query,
     itens: query.data?.itens ?? [],
-    nextCursor: query.data?.nextCursor ?? null,
   }
 }
 
@@ -45,6 +44,8 @@ export function useMutacoesCliente(salaoId: string) {
     mutationFn: (input: SalvarClienteInput) => salvarCliente(input),
     onSuccess: (_, input) => {
       void qc.invalidateQueries({ queryKey: qk.clientes.todas(salaoId) })
+      // A busca de "Marcar horário" guarda a lista por minutos: sem isto a cliente nova seria cadastrada de novo.
+      void qc.invalidateQueries({ queryKey: qk.agenda.todas(salaoId) })
       if (input.id) {
         void qc.invalidateQueries({ queryKey: qk.clientes.ficha(salaoId, input.id) })
       }

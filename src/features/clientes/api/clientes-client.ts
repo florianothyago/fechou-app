@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { lerTodasAsPaginas } from '@/features/shared/http/ler-todas-as-paginas'
 import { requestJson } from '@/features/shared/http/request-json'
 
 /** Situação de retorno calculada no servidor (BR-CRM-001/002): `novo` = ainda sem visita concluída. */
@@ -132,6 +133,12 @@ export function buscarClientes(params?: { q?: string; ritmo?: string; cursor?: s
   if (params?.cursor) query.set('cursor', params.cursor)
   const qs = query.toString()
   return requestJson(`/api/clientes${qs ? `?${qs}` : ''}`, (v) => listaClientesSchema.parse(v), { signal, cache: 'no-store' })
+}
+
+/** Todas as clientes do salão: o servidor entrega 50 por página. */
+export async function buscarTodosOsClientes(params?: { q?: string; ritmo?: string }, signal?: AbortSignal): Promise<ListaClientes> {
+  const itens = await lerTodasAsPaginas((cursor) => buscarClientes({ ...params, cursor }, signal), signal)
+  return { itens, nextCursor: null }
 }
 
 export function carregarFicha(id: string, signal?: AbortSignal): Promise<FichaCliente> {
