@@ -11,6 +11,14 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — VPS: acesso administrativo e ensaio do Compose (THY-67, 54, 55, 70, 2026-12-01)
+
+- **THY-67:** painel do Coolify (`8000`), tempo real (`6001-6002`) e Traefik (`8080`) bloqueados na interface pública por regra `DOCKER-USER` (IPv4 e IPv6, comentário `fechou-thy67`), reaplicada pelo serviço `fechou-admin-lockdown.service`. Acesso só por túnel: `ssh -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 hostinger`.
+- **Ensaio (`main` `8f0154c`):** projeto Compose descartável `fechou-ensaio` em `/data/fechou/ensaio`, fora do Traefik. Migração ok, sem portas publicadas, rede `database` interna, limites aplicados, `/api/health` 200 com `storage: disabled`. Os quatro pontos do `ops` rodaram; o expurgo sai com 1 (`configuration_missing`) enquanto as fotos estão desligadas.
+- **BKP-A:** dump, cópia cifrada fora da VPS, restauração isolada com contagens iguais e override de rollback funcionaram. A compatibilidade de versão anterior só pode ser provada no primeiro release real.
+- **Achado:** sem a chave do PostHog, a imagem `runtime` mantém 143 `.map` em `.next/server` (não públicos).
+- **Next Action Prompt:** com Thyago logado no Coolify pelo túnel e o domínio de staging definido, substituir o recurso Dockerfile do ambiente `staging` por um recurso Docker Compose Raw (`compose.coolify.yaml`), cadastrar as tarefas do `ops` e conferir HTTPS/HSTS (THY-69, THY-53). O ensaio parado em `/data/fechou/ensaio` pode ser removido depois.
+
 ## Handoff — CI para PRs em rascunho (THY-10, 2026-12-01)
 
 - **Mudança:** a checagem do plano segue ativa em rascunhos. A bateria completa roda quando uma PR com mudança de código é marcada como pronta e após alterações de código na `main`.
