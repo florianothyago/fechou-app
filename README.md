@@ -5,9 +5,9 @@
 > No código e na documentação o projeto ainda aparece com o nome de trabalho **Fechou**. Vittra é o nome do produto.
 
 <p align="center">
-  <img src="docs/quality/l1-telas/depois/gestora-agenda-m390.png" alt="Agenda do dia da gestora, por profissional" width="260">
+  <img src="docs/imagens/readme-agenda.png" alt="Agenda do dia da gestora, por profissional" width="260">
   &nbsp;&nbsp;
-  <img src="docs/quality/l1-telas/depois/gestora-clientes-m390.png" alt="Lista de clientes com as que sumiram em destaque" width="260">
+  <img src="docs/imagens/readme-clientes.png" alt="Lista de clientes com as que sumiram em destaque" width="260">
 </p>
 
 ## O problema
