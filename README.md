@@ -1,70 +1,153 @@
-# Fechou
+# Vittra
 
-Aplicação de agenda e gestão financeira para salões, com gestão, portal profissional e agendamento público. Código, documentação e estado de execução ficam neste repositório.
+**Sistema de gestão para salões de beleza: agenda, fechamento de comandas, comissões e relacionamento com clientes.**
 
-## Retomada por outro agente
+> No código e na documentação o projeto ainda aparece com o nome de trabalho **Fechou**. Vittra é o nome do produto.
 
-1. Leia [AGENTS.md](AGENTS.md).
-2. Leia [estado atual](docs/execution/STATE.md) e o [último handoff](docs/execution/HANDOFF.md).
-3. Consulte a [fila vigente](docs/execution/WORK-QUEUE.json) e o [catálogo de contratos](docs/specs/mvp-v3/README.md).
-4. Leia os contratos e decisões da tarefa escolhida. O [histórico](docs/archive/execution-2026-11-05/README.md) é consultado somente para evidência; não é despacho automático.
+<p align="center">
+  <img src="docs/quality/l1-telas/depois/gestora-agenda-m390.png" alt="Agenda do dia da gestora, por profissional" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/quality/l1-telas/depois/gestora-clientes-m390.png" alt="Lista de clientes com as que sumiram em destaque" width="260">
+</p>
 
-O MVP v3 já tem as telas operacionais integradas na base local. A auditoria completa de jornadas, permissões e valores financeiros ainda é necessária, além de Storage das fotos, conexão real do WhatsApp do piloto e validação com Thyago. Consulte STATE/HANDOFF para limites e decisões; mensagens/campanhas e assistente têm escopo próprio.
+## O problema
 
-O diretório executável é `Fechou/app`; `Fechou/docs` aponta para seu `docs/`. Confira branch, commit e alterações ao retomar. Trabalhe em branch própria e preserve alterações concorrentes.
+Um salão pequeno costuma controlar agenda no caderno ou no WhatsApp e fazer a conta das comissões no fim do dia, na mão. Cada atendimento divide o valor entre o salão, quem forneceu o produto e quem executou, às vezes com assistente e gorjeta no meio. Um erro aí vira discussão com a equipe. E as clientes que param de vir só são notadas meses depois.
 
-## Organização das pastas
+O Vittra nasceu dentro de um salão real, desenhado junto com a dona, e a primeira implantação está prevista para 2027.
+
+## O que faz
+
+| Quem usa | O que consegue fazer |
+| :--- | :--- |
+| **Gestora** | Agenda de todas as profissionais, cadastro de serviços e regras de comissão, fechamento de comandas e caixa, saldos e repasses, clientes que sumiram |
+| **Profissional** | Portal próprio com a sua agenda, o que ganhou, fechamento das próprias comandas e bloqueio de horários |
+| **Recepção** | Agenda, cadastro de clientes e cobrança das comandas do dia, sem ver comissões, saldos ou caixa |
+| **Cliente** | Agendamento pelo link do salão ou da profissional, sem criar conta |
+
+## Como está construído
+
+Um **monolito modular**: uma aplicação só, dividida em seis módulos de negócio que não se misturam. Cada módulo tem três camadas, e as regras de negócio ficam isoladas do banco de dados e do framework.
+
+```mermaid
+flowchart LR
+    subgraph Usuarios[Quem acessa]
+        G[Gestora]
+        P[Profissional]
+        R[Recepção]
+        C[Cliente]
+    end
+
+    subgraph App[Next.js]
+        UI[Telas]
+        API[Rotas da API]
+    end
+
+    subgraph Modulos[Seis módulos de negócio]
+        direction TB
+        ID[identidade]
+        CAT[catalogo]
+        CLI[clientes]
+        AG[agenda]
+        FIN[financeiro]
+        COM[comunicacao]
+    end
+
+    Usuarios --> UI --> API --> Modulos
+    Modulos --> DB[(PostgreSQL)]
+    COM -- depois do commit --> W[Worker] --> WA[WhatsApp via n8n e Evolution API]
+```
+
+Dentro de cada módulo:
 
 ```text
-src/
-  app/                         # páginas Next.js e adaptadores HTTP
-  components/                  # apresentação compartilhada
-  modules/
-    agenda/                    # agenda e disponibilidade
-    catalogo/                  # serviços, profissionais, adicionais e réguas
-    clientes/                  # clientes e retenção
-    comunicacao/                # hooks, campanhas e consumo da Outbox
-    financeiro/                # fechamento, comissões, caixa e saldos
-    identidade/                # sessão, convites e configuração
-    <cada-modulo>/
-      domain/                  # políticas puras de cada módulo
-      application/ports/       # contratos e DTOs
-      application/use-cases/   # casos de uso
-      infrastructure/          # adaptadores de persistência/integração
-      index.ts                 # fachada de cada módulo
-  shared/                      # banco, transações, tempo, erros e HTTP
-  lib/                         # utilitários e compatibilidade
-  domain/                      # reexports legados do motor de comissão
-prisma/                        # schema e migrations
-scripts/                       # runners de banco, E2E e worker
-tests/                        # testes de rotas, integração e navegador
-docs/                          # documentação técnica versionada
+src/modules/<modulo>/
+  domain/           regras puras: cálculo de comissão, disponibilidade, retenção
+  application/      casos de uso e contratos (ports)
+  infrastructure/   acesso ao banco e integrações externas
+  index.ts          única porta de entrada do módulo
 ```
 
-As três camadas e a fachada existem em **cada um dos seis módulos**. A agenda também tem `application/queries/`; testes locais dos módulos ficam próximos ao código. [Revisão da estrutura](docs/archive/execution-2026-11-05/STRUCTURE-REVIEW-2026-10-26.md) e [entrega arquitetural](docs/archive/execution-2026-11-05/ARCHITECTURE-COMPLETION-2026-10-26.md).
+### Decisões que valem destacar
 
-## Desenvolvimento e verificação
+Cada decisão técnica tem um registro próprio (ADR), com contexto, decisão e consequência. São 32 até agora, catalogadas em [docs/adr](docs/adr/README.md). Algumas das mais importantes:
 
-Use as dependências de `package-lock.json` e configure um ambiente local a partir de `.env.example`. Credenciais reais ficam fora do Git.
+- **Vários salões no mesmo banco, isolados por `salonId`** ([DEC-001](docs/adr/DEC-001-a-020-Fundacao.md)). Toda consulta exige o salão e há testes que tentam ler dados de outro salão.
+- **Dinheiro em centavos e lançamentos financeiros imutáveis** ([DEC-002, DEC-003](docs/adr/DEC-001-a-020-Fundacao.md)). Um erro de caixa se corrige com estorno, nunca apagando o registro.
+- **Transações `Serializable` com nova tentativa em conflito** ([DEC-005](docs/adr/DEC-001-a-020-Fundacao.md)) em toda escrita crítica de agenda e financeiro. Duas pessoas marcando o mesmo horário ou fechando a mesma comanda ao mesmo tempo não geram registro em dobro.
+- **Monolito modular com camadas por módulo** ([DEC-024](docs/adr/DEC-024-Monolito-Modular-Clean-Hexagonal.md)), em vez de microsserviços, porque o tamanho do problema não pede sistemas separados.
+- **Mensagens só saem depois que a operação foi gravada** ([DEC-025](docs/adr/DEC-025-CRM-Ativo-Hooks-Comunicacao-e-Regras-Financeiras.md)), por uma fila no próprio banco (padrão *outbox*). Se o WhatsApp falhar, o fechamento do caixa não é desfeito.
+- **Atualização ao vivo por salão** ([DEC-030](docs/adr/DEC-030-Canal-de-Eventos-ao-Vivo-por-Salao.md)): quando a recepção marca que a cliente chegou, o celular da profissional atualiza sozinho, e cada papel só recebe os eventos que pode ver.
+
+### A arquitetura é verificada por testes
+
+As regras de fronteira não dependem de alguém lembrar delas. Testes de arquitetura (`npm run test:arch`) leem o código e falham se, por exemplo, uma regra de negócio importar o banco de dados, uma rota acessar o banco direto ou uma transação não usar o isolamento correto.
+
+## Stack
+
+| Camada | Tecnologias |
+| :--- | :--- |
+| Aplicação | Next.js 16 (App Router), React 19, TypeScript |
+| Interface | Tailwind CSS 4, Radix UI, TanStack Query |
+| Dados | PostgreSQL 16, Prisma 6, Zod |
+| Autenticação | JWT com `jose`, senhas com `bcryptjs` |
+| Testes | Vitest, Testing Library, Playwright, axe (acessibilidade) |
+| Infraestrutura | Docker, Docker Compose, Coolify, Bun |
+| Observabilidade | PostHog (eventos de produto e captura de erros) |
+| Integrações | Evolution API (WhatsApp), n8n, Supabase Storage, Resend |
+
+## Qualidade
+
+Cada alteração passa pelo CI (verificações automáticas a cada mudança):
+
+- regras de arquitetura e de interface;
+- lint, checagem de tipos e build;
+- testes unitários e de casos de uso;
+- testes de integração contra um PostgreSQL real;
+- testes de ponta a ponta no navegador com Playwright.
+
+## Como é desenvolvido
+
+O Vittra é desenvolvido por mim com um time de agentes de IA (Claude Code, Codex e Gemini). Cada agente trabalha na sua própria branch e *worktree*, para não haver conflito. Quando várias entregas ficam prontas juntas, elas se juntam numa branch de integração, que só vai para a `main` depois de passar pela bateria completa de testes.
+
+O protocolo que os agentes seguem está no [AGENTS.md](AGENTS.md). O estado atual e a fila de trabalho estão em [docs/execution](docs/execution/STATE.md).
+
+## Rodar localmente
+
+Com Docker, o ambiente completo sobe com um comando:
 
 ```sh
-npm ci
-npm run db:generate
-npm run test:arch
-npm test
-npx tsc --noEmit --incremental false
-npm run lint
-npm run build
+cp .env.docker.example .env.docker   # valores fictícios, só para uso local
+npm run docker:up                    # app, PostgreSQL, Evolution API e n8n
 ```
 
-O runner de integração desta versão usa exclusivamente `127.0.0.1:55434/fechou_waves`; o harness E2E usa `127.0.0.1:55435/fechou_e2e`. A instância anterior 55433 foi preservada e não é destino dos runners atuais. Inicie com `npm run db:integration:up`, aplique a base existente com `npm run db:integration:migrate` e teste com `npm run test:integration`. O runner confere a identidade do destino antes de escrever; veja [Local-Database.md](docs/Local-Database.md) e [Testing.md](docs/Testing.md). Migrations e deploy têm autorização separada; não fazem parte da retomada automática.
+O app fica em http://127.0.0.1:3200.
 
-O harness E2E já está disponível: `npm run db:e2e:verify` e `npm run test:e2e` (jornadas atuais em `tests/e2e/`; auditoria completa ainda pendente). A suíte inclui build e migrations existentes no banco E2E exclusivo. Não iniciar ambiente ou aplicar migrations sem destino autorizado e verificado. Segredos locais não acompanham o merge; um `.env.integration.local` antigo pode pertencer à instância 55433 e não deve ser reutilizado para 55434.
+Para rodar os testes (Node 22):
 
-## Documentação e privacidade
+```sh
+npm ci && npm run db:generate
+npm run test:arch      # regras de arquitetura
+npm test               # testes unitários
+npm run test:e2e       # ponta a ponta, num banco descartável (exige Docker e Bun)
+```
 
-- [Arquitetura](docs/Architecture.md), [estado factual](docs/execution/STATE.md), [decisões](docs/adr/README.md), [PRD](docs/product/PRD.md) e [regras de negócio](docs/product/Business-Rules.md).
-- [Governança da documentação](docs/Documentation-Model.md) e [política de versionamento](docs/Repository-Privacy.md).
-- As referências de produto importadas preservam seu status histórico e proveniência em `docs/product/reference/`. Não são nova aprovação de produto nem prova de implementação.
-- O Brain é contexto complementar. Um checkout deste repositório contém o necessário para retomar o desenvolvimento.
-- [Referências aposentadas](docs/archive/pre-v3/README.md): SQL antigo, seed divergente, CRM antigo e resultado de entrega. Banco evolui por `prisma/migrations/`; a carga de demonstração oficial é `npm run db:seed:demo`.
+Detalhes em [Docker local](docs/reference/DOCKER-LOCAL.md), [banco local](docs/Local-Database.md) e [testes](docs/Testing.md).
+
+## Documentação
+
+| Documento | Conteúdo |
+| :--- | :--- |
+| [Arquitetura](docs/Architecture.md) | Visão em níveis C4, fronteiras e riscos técnicos |
+| [Decisões (ADRs)](docs/adr/README.md) | Todas as decisões técnicas, com o teste que comprova cada uma |
+| [PRD](docs/product/PRD.md) e [regras de negócio](docs/product/Business-Rules.md) | O que o produto faz e por quê |
+| [Segurança](DEVSECOPS.md) | Sessão, isolamento entre salões e gates de deploy |
+| [Retomada de desenvolvimento](docs/Retomada-de-Desenvolvimento.md) | Guia para quem continua o trabalho |
+
+## Status
+
+MVP com as telas de operação integradas e testadas localmente. Falta a implantação no primeiro salão (2027), com a configuração do servidor, do armazenamento de fotos e do WhatsApp do piloto.
+
+---
+
+Desenvolvido por [Thyago Floriano](https://linkedin.com/in/thyagofloriano), estudante de Sistemas de Informação na FURB.
