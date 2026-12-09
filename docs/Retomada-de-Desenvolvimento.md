@@ -13,7 +13,7 @@ Aplicação de agenda e gestão financeira para salões, com gestão, portal pro
 
 O MVP v3 já tem as telas operacionais integradas na base local. A auditoria completa de jornadas, permissões e valores financeiros ainda é necessária, além de Storage das fotos, conexão real do WhatsApp do piloto e validação com Thyago. Consulte STATE/HANDOFF para limites e decisões; mensagens/campanhas e assistente têm escopo próprio.
 
-O diretório executável é `Fechou/app`; `Fechou/docs` aponta para seu `docs/`. Confira branch, commit e alterações ao retomar. Trabalhe em branch própria e preserve alterações concorrentes.
+A raiz Git e o diretório executável são `Vittra/`. A documentação fica em `docs/`, dentro da raiz. Confira branch, commit e alterações ao retomar. Trabalhe em branch própria e preserve alterações concorrentes.
 
 ## Organização das pastas
 

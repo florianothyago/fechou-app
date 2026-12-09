@@ -23,7 +23,7 @@ Repetir o mesmo fluxo em sessões separadas da gestora, profissional e recepcion
 
 ## 1. Confirmar o servidor
 
-Na pasta `Fechou/app`:
+Na raiz do repositório `Vittra/`:
 
 ```sh
 curl -sS http://localhost:3000/api/health | python3 -m json.tool

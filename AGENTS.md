@@ -1,6 +1,6 @@
-# AGENTS.md — Contrato Operacional, Handoff e Arquitetura Agêntica (Fechou)
+# AGENTS.md — Contrato Operacional, Handoff e Arquitetura Agêntica (Vittra)
 
-> **Objetivo deste documento:** Orientar qualquer agente de IA ou modelo de LLM (Claude, Gemini, GPT/Codex) sobre o **Protocolo Obrigatório de Boot e Handoff**, o roteamento mínimo de contexto, as fronteiras dos **6 subdomínios (`DEC-024` / `DEC-025`)** e os **Testes Automatizados de Arquitetura (`npm run test:arch`)** antes de ler ou alterar qualquer linha de código do **Fechou**.
+> **Objetivo deste documento:** Orientar qualquer agente de IA ou modelo de LLM (Claude, Gemini, GPT/Codex) sobre o **Protocolo Obrigatório de Boot e Handoff**, o roteamento mínimo de contexto, as fronteiras dos **6 subdomínios (`DEC-024` / `DEC-025`)** e os **Testes Automatizados de Arquitetura (`npm run test:arch`)** antes de ler ou alterar qualquer linha de código do **Vittra**.
 
 ---
 
@@ -30,10 +30,10 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
 
 | Camada | Caminho Canônico | Papel e Autoridade |
 | :--- | :--- | :--- |
-| **Código Executável (Repo)** | `.` (ou worktree ativa) | Verdade factual sobre o runtime, schema Prisma e testes (`test:arch` + `vitest`). |
+| **Código Executável (Repo)** | Raiz Git `Vittra/` (ou worktree ativa) | Verdade factual sobre o runtime, schema Prisma e testes (`test:arch` + `vitest`). |
 | **Documentação Técnica Agêntica (`docs/`)** | [`docs/INDEX.md`](docs/INDEX.md) | PRD técnico, ADRs (`DEC-001..025`), Specs dos 6 Subdomínios (`docs/modules/*`) e Camada de Execução (`docs/execution/*`). |
 | **Produto e domínio versionados** | [PRD](docs/product/PRD.md), [Business-Rules](docs/product/Business-Rules.md), [ADRs](docs/adr/README.md) | Contexto necessário ao desenvolvimento, preservando as decisões humanas existentes. |
-| **Brain (complementar)** | Hub pessoal do Fechou no vault ativo | Proveniência e contexto privado; não é dependência de um checkout. |
+| **Brain (complementar)** | Hub pessoal do Vittra no vault ativo (nota histórica Fechou) | Proveniência e contexto privado; não é dependência de um checkout. |
 
 ### Mapa Direto das Specs Executáveis por Subdomínio (`docs/modules/`)
 - Fundação Técnica (`src/shared`): [`docs/modules/shared.md`](docs/modules/shared.md)
@@ -48,7 +48,7 @@ Para garantir continuidade perfeita entre diferentes sessões, agentes e modelos
 
 ## 3. Padrão Arquitetural Obrigatório (`DEC-024` & `DEC-025`)
 
-O Fechou adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** verificado por `npm run test:arch`:
+O Vittra adota o padrão de **Monolito Modular com Camadas Clean/Hexagonal por Subdomínio** verificado por `npm run test:arch`:
 
 1. **6 Subdomínios Verticais (`src/modules/<subdominio>`):** `identidade`, `catalogo`, `clientes`, `agenda`, `financeiro`, `comunicacao` + infraestrutura pura em `src/shared/`.
 2. **3 Camadas Internas por Módulo:**
